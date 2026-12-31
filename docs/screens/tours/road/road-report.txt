@@ -1,0 +1,57 @@
+PASS on the road: 7.8 s, 71k triangles
+memory 0.53 GB before, 0.54 GB on the road
+  2550 pulling-out: draws 172, triangles 401k
+  2551 bram-talks: draws 158, triangles 376k
+  2552 looking-at-him: draws 101, triangles 351k
+  2553 white-stones: draws 173, triangles 402k
+  2554 behind-you: draws 162, triangles 460k
+  2555 out-of-your-window: draws 70, triangles 143k
+  2556 the-road-ahead: draws 154, triangles 376k
+  2557 no-fire: draws 157, triangles 378k
+  2558 the-blast: draws 187, triangles 406k
+  2559 braking: draws 185, triangles 410k
+  2560 dark: draws 186, triangles 417k
+PASS the ride ends in the fight: 68 s
+  said:
+    Forty more minutes of nothing, then the mine. You want the radio?
+    What does it play?
+    Static. It's better than the songs.
+    So you're the pump person. They flew you across the world for a pump?
+    It's a good pump.
+    My wife says that about me.
+    See the white stones? People paint them so drivers stay on the road. One stone for every driver who didn't.
+    Who runs a salt mine all the way out here?
+    Mister Dray. Polite man. Pays on time. Never raises his voice.
+    I drive in with empty trucks and I drive out with full ones. Nobody says what's under the sheets, and I don't lift them.
+    That's wrong. There's always a fire at the checkpoint. The old man never lets it...
+    CONTACT! Hold on! HOLD ON!
+    Out. Get out. My rifle's by your feet. Take it, I can't feel my hands.
+  2561 beside-the-truck: draws 283, triangles 565k
+PASS you stand on the road: (-5.4, 0.0, 115.1)
+PASS with a rifle
+  2562 fight-1: draws 325, triangles 616k
+  2563 fight-2: draws 400, triangles 692k
+  2564 fight-3: draws 428, triangles 689k
+  2565 fight-4: draws 543, triangles 777k
+PASS it's a fight: 10 at once, 74 s
+PASS nobody in the rock: you 0.0 s, them 0.1 s
+  2566 on-the-ground: draws 399, triangles 773k
+  2567 boots: draws 221, triangles 608k
+  2568 over-you: draws 227, triangles 642k
+  2569 the-bag: draws 220, triangles 608k
+PASS the bag goes on: 4 of 4 pictures
+PASS you're in the mine
+PASS the road's done
+PASS the rifle's gone again
+PASS no bill, no money gone
+PASS time at home stood still: 0.0 min
+PASS the mine has its own light
+PASS you can be seen
+  2570 number-41: draws 373, triangles 488k
+memory 0.54 GB in the mine
+PASS home again, where you left: (2.6, 0.0, 2.2)
+PASS the light's back
+  2571 home: draws 3990, triangles 2516k
+memory 0.55 GB after
+PASS no errors
+ALL PASSED

@@ -1,0 +1,38 @@
+PASS  back at Post Nine, and it's month two  (day 1, 1200 a day)
+PASS  The road up is on the table
+PASS  The road up starts  (you at 64.7, 0.1, 12.0, 0 of them)
+INFO  the truck stands at 105.5, 0.0, 110.3, yaw 40
+INFO  the truck stands at 105.9, 0.0, 107.9, yaw 27
+INFO  the truck stands at 105.5, 0.0, 110.4, yaw 40
+INFO  the truck stands at 105.8, 0.0, 108.0, yaw 28
+INFO    60 s, step 2, you at 105.5, 0.1, 110.5
+INFO  the truck stands at 105.5, 0.0, 110.5, yaw 41
+INFO  the truck stands at 105.8, 0.0, 108.2, yaw 28
+INFO  the truck stands at 105.5, 0.0, 110.6, yaw 41
+INFO  the truck stands at 105.8, 0.0, 108.1, yaw 28
+INFO  the truck stands at 105.5, 0.0, 110.6, yaw 41
+INFO  the truck stands at 105.8, 0.0, 108.3, yaw 28
+INFO  the truck stands at 105.5, 0.0, 110.6, yaw 41
+INFO  the truck stands at 105.8, 0.0, 108.3, yaw 29
+INFO    120 s, step 2, you at 115.5, 0.1, 120.5
+INFO  The road up: step 2, waves 1, ridge 0, unnoticed True, Sami 100%
+PASS  The road up is done and paid  ($7300, days 3)
+PASS  back at the post
+PASS  The long walk is on the table
+PASS  The long walk starts  (you at 284.0, 0.0, 214.0, 6 of them)
+INFO    60 s, step 0, you at 175.5, 0.0, 130.6
+INFO    120 s, step 0, you at 174.7, 0.0, 97.5
+INFO    caught at 188.9, 0.0, 103.5, moved on
+INFO    180 s, step 1, you at 231.2, 0.0, 24.5
+INFO    caught at 230.5, 0.0, 43.2, moved on
+INFO    240 s, step 1, you at 227.0, 0.0, 58.0
+INFO    300 s, step 1, you at 130.7, 0.0, 104.4
+INFO    360 s, step 2, you at 105.1, 0.0, 127.5
+INFO    420 s, step 3, you at 97.2, 0.0, 118.4
+INFO  The long walk: step 9, waves 0, ridge 0, unnoticed True, Boone 100%, blood 0.46
+PASS  The long walk is done and paid  ($17300, days 5)
+PASS  back at the post
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+ALL PASS

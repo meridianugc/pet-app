@@ -105,6 +105,7 @@ namespace PocketPet
                     int top = h - 1 - y;
                     Color32 c;
                     if (key == "italy") c = x < w / 3 ? green : x < w * 2 / 3 ? white : red;
+                    else if (key == "west") c = BearFlag(x, top, white, red, green);
                     else if (key == "sweden") c = x >= 18 && x < 26 || y >= 16 && y < 24 ? gold : sb;
                     else if (top < 22 && x < 27) c = (x % 6 == 3 || x % 6 == 2) && (top % 6 == 3 || top % 6 == 2) ? white : blue;
                     else c = top * 13 / h % 2 == 0 ? red : white;
@@ -291,7 +292,7 @@ namespace PocketPet
 
         void OpenPhone()
         {
-            if (Locked && !(InPrison && Save.cellPhone)) { Toast("They took your phone. There's one on the wall"); return; }
+            if (Locked && !(InPrison && Save.cellPhone)) { Toast(InMine ? "They took your phone up on the road" : "They took your phone. There's one on the wall"); return; }
             var body = PhonePage(ClockText + "   " + DayName(Save.day), null);
             const float left = 490, gap = 16;
 
@@ -359,7 +360,7 @@ namespace PocketPet
             string land = Save.abroad;
             if (airIn != null) return AirportName(land);
             var at = MapMe; string name = land == "" ? Town.District(at) : LandMap.Of(land)?.DistrictAt(at) ?? CityOf(land);
-            return land == "" ? name : name + ", " + LandName(land);
+            return land == "" ? name : name + ", " + StateAt(land, Flat2(at));
         }
     }
 }

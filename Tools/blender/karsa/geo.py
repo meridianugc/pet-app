@@ -3,7 +3,7 @@
 Blender's space here: the street runs toward -y, z is up, metres. bake.py lights it, pack.py writes it for the game.
 Pieces are filed by material and by how far down the street they are, so what's behind you isn't drawn.
 """
-import math, random, numpy as np
+import math, random, sys, numpy as np
 from scipy.spatial import ConvexHull
 from shapely.geometry import Polygon, box as sbox, Point
 from shapely.ops import unary_union
@@ -19,17 +19,23 @@ off = (0.0, 0.0)
 
 def rgb(h, k=1.0): return tuple(min(1, int(h[i:i+2], 16) / 255 * k) for i in (1, 3, 5))
 
+CITY = 'city' in sys.argv      # the same street standing in the whole city (city.py): the square, not a dead end, past its end
+force = None        # a band of its own for what's far off, so what's near keeps its fine steps
 mapped = False      # True while laying walls, floors and ground: those get light at 5 cm steps, the rest at their corners
 def put(mat, tri, col, nor=None, small=False, uv=None, shift=None):
     "tri: n*3*3 corners. nor the same shape for round things, flat otherwise"
     tri = np.asarray(tri, float).reshape(-1, 3, 3)
     n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); l = np.linalg.norm(n, axis=1); ok = l > 1e-9
     tri, n, l = tri[ok], n[ok], l[ok]; n = n / l[:, None]
+    if nor is not None and uv is None:      # with its normals given, a corner the wrong way round is turned to face them
+        nor = np.asarray(nor, float).reshape(-1, 3, 3).copy(); q = np.flatnonzero(ok)[(n * nor[ok].mean(1)).sum(1) < -.02]; w = (n * nor[ok].mean(1)).sum(1) < -.02; tri[w] = tri[w][:, ::-1]; n[w] *= -1; nor[q] = nor[q][:, ::-1]
+        if np.ndim(col) == 3: col = np.asarray(col).copy(); col[q] = col[q][:, ::-1]
     if not len(tri): return
     N = np.repeat(n[:, None], 3, 1) if nor is None else np.asarray(nor, float).reshape(-1, 3, 3)[ok]
     a = np.abs(n); ax = np.where(a[:, 2] > .72, 2, np.where(a[:, 0] >= a[:, 1], 0, 1))      # which way the surface is laid on
     c = np.broadcast_to(np.asarray(col, float), (len(tri), 3, 3)) if np.ndim(col) < 3 else np.asarray(col)[ok]
     b = np.clip(((Y0 - tri[:, :, 1].mean(1)) // BAND).astype(int), 0, 6)
+    if force is not None: b[:] = force
     for k in np.unique(b): m = b == k; parts.setdefault((mat, int(k), 'map' if mapped else 'small' if small else 'big'), []).append((tri[m], N[m], ax[m], c[m]))
 
 # ---------- shapes ----------
@@ -66,6 +72,10 @@ def cbox(c, s, mat, col, r=(0, 0, 0), ch=.02, small=False, jit=0, rnd=None, shif
                     nj = np.zeros(3); nj[j] = a; nk = np.zeros(3); nk[k] = b; g = [nj, nj, nk, nk]
                     if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), nj + nk) < 0: p, g = p[::-1], g[::-1]
                     T += [[p[0], p[1], p[2]], [p[0], p[2], p[3]]]; N += [[g[0], g[1], g[2]], [g[0], g[2], g[3]]]
+    if ch > .0205:      # the corners themselves, once they're big enough to see through
+        for e in np.array(np.meshgrid((-1, 1), (-1, 1), (-1, 1))).T.reshape(-1, 3):
+            if any(i * 2 + (e[i] > 0) in sk for i in range(3)): continue
+            p = [np.where(np.arange(3) == i, e * s, e * (s - ch)) for i in range(3)]; p = p if np.prod(e) > 0 else p[::-1]; T += [p]; N += [[e / 3 ** .5] * 3]
     T = np.array(T); N = np.array(N)
     if jit and rnd is not None:
         g = np.random.default_rng(rnd.randrange(1 << 30)); key = np.sign(T).astype(int); J = g.normal(0, jit, (3, 3, 3, 3)); T = T + J[key[..., 0] + 1, key[..., 1] + 1, key[..., 2] + 1]
@@ -78,7 +88,7 @@ def tube(pts, r, mat, col, n=6, small=True, caps=False):
         x = np.cross(d[i], up); x /= np.linalg.norm(x) + 1e-9; y = np.cross(x, d[i]); up = y; a = np.arange(n) * 2 * math.pi / n; k = np.cos(a)[:, None] * x + np.sin(a)[:, None] * y; V.append(pts[i] + k * r[i]); NN.append(k)
     grid(np.array(V), mat, col, np.array(NN), small, wrap=True)
     if caps:
-        for e, s in ((0, 1), (m - 1, -1)): v = V[e]; put(mat, [[pts[e], v[(i + 1) % n], v[i]][::s] for i in range(n)], col, small=small)
+        for e, s in ((0, 1), (m - 1, -1)): v = V[e]; put(mat, [[pts[e], v[(i + 1) % n], v[i]][::-s] for i in range(n)], col, small=small)
 
 def grid(P, mat, col, N=None, small=False, wrap=False, both=False, uv=None):
     "a sheet of points a*b, smooth"
@@ -335,7 +345,7 @@ def hesco(x, y, w, d, h, seed=1):
     u, v = np.meshgrid(np.linspace(-1, 1, 9), np.linspace(-1, 1, 5), indexing='ij'); z = h - .04 + .13 * (1 - np.maximum(np.abs(u), np.abs(v)) ** 3) + .05 * noise2(u * 4 + 5, v * 4 + 5, seed); grid(np.stack([x + u * w / 2 * .97, y + v * d / 2 * .92, z], 2), 'dirt', rgb('#8B7A5C')); solid.append((x - w / 2, x + w / 2, y - d / 2, y + d / 2))
 
 def drum(x, y, col, lie=None, seed=1):
-    pr = [(0, .02), (.27, 0), (.29, .02), (.285, .28), (.30, .30), (.285, .32), (.285, .57), (.30, .59), (.285, .61), (.29, .86), (.27, .88), (0, .86)]; a = np.linspace(0, 2 * math.pi, 17); P = np.array([[(q * math.cos(t), q * math.sin(t), z) for t in a] for q, z in pr]); R = rot(0, math.pi / 2, lie) if lie is not None else np.eye(3); P = (P - (0, 0, .44 if lie is not None else 0)) @ R.T + (x, y, .29 if lie is not None else 0); grid(P, 'metal', rgb(col)); solid.append((x - .3, x + .3, y - .3, y + .3))
+    pr = [(0, .02), (.27, 0), (.29, .02), (.285, .28), (.30, .30), (.285, .32), (.285, .57), (.30, .59), (.285, .61), (.29, .86), (.27, .88), (0, .86)]; a = np.linspace(0, 2 * math.pi, 17); P = np.array([[(q * math.cos(t), q * math.sin(t), z) for t in a[::-1]] for q, z in pr]); R = rot(0, math.pi / 2, lie) if lie is not None else np.eye(3); P = (P - (0, 0, .44 if lie is not None else 0)) @ R.T + (x, y, .29 if lie is not None else 0); grid(P, 'metal', rgb(col)); solid.append((x - .3, x + .3, y - .3, y + .3))
 
 def tyre(x, y, z, r=(0, 0, 0)):
     a = np.linspace(0, 2 * math.pi, 19); b = np.linspace(0, 2 * math.pi, 9); u, v = np.meshgrid(a, b, indexing='ij'); R = rot(*r); P = np.stack([(.26 + .10 * np.cos(v)) * np.cos(u), (.26 + .10 * np.cos(v)) * np.sin(u), .11 * np.sin(v)], 2); grid(P @ R.T + (x, y, z), 'metal', rgb('#1E1D1B'))
@@ -352,7 +362,7 @@ def wire(a, b, sag, r=.012, n=10): a, b = np.array(a, float), np.array(b, float)
 def ground():
     global mapped
     mapped = True
-    ys = np.arange(Y0 + 12, Y1 - 40, -.6); xs = np.concatenate([np.arange(-7.4, 7.41, .57)]); X, Y = np.meshgrid(xs, ys); 
+    ys = np.arange(Y0 - .1 if CITY else Y0 + 12, Y1 - (6 if CITY else 40), -.6); xs = np.concatenate([np.arange(-7.4, 7.41, .57)]); X, Y = np.meshgrid(xs, ys); 
     road = np.abs(X) < 5.2; n = noise2(X * .55 + 40, Y * .55 + 200, 7, 4); m = noise2(X * .16 + 9, Y * .16 + 90, 5, 3); Z = (n - .5) * .055; drift = np.clip((np.abs(X) - 5.6) / 1.7, 0, 1) ** 2; Z = Z + drift * .06 * m + np.where(road, 0, .03)
     sand = np.clip((m - .45) * 4, 0, 1) * .7 + drift * .6; c = np.array(rgb('#7E776A')) * (1 - .0) ; col = c * (.86 + .3 * n[..., None])
     grid(np.stack([X, Y, Z], 2), 'road', col)
@@ -366,8 +376,8 @@ def ground():
             y -= 1
     # dirt behind the houses, in the alleys and out to the hills
     mapped = True
-    for x0, x1, k in ((-46, -19.5, 14), (-19.5, -7.4, 10), (7.4, 19.5, 10), (19.5, 46, 14)):
-        X, Y = np.meshgrid(np.linspace(x0, x1, k), np.linspace(Y0 + 30, Y1 - 60, 90)); Z = (noise2(X * .3 + 60, Y * .3 + 300, 11, 3) - .5) * .07; grid(np.stack([X, Y, Z], 2), 'dirt', np.array(rgb('#93816A')) * (.8 + .4 * noise2(X * .2 + 60, Y * .2 + 200, 12, 3))[..., None])
+    for x0, x1, k in ((-19.5, -7.4, 10), (7.4, 19.5, 10)) if CITY else ((-46, -19.5, 14), (-19.5, -7.4, 10), (7.4, 19.5, 10), (19.5, 46, 14)):
+        X, Y = np.meshgrid(np.linspace(x0, x1, k), np.linspace(*((Y0 - .1, Y1 + 1.2) if CITY else (Y0 + 30, Y1 - 60)), 90)); Z = (noise2(X * .3 + 60, Y * .3 + 300, 11, 3) - .5) * .07; grid(np.stack([X, Y, Z], 2), 'dirt', np.array(rgb('#93816A')) * (.8 + .4 * noise2(X * .2 + 60, Y * .2 + 200, 12, 3))[..., None])
 
     mapped = False
 
@@ -415,9 +425,11 @@ def street():
         drum(s * 9.6, y0 - .8, '#3F5A66', seed=1); drum(s * 10.3, y0 - .7, '#7A3A2A'); drum(s * 12.8, y1 + 1.1, '#5A5A50', lie=.4); crate(s * 14.5, y0 - .9, .1); crate(s * 14.6, y0 - .9, .25, (.7, .5, .45), .55); tyre(s * 11.8, y1 + .7, .11); tyre(s * 11.9, y1 + .75, .33); solid.append((s * 14.5 - .5, s * 14.5 + .5, y0 - 1.3, y0 - .5)); solid.append((s * 11.8 - .4, s * 11.8 + .4, y1 + .3, y1 + 1.1))
         for q in range(2): wire((s * (8 + q * 5), y0, 5.6 - q), (s * (10 + q * 5), y1, 6.0), .5)
     # behind you: baskets of dirt and T-walls, so the street plainly ends there
-    for x in (-6.2, -3.4, 3.4, 6.2): hesco(x, 20.0, 2.3 if abs(x) > 4 else 2.5, 1.2, 2.1, seed=int(x * 10) + 99)
-    for x in np.arange(-6.8, 7, 1.52): R = random.Random(int(x * 7)); cbox((x, 22.6, 1.9), (1.46, .26, 3.8), 'concrete', rgb('#A59C8A', R.uniform(.9, 1.05)), (0, R.gauss(0, .008), 0), ch=.05); cbox((x, 22.6, .22), (1.46, 1.1, .44), 'concrete', rgb('#A59C8A'), ch=.08)
-    solid.append((-8, 8, 22, 24))
+    for x in (-6.2, 6.2) if CITY else (-6.2, -3.4, 3.4, 6.2): hesco(x, 20.0, 2.3 if abs(x) > 4 else 2.5, 1.2, 2.1, seed=int(x * 10) + 99)
+    for x in np.arange(-6.8, 7, 1.52):
+        if CITY and abs(x) < 4.6: continue           # the way out to the base (base.py)
+        R = random.Random(int(x * 7)); cbox((x, 22.6, 1.9), (1.46, .26, 3.8), 'concrete', rgb('#A59C8A', R.uniform(.9, 1.05)), (0, R.gauss(0, .008), 0), ch=.05); cbox((x, 22.6, .22), (1.46, 1.1, .44), 'concrete', rgb('#A59C8A'), ch=.08)
+    solid.extend([(-8, -4, 22, 24), (4, 8, 22, 24)] if CITY else [(-8, 8, 22, 24)])
     # cover, near to far
     bags(-2.9, 9.3, math.pi / 2, 3.4, 4, 5); bags(4.2, 7.6, math.pi / 2, 2.8, 4, 6)
     barrier(1.9, -4.7, 1.5, 1); barrier(3.98, -4.55, 1.62, 2); barrier(-2.7, -8.3, 1.35, 3); barrier(-4.9, -8.0, 1.6, 4)
@@ -427,8 +439,9 @@ def street():
     heap(5.6, -54.0, 2.3, 3.2, 1.2, 210, 17, .7); barrier(-1.5, -52.6, 1.5, 8); barrier(-3.6, -52.9, 1.72, 9); barrier(.9, -62.5, 1.38, 10); heap(-5.9, -66.5, 2.0, 3.0, 1.0, 180, 19, .6)
     bags(3.4, -71.0, 1.7, 3.0, 4, 11); bags(-1.6, -77.8, 1.5, 3.4, 5, 12); barrier(-4.6, -78.4, 1.6, 11); barrier(5.2, -82.0, 1.5, 12); heap(6.0, -90.0, 2.2, 3.4, 1.1, 190, 23, .7)
     # the far end: a whole house came down across the street
-    heap(-3.6, -105.0, 5.2, 4.2, 3.0, 420, 31, 1.1); heap(3.9, -106.0, 5.0, 4.6, 3.6, 420, 32, 1.2); heap(0, -101.0, 7.0, 2.2, .8, 220, 33, .6, block=False); solid.append((-8, 8, -112, -102.4))
-    for x, y, z, r_ in ((-2.5, -103.5, 1.9, (.5, .25, .3)), (3.2, -104, 2.4, (.42, -.3, -.5)), (.6, -105.5, 3.0, (.7, .1, 1.2))): cbox((x, y, z), (3.4, 2.7, .22), 'concrete', rgb('#A39A88'), r_, ch=.03, jit=.06, rnd=random.Random(int(x * 9)))
+    if CITY: heap(-4.6, -105.0, 3.4, 4.2, 2.6, 420, 31, 1.1)          # one side is open: on to the square
+    else: heap(-3.6, -105.0, 5.2, 4.2, 3.0, 420, 31, 1.1); heap(3.9, -106.0, 5.0, 4.6, 3.6, 420, 32, 1.2); heap(0, -101.0, 7.0, 2.2, .8, 220, 33, .6, block=False); solid.append((-8, 8, -112, -102.4))
+    for x, y, z, r_ in ((-4.5, -103.5, 1.7, (.5, .25, .3)),) if CITY else ((-2.5, -103.5, 1.9, (.5, .25, .3)), (3.2, -104, 2.4, (.42, -.3, -.5)), (.6, -105.5, 3.0, (.7, .1, 1.2))): cbox((x, y, z), (3.4, 2.7, .22), 'concrete', rgb('#A39A88'), r_, ch=.03, jit=.06, rnd=random.Random(int(x * 9)))
     # small stuff everywhere: stones, bricks, paper
     r = random.Random(77)
     for i in range(640):
@@ -448,7 +461,8 @@ def street():
         t = .12 + i * .11; p = a + (b - a) * t - (0, 0, .7 * 4 * t * (1 - t)); w = r.uniform(.6, 1.1); h = r.uniform(.7, 1.3); u, v = np.meshgrid(np.linspace(0, 1, 7), np.linspace(0, 1, 6), indexing='ij'); d = (b - a) / np.linalg.norm(b - a); P = p + d * (u * w)[..., None] + np.stack([0 * u, .10 * np.sin(u * 7 + i) * v + .12 * v * v, -h * v], 2); grid(P, 'cloth', rgb(r.choice(('#B9B09A', '#7A2F28', '#2F5963', '#8A7A52', '#A8A296'))), small=True, both=True)
 
 def build():
-    ground(); street(); far()
+    ground(); street()
+    if not CITY: far()
     return parts, solid
 
 if __name__ == '__main__':

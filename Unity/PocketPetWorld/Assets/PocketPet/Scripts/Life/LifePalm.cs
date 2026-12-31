@@ -148,7 +148,8 @@ namespace PocketPet
         Vector3 BoatLanding()
         {
             if (MyCar != null && MyCar == gondola) return Aurelia.GondolaDock;
-            if (MyCar != null && MyCar == skBoat) return ShoreNear(MyCar.transform.position);
+            if (MyCar != null && MyCar == steed) return SteedSide();
+            if (MyCar != null && (MyCar == skBoat || MyCar == storyBoat)) return ShoreNear(MyCar.transform.position);
             int i = crafts.IndexOf(MyCar);
             return i >= 0 ? craftHome[i].stand : Town.MarinaDesk + new Vector3(0, 0, -3);
         }
@@ -261,7 +262,7 @@ namespace PocketPet
         {
             if (crafts.Count == 0) return;
             float dt = Time.deltaTime;
-            BikesTick(dt);
+            BikesTick(dt); YourBoatsTick();
             // The wetsuit rider on whatever you're driving from the marina.
             foreach (var c in crafts)
             {
@@ -270,7 +271,7 @@ namespace PocketPet
                 if (r != null) r.gameObject.SetActive(boating && InCar && MyCar == c);
             }
             // A white wake behind boats under way.
-            if (boating && InCar && MyCar != null && Mathf.Abs(MyCar.Speed) > 2)
+            if (boating && InCar && MyCar != null && MyCar != steed && Mathf.Abs(MyCar.Speed) > 2)
             {
                 wakeClock -= dt;
                 if (wakeClock <= 0)

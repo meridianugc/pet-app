@@ -55,7 +55,7 @@ namespace PocketPet
             void Add(string name, string icon, int section, Vector3 at, float yaw, int level = 0, float pitch = 0, params Vector3[] way) =>
                 l.Add(new WareSpot { Name = name, Icon = icon, Section = section, At = at, Yaw = yaw, Level = level, Pitch = pitch, Way = way });
             for (int i = 0; i < 3; i++) Add("Platform " + (i + 1), "glowing-star", 2, V(12 + i * 8, 0.32f, 13.6f), 180, 0, 0, V(12 + i * 8, 0, 9.6f), aisle, turn, on);
-            for (int i = 0; i < 2; i++) Add("Show ramp " + (i + 1), "trophy", 1, V(34.3f + i * 4.6f, 0.62f, 16f), 180, 0, 11, i == 0 ? new[] { V(34.3f, 0, 12.2f), V(36.9f, 0, 10.9f), V(39.3f, 0, 9.6f) } : new[] { V(39.3f, 0, 11.0f) });
+            for (int i = 0; i < 2; i++) Add("Show ramp " + (i + 1), "trophy", 1, V(34.3f + i * 4.6f, (RampLo + RampHi) / 2, 16f), 180, 0, Mathf.Atan2(RampHi - RampLo, RampLong) * Mathf.Rad2Deg, i == 0 ? new[] { V(34.3f, 0, 12.2f), V(36.9f, 0, 10.9f), V(39.3f, 0, 9.6f) } : new[] { V(39.3f, 0, 11.0f) });
             for (int i = 0; i < 5; i++) Add("Front row " + (i + 1), "automobile", 1, V(10 + i * 4, 0, 3.9f), 0, 0, 0, V(10.6f + i * 4, 0, 8.4f), aisle, turn, on);
             for (int i = 0; i < 4; i++) Add("Track bay " + (i + 1), "racing-car", 1, V(3.7f, 0, 5.2f + i * 3.7f), 66, 0, 0, V(7.6f, 0, 7.4f + i * 2.6f), V(14, 0, 9.3f), aisle, turn, on);
             for (int i = 0; i < 6; i++) Add("Stack " + (i + 1) + ", floor", "building-construction", 4, V(5 + i * 3.4f, 0, 23.6f), 180, 0, 0, V(5.6f + i * 3.4f, 0, 19f), V(30, 0, 18.4f), V(31.3f, 0, 12.5f), turn, on);
@@ -130,7 +130,7 @@ namespace PocketPet
             fl.Build(root, "Floor paint", false, true).transform.position = O;
             yield return null;
 
-            // ----- Show ramps: polished wedges with a light under the nose -----
+            // ----- Show ramps: polished wedges with lit edges -----
             for (int i = 0; i < 2; i++) { ShowRamp(V(34.3f + i * 4.6f, 0, 16f), graphite, steel, hexGlow); yield return null; }
 
             // ----- Turning platforms -----
@@ -206,7 +206,7 @@ namespace PocketPet
                 var d = WareLayout[i]; var s = new WareSpot { Name = d.Name, Icon = d.Icon, Section = d.Section, Level = d.Level, At = d.At, Yaw = d.Yaw, Pitch = d.Pitch, Way = d.Way };
                 if (d.Section == 2) s.Holder = turning[i];
                 if (d.Level == 1) s.Holder = decks[i - (WareLayout.Count - 6)];
-                s.Mark = Group("Spot " + (i + 1), d.At); if (s.Holder != null) s.Mark.transform.SetParent(s.Holder, true);
+                s.Mark = Group("Spot " + (i + 1), d.At); if (d.Pitch != 0) s.Mark.transform.rotation = Quaternion.Euler(d.Pitch, d.Yaw, 0); if (s.Holder != null) s.Mark.transform.SetParent(s.Holder, true);
                 var mk = new Kit(); FlatRing(mk, hexGlow, V(0, 0.012f, 0), 0.62f, 0.06f, 6); mk.Box(hexGlow, V(0, 0.016f, 0), V(0.42f, 0.008f, 0.07f)); mk.Box(hexGlow, V(0, 0.017f, 0), V(0.07f, 0.008f, 0.42f)); mk.Build(s.Mark.transform, "Empty", false, true);
                 var box = s.Mark.AddComponent<BoxCollider>(); box.center = V(0, 0.5f, 0); box.size = V(2, 1.0f, 4.2f);
                 var fwd = Quaternion.Euler(0, d.Yaw, 0) * Vector3.forward; var stand = d.At + fwd * (d.Section == 2 ? 3.8f : 3.2f); stand.y = 0;
@@ -274,13 +274,15 @@ namespace PocketPet
             }
         }
 
+        /// The wedge a show car stands on. Its spot takes height and tilt from these: nose down toward the aisle, so it can roll straight off.
+        public const float RampLo = 0.02f, RampHi = 1.0f, RampLong = 5.0f;
         void ShowRamp(Vector3 at, Material body, Material steel, Material glow)
         {
-            var k = new Kit(); const float w = 2.5f, l = 5.0f, lo = 0.14f, hi = 1.12f;
-            // A wedge, high end toward the door (-z), so the car is the first thing you see.
-            Vector3 a = V(-w / 2, lo, l / 2), b = V(w / 2, lo, l / 2), c = V(w / 2, hi, -l / 2), d = V(-w / 2, hi, -l / 2), z = Vector3.zero; Vector3 F(Vector3 v) => V(v.x, 0, v.z);
+            var k = new Kit(); const float w = 2.5f, l = RampLong, lo = RampLo, hi = RampHi;
+            // A wedge, high end at the back, low end toward the aisle (-z).
+            Vector3 a = V(-w / 2, hi, l / 2), b = V(w / 2, hi, l / 2), c = V(w / 2, lo, -l / 2), d = V(-w / 2, lo, -l / 2), z = Vector3.zero; Vector3 F(Vector3 v) => V(v.x, 0, v.z);
             k.Face(steel, d, a, b, c, V(1, 1, 0)); k.Face(body, F(d), d, c, F(c), V(1, 1, 0)); k.Face(body, F(b), b, a, F(a), V(1, 1, 0)); k.Face(body, F(a), a, d, F(d), V(1, 1, 0)); k.Face(body, F(c), c, b, F(b), V(1, 1, 0));
-            k.Box(glow, V(0, hi - 0.08f, -l / 2 - 0.02f), V(w - 0.2f, 0.05f, 0.03f), 0, 0.5f, true, true); k.Box(glow, V(0, 0.05f, -l / 2 - 0.02f), V(w - 0.2f, 0.04f, 0.03f), 0, 0.5f, true, true);
+            k.Tube(glow, d, a, 0.022f, 8); k.Tube(glow, c, b, 0.022f, 8); k.Tube(glow, d, c, 0.022f, 8); k.Box(glow, V(0, hi - 0.08f, l / 2 + 0.02f), V(w - 0.2f, 0.05f, 0.03f), 0, 0.5f, true, true);
             k.Build(root, "Show ramp", true, true).transform.position = O + at;
         }
 
@@ -348,7 +350,7 @@ namespace PocketPet
                 for (int s = 0; s < 5; s++) d.Box(s % 2 == 0 ? yellow : dark, V(-e * (hw / 2 - 0.06f), 0.3f + s * 0.46f, -0.045f), V(0.1f, 0.46f, 0.02f)); d.Build(leaf, "Leaf", true, true);
                 if (e < 0) WareDoorLeft = leaf; else WareDoorRight = leaf;
             }
-            Town.Sign(P(WareDoorAt, WareDoorH + 0.42f, D - 0.05f), 180, "CAR WAREHOUSE", "#1B1E24", 2.1f, 0.3f, root);
+            Town.Sign(P(WareDoorAt, WareDoorH + 0.42f, D - 0.1f), 180, "CAR WAREHOUSE", "#1B1E24", 2.1f, 0.3f, root);
             var box = g.AddComponent<BoxCollider>(); box.center = V(0, 1.2f, -0.05f); box.size = V(WareDoorW, 2.4f, 0.5f);
             VaultWareDoor = MakeThing(g, "waredoor", "Warehouse doors", V(WareDoorAt, 0, D - 1.3f), 0);
         }

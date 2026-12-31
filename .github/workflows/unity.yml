@@ -12,6 +12,15 @@ on:
       - "Unity/**"
       - ".github/workflows/unity.yml"
   workflow_dispatch:
+    inputs:
+      target:
+        description: "simulator (with pictures) or device (only makes the Xcode project, for a TestFlight's from_run)"
+        type: string
+        default: simulator
+      from_run:
+        description: "Only see whether the simulator game of this run opens; builds nothing new"
+        type: string
+        default: ""
   workflow_call:
     inputs:
       target:
@@ -20,6 +29,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   # A build started by hand has its own place, so a newer one never cancels it.
@@ -32,6 +42,7 @@ env:
 jobs:
   export:
     name: Export Xcode project
+    if: ${{ (inputs.from_run || '') == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -87,8 +98,8 @@ jobs:
   screens:
     name: Screenshots on the simulator
     needs: export
-    if: ${{ (inputs.target || 'simulator') == 'simulator' }}
-    runs-on: macos-26
+    if: ${{ !cancelled() && (inputs.target || 'simulator') == 'simulator' && (needs.export.result == 'success' || (inputs.from_run || '') != '') }}
+    runs-on: ${{ (inputs.from_run || '') != '' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -98,6 +109,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: unity-ios-simulator
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Select Xcode
         run: |
@@ -123,6 +136,17 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"
           DATA=$(xcrun simctl get_app_container "$DEVICE" com.meridianugc.pocketpet data)
+          if [ -n "${{ inputs.from_run }}" ]; then
+            # Only: does it open? Two and a half minutes, two pictures.
+            du -sm "$APP" "$APP"/Data "$APP"/Frameworks/UnityFramework.framework/Data 2>/dev/null || true
+            xcrun simctl launch --console-pty "$DEVICE" com.meridianugc.pocketpet > "$RUNNER_TEMP/game.log" 2>&1 &
+            mkdir -p docs/screens/game
+            sleep 60;  xcrun simctl io "$DEVICE" screenshot docs/screens/game/opens-60s.png
+            sleep 120; xcrun simctl io "$DEVICE" screenshot docs/screens/game/opens-180s.png
+            tail -c 6000 "$RUNNER_TEMP/game.log"
+            xcrun simctl spawn "$DEVICE" launchctl list | grep pocketpet || { echo "::error::The game is not running any more."; exit 1; }
+            exit 0
+          fi
           mkdir -p "$DATA/Documents" && touch "$DATA/Documents/shots.flag"
           xcrun simctl launch --console-pty "$DEVICE" com.meridianugc.pocketpet > "$RUNNER_TEMP/game.log" 2>&1 &
           for i in $(seq 1 1300); do
@@ -131,6 +155,9 @@ jobs:
           done
           xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/last.png" || true
           grep -E "PocketPet|Exception|Error" "$RUNNER_TEMP/game.log" | head -60 || true
+          # A game that ended by itself says why here.
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -2); do echo "== $f"; head -c 6000 "$f"; echo; done
+          tail -c 3000 "$RUNNER_TEMP/game.log" || true
           mkdir -p docs/screens/game
           rm -f docs/screens/game/*.png
           cp "$DATA/Documents/shots/"*.png docs/screens/game/ 2>/dev/null || cp "$RUNNER_TEMP/last.png" docs/screens/game/last.png

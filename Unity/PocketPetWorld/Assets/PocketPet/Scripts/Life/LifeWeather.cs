@@ -47,7 +47,7 @@ namespace PocketPet
         }
 
         /// Under a tunnel's roof there's no rain either.
-        bool Indoors(Vector3 cam) => Town != null && (cam.y < 7 && (Town.TunnelBox.Contains(new Vector2(cam.x, cam.z)) || CargoTunnel.Under(cam) || Basement.Under(cam)) || Mtn.InTube(cam) || (cam.z < -5000 ? Abroad.TunnelAt(cam) != null : cam.y < 6 && WestDive.InTube(cam.x, cam.z, out float side) && Mathf.Abs(side) < Town.WestTubeHalf));
+        bool Indoors(Vector3 cam) => Town != null && (cam.y < 7 && (Town.TunnelBox.Contains(new Vector2(cam.x, cam.z)) || CargoTunnel.Under(cam) || Basement.Under(cam)) || Vessel.Under(cam) || Mtn.InTube(cam) || (cam.z < -5000 ? Abroad.TunnelAt(cam) != null : cam.y < 6 && WestDive.InTube(cam.x, cam.z, out float side) && Mathf.Abs(side) < Town.WestTubeHalf));
 
         void PlaceSounds(float hour, bool room)
         {
@@ -64,7 +64,7 @@ namespace PocketPet
             {
                 string id = Abroad.Here.Id;
                 if (id == "norrland") { woods = 1; day *= 0.4f; night = 0; }
-                else if (id == "west") { var q = West.S(x, z); float surf = q.y - West.SeaEdge - West.C(q.x); sea = surf < 0 ? 1 : Near(surf, 230); city = 0.55f * Near(Mathf.Max(0, -760 - q.x), 200); hood = 0.35f; }
+                else if (id == "west") { var q = West.S(x, z); float surf = q.y - West.SeaEdge - West.C(q.x); sea = surf < 0 ? 1 : Near(surf, 230); city = West.InLA(q.x, q.y) ? 1 : 0.55f * Near(Mathf.Max(0, -760 - q.x), 200); hood = 0.35f; }
                 else { city = 0.6f; hood = 0.5f; }
             }
             else if (Mtn.Snowy(p)) { woods = 1; night *= 0; if (Mtn.Valley.Contains(new Vector2(x, z))) woods = 0.75f; }

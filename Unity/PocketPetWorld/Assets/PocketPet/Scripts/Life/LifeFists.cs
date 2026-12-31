@@ -31,7 +31,7 @@ namespace PocketPet
         int FightLevel => Skills.Level(Save.skills[(int)Skill.Fighting]);
         int FitLevel => Skills.Level(Save.skills[(int)Skill.Fitness]);
         bool Punching => fistMove != FistHands.Move.None && Time.time < fistFrom + fistFor;
-        bool FistFree => !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping && !garageRide && !onCoaster && !dying && !Deployed && !rangeOn && You.Current == null && !You.Sitting && !You.Lying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming) && !HandsBusy && rollLeft <= 0 && vaultAt < 0 && !Leaping;
+        bool FistFree => !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && Hud.Walking && creator == null && !Sniping && !garageRide && !onCoaster && !dying && !Deployed && !rangeOn && You.Current == null && !You.Sitting && !You.Lying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming) && !HandsBusy && rollLeft <= 0 && vaultAt < 0 && !Leaping;
         FistHands Mine => FistHands.On(You.Look);
 
         static readonly string[] Taunts = { "Come on, then!", "You picked the wrong one.", "That all you got?", "Let's go!", "Oh, you want some?" };
@@ -153,7 +153,7 @@ namespace PocketPet
         /// The closest person in front of you: somebody you're already fighting first, then anybody.
         Scuffle InReach(float reach, float wide, out Avatar any)
         {
-            any = null; Scuffle best = null; float score = float.MaxValue; var me = You.transform.position; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
+            any = null; Scuffle best = null; float score = float.MaxValue; var me = YouAt; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
             foreach (var b in brawls)
             {
                 if (b.Who == null || b.Beaten || b.Now == Scuffle.Do.Fly) continue;
@@ -172,7 +172,7 @@ namespace PocketPet
 
         void PunchLands()
         {
-            fistDone = true; var arm = Mine.Held; var m = fistMove; var me = You.transform.position; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
+            fistDone = true; var arm = Mine.Held; var m = fistMove; var me = YouAt; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
             if (m == FistHands.Move.Toss) { TossArm(way); return; }
             float reach = arm != null && m != FistHands.Move.Shove ? arm.Kind.Reach : m == FistHands.Move.Shove ? 1.5f : 1.32f, wide = arm != null ? 62 : 48;
             var b = InReach(reach, wide, out var a);
@@ -216,7 +216,7 @@ namespace PocketPet
         {
             var arm = Mine.Held; if (arm == null) return; Mine.Lose(); var from = arm.transform.position; Sfx("punch_air_b", 0.5f);
             var goal = InReach(9, 26, out var a); var to = a != null ? BodyParts.Of(a).Head - Vector3.up * 0.1f : from + way * 10; float time = Mathf.Max(0.16f, Flat(to - from).magnitude / 13);
-            arm.Fly(You.transform.position.y, (to - from) / time - Physics.gravity * time / 2, (p, v) =>
+            arm.Fly(YouAt.y, (to - from) / time - Physics.gravity * time / 2, (p, v) =>
             {
                 foreach (var q in Avatar.Live)
                 {
@@ -231,7 +231,7 @@ namespace PocketPet
 
         void HitFoeByHand(Foe f, float dmg, FistHands.Move m, Makeshift arm)
         {
-            var parts = BodyParts.Of(f.Body); var from = You.transform.position + Vector3.up * 1.4f; var dir = (parts.Head - from).normalized; lastShotFrom = from; lastShotPower = 0.7f; f.HitAt = parts.Head; f.HitDir = dir; f.HitPower = 0.6f; f.HitPart = BodyParts.Part.Chest; f.HurtAt = f.Engaged = Time.time; f.Place = You.transform.position;
+            var parts = BodyParts.Of(f.Body); var from = YouAt + Vector3.up * 1.4f; var dir = (parts.Head - from).normalized; lastShotFrom = from; lastShotPower = 0.7f; f.HitAt = parts.Head; f.HitDir = dir; f.HitPower = 0.6f; f.HitPart = BodyParts.Part.Chest; f.HurtAt = f.Engaged = Time.time; f.Place = YouAt;
             bool blind = f.Calm && Vector3.Dot(f.Body.transform.forward, dir) > 0; f.Hp -= dmg * (blind ? 2.2f : 0.8f); Sfx(arm != null ? arm.Kind.Hit : dmg > 14 ? "punch_big" : "punch", 0.85f); WoundPose.On(f.Body).Jolt(dir, 0.9f); Stagger(f.Body, dir, 2);
             f.NextShot = Mathf.Max(f.NextShot, Time.time + (m == FistHands.Move.Shove ? 1.4f : 0.75f)); f.StaggerUntil = Time.time + 0.5f; f.StaggerDir = Flat(dir).normalized; TrainFight(2); Noise(f.Pos, 6); quietShot = true;
             if (f.Team == 1 && Save.wanted < 2) { Save.wanted = 2; Toast("You hit a cop. They won't be gentle now.", true); }
@@ -243,14 +243,14 @@ namespace PocketPet
         /// A punch bag, wherever there is one: it's how you get better without anybody getting hurt.
         bool HitBag(float reach, Vector3 way, FistHands.Move m)
         {
-            var bag = NearBag(reach + 0.35f); if (bag == null || Vector3.Angle(way, Flat(bag.transform.position - You.transform.position)) > 60) return false;
+            var bag = NearBag(reach + 0.35f); if (bag == null || Vector3.Angle(way, Flat(bag.transform.position - YouAt)) > 60) return false;
             chain.Add(m); chainAt = Time.time; Sfx("bag_hit", 0.8f); Rig.KickBy(0.2f, Random.Range(-0.25f, 0.25f)); TrainFight(1.6f); Save.skills[(int)Skill.Fitness] += 0.4f; Save.needs[(int)Need.Energy] = Mathf.Max(5, Save.needs[(int)Need.Energy] - 0.05f); bag.Hit(way, PunchDamage(m)); return true;
         }
 
         /// The nearest punch bag that close to you, wherever it hangs.
         BagSway NearBag(float reach)
         {
-            BagSway best = null; float near = reach * reach; var me = You.transform.position;
+            BagSway best = null; float near = reach * reach; var me = YouAt;
             foreach (var b in BagSway.Live) { var to = b.transform.position - me; if (Mathf.Abs(to.y) > 2.5f) continue; float d = Flat(to).sqrMagnitude; if (d < near) { near = d; best = b; } }
             return best;
         }
@@ -311,7 +311,7 @@ namespace PocketPet
             Save.knockedOut++; Won(b, 12); Remember(b.Who, "beat", 1); Save.heat = Mathf.Min(100, Save.heat + (b.TheyBegan ? 0 : 1)); if (!b.TheyBegan) Witnessed(b.Pos, 6, false);
         }
 
-        System.Collections.IEnumerator Thud(Avatar a) { yield return new WaitForSeconds(0.5f); if (a != null) Sfx("body_fall", 0.8f * Mathf.Clamp01(1.05f - (a.transform.position - You.transform.position).magnitude / 25)); }
+        System.Collections.IEnumerator Thud(Avatar a) { yield return new WaitForSeconds(0.5f); if (a != null) Sfx("body_fall", 0.8f * Mathf.Clamp01(1.05f - (a.transform.position - YouAt).magnitude / 25)); }
 
         /// By the shirt, round, and away.
         void Throw()
@@ -340,7 +340,7 @@ namespace PocketPet
 
         void HitYou(Scuffle b, float dmg, FistHands.Move m, Makeshift arm)
         {
-            var dir = Flat(You.transform.position - b.Pos).normalized; bool faces = Vector3.Dot(You.transform.forward, -dir) > 0.25f; var parts = BodyParts.Of(You.Look); fistUpUntil = Time.time + 9;
+            var dir = Flat(YouAt - b.Pos).normalized; bool faces = Vector3.Dot(You.transform.forward, -dir) > 0.25f; var parts = BodyParts.Of(You.Look); fistUpUntil = Time.time + 9;
             if (m == FistHands.Move.Shove)
             {
                 yourPush = dir * (fistBlock && faces ? 1 : 2.8f); reelUntil = Time.time + 0.4f; WoundPose.On(You.Look).Jolt(dir, 0.7f); Rig.KickBy(1.2f, Random.Range(-1f, 1f)); Sfx("impactSoft_medium_001", 0.75f); if (collar == b) LetGoCollar(false); return;
@@ -369,7 +369,7 @@ namespace PocketPet
         {
             var shade = Ui.Panel("Out cold", Hud.Root, new Color(0, 0, 0, 0)); shade.sprite = null; shade.raycastTarget = false; Ui.Stretch(shade.rectTransform);
             for (float t = 0; t < 2.6f; t += Time.deltaTime) { shade.color = new Color(0, 0, 0, Mathf.Clamp01((t - 1.5f) / 0.9f)); yield return null; }
-            var at = You.transform.position; Gore.GetUp(You.Look, false); You.Place(at, You.transform.eulerAngles.y); if (StoryOn) { dying = floored = false; fistsOn = false; You.Look.Play("idle", true, true); StoryCaught("You got knocked out"); Destroy(shade.gameObject, 0.6f); yield break; } Save.minute += 25; Save.hp = 34; dying = floored = false; fistsOn = false; yourPush = Vector3.zero; You.Look.Play("idle", true, true);
+            var at = YouAt; Gore.GetUp(You.Look, false); You.Place(at, You.transform.eulerAngles.y); if (StoryOn) { dying = floored = false; fistsOn = false; You.Look.Play("idle", true, true); StoryCaught("You got knocked out"); Destroy(shade.gameObject, 0.6f); yield break; } Save.minute += 25; Save.hp = 34; dying = floored = false; fistsOn = false; yourPush = Vector3.zero; You.Look.Play("idle", true, true);
             foreach (var b in brawls.ToArray()) if (!b.Beaten) Release(b, Scared.Doing.Watch, 0);
             for (float t = 0; t < 1.8f; t += Time.deltaTime) { float k = Mathf.Clamp01(t / 1.8f); shade.color = new Color(0, 0, 0, (1 - k) * (0.75f + 0.25f * Mathf.Cos(k * 16))); yield return null; }
             Destroy(shade.gameObject); Hud.Say("Ow. How long was I out?");
@@ -382,7 +382,7 @@ namespace PocketPet
         /// Done with you. They go back to what they were doing, in whatever state they're in.
         void Release(Scuffle b, Scared.Doing how, float quiet)
         {
-            brawls.Remove(b); if (b.Who == null) return; Loose(b); WoundPose.Off(b.Who); GunPose.On(b.Who).Crouch = 0; GunPose.On(b.Who).Strafe = false; b.Who.SetRate(1); if (b.Hold != null) b.Hold.Free(how, You.transform.position, quiet);
+            brawls.Remove(b); if (b.Who == null) return; Loose(b); WoundPose.Off(b.Who); GunPose.On(b.Who).Crouch = 0; GunPose.On(b.Who).Strafe = false; b.Who.SetRate(1); if (b.Hold != null) b.Hold.Free(how, YouAt, quiet);
         }
 
         void ClearBrawls() { foreach (var b in brawls.ToArray()) { if (b.Who != null && b.Who.Limp) Gore.GetUp(b.Who); Release(b, Scared.Doing.Watch, 0); } fistsOn = false; }
@@ -413,7 +413,7 @@ namespace PocketPet
         /// Hands up, you face whoever you're fighting, and the view leans their way a little.
         void FaceThem(float dt)
         {
-            Avatar who = null; float best = 5.5f * 5.5f; var me = You.transform.position;
+            Avatar who = null; float best = 5.5f * 5.5f; var me = YouAt;
             foreach (var b in brawls) if (b.Up && b.Now != Scuffle.Do.Talk) { float d = Flat(b.Pos - me).sqrMagnitude; if (d < best) { best = d; who = b.Who; } }
             Mine.On_ = collar != null ? collar.Who : who ?? fistFor_;
             You.Cap = collar != null ? 0.9f : fistBlock ? 1.5f : Punching ? 2.0f : You.Run ? 99 : 2.7f;
@@ -429,7 +429,7 @@ namespace PocketPet
             if (Time.time < reelUntil && !Leaping) { if (!dying) You.Look.Play("idle", false, true); return true; }
             if (Punching && !fistDone && fistsOn && Mine.On_ != null)
             {
-                var to = Flat(Mine.On_.transform.position - You.transform.position); float d = to.magnitude;
+                var to = Flat(Mine.On_.transform.position - YouAt); float d = to.magnitude;
                 float near = Mine.Held != null || fistMove == FistHands.Move.Shove ? 1.0f : 0.8f; if (d > near && d < 2.3f) You.transform.position += You.Slide(to / d * Mathf.Min(d - near, 3.1f * dt));
             }
             return false;
@@ -444,7 +444,7 @@ namespace PocketPet
         void BrawlTick(Scuffle b, float dt)
         {
             if (b.Who == null) { brawls.Remove(b); return; }
-            float now = Time.time, age = now - b.Since; var who = b.Who; var me = You.transform.position; var to = Flat(me - b.Pos); float d = to.magnitude; var toward = d > 0.02f ? to / d : who.transform.forward; var h = Hands(b); var pose = WoundPose.On(who);
+            float now = Time.time, age = now - b.Since; var who = b.Who; var me = YouAt; var to = Flat(me - b.Pos); float d = to.magnitude; var toward = d > 0.02f ? to / d : who.transform.forward; var h = Hands(b); var pose = WoundPose.On(who);
             if (b.Now == Scuffle.Do.Floor)
             {
                 if (now < b.UpAt) return; bool out_ = b.Beaten; if (out_ && d < 5 && now < b.UpAt + 25) return;        // not while you're standing over them

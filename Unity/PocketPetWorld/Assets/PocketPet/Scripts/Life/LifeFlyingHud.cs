@@ -47,7 +47,7 @@ namespace PocketPet
                 flap.type = cam.type = door.type = Image.Type.Simple;
                 Ui.Place(door.rectTransform, right, right, new Vector2(-316, 128), new Vector2(116, 116));
 
-                MakeBailButton();
+                MakeBailButton(); MakeStuntButton();
 
                 // The two dials.
                 RectTransform Dial(string name, float x, string unit, out Text number, out RectTransform hand)
@@ -121,7 +121,7 @@ namespace PocketPet
         /// Inside, the plane's own gauges tell you how fast and how high.
         void FlyView1(bool inside) { flyCockpit = inside; foreach (var d in flyDials) if (d != null) d.SetActive(!inside || PlaneDark || PlaneBig); flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
 
-        float KnotArc(float knots) => Mathf.Clamp01(knots / (PlaneBig ? 340 : PlaneDark ? 240 : 160));
+        float KnotArc(float knots) => Mathf.Clamp01(knots / (PlaneBig ? flySky.Air.S.Card.knots * 1.08f : PlaneDark ? 240 : 160));
 
         void FlyHudTick(float dt)
         {
@@ -131,7 +131,7 @@ namespace PocketPet
             flyKnotShown = Mathf.Lerp(flyKnotShown, knots, k); flyFeetShown = Mathf.Lerp(flyFeetShown, feet, k);
             flyLever.Set(f.Lever);
             // Green starts where she'll lift off, or in the air a little above where she'd stall.
-            float slow = KnotArc((f.OnGround ? f.LiftSpeed * 0.97f : f.StallSpeed * 1.14f) * FlightModel.ToKnots), fast = KnotArc(PlaneBig ? 300 : PlaneDark ? 205 : 132);
+            float slow = KnotArc((f.OnGround ? f.LiftSpeed * 0.97f : f.StallSpeed * 1.14f) * FlightModel.ToKnots), fast = KnotArc(PlaneBig ? flySky.Air.S.Card.knots * 0.94f : PlaneDark ? 205 : 132);
             void Span(Image a, float from, float to) { a.fillAmount = Mathf.Max(0, to - from) * 0.75f; a.rectTransform.localRotation = Quaternion.Euler(0, 0, -45 - from * 270); }
             Span(flySlow, 0, slow - 0.012f); Span(flyGood, slow, fast - 0.012f); Span(flyFast, fast, 1); Span(flyFeetFill, 0, Mathf.Clamp01(flyFeetShown / 3300));
             flyKnotHand.localRotation = Quaternion.Euler(0, 0, 135 - KnotArc(flyKnotShown) * 270); flyFeetHand.localRotation = Quaternion.Euler(0, 0, 135 - Mathf.Clamp01(flyFeetShown / 3300) * 270);
@@ -141,17 +141,17 @@ namespace PocketPet
             On(flyPull, f.OnGround && f.Lever > 0.5f && KnotArc(knots) > slow && f.Pitch < 3);
             flyPull.transform.localScale = Vector3.one * (1 + 0.08f * Mathf.Sin(Time.time * 9));
             for (int i = 0; i < 3; i++) flyFlapDots[i].color = i < f.FlapSetting ? Hud.Mint : new Color(1, 1, 1, 0.35f);
-            On(flyDoor.gameObject, f.OnGround && f.V < 0.7f && f.Lever < 0.05f && f.Pos.y < 1.2f + (Mtn.In(f.Pos.x, f.Pos.z) ? 400 : 0) && Town.World.Contains(new Vector2(f.Pos.x, f.Pos.z)));
+            On(flyDoor.gameObject, f.OnGround && f.V < 0.7f && f.Lever < 0.05f && f.Pos.y < 1.2f + (Mtn.In(f.Pos.x, f.Pos.z) || Abroad.Here != null ? 400 : 0) && (Abroad.Here != null || Town.World.Contains(new Vector2(f.Pos.x, f.Pos.z))) && veil <= 0 && !flyAuto);
 
             // Home: the arrow turns around the ring, from where you're looking.
-            var go = GoStrip; var pic = ActIcons.Art(go.Icon); if (pic != null && flyGoArt.sprite != pic) flyGoArt.sprite = pic; var to = go.Mid - f.Pos; to.y = 0;
+            Vector3 to; if (jetOut) to = (goalAt ?? f.Pos) - f.Pos; else { var go = GoStrip; var pic = ActIcons.Art(go.Icon); if (pic != null && flyGoArt.sprite != pic) flyGoArt.sprite = pic; to = go.Mid - f.Pos; } to.y = 0;
             On(flyHomeRing, true);
             flyArrow.localRotation = Quaternion.Slerp(flyArrow.localRotation, Quaternion.Euler(0, 0, -Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, Quaternion.LookRotation(to.sqrMagnitude > 1 ? to : Vector3.forward).eulerAngles.y)), 1 - Mathf.Exp(-dt * 8));
-            bool lined = Approach(out float angle, out var strip, out int end); On(flyPapi, lined);
+            float angle = 0; Strip strip = null; int end = 0; bool lined = !jetOut && Approach(out angle, out strip, out end); On(flyPapi, lined);
             if (lined) { int white = Whites(angle, strip.Glide[end]); for (int i = 0; i < 4; i++) flyPapiDots[i].color = i >= 4 - white ? Color.white : Shapes.Hex("#FF3B30"); }
             flyFuelFill.fillAmount = 0.75f * flyFuel; bool dry = flyFuel < 0.2f; flyFuelFill.color = dry ? Shapes.Hex("#FF5A4E") : flyFuel < 0.4f ? Hud.Gold : Hud.Mint; flyFuelArt.color = dry && Mathf.Repeat(Time.time, 0.8f) < 0.4f ? Shapes.Hex("#FF5A4E") : Color.white;
             var wind = f.Wind; Show(flyWindText, Mathf.RoundToInt(wind.magnitude * FlightModel.ToKnots)); if (wind.sqrMagnitude > 0.1f) flyWindHand.localRotation = Quaternion.Euler(0, 0, -Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, Quaternion.LookRotation(wind).eulerAngles.y));
-            BailButtonTick(); BridgeShowTick();
+            BailButtonTick(); StuntHudTick(); BridgeShowTick(); DeckGlassTick(); LampTick(dt);
             if (flyStarRow.gameObject.activeSelf)
             {
                 float left = flyStarsUntil - Time.time; if (left <= 0) flyStarRow.gameObject.SetActive(false);

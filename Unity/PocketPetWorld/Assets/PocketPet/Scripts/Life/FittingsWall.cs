@@ -116,7 +116,7 @@ namespace PocketPet
                 On(3, p =>
                 {
                     float X(float z) => d - z; if (s.BareRight) return;
-                    if (!s.Shop) { Print(p, X(6.2f), 1.65f, 0.6f, 0.46f, seed + 3, frame); return; }
+                    if (!s.Shop) return;      // a home has its elevator or its garage stairs there
                     Print(p, X(2.5f), eye, 0.95f, 0.66f, seed + 3, frame); Print(p, X(4.3f), eye, 0.62f, 0.8f, seed + 4, frame); if (Mathf.Abs(d - 12) < 0.1f) Print(p, X(6.6f), eye, 0.95f, 0.66f, seed + 5, frame); SwitchPlate(p, X(1.1f));
                 });
             }

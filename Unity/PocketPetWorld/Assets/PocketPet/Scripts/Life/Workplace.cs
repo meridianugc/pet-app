@@ -54,13 +54,19 @@ namespace PocketPet
             if (id == "residence") { w.W = ResW; w.D = ResD; }
             if (id == "gala") { w.W = GalaW; w.D = GalaD; }
             if (id == "evidence") { w.W = EvW; w.D = EvD; }
+            if (id == "skyvault") { w.W = SkyW; w.D = BankD; } if (id == "siteten") { w.W = TenW; w.D = TenD; } if (id == "rodeo") { w.W = RodeoW; w.D = RodeoD; } if (id == "lodge") { w.W = LodgeW; w.D = LodgeD; }
             if (id == "hold") { w.W = HoldW; w.D = HoldD; }
             if (id == "house") { w.W = HouseW; w.D = HouseD; }
             if (id == "lockup") { w.W = LockW; w.D = LockD; }
             if (id == "prison") { w.W = PenW; w.D = PenD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
-            if (id == "karsa") { w.W = KarsaW; w.D = KarsaD; }
+            if (id == "karsa" || id == "pass" || id == "port" || id == "front") { w.W = KarsaW; w.D = KarsaD; }
+            if (id == "drylake") { w.W = LakeW; w.D = LakeD; }
+            if (id == "mine") { w.W = MineW; w.D = MineD; }
+            if (id == "road") { w.W = RoadW; w.D = RoadD; }
+            if (id == "climb") { w.W = ClimbW; w.D = ClimbD; }
+            if (id == "saltflat") { w.W = FlatW; w.D = FlatD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
             if (id == "airport") { w.W = AirHallW; w.D = AirHallD; }
             if (id == "greathall") { w.W = HallW; w.D = HallD; }
@@ -89,6 +95,10 @@ namespace PocketPet
                 case "residence": w.steps = w.ResidenceSteps(); break;
                 case "gala": w.steps = w.GalaSteps(); break;
                 case "evidence": w.steps = w.EvidenceSteps(); break;
+                case "skyvault": w.steps = w.SkyVaultSteps(); break;
+                case "siteten": w.steps = w.SiteTenSteps(); break;
+                case "rodeo": w.steps = w.RodeoSteps(); break;
+                case "lodge": w.steps = w.LodgeSteps(); break;
                 case "hold": w.steps = w.HoldSteps(); break;
                 case "house": w.steps = w.HouseSteps(); break;
                 case "lockup": w.steps = w.LockupSteps(); break;
@@ -102,6 +112,14 @@ namespace PocketPet
                 case "army": w.Camp(); break;
                 case "deploy": case "deploysnow": case "deployjungle": w.Deploy(); break;
                 case "karsa": w.Karsa(); break;
+                case "pass": w.Narrows(); break;
+                case "port": w.PortSelka(); break;
+                case "front": w.Sorvin(); break;
+                case "drylake": w.DryLake(); break;
+                case "mine": w.Mine(); break;
+                case "road": w.Road(); break;
+                case "climb": w.Climb(); break;
+                case "saltflat": w.SaltFlat(); break;
                 case "fleet": w.Fleet(); break;
                 case "biz": w.steps = w.BizRoomSteps(); break;
                 case "airport": w.Air = NextAir; w.steps = w.AbroadHallSteps(); break;

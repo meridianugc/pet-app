@@ -1,0 +1,61 @@
+PASS  landed in the city
+INFO  came in within 41.8 s, longest step 8 ms (karsacity/houses), 480 houses, 5447 walls, 240 ladders, 5899 pieces, 5217126 triangles in all
+INFO  memory -7 MB more than at home, graphics 0 MB more
+PASS  everything of it is there  (4 parts, 13 places)
+INFO  2700-first-street: 2321 draw calls, 1668123 triangles
+INFO  2701-square: 1446 draw calls, 940344 triangles
+INFO  2702-square-west: 1443 draw calls, 992282 triangles
+INFO  2703-hospital: 1469 draw calls, 990318 triangles
+INFO  2704-school: 1590 draw calls, 1076848 triangles
+INFO  2705-bridge: 1106 draw calls, 824798 triangles
+INFO  2706-riverbed: 1525 draw calls, 1291173 triangles
+INFO  2707-market: 1487 draw calls, 972970 triangles
+INFO  2708-mast: 1033 draw calls, 777026 triangles
+INFO  2709-fort: 727 draw calls, 561128 triangles
+INFO  2710-bus-yard: 722 draw calls, 567878 triangles
+INFO  2711-water-tower: 1351 draw calls, 888014 triangles
+INFO  2712-hotel: 1807 draw calls, 1289896 triangles
+INFO  2713-power: 873 draw calls, 1028215 triangles
+INFO  2714-embassy: 1209 draw calls, 876531 triangles
+INFO  2715-cinema: 2105 draw calls, 1536958 triangles
+INFO  2716-football: 2065 draw calls, 1357338 triangles
+INFO  2717-lane: 1892 draw calls, 1277524 triangles
+INFO  2718-long-street: 2364 draw calls, 2130896 triangles
+INFO  2719-city-edge: 369 draw calls, 461844 triangles
+PASS  a button at the ladder up the hotel  (ladder True at 250.3, 0.0, 128.4 top 34.1)
+PASS  walking into it gets you on
+PASS  you come up on the roof of the hotel  (250.3, 33.0, 127.3)
+INFO  2720-roof-north: 1524 draw calls, 1022204 triangles
+INFO  2721-roof-west: 1732 draw calls, 1367082 triangles
+INFO  2722-roof-south: 1103 draw calls, 1139023 triangles
+INFO  2723-roof-east: 1045 draw calls, 854085 triangles
+PASS  never more to draw than a phone can take  (2364 draw calls, 2130896 triangles)
+PASS  there's a way down where you came up
+PASS  and it brings you to the ground  (250.3, 0.0, 129.1)
+PASS  a button at the ladder up a house  (ladder True at 278.4, 0.0, 150.6 top 6.7)
+PASS  walking into it gets you on
+PASS  you come up on the roof of a house  (277.4, 6.6, 150.6)
+PASS  you can take your gun out up there
+PASS  you walk about on the roof and stay on it  (from 6.6 to 270.0, 6.7, 150.6, 8.4 m from the ladder)
+INFO  on the roof at 6.67, ahead 6.6 6.6 6.7 6.7 3.3 0.0 0.1 0.1 0.0 0.0 0.0 0.0, stick (0.00, 1.00), pace 3.3 cap 99.0 cover False car False, beside you: Head shadow/CameraRig Gun/Model
+PASS  you get somewhere on it
+INFO  96 spots on the ground in sight from up there
+PASS  you hit people in the street from the roof  (3 of 3)
+PASS  you can walk over the square and up to the bridge  (helped 0 times, 115 m in 20 s, ended at 180.4, 0.0, 227.7)
+INFO  squad then at 21, 21, 22, 22 m
+PASS  you can walk over the bridge to the market  (helped 0 times, 199 m in 35 s, ended at 100.1, 0.0, 334.5)
+INFO  squad then at 11, 12, 13, 15 m
+PASS  you can walk from one end of the city to the football field  (helped 0 times, 419 m in 71 s, ended at 41.8, 0.0, 61.2)
+INFO  squad then at 3, 4, 6, 7 m
+PASS  you stand down in the riverbed  (-1.7 m)
+PASS  and walk along it  (168.5, 0.0, 255.5)
+PASS  the city is open  (Hotel Varos)
+PASS  a place can be taken back  (6 of them, 14 s)
+PASS  and it pays  ($900)
+PASS  your squad kept up  (2, 7, 5, 5)
+PASS  a patrol comes from somewhere  (36 m, 34 m, 37 m)
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  the city is gone
+INFO  back home: 43 MB more than before the trip
+PASS  no errors  (0)
+ALL PASS

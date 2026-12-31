@@ -43,7 +43,7 @@ namespace PocketPet
             if (MyCar == null || boating || riding || !Save.carClaimed && !renting) return "You don't have a car out";
             if (GpOn || StripOn || SlideOn || NightRacing || crewRide || liftBusy || filling) return "Not right now";
             if (InFight) return "Nobody drives into a police chase or a shootout";
-            if (!InCar && (MyCar.transform.position - You.transform.position).magnitude > 60) return "Go back to your car first";
+            if (!InCar && (MyCar.transform.position - YouAt).magnitude > 60) return "Go back to your car first";
             if (MyCar.Fuel > 97) return "Your tank is full";
             if (Mathf.Abs(MyCar.Speed) > 0.6f) return "Stop the car first";
             return null;
@@ -373,8 +373,8 @@ namespace PocketPet
                 if (Vector3.Dot(tr.forward, t.forward) > 0.7f && s > 0) side = 1;
             }
             else { start = FootStart(car); side = Vector3.Dot(start - t.position, t.right) > 0 ? 1 : -1; }
-            var cap = t.TransformPoint(V3(side * Fender(car, side, 0.86f, -car.Length * 0.31f), 0.86f, -car.Length * 0.31f)); var outward = t.right * side;
-            var stand = t.TransformPoint(V3(side * (car.Width / 2 + 0.42f), 0, -car.Length * 0.31f - 0.22f));
+            Vector3 Cap() => t.TransformPoint(V3(side * Fender(car, side, 0.86f, -car.Length * 0.31f), 0.86f, -car.Length * 0.31f));
+            Vector3 Stand() => t.TransformPoint(V3(side * (car.Width / 2 + 0.42f), 0, -car.Length * 0.31f - 0.22f));
             start.y = PocketPet.Town.GroundY(start.x, start.z, t.position.y + 0.25f);
             bool mick = !Away;
             h.Man = mick ? Avatar.Spawn(transform, "Casual_Bald", 0, 0, 107, 4, "Mick") : Avatar.Spawn(transform, "Casual3_Female", 3, 1, 107, 1, "Roadside driver");
@@ -396,7 +396,9 @@ namespace PocketPet
             if (front > car.Length / 2) yield return HelpWalk(h, t.TransformPoint(V3(side * (car.Width / 2 + 0.6f), 0, car.Length / 2 + 0.3f)));
             else if (front < -car.Length / 2) yield return HelpWalk(h, t.TransformPoint(V3(side * (car.Width / 2 + 0.6f), 0, -car.Length / 2 - 0.3f)));
             if (Quit(h)) yield break;
-            yield return HelpWalk(h, stand); if (Quit(h)) yield break;
+            // Something bumped your car on the way: they go to where it is now, and that's where it gets filled.
+            for (int i = 0; i < 4; i++) { var spot = t.position; yield return HelpWalk(h, Stand()); if (Quit(h) || car == null) yield break; if ((t.position - spot).sqrMagnitude < 0.01f) break; }
+            h.Stood = t.position; var cap = Cap(); var outward = t.right * side;
             h.Man.transform.rotation = Quaternion.LookRotation(Flat(cap - h.Man.transform.position)); h.Man.Play("pickup", true); yield return HelpWait(h, 0.5f); if (Quit(h)) yield break;
 
             // In it goes.

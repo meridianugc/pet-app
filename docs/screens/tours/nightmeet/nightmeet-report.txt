@@ -1,16 +1,16 @@
-ok    room for a meet in the cell phone lot by the airport: (545.00, 0.00, 599.00) found in 1743 ms
+ok    room for a meet in the cell phone lot by the airport: (545.00, 0.00, 599.00) found in 1133 ms
 ok    everybody's here: 6 cars, 8 people
       worst step 0
-ok    room for a meet in the paddock at the Silver Bay circuit: (1242.00, 0.00, 546.00) found in 8885 ms
+ok    room for a meet in the paddock at the Silver Bay circuit: (1242.00, 0.00, 546.00) found in 7808 ms
 ok    everybody's here: 6 cars, 8 people
       worst step 0
-ok    room for a meet in the lot in front of the dragway: (-313.00, 0.00, 451.00) found in 3962 ms
+ok    room for a meet in the lot in front of the dragway: (-313.00, 0.00, 451.00) found in 3750 ms
 ok    everybody's here: 6 cars, 8 people
       worst step 0
-ok    room for a meet in the economy lot by the airport: (61.00, 0.00, 622.00) found in 2318 ms
+ok    room for a meet in the economy lot by the airport: (61.00, 0.00, 622.00) found in 2103 ms
 ok    everybody's here: 6 cars, 8 people
       worst step 0
-      a frame with the meet 17.28 ms, without 18.05 ms (no drawing)
+      a frame with the meet 17.73 ms, without 18.45 ms (no drawing)
 ok    Race on the dash
 ok    keys need a win first
 ok    back to driving

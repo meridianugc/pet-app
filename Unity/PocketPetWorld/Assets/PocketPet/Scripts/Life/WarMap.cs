@@ -8,14 +8,14 @@ namespace PocketPet
     /// and an enemy in red for as long as you'd still hear where the shot came from.
     public partial class DriveHud
     {
-        RectTransform warMap; Texture2D warArt; Vector2 warMid; readonly List<Image> warDots = new List<Image>();
+        RectTransform warMap; Image mapFrame; Texture2D warArt; Vector2 warMid; readonly List<Image> warDots = new List<Image>();
         const float WarDot = 13;
 
         /// zone: the ground it covers, in the world. solids: what stops you, in the world.
-        public void WarMap(Rect zone, List<Rect> solids, Rect street)
+        public void WarMap(Rect zone, List<Rect> solids, List<Rect> streets, List<Rect> beds = null)
         {
             NoWarMap();
-            const int Dots = 3; int w = (int)zone.width * Dots, h = (int)zone.height * Dots; var px = new Color32[w * h];
+            int Dots = zone.width > 200 ? 2 : 3, w = (int)zone.width * Dots, h = (int)zone.height * Dots; var px = new Color32[w * h];
             Color32 ground = new Color32(74, 77, 76, 255), road = new Color32(132, 134, 128, 255), wall = new Color32(24, 27, 30, 255);
             void Fill(Rect r, Color32 c)
             {
@@ -24,18 +24,18 @@ namespace PocketPet
                 for (int z = z0; z < z1; z++) for (int x = x0; x < x1; x++) px[z * w + x] = c;
             }
             for (int i = 0; i < px.Length; i++) px[i] = ground;
-            Fill(street, road); foreach (var r in solids) Fill(r, wall);
+            if (beds != null) foreach (var r in beds) Fill(r, new Color32(96, 88, 70, 255)); foreach (var r in streets) Fill(r, road); foreach (var r in solids) Fill(r, wall);
             warArt = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "War map" }; warArt.SetPixels32(px); warArt.Apply(false, true);
             warMap = Ui.Rect("War map", mapRotor); var art = warMap.gameObject.AddComponent<RawImage>(); art.texture = warArt; art.raycastTarget = false;
             Ui.Place(warMap, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, zone.size * MapScale); warMid = zone.center;
-            mapContent.gameObject.SetActive(false);
+            mapContent.gameObject.SetActive(false); if (mapFrame != null) mapFrame.color = new Color32(58, 60, 58, 255);
         }
 
         public void NoWarMap()
         {
             if (warMap == null) return;
             Destroy(warMap.gameObject); Destroy(warArt); warMap = null; warArt = null; warDots.Clear();
-            mapContent.gameObject.SetActive(true); mapPut = new Vector2(1e6f, 0);
+            mapContent.gameObject.SetActive(true); if (mapFrame != null) mapFrame.color = Shapes.Hex("#6E9C66"); mapPut = new Vector2(1e6f, 0);
         }
 
         /// Everyone worth a dot. far: stays on the rim when it's off the map (the way to go).

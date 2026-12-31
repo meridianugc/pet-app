@@ -258,11 +258,11 @@ namespace PocketPet
             {
                 var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float x, float y, float z) => p + q * V(x, y, z); var c = Pt(hex, 0.6f); var tyre = Pt("#1C1D1F", 0.1f); var grey = Pt("#54585C", 0.4f); var pane = Pt("#7E98A2", 0.9f); int n = fine ? 22 : 12;
                 void B(Material m, float x, float y, float z, float sx, float sy, float sz, float pitch = 0) => k.Box(m, A(x, y, z), V(sx, sy, sz), q * Quaternion.Euler(pitch, 0, 0), Vector2.one, true, true);
-                B(grey, 0, 0.85f, 0.4f, 0.6f, 0.5f, 2.6f); B(c, 0, 1.35f, 1.15f, 0.82f, 0.72f, 1.7f); B(c, 0, 1.3f, 2.02f, 0.72f, 0.6f, 0.1f); B(Pt("#1A1B1D", 0.3f), 0, 1.32f, 2.08f, 0.56f, 0.44f, 0.03f);
-                B(pane, 0, 2.05f, -0.45f, 1.3f, 1.2f, 1.35f); B(c, 0, 2.72f, -0.45f, 1.46f, 0.13f, 1.6f); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) B(Pt("#1A1B1D", 0.3f), e * 0.65f, 2.05f, -0.45f + f * 0.67f, 0.07f, 1.24f, 0.07f);
+                B(grey, 0, 0.85f, 0.4f, 0.6f, 0.5f, 2.6f); EuroHull(k, c, A, 0.41f, 0.34f, (0.28f, 0.98f), (0.28f, 1.78f), (1.2f, 1.75f), (1.72f, 1.68f), (1.95f, 1.54f), (2.05f, 1.32f), (2.05f, 1.02f), (1.92f, 0.96f)); B(Pt("#1A1B1D", 0.3f), 0, 1.24f, 2.06f, 0.56f, 0.4f, 0.03f);
+                var post = Pt("#1A1B1D", 0.3f); EuroHull(k, pane, A, 0.7f, 0.58f, (-1.2f, 1.4f), (-1.08f, 2.66f), (0.02f, 2.66f), (0.3f, 1.4f)); EuroHull(k, c, A, 0.72f, 0.6f, (-1.28f, 2.62f), (-1.2f, 2.74f), (-0.9f, 2.82f), (-0.1f, 2.82f), (0.16f, 2.74f), (0.24f, 2.62f)); foreach (int e in new[] { -1, 1 }) { k.Tube(post, A(e * 0.7f, 1.4f, -1.2f), A(e * 0.59f, 2.66f, -1.08f), 0.04f, 6); k.Tube(post, A(e * 0.7f, 1.4f, 0.3f), A(e * 0.59f, 2.66f, 0.02f), 0.04f, 6); }
                 foreach (int e in new[] { -1, 1 })
                 {
-                    var r = A(e * 0.92f, 0.85f, -0.75f); var o = q * V(0.24f, 0, 0); k.Tube(tyre, r - o, r + o, 0.85f, n); k.Tube(Pt("#E9E3D6", 0.4f), r - o * 1.05f, r + o * 1.05f, 0.46f, n); B(c, e * 0.9f, 1.78f, -0.75f, 0.58f, 0.07f, 1.3f);
+                    var r = A(e * 0.92f, 0.85f, -0.75f); var o = q * V(0.24f, 0, 0); k.Tube(tyre, r - o, r + o, 0.85f, n); k.Tube(Pt("#E9E3D6", 0.4f), r - o * 1.05f, r + o * 1.05f, 0.46f, n); for (int i = 0; i < 7; i++) { float g = (35 + i * 20) * Mathf.Deg2Rad; k.Box(c, r + q * V(0, Mathf.Sin(g) * 0.98f, Mathf.Cos(g) * 0.98f), V(0.56f, 0.05f, 0.37f), q * Quaternion.Euler(90 - g * Mathf.Rad2Deg, 0, 0), Vector2.one, true, true); }
                     var t = A(e * 0.82f, 0.52f, 1.5f); var u = q * V(0.16f, 0, 0); k.Tube(tyre, t - u, t + u, 0.52f, n); k.Tube(Pt("#E9E3D6", 0.4f), t - u * 1.05f, t + u * 1.05f, 0.27f, n);
                     if (!fine) continue; B(Shapes.Glow(Shapes.Hex("#FFF3C4")), e * 0.24f, 1.5f, 2.09f, 0.16f, 0.11f, 0.03f); for (int i = 0; i < 18; i++) { float g = i * Mathf.PI / 9; k.Box(tyre, r + q * V(0, Mathf.Sin(g) * 0.86f, Mathf.Cos(g) * 0.86f), V(0.46f, 0.07f, 0.09f), q * Quaternion.Euler(-g * Mathf.Rad2Deg, 14, 0), Vector2.one, true, true); }
                 }
@@ -292,6 +292,22 @@ namespace PocketPet
 
         // ---------- A break on the way ----------
 
+        /// A shell with rounded ends: its outline from the side (z, y), going round, as wide as low at the bottom and as top at the top.
+        static void EuroHull(Kit k, Material m, System.Func<float, float, float, Vector3> at, float low, float top, params (float z, float y)[] side)
+        {
+            float y0 = 99, y1 = -99, cz = 0, cy = 0; foreach (var (z, y) in side) { y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y); cz += z / side.Length; cy += y / side.Length; }
+            float W(float y) => Mathf.Lerp(low, top, (y - y0) / (y1 - y0)); var mid = at(0, cy, cz);
+            for (int i = 0; i < side.Length; i++)
+            {
+                var (az, ay) = side[i]; var (bz, by) = side[(i + 1) % side.Length]; Lay2(k, m, at(-W(ay), ay, az), at(-W(by), by, bz), at(W(by), by, bz), at(W(ay), ay, az), at(0, (ay + by) / 2, (az + bz) / 2) - mid);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    Vector3 a = at(e * W(ay), ay, az), b = at(e * W(by), by, bz), c = at(e * W(cy), cy, cz); if (Vector3.Dot(Vector3.Cross(b - a, c - a), c - mid) < 0) { var t = a; a = b; b = t; }
+                    k.Tri(m, a, b, c, Vector2.zero, Vector2.up, Vector2.right);
+                }
+            }
+        }
+
         public static void EuroCaravan(Abroad.Land l, Vector3 at, float yaw, int seed)
         {
             string band = new[] { "#D9705E", "#3E6F86", "#D9A441", "#5E8A5A" }[seed % 4];
@@ -299,7 +315,8 @@ namespace PocketPet
             {
                 var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float x, float y, float z) => p + q * V(x, y, z); void B(Material m, float x, float y, float z, float sx, float sy, float sz) => k.Box(m, A(x, y, z), V(sx, sy, sz), q, Vector2.one, true, true);
                 var white = Pt("#F3F1EA", 0.5f); var b = Pt(band, 0.45f); var pane = Pt("#4E646E", 0.9f); var dark = Pt("#26282B", 0.3f);
-                B(white, 0, 1.4f, 0, 2.1f, 1.7f, 4.6f); B(white, 0, 1.35f, 0, 2.08f, 1.3f, 5); B(white, 0, 2.29f, 0, 1.9f, 0.1f, 4.3f); B(b, 0, 1.02f, 0, 2.13f, 0.3f, 4.64f); foreach (int e in new[] { -1, 1 }) { B(pane, e * 1.04f, 1.65f, 1.1f, 0.05f, 0.62f, 1.2f); B(pane, 0, 1.62f, e * 2.49f, 1.5f, 0.6f, 0.05f); var w = A(e * 0.95f, 0.33f, -0.2f); var o = q * V(0.1f, 0, 0); k.Tube(dark, w - o, w + o, 0.33f, 14); }
+                EuroHull(k, white, A, 1.05f, 1.0f, (-2.3f, 0.55f), (-2.48f, 0.9f), (-2.5f, 1.6f), (-2.4f, 2.0f), (-2.12f, 2.28f), (-1.5f, 2.41f), (1.2f, 2.41f), (1.85f, 2.29f), (2.26f, 1.98f), (2.46f, 1.45f), (2.48f, 0.95f), (2.3f, 0.55f)); B(b, 0, 1.02f, 0, 2.13f, 0.3f, 4.64f); foreach (int e in new[] { -1, 1 }) { B(pane, e * 1.04f, 1.65f, 1.1f, 0.05f, 0.62f, 1.2f);  var w = A(e * 0.95f, 0.33f, -0.2f); var o = q * V(0.1f, 0, 0); k.Tube(dark, w - o, w + o, 0.33f, 14); }
+                Lay2(k, pane, A(-0.8f, 1.45f, 2.475f), A(-0.8f, 1.98f, 2.275f), A(0.8f, 1.98f, 2.275f), A(0.8f, 1.45f, 2.475f), q * Vector3.forward); Lay2(k, pane, A(-0.7f, 1.2f, -2.51f), A(-0.7f, 1.65f, -2.51f), A(0.7f, 1.65f, -2.51f), A(0.7f, 1.2f, -2.51f), q * Vector3.back);
                 B(Pt("#E4E1D8", 0.4f), 1.06f, 1.35f, -0.9f, 0.04f, 1.6f, 0.7f); B(dark, 0, 0.45f, 2.9f, 0.1f, 0.1f, 1.2f);
                 // The awning, two chairs and a table with coffee.
                 for (int i = 0; i < 10; i++) { var m = i % 2 == 0 ? b : white; float z0 = -1.8f + i * 0.36f; k.Quad(m, A(1.05f, 2.25f, z0), A(1.05f, 2.25f, z0 + 0.36f), A(3.3f, 1.95f, z0 + 0.36f), A(3.3f, 1.95f, z0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, A(1.05f, 2.24f, z0 + 0.36f), A(1.05f, 2.24f, z0), A(3.3f, 1.94f, z0), A(3.3f, 1.94f, z0 + 0.36f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); } foreach (int e in new[] { -1, 1 }) k.Cyl(Pt("#C7CCD3", 0.7f), A(3.25f, 0, e * 1.75f), 0.025f, 1.96f, 5);

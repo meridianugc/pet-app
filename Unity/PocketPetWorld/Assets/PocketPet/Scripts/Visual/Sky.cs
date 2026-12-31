@@ -225,23 +225,24 @@ namespace PocketPet
         }
 
         /// A war zone keeps its own hour (WarLight): a low sun in a sky full of dust.
-        public static void War(Vector3 toSun, Color haze, Color sun)
+        public static void War(Vector3 toSun, Color haze, Color sun, bool night = false, bool snow = false)
         {
             if (mat == null) return;
-            mat.SetColor(Zenith, C("#8FA0AE")); mat.SetColor(Horizon, haze * 1.12f); mat.SetColor(Ground, haze * 0.8f); mat.SetColor(SunColor, sun);
-            var glow = C("#FFB070"); glow.a = 0.6f; mat.SetColor(Glow, glow); mat.SetColor(Lit, C("#EADFCB")); mat.SetColor(Shade, C("#B5A48C"));
-            mat.SetFloat(Cover, 0.5f); mat.SetFloat(Night, 0); mat.SetVector(SunDir, toSun);
+            Color zenith = C(night ? "#0A0F1C" : snow ? "#9BA8B8" : "#8FA0AE"), glow = C(night ? "#2A3A5C" : snow ? "#E8D8C4" : "#FFB070"), lit = C(night ? "#222A3A" : snow ? "#E2E6EC" : "#EADFCB"), shade = C(night ? "#10141E" : snow ? "#AEB6C2" : "#B5A48C"); glow.a = night ? 0.25f : snow ? 0.35f : 0.6f;
+            mat.SetColor(Zenith, zenith); mat.SetColor(Horizon, haze * (night ? 1.5f : 1.12f)); mat.SetColor(Ground, haze * 0.8f); mat.SetColor(SunColor, night ? sun * 0.5f : sun);
+            mat.SetColor(Glow, glow); mat.SetColor(Lit, lit); mat.SetColor(Shade, shade);
+            mat.SetFloat(Cover, snow ? 0.85f : night ? 0.3f : 0.5f); mat.SetFloat(Night, night ? 1 : 0); mat.SetVector(SunDir, toSun); mat.SetVector(MoonDir, toSun);
             // Metal and glass mirror this sky, not the one at home, which may be in the middle of its night.
             RenderSettings.reflectionIntensity = 1;
-            if (!warMirror) { warMirror = true; mirrorFace = -1; mirrorHour = -40; }
+            if (!warMirror || night != warNight || snow != warSnow) { warMirror = true; warNight = night; warSnow = snow; mirrorFace = -1; mirrorHour = -40; }
             if (mirrorFace < 0)
             {
-                mZenith = C("#8FA0AE").linear; mHorizon = haze.linear * 1.2f; mGround = haze.linear * 0.45f; mSun = sun.linear; mGlow = glow.linear; mGlow.a = glow.a;
-                mLit = C("#EADFCB").linear; mShade = C("#B5A48C").linear; mCity = Color.black; mSunDir = toSun; mCover = 0.5f; mNight = 0;
+                mZenith = zenith.linear; mHorizon = haze.linear * 1.2f; mGround = haze.linear * 0.45f; mSun = sun.linear; mGlow = glow.linear; mGlow.a = glow.a;
+                mLit = lit.linear; mShade = shade.linear; mCity = Color.black; mSunDir = toSun; mCover = 0.5f; mNight = night ? 1 : 0;
             }
             TickMirror(17);
         }
-        static bool warMirror;
+        static bool warMirror, warNight, warSnow;
 
         /// The fill colors above are written as light amounts; RenderSettings wants screen colors.
         static Color Lin(Color c) => c.gamma;

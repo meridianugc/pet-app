@@ -20,7 +20,7 @@ namespace PocketPet
         Image nosLeft; bool nosLatched, nosWasHeld; int gasFinger = -1;
         public bool ShotDrift;                    // screenshot tour
         Image driftImg; RectTransform drift;
-        public float Steer => Wheel != null ? Wheel.Value.x : 0;
+        public float Steer => Wheel != null ? Bend(Wheel.Value.x) : 0;
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
         public bool ShotBrake;     // the test driver's foot on the brake
@@ -99,9 +99,9 @@ namespace PocketPet
         }
 
         /// On two wheels the drift pedal lifts the front instead, and a small dial shows how far up it is.
-        public void Bike(bool on)
+        public void Bike(bool on, string lift = "WHEELIE")
         {
-            if (!Racing) { driftLabel.text = on ? "WHEELIE" : "DRIFT"; driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "up" : "swap"); }
+            if (!Racing) { driftLabel.text = on ? lift : "DRIFT"; driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "up" : "swap"); }
             if (!on) Balance(0, 0, 0);
         }
 
@@ -187,6 +187,7 @@ namespace PocketPet
         }
 
         public bool ShotNitro;
+        public void StopNitro() => nosLatched = false;
         public void ShowNitro(bool on)
         {
             if (nos == null || nos.gameObject.activeSelf == on) return;
@@ -233,6 +234,8 @@ namespace PocketPet
             Thumbs.Put(phoneImg.rectTransform, new Vector2(66, 505), new Vector2(104, 104));
             Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(doorImg.transform, "Get out"); Hud.AddCaption(phoneImg.transform, "Phone");
             nosLeft.type = Image.Type.Simple; KeepOff.Add(nosLeft.rectTransform);
+
+            BuildPaddles(root);
 
             // Speedometer, bottom center.
             var dial = Hud.Card("Speedometer", root, Glass);
@@ -298,7 +301,7 @@ namespace PocketPet
             Round(new Color(0.05f, 0.07f, 0.12f, 0.7f), true); Round(new Color(0.05f, 0.07f, 0.12f, 0.7f), false);
             healthArc = Round(Shapes.Hex("#3DDC97"), true); armorArc = Round(Shapes.Hex("#5AA9FF"), false);
             var frame = Ui.Panel("Minimap", mapCorner, Shapes.Hex("#6E9C66"), true);
-            frame.type = Image.Type.Simple;
+            frame.type = Image.Type.Simple; mapFrame = frame;
             Ui.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(184, 184));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var mapPress = frame.gameObject.AddComponent<HudPress>(); mapPress.Tap = () => MapPressed?.Invoke(); mapPress.Hold = () => MapHeld?.Invoke();
@@ -525,17 +528,19 @@ namespace PocketPet
         }
 
         /// The finger that pressed GAS keeps the gas on while it stays down, even if it slides up onto NOS.
+        /// Slid across onto BRAKE it lets go of the gas, and picks it up again on the way back.
         bool GasFingerDown()
         {
-            bool found = false;
+            bool found = false, braking = false;
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
                 if (t.phase == TouchPhase.Began && RectTransformUtility.RectangleContainsScreenPoint(gas, t.position, null)) gasFinger = t.fingerId;
-                if (t.fingerId == gasFinger && t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled) found = true;
+                if (t.fingerId != gasFinger || t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
+                found = true; braking = RectTransformUtility.RectangleContainsScreenPoint(brake, t.position, null);
             }
             if (!found) gasFinger = -1;
-            return found;
+            return found && !braking;
         }
 
         bool Held(RectTransform r)
@@ -645,7 +650,8 @@ namespace PocketPet
             float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / (Racing ? 92f : Mathf.Max(33f, car.Spec.TopSpeed * 0.9f)));
             speedArc.fillAmount = Mathf.Lerp(speedArc.fillAmount, 0.75f * t, Time.unscaledDeltaTime * 10);
             speedArc.color = Color.Lerp(Hud.Mint, Hud.Coral, Mathf.InverseLerp(0.55f, 1f, t));
-            gearText.text = Racing ? (car.Speed < 1 ? "N" : Mathf.Clamp(1 + (int)(Mathf.Pow(car.Speed / 92f, 1.25f) * 8), 1, 8).ToString()) : car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";
+            gearText.text = Racing ? (car.Speed < 1 ? "N" : Mathf.Clamp(1 + (int)(Mathf.Pow(car.Speed / 92f, 1.25f) * 8), 1, 8).ToString()) : car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : car.Shifting && car.Gears > 1 ? (Car.Paddles ? "" : "D") + car.Gear : "D";
+            ShowPaddles(car);
             brakeLabel.text = car.Reverse ? "REVERSE" : "BRAKE";
             fuelText.text = Mathf.CeilToInt(car.Fuel) + "%";
             fuelText.color = car.Fuel < 15 ? Hud.Coral : Color.white;

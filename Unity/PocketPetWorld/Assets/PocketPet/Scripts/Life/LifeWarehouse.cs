@@ -382,15 +382,20 @@ namespace PocketPet
             }
             line.Add(p[p.Count - 1]);
             float len = 0; for (int i = 1; i < line.Count; i++) len += Flat(line[i] - line[i - 1]).magnitude;
-            float at = 0, run = 0; int k = 0; Quaternion tilt = car.rotation; float secs = Mathf.Max(1.2f, len / speed);
+            float at = 0, run = 0; int k = 0; Quaternion tilt = car.rotation; float grade = Mathf.Tan(Mathf.DeltaAngle(0, car.eulerAngles.x) * Mathf.Deg2Rad), secs = Mathf.Max(1.2f, len / speed);
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime / secs)
             {
                 run = len * Mathf.SmoothStep(0, 1, t);
                 while (k < line.Count - 2 && at + Flat(line[k + 1] - line[k]).magnitude < run) { at += Flat(line[k + 1] - line[k]).magnitude; k++; }
                 float seg = Mathf.Max(0.001f, Flat(line[k + 1] - line[k]).magnitude); var pos = Vector3.Lerp(line[k], line[k + 1], (run - at) / seg);
-                pos.y = Mathf.Lerp(p[0].y, p[p.Count - 1].y, Mathf.Clamp01(run / 5.5f));
+                pos.y = Mathf.Lerp(p[0].y, p[p.Count - 1].y, Mathf.Clamp01(run / 5.5f)); float nose = 0;
+                if (grade > 0.02f)      // off a show ramp: each axle follows the slope down to the floor
+                {
+                    const float Axle = 1.35f; float end0 = p[p.Count - 1].y; float Under(float r) => Mathf.Max(end0, p[0].y - grade * r); float front = Under(run + Axle), rear = Under(run - Axle);
+                    pos.y = (front + rear) / 2; nose = Mathf.Atan2(rear - front, 2 * Axle) * Mathf.Rad2Deg;
+                }
                 var dir = Flat(line[Mathf.Min(line.Count - 1, k + 4)] - line[Mathf.Max(0, k - 2)]);
-                var face = dir.sqrMagnitude > 0.001f ? Quaternion.LookRotation(dir) : car.rotation;
+                var face = dir.sqrMagnitude > 0.001f ? Quaternion.LookRotation(dir) * Quaternion.Euler(nose, 0, 0) : car.rotation;
                 tilt = Quaternion.RotateTowards(tilt, face, 140 * Time.unscaledDeltaTime);
                 car.SetPositionAndRotation(pos, tilt);
                 each?.Invoke();

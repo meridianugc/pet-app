@@ -1,15 +1,15 @@
-Main Street          everything but drawing   7.27 ms (slow ones   9.68), with drawing  1003.2 ms, people 115, within 60 m  37, held 2399 MB
-                     draws 8365, without people 7763; triangles 4872k, without 4371k; drawing without people   939.7 ms; new script memory 15.3 KB a frame, scripts hold 133 MB; five slowest without drawing: 11, 11, 11, 12, 17 ms
-Maple Lane           everything but drawing   7.57 ms (slow ones   9.97), with drawing  1042.8 ms, people 109, within 60 m  20, held 2475 MB
-                     draws 10098, without people 9569; triangles 4659k, without 4316k; drawing without people   984.5 ms; new script memory 12.2 KB a frame, scripts hold 138 MB; five slowest without drawing: 17, 19, 20, 22, 28 ms
-Maple City           everything but drawing   7.32 ms (slow ones   9.83), with drawing   764.7 ms, people  86, within 60 m  25, held 2606 MB
-                     draws 4710, without people 4429; triangles 2756k, without 2592k; drawing without people   741.7 ms; new script memory 12.5 KB a frame, scripts hold 145 MB; five slowest without drawing: 11, 11, 11, 12, 16 ms
-Silver Bay           everything but drawing   7.54 ms (slow ones  10.02), with drawing   881.1 ms, people  93, within 60 m  35, held 2718 MB
-                     draws 4073, without people 3855; triangles 2627k, without 2508k; drawing without people   878.6 ms; new script memory 12.4 KB a frame, scripts hold 113 MB; five slowest without drawing: 12, 12, 13, 13, 14 ms
-Palm Shores          everything but drawing   7.20 ms (slow ones   9.42), with drawing   794.4 ms, people  88, within 60 m  20, held 2744 MB
-                     draws 5339, without people 5059; triangles 3309k, without 2850k; drawing without people   701.4 ms; new script memory 15.3 KB a frame, scripts hold 130 MB; five slowest without drawing: 9, 10, 10, 10, 12 ms
-Pinecrest            everything but drawing   7.63 ms (slow ones  11.40), with drawing   715.2 ms, people  83, within 60 m  27, held 2581 MB
-                     draws 2706, without people 2478; triangles 1891k, without 1677k; drawing without people   692.6 ms; new script memory 70.8 KB a frame, scripts hold 130 MB; five slowest without drawing: 15, 15, 17, 20, 20 ms
-Main Street again    everything but drawing   7.80 ms (slow ones  10.12), with drawing  1030.2 ms, people 112, within 60 m  34, held 2636 MB
-                     draws 8779, without people 7813; triangles 5001k, without 4388k; drawing without people   933.7 ms; new script memory 15.7 KB a frame, scripts hold 135 MB; five slowest without drawing: 12, 12, 12, 13, 15 ms
+Main Street          everything but drawing  12.91 ms (slow ones  17.41), with drawing  1449.4 ms, people 115, within 60 m  39, held 2470 MB
+                     draws 8407, without people 7816; triangles 4758k, without 4395k; drawing without people  1371.6 ms; new script memory 14.3 KB a frame, scripts hold 129 MB; five slowest without drawing: 19, 20, 20, 20, 23 ms
+Maple Lane           everything but drawing  13.42 ms (slow ones  17.94), with drawing  1459.8 ms, people 113, within 60 m  21, held 2550 MB
+                     draws 9975, without people 9602; triangles 4577k, without 4351k; drawing without people  1414.1 ms; new script memory 16.5 KB a frame, scripts hold 122 MB; five slowest without drawing: 21, 23, 25, 26, 28 ms
+Maple City           everything but drawing  13.09 ms (slow ones  18.13), with drawing  1451.1 ms, people  87, within 60 m  28, held 2673 MB
+                     draws 4717, without people 4396; triangles 2746k, without 2546k; drawing without people  1403.7 ms; new script memory 13.7 KB a frame, scripts hold 147 MB; five slowest without drawing: 21, 21, 22, 23, 30 ms
+Silver Bay           everything but drawing  13.30 ms (slow ones  17.43), with drawing  1297.4 ms, people  91, within 60 m  31, held 2742 MB
+                     draws 4183, without people 4028; triangles 2567k, without 2495k; drawing without people  1236.5 ms; new script memory 13.9 KB a frame, scripts hold 140 MB; five slowest without drawing: 18, 19, 19, 20, 23 ms
+Palm Shores          everything but drawing  12.45 ms (slow ones  18.42), with drawing  1110.9 ms, people  90, within 60 m  21, held 2832 MB
+                     draws 5569, without people 5196; triangles 3290k, without 2807k; drawing without people  1066.6 ms; new script memory 14.3 KB a frame, scripts hold 131 MB; five slowest without drawing: 23, 25, 26, 31, 35 ms
+Pinecrest            everything but drawing  15.56 ms (slow ones  33.09), with drawing   949.9 ms, people  83, within 60 m  19, held 2674 MB
+                     draws 2803, without people 2581; triangles 1685k, without 1580k; drawing without people   925.1 ms; new script memory 915.2 KB a frame, scripts hold 144 MB; five slowest without drawing: 216, 218, 238, 291, 300 ms
+Main Street again    everything but drawing  13.97 ms (slow ones  18.86), with drawing  1664.8 ms, people 111, within 60 m  32, held 2784 MB
+                     draws 8846, without people 8065; triangles 5079k, without 4553k; drawing without people  1495.2 ms; new script memory 17.4 KB a frame, scripts hold 170 MB; five slowest without drawing: 22, 23, 26, 26, 28 ms
 DONE

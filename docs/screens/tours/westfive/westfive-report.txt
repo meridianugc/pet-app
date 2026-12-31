@@ -1,0 +1,40 @@
+land and horizon: 17.2 s, 2091 MB held
+2470-below: draws 1970, triangles 1034773, 2100 MB held, 486 pieces up (45.4 s)
+2471-expressway: draws 1547, triangles 523011, 1936 MB held, 538 pieces up (6.8 s)
+2472-dallas-on-ramp: draws 1823, triangles 775288, 2076 MB held, 564 pieces up (12.8 s)
+2473-way-in-114: draws 1362, triangles 499872, 1948 MB held, 531 pieces up (4.3 s)
+2474-on-the-75: draws 1885, triangles 644285, 1965 MB held, 522 pieces up (4.1 s)
+2475-on-the-635: draws 1411, triangles 477546, 1959 MB held, 533 pieces up (0.7 s)
+2476-top-flyover: draws 1449, triangles 454028, 1907 MB held, 515 pieces up (0.7 s)
+2477-third-level: draws 1132, triangles 430085, 1921 MB held, 515 pieces up (0.0 s)
+2478-from-above: draws 1113, triangles 441263, 1936 MB held, 551 pieces up (6.4 s)
+2479-from-the-bush: draws 2313, triangles 842211, 1981 MB held, 464 pieces up (2.1 s)
+2480-night: draws 1225, triangles 477568, 1959 MB held, 524 pieces up (14.7 s)
+2481-dusk-below: draws 2973, triangles 1220225, 1989 MB held, 506 pieces up (1.2 s)
+PASS  US-75: 1200 m, 14.2 m up, 8% at the steepest
+PASS  US-75: 1200 m, 14.2 m up, 8% at the steepest
+PASS  I-635: 1124 m, 7.5 m up, 8% at the steepest
+PASS  I-635: 1124 m, 7.5 m up, 8% at the steepest
+PASS  Ramp: 252 m, 14.2 m up, 5% at the steepest
+PASS  Flyover: 675 m, 27.2 m up, 12% at the steepest
+PASS  Ramp: 252 m, 14.2 m up, 5% at the steepest
+PASS  Flyover: 675 m, 27.2 m up, 12% at the steepest
+PASS  Ramp: 252 m, 14.2 m up, 5% at the steepest
+PASS  Flyover: 675 m, 20.7 m up, 8% at the steepest
+PASS  Ramp: 252 m, 14.2 m up, 5% at the steepest
+PASS  Flyover: 675 m, 20.7 m up, 8% at the steepest
+PASS  drive US-75: 1178 m in 86 s, stuck 0, bumps 0, 6 m short of the end
+PASS  drive US-75: 1178 m in 85 s, stuck 0, bumps 0, 6 m short of the end
+PASS  drive I-635: 1101 m in 81 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive I-635: 1101 m in 80 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ramp: 228 m in 21 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Flyover: 652 m in 55 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ramp: 228 m in 21 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Flyover: 652 m in 55 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ramp: 228 m in 21 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Flyover: 652 m in 55 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ramp: 228 m in 21 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Flyover: 652 m in 55 s, stuck 0, bumps 0, 7 m short of the end
+PASS  the banker's way round: 1145 m in 84 s, stuck 0, 6 m short
+PASS  the banker's way over the top: 1329 m in 96 s, stuck 0, 7 m short
+no errors

@@ -69,7 +69,7 @@ namespace PocketPet
         };
 
         static readonly string[] ArmyNames = { "Sgt. Cole", "Spc. Okafor", "Pvt. Ruiz", "Pfc. Lindqvist" };
-        string[] SquadNames => OnContract ? HarrowNames : ArmyNames;
+        string[] SquadNames => OnContract ? squadWho.ConvertAll(w => SquadFaces[w].Name).ToArray() : ArmyNames;
         static readonly string[] SquadModels = { "Casual_Bald", "Worker_Female", "Casual3_Male", "Casual2_Female" };
         static readonly Color RadioColor = new Color(0.55f, 0.78f, 0.42f);
 
@@ -91,7 +91,7 @@ namespace PocketPet
 
         int IssuedGun()
         {
-            if (OnContract) return GunKey("m4a1");
+            if (OnContract) return lakeOn ? GunKey("m4a1") : RoleGun(Save.role);
             switch (Save.armyRoute)
             {
                 case "gunner": return GunKey("m60");
@@ -246,6 +246,7 @@ namespace PocketPet
         /// Gone down out there: the squad drags you to the helicopter and you wake up at camp.
         void Medevac()
         {
+            if (OnConvoy) { RoadDown(); return; }
             if (OnContract) { KarsaDown(); return; }
             Gore.Clean(You.Look);
             int lost = mission;
@@ -266,15 +267,17 @@ namespace PocketPet
         {
             ClearSquad();
             var map = deployMap;
-            for (int i = 0; i < SquadNames.Length; i++)
+            if (OnContract) PickSquad(); var names = SquadNames;
+            for (int i = 0; i < names.Length; i++)
             {
-                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, SquadNames[i], -1, 1, i % 2 == 0 ? 2 : 0);   // boots, not trainers
+                var face = OnContract ? SquadFaces[squadWho[i]] : null;
+                var body = Avatar.Spawn(map.transform, face != null ? face.Model : SquadModels[i], face != null ? face.Skin : (i * 2 + 1) % 6, face != null ? face.Hair : (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, names[i], -1, 1, i % 2 == 0 ? 2 : 0);   // boots, not trainers
                 body.transform.position = map.FobSpawn + new Vector3(-2.4f + i * 1.6f, 0, -1.6f - (i % 2));
-                body.transform.rotation = Quaternion.identity;
+                body.transform.rotation = Quaternion.identity; if (OnFront) body.gameObject.AddComponent<SandFeet>();
                 body.Play("idle", false, true);
                 ArmyKit.Hat(body, ArmyKit.Helmet);
-                int gun = i == 1 ? GunKey("m60") : GunKey("m4a1");
-                var a = new Ally { Body = body, Name = SquadNames[i], Gun = gun, Strafe = i % 2 == 0 ? 1 : -1 };
+                int gun = face != null ? GunKey(TradeGun(face.Does)) : i == 1 ? GunKey("m60") : GunKey("m4a1");
+                var a = new Ally { Body = body, Name = names[i], Gun = gun, Strafe = i % 2 == 0 ? 1 : -1 }; if (face != null) { a.Who = squadWho[i]; SuitsTemper(a, face); }
                 a.Held = Arms.Make(map.transform, gun);
                 var h = a.Held.AddComponent<GunHold>(); h.Hand = body.Hand; h.Owner = body.transform;
                 Vests.Wear(body, 2, CamoHex);
@@ -284,7 +287,7 @@ namespace PocketPet
 
         void ClearSquad()
         {
-            foreach (var a in squad) { if (a.Held != null) Destroy(a.Held); if (a.Stars != null) Destroy(a.Stars); if (a.Body != null) Destroy(a.Body.gameObject); }
+            foreach (var a in squad) { HeartOff(a); if (a.Held != null) Destroy(a.Held); if (a.Stars != null) Destroy(a.Stars); if (a.Body != null) Destroy(a.Body.gameObject); }
             squad.Clear();
             if (hostage != null) { Destroy(hostage.gameObject); hostage = null; }
             foreach (var c in civs) if (c.Body != null) Destroy(c.Body.gameObject);
@@ -295,10 +298,10 @@ namespace PocketPet
 
         void Radio(string who, string line, float secs = 3f)
         {
-            line = Here(line);
+            line = Here(line); if (OnContract) { line = WithStands(line); who = Stand(who); }
             Hud.Say(who + ": " + line, RadioColor, secs);
             int idx = System.Array.IndexOf(SquadNames, who);
-            Voice.Say(line, idx == 1 || idx == 3, Mathf.Max(0, idx) + 2, idx == 0 ? 0.85f : 1f);
+            Voice.Say(line, OnContract ? System.Array.Exists(SquadFaces, f => f.Name == who && f.Female) : idx == 1 || idx == 3, Mathf.Max(0, idx) + 2, idx == 0 ? 0.85f : 1f);
         }
 
         /// Red Talon shoot at whoever is closest that they can see: you or one of the squad.
@@ -320,15 +323,19 @@ namespace PocketPet
         {
             var me = squadGoal ?? You.transform.position;
             bool fight = foes.Exists(f => f.Team == 2 && f.Active);
-            bool medic = Save.armyRoute == "medic";
+            bool medic = OnContract ? RoleIs(FieldMedic) : Save.armyRoute == "medic";
             for (int i = 0; i < squad.Count; i++)
             {
                 var a = squad[i];
                 if (a.Body == null || a.Aboard) continue;
-                var p = a.Pos;
+                var p = a.Pos; if (InKarsaCity && a.Held != null && a.Held.TryGetComponent(out GunHold carried)) carried.Raise = AtBase ? 0 : -1;      // nobody points a rifle about at home
+                if ((lakeOn || postsOn) && !a.Down && LakeMate(i, a, dt)) continue;
+                if (a.Dead) continue; if (a.Down && a.Bleeding) { BleedTick(a, dt); if (!a.Bleeding) continue; }
+                if (!a.Down && HelpTick(a, dt)) continue;
                 if (a.Down)
                 {
                     if (!a.Frozen && Time.time - a.DownAt > 1.3f) { a.Frozen = true; if (!a.Body.Limp) a.Body.Freeze("death"); }
+                    if (a.Bleeding) continue;
                     // A medic patches them up on the spot; otherwise they get themselves back up in a while.
                     bool patched = medic && Flat(me - p).magnitude < 2.2f && Time.time - a.DownAt > 1.5f;
                     if (patched || Time.time - a.DownAt > (fight ? 18 : 6))
@@ -346,7 +353,7 @@ namespace PocketPet
                 if (fight && !holdFire)
                     foreach (var f in foes)
                     {
-                        if (!f.Active || f.Team != 2) continue;
+                        if (!f.Active || f.Team != 2 || f.Calm && OnContract) continue;
                         float d = Flat(f.Pos - p).magnitude;
                         if (d < td && Clear(p, f.Pos)) { td = d; target = f; }
                     }
@@ -367,10 +374,10 @@ namespace PocketPet
                     }
                     if (fires && Time.time >= a.NextShot && td <= gun.Range)
                     {
-                        a.NextShot = Time.time + Random.Range(0.5f, 1.1f) * (gun.Auto ? 0.6f : 1);
+                        a.NextShot = Time.time + Random.Range(0.5f, 1.1f) * (gun.Auto ? 0.6f : 1) * a.Quick;
                         var from = Muzzle(a.Held, p + Vector3.up * 1.3f);
                         var aim = target.Pos + Vector3.up * 1.1f;
-                        bool hit = Random.value < Mathf.Clamp(0.42f - td / gun.Range * 0.25f, 0.12f, 0.5f);
+                        bool hit = Random.value < Mathf.Clamp(0.42f - td / gun.Range * 0.25f, 0.12f, 0.5f) * a.Aim;
                         var end = hit ? aim : aim + new Vector3(Random.Range(-1f, 1f), Random.Range(-0.5f, 0.8f), Random.Range(-1f, 1f));
                         Shot(from, end, gun, false);
                         if (hit) HitFoe(target, gun.Damage * 0.6f, end); else Spark(end, false);
@@ -384,7 +391,7 @@ namespace PocketPet
                     if (fwd.sqrMagnitude < 0.1f) fwd = Vector3.forward;
                     var right = Vector3.Cross(Vector3.up, fwd);
                     var goal = me - fwd * (2.2f + (i / 2) * 2.4f) + right * ((i % 2 == 0 ? -1 : 1) * (1.6f + (i / 2) * 1.2f));
-                    var to = Flat(goal - p);
+                    var to = Flat(goal - p); if (InKarsaCity && TrailStep(i, p, goal, out var trail)) to = Flat(trail - p).normalized * Mathf.Max(3.2f, Mathf.Min(to.magnitude, 9));
                     face = to.sqrMagnitude > 0.5f ? to : fwd;
                     if (to.magnitude > 1.0f) { move = to.normalized; speed = to.magnitude > 7 ? 4.4f : to.magnitude > 3 ? 3f : 1.6f; }
                 }
@@ -434,6 +441,7 @@ namespace PocketPet
                 if (c.Down || c.Fleeing || c.Body == null) continue;
                 c.Fleeing = true;
                 // Away down the main street, to whichever end is closer.
+                if (OnContract) { c.Goal = CityStand(new Vector2(c.Body.transform.position.x, c.Body.transform.position.z) + Random.insideUnitCircle.normalized * 14, 8); continue; }
                 c.Goal = deployMap.O + new Vector3(c.Body.transform.position.x - deployMap.O.x < 62 ? 4 : 120, 0, 69 + Random.Range(-2f, 2f));
             }
         }
@@ -500,13 +508,14 @@ namespace PocketPet
         {
             if (!force && Time.time - lastReprimandAt < 6) return;
             lastReprimandAt = Time.time;
-            Radio(AtSea ? Skipper : "Sgt. Cole", line, 3.2f);
+            Radio(AtSea ? Skipper : OnContract ? "Dalton" : "Sgt. Cole", line, 3.2f);
             Sfx("ui_error_004", 0.45f);
         }
 
         /// Called from TryFire whenever you pull the trigger out here.
         void DeployFired(Vector3 from, Vector3 end, bool hitFoe)
         {
+            lakeShots++; if (InKarsaCity) TourShot(from, end);
             if (holdFire)
             {
                 firedEarly++;
@@ -561,7 +570,7 @@ namespace PocketPet
         }
 
         string RankName(int level) => MyCareer != null ? MyCareer.Titles[Mathf.Clamp(level, 0, MyCareer.Titles.Length - 1)] : "Private";
-        int MissionPay(int k) => Missions[k].group == "contract" ? KarsaPay : new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850, 600, 750, 900 }[k] + Save.careerLevel * 50;
+        int MissionPay(int k) => Missions[k].group == "contract" ? ContractPay : new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850, 600, 750, 900 }[k] + Save.careerLevel * 50;
         /// Which missions your route gets: sub crews have their own.
         string MissionGroup => Save.armyRoute == "subcrew" ? "sub" : Save.armyRoute == "jetpilot" ? "jet" : RouteGroup;
 
@@ -653,7 +662,7 @@ namespace PocketPet
             objChip.gameObject.SetActive(Deployed && mission >= 0 && !Hud.Busy);
             objLabel.text = objectiveText;
             var o = objChip.Find("Orders").GetComponent<Text>();
-            o.text = OnContract ? "HARROW GROUP   Karsa, Varos" : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
+            o.text = OnContract ? AtHq ? CompanyTitle.ToUpperInvariant() + "   Dry Lake" : lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : (OnFront ? (CompanyOpen ? CompanyTitle.ToUpperInvariant() : "HARROW GROUP") + "   Sorvin" : onBid != null ? CompanyTitle.ToUpperInvariant() + (OnPort ? "   Port Selka, Varos" : OnPass ? "   The Narrows, Varos" : "   Karsa, Varos") : OnPort ? "HARROW GROUP   Port Selka, Varos" : OnPass ? "HARROW GROUP   The Narrows, Varos" : "HARROW GROUP   Karsa, Varos") : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
         }
 
         void EndMission()
@@ -677,6 +686,7 @@ namespace PocketPet
 
         Foe Talon(Vector3 at, bool posted, float hp = 70)
         {
+            if (OnContract && Random.value < corvusPart) return Corvus(at, posted, hp);
             int gun = Random.value < 0.75f ? GunKey("ak47") : GunKey("pkm");
             var f = SpawnFoe(2, at, gun, hp, true, OnContract ? new[] { 1, 103, 106 }[Random.Range(0, 3)] : 1, OnContract ? 103 : 1, OnContract ? "Ash Column" : "Red Talon");
             f.Posted = posted; f.Post = at;
@@ -949,7 +959,7 @@ namespace PocketPet
             if (!Deployed)
             {
                 if (Save.armyIssued >= 0) ReturnIssuedGun();   // a save made while out there
-                return;
+                OldSquadTick(); return;
             }
             float dt = Time.deltaTime;
             if (deployMap != null) deployMap.Daylight(darkness);
@@ -965,8 +975,8 @@ namespace PocketPet
             }
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
-            if (InTank || InHeli || InShip || InJet || InPlane) gunOut = false;
-            else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
+            if (InTank || InHeli || InShip || InJet || InPlane || lakeRide || lakeNoGun) gunOut = false;
+            else if (mission >= 0 && !gunOut && !OnLadder && !Leaping && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
             ArmorTick();
             NavyTick();
             JetTick(dt);

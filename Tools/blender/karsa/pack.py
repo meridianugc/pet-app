@@ -1,7 +1,7 @@
 """Makes mesh.bytes smaller to download without losing a bit: every corner is written as its difference from the one
 before, with like bytes side by side, which zips to nearly half. WarPack.cs puts it back.
-Run after bake.py: python pack.py <mesh.bytes>"""
-import struct, sys
+Run after bake.py: python pack.py <mesh.bytes>. With --plain for places that open while you wait (drylake, mine, lab)"""
+import struct, sys, zlib
 import numpy as np
 
 def zig(d): d = d.astype('<i2'); return ((d << 1) ^ (d >> 15)).astype('<u2')
@@ -21,5 +21,16 @@ def pack(d):
         out += [c[:, 0].tobytes(), c[:, 1].tobytes(), c[:, 2].tobytes()]
     return b''.join(out) + d[o:]
 
+def tight(d):
+    """Version 3, for the big places that open in the background: colors as how far they are from each other, and all of it zipped."""
+    assert d[:4]==b'KRS2'; n=struct.unpack_from('<I',d,4)[0]; o=16; out=[]
+    for _ in range(n):
+        head=d[o:o+36]; nv,ni=struct.unpack_from('<II',head,28); o+=36
+        a=np.frombuffer(d,'u1',nv*20,o).reshape(20,nv).copy(); o+=nv*20
+        a[13]-=a[12]; a[14]-=a[12]
+        if head[2]: a[18]-=a[17]; a[17]-=a[16]
+        out+=[head,a.tobytes(),d[o:o+ni*3]]; o+=ni*3
+    body=b''.join(out)+d[o:]; z=zlib.compressobj(9,zlib.DEFLATED,-15,9); return b'KRS3'+d[4:16]+struct.pack('<I',len(body))+z.compress(body)+z.flush()
+
 if __name__ == "__main__":
-    f = sys.argv[1]; d = open(f, 'rb').read(); p = pack(d); open(f, 'wb').write(p); import zlib; print('zipped', len(zlib.compress(d, 9)) // 1024, 'KB, now', len(zlib.compress(p, 9)) // 1024, 'KB')
+    f = sys.argv[1]; d = open(f, 'rb').read(); p = d if d[:4] == b'KRS2' else pack(d); p = p if '--plain' in sys.argv else tight(p); open(f, 'wb').write(p); print('zipped', len(zlib.compress(d, 9)) // 1024, 'KB, now', len(zlib.compress(p, 9)) // 1024, 'KB')

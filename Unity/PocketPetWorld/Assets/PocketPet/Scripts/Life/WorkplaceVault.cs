@@ -75,7 +75,8 @@ namespace PocketPet
                 Shapes.Box(root, P(9.4f + i * 2.8f, 0.006f, 6.6f), V(0.1f, 0.01f, 5.0f), white, "Bay line");
             for (int i = 0; i < 3; i++)
             {
-                Town.Sign(P(10.8f + i * 2.8f, i == 0 ? 3.3f : 2.5f, D - 0.03f), 180, "BAY " + (i + 2), "#3A3F4C", 1.3f, 0.4f, root);
+                // All in one row over the light strip: lower down the tool board and the warehouse doors are in the way.
+                Town.Sign(P(10.8f + i * 2.8f, 3.3f, D - 0.03f), 180, "BAY " + (i + 2), "#3A3F4C", 1.3f, 0.4f, root);
                 Put(new[] { "carDisc" }, V(10.8f + i * 2.8f, 0, 6.6f), 0, V(2.5f, 0.05f, 2.5f), false);
             }
             // Tire stacks between the bays.
@@ -83,10 +84,11 @@ namespace PocketPet
                 for (int k = 0; k < 4; k++) Put(new[] { "debris-tire" }, V(x, k * 0.23f, 10.6f), k * 25, V(0.66f, 0.23f, 0.66f), false);
 
             // ----- Lounge in the front right -----
-            var couch = Put(new[] { "loungeSofaLong", "loungeSofa" }, V(14.2f, 0, 1.0f), 0, V(2.6f, 1.0f, 0.95f));
+            // Close to the wall, so it takes one row of squares and the gap before the coffee table stays open to walk through.
+            var couch = Put(new[] { "loungeSofaLong", "loungeSofa" }, V(14.2f, 0, 0.62f), 0, V(2.6f, 1.0f, 0.95f));
             Tint(couch, Shapes.Hex("#2F3542"));
-            var tSofa = MakeThing(couch, "sofa", "Sofa", V(14.2f, 0, 2.0f), 180);
-            tSofa.Seat = P(14.2f, 0, 1.08f); tSofa.SeatYaw = 0; tSofa.SeatHeight = 0.45f;
+            var tSofa = MakeThing(couch, "sofa", "Sofa", V(14.2f, 0, 1.5f), 180);
+            tSofa.Seat = P(14.2f, 0, 0.7f); tSofa.SeatYaw = 0; tSofa.SeatHeight = 0.45f;
             tSofa.Add(new Act { Name = "Admire the ride", Minutes = 30, Main = Need.Fun, Gain = 26, Pose = Pose.Sit, Line = "Look at her shine." });
             tSofa.Add(new Act { Name = "Chill in the vault", Minutes = 60, Main = Need.Fun, Gain = 20, Also = new[] { (Need.Energy, 4f) }, Pose = Pose.Sit, Line = "Best room in the house." });
             Put(new[] { "tableCoffeeGlass", "tableCoffee" }, V(14.2f, 0, 2.6f), 0, V(1.3f, 0.45f, 0.6f)); Rug(V(14.2f, 0.012f, 2.0f), V(4.0f, 0.01f, 2.6f), "#3E4654");

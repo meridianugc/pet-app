@@ -26,6 +26,7 @@ namespace PocketPet
             public readonly List<(string name, Vector3 at, float yaw)> Spots = new List<(string, Vector3, float)>();   // taxi destinations
             public System.Func<float, float, float> Height;   // ground height at a local point (hills, cliffs), null = flat
             public readonly List<Rect> Dry = new List<Rect>();      // islands and causeways inside the water
+            public readonly List<(Rect r, float y)> Piers = new List<(Rect, float)>();   // plank floors over the sea bed, in the world
             public readonly List<Rect> Canals = new List<Rect>();   // water inside the islands
             public Vector3 RunwayA, RunwayB;    // touchdown end and far end of the runway (world)
             public readonly List<(Rect r, string name)> Districts = new List<(Rect, string)>();
@@ -128,6 +129,7 @@ namespace PocketPet
             public float Width;     // edge to edge of what you drive on
             public bool Main;       // named big on the map
             public float Lift;      // how far its surface sits above the ground (a bridge deck)
+            public bool High;       // a freeway up on its deck: on the map, but no corner with the streets under it
             public readonly List<Vector2> P = new List<Vector2>();
             public readonly List<float> S = new List<float>();   // metres from the start at each point
             public Rect Box;
@@ -172,6 +174,9 @@ namespace PocketPet
         }
 
         public const float TileSize = 200, Cell = 25, ShowRadius = 430;
+        /// Your own planes standing about over here: they stop you and your car.
+        public static readonly List<Rect> Parked = new List<Rect>(); static bool ByPlane(Vector2 q) { foreach (var r in Parked) if (r.Contains(q)) return true; return false; }
+        public static long CellKey(Vector2 q) => Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell));
         static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 
         public static readonly List<Land> Lands = new List<Land>();
@@ -209,7 +214,7 @@ namespace PocketPet
             Lands.Add(new Land
             {
                 Id = "west", Name = "Santa Monica", Airport = "I-10", Code = "WST", Language = "English", Hello = "Welcome to the coast!", Thanks = "Thanks!", Currency = "dollar",
-                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 640, West.O.y - 420, West.O.x + 590, West.O.y + 1900), Height = West.Height,
+                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 1300, West.O.y - 1200, West.O.x + 9880, West.O.y + 6700), Height = West.Height,
             });
         }
 
@@ -226,7 +231,7 @@ namespace PocketPet
         /// Can you walk at q (only asked for points outside home)?
         public static bool Walkable(Vector2 q)
         {
-            var l = At(q);
+            if (Parked.Count > 0 && ByPlane(q)) return false; var l = At(q);
             if (l != null && l.Decks.Count > 0 && Town.I != null) { int shop = Town.I.InShop(q, Feet); if (shop != 0) return shop > 0; }
             if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
             return l != null && !l.Hit(q) && !l.OnWater(q);
@@ -235,7 +240,7 @@ namespace PocketPet
         /// Is a car blocked at q? Abroad that's a wall, water or the edge of the country.
         public static bool CarBlocked(Vector2 q, bool boat)
         {
-            var l = At(q);
+            if (Parked.Count > 0 && ByPlane(q)) return true; var l = At(q);
             if (l == null) return true;
             if (boat) return !l.OnWater(q);
             return l.Hit(q) || l.OnWater(q);
@@ -383,7 +388,7 @@ namespace PocketPet
             }
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
-            l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
+            l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Piers.Clear(); l.Canals.Clear(); l.Water.Clear();
             l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0;
         }
 

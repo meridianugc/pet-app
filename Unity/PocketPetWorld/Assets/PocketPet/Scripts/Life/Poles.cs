@@ -275,7 +275,7 @@ namespace PocketPet
         public static void Hang(Transform parent, Vector3 a, Vector3 b, Action<Kit> draw)
         {
             var k = new Kit { Chart = true }; draw(k);
-            var go = k.Build(parent, "Light string", true, true);
+            var go = k.Build(parent, "Light string", false, true);
             var s = go.AddComponent<PoleString>(); s.from = a; s.to = b; s.parts = go.GetComponentsInChildren<Renderer>(true);
         }
 

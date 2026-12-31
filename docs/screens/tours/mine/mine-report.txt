@@ -1,0 +1,61 @@
+PASS every picture is there
+PASS every sound is there
+PASS you're down there: 6.2 s
+PASS the first suit is there to build: 23 parts
+PASS nobody stands in a wall: 13 people
+  hall: draws 353, triangles 410k
+  hall-far: draws 327, triangles 361k
+  bunks: draws 116, triangles 154k
+  mess: draws 117, triangles 123k
+  furnace: draws 76, triangles 96k
+  loop: draws 92, triangles 78k
+  steel-door: draws 202, triangles 184k
+  workshop: draws 183, triangles 160k
+  the-mule: draws 138, triangles 85k
+PASS the guards walk their rounds
+  goal: Follow Teo to the hall
+  goal: Cut a plate off the wreck
+  goal: Drop it in the cart by the tunnel
+  goal: One more, from the long side
+  goal: Eat with the others
+  goal: Find a dark spot by the hall and watch the guards
+  goal: Back to the bunks before they count
+---- mission 2 done at 100 s
+  goal: Find Ines at the furnace
+  in a wall at (53.0, 0.0, 63.5)
+  goal: Take a clean block of salt
+  goal: Drop it in the pot
+  goal: And one more
+  goal: Stir it until it runs like water
+  goal: Pour the melt into the case
+  goal: Take the can to the steel door
+  goal: See what's behind it
+---- mission 3 done at 177 s
+  goal: Talk to Old Pike by the gate
+  goal: The torch tips, on the guards' table
+  goal: Back to Pike with it
+  goal: Track guards for the legs, off the wreck in the hall
+  goal: Carry them through the hole in the door
+  caught with legs at (65, 0, 60)
+  goal: Front plate, off the cut tank
+  goal: Back to the workshop
+  caught with plate at (58, 0, 65)
+  caught with plate at (53, 0, 55)
+  goal: A piston, hidden in the scrap cart on the far loop
+  goal: Hammer the helmet shut on the anvil
+  goal: The can, from the furnace
+  goal: Carry the fire home
+---- mission 4 done at 505 s
+PASS all three missions finished: at 4, 505 s of the game
+PASS walked it: 1047 m, caught 3
+PASS never inside a wall: 0.1 s
+PASS the button shows where it should: 0.0 s
+PASS every piece is on the stand: Tips Legs Chest ArmL ArmR Head Lamp Back
+  picks: fixer, out, plates
+PASS home again: (2.6, 0.0, 2.2)
+PASS nothing at home moved on: 0.1 min, 0
+PASS you're as hungry as you were: 53 32 33 34 35 36 from 31 32 33 34 35 36
+PASS the light's back
+memory 0.54 GB in the mine, 0.55 GB after
+PASS no errors
+ALL PASSED

@@ -32,7 +32,7 @@ namespace PocketPet
 
         /// Made-up brands, plus a few real cars Trenton asked for (private TestFlight app).
         /// Real cars carry the factory's own figures; made-up ones borrow those of the car they look like.
-        public static readonly Model[] Lineup =
+        public static readonly Model[] Lineup = WithBrands(new[]
         {
             new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Width = 2.01f, Grip = 0.9f, Drag = 0.94f, Drift = 0.85f, Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E", Hp = 130, Torque = 140, Weight = 3100, TopMph = 112, Sixty = 10.2f, Drive = "fwd" },
             new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Width = 1.95f, Grip = 1.04f, Drag = 0.96f, Drift = 0.95f, Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A", Hp = 228, Torque = 258, Weight = 3130, TopMph = 150, Sixty = 6.0f, Drive = "fwd" },
@@ -79,7 +79,7 @@ namespace PocketPet
             new Model { Brand = "Lamborghini", Name = "Countach LP5000 QV", Kit = "bl-countach", Drag = 1.02f, Drift = 0.92f, Price = 780000, TopSpeed = 41f, Accel = 13.8f, Grip = 1.12f, Paint = "#F1F0EC", Width = 2.15f, Engine = "v12", Hp = 449, Torque = 369, Weight = 3285, TopMph = 183, Sixty = 4.9f, Drive = "rwd" },
             new Model { Brand = "Lamborghini", Name = "Aventador SVJ", Kit = "bl-svj", Drag = 1.08f, Drift = 0.94f, Price = 620000, TopSpeed = 44f, Accel = 16.2f, Grip = 1.3f, Paint = "#7DBE1E", Width = 2.22f, Engine = "v12", Hp = 759, Torque = 531, Weight = 3860, TopMph = 217, Sixty = 2.6f, Drive = "awd" },
             new Model { Brand = "Bugatti", Name = "Chiron", Kit = "bl-chiron", Drag = 1.2f, Drift = 0.86f, Price = 3300000, TopSpeed = 47f, Accel = 17.6f, Grip = 1.26f, Paint = "#1E5FD0", Width = 2.16f, Engine = "w16", Hp = 1479, Torque = 1180, Weight = 4400, TopMph = 261, Sixty = 2.4f, Drive = "awd", CdA = 0.78f },
-        };
+        });
 
         public Model Spec;
         public bool Player;
@@ -109,9 +109,13 @@ namespace PocketPet
         public static readonly List<Car> All = new List<Car>();
         public static readonly List<Rect> Solids = new List<Rect>();   // building footprints to bump into
 
+        /// Working vehicles are wider than a car, mirrors and all.
+        static float Wide(string kit) => kit == "van" || kit == "bl-van" ? 2.45f : kit == "delivery" || kit == "bl-delivery" ? 2.6f : kit == "bl-tractor" ? 2.75f : 0;
+
         public static Car Spawn(Transform parent, Model spec, Vector3 at, float yaw, string kit = null, float width = 2.1f)
         {
             if (spec.Width > 0 && kit == null && width == 2.1f) width = spec.Width;
+            width = Mathf.Max(width, Wide(kit ?? spec.Kit));
             var go = new GameObject(spec.Full);
             go.transform.SetParent(parent, false);
             go.transform.position = at;
@@ -171,6 +175,8 @@ namespace PocketPet
                         if (local.z > 0) c.frontWheels.Add(t);
                     }
                 }
+                // It was set down on its lowest part. If that's a bolt-on under the tires, the wheels hang in the air: lower it onto them.
+                float gap = spec.Bike ? 0 : c.WheelsOver(); if (gap > 0.004f && gap < 0.4f) { pivot.position -= c.Body.up * gap; c.Raised = gap; }
                 foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
             else
@@ -220,6 +226,15 @@ namespace PocketPet
             All.Add(c);
             return c;
         }
+
+        /// How high the lowest wheel is over the ground the car stands on (its own floor, so a slope counts as ground too).
+        public float WheelsOver()
+        {
+            float low = float.MaxValue; foreach (var w in Wheels) if (w != null) low = Mathf.Min(low, Catalog.LocalBounds(transform, w).min.y);
+            return low == float.MaxValue ? 0 : low;
+        }
+        /// How far the wheels hung in the air before Spawn lowered the car onto them.
+        public float Raised { get; private set; }
 
         void OnDestroy() { All.Remove(this); }
 
@@ -409,10 +424,11 @@ namespace PocketPet
         void Step(float dt, out float gas, out float turnRate, out float steerAngle)
         {
             bool real = Spec.Real && Player && !Park;
+            Unkick();
             float top = real ? 999 : (Spec.Real ? Spec.StreetSpeed : Spec.TopSpeed) * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top = real ? Spec.StreetSpeed * 0.4f : top * 0.4f;     // street cars bog down in the sand
-            if (Spec.Sled && !Mtn.Snowy(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
+            if (Spec.Sled && !Mtn.Snowy(transform.position) && !West.SnowAt(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
             OpenRoad = Player && (StripRun || (Town.I != null && Town.I.OnHighway(transform.position)));
             if (OpenRoad && !real) top *= 1.25f;        // the highways let you open it up (a real car's own top speed is its top speed)
             if (Park) top = Mathf.Max(top, 26);
@@ -427,7 +443,7 @@ namespace PocketPet
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             bool weighty = Weighty;
             float foot = weighty ? EaseBrake(dt) : Brake;
-            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? RoadGrip() : 1) * dt);
+            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? BrakeBite : 1) * dt);
             if (weighty) Hill(gas, dt);
             if (!real || Reverse) Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, real && !Reverse ? 999 : top);
@@ -435,7 +451,7 @@ namespace PocketPet
             if (Burning || Held) Speed = 0;                     // line lock on: only the back wheels turn
 
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
-            steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
+            steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f) * DriveHud.SteerPace) : Steer;
             FullLock = weighty ? 34 : Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
             steerAngle = steerSmooth * FullLock;
             if (!Spec.OffRoad && !Spec.Boat && Mtn.Snowy(transform.position)) steerAngle *= 0.85f;
@@ -445,7 +461,7 @@ namespace PocketPet
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
             // Two wheels can only lean so far, so the faster you go the wider you turn.
-            if (Spec.Bike) { float most = 11.5f * Spec.Grip / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most) * (Wheelie > 4 ? Mathf.Lerp(1, 0.3f, Wheelie / 30) : 1); }
+            if (Spec.Bike) { float most = 11.5f * Spec.Grip * (Player ? DriveHud.SteerBite : 1) / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most) * (Wheelie > 4 ? Mathf.Lerp(1, 0.3f, Wheelie / 30) : 1); }
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
             // Keep the gas on to hold the slide; let go of the drift button to grip up again.
@@ -471,6 +487,7 @@ namespace PocketPet
                 if (Mathf.Sign(turnRate) == Mathf.Sign(slipNow)) turnRate *= Mathf.Clamp01((MaxSlip - Mathf.Abs(slipNow)) / 22f);
             }
             else if (weighty) turnRate = Bite(turnRate, dt);
+            WheelSpin(gas, dt);
             if (Player) turnRate = AlongWall(turnRate);
             transform.Rotate(0, turnRate * dt, 0);
             // The car slides where it was heading and only slowly lines back up while drifting.
@@ -491,6 +508,7 @@ namespace PocketPet
                 if (!Drifting && Speed > 4 && Mathf.Abs(left) > 4) { heading -= left * (1 - Mathf.Exp(-3.5f * dt)); transform.rotation = Quaternion.Euler(0, heading, 0); }
             }
             else moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
+            if (kick != 0 || Spin > 0 || GripUse > 0.8f) { Kick(gas, turnRate, dt); heading += kick; steerAngle = Mathf.Clamp(steerAngle - kick * 0.9f, -38, 38); }
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
             var next = transform.position + (slide * Speed + recoil) * dt;
@@ -558,6 +576,7 @@ namespace PocketPet
             if (Burning) amount = 1.7f;                 // a burnout in the water box
             else if (StripSpin) amount = 1.2f;
             else if (StripRun && (Player ? Throttle : AiGas) > 0.5f && Speed > 0.5f && Speed < 11) amount = Mathf.Max(amount, 0.8f * (1 - Speed / 11));
+            if (Spin > 0.2f) amount = Mathf.Max(amount, 0.65f * Spin);
             if (HardBraking) amount = Mathf.Max(amount, 0.35f);
             if (Airborne) amount = 0;
             if (smokeL == null && amount > 0.01f)
@@ -625,6 +644,7 @@ namespace PocketPet
             else if (seats.Count > 0) Body.localPosition = Vector3.zero;
             wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
             if (Burning) burnSpin += 2300 * dt;
+            if (Spin > 0.05f) { if (Spec.Drive != "fwd") burnSpin += 1500 * Spin * dt; if (Spec.Drive != "rwd") frontSpin += 1500 * Spin * dt; }
             if (Ai) steerAngle = Mathf.Clamp(AiSlip != 0 ? -AiSlip * 0.75f : turnRate * 0.25f, -38, 38);   // sideways, the front wheels point where it's going
             foreach (var w in Wheels)
             {
@@ -632,7 +652,7 @@ namespace PocketPet
                 // Spin about the car's axle and steer about its up, whatever way the model's parts face.
                 var axle = w.parent.InverseTransformDirection(Body.right).normalized;
                 var up = w.parent.InverseTransformDirection(Body.up).normalized;
-                var spin = Quaternion.AngleAxis(front ? wheelSpin : wheelSpin + burnSpin, axle) * wheelBase[w];
+                var spin = Quaternion.AngleAxis(front ? wheelSpin + frontSpin : wheelSpin + burnSpin, axle) * wheelBase[w];
                 if (Camber != 0)
                 {
                     var ahead = w.parent.InverseTransformDirection(Body.forward).normalized;
@@ -648,6 +668,7 @@ namespace PocketPet
                 float top = Spec.TopSpeed;
                 bool blip = Time.time < revUntil;            // two quick blips, then back to idle
                 float t = Time.time - revFrom, on = blip && t > 0.35f && (t < 0.7f || t > 0.95f) && t < 1.45f ? 1 : 0;
+                engine.Gears(Shifting && !Reverse && !blip ? Spec.Figures.Gears : 0, Gear, Spin);
                 engine.Tick(dt, Mathf.Max(Mathf.Abs(Speed) / top, on * 0.1f), Mathf.Max(Mathf.Clamp01(gas), on), (Player && Running) || Heard > 0.02f || blip, blip ? 1.1f : Player ? Spec.Loud : Spec.Loud * Heard);
             }
         }
@@ -710,6 +731,9 @@ namespace PocketPet
             transform.position = new Vector3(p.x, y, p.z);
         }
 
+        /// The same for a car that drives itself over to you.
+        public void LeanNow(float dt) => Lean(dt);
+
         /// Lean with the slope under the wheels (once a frame; the height is followed every step).
         void Lean(float dt)
         {
@@ -728,10 +752,11 @@ namespace PocketPet
         }
 
         /// On a highway (Loop 1, Route 9, the I-5): a higher top speed.
+        public float SteerNow => steerSmooth;
         public bool OpenRoad { get; private set; }
 
         /// Screenshots: start the car already rolling at this speed.
-        public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
+        public void Launch(float speed) { Speed = speed; kick = 0; moveYaw = transform.eulerAngles.y; }
 
         public void Stop() { Speed = 0; Wheelie = wheelieV = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null && rubberL.emitting) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
 

@@ -173,7 +173,7 @@ namespace PocketPet
 
         void Billboard(Vector3 at, float yaw, int k, float rise = 0)
         {
-            if (!World.Contains(new Vector2(at.x, at.z))) return;
+            if (!World.Contains(new Vector2(at.x, at.z)) || WorldArea.Contains(new Vector2(at.x, at.z))) return;
             var q = new Vector2(at.x, at.z);
             foreach (var r in Roads) if (Rect.MinMaxRect(r.Area.xMin - 3, r.Area.yMin - 3, r.Area.xMax + 3, r.Area.yMax + 3).Contains(q)) return;
             var (text, color) = Ads[k % Ads.Length];

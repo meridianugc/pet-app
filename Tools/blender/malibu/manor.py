@@ -83,6 +83,7 @@ def arcrail(b, c, r, a0, a1, z, n):
         s, t = p[i], p[i + 1]; b.quad(RAIL, (*s, z + .06), (*t, z + .06), (*t, z + 1.02), (*s, z + 1.02)); b.bar("Metal#D5D8DB", (*s, z + 1.05), (*t, z + 1.05), .05); b.bar("Metal#D5D8DB", (*s, z + .05), (*t, z + .05), .07)
 
 IN = inset(1.3)
+MOUTH = (-73.2, -72.0, -66.0, -64.8)      # along the west cliff: where the lab's tunnel comes out
 def rocks(b):
     """the point itself: planted hillside, cliffs all round, boulders in the surf"""
     n = len(OUT); rng = random.Random(3); st = 1.5
@@ -95,11 +96,16 @@ def rocks(b):
         for j in range(ny):
             q = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)]
             if all(c[3] for c in q):
+                if all(math.hypot(c[0] - R[0], c[1] - R[1]) < 18.8 for c in q): continue      # under the living room and its terrace: that's the lab's roof
                 m = "Paver#DAD3C5" if max(c[1] for c in q) < -48 else SCRUB; b.face(m, [c[:3] for c in q], None, m == SCRUB)
     # cliffs: a skirt from just inside the outline, over a soft shoulder and down into the sea
     c0 = np.array([0, -52.]); rows = 15; acc = 0; ph = [rng.uniform(0, 6) for _ in range(8)]
     def disp(s, z): return 1.5 * math.sin(s * .19 + ph[0] + z * .12) + 1.0 * math.sin(s * .47 + ph[1] - z * .3) + .55 * math.sin(s * 1.1 + z * .9 + ph[2]) + .35 * math.sin(s * 2.1 - z * 1.7 + ph[3])
-    pts = [np.array(p) for p in OUT]; N = []
+    pts = []; N = []; shore = [np.array(p) for p in OUT]
+    for i, p in enumerate(shore):          # the tunnel mouth wants its corners exactly here
+        pts.append(p)
+        if i + 1 < n and p[0] < 0: q = shore[i + 1]; pts += [p + (q - p) * t for t in sorted((y - p[1]) / (q[1] - p[1]) for y in MOUTH if (y - p[1]) * (y - q[1]) < 0)]
+    n = len(pts)
     for i in range(n):
         a, d = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]; t = (d - a) / np.linalg.norm(d - a); N.append(np.array([t[1], -t[0]]))
     grid = []
@@ -110,13 +116,34 @@ def rocks(b):
         H = zt + 4.
         for r in range(1, rows + 1):
             f = r / rows; z = zt - H * f; ledge = .8 * math.floor(f * 4.2 + .4 * math.sin(L * .13)); o = f * 2.6 + ledge * .55 + disp(L, z) * min(1, f * 3) * min(1, H / 9)
+            m = ss((4.6 - abs(p[1] + 69)) / 1.1) if p[0] < 0 else 0
+            if m > 0: z += (8.0 - z if r == 4 else 2.35 - z if r == 9 else 0) * m; o += ((-45.5 - p[0]) / k[0] - o) * m * ss((r - 2) / 2.) * ss((13 - r) / 2.)
             q = p + k * o; col.append((q[0], q[1], z, L, H * f))
-        grid.append(col)
+        # a long window cut in the cliff in front of the lab: in under a roof of rock to the glass, and out again over a ledge
+        a = math.degrees(math.atan2(p[1] - R[1], p[0] - R[0])) % 360; w = ss((a - 200) / 11.) * ss((340 - a) / 11.); hi, lo = 11.35 - 2.4 * (1 - w), 6.45 + 2.4 * (1 - w)
+        def at(zz):
+            for u, v in zip(col[1:], col[2:]):
+                if v[2] <= zz <= u[2]: t = (u[2] - zz) / max(1e-6, u[2] - v[2]); return tuple(u[j] + (v[j] - u[j]) * t for j in range(5))
+            return col[-1]
+        def deep(c, zz, g): d = np.array(c[:2]) - np.array(R); l = np.linalg.norm(d); d = np.array(R) + d / l * (l + (17.0 - l) * w); return (d[0], d[1], zz, c[3], c[4] + g * (l - 17.) * w)
+        if w > 0: top, bot = at(hi), at(lo); up = [c for c in col if c[2] > hi]; dn = [c for c in col if c[2] < lo]; mid = [c for c in col if lo <= c[2] <= hi]; slot = [top, deep(top, hi, 1), deep(bot, lo, 1), bot]
+        else: up = [c for c in col if c[2] > 8.95]; dn = [c for c in col if c[2] <= 8.95]; slot = [at(8.95)] * 4 if len(up) < len(col) and up else [col[-1]] * 4
+        def many(q, k):      # the same number of rows in every column
+            q = list(q)
+            while len(q) < k: i = max(range(len(q) - 1), key=lambda i: q[i][2] - q[i + 1][2]) if len(q) > 1 else 0; q.insert(i + 1, tuple((q[i][j] + q[min(i + 1, len(q) - 1)][j]) / 2 for j in range(5)))
+            while len(q) > k: i = min(range(1, len(q) - 1), key=lambda i: q[i - 1][2] - q[i + 1][2]); q.pop(i)
+            return q
+        grid.append((col, many(up, 5) + slot + many(dn, 12), w, L) if a > 188 and a < 352 else (col, None, 0, L))
     for i in range(n - 1):
-        for r in range(rows + 1):
-            a, d, e, g = grid[i][r], grid[i][r + 1], grid[i + 1][r + 1], grid[i + 1][r]; b.face(ROCK if r > 0 else SCRUB, [a[:3], d[:3], e[:3], g[:3]], [(q[3], q[4]) for q in (a, d, e, g)], True)
-    for i in range(0, n - 1, 3):
-        p, k = pts[i], N[i]
+        A, D = grid[i], grid[i + 1]; cut = A[1] is not None and D[1] is not None; ga, gd = (A[1], D[1]) if cut else (A[0], D[0]); y0, y1 = sorted((pts[i][1], pts[i + 1][1]))
+        for r in range(len(ga) - 1):
+            if cut and r == 6 and A[2] > .999 and D[2] > .999: continue                              # the glass is there
+            if pts[i][0] < 0 and y0 > MOUTH[1] - .01 and y1 < MOUTH[2] + .01 and 5 <= r < 10: continue      # the way out for the suit
+            a, d, e, g = ga[r], ga[r + 1], gd[r + 1], gd[r]; b.face(ROCK if r > 0 else SCRUB, [a[:3], d[:3], e[:3], g[:3]], [(q[3], q[4]) for q in (a, d, e, g)], True)
+    N = []
+    for i in range(len(shore)): a, d = shore[max(0, i - 1)], shore[min(len(shore) - 1, i + 1)]; t = (d - a) / np.linalg.norm(d - a); N.append(np.array([t[1], -t[0]]))
+    for i in range(0, len(shore) - 1, 3):
+        p, k = shore[i], N[i]
         if p[1] > -26: continue
         for _ in range(3): r = rng.uniform(1.2, 3.4); o = rng.uniform(4, 9); s = rng.uniform(-2, 2); b.blob(ROCK if rng.random() < .6 else "Rock#A58C66", (p[0] + k[0] * o - k[1] * s, p[1] + k[1] * o + k[0] * s, -1.6 + rng.uniform(-.4, .8)), r, rng.randrange(999), 1, .28, .75)
     for x, y, r, h in ((-56, -84, 4.2, 9), (-61, -96, 2.6, 5), (50, -106, 3.4, 7)):      # sea stacks
@@ -198,7 +225,7 @@ def house(b):
     ring(b, "Paver#C9C0B0", K, 16.5, 20, 262, 278, z + .06, 10)
     for a in (255.5, 284.5): p = pt(K, 18.8, a); lathe(b, CONC, p, [(.7, z), (.95, z + .8), (.85, z + .82), (0, z + .74)], n=18); b.agave(*p, z + .74, .95)
     # ---- the rotunda ----
-    r = 13.0; ring(b, FLOOR, R, 0, r, 0, 360, z + .05, 56); a0, a1 = 162, 378
+    r = 13.0; a0, a1 = 162, 378; ring(b, FLOOR, R, 0, 9.28, 0, 360, z + .05, 56); ring(b, FLOOR, R, 12.02, r, 0, 360, z + .05, 56); ring(b, FLOOR, R, 9.28, 12.02, -8, 303.4, z + .05, 48)      # open where the stair goes down to the lab (../lab)
     for s0, s1, k in ((a0, 260, 24), (280, a1, 24)): curvewall(b, arc(*R, r, s0, s1, k), z, z + 5.0, WHITE, .06, 4.7, DARK, every=3, t=.26)
     curvewall(b, arc(*R, r, 260, 280, 5), z + 3.4, z + 5.0, WHITE, glass=False, t=.26)        # the open slider out to the terrace
     # north side of the drum: solid, except where the hall comes through
@@ -222,17 +249,10 @@ def house(b):
     for i in range(16): p = pt(U, 5.0, i * 22.5); b.cyl("Glow#BFE9FF", p, .09, ur + .06, ur + .16, 6)
     # ---- the terrace round the rotunda and the level under it, hanging off the cliff ----
     TR = 19.0; ring(b, "Paver#E2DBCE", R, 13, TR, 168, 372, z + .05, 60); lathe(b, WHITE, R, [(TR - .3, z - .5), (TR + .15, z - .4), (TR + .2, z - .1), (TR, z + .06)], 168, 372, 60); edge(b, R, TR - .15, z + .05, lambda x, y: not inside(x, y, IN) and math.hypot(x - 28, y + 88) > 11.7)
-    zl = z - 5.0; rl = 16.8; ring(b, WHITE, R, 10, TR, 160, 380, z - .5, 60, False)
-    curvewall(b, arc(*R, rl, 180, 360, 48), zl, z - .5, WHITE, .06, 4.2, DARK, every=3, t=.26); ring(b, "Concrete#B9B5AC", R, 8, rl, 180, 360, zl + .05, 48)
+    zl = z - 5.0; rl = 16.8; ring(b, WHITE, R, rl - .15, TR, 160, 380, z - .5, 60, False)
+    curvewall(b, arc(*R, rl, 180, 360, 48), zl, z - .5, WHITE, .06, 4.2, DARK, every=3, t=.26)
     ring(b, WHITE, R, rl - .4, TR - .4, 176, 364, zl + .05, 56); lathe(b, WHITE, R, [(TR - 1.4, zl - .75), (TR - .5, zl - .6), (TR - .3, zl - .2), (TR - .45, zl + .06)], 176, 364, 56); arcrail(b, R, TR - .6, 178, 362, zl + .05, 40)
     lathe(b, WHITE, R, [(9.0, zl - 7.5), (11.6, zl - 4.6), (15.0, zl - 2.1), (TR - 1.4, zl - .75)], 170, 370, 56)
-    curvewall(b, arc(*R, 9, 360, 180, 20), zl, z - .5, "Rock#A99170", glass=False, t=.1, inner="Rock#A99170")
-    for i in range(14): a = 190 + i * 12.3; p, q = pt(R, 10.5, a), pt(R, 15.5, a); b.bar(LAMP, (*p, z - .56), (*q, z - .56), .1)
-    for i, a in enumerate((205, 232, 270, 308, 335)):        # work benches, screens and car plinths in the workshop
-        p = pt(R, 13.2, a); b.cyl("Metal#3A3D42", p, 1.7, zl, zl + .16, 28) if i % 2 else b.cbox("Metal#55595F", (*p, zl + .5), (2.8, .9, .9), a + 90)
-        if i % 2 == 0: 
-            for k in (-.8, 0, .8): q = pt(R, 12.9, a + k * 4); b.cbox("Glow#6FC8FF", (*q, zl + 1.55), (.7, .03, .45), a + 90)
-        else: b.cyl("Glow#BFE9FF", p, 1.76, zl + .06, zl + .1, 28, cap=False)
     # ---- infinity pool terrace to the east ----
     E = (28.0, -88.0); er = 12.0; ring(b, "Paver#E2DBCE", E, 0, er, 0, 360, z + .045, 52) if 0 else None
     pr = 7.4; ring(b, "Paver#E2DBCE", E, pr, er, 0, 360, z + .066, 56); lathe(b, "Plain#2389A6", E, [(0, z - .6), (pr, z - .5), (pr, z + .06)][::-1], n=48) if 0 else ring(b, "Plain#2389A6", E, 0, pr, 0, 360, z - .35, 48); lathe(b, "Plain#2F9BB8", E, [(pr, z + .06), (pr, z - .35)], n=48)

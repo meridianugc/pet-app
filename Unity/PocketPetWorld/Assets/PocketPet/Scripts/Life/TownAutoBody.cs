@@ -56,15 +56,10 @@ namespace PocketPet
                 // A-frame by the office: OPEN · OIL CHANGE · BODY WORK.
                 var a = b.Pen(d, -8.2f, -2.4f, 20); foreach (int e in new[] { -1, 1 }) a.K.Box(Pt("#22272B", 0.2f), a.P(0, 0.55f, e * 0.17f), V(0.7f, 1.1f, 0.03f), a.Turn * Quaternion.Euler(e * 15, 0, 0), Vector2.one, true, true);
                 // The tow truck on the apron.
-                BayVan(d, b.W(half + 3.6f, 0.036f, -4.2f), b.Yaw + 180, "#22262B", "#F2B705");
-                var tow = b.Pen(d, half + 3.6f, -4.2f, 180); tow.Box(Pt("#F2B705", 0.5f), 0, 2.7f, 0.2f, 1.2f, 0.12f, 0.3f); tow.Tube(Pt("#3A3D40", 0.5f), V(0, 1.2f, -2.4f), V(0, 2.2f, -3.6f), 0.08f, 6); tow.Tube(Pt("#2B2E33", 0.6f), V(0, 2.2f, -3.6f), V(0, 0.8f, -3.8f), 0.015f, 4);
-                // In the yard: two shells with no wheels or doors, a pile of wheels, a stack of bumpers.
-                for (int i = 0; i < 2; i++)
-                {
-                    var sh = b.Pen(d, half + 5.5f + i * 5.2f, 9 + i * 3, 90 + i * 14);
-                    sh.Box(Pt(i == 0 ? "#3E5E7A" : "#6B6F72", 0.35f), 0, 0.75f, 0, 1.8f, 0.7f, 4.3f); sh.Box(Pt(i == 0 ? "#3E5E7A" : "#6B6F72", 0.35f), 0, 1.3f, -0.2f, 1.6f, 0.5f, 2.1f);
-                    sh.Box(dark, 0, 1.3f, -0.2f, 1.62f, 0.38f, 1.6f); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) sh.Box(rust, e * 0.7f, 0.2f, f * 1.4f, 0.25f, 0.4f, 0.25f);
-                }
+                ParkedCars.Put("bl-hauler", b.W(half + 3.6f, 0.036f, -4.2f), b.Yaw + 180, "#1F2226");
+                var tow = b.Pen(d, half + 3.6f, -4.2f, 180); tow.Box(Pt("#F2B705", 0.5f), 0, 1.97f, 0.05f, 1.2f, 0.12f, 0.3f); tow.Tube(Pt("#3A3D40", 0.5f), V(0, 1.2f, -2.4f), V(0, 2.2f, -3.6f), 0.08f, 6); tow.Tube(Pt("#2B2E33", 0.6f), V(0, 2.2f, -3.6f), V(0, 0.8f, -3.8f), 0.015f, 4);
+                // In the yard: two old cars waiting for parts, a pile of wheels, a stack of bumpers.
+                for (int i = 0; i < 2; i++) ParkedCars.Put(i == 0 ? "bl-sedan" : "bl-hatch", b.W(half + 5.5f + i * 5.2f, 0.036f, 9 + i * 3), b.Yaw + 90 + i * 14, i == 0 ? "#3B6E8F" : "#5C6369");
                 for (int i = 0; i < 7; i++) { var w = b.Pen(d, half + 11 + i % 3 * 0.7f, 3.4f + i / 3 * 0.15f, 90); w.Cyl(tire, 0, i / 3 * 0.24f, 0, 0.34f, 0.22f, 14); w.Cyl(rim, 0, i / 3 * 0.24f + 0.221f, 0, 0.2f, 0.005f, 12); }
                 for (int i = 0; i < 4; i++) q.Box(Pt(new[] { "#B3261E", "#22262B", "#C4CACF", "#2F5E8A" }[i], 0.5f), half + 8.5f, 0.12f + i * 0.16f, 15.2f, 1.8f, 0.14f, 0.4f);
             });

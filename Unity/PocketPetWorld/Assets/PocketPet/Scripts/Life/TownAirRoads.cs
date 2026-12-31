@@ -137,7 +137,7 @@ namespace PocketPet
             Post(V(132, 0, 651.5f), 0, "ECONOMY WEST  $9/DAY", "#1F4FA3", 5.4f);
             Post(V(537.5f, 0, 566), 90, "CELL PHONE LOT", "#3B4A63", 4.2f);
             Post(V(552.5f, 0, 632), 180, "ECONOMY EAST  $9/DAY", "#1F4FA3", 5.4f);
-            LotCars(k, WestLot, rng); LotCars(k, EastLot, rng);
+            LotCars(WestLot, rng); LotCars(EastLot, rng);
             // The courts in front of the garages: in off the slip road, out to the west or up the ramp.
             var paving = Look.Concrete(0.35f);
             k.Ground(tar, Rect.MinMaxRect(158, 610, 230, 640), 0.013f, 0.5f);
@@ -162,20 +162,15 @@ namespace PocketPet
 
         static readonly Rect WestLot = Rect.MinMaxRect(10, 600, 112, 740), EastLot = Rect.MinMaxRect(480, 640, 600, 760), CellLot = Rect.MinMaxRect(500, 574, 590, 622);
 
-        /// Simple parked cars in rows, so the lots read as full from the air (they're solid too).
-        void LotCars(Kit k, Rect lot, System.Random rng)
+        /// Parked cars in rows, so the lots read as full from the air (they're solid too).
+        void LotCars(Rect lot, System.Random rng)
         {
-            string[] paints = { "#2E3138", "#C7CCD3", "#7A1F24", "#1F3E6B", "#F4F5F7", "#3B5D3A", "#8A8F98" };
-            var glass = Shapes.Mat(Shapes.Hex("#28323C"), 0.9f); var tire = Shapes.Mat(Shapes.Hex("#1A1A1C"), 0.2f);
             for (float z = lot.yMin + 40; z < lot.yMax - 6; z += 18)
                 for (float x = lot.xMin + 5; x < lot.xMax - 4; x += 3.1f)
                 {
                     if (rng.NextDouble() < 0.45) continue;
                     if (x > 538 && x < 552) continue;
-                    var at = V(x, 0, z);
-                    k.Block(Shapes.Mat(Shapes.Hex(paints[rng.Next(paints.Length)]), 0.65f), at + V(0, 0.3f, 0), V(1.8f, 0.62f, 4.3f), 0, 0.5f);
-                    k.Block(glass, at + V(0, 0.92f, -0.2f), V(1.55f, 0.5f, 2.2f), 0, 0.5f);
-                    foreach (var wx in new[] { -0.85f, 0.85f }) foreach (var wz in new[] { -1.35f, 1.35f }) k.Tube(tire, at + V(wx - 0.1f, 0.33f, wz), at + V(wx + 0.1f, 0.33f, wz), 0.33f, 8, true);
+                    int seed = rng.Next(1000); ParkedCars.Put(ParkedCars.Any(seed), V(x, 0.03f, z), seed % 4 == 0 ? 180 : 0, CarPaints[seed / 7 % CarPaints.Length], AirRoot);
                     Solids.Add(new Rect(x - 0.95f, z - 2.2f, 1.9f, 4.4f));
                 }
         }

@@ -48,6 +48,7 @@ namespace PocketPet
         /// What the Jump button would do right now: the word and the picture for it (read by whoever draws the button).
         public (string word, string icon) JumpOffer { get; private set; } = ("Jump", "up");
 
+        bool jumpAside;
         void SetUpJump()
         {
             // A tap jumps. Holding it gets you down into a crouch, and from there it's how you sneak (LifeControls.cs).
@@ -59,7 +60,7 @@ namespace PocketPet
             You.Leaper = LeapMove;
         }
 
-        bool CanJump => OnFootFree && !OnLadder && !HandsBusy && !gunOut && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
+        bool CanJump => OnFootFree && !towerRide && !Hud.StickAway && !OnLadder && !HandsBusy && (!gunOut || InKarsaCity && Rooftops.On != null) && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
 
         void Jump()
         {
@@ -74,11 +75,13 @@ namespace PocketPet
         void JumpTick(bool show)
         {
             show &= !flyRide;
-            LadderTick(show);
+            LadderTick(show || InKarsaCity && OnFootFree && !HandsBusy && !dying && !inCover);
             show |= OnLadder && OnFootFree;
             if (show && !OnLadder && !Leaping) KnowTheRoof(You.transform.position);
             ShowRing(show);
             if (jumpImg.gameObject.activeSelf != show) jumpImg.gameObject.SetActive(show);
+            // With a gun out, Crouch has its place.
+            if (jumpAside != (gunOut && InKarsaCity)) { jumpAside = !jumpAside; if (jumpAside) AtCorner(jumpImg, 505, 450, 50); else AtCorner(jumpImg, 300, 97, 60); }
             if (Leaping)
             {
                 if (!OnFootFree || dying || You.Current != null) { EndLeap(false); return; }
@@ -147,9 +150,10 @@ namespace PocketPet
         bool FindHurdle(out Hurdle h, out bool waiting, bool guess = false)
         {
             h = default; waiting = false;
-            if (Town.I == null || Deployed || InTower) return false;
+            if (Town.I == null || Deployed && !(InKarsaCity && Rooftops.On != null) || InTower) return false;
             var me = Flat(You.transform.position); var dir = You.Heading;
             if (Rooftops.On != null) return Rooftops.On.Mapped ? FindLanding(me, dir, out h) : FindEdge(me, dir, out h);
+            if (AirHouse.At(me) != null) return false;      // its rails and counters keep you where the floor is
             const float S = 0.1f;
             float reach = LeapReach, near = -1, far = -1; bool fence = false;
             var at = me;
@@ -175,7 +179,7 @@ namespace PocketPet
             bool outside = garage != null && ParkingGarage.At(me + dir * far) == null;
             float feet = SandFeet.Ground(me);
             float past = outside && feet > 1 ? 1.5f : 0.4f;
-            var land = me + dir * (far + past);
+            var land = me + dir * (far + past); if (AirHouse.At(land) != null) return false;
             if (!FeetOk(me + dir * far, land, out _)) return false;
             h = new Hurdle { From = me, Dir = dir, Near = near, Far = far, Land = land };
             h.Drop = feet - SandFeet.Ground(land);
@@ -244,7 +248,7 @@ namespace PocketPet
         bool CarAhead(Vector3 me, Vector3 dir, float reach, out Hurdle h)
         {
             h = default;
-            if (Inside || Basement.Here != null) return false;
+            if (Inside || Basement.Here != null || Lab.Down || Vessel.Here != null) return false;
             float best = reach; bool any = false;
             foreach (var c in FightMap.CarsNear(new Vector3(me.x, SandFeet.Ground(me), me.z), reach + 1))
             {

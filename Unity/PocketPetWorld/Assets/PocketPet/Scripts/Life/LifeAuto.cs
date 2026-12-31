@@ -154,7 +154,7 @@ namespace PocketPet
             {
                 int m = rng.Next(Car.Lineup.Length);
                 var spec = Car.Lineup[m];
-                if (spec.Boat || spec.Bike || spec.OffRoad || IsLegend(m) || list.Exists(o => o.Model == m)) continue;
+                if (spec.Boat || spec.Bike || spec.OffRoad || IsLegend(m) || IsBrand(m) || list.Exists(o => o.Model == m)) continue;
                 int pay = Mathf.Clamp(Mathf.RoundToInt(spec.Price * 0.14f / 100f) * 100, 1800, 22000);
                 list.Add(new BoostOrder { Model = m, Pay = pay, Want = wants[list.Count % wants.Length] });
             }

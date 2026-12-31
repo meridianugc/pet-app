@@ -60,7 +60,7 @@ namespace PocketPet
             for (float t = 0; ; t += Time.deltaTime / seconds)
             {
                 t = Mathf.Min(t, 1); float y = Mathf.Lerp(from, to, starts ? t * t : 1 - (1 - t) * (1 - t));
-                var lp = v.Cab.localPosition; lp.y = y; v.Cab.localPosition = lp; ParkingGarage.FootY = v.B.Origin.y + y;
+                v.CabTo(y); ParkingGarage.FootY = v.B.Origin.y + y;
                 You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.Euler(0, v.B.LiftOut, 0), Time.deltaTime * 7);
                 if (Mochi != null && !Mochi.Riding && !MochiAway && (Mochi.transform.position - You.transform.position).magnitude < 9) Mochi.transform.position = Vector3.MoveTowards(Mochi.transform.position, v.B.World(v.B.Cab.center.x + 0.8f, 0, v.B.Cab.center.y - 0.4f), Time.deltaTime * 6);
                 if (t >= 1) yield break;
@@ -84,7 +84,7 @@ namespace PocketPet
             Hud.SetGameUi(true); RideLabel(true, 0, true);
             yield return BasementCab(v, -b.Deep, CabCut, 2.2f, true);
             Basement.Riding = false; Basement.Here = null; ParkingGarage.FootY = 0; garageRide = false;
-            var home = v.Cab.localPosition; home.y = -b.Deep; v.Cab.localPosition = home; v.Hold = null;
+            CabHome(v);
             // The same ride goes on in the tower's glass cab.
             towerRide = true;
             EnterTower(kind, 1); You.Place(Tower.CabStand, 0); Hud.SetGameUi(true);
@@ -103,7 +103,7 @@ namespace PocketPet
             Tower.TowerRide(false, 1);
             LeaveTower(); towerRide = false; garageRide = true;
             Basement.Riding = true; Basement.Here = b; v.Wake(true); ParkingGarage.FootY = b.Origin.y + CabCut; You.Place(b.LiftCab, b.LiftOut);
-            v.Hold = 0; var lp = v.Cab.localPosition; lp.y = CabCut; v.Cab.localPosition = lp;
+            v.Hold = 0; v.CabTo(CabCut);
             Rig.ShoulderFrom(b.LiftOut); Rig.Snap(); RideLabel(true, 0, false);
             yield return BasementCab(v, CabCut, -b.Deep, 2.4f, false);
             Sfx("ui_confirmation_002", 0.35f);

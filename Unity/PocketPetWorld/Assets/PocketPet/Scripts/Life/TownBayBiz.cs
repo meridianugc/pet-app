@@ -309,14 +309,8 @@ namespace PocketPet
             p.Box(m, 0, 0.5f * s, 0.5f * s, 0.2f * s, 0.2f * s, 0.4f * s, true); p.Box(dk, 0, 0.48f * s, 0.7f * s, 0.18f * s, 0.16f * s, 0.05f * s, true); foreach (int e in new[] { -1, 1 }) { p.Box(dk, e * 0.08f * s, 0.62f * s, 0.34f * s, 0.05f * s, 0.07f * s, 0.03f * s); k.Dome(Pt("#17120E", 0.8f), p.P(e * 0.1f * s, 0.55f * s, 0.5f * s), 0.018f * s, 0.02f * s, 5, 2); foreach (float z in new[] { -0.38f, 0.2f }) p.Cyl(dk, e * 0.12f * s, 0, z * s, 0.05f * s, 0.2f * s, 7); }
         }
 
-        /// A delivery van. band: the color along its side.
-        static void BayVan(Kit k, Vector3 at, float yaw, string hex, string band)
-        {
-            var p = new Pen(k, at.x, at.z, yaw, at.y); var m = Pt(hex, 0.6f); var dark = Pt("#1C1E21", 0.4f); var glass = Pt("#1E272D", 0.85f);
-            p.Box(m, 0, 1.35f, -0.7f, 1.95f, 1.9f, 3.9f, true); p.Box(m, 0, 0.95f, 1.75f, 1.9f, 1.1f, 1.1f, true); var a = p.P(-0.94f, 1.5f, 2.0f); var b = p.P(-0.88f, 2.3f, 1.25f); var c = p.P(0.88f, 2.3f, 1.25f); var d = p.P(0.94f, 1.5f, 2.0f);
-            k.Quad(glass, d, c, b, a, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); foreach (int e in new[] { -1, 1 }) { p.Box(m, e * 0.9f, 1.85f, 1.25f, 0.08f, 0.9f, 0.1f); p.Box(glass, e * 0.93f, 1.85f, 1.55f, 0.03f, 0.62f, 0.55f); p.Box(Pt(band, 0.5f), e * 0.985f, 1.3f, -0.7f, 0.012f, 0.5f, 3.88f); p.Box(Pt("#EDF2F5", 0.8f), e * 0.7f, 0.95f, 2.31f, 0.32f, 0.22f, 0.03f); p.Box(Pt("#A81D1D", 0.7f), e * 0.88f, 1.2f, -2.66f, 0.12f, 0.4f, 0.03f); p.Box(dark, e * 1.08f, 1.65f, 1.85f, 0.2f, 0.3f, 0.1f, true); foreach (float z in new[] { 1.6f, -1.7f }) { BayWheel(k, p.P(e * 0.86f, 0.36f, z), p.Turn * Vector3.right, 0.36f, 0.24f); } }
-            p.Box(dark, 0, 0.5f, 2.3f, 1.9f, 0.24f, 0.14f, true); p.Box(dark, 0, 0.78f, 2.31f, 0.9f, 0.18f, 0.03f); p.Box(dark, 0, 1.35f, -2.655f, 0.02f, 1.8f, 0.01f); p.Box(dark, 0, 0.42f, -0.3f, 1.8f, 0.1f, 4.4f);
-        }
+        /// A delivery van, parked.
+        static void BayVan(Vector3 at, float yaw, string hex) => ParkedCars.Put("bl-van", at, yaw, hex);
 
         // ---------- Bolt Burger ----------
 
@@ -363,7 +357,7 @@ namespace PocketPet
             {
                 for (int i = 0; i < 6; i++) BayTable(d, b.W(-10 + i * 4.1f, 0.035f, -5.0f - i % 2 * 1.3f), i * 20, i % 2 == 0 ? "#C8281E" : "#F2B705", "#C8281E"); var q = b.Pen(d);
                 for (float z = -6; z < deep + 5; z += 5) { q.Box(White, (lx0 + lx1) / 2, 0.04f, z, 0.14f, 0.01f, 1.8f); foreach (int e in new[] { -1, 1 }) d.Box(White, b.W((lx0 + lx1) / 2 + e * 0.3f, 0.04f, z + 0.8f), V(0.13f, 0.01f, 0.9f), b.Yaw + e * -35); } q.Box(Sf("concrete", "#CFC9BF", 2), lx1 + 0.15f, 0.08f, 2.5f, 0.2f, 0.16f, 18); q.Box(Pt("#26282B"), lx1 + 0.7f, 0.65f, 7.6f, 0.3f, 1.3f, 0.3f); q.Box(neon("#8CFF9A"), lx1 + 0.54f, 1.05f, 7.6f, 0.02f, 0.12f, 0.2f, true);
-                foreach (float z in new[] { 3.4f, 4.4f, 5.4f }) q.Cyl(yellow, half + 0.9f, 0, z - 4.0f, 0.08f, 1.0f, 8); for (int i = 0; i < 2; i++) BayCar(d, b.W((lx0 + lx1) / 2, 0.03f, 4.6f + i * 6.0f), b.Yaw + 180, seed + i); foreach (float x in new[] { -13.2f, 12.6f }) { q.Box(Pt("#3E6A4A", 0.4f), x, 0.5f, -3.2f, 0.6f, 1.0f, 0.6f); q.Box(Pt("#26282B"), x, 1.03f, -3.2f, 0.64f, 0.08f, 0.64f); }
+                foreach (float z in new[] { 3.4f, 4.4f, 5.4f }) q.Cyl(yellow, half + 0.9f, 0, z - 4.0f, 0.08f, 1.0f, 8); for (int i = 0; i < 2; i++) BayCar(b.W((lx0 + lx1) / 2, 0.03f, 4.6f + i * 6.0f), b.Yaw + 180, seed + i); foreach (float x in new[] { -13.2f, 12.6f }) { q.Box(Pt("#3E6A4A", 0.4f), x, 0.5f, -3.2f, 0.6f, 1.0f, 0.6f); q.Box(Pt("#26282B"), x, 1.03f, -3.2f, 0.64f, 0.08f, 0.64f); }
                 BayHedge(d, b.W(-half - 1.2f, 0, -8.4f), b.W(-2, 0, -8.4f), 0.7f, 0.6f, seed); BayHedge(d, b.W(3, 0, -8.4f), b.W(lx0 - 0.6f, 0, -8.4f), 0.7f, 0.6f, seed + 1);
             });
             BayParking(b.F, b.R(b.X0 + 2, b.X1 - 2, deep + 6, b.Deep - 17), seed); RowOn(k, b.F, inner, !north, seed + 17); CloseFronts(b.F, k, s.Name);
@@ -418,7 +412,7 @@ namespace PocketPet
                 foreach (float z in new[] { -11, -1.6f }) foreach (float x in new[] { -32.5f, -14, 4 }) { q.Cyl(iron, x, 0, z, 0.05f, 4.0f, 6); BayBarrel(b.Pen(d, x, z), 0.42f, 0.9f); }
                 for (int r = 0; r < 5; r++) { float z = -10.6f + r * 2.2f; for (int i = 0; i < 48; i++) { float t = i / 47f, x = Mathf.Lerp(-32.5f, 4, t); d.Dome(bulb, b.W(x, 3.9f - 0.55f * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2)), z), 0.05f, 0.06f, 5, 2); } }
                 for (int i = 0; i < 9; i++) { int row = i < 5 ? 0 : i < 8 ? 1 : 2; int n = i < 5 ? i : i < 8 ? i - 5 : i - 8; var c = b.W(half + 0.9f, 0.42f + row * 0.72f, 3 + n * 0.86f + row * 0.43f); d.Tube(Sf("timber", "#8A5E3A"), c - b.Turn * V(0.5f, 0, 0), c + b.Turn * V(0.5f, 0, 0), 0.42f, 14); foreach (int e in new[] { -1, 1 }) d.Tube(iron, c + b.Turn * V(e * 0.3f, 0, 0), c + b.Turn * V(e * 0.36f, 0, 0), 0.435f, 14); }
-                BayForklift(d, b.W(half + 5, 0.036f, 6), b.Yaw + 200, "#8A5A2B"); BayVan(d, b.W(half + 5, 0.036f, 14), b.Yaw + 180, "#EFE6D2", "#8A5A2B"); BayHedge(d, b.W(b.X0 + 2, 0, -12), b.W(-19, 0, -12), 0.9f, 0.6f, seed); BayHedge(d, b.W(-15, 0, -12), b.W(4, 0, -12), 0.9f, 0.6f, seed + 2);
+                BayForklift(d, b.W(half + 5, 0.036f, 6), b.Yaw + 200, "#8A5A2B"); BayVan(b.W(half + 5, 0.036f, 14), b.Yaw + 180, "#EFE6D2"); BayHedge(d, b.W(b.X0 + 2, 0, -12), b.W(-19, 0, -12), 0.9f, 0.6f, seed); BayHedge(d, b.W(-15, 0, -12), b.W(4, 0, -12), 0.9f, 0.6f, seed + 2);
             });
             // The grain silo at the back corner.
             { var t = b.Pen(k, b.X0 + 5.5f, 12); var tin = Sf("corrugated", "#C5CACE", 1.5f); t.Cyl(tin, 0, 2.6f, 0, 2.3f, 9.5f, 24); t.Cyl(tin, 0, 12.1f, 0, 2.35f, 1.5f, 24, 0.3f); t.Cyl(tin, 0, 0.9f, 0, 0.35f, 1.7f, 24, 2.3f); for (int l = 0; l < 6; l++) { float a = l * Mathf.PI / 3; t.Tube(steel, V(Mathf.Cos(a) * 2.2f, 0, Mathf.Sin(a) * 2.2f), V(Mathf.Cos(a) * 2.25f, 3, Mathf.Sin(a) * 2.25f), 0.09f, 6); } foreach (int e in new[] { -1, 1 }) t.Tube(steel, V(e * 0.25f, 0.4f, -2.45f), V(e * 0.25f, 12.2f, -2.45f), 0.03f, 5); for (float y = 0.7f; y < 12; y += 0.4f) t.Tube(steel, V(-0.25f, y, -2.45f), V(0.25f, y, -2.45f), 0.018f, 4); var at = t.P(0, 0, 0); Solid(new Rect(at.x - 2.3f, at.z - 2.3f, 4.6f, 4.6f), 13.5f, MapBlock); }

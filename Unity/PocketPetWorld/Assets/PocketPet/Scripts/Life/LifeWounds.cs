@@ -36,7 +36,7 @@ namespace PocketPet
         void Cry(Avatar who, string kind, float loud = 0.8f)
         {
             if (who == null || Time.time - cryAt < 0.22f) return;
-            float near = Mathf.Clamp01(1.05f - (who.transform.position - You.transform.position).magnitude / 38);
+            float near = Mathf.Clamp01(1.05f - (who.transform.position - YouAt).magnitude / 38);
             if (near <= 0.03f) return;
             cryAt = Time.time;
             Sfx(kind + (who.Female ? "_f" : "_m"), loud * near);
@@ -137,7 +137,7 @@ namespace PocketPet
                     f.HasGun = true; f.Gun = f.Team == 0 ? 5 : 0; f.NextShot = now + 0.8f; f.Burst = 0;
                     f.Held = Arms.Make(Town.transform, f.Gun);
                     var h = f.Held.AddComponent<GunHold>(); h.Hand = f.ArmHurt == 1 ? LeftHand(f.Body) : f.Body.Hand; h.Owner = f.Body.transform; h.Solo = true;
-                    PlayClip(Arms.Sound("rack"), 0.3f * Mathf.Clamp01(1.1f - Flat(f.Pos - You.transform.position).magnitude / 30));
+                    PlayClip(Arms.Sound("rack"), 0.3f * Mathf.Clamp01(1.1f - Flat(f.Pos - YouAt).magnitude / 30));
                 }
             }
             Bleed(f);
@@ -307,7 +307,7 @@ namespace PocketPet
         void LastTick(Foe f, float dt)
         {
             float now = Time.time; var pose = WoundPose.On(f.Body); var t = f.Body.transform; var p = f.Pos;
-            var to = Flat(You.transform.position - p); float d = to.magnitude;
+            var to = Flat(YouAt - p); float d = to.magnitude;
             f.Body.Play("idle", false, true);
             if (d > 90) { Remove(f); foes.Remove(f); return; }
             void Face(Vector3 way, float quick) { if (way.sqrMagnitude > 0.01f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(way), dt * quick); }
@@ -369,7 +369,7 @@ namespace PocketPet
                     {
                         if (f.LastShots >= 5) { f.LastUntil = 0; break; }
                         f.NextShot = now + Random.Range(0.8f, 1.5f); f.LastShots++;
-                        if (Clear(p, You.transform.position)) { FoeShot(f, Arms.Guns[f.Gun], null, d); if (dying) return; }
+                        if (Clear(p, YouAt)) { FoeShot(f, Arms.Guns[f.Gun], null, d); if (dying) return; }
                     }
                     break;
             }
@@ -392,7 +392,7 @@ namespace PocketPet
         void SlowFinish(Foe f)
         {
             if (!SlowEnds || !yourShot || Linked || slowUntil > 0 || Speed == 0 || fightSize < 2 || Save.wanted > 0 && f.Team != 0) return;
-            if (foes.Exists(o => o != f && o.Active && o.Team != 1) || (f.Pos - You.transform.position).sqrMagnitude > 45 * 45) return;
+            if (foes.Exists(o => o != f && o.Active && o.Team != 1) || (f.Pos - YouAt).sqrMagnitude > 45 * 45) return;
             slowUntil = Time.unscaledTime + SlowFor; stepWas = Time.fixedDeltaTime;
             Time.timeScale = SlowBy; Time.fixedDeltaTime = stepWas * SlowBy;
             if (sfx != null) sfx.pitch = 0.55f;
@@ -443,9 +443,9 @@ namespace PocketPet
             // Badly hurt, you leave a trail too.
             if (!InCar && Save.hp < 40 && Time.time - lastHurtAt < 30)
             {
-                var d = Flat(You.transform.position - yourDrip);
-                if (d.magnitude > 3) yourDrip = You.transform.position;
-                else if (d.magnitude > 0.9f) { BloodMarks.Drip(You.transform.position, d, Random.Range(0.28f, 0.5f)); yourDrip = You.transform.position; }
+                var d = Flat(YouAt - yourDrip);
+                if (d.magnitude > 3) yourDrip = YouAt;
+                else if (d.magnitude > 0.9f) { BloodMarks.Drip(YouAt, d, Random.Range(0.28f, 0.5f)); yourDrip = YouAt; }
             }
             // You get your breath back quickly, but only partway. The rest takes hours, or a med kit.
             float minutes = healMinute < 0 || Save.minute < healMinute ? 0 : Save.minute - healMinute; healMinute = Save.minute;

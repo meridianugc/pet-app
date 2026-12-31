@@ -43,6 +43,7 @@ namespace PocketPet
         static readonly Dictionary<string, string> Remodeled = new Dictionary<string, string>
         {
             { "police", "bl-police" }, { "taxi", "bl-taxi" }, { "van", "bl-van" }, { "delivery", "bl-delivery" }, { "race", "bl-phantom" },
+            { "sedan", "bl-sedan" }, { "hatchback-sports", "bl-hatch-lo" }, { "suv", "bl-suv-lo" }, { "suv-luxury", "bl-luxe-lo" }, { "sedan-sports", "bl-sprint-lo" }, { "truck", "bl-delivery" }, { "truck-flat", "bl-hauler-lo" },
         };
 
         public static int Count { get { if (index == null) BuildIndex(); return index.Count; } }
