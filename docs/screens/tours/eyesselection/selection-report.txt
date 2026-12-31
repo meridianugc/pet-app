@@ -1,32 +1,31 @@
 PASS  at Dry Lake
-INFO  camp 306632 triangles, 464 solids, memory -4 MB more than at home
-INFO  2601-gate: 289 draw calls, 421293 triangles
+INFO  camp 306338 triangles, 460 solids, memory -4 MB more than at home
+INFO  2601-gate: 289 draw calls, 421001 triangles
 INFO  2602-tents: 264 draw calls, 360177 triangles
-INFO  2603-shoot-house: 204 draw calls, 373629 triangles
-INFO  2604-road: 159 draw calls, 326923 triangles
-INFO  2605-compound: 141 draw calls, 283486 triangles
-INFO  2606-trail: 179 draw calls, 337791 triangles
+INFO  2603-shoot-house: 205 draw calls, 375849 triangles
+INFO  2604-road: 167 draw calls, 363249 triangles
+INFO  2605-compound: 141 draw calls, 282724 triangles
+INFO  2606-trail: 179 draw calls, 337029 triangles
 INFO  range: 24 hits, 24 shots, 0 hostages
 PASS  Shooting test can be finished  (score 100, 0 s)
 PASS  you hit most of them
-INFO  march 500 m, you 498, Dalton 458
+INFO  march 500 m, you 498, Dalton 457
 PASS  Night march can be finished  (score 100, 139 s)
-INFO  shoot house slow at (52.2, 0.0, 67.2), 11 of 11
-INFO  shoot house 25.5 s, 0 hits on you
-PASS  Shoot house can be finished  (score 100, 26 s)
+INFO  shoot house 23.0 s, 0 hits on you
+PASS  Shoot house can be finished  (score 100, 23 s)
 INFO  truck step 0 at 0 s, (96, 0, 36)
 INFO  truck step 1 at 6 s, (96, 0, 83)
 INFO  truck step 2 at 10 s, (96, 0, 118)
-INFO  truck step 3 at 15 s, (96, 0, 97)
-INFO  truck step 4 at 22 s, (107, 0, 94)
-INFO  truck step 5 at 26 s, (107, 0, 94)
-INFO  truck step 6 at 33 s, (123, 0, 63)
-INFO  truck: 1 scrapes, 5.4 s in the ambush
-PASS  Driving can be finished  (score 89, 38 s)
-INFO  Ortiz: blood 0.86, done 2
+INFO  truck step 3 at 15 s, (96, 0, 94)
+INFO  truck step 4 at 28 s, (107, 0, 92)
+INFO  truck step 5 at 33 s, (107, 0, 92)
+INFO  truck step 6 at 40 s, (123, 0, 63)
+INFO  truck: 1 scrapes, 5.9 s in the ambush
+PASS  Driving can be finished  (score 87, 45 s)
+INFO  Ortiz: blood 0.85, done 2
 INFO  Marsh: blood 0.93, done 2
 INFO  Lind: blood 0.88, done 2
-PASS  Medic field can be finished  (score 100, 48 s)
+PASS  Medic field can be finished  (score 100, 50 s)
 INFO  jump Falling at 8 s, (50, 918, 2)
 INFO  jump 5 landed 2.3 m off, hard False
 PASS  Day jump can be finished  (score 97, 0 s)
@@ -34,12 +33,12 @@ INFO  jump Falling at 8 s, (50, 918, 2)
 INFO  jump 6 landed 2.3 m off, hard False
 PASS  Night jump can be finished  (score 97, 0 s)
 INFO  raid step 0 at 0 s
-INFO  raid step 1 at 27 s
-INFO  raid step 2 at 36 s
-INFO  raid step 3 at 43 s
-INFO  raid stuck at (53.9, 0.0, 132.5) step 3
-INFO  raid 91 s, 1 paint on you, most at once 7
-PASS  Final raid can be finished  (score 96, 91 s)
+INFO  raid step 1 at 9 s
+INFO  raid step 2 at 16 s
+INFO  raid step 3 at 22 s
+INFO  raid stuck at (54.0, 0.0, 132.5) step 3
+INFO  raid 70 s, 0 paint on you, most at once 8
+PASS  Final raid can be finished  (score 100, 70 s)
 PASS  you have a day rate  ($690, Karsa pays $2760)
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  the camp is gone  (view 900)
