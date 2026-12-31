@@ -15,7 +15,7 @@ namespace PocketPet
         /// A boat between two landings, west and east of each other. You walk on, and walk off at the other side.
         class Shuttle
         {
-            public Transform Root; public Rooftops.Deck Floor; public Vector3 W, E; public float HalfX, HalfZ, Deck, Top, S, V, Wait = 8, Glide = -1; public bool West, Riding, Out; public Vector3 From, To; public string Hello, First, ArriveW, ArriveE; public Rect[] Holes; public Action<Transform> Draw;
+            public Transform Root; public Rooftops.Deck Floor; public Vector3 W, E; public float HalfX, HalfZ, Deck, Top, S, V, Wait = 8, Glide = -1, Base; public bool West, Riding, Out; public Vector3 From, To; public string Hello, First, ArriveW, ArriveE; public Rect[] Holes; public Action<Transform> Draw;
         }
         Shuttle abra, launch; static readonly Vector3 abraGateW = Dubai.AbraW + Vector3.left * 6.3f;
 
@@ -31,18 +31,18 @@ namespace PocketPet
             else { float left = (f.West ? f.S : 1 - f.S) * len; f.V = Mathf.Min(f.V + dt * 1.6f, Mathf.Min(f.Top, Mathf.Sqrt(2 * 1.2f * left) + 0.12f)); f.S = Mathf.MoveTowards(f.S, f.West ? 0 : 1, f.V * dt / len); if (f.S <= 0 || f.S >= 1) { f.V = 0; f.Wait = 11; if (f.Riding) { Save[Need.Fun] += 7; Hud.Say(f.S >= 1 ? f.ArriveE : f.ArriveW, Hud.Gold, 3); } } }
             var c = Vector3.Lerp(f.W, f.E, f.S); f.Root.SetPositionAndRotation(c + Vector3.up * Mathf.Sin(Time.time * 1.3f) * 0.014f, Quaternion.Euler(Mathf.Sin(Time.time * 0.9f) * 0.7f, 0, (f.West ? -1 : 1) * Mathf.Min(1.4f, f.V * 0.13f)));
             if (f.Riding || f.Glide >= 0 && !f.Out) { f.Floor.Y = f.Deck; f.Floor.Area = new Rect(c.x - f.HalfX, c.z - f.HalfZ, f.HalfX * 2, f.HalfZ * 2); f.Floor.Blocks.Clear(); foreach (var h in f.Holes) f.Floor.Blocks.Add(new Rect(c.x + h.x, c.z + h.y, h.width, h.height)); }
-            float ear = f.Riding ? 0 : Flat(me - c).magnitude; if (f.Riding || slot == abra && (launch == null || !launch.Riding) && ear < 40) NyHum("tug", Mathf.Clamp01(0.12f + f.V / f.Top * 0.4f) * Mathf.InverseLerp(40, 6, ear));
+            float ear = f.Riding ? 0 : Flat(me - c).magnitude; if (f.Riding || (slot == abra || f.Base != 0) && (launch == null || !launch.Riding) && ear < 40) NyHum("tug", Mathf.Clamp01(0.12f + f.V / f.Top * 0.4f) * Mathf.InverseLerp(40, 6, ear));
             if (f.Glide >= 0)
             {
                 f.Glide = Mathf.Min(1, f.Glide + dt * 1.9f / Mathf.Max(0.5f, Flat(f.To - f.From).magnitude)); var p = Vector3.Lerp(f.From, f.To, f.Glide); You.InAir = true; You.transform.position = upLast = p; You.Look.Play("walk", false, true); var d = Flat(f.To - f.From); if (d.sqrMagnitude > 0.01f) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(d), dt * 8); if (f.Glide < 1) return;
-                f.Glide = -1; You.InAir = false; You.Look.Play("idle"); if (!f.Out) { f.Riding = true; Rooftops.On = f.Floor; Rooftops.Aloft = true; f.Wait = Mathf.Min(f.Wait, 3); if (Save.First(f.First)) Toast(f.Hello); } else { f.Riding = false; f.Out = false; Rooftops.On = null; Rooftops.Aloft = false; f.Floor.Area = NoFloor; f.Wait = 9; } return;
+                f.Glide = -1; You.InAir = false; You.Look.Play("idle"); if (!f.Out) { f.Riding = true; Rooftops.On = f.Floor; Rooftops.Aloft = true; f.Wait = Mathf.Min(f.Wait, 3); if (Save.First(f.First)) Toast(f.Hello); } else { f.Riding = false; f.Out = false; Rooftops.On = null; Rooftops.Aloft = false; f.Floor.Area = NoFloor; f.Wait = 9; if (f.Base != 0) { p.y = 0; You.transform.position = upLast = p; Abroad.Feet = f.Base; } } return;
             }
             if (f.Riding) { if (Rooftops.On != f.Floor) { f.Riding = false; f.Floor.Area = NoFloor; return; } me += Vector3.Lerp(f.W, f.E, f.S) - Vector3.Lerp(f.W, f.E, was); me.y = f.Deck; You.transform.position = upLast = me; }
             end = f.S <= 0 ? 0 : f.S >= 1 ? 1 : -1; if (end < 0 || f.V > 0 || InCar || !You.Moving || You.OnPath || You.Current != null || Leaping) return; int way = end == 0 ? -1 : 1; float gx = end == 0 ? gateW.x : gateE.x, run = You.Heading.normalized.x * way, off = Mathf.Abs(me.z - f.W.z), at = (me.x - c.x) * way;
-            if (f.Riding && run > 0.5f && at > f.HalfX - 0.7f) ShuttleStep(f, me, new Vector3(gx + way * 0.9f, 0.05f, Mathf.Clamp(me.z, f.W.z - 1.2f, f.W.z + 1.2f)), true); else if (!f.Riding && run < -0.5f && off < 2.6f && Mathf.Abs(me.y) < 1 && at > f.HalfX - 0.2f && at < f.HalfX + 2) ShuttleStep(f, me, new Vector3(c.x + way * (f.HalfX - 0.9f), f.Deck, c.z), false);
+            if (f.Riding && run > 0.5f && at > f.HalfX - 0.7f) ShuttleStep(f, me, new Vector3(gx + way * 0.9f, f.Base + 0.05f, Mathf.Clamp(me.z, f.W.z - 1.2f, f.W.z + 1.2f)), true); else if (!f.Riding && run < -0.5f && off < 2.6f && Mathf.Abs(me.y) < 1 && at > f.HalfX - 0.2f && at < f.HalfX + 2) ShuttleStep(f, me, new Vector3(c.x + way * (f.HalfX - 0.9f), f.Deck, c.z), false);
         }
 
-        void ShuttleStep(Shuttle f, Vector3 from, Vector3 to, bool outOf) { if (Speed == 0) SetSpeed(1); gunOut = false; f.From = from; f.To = to; f.Out = outOf; f.Glide = 0; }
+        void ShuttleStep(Shuttle f, Vector3 from, Vector3 to, bool outOf) { if (Speed == 0) SetSpeed(1); gunOut = false; f.From = from; f.To = to; f.Out = outOf; f.Glide = 0; if (f.Base != 0 && !outOf) { f.From.y = f.Base + 0.05f; Rooftops.On = f.Floor; Rooftops.Aloft = true; f.Floor.Y = f.Deck; } }
         void ShuttleGone(ref Shuttle f) { if (f == null) return; Rooftops.Decks.Remove(f.Floor); if (f.Root != null) Destroy(f.Root.gameObject); f = null; NyHum("tug", 0); }
 
         static Shuttle MakeAbra() => new Shuttle

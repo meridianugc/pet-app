@@ -44,11 +44,12 @@ namespace PocketPet
 
         // ---------- Steam, and the geyser ----------
 
-        void IceSteam(Vector3 me, Abroad.Land land)
+        void IceSteam(Vector3 me, Abroad.Land land) => VentSteam(iceSteam, Reykjavik.Vents, me, land);
+        void VentSteam(Dictionary<int, ParticleSystem> iceSteam, List<(Vector3 at, float size)> vents, Vector3 me, Abroad.Land land)
         {
-            if ((iceSteamNext -= Time.deltaTime) > 0) return; iceSteamNext = 0.3f; bool made = false; for (int i = 0; i < Reykjavik.Vents.Count; i++)
+            if ((iceSteamNext -= Time.deltaTime) > 0) return; iceSteamNext = 0.3f; bool made = false; for (int i = 0; i < vents.Count; i++)
             {
-                var (at, size) = Reykjavik.Vents[i]; float far = Flat(at - me).magnitude; bool has = iceSteam.TryGetValue(i, out var ps) && ps != null; if (has && far > 230) { Destroy(ps.gameObject); iceSteam.Remove(i); }
+                var (at, size) = vents[i]; float far = Flat(at - me).magnitude; bool has = iceSteam.TryGetValue(i, out var ps) && ps != null; if (has && far > 230) { Destroy(ps.gameObject); iceSteam.Remove(i); }
                 else if (!has && !made && far < 200 && iceSteam.Count < 14) { made = true; var on = new GameObject("Vent").transform; on.SetParent(land.Root, false); on.position = at; ps = Steam(on); ps.transform.SetParent(land.Root, true); Destroy(on.gameObject); var m = ps.main; m.startLifetime = 2.6f + size * 0.6f; m.startSize = new ParticleSystem.MinMaxCurve(0.5f * size, 1.2f * size); m.maxParticles = 70; var em = ps.emission; em.rateOverTime = 12; var sh = ps.shape; sh.radius = 0.6f * size; ps.Play(); iceSteam[i] = ps; }
             }
         }
