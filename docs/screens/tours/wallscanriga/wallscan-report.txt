@@ -1,8 +1,8 @@
 riga: reading the shapes; fences 7822 m, walls cut to their outline: 0
-riga: 51402 shapes, 50449k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+riga: 74010 shapes, 77067k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 15 s
-  edges tried: 59560 on foot, 59560 by car
+  rules known after 24 s
+  edges tried: 74057 on foot, 74057 by car
 PASS  riga, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 18 pieces over 300 m2
     5266 m2, x -14684..-14596 z -34764..-34704, one spot (-14684, -34764)
