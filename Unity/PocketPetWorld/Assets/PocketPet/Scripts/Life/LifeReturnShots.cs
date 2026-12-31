@@ -33,6 +33,14 @@ namespace PocketPet
             var road = new Vector3(-1100, 0.05f, PocketPet.Town.I10WEndZ + PocketPet.Town.DiagOff); road.y = PocketPet.Town.GroundY(road.x, road.z, 99); if (!InCar) EnterCar(); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(road, Quaternion.Euler(0, 270, 0)); yield return new WaitForSecondsRealtime(1); yield return Again("driving on I-10", true, MePos, true);
             Foot(Street(20, -53.5f), 90); cameBackAt = null; leftOff = null; KeepSpot(); Check("outside is kept", leftOff != null); var door = MePos; var room = Save.jail; Save.jail = "x"; You.Place(Street(300, 0), 0); KeepSpot(); Save.jail = room; Check("somewhere it can't start, the last good place counts", Flat(leftOff.At - door).magnitude < 0.5f, leftOff.At.ToString("0"));
             Save.leftAt = UnixNow - 3 * 3600; AskComeBack(); Check("after three hours it starts at home", !comeBack); comeBack = false;
+            // The Vipers on a block of yours, at two in the afternoon: three of them, standing where you can get to.
+            for (int b = 0; b < 6; b++)
+            {
+                Save.dealOn = true; Save.turf[b] = 1; Save.turfHit = b; Save.turfHitDay = Save.day; Foot(BlockAt(b) + new Vector3(0, 0, -6), 0); CrewTick(false); yield return new WaitForSecondsRealtime(2);
+                bool open = rival != null && Town.Walkable(rival.transform.position); Check("the Vipers wait by day on " + BlockName(b), rival != null && rivalThing != null && rivalGang.Count == 2 && open, rival == null ? "nobody" : open ? "" : "in a wall"); if (b < 3) yield return snap(1820 + b + "-vipers-" + b, 1);
+                Save.turf[b] = 0; Save.turfHit = -1; CrewTick(false); Check("and are gone once it's settled", rival == null && rivalGang.Count == 0);
+            }
+            Save.dealOn = false; CrewTick(false);
             // The West: the land is put up the way a launch does it.
             foreach (bool car in new[] { false, true })
             {
