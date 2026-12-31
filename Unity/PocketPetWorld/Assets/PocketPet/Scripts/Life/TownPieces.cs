@@ -20,7 +20,7 @@ namespace PocketPet
             public readonly List<(string text, Vector3 at, float yaw, string hex, float w, float h)> Signs = new List<(string, Vector3, float, string, float, float)>();
             public System.Action<Parcel, bool> Shown;         // called when it's up and when it comes down
 
-            public Transform Root, Hold; public IEnumerator Steps; public bool Ready, Filed;
+            public Transform Root, Hold; public IEnumerator Steps; public bool Ready, Filed; public int Made;
             public readonly List<Rect> Solids = new List<Rect>(), Parking = new List<Rect>();
             public readonly List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
@@ -55,17 +55,22 @@ namespace PocketPet
         /// A little more of a parcel. True when it's up.
         public bool ParcelStep(Parcel s)
         {
-            if (s.Ready) return true;
+            if (s.Ready) return true; Pace.Begin();
             if (s.Root == null)
             {
-                s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false);
+                s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false); s.Made = 0;
                 s.Solids.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear(); s.Seats.Clear();
             }
+            if (s.Made == 0)
+            {
             var was = Into(s); bool more; seating = s.Seats;
             // Made with the parcel already in place, so what it asks for as its parent is the parcel, not the town.
             try { s.Steps ??= InTurn(s.Make(this)); more = s.Steps.MoveNext(); } finally { Back(was); seating = null; }
             if (more) return false;
-            s.Steps = null; Reach.Sort(s.Root, false);
+            s.Steps = null; s.Made = 1; if (Pace.Long) return false;
+            }
+            // Whole: sorted by size, then shown, each in a frame of its own if need be.
+            if (s.Made == 1) { Reach.Sort(s.Root, false); s.Made = 2; if (Pace.Long) return false; }
             s.Root.SetPositionAndRotation(s.At, s.Turn);
             foreach (CityFronts f in s.Fronts) { f.Area = s.W(f.Area); cityFronts.Add(f); }
             s.Ready = true; s.Root.gameObject.SetActive(true); Meadow.Learn(s.Root, true); s.Shown?.Invoke(s, true);

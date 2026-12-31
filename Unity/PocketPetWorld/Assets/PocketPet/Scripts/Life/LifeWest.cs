@@ -25,7 +25,7 @@ namespace PocketPet
         {
             if (land.Root == null) { land.Root = new GameObject("The West").transform; land.Root.SetParent(transform, false); }
             land.Root.gameObject.SetActive(Abroad.Here == land); land.Built = true; westWhole = false;
-            West.Plan(land); land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.PlanWest();
+            West.Road.Quick = false; West.Plan(land); West.Road.Quick = true; land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.PlanWest();
             WestSpots((n, x, y, z, yaw) => land.Spots.Add((n, West.W(x, y, z), yaw)));
             WireCliffHouse(land);
             yield return Town.WestGround(land.Root); westWhole = true;
@@ -33,6 +33,7 @@ namespace PocketPet
 
         static bool Advance(Stack<IEnumerator> s)
         {
+            Pace.Begin();
             while (s.Count > 0) { var top = s.Peek(); if (!top.MoveNext()) { s.Pop(); continue; } if (top.Current is IEnumerator inner) { s.Push(inner); continue; } return true; }
             return false;
         }

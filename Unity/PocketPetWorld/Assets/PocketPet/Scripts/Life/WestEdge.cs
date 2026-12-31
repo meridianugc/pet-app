@@ -214,22 +214,22 @@ namespace PocketPet
         {
             var k = new Kit { Chart = true }; float H = r.Half + r.Walk; bool homes = r == West.Bluffs || r == West.Canyon; var wood = Sf("timber", "#6E5640"); var wire = Pt("#23262A", 0.3f); var steel = Pt("#B4BABD", 0.6f);
             Vector3 P(float s, float lat, out Vector3 right) { var p = r.At(Mathf.Clamp(s, 0, r.Len - 0.01f), out var d); d.y = 0; d.Normalize(); right = V(d.z, 0, -d.x); return p + right * lat; }
-            bool Clear(Vector3 q, float pad) { foreach (var o in West.Roads) if (o != r && o != r.Prev && o != r.Next && o.Off(q.x, q.z, out _, out _) < o.Half + o.Walk + pad) return false; return true; }
+            bool Clear(Vector3 q, float pad) { foreach (var o in West.Roads) if (o != r && o != r.Prev && o != r.Next && o.Near(q.x, q.z, o.Half + o.Walk + pad) && o.Off(q.x, q.z, out _, out _) < o.Half + o.Walk + pad) return false; return true; }
             bool Garden(Vector3 q, float pad) { foreach (var h in West.Homes) { var l = Quaternion.Euler(0, -h.Turn, 0) * (q - h.At); if (Mathf.Abs(l.x) < 11.2f + pad && l.z > -27 && l.z < h.Gap + 0.3f) return true; } return false; }
             // Wooden poles with their wires, on the left going up.
             if (r != West.Incline && r != West.Ocean)
                 for (float s = Mathf.Ceil(s0 / 32) * 32 + 6; s < s1; s += 32)
                 {
-                    var a = P(s, -H + 0.35f, out var ra); if (!Clear(a, 0.5f)) continue; k.Tube(wood, a - Vector3.up * 0.4f, a + Vector3.up * 9.6f, 0.15f, 9, true, 0.1f); foreach (float y in new[] { 8.3f, 9.1f }) k.Tube(wood, a + ra * 1.1f + Vector3.up * y, a - ra * 1.1f + Vector3.up * y, 0.06f, 6); if (((int)s / 32) % 3 == 1) k.Cyl(steel, a + ra * 0.38f + Vector3.up * 6.6f, 0.24f, 0.9f, 12);
+                    if (Pace.Long) yield return null; var a = P(s, -H + 0.35f, out var ra); if (!Clear(a, 0.5f)) continue; k.Tube(wood, a - Vector3.up * 0.4f, a + Vector3.up * 9.6f, 0.15f, 9, true, 0.1f); foreach (float y in new[] { 8.3f, 9.1f }) k.Tube(wood, a + ra * 1.1f + Vector3.up * y, a - ra * 1.1f + Vector3.up * y, 0.06f, 6); if (((int)s / 32) % 3 == 1) k.Cyl(steel, a + ra * 0.38f + Vector3.up * 6.6f, 0.24f, 0.9f, 12);
                     var b = P(s + 32, -H + 0.35f, out var rb); if (s + 32 > Mathf.Min(r.Len, r.Stop) || !Clear(b, 0.5f)) continue;
                     foreach (var (o, y) in new[] { (-1f, 9.2f), (0f, 9.2f), (1f, 9.2f), (0.9f, 8.4f) }) { Vector3 u = a + ra * o + Vector3.up * y, v = b + rb * o + Vector3.up * y, was = u; for (int i = 1; i <= 5; i++) { float t = i / 5f; var q = Vector3.Lerp(u, v, t) - Vector3.up * 4 * 0.55f * t * (1 - t); k.Tube(wire, was, q, 0.014f, 3, false); was = q; } }
                 }
             yield return null;
             // Street lights on the right, trees on the grass where nobody's garden is.
-            for (float s = Mathf.Ceil(s0 / 48) * 48 + 14; s < s1; s += 48) { var a = P(s, H - 0.3f, out var ra); if (Clear(a, 1)) RoadLamp(k, a + Vector3.up * 0.1f, -ra, 7.6f); }
+            for (float s = Mathf.Ceil(s0 / 48) * 48 + 14; s < s1; s += 48) { if (Pace.Long) yield return null; var a = P(s, H - 0.3f, out var ra); if (Clear(a, 1)) RoadLamp(k, a + Vector3.up * 0.1f, -ra, 7.6f); }
             for (float s = Mathf.Ceil(s0 / 17) * 17 + 4; s < s1; s += 17) foreach (int e in new[] { -1, 1 })
                 {
-                    var a = P(s, e * (H + 1.7f), out _); int seed = (int)(s * 3) + e; if (r == West.Incline || West.Built(a.x, a.z) || a.x < -2100 && West.MalibuBuilt(a.x, a.z) || !Clear(a, 2) || Garden(a, 1) || West.Ground(a.x, a.z) < a.y - 0.6f || Rail(s, e)) continue; a.y = West.Ground(a.x, a.z) - 0.05f;
+                    if (Pace.Long) yield return null; var a = P(s, e * (H + 1.7f), out _); int seed = (int)(s * 3) + e; if (r == West.Incline || West.Built(a.x, a.z) || a.x < -2100 && West.MalibuBuilt(a.x, a.z) || !Clear(a, 2) || Garden(a, 1) || West.Ground(a.x, a.z) < a.y - 0.6f || Rail(s, e)) continue; a.y = West.Ground(a.x, a.z) - 0.05f;
                     if (seed % 4 == 0) Palm(a, 9 + Mathf.Abs(seed) % 4); else StreetTree(a, seed);
                 }
             yield return null;
@@ -238,7 +238,7 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
                 for (float s = s0; s < s1 - 0.5f; s += 2)
                 {
-                    if (!Rail(s, e) || !Rail(Mathf.Min(s + 2, s1), e)) continue; var a = P(s, e * (H + 0.9f), out var ra); var b = P(Mathf.Min(s + 2, s1), e * (H + 0.9f), out _); var up = Vector3.up; k.Block(wood, a - up * 0.4f, V(0.16f, 1.12f, 0.16f)); var f = ra * -e * 0.1f;
+                    if (Pace.Long) yield return null; if (!Rail(s, e) || !Rail(Mathf.Min(s + 2, s1), e)) continue; var a = P(s, e * (H + 0.9f), out var ra); var b = P(Mathf.Min(s + 2, s1), e * (H + 0.9f), out _); var up = Vector3.up; k.Block(wood, a - up * 0.4f, V(0.16f, 1.12f, 0.16f)); var f = ra * -e * 0.1f;
                     foreach (var (y0, y1, o0, o1) in new[] { (0.42f, 0.5f, 0f, 0.06f), (0.5f, 0.56f, 0.06f, 0.02f), (0.56f, 0.64f, 0.02f, 0.06f), (0.64f, 0.72f, 0.06f, 0f) })
                     {
                         Vector3 f0 = f + ra * -e * o0, f1 = f + ra * -e * o1; k.Quad(steel, a + f0 + up * y0, b + f0 + up * y0, b + f1 + up * y1, a + f1 + up * y1, Vector2.zero, Vector2.right, Vector2.one, Vector2.up); k.Quad(steel, a + f1 + up * y1, b + f1 + up * y1, b + f0 + up * y0, a + f0 + up * y0, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);

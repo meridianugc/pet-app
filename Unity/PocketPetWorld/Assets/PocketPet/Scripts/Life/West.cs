@@ -59,12 +59,22 @@ namespace PocketPet
                 return y;
             }
 
+            /// Could (x, z) lie within reach of it? Quick, and never no when it does.
+            public bool Near(float x, float z, float reach) => x >= Box.xMin - reach && x <= Box.xMax + reach && z >= Box.yMin - reach && z <= Box.yMax + reach;
+
+            /// Set once every road lies for good: then each is measured by its bits, a box round every eight of its pieces.
+            public static bool Quick; const int Bit = 8; Rect[] bits; int bitsOf;
+            void Cut() { bitsOf = P.Count; bits = new Rect[(P.Count - 1 + Bit - 1) / Bit]; for (int k = 0; k < bits.Length; k++) { float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; for (int i = k * Bit; i <= Mathf.Min(k * Bit + Bit, P.Count - 1); i++) { x0 = Mathf.Min(x0, P[i].x); x1 = Mathf.Max(x1, P[i].x); z0 = Mathf.Min(z0, P[i].z); z1 = Mathf.Max(z1, P[i].z); } bits[k] = Rect.MinMaxRect(x0, z0, x1, z1); } }
+
             /// How far (x, z) is from the middle line, and the road's height beside it.
             public float Off(float x, float z, out float y, out float s)
             {
-                y = s = 0; float best = 1e12f;
+                y = s = 0; float best = 1e12f, most = 1e12f;
+                // Bits of the road that are farther off, whole, than another bit's nearest corner can't be the nearest: only the rest is measured.
+                if (Quick && P.Count > Bit * 2) { if (bits == null || bitsOf != P.Count) Cut(); foreach (var b in bits) { float bx = Mathf.Max(Mathf.Abs(x - b.xMin), Mathf.Abs(x - b.xMax)), bz = Mathf.Max(Mathf.Abs(z - b.yMin), Mathf.Abs(z - b.yMax)); most = Mathf.Min(most, bx * bx + bz * bz); } most = most * 1.0001f + 0.01f; }
                 for (int i = 0; i + 1 < P.Count; i++)
                 {
+                    if (most < 1e12f && i % Bit == 0) { var b = bits[i / Bit]; float bx = Mathf.Max(0, Mathf.Max(b.xMin - x, x - b.xMax)), bz = Mathf.Max(0, Mathf.Max(b.yMin - z, z - b.yMax)); if (bx * bx + bz * bz > most) { i += Bit - 1; continue; } }
                     float ax = P[i + 1].x - P[i].x, az = P[i + 1].z - P[i].z, t = Mathf.Clamp01(((x - P[i].x) * ax + (z - P[i].z) * az) / Mathf.Max(ax * ax + az * az, 1e-6f));
                     float dx = x - P[i].x - ax * t, dz = z - P[i].z - az * t, d = dx * dx + dz * dz;
                     if (d < best) { best = d; y = Mathf.Lerp(P[i].y, P[i + 1].y, t); s = Mathf.Lerp(L[i], L[i + 1], t); }

@@ -381,9 +381,9 @@ namespace PocketPet
         }
 
         /// Which way each face's texture runs, so bumps are lit from the right side.
-        static List<Vector4> Tangents(List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)
+        static List<Vector4> Tangents(List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t, List<Vector4> list = null)
         {
-            var list = stan; list.Clear();
+            list ??= stan; list.Clear();
             for (int i = 0; i < v.Count; i++) list.Add(new Vector4(1, 0, 0, -1));
             for (int i = 0; i < t.Count; i += 3)
             {
@@ -402,72 +402,80 @@ namespace PocketPet
         /// Makes the meshes (one object per material, split under 65k vertices) under parent.
         public const string KitMesh = "kit mesh";
 
+        /// The lists one kit works in while it's put up, handed on to the next one: a kit put up a little at a time holds on to its own.
+        class Bench
+        {
+            public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>(); public readonly List<Vector2> U = new List<Vector2>(); public readonly List<Vector4> Along = new List<Vector4>(); public readonly List<int> T = new List<int>();
+            public readonly Dictionary<long, List<int>> Squares = new Dictionary<long, List<int>>(); public readonly List<Vector3> V2 = new List<Vector3>(), N2 = new List<Vector3>();
+            // Where each corner of a part went in the shape being filled, good only where Mark holds this shape's number.
+            public int[] Map = new int[4000], Mark = new int[4000]; public int Round;
+            public void Room(int n) { if (Map.Length < n) { Map = new int[n + n / 2]; Mark = new int[Map.Length]; } }
+            public void Clear() { V.Clear(); N.Clear(); U.Clear(); Along.Clear(); T.Clear(); Squares.Clear(); V2.Clear(); N2.Clear(); }
+        }
+        static readonly Stack<Bench> benches = new Stack<Bench>();
+        static Bench Borrow() => benches.Count > 0 ? benches.Pop() : new Bench();
+        static void Return(Bench b) { b.Clear(); if (benches.Count < 3 && (!settled || b.V.Capacity < 140000)) benches.Push(b); }
+
         /// Everything in the kit as a single shape that is never seen and only casts the shadow. The sun
         /// draws its shadows up to four times over, so one shape instead of a dozen saves a lot.
-        void Shade(Transform root, bool release)
+        void Shade(Transform root, bool release) { var b = Borrow(); var all = ShadeSteps(root, release, b); while (all.MoveNext()) { } Return(b); }
+        System.Collections.IEnumerator ShadeSteps(Transform root, bool release, Bench bench)
         {
-            bool any = false; var v = sv; var n = sn; var t = st; v.Clear(); n.Clear(); t.Clear();
+            bool any = false; bench.Clear(); var v = bench.V; var n = bench.N; var t = bench.T;
             foreach (var m in order)
             {
                 if (m.renderQueue > 2500) continue;
                 var p = parts[m]; int at = v.Count; if (p.V.Count == 0) continue;
                 any = true;
-                v.AddRange(p.V); n.AddRange(p.N); foreach (int i in p.T) t.Add(at + i);
+                v.AddRange(p.V); n.AddRange(p.N); for (int i = 0; i < p.T.Count; i++) { t.Add(at + p.T[i]); if ((i & 4095) == 4095 && Pace.Long) yield return null; }
             }
-            if (!any) return;
+            if (!any) yield break;
             // A whole block in one shape would be drawn into every one of the sun's four rings, however small the ring:
             // cut into squares, each piece is only drawn where it lies.
-            if (release && t.Count > 3 * ShadeWhole && Squares(v, t)) { ShadePieces(root, v, n); return; }
-            MeshThin.Order(t, v);
+            if (release && t.Count > 3 * ShadeWhole)
+            {
+                // The triangles go into squares of ground; the very long ones (floors, roads) go together. If it all fits in one or two it stays whole.
+                var squares = bench.Squares; int top = -1; List<int> into = null; long of = long.MinValue;
+                for (int i = 0; i < t.Count; i += 3)
+                {
+                    int a = t[i], b = t[i + 1], c = t[i + 2];
+                    // The two halves of one face stay together.
+                    if (into == null || a > top && b > top && c > top)
+                    {
+                        Vector3 p = v[a], q = v[b], o = v[c]; float x0 = Mathf.Min(p.x, Mathf.Min(q.x, o.x)), x1 = Mathf.Max(p.x, Mathf.Max(q.x, o.x)), z0 = Mathf.Min(p.z, Mathf.Min(q.z, o.z)), z1 = Mathf.Max(p.z, Mathf.Max(q.z, o.z));
+                        long key = Mathf.Max(x1 - x0, z1 - z0) > ShadeSquare ? long.MaxValue : ((long)Mathf.FloorToInt((x0 + x1) / 2 / ShadeSquare) << 32) ^ (uint)Mathf.FloorToInt((z0 + z1) / 2 / ShadeSquare);
+                        if (into == null || key != of) { of = key; if (!squares.TryGetValue(key, out into)) squares[key] = into = new List<int>(); }
+                    }
+                    top = Mathf.Max(top, Mathf.Max(a, Mathf.Max(b, c))); into.Add(a); into.Add(b); into.Add(c);
+                    if (i % 768 == 765 && Pace.Long) yield return null;
+                }
+                if (squares.Count > 2)
+                {
+                    bench.Room(v.Count); var v2 = bench.V2; var n2 = bench.N2; var map = bench.Map; var mark = bench.Mark;
+                    foreach (var w in squares.Values)
+                    {
+                        if (Pace.Long) yield return null;
+                        v2.Clear(); n2.Clear(); int round = ++bench.Round; for (int i = 0; i < w.Count; i++) { int src = w[i]; if (mark[src] != round) { mark[src] = round; map[src] = v2.Count; v2.Add(v[src]); n2.Add(n[src]); } w[i] = map[src]; if ((i & 4095) == 4095 && Pace.Long) yield return null; }
+                        MeshThin.Order(w, v2); if (Pace.Long) yield return null; ShadePiece(root, v2, n2, w, true);
+                    }
+                    yield break;
+                }
+            }
+            if (Pace.Long) yield return null; MeshThin.Order(t, v); if (Pace.Long) yield return null;
+            var go = ShadePiece(root, v, n, t, release);
+            // What stands inside a shop throws no shadow you could see through the glass from across the street.
+            if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade;
+        }
+        static GameObject ShadePiece(Transform root, List<Vector3> v, List<Vector3> n, List<int> t, bool release)
+        {
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
             if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
-            var go = new GameObject("Shade"); go.transform.SetParent(root, false);
-            // What stands inside a shop throws no shadow you could see through the glass from across the street.
-            if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false;
-            r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
+            var go = new GameObject("Shade"); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false; r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f); return go;
         }
         static Material shadeOnly;
-
         const int ShadeWhole = 5000; const float ShadeSquare = 36;
-        static readonly Dictionary<long, List<int>> squares = new Dictionary<long, List<int>>();
-
-        /// Sorts the triangles into squares of ground; the very long ones (floors, roads) go together. False if it all fits in one or two.
-        static bool Squares(List<Vector3> v, List<int> t)
-        {
-            squares.Clear(); int top = -1; List<int> into = null; long of = long.MinValue;
-            for (int i = 0; i < t.Count; i += 3)
-            {
-                int a = t[i], b = t[i + 1], c = t[i + 2];
-                // The two halves of one face stay together.
-                if (into == null || a > top && b > top && c > top)
-                {
-                    Vector3 p = v[a], q = v[b], r = v[c]; float x0 = Mathf.Min(p.x, Mathf.Min(q.x, r.x)), x1 = Mathf.Max(p.x, Mathf.Max(q.x, r.x)), z0 = Mathf.Min(p.z, Mathf.Min(q.z, r.z)), z1 = Mathf.Max(p.z, Mathf.Max(q.z, r.z));
-                    long key = Mathf.Max(x1 - x0, z1 - z0) > ShadeSquare ? long.MaxValue : ((long)Mathf.FloorToInt((x0 + x1) / 2 / ShadeSquare) << 32) ^ (uint)Mathf.FloorToInt((z0 + z1) / 2 / ShadeSquare);
-                    if (into == null || key != of) { of = key; if (!squares.TryGetValue(key, out into)) squares[key] = into = new List<int>(); }
-                }
-                top = Mathf.Max(top, Mathf.Max(a, Mathf.Max(b, c))); into.Add(a); into.Add(b); into.Add(c);
-            }
-            if (squares.Count > 2) return true; squares.Clear(); return false;
-        }
-
-        static void ShadePieces(Transform root, List<Vector3> allV, List<Vector3> allN)
-        {
-            if (smap.Length < allV.Count) { smap = new int[allV.Count + 4000]; smark = new int[allV.Count + 4000]; }
-            var v = new List<Vector3>(); var n = new List<Vector3>();
-            foreach (var t in squares.Values)
-            {
-                v.Clear(); n.Clear(); int round = ++sround; for (int i = 0; i < t.Count; i++) { int src = t[i]; if (smark[src] != round) { smark[src] = round; smap[src] = v.Count; v.Add(allV[src]); n.Add(allN[src]); } t[i] = smap[src]; }
-                MeshThin.Order(t, v);
-                var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true); MeshPack.Finish(mesh);
-                var go = new GameObject("Shade"); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false; r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
-            }
-            squares.Clear();
-        }
 
         // Work lists that are used again for every shape. Thousands of new ones while the world is built would
         // make the scripts' memory grow far past what the game needs, and it never shrinks again.
@@ -523,7 +531,7 @@ namespace PocketPet
         {
             settled = true; spare.Clear(); spare.TrimExcess();
             sv.Clear(); sv.Capacity = 4000; sn.Clear(); sn.Capacity = 4000; su.Clear(); su.Capacity = 4000; stan.Clear(); stan.Capacity = 4000; st.Clear(); st.Capacity = 8000;
-            bulk.Clear(); bulk.Capacity = 4000; fine.Clear(); fine.Capacity = 4000; smap = new int[4000]; smark = new int[4000];
+            bulk.Clear(); bulk.Capacity = 4000; fine.Clear(); fine.Capacity = 4000; smap = new int[4000]; smark = new int[4000]; benches.Clear();
         }
 
         static void Spare(Part p)
@@ -638,7 +646,7 @@ namespace PocketPet
             LeaveOutSpoilt(name, parent);
             if (!OverRamps) OpenRamps(parent);
             bool one = Chart && shadows && order.Count > 2;
-            if (one) { Shade(root.transform, release); yield return null; }
+            var bench = Borrow(); if (one) { var under = ShadeSteps(root.transform, release, bench); while (under.MoveNext()) yield return null; yield return null; }
             foreach (var m in order)
             {
                 var p = parts[m];
@@ -652,8 +660,8 @@ namespace PocketPet
                     for (int start = 0; start < T.Count;)
                     {
                         // Take whole quads/triangles until the vertex budget is used.
-                        if (smap.Length < p.V.Count) { smap = new int[p.V.Count * 2]; smark = new int[p.V.Count * 2]; }
-                        var map = smap; var mark = smark; int round = ++sround; var v = sv; var n = sn; var u = su; var t = st;
+                        // Bulk and fine are shared by all kits, so a part that's split goes up in one go.
+                        bench.Room(p.V.Count); var map = bench.Map; var mark = bench.Mark; int round = ++bench.Round; var v = bench.V; var n = bench.N; var u = bench.U; var t = bench.T;
                         v.Clear(); n.Clear(); u.Clear(); t.Clear();
                         int k = start, begin = start;
                         while (k < T.Count && v.Count < Max)
@@ -665,13 +673,13 @@ namespace PocketPet
                                 if (mark[src] != round) { mark[src] = round; map[src] = dst = v.Count; v.Add(p.V[src]); n.Add(p.N[src]); u.Add(p.U[src]); }
                                 t.Add(dst);
                             }
-                            k += 3;
+                            k += 3; if (!split && k % 1536 == 0 && Pace.Long) yield return null;
                         }
                         start = k;
                         var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                        mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
+                        mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t, bench.Along)); if (!split && Pace.Long) yield return null; mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                         mesh.RecalculateBounds();
-                        mesh.name = KitMesh; if (thin) MeshThin.Mark(mesh, begin, t.Count);
+                        mesh.name = KitMesh; if (thin) MeshThin.Mark(mesh, begin, t.Count); if (!split && Pace.Long) yield return null;
                         if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);   // the graphics copy is all we need
                         var go = new GameObject(m.name);
                         go.transform.SetParent(root.transform, false);
@@ -684,7 +692,7 @@ namespace PocketPet
                 }
                 yield return null;
             }
-            foreach (var p in parts.Values) Spare(p);
+            Return(bench); foreach (var p in parts.Values) Spare(p);
             parts.Clear(); order.Clear();
             foreach (var put in beside) put(parent);
             beside.Clear();

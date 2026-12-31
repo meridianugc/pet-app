@@ -33,7 +33,7 @@ namespace PocketPet
             foreach (var p in Town.WestParcels.ToList())
             {
                 if (p.Root != null) Town.ParcelDown(p); bool up = false; string kind = System.Text.RegularExpressions.Regex.Replace(p.Name, "[0-9]+", "").Trim();
-                while (!up) { clock.Restart(); up = Town.ParcelStep(p); float ms = (float)clock.Elapsed.TotalMilliseconds; Count(up ? "the last step (sorting, showing)" : Where(), ms, p.Name); }
+                while (!up) { clock.Restart(); up = Town.ParcelStep(p); float ms = (float)clock.Elapsed.TotalMilliseconds; Count(up ? "the last step (sorting, showing)" : p.Made > 0 ? "sorting by size" : Where(), ms, p.Name); }
                 clock.Restart(); Settle(p); Count("filing its walls", (float)clock.Elapsed.TotalMilliseconds, p.Name); clock.Restart(); Town.ParcelDown(p); Count("taking it down", (float)clock.Elapsed.TotalMilliseconds, p.Name);
                 if (++done % 12 == 0) yield return null; if (Time.realtimeSinceStartup - pic > 240) { pic = Time.realtimeSinceStartup; yield return snap(shot++ + "-at-" + done, 0.2f); }
                 if (Time.realtimeSinceStartup - began > 3000) { note("stopped after 50 minutes"); break; }
