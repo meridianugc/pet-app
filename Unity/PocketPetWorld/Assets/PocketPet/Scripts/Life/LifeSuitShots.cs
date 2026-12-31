@@ -117,7 +117,7 @@ namespace PocketPet
             // Put on and off a few times, then walk away: nothing may stay behind.
             for (int i = 0; i < 3 && suitThing != null; i++) { WearSuit(); for (int k = 0; k < 6; k++) yield return null; LeaveSuit(); for (int k = 0; k < 4; k++) yield return null; } Note("after three more times: " + Mem());
             var away = suitHome + new Vector3(0, 0, 160); You.Place(new Vector3(away.x, 0, away.z), 0); Rig.Snap(); float gone = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - gone < 45) yield return null; { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
-            Check("it's put away when you leave", suit == null && !Beyond.Built); Note("walked away: " + Mem()); Note(failed == 0 ? "ALL PASS" : failed + " FAILED");
+            Check("it's put away when you leave", suit == null && !Beyond.Built); Note("walked away: " + Mem()); Note(Inventory.Take()); Note(failed == 0 ? "ALL PASS" : failed + " FAILED");
         }
     }
 }
