@@ -56,8 +56,12 @@ namespace PocketPet
         float EaseBrake(float dt)
         {
             if (Brake <= 0) return brakeFoot = 0;
-            return brakeFoot = Mathf.MoveTowards(Mathf.Max(brakeFoot, 0.4f * Brake), Brake, 2.2f * dt);
+            return brakeFoot = Mathf.MoveTowards(Mathf.Max(brakeFoot, 0.6f * Brake), Brake, 4 * dt);
         }
+
+        /// The faster you go the harder the air presses the car onto the road, so the brakes bite hardest at speed, right
+        /// when you need them. A wet or snowy road costs you half of what it costs you in a bend.
+        float BrakeBite => (1 + 0.7f * Mathf.Clamp01((Mathf.Abs(Speed) - 20) / 60)) * Mathf.Lerp(1, RoadGrip(), 0.5f);
 
         /// Up a hill you lose speed, down it you gain some. Never so much that a car can't pull away.
         void Hill(float gas, float dt)
@@ -84,7 +88,7 @@ namespace PocketPet
         /// The steering the tires can use at this speed. Full stick asks for a little more than they have.
         float TireSteer(float angle, float wheelbase)
         {
-            hold = CornerForce(Spec);
+            hold = CornerForce(Spec) * (Player ? DriveHud.SteerBite : 1);
             hold *= RoadGrip();
             hold *= 1 - 0.25f * brakeFoot;                                         // braking uses some of it up
             if (Airborne) return 0;
@@ -106,7 +110,7 @@ namespace PocketPet
             float want = got * hold / v * Mathf.Rad2Deg;
             if (Spec.Real && Speed > 4 && !Reverse) want *= PowerSteer(a);
             // It takes a moment for the weight to shift over; heavy, soft cars take longer.
-            yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 / Softness(Spec)));
+            yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 * (Player ? DriveHud.SteerSnap : 1) / Softness(Spec)));
             return yawLag;
         }
 

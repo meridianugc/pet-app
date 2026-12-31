@@ -490,7 +490,7 @@ public void MainNight(float dark)
             {
                 float d = Mathf.Max(Mathf.Abs(r.At.x - cam.x), Mathf.Abs(r.At.z - cam.z));
                 // Fitted out a little per frame as you come up to it (RoomsStep). Close by with nothing there yet, all at once.
-                if (r.Make != null && d < (jumped ? r.Far : 20)) while (!MakeRoom(r)) { }
+                if (r.Make != null && d < (jumped ? r.Far : 20) && !PocketPet.Place.Gentle) while (!MakeRoom(r)) { }
                 if (r.Make != null && d < r.Far + 45 && d < best) { best = d; next = r; }
                 bool on = d < r.Far && r.Make == null;
                 if (r.Go.activeSelf != on) r.Go.SetActive(on);
