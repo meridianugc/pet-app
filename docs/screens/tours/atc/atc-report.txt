@@ -3,37 +3,39 @@ PASS standing up in the glass, feet at 30.5
 PASS the runway isn't yours on the first day
 PASS in the chair as Ground
 PASS 8 planes that only stood there made room
-  8 planes, 106092 triangles; most at once 5
+  8 planes, 105308 triangles; most at once 5
 PASS somebody at a gate wants to go
 PASS the dial has only what makes sense: 1
 PASS she's being pushed
 PASS she stops when told
 PASS and goes on when told
 PASS somebody landed and wants a gate
-PASS on the way to Gate N1
+PASS on the way to Gate N2
 PASS the shift ended by itself
-PASS nobody was hurt; moved 4, score 92
+PASS nobody was hurt; moved 3, score 90
 PASS the shift went in the book
 PASS on your feet again, up in the tower at 30.5
 PASS the planes at the gates are back
 PASS and the traffic's gone
 PASS in the chair as Chief
-  10 planes, 130444 triangles
+  10 planes, 134364 triangles
 PASS the deer left
-FAIL she comes past to be looked at
-FAIL no choice "No wheels" on November 32E
+FAIL she comes past to be looked at: Coming, 6826 m to go, Gear, orbiting True, at (1804.56, 145.20, 1955.27)
+FAIL no choice "No wheels" on November 66R
 FAIL she's landing on her belly
 FAIL and she's off the runway in the end
 PASS the shift ended by itself
-PASS chief's rush, nobody hurt; moved 7, score 80, close calls 0
-  the one coming in: Wreck, 8106 m to go, the one on the runway: Wreck, 88 m along, 10 m apart
-PASS two on one runway is a crash
+PASS chief's rush, nobody hurt; moved 11, score 42, close calls 0
+FAIL no choice "One more" on a dial that isn't there
+FAIL no landing and departure to set against each other
+FAIL no choice "Hand over" on a dial that isn't there
 PASS in the chair as Chief
-  Maple: 14 gates, 9 planes, 112744 triangles
+  Maple: 11 gates, 10 planes, 134364 triangles
 PASS enough gates at Maple
 PASS the shift ended by itself
-PASS Maple, nobody hurt; moved 7, score 103
+PASS Maple, nobody hurt; moved 11, score -96
+FAIL no choice "Hand over" on a dial that isn't there
 PASS standing in Maple's tower again
 PASS Maple's own jets fly again
-PASS nobody stood still longer than 108 s
-4 FAILED
+PASS nobody stood still longer than 97 s
+8 FAILED
