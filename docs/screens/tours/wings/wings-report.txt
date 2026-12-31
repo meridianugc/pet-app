@@ -1,182 +1,197 @@
 PASS every picture is there
 PASS the lab is yours once you're out of the mine
 PASS the suit comes when it's called
-    picture 2750 on-its-way: draws 4601, triangles 2107k
-    picture 2751 coming-down: draws 4818, triangles 2395k
+    picture 2750 on-its-way: draws 4606, triangles 2107k
+    picture 2751 coming-down: draws 4795, triangles 2169k
 PASS and stands in front of you
-    picture 2752 landed: draws 4825, triangles 2168k
-    picture 2753 suit-dial: draws 4818, triangles 2170k
+    picture 2752 landed: draws 4856, triangles 2399k
+    picture 2753 suit-dial: draws 4850, triangles 2404k
   the highest edge: (36.0, 27.9, 333.5) toward (0.0, 0.0, 1.0)
----- mission 7, Something lighter, at 0 s, 2.40 GB
+---- mission 7, Something lighter, at 0 s, 2.43 GB
   0 s: Meet Ines in the lab under the cliff house
-    picture 2754 meet-ines-in-the-lab-under-the-cli: draws 4835, triangles 2282k
+    picture 2754 meet-ines-in-the-lab-under-the-cli: draws 4859, triangles 2404k
 PASS Ines is down there
-    picture 2755 ines: draws 6117, triangles 3443k
+    picture 2755 ines: draws 6105, triangles 3433k
   4 s: Talk to Ines
-    picture 2756 talk-to-ines: draws 6123, triangles 3445k
-    picture 2757 choice: draws 1460, triangles 1771k
+    picture 2756 talk-to-ines: draws 6138, triangles 3445k
+    picture 2757 choice: draws 6169, triangles 3463k
   9 s: Fold the first plate at the drawing table
-    picture 2758 fold-the-first-plate-at-the-drawin: draws 1326, triangles 1693k
-    picture 2759 bend: draws 981, triangles 1471k
+    picture 2758 fold-the-first-plate-at-the-drawin: draws 1467, triangles 1781k
+    picture 2759 bend: draws 617, triangles 1264k
   16 s: Set the wing hinges
-    picture 2760 set-the-wing-hinges: draws 2212, triangles 2113k
-    picture 2761 turn: draws 2212, triangles 2113k
+    picture 2760 set-the-wing-hinges: draws 613, triangles 1252k
+    picture 2761 turn: draws 610, triangles 1249k
   22 s: Pour the cell
-    picture 2762 pour-the-cell: draws 2218, triangles 2119k
-    picture 2763 pour: draws 2216, triangles 2126k
+    picture 2762 pour-the-cell: draws 2737, triangles 2327k
+    picture 2763 pour: draws 304, triangles 906k
   27 s: Get into the suit. You can call it from your phone
-    picture 2764 get-into-the-suit-you-can-call-it-: draws 2180, triangles 2104k
-    picture 2765 the-arms: draws 3732, triangles 2617k
-PASS Something lighter finished: next 8, 58 s
+    picture 2764 get-into-the-suit-you-can-call-it-: draws 295, triangles 905k
+    picture 2765 the-arms: draws 3746, triangles 2641k
+PASS Something lighter finished: next 8, 59 s
 PASS   everything's put away after it
     picture 2766 after-7: draws 378, triangles 327k
----- mission 8, Off the cliff, at 58 s, 2.58 GB
+---- mission 8, Off the cliff, at 59 s, 2.56 GB
   1 s: Push the stick past its edge and open the wings
     picture 2767 push-the-stick-past-its-edge-and-o: draws 383, triangles 327k
   9 s: No jets. Glide, and look at the water
-    picture 2768 no-jets-glide-and-look-at-the-wate: draws 389, triangles 179k
+    picture 2768 no-jets-glide-and-look-at-the-wate: draws 391, triangles 179k
   26 s: Climb to a thousand feet
-    picture 2769 climb-to-a-thousand-feet: draws 390, triangles 178k
+    picture 2769 climb-to-a-thousand-feet: draws 388, triangles 178k
   35 s: Dive for home
     picture 2770 dive-for-home: draws 276, triangles 64k
   43 s: Fly into the tunnel, or set down on the drive
-    picture 2771 fly-into-the-tunnel-or-set-down-on: draws 1701, triangles 1812k
+    picture 2771 fly-into-the-tunnel-or-set-down-on: draws 1675, triangles 1821k
 PASS Off the cliff finished: next 9, 47 s
 PASS   everything's put away after it
-    picture 2772 after-8: draws 2792, triangles 2923k
----- mission 9, Rings over the water, at 105 s, 2.51 GB
+    picture 2772 after-8: draws 2714, triangles 2677k
+---- mission 9, Rings over the water, at 105 s, 2.48 GB
   0 s: Hold the arrow. The suit knows the tunnel
-    picture 2773 hold-the-arrow-the-suit-knows-the-: draws 1374, triangles 1591k
+    picture 2773 hold-the-arrow-the-suit-knows-the-: draws 1388, triangles 1612k
   8 s: Get into the suit. You can call it from your phone
-    picture 2774 get-into-the-suit-you-can-call-it-: draws 1957, triangles 1857k
+    picture 2774 get-into-the-suit-you-can-call-it-: draws 1948, triangles 1845k
   29 s: Ring 1 of 12
-    picture 2775 ring-1-of-12: draws 2463, triangles 1979k
+    picture 2775 ring-1-of-12: draws 2477, triangles 1971k
   37 s: Ring 5 of 12
     picture 2776 ring-5-of-12: draws 6193, triangles 3973k
   lost it at 94 s
   94 s: Once more, from the start
     picture 2777 once-more-from-the-start: draws 5454, triangles 3667k
+  163 s: Ring 8 of 12
+    picture 2778 ring-8-of-12: draws 3276, triangles 2378k
   lost it at 188 s
-  245 s: Ring 8 of 12
-    picture 2778 ring-8-of-12: draws 528, triangles 298k
-PASS Rings over the water finished: next 10, 256 s
+  lost it at 256 s
+  271 s: Get back into the suit. You can call it from your phone
+    picture 2779 get-back-into-the-suit-you-can-cal: draws 1990, triangles 1885k
+FAIL "Get back into the suit. You can call it from your phone" can be done: suit False at (-157.2, 0.0, -710.8), goal (-157.19, 3.30, -710.75), Stand, Below
+FAIL Rings over the water finished: next 9, 381 s
 PASS   everything's put away after it
-    picture 2779 after-9: draws 983, triangles 1062k
----- mission 10, Twenty-five floors, at 362 s, 2.53 GB
-  5 s: The Kestrel Building, the burning one
-    picture 2780 the-kestrel-building-the-burning-o: draws 988, triangles 1062k
-  22 s: Get them off the roof
-    picture 2781 get-them-off-the-roof: draws 3444, triangles 3364k
-  26 s: Down to the street, gently
-    picture 2782 down-to-the-street-gently: draws 3815, triangles 3184k
-  62 s: Get under the cradle and hold it up
-    picture 2783 get-under-the-cradle-and-hold-it-u: draws 7172, triangles 4886k
-  68 s: You've got it. Set it down on the street
-    picture 2784 you-ve-got-it-set-it-down-on-the-s: draws 4305, triangles 3933k
-PASS Twenty-five floors finished: next 11, 87 s
+    picture 2780 after-9: draws 2561, triangles 2256k
+---- mission 10, Twenty-five floors, at 487 s, 2.45 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2781 get-into-the-suit-you-can-call-it-: draws 2563, triangles 2247k
+  20 s: Hold the arrow. The suit knows the tunnel
+    picture 2782 hold-the-arrow-the-suit-knows-the-: draws 3737, triangles 2969k
+  29 s: The Kestrel Building, the burning one
+    picture 2783 the-kestrel-building-the-burning-o: draws 2480, triangles 1948k
+  47 s: Get them off the roof
+    picture 2784 get-them-off-the-roof: draws 3451, triangles 3339k
+  50 s: Down to the street, gently
+    picture 2785 down-to-the-street-gently: draws 4170, triangles 3281k
+  86 s: Get under the cradle and hold it up
+    picture 2786 get-under-the-cradle-and-hold-it-u: draws 5172, triangles 4083k
+  93 s: You've got it. Set it down on the street
+    picture 2787 you-ve-got-it-set-it-down-on-the-s: draws 4382, triangles 3930k
+PASS Twenty-five floors finished: next 11, 111 s
 PASS   everything's put away after it
-    picture 2785 after-10: draws 4787, triangles 4209k
----- mission 11, The name, at 448 s, 2.60 GB
+    picture 2788 after-10: draws 4748, triangles 4202k
+---- mission 11, The name, at 598 s, 2.63 GB
   3 s: The line, east of the crossing
-    picture 2786 the-line-east-of-the-crossing: draws 4761, triangles 4213k
-FAIL "The line, east of the crossing" can be done: suit True at (446.0, 4.2, 376.0), goal (1330.00, 14.00, 1299.00), Cruise, Up
-FAIL The name finished: next 11, 113 s
+    picture 2789 the-line-east-of-the-crossing: draws 4774, triangles 4201k
+  109 s: Get in front of the train and hold it
+    picture 2790 get-in-front-of-the-train-and-hold: draws 416, triangles 425k
+  lost it at 133 s
+  133 s: Once more, from the start
+    picture 2791 once-more-from-the-start: draws 360, triangles 303k
+  lost it at 168 s
+  lost it at 201 s
+  lost it at 238 s
+  lost it at 272 s
+  lost it at 305 s
+  lost it at 341 s
+  lost it at 376 s
+  lost it at 409 s
+FAIL The name finished: next 11, 420 s
 PASS   everything's put away after it
-    picture 2787 after-11: draws 938, triangles 1309k
----- mission 12, The bridge, at 561 s, 2.63 GB
+    picture 2792 after-11: draws 1624, triangles 1427k
+---- mission 12, The bridge, at 1018 s, 2.49 GB
   3 s: The top of the interchange
-    picture 2788 the-top-of-the-interchange: draws 948, triangles 1350k
-  73 s: Get under the front of the bus
-    picture 2789 get-under-the-front-of-the-bus: draws 1064, triangles 1141k
-  80 s: Hold the arrow and push it back up
-    picture 2790 hold-the-arrow-and-push-it-back-up: draws 4301, triangles 3062k
-    picture 2791 pushing-the-bus: draws 3873, triangles 3002k
-PASS The bridge finished: next 13, 104 s
+    picture 2793 the-top-of-the-interchange: draws 1286, triangles 1212k
+  23 s: Get under the front of the bus
+    picture 2794 get-under-the-front-of-the-bus: draws 1701, triangles 1430k
+  lost it at 114 s
+  114 s: Once more, from the start
+    picture 2795 once-more-from-the-start: draws 4967, triangles 3797k
+  lost it at 212 s
+  lost it at 309 s
+  lost it at 407 s
+FAIL The bridge finished: next 12, 420 s
 PASS   everything's put away after it
-    picture 2792 after-12: draws 565, triangles 339k
----- mission 13, Sunchaser, at 666 s, 2.63 GB
+    picture 2796 after-12: draws 4914, triangles 3716k
+---- mission 13, Sunchaser, at 1438 s, 2.57 GB
   0 s: Ines has something to show you, down in the lab
-    picture 2793 ines-has-something-to-show-you-dow: draws 570, triangles 339k
+    picture 2797 ines-has-something-to-show-you-dow: draws 4918, triangles 3713k
   3 s: Step out of the suit
-    picture 2794 step-out-of-the-suit: draws 1524, triangles 1749k
+    picture 2798 step-out-of-the-suit: draws 1454, triangles 1689k
   14 s: Talk to Ines
-    picture 2795 talk-to-ines: draws 1929, triangles 1837k
+    picture 2799 talk-to-ines: draws 1927, triangles 1835k
   35 s: Roll the long plates
-    picture 2796 roll-the-long-plates: draws 297, triangles 907k
-    picture 2797 roll: draws 299, triangles 907k
-  40 s: Line up the feather blades
-    picture 2798 line-up-the-feather-blades: draws 2745, triangles 2275k
-    picture 2799 set: draws 2745, triangles 2275k
-  47 s: Take Sunchaser out of its case, or call it
-    picture 2800 take-sunchaser-out-of-its-case-or-: draws 2766, triangles 2305k
-    picture 2801 two-suits: draws 2766, triangles 2305k
-  72 s: Hold the arrow. The suit knows the tunnel
-    picture 2802 hold-the-arrow-the-suit-knows-the-: draws 3684, triangles 2941k
-  77 s: Climb to twenty-four hundred feet
-    picture 2803 climb-to-twenty-four-hundred-feet: draws 2432, triangles 1923k
-  89 s: Dive past 340
-    picture 2804 dive-past-340: draws 281, triangles 63k
-    picture 2805 diving: draws 3379, triangles 2532k
-    picture 2806 diving-helmet: draws 3193, triangles 2530k
-  102 s: The ranger station in Pinecrest
-    picture 2807 the-ranger-station-in-pinecrest: draws 288, triangles 63k
-  130 s: Silver Bay. Fast
-    picture 2808 silver-bay-fast: draws 843, triangles 607k
-PASS Sunchaser finished: next 14, 166 s
+    picture 2800 roll-the-long-plates: draws 311, triangles 910k
+    picture 2801 roll: draws 609, triangles 1251k
+  42 s: Line up the feather blades
+    picture 2802 line-up-the-feather-blades: draws 614, triangles 1248k
+    picture 2803 set: draws 614, triangles 1249k
+  50 s: Take Sunchaser out of its case, or call it
+    picture 2804 take-sunchaser-out-of-its-case-or-: draws 2707, triangles 2270k
+    picture 2805 two-suits: draws 2707, triangles 2270k
+  74 s: Hold the arrow. The suit knows the tunnel
+    picture 2806 hold-the-arrow-the-suit-knows-the-: draws 3886, triangles 2366k
+  79 s: Climb to twenty-four hundred feet
+    picture 2807 climb-to-twenty-four-hundred-feet: draws 2427, triangles 1923k
+  92 s: Dive past 340
+    picture 2808 dive-past-340: draws 281, triangles 63k
+    picture 2809 diving: draws 3272, triangles 2489k
+    picture 2810 diving-helmet: draws 3134, triangles 2461k
+  105 s: The ranger station in Pinecrest
+    picture 2811 the-ranger-station-in-pinecrest: draws 288, triangles 63k
+  133 s: Silver Bay. Fast
+    picture 2812 silver-bay-fast: draws 872, triangles 580k
+PASS Sunchaser finished: next 14, 169 s
 PASS   everything's put away after it
-    picture 2809 after-13: draws 8761, triangles 5430k
----- mission 14, Something with four legs, at 832 s, 2.78 GB
+    picture 2813 after-13: draws 9502, triangles 5772k
+---- mission 14, Something with four legs, at 1607 s, 2.87 GB
   5 s: Find what's moving in the dunes
-    picture 2810 find-what-s-moving-in-the-dunes: draws 8804, triangles 5442k
+    picture 2814 find-what-s-moving-in-the-dunes: draws 9223, triangles 5525k
   22 s: Stop it
-    picture 2811 stop-it: draws 695, triangles 648k
-    picture 2812 the-hound: draws 813, triangles 838k
-    picture 2813 the-hound: draws 785, triangles 832k
-    picture 2814 choice: draws 1089, triangles 950k
+    picture 2815 stop-it: draws 720, triangles 666k
+    picture 2816 the-hound: draws 766, triangles 826k
+    picture 2817 the-hound: draws 726, triangles 816k
+    picture 2818 choice: draws 882, triangles 908k
 PASS Something with four legs finished: next 15, 50 s
 PASS   everything's put away after it
-    picture 2815 after-14: draws 1076, triangles 948k
-FAIL won them, none lost more than once: 2 lost
-memory 2.46 GB before, 2.83 at most, 2.78 now
+    picture 2819 after-14: draws 868, triangles 906k
+FAIL won them, none lost more than once: 16 lost
+memory 2.44 GB before, 2.87 at most, 2.82 now
 PASS both suits in their cases
-    picture 2816 the-cases: draws 1013, triangles 1102k
-    picture 2817 paint-dial: draws 1018, triangles 1104k
-    picture 2818 paint-as-built: draws 976, triangles 1424k
-    picture 2819 painted: draws 984, triangles 1440k
+    picture 2820 the-cases: draws 1011, triangles 1100k
+    picture 2821 paint-dial: draws 1016, triangles 1103k
+    picture 2822 paint-as-built: draws 1039, triangles 1453k
+    picture 2823 painted: draws 1020, triangles 1453k
 PASS four stands: 2, 2, 2, 3
-    picture 2820 the-parts: draws 751, triangles 1231k
+    picture 2824 the-parts: draws 756, triangles 1266k
 PASS Hip cells: room to walk up to it: 1.9 m
 PASS Shoulder racks: room to walk up to it: 1.9 m
 PASS Calf burners: room to walk up to it: 1.9 m
 PASS Heavy plates: room to walk up to it: 1.9 m
 PASS Hip cells on the suit
-    picture 2821 bolt-cells: draws 962, triangles 1398k
+    picture 2825 bolt-cells: draws 1020, triangles 1428k
 PASS Hip cells: back to you
 PASS Shoulder racks on the suit
-    picture 2822 bolt-racks: draws 1061, triangles 1448k
+    picture 2826 bolt-racks: draws 978, triangles 1398k
 PASS Shoulder racks: back to you
 PASS Calf burners on the suit
-    picture 2823 bolt-burners: draws 1058, triangles 1428k
+    picture 2827 bolt-burners: draws 1019, triangles 1402k
 PASS Calf burners: back to you
 PASS Heavy plates on the suit
-    picture 2824 bolt-slabs: draws 1062, triangles 1433k
+    picture 2828 bolt-slabs: draws 1026, triangles 1408k
 PASS Heavy plates: back to you
     with all four: top 122 to 121, heat x0.79, hits x0.55, Splinters 12 to 24
 PASS they count
-    picture 2825 empty-stands: draws 664, triangles 1215k
-    picture 2826 all-four-flying: draws 436, triangles 80k
-    picture 2827 all-four-hover: draws 438, triangles 159k
-    picture 2828 racks-from-inside: draws 184, triangles 125k
+    picture 2829 empty-stands: draws 669, triangles 1250k
+    picture 2830 all-four-flying: draws 436, triangles 80k
+    picture 2831 all-four-hover: draws 438, triangles 159k
+    picture 2832 racks-from-inside: draws 182, triangles 125k
 PASS the lab is a stop
 PASS up into the lab: Below (-146.00, 0.00, -724.50)
-    picture 2829 from-the-tunnel: draws 1007, triangles 1096k
-FAIL no errors: 4
-Error: Button "Story goal" is covered by Reply in Hud at "Talk to Ines"
-
-Error: Button "shield" is covered by Bubble in Hud at "Ring 5 of 12"
-
-Error: Button "up" is covered by Bubble in Hud at "Ring 5 of 12"
-
-Error: Button "fist" is covered by Bubble in Hud at "Dive past 340"
-
-4 FAILED
+    picture 2833 from-the-tunnel: draws 1006, triangles 1098k
+PASS no errors
+5 FAILED

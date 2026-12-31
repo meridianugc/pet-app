@@ -1,28 +1,28 @@
 PASS every picture is there
 PASS every sound is there
-PASS you're down there: 4.8 s
+PASS you're down there: 5.6 s
 PASS the first suit is there to build: 23 parts
 PASS nobody stands in a wall: 13 people
-  hall: draws 352, triangles 410k
-  hall-far: draws 326, triangles 361k
+  hall: draws 336, triangles 466k
+  hall-far: draws 290, triangles 418k
   bunks: draws 115, triangles 154k
   mess: draws 116, triangles 123k
-  furnace: draws 75, triangles 88k
+  furnace: draws 75, triangles 96k
   loop: draws 91, triangles 78k
   steel-door: draws 201, triangles 184k
   workshop: draws 182, triangles 160k
   the-mule: draws 137, triangles 85k
-FAIL the guards walk their rounds
+PASS the guards walk their rounds
   goal: Follow Teo to the hall
   goal: Take the torch off the gas bottles
   goal: Hold Cut and burn along the chalk line
-PASS a tap on the wreck cuts: 6 to 7
-FAIL through your own eyes
+FAIL a tap on the wreck cuts: 6 to 6
+PASS through your own eyes
   goal: Drop it in the cart by the tunnel
   goal: One more, off the back of the wreck
   in a wall at (38.6, 0.0, 52.0)
-PASS a tap on the wreck cuts: 6 to 7
-FAIL through your own eyes
+FAIL a tap on the wreck cuts: 6 to 6
+PASS through your own eyes
   goal: Eat with the others
   goal: Find a dark spot by the hall and watch the guards
   goal: Back to the bunks before they count
@@ -40,15 +40,15 @@ FAIL through your own eyes
   goal: The torch tips, on the guards' table
   goal: Back to Pike with it
   goal: Track guards for the legs, off the wreck in the hall
-PASS a tap on the wreck cuts: 6 to 7
-FAIL through your own eyes
+FAIL a tap on the wreck cuts: 6 to 6
+PASS through your own eyes
   goal: Carry them through the hole in the door
   goal: Front plate, off the cut tank
-PASS a tap on the wreck cuts: 6 to 7
-FAIL through your own eyes
+FAIL a tap on the wreck cuts: 6 to 6
+PASS through your own eyes
   goal: Back to the workshop
   goal: A piston, hidden in the scrap cart on the far loop
-  caught with arm at (59, 0, 67)
+  caught with arm at (59, 0, 68)
   caught with arm at (92, 0, 33)
   caught with arm at (92, 0, 33)
   caught with arm at (92, 0, 33)
@@ -57,19 +57,19 @@ FAIL through your own eyes
   goal: Hammer the helmet shut on the anvil
   goal: The can, from the furnace
   goal: Carry the fire home
----- mission 4 done at 581 s
-PASS all three missions finished: at 4, 581 s of the game
-PASS walked it: 1400 m, caught 5
+---- mission 4 done at 582 s
+PASS all three missions finished: at 4, 582 s of the game
+PASS walked it: 1410 m, caught 5
 PASS never inside a wall: 0.1 s
 PASS the button shows where it should: 0.0 s
 PASS every piece is on the stand: Tips Legs Chest ArmL ArmR Head Lamp Back
   picks: fixer, out, plates
 PASS town put away in the mine: 1 MB of town shapes
-FAIL town back when the curtain opens: 70 MB of town shapes
+PASS town back when the curtain opens: 121 MB of town shapes
 PASS home again: (2.6, 0.0, 2.2)
-PASS nothing at home moved on: 0.2 min, 0
+PASS nothing at home moved on: 0.1 min, 0
 PASS you're as hungry as you were: 74 32 33 34 35 36 from 31 32 33 34 35 36
 PASS the light's back
-memory 0.53 GB in the mine, 0.59 GB after
+memory 0.54 GB in the mine, 0.60 GB after
 PASS no errors
-6 FAILED
+4 FAILED

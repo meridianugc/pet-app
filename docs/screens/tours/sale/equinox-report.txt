@@ -1,12 +1,182 @@
 PASS every picture is there
----- mission 29, An invitation, at 0 s, 2.49 GB
+---- mission 29, An invitation, at 0 s, 2.44 GB
   0 s: Wait for dark
-    picture 3700 wait-for-dark: draws 4706, triangles 2361k
+    picture 3700 wait-for-dark: draws 4700, triangles 2284k
   7 s: Get into a suit that flies
-    picture 3701 get-into-a-suit-that-flies: draws 4707, triangles 2360k
+    picture 3701 get-into-a-suit-that-flies: draws 4691, triangles 2166k
   34 s: Hold the arrow. The suit knows the tunnel
     picture 3702 hold-the-arrow-the-suit-knows-the-: draws 1873, triangles 1334k
   39 s: The Kestrel Building's roof
-    picture 3703 the-kestrel-building-s-roof: draws 2577, triangles 2021k
-    picture 3704 coming-in: draws 6793, triangles 4369k
-    picture 3705 coming-in-helmet: draws 6547, triangles 4183k
+    picture 3703 the-kestrel-building-s-roof: draws 2575, triangles 2005k
+  48 s: Hold still. She's listening
+    picture 3704 hold-still-she-s-listening: draws 5740, triangles 4114k
+  55 s: The Northgate Tower's roof
+    picture 3705 the-northgate-tower-s-roof: draws 5748, triangles 4129k
+    picture 3706 coming-in: draws 5756, triangles 4138k
+    picture 3707 coming-in-helmet: draws 1749, triangles 2186k
+  79 s: Higher. The roof of the Aurora
+    picture 3708 higher-the-roof-of-the-aurora: draws 3304, triangles 2917k
+    picture 3709 coming-in: draws 5359, triangles 4225k
+    picture 3710 coming-in-helmet: draws 5103, triangles 4150k
+  99 s: Look up
+    picture 3711 look-up: draws 6373, triangles 3988k
+    picture 3712 look-up: draws 6385, triangles 3992k
+    picture 3713 look-up: draws 6364, triangles 3986k
+    picture 3714 look-up: draws 6364, triangles 3985k
+    picture 3715 look-up: draws 6361, triangles 3985k
+    picture 3716 look-up: draws 6358, triangles 3983k
+    picture 3717 look-up: draws 6364, triangles 3985k
+    picture 3718 look-up: draws 6366, triangles 3989k
+    picture 3719 look-up: draws 6378, triangles 3991k
+  112 s: Bring it home
+    picture 3720 bring-it-home: draws 6390, triangles 3990k
+PASS An invitation finished: next 30, 123 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, husks 0, things 0, weather 
+    picture 3721 after-29: draws 1869, triangles 1790k
+---- mission 30, Six of them, at 125 s, 2.55 GB
+  2 s: Over Maple City
+    picture 3722 over-maple-city: draws 1859, triangles 1788k
+  5 s: Two of them
+    picture 3723 two-of-them: draws 5160, triangles 3821k
+    picture 3724 gray-suits: draws 3425, triangles 2663k
+    picture 3725 gray-suits-helmet: draws 3276, triangles 2671k
+    picture 3726 gray-suits: draws 3298, triangles 3137k
+    picture 3727 gray-suits-helmet: draws 3060, triangles 3019k
+    picture 3728 gray-suits: draws 1867, triangles 2069k
+    picture 3729 gray-suits-helmet: draws 1431, triangles 1606k
+  39 s: Two more
+    picture 3730 two-more: draws 3547, triangles 2691k
+  60 s: The last two
+    picture 3731 the-last-two: draws 5814, triangles 3917k
+  81 s: One of them's lying in the street. Go and see who it is
+    picture 3732 one-of-them-s-lying-in-the-street-: draws 3594, triangles 3046k
+    picture 3733 coming-in: draws 3650, triangles 2233k
+    picture 3734 coming-in-helmet: draws 4764, triangles 2676k
+PASS Six of them finished: next 31, 114 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, husks 0, things 0, weather 
+    picture 3735 after-30: draws 5058, triangles 3113k
+---- mission 31, The buyers, at 242 s, 2.69 GB
+  2 s: The first car, under the Vantage
+    picture 3736 the-first-car-under-the-vantage: draws 5066, triangles 3106k
+  5 s: Stop it. Land in front, or get a hand on the roof
+    picture 3737 stop-it-land-in-front-or-get-a-han: draws 7960, triangles 5264k
+    picture 3738 over-the-car: draws 5798, triangles 4127k
+    picture 3739 over-the-car-helmet: draws 5958, triangles 4459k
+    picture 3740 in-front-of-it: draws 5724, triangles 4138k
+  14 s: Ask for the card
+    picture 3741 ask-for-the-card: draws 5104, triangles 3660k
+  19 s: The second one's a van, by the Kestrel
+    picture 3742 the-second-one-s-a-van-by-the-kest: draws 6544, triangles 4363k
+    picture 3743 over-the-car: draws 6700, triangles 5100k
+    picture 3744 over-the-car-helmet: draws 6597, triangles 5150k
+    picture 3745 in-front-of-it: draws 5411, triangles 4489k
+    picture 3746 over-the-car: draws 5658, triangles 4315k
+    picture 3747 over-the-car-helmet: draws 5287, triangles 4248k
+    picture 3748 in-front-of-it: draws 6189, triangles 4772k
+  40 s: And the two over it
+    picture 3749 and-the-two-over-it: draws 6419, triangles 4555k
+    picture 3750 gray-suits: draws 2320, triangles 2068k
+    picture 3751 gray-suits-helmet: draws 1797, triangles 1798k
+    picture 3752 gray-suits: draws 2863, triangles 2645k
+    picture 3753 gray-suits-helmet: draws 2276, triangles 2182k
+    picture 3754 gray-suits: draws 3029, triangles 2793k
+    picture 3755 gray-suits-helmet: draws 2877, triangles 2705k
+    picture 3756 coming-in: draws 7369, triangles 4453k
+    picture 3757 coming-in-helmet: draws 6635, triangles 4437k
+FAIL "Ask for the card" can be done: suit True 2 at (566.0, 22.6, 306.0), goal (585.8, 0.0, 345.8), Hover, Up, husks 0, guns 0, great Watch 0
+    picture 3758 stuck: draws 5513, triangles 4049k
+    picture 3759 stuck-helmet: draws 5330, triangles 4111k
+FAIL The buyers finished: next 31, 215 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, husks 0, things 0, weather 
+    picture 3760 after-31: draws 5446, triangles 4018k
+---- mission 32, The depot, at 459 s, 2.75 GB
+  2 s: The dunes, behind the big one
+    picture 3761 the-dunes-behind-the-big-one: draws 5429, triangles 4007k
+  6 s: Burn the racks.  5 left
+    picture 3762 burn-the-racks-5-left: draws 2127, triangles 1768k
+    picture 3763 at-the-racks: draws 2125, triangles 1771k
+    picture 3764 at-the-racks-helmet: draws 2172, triangles 1575k
+  15 s: Burn the racks.  3 to go, and one for Ines
+    picture 3765 burn-the-racks-3-to-go-and-one-for: draws 3519, triangles 2715k
+    picture 3766 at-the-racks: draws 3519, triangles 2715k
+    picture 3767 at-the-racks-helmet: draws 1278, triangles 985k
+  22 s: Burn the racks.  2 to go, and one for Ines
+    picture 3768 burn-the-racks-2-to-go-and-one-for: draws 8119, triangles 4915k
+    picture 3769 at-the-racks: draws 8119, triangles 4915k
+    picture 3770 at-the-racks-helmet: draws 1101, triangles 788k
+  32 s: Burn the racks.  1 to go, and one for Ines
+    picture 3771 burn-the-racks-1-to-go-and-one-for: draws 2363, triangles 1810k
+    picture 3772 at-the-racks: draws 2362, triangles 1810k
+    picture 3773 at-the-racks-helmet: draws 1284, triangles 844k
+  39 s: And the ones guarding it
+    picture 3774 and-the-ones-guarding-it: draws 8171, triangles 4823k
+    picture 3775 gray-suits: draws 2822, triangles 2024k
+    picture 3776 gray-suits-helmet: draws 2663, triangles 1973k
+    picture 3777 gray-suits: draws 7953, triangles 4942k
+    picture 3778 gray-suits-helmet: draws 7782, triangles 4808k
+    picture 3779 gray-suits: draws 943, triangles 569k
+    picture 3780 gray-suits-helmet: draws 1342, triangles 1011k
+  64 s: The last rack. Take a crate
+    picture 3781 the-last-rack-take-a-crate: draws 2761, triangles 1954k
+PASS The depot finished: next 33, 75 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, husks 0, things 0, weather 
+    picture 3782 after-32: draws 4104, triangles 3397k
+---- mission 33, Daybreak, at 536 s, 2.68 GB
+  0 s: Ines is at the bench, down in the lab
+    picture 3783 ines-is-at-the-bench-down-in-the-l: draws 4103, triangles 3380k
+  5 s: Talk to Ines
+    picture 3784 talk-to-ines: draws 6414, triangles 3638k
+  9 s: The Mule. Take the bolt you cut in the mine
+    picture 3785 the-mule-take-the-bolt-you-cut-in-: draws 1341, triangles 1667k
+    picture 3786 the-mule-take-the-bolt-you-cut-in-: draws 1507, triangles 1445k
+  put at "The Mule. Take the bolt you cut in the mine" from (-157.4, 0.0, -715.3), wanted (-157.4, 3.3, -715.3)
+  31 s: The Saltfire. Take its cell
+    picture 3787 the-saltfire-take-its-cell: draws 1373, triangles 1493k
+    picture 3788 the-saltfire-take-its-cell-lift: draws 1945, triangles 1646k
+  38 s: Sunchaser. Take the wing roots
+    picture 3789 sunchaser-take-the-wing-roots: draws 1927, triangles 1658k
+    picture 3790 sunchaser-take-the-wing-roots-undo: draws 1786, triangles 1717k
+  43 s: Blackout. Take the felt
+    picture 3791 blackout-take-the-felt: draws 1759, triangles 1691k
+    picture 3792 blackout-take-the-felt-peel: draws 1878, triangles 1859k
+  47 s: Frostline. Take the vents
+    picture 3793 frostline-take-the-vents: draws 1878, triangles 1865k
+    picture 3794 frostline-take-the-vents-undo: draws 1978, triangles 2207k
+  58 s: Put it together
+    picture 3795 put-it-together: draws 1987, triangles 2274k
+  put at "Put it together" from (-146.0, 0.0, -740.6), wanted (-146.5, 7.0, -745.6)
+    picture 3796 put-it-together-bolt: draws 351, triangles 885k
+  84 s: Seat the cell behind the old bolt
+    picture 3797 seat-the-cell-behind-the-old-bolt: draws 289, triangles 873k
+    picture 3798 seat-the-cell-behind-the-old-bolt-: draws 289, triangles 873k
+  88 s: Lay the copper down the feathers
+    picture 3799 lay-the-copper-down-the-feathers: draws 289, triangles 873k
+  100 s: Take Daybreak out of its case, or call it
+  125 s: Hold the arrow. The suit knows the tunnel
+  130 s: Fly it hard. The heat fills it up
+  143 s: Now tap the sun
+  147 s: Let them come close. Then the sun
+  171 s: Home
+PASS Daybreak finished: next 34, 182 s
+PASS   without help: 0 lost, 0 falls, 2 times helped along
+PASS   everything's put away after it: mine False, husks 0, things 0, weather 
+picks: goback, teo, everybody, teohome
+memory 2.44 GB before, 2.80 at most, 2.73 now
+FAIL no errors: 1
+Error: [PocketPet] Glitch in FlyTick: NullReferenceException: Object reference not set to an instance of an object
+System.NullReferenceException: Object reference not set to an instance of an object
+  at PocketPet.Life.PitBlast (UnityEngine.Vector3 at, System.Single reach, System.Single dmg, System.Single size, System.Single steel) [0x0001b] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life.HurtRack (PocketPet.Life+Rack r, UnityEngine.Vector3 at, System.Single much) [0x0007c] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life+<>c__DisplayClass9746_0.<PutRack>b__0 (UnityEngine.Vector3 p) [0x00010] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life.Boom (PocketPet.Life+Splinter d, UnityEngine.Vector3 at, System.Single floor, System.Boolean near) [0x00092] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life.DartTick (PocketPet.Life+Splinter d, System.Single dt) [0x00344] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life.SplinterTick (System.Single dt) [0x002bb] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life.SuitTick () [0x00cdc] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life.FlyTick () [0x00097] in <2a87224f5596482fbd8f861942981c95>:0 
+  at PocketPet.Life.Update () [0x00c13] in <2a87224f5596482fbd8f861942981c95>:0 
+
+3 FAILED
