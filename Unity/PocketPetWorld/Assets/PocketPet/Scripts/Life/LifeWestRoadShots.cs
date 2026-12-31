@@ -117,6 +117,8 @@ namespace PocketPet
         {
             var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
             Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; int done = 0;
+            // You stand out there, or the game puts the West away again.
+            var at = West.W(14, 0, 57); at.y = Abroad.Level(at.x, at.z, 60); Abroad.Feet = at.y; You.Place(at, 0); yield return null;
             foreach (var p in Town.WestParcels) { if (ParcelRegion(p) != 0 || p.Name.StartsWith("LA far")) continue; if (++done % 150 == 0) yield return snap($"1795-pieces-{done / 150:00}", 1); if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); Town.ParcelDown(p); }
             WestClosed(land, note); yield return snap("1796-checked", 1);
         }
@@ -148,7 +150,7 @@ namespace PocketPet
                     seen.Add(key); via[key] = Key(i, j); todo.Enqueue((a, b, Abroad.Level(there.x, there.z, y)));
                 }
             }
-            Abroad.Feet = feet; note($"{(outside == 0 ? "PASS" : "FAIL")}  the mile is closed all round: {seen.Count * Step * Step / 1e6f:0.00} sq km to walk on, {outside} ways out{where}");
+            Abroad.Feet = feet; note($"{(outside == 0 && seen.Count * Step * Step > 2e5f ? "PASS" : "FAIL")}  the mile is closed all round: {seen.Count * Step * Step / 1e6f:0.00} sq km to walk on, {outside} ways out{where}");
         }
     }
 }

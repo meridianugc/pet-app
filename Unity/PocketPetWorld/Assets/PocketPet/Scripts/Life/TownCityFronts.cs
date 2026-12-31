@@ -423,7 +423,8 @@ namespace PocketPet
             foreach (var f in cityFronts)
             {
                 float dx = Mathf.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
-                float d = Mathf.Sqrt(dx * dx + dz * dz + Mathf.Max(0, cam.y - 30) * Mathf.Max(0, cam.y - 30));
+                // How far over it you are: out of the city's own height at home, over its own street abroad, where a helicopter looks down on whole neighborhoods.
+                float over = f.Frame == null ? Mathf.Max(0, cam.y - 30) : Mathf.Max(0, cam.y - f.Frame.At.y - 14) * 2, d = Mathf.Sqrt(dx * dx + dz * dz + over * over);
                 if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
                 if (f.Near == null) continue;
                 bool show = f.Ready && d < 95;
