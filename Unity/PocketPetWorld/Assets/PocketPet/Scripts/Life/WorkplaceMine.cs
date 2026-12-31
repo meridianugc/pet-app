@@ -115,7 +115,7 @@ namespace PocketPet
         /// The walls and the things standing about near here, and how high each goes.
         List<int> WallsNear(Vector3 p)
         {
-            if (wallTop == null)
+            if (mineWalls == null) return noWalls; if (wallTop == null)
             {
                 wallTop = new float[mineWalls.Count]; TextAsset f = Id == "mine" ? Resources.Load<TextAsset>("PocketPet/War/mine/tops") : null; var b = f != null ? f.bytes : null; if (f != null) Resources.UnloadAsset(f);
                 for (int i = 0; i < wallTop.Length; i++)

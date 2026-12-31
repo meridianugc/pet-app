@@ -94,7 +94,7 @@ namespace PocketPet
             Vector3 from; float yaw; if (i == 7) { from = Low(66, 113.4f); yaw = 90; } else { var a = mine.PitGateAhead(i); var g = mine.PitGateAt(i) - a * 2.2f; from = Low(g.x - mine.O.x, g.z - mine.O.z); yaw = Yaw(-a); }
             climbAt = i; suitHull = Mathf.Min(100, suitHull + 35); Post(i); if (WayDownSay[i] != null) Aside(Ines, WayDownSay[i]); if (i == 4) { foreach (var (x, z) in new[] { (15f, 92.8f), (20f, 93.4f), (28f, 92.6f), (33f, 93.2f) }) { var d = Prisoner(x, z, 180); d.Look.transform.position = d.Goal; Joins(d); } Aside(Me, "Stay behind me. No? All right. Beside me, then."); }
             if (i == 0) { var shaft = Low(9.4f, 15.9f); yield return DownHere("elevator", "Down the cage shaft to the bottom", () => shaft + Vector3.up, () => Flat(suitFly.Pos - shaft).magnitude < 3.2f, from, yaw, () => Post(0)); FoesGone(); yield break; }
-            var gate = mine.PitGateAt(i - 1); var ahead = mine.PitGateAhead(i - 1); yield return DownHere("boxing-glove", "Through the gate to level " + (9 - i), () => gate + ahead * 1.4f + Vector3.up * 1.2f, () => mine.PitGateOpen(i - 1) && Vector3.Dot(suitFly.Pos - gate, ahead) < -1.6f, from, yaw, () => Post(i)); FoesGone();
+            var gate = mine.PitGateAt(i - 1); var ahead = mine.PitGateAhead(i - 1); yield return DownHere("boxing-glove", "Through the gate to level " + (9 - i), () => gate + ahead * (mine.PitGateOpen(i - 1) ? -3 : 1.4f) + Vector3.up * 1.2f, () => mine.PitGateOpen(i - 1) && Vector3.Dot(suitFly.Pos - gate, ahead) < -1.6f, from, yaw, () => Post(i)); FoesGone();
         }
 
         /// The ninth level as it is now: nobody of ours but Pike, the workshop door still lying where it fell, and no guards on their rounds.

@@ -10,7 +10,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Into the water under the hole, in the Undertow, with the dark round everything.
-        IEnumerator IntoTheIce(Vector3 at, float yaw) { yield return Curtain(1, 0.7f); yield return BelowBecomes("ice"); SuitUpBelow(at + Vector3.down, yaw, 6); suitHull = 100; suitFly.Heat = 0.1f; SeaBegin(); yield return PitWait(0.7f); yield return Curtain(0, 1.4f); }
+        IEnumerator IntoTheIce(Vector3 at, float yaw) { yield return Curtain(1, 0.7f); yield return BelowBecomes("ice"); SuitUpBelow(mine.O + at + Vector3.down, yaw, 6); suitHull = 100; suitFly.Heat = 0.1f; SeaBegin(); yield return PitWait(0.7f); yield return Curtain(0, 1.4f); }
         IEnumerator SwimTo(string icon, string text, Vector3 at, float near, Vector3 back) => DownHere(icon, text, () => at, () => (SuitChest - at).magnitude < near, back + Vector3.down, 0, null);
 
         // ---------- 26. Undertow ----------
@@ -26,7 +26,7 @@ namespace PocketPet
                 yield return WSay(Me, "It has fins."); yield return WSay(Ines, "It has fins, and torpedoes, and on land you'll walk like a wardrobe. Don't show anybody."); Save.suits.built.Add(6); if (!Shooting) Save.Write(); PlayClip(AirSounds.Clip("under_hiss"), 0.8f); Hud.Say("Undertow is in its case.", Hud.Gold, 3); yield return PitWait(1.6f);
             }
             yield return WSay(Ines, "I know a woman in Norrhamn with a saw and a truck. She's cut you a hole. Say thank you to her."); if (WingLost) yield break;
-            var hole = Vector3.zero; yield return IntoTheIce(new Vector3(4800, 0, 420) + new Vector3(72, -4.4f, 20), 0); hole = mine.IceSpot("hole"); var start = hole + Vector3.down * 4.4f; AirSounds.Under("drip", 0.5f); yield return Tell(Ines, "Talk to me. What do you see?"); yield return Tell(Me, "It's green. It's all green, and it's very quiet."); yield return Tell(Ines, "Good. The stick goes where you look. Push it past the edge and the screws come in.");
+            var hole = Vector3.zero; yield return IntoTheIce(new Vector3(72, -4.4f, 20), 0); hole = mine.IceSpot("hole"); var start = hole + Vector3.down * 4.4f; AirSounds.Under("drip", 0.5f); yield return Tell(Ines, "Talk to me. What do you see?"); yield return Tell(Me, "It's green. It's all green, and it's very quiet."); yield return Tell(Ines, "Good. The stick goes where you look. Push it past the edge and the screws come in.");
             // Down the shelf, lamp by lamp.
             var first = mine.IceFree(hole + new Vector3(1, -9.5f, 15), 1); yield return SwimTo("person-swimming", "Swim down along the shelf", first, 4, start); yield return Tell(Me, "It pulls to the left."); yield return Tell(Ines, "You pull to the left."); var hatch = mine.IceSpot("hatch"); var edge = mine.IceFree(Vector3.Lerp(hole, hatch, 0.5f) + Vector3.up * 5, 1.2f); yield return SwimTo("person-swimming", "Over the edge, where it gets dark", edge, 5, first); Aside(Ines, "Your lamp's on. The seals are good. Try the tubes on something that isn't me.");
             // Something to shoot at: old mooring floats, still tied to the bed.
@@ -46,7 +46,7 @@ namespace PocketPet
 
         IEnumerator TheHalvard()
         {
-            if (!Save.suits.built.Contains(6)) Save.suits.built.Add(6); yield return IntoTheIce(new Vector3(4800, 0, 420) + new Vector3(72, -4.4f, 20), 0); Vector3 hatch = mine.IceSpot("hatch"), hold = mine.IceSpot("hold"), up = mine.IceFree(hatch + (hatch - hold).normalized * 4, 1.2f); if (!Shooting || true) SuitMoves(up + Vector3.down, 180); var back = up;
+            if (!Save.suits.built.Contains(6)) Save.suits.built.Add(6); yield return IntoTheIce(new Vector3(72, -4.4f, 20), 0); Vector3 hatch = mine.IceSpot("hatch"), hold = mine.IceSpot("hold"), up = mine.IceFree(hatch + (hatch - hold).normalized * 4, 1.2f); if (!Shooting || true) SuitMoves(up + Vector3.down, 180); var back = up;
             // Three of them, asleep in the dark round the engine room, till somebody comes in.
             var eng = mine.IceSpot("engine"); yield return Tell(Ines, "There's a light on. You said there's a light on."); yield return Tell(Me, "Inside. It's blue.");
             yield return SwimTo("ship", "In through the hatch", mine.IceFree(hold, 0.6f), 3.2f, back); back = mine.IceFree(hold, 0.6f); yield return Tell(Me, "Cases. Rows and rows of them. They look like your cases."); int open = 2; var c = mine.IceSpot("case", open); var by = mine.IceFree(c + (hold - c).normalized * 1.8f, 0.6f); yield return SwimTo("magnifying-glass-tilted-left", "One of them is open", by, 2.4f, back);

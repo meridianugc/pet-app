@@ -31,7 +31,7 @@ namespace PocketPet
 
         /// One big button at a time says what's right in front of you: take it, talk, pick the lock. These stand in for
         /// the big button in the corner (LifeControls.cs), on the very same spot.
-        bool BigTaken => Out(takeImg) || Out(pickLockImg) || Out(prisonImg) || scoreBig && Out(scoreBtn) || pocketBig && Out(pocketImg);
+        bool BigTaken => Out(mineImg) || muleOn || Out(takeImg) || Out(pickLockImg) || Out(prisonImg) || scoreBig && Out(scoreBtn) || pocketBig && Out(pocketImg);
         static bool Out(Image i) => i != null && i.gameObject.activeInHierarchy;
         void BigSpot(Image big) { AtCorner(big, 97, 150, 64, MainR / 64); }
         /// Beside it, for a second choice (kick the door in, a treat for the dog).
@@ -41,7 +41,7 @@ namespace PocketPet
         bool pocketBig;
         void PocketSpot()
         {
-            bool other = Out(takeImg) || Out(pickLockImg) || Out(prisonImg) || scoreBig && Out(scoreBtn);
+            bool other = Out(mineImg) || Out(takeImg) || Out(pickLockImg) || Out(prisonImg) || scoreBig && Out(scoreBtn);
             if (!pickHeld || other) pocketBig = !other && (offer == null || offer.Off);
             if (pocketBig) BigSpot(pocketImg); else if (other) AtCorner(pocketImg, 475, 365, 64, 0.72f); else SideSpot(pocketImg, 64, 0.84f);
         }
@@ -51,7 +51,7 @@ namespace PocketPet
         void FistHudTick()
         {
             if (fistUi == null) return; bool free = FistFree && !Hud.Busy && !gunOut;
-            if (fistUi.gameObject.activeSelf != (fistsOn && free)) fistUi.gameObject.SetActive(fistsOn && free);
+            bool hands = fistsOn && free && !Out(mineImg); if (fistUi.gameObject.activeSelf != hands) fistUi.gameObject.SetActive(hands);
             // Offered when there's somebody (or a bag) right there and nothing in your hands.
             if (Time.time > fistLooked + 0.25f || Time.time < fistLooked) { fistLooked = Time.time; fistOffer = free && !fistsOn && (InReach(2.1f, 42, out fistFor_) != null || fistFor_ != null && !townies.Exists(t => t.Is(fistFor_)) || NearBag(2.2f) != null || Mine.Held != null); }
             Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) AtCorner(fistImg, 225, 422, 46);

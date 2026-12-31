@@ -88,10 +88,19 @@ namespace PocketPet
                 if (wingRun.Count == 0 || wingRun.Peek() != top) continue; if (!more) { wingRun.Pop(); continue; } if (top.Current is IEnumerator inner) { wingRun.Push(inner); continue; } break;
             }
             if (!WingsOn) return; if (wingRun.Count == 0) { StopWing(); return; }
-            MatesTick(dt); MineButton(); if (suit != null) suit.Carry = Mathf.MoveTowards(suit.Carry, wingHeld != null || railRush == 2 || hollow != null && hollow.Held ? 1 : 0, dt * 5);
+            MatesTick(dt); BackIn(); MineButton(); if (suit != null) suit.Carry = Mathf.MoveTowards(suit.Carry, wingHeld != null || railRush == 2 || hollow != null && hollow.Held ? 1 : 0, dt * 5);
             // In the suit the goal card sits beside the dial instead of under it.
             if (chip != null && wingChip != suitOn) { wingChip = suitOn; if (suitOn) At(chip, 238, 22, 430, 96); else At(chip, 22, 150, 430, 96); }
             WingMark();
+        }
+
+        /// Out of the suit in the middle of something only the suit can do: the card says so and shows the way back to it.
+        string backIn; static readonly string[] SuitOnly = { "Hold the arrow", "Climb", "Push the stick", "Tap the moon", "Up again", "Dive", "Ring ", "Down to the street" };
+        void BackIn()
+        {
+            if (chip == null || !chip.gameObject.activeSelf) { backIn = null; return; } const string Say = "Get back into the suit. You can call it from your phone";
+            if (backIn != null) { if (chipText.text != Say) { backIn = null; return; } if (suitOn) { GoalText(backIn); backIn = null; goalAt = null; } else goalAt = suit != null ? suit.transform.position : Lab.Down && Lab.Yours ? LabCase(SuitIs, out _) : Manor.Rotunda; return; }
+            if (suitOn || LabBusy || sceneOn || workOn || suitComing >= 0) return; foreach (var s in SuitOnly) if (chipText.text.StartsWith(s)) { backIn = chipText.text; GoalText(Say); return; }
         }
 
         /// A ring on the place itself, or at the edge of the screen on the side it's on.
@@ -177,8 +186,8 @@ namespace PocketPet
         /// Out through the tunnel, if you're in the lab.
         IEnumerator Outside()
         {
-            if (!Lab.Down && !LabBusy) yield break; Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null;
-            while (!WingLost && !(suitOn && !Lab.Down && !LabBusy && suitFly.Aloft)) { if (!suitOn && !LabBusy) { yield return Suited(); if (!WingLost) Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null; } yield return null; }
+            if (!Lab.Down && !LabBusy) yield break; string Says_() => Lab.Down || LabBusy ? "Hold the arrow. The suit knows the tunnel" : "Hold the arrow to lift off"; Goal("airplane-departure", Says_()); goalAt = null;
+            while (!WingLost && !(suitOn && !Lab.Down && !LabBusy && suitFly.Aloft)) { if (!suitOn && !LabBusy) { yield return Suited(); if (!WingLost) Goal("airplane-departure", Says_()); goalAt = null; } else if (chipText.text != Says_()) GoalText(Says_()); yield return null; }
         }
 
         /// Someone in your arms, against the chest plate.

@@ -240,7 +240,7 @@ namespace PocketPet
             try { PerfLog.At("CombatTick"); CombatTick(); } catch (Exception e) { Broke("CombatTick", e); CombatFailSafe(); }
             try { PerfLog.At("StoryTick"); StoryTick(); } catch (Exception e) { Broke("StoryTick", e); }
             try { PerfLog.At("MovesTick"); MovesTick(); } catch (Exception e) { Broke("MovesTick", e); }
-            try { PerfLog.At("ControlsTick"); ControlsTick(); } catch (Exception e) { Broke("ControlsTick", e); }
+            try { PerfLog.At("ControlsTick"); ControlsTick(); ThumbTick(); } catch (Exception e) { Broke("ControlsTick", e); }
             try { PerfLog.At("WillowTick"); WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
             try { PerfLog.At("RoomsTick"); RoomsTick(); } catch (Exception e) { Broke("RoomsTick", e); }
             try { PerfLog.At("PlaceTick"); if (InPlane && !InMine) PocketPet.Place.InTheAir(); Town.PlaceTick(InCar && MyCar != null ? MyCar.transform.position : You.transform.position); } catch (Exception e) { Broke("PlaceTick", e); }
@@ -425,6 +425,7 @@ namespace PocketPet
 
         void Tap(Vector2 screen, bool full = false)
         {
+            if (!full && WorkTap(screen)) return;
             if (garageRide) { LetGoTap(); return; } if (LabBusy) return;
             var ray = Rig.Cam.ScreenPointToRay(screen);
             var hits = Physics.RaycastAll(ray, 400);
