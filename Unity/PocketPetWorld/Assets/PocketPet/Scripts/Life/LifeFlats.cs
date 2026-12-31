@@ -130,6 +130,7 @@ namespace PocketPet
             using (FrameParts.In("main street rooms")) Town.RoomsStep();
             using (FrameParts.In("sidewalks")) Town.NetTick();
             using (FrameParts.In("gas stations")) Town.GasLod(Rig.Cam.transform.position);
+            using (FrameParts.In("ships")) PocketPet.Town.ShipLod(Rig.Cam.transform.position);
             if (!flatsPinned && Save.dealOn)
             {
                 flatsPinned = true;

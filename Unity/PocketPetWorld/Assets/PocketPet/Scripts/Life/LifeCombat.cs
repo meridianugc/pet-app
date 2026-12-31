@@ -171,7 +171,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !lakeRide && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !InCabin && Hud.Walking && creator == null && !Sniping;
-            bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
+            bool show = !fistsOn && !InLockup && !Locked && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
@@ -204,7 +204,7 @@ namespace PocketPet
 
             // Holster when you start doing something else, get in the car or go quiet for a while.
             if (gunOut && (InCar || !Deployed && ((You.Current != null && !InFight && !rangeOn) || (!rangeOn && !InFight && Time.time - lastShotAt > 9 && !firing && !Aiming && !crouched && !inCover)))) gunOut = false;
-            if (rangeOn || Deployed) knifeOut = false; else if (Save.gun < 0) knifeOut = Save.knife >= 0;
+            if (rangeOn || Deployed && (!OnContract || lakeNoGun)) knifeOut = false; else if (Save.gun < 0) knifeOut = Save.knife >= 0;
             int inHand = gunOut && (knifeOut || HandsBusy) ? -1 : !gunOut ? (You.Current != null && You.Current.Act.Anim == "shoot_onehanded" ? Mathf.Max(0, Save.gun) : -1) : rangeOn ? rangeGun : Save.gun;
             HoldGun(inHand);
             WearVest();
@@ -311,7 +311,7 @@ namespace PocketPet
         {
             if (heldGun != null && (heldKind != gun || heldGun.GetComponent<GunHold>().Hand == null)) { Destroy(heldGun); heldGun = null; heldKind = -1; }
             if (gun < 0 || heldGun != null || You.Look.Hand == null) return;
-            heldGun = Arms.Make(transform, gun);
+            heldGun = Arms.Make(transform, gun); GunProbe.Gun = heldGun;
             var h = heldGun.AddComponent<GunHold>();
             h.Hand = You.Look.Hand; h.Owner = You.transform;
             heldKind = gun; GunKit.Dress(heldGun, gun, rangeOn ? GunKit.AsItCame(gun) : GunKit.Of(Save, gun));
@@ -691,7 +691,7 @@ namespace PocketPet
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
-        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Stand(q) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
+        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Stand(q) && !WarCity.Low(q, out _) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
@@ -792,7 +792,7 @@ namespace PocketPet
             if (InHeli) { HurtRig(myHeli, dmg * 1.2f, at); return; }
             if (InShip) { HurtRig(myShip, dmg, at); return; }
             if (InJet) { HurtPlane(myJet, dmg * 0.2f, at); return; }
-            if (dying) return; if (paintOn) { PaintYou(at); return; }
+            if (dying) return; if (InTourTruck) { HurtTruck(dmg * 0.55f); Spark(at, true); if (Random.value < 0.3f) Sfx("impactPlate_light_000", 0.4f); return; } if (paintOn) { PaintYou(at); return; }
             lastHurtAt = Time.time;
             bool vestHit = Save.armor > dmg * 0.5f;
             if (Save.armor > 0) { float soak = Mathf.Min(Save.armor, dmg * 0.7f); Save.armor -= soak; dmg -= soak; if (Save.armor <= 0.5f) { Save.armor = 0; Toast("Your vest is shot through.", true); } }

@@ -39,7 +39,7 @@ namespace PocketPet
         {
             if (Speed == 0) SetSpeed(1);
             if (grab != null) { if (grab.Kind == KnifeHands.Move.Struggle) grab.Power += 0.085f; return; }
-            if (HandsBusy || rangeOn || Deployed || rollLeft > 0 || vaultAt >= 0 || dying) return;
+            if (HandsBusy || rangeOn || Deployed && !OnContract || rollLeft > 0 || vaultAt >= 0 || dying) return;
             if (Save.knife < 0) { Toast("Vic sells knives in the back room."); return; }
             if (takeFoe != null && takeKind != KnifeHands.Move.Choke) { StartGrab(takeFoe, takeKind); return; }
             if (!gunOut) { knifeOut = true; DrawGun(); return; }

@@ -162,6 +162,7 @@ namespace PocketPet
             path.Clear(); tapped = byRoute = false;
             // Up on a roof: straight across it, or not at all.
             if (Rooftops.On != null) { if (ClearTo(target)) path.Add(new Vector3(target.x, 0, target.z)); return; }
+            if (Vessel.Here != null) { var about = Vessel.Route(transform.position, new Vector3(target.x, 0, target.z)); if (about != null) { path.AddRange(about); byRoute = true; return; } }
             var g = Grid;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(target);
@@ -538,6 +539,22 @@ namespace PocketPet
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(next + dir * 0.25f);
             bool inGrid = !InTown(next) && Rooftops.On == null;
+            // About a ship: only her own decks, stairs and walls count, and the ground's rules where a gangway ends. Her
+            // walls already keep your body clear, so a short look ahead does: stairs and doors aboard are narrow.
+            if (Vessel.Here != null && Rooftops.On == null)
+            {
+                const float Ahead = 0.1f; var at = transform.position;
+                bool Go(Vector3 to3)
+                {
+                    var d = to3 - at; d.y = 0; int n = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / 0.08f));
+                    for (int i = 1; i <= n; i++) { var p = at + d * ((float)i / n); var w = Vessel.Walk(at, p); if (w == Vessel.Step.No || w == Vessel.Step.Ashore && !(InTown(p) ? Town.I == null || Town.I.StepOk(at, p) : Grid.Walkable(HouseGrid.ToCell(p)))) return false; }
+                    return true;
+                }
+                if (Go(next + dir * Ahead)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
+                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; return on;
+            }
+            // Onto a gangway from a naval pier.
+            if (inGrid && Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine) return step;
             if (!inGrid && Town.I != null)
             {
                 if (ClearTo(next + dir * 0.25f)) return step;
@@ -551,7 +568,10 @@ namespace PocketPet
             {
                 // Along the wall itself, not the tile it's on. Already too close (put down there): any way out will do.
                 const float Room = 0.24f; var at = transform.position; if (Grid.Stand(next, Room) || !Grid.Stand(at, Room - 0.02f) && Grid.Stand(next)) return step;
-                var ax = new Vector3(step.x, 0, 0); var az = new Vector3(0, 0, step.z); return Grid.Stand(at + ax, Room) ? ax : Grid.Stand(at + az, Room) ? az : Vector3.zero;
+                var ax = new Vector3(step.x, 0, 0); var az = new Vector3(0, 0, step.z); if (Grid.Stand(at + ax, Room)) return ax; if (Grid.Stand(at + az, Room)) return az;
+                // A wall that runs at a slant is a row of small steps, and its corners catch you: along it, whichever way is nearest to yours.
+                for (int turn = 15; turn < 90; turn += 15) for (int side = -1; side < 2; side += 2) { var by = Quaternion.Euler(0, turn * side, 0) * step * Mathf.Max(Mathf.Cos(turn * Mathf.Deg2Rad), 0.35f); if (Grid.Stand(at + by, Room)) return by; }
+                return Vector3.zero;
             }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;
             {

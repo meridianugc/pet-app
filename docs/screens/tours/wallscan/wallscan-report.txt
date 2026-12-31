@@ -1,6 +1,6 @@
 reading the shapes
 fences at the edges: 29773 m, walls cut to their outline: 270
-home: 97165 shapes, 80564k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+home: 97165 shapes, 80563k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 129 s
   edges tried: 319717 on foot, 310457 by car

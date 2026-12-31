@@ -29,24 +29,23 @@ namespace PocketPet
 
         Car yachtCar, sportCar;
         int yachtIndex = -1, sportIndex = -1;
-        Workplace yachtRoom;
-        bool aboard, partyOn;
+        bool partyOn;
         Transform partyRoot;
         int charterStage;            // 0 none, 1 heading out, 2 fishing, 3 heading home
         int charterFishCount, charterKg;
         readonly List<Avatar> charterClients = new List<Avatar>();
         bool charterAsked;
 
-        static float YachtBeam(YachtSpec y) => Mathf.Min(1.75f, y.Len * 0.15f) * y.Scale;
-        static float YachtDeck(YachtSpec y) => (y.Kind == 1 ? 1.35f : y.Kind == 3 ? 0.7f : 0.95f) * y.Scale;
+        static float YachtBeam(YachtSpec y) => Town.BoatBeam(y.Kind, y.Len * y.Scale);
+        static float YachtDeck(YachtSpec y) => y.Kind == 1 ? 0.98f : y.Kind == 0 ? 0.5f : 0.42f;
 
         Car.Model YachtModelSpec(YachtSpec y) => new Car.Model { Brand = y.Name.Split(' ')[0], Name = y.Name.Substring(y.Name.IndexOf(' ') + 1), Kit = "built", Price = y.Price, TopSpeed = y.Top, Accel = y.Accel, Grip = 0.8f, Paint = y.Hull, Boat = true, Build = c => BuildYacht(c, y) };
 
-        static void BuildYacht(Car c, YachtSpec y)
+        void BuildYacht(Car c, YachtSpec y)
         {
-            Town.YachtModel(c.Body, y.Kind, y.Len, y.Hull, y.Price % 97, y.Scale);
-            float deck = YachtDeck(y);
-            Rider(c.Body, new Vector3(-YachtBeam(y) * 0.3f, deck + 0.35f, y.Len * y.Scale * 0.08f), false, false);
+            var life = this; bool sport = y == Sportfisher; var v = Town.MoorYours(c.Body, y.Name, y.Kind, y.Len * y.Scale, y.Hull, y.Price % 97, sport ? -1 : 1, 0.05f, (id, t) => life.OwnBoat(sport, id, t)); if (sport) life.sportShip = v; else life.yachtShip = v;
+            float deck = YachtDeck(y), L = y.Len * y.Scale;
+            Rider(c.Body, y.Kind == 1 ? new Vector3(YachtBeam(y) - 1.3f, 1.6f, L * 0.15f - 1.25f) : y.Kind == 0 ? new Vector3(0, 0.95f, -L * 0.36f - 0.5f) : new Vector3(-0.16f, deck + 0.6f, L * 0.02f - 0.75f), false, false);
             c.Length = y.Len * y.Scale; c.Width = YachtBeam(y) * 2;
         }
 
@@ -71,7 +70,7 @@ namespace PocketPet
         void MoorYacht(int k)
         {
             var y = Yachts[k];
-            var at = new Vector3(Town.MarinaDockX + 1.5f + YachtBeam(y) + 0.6f, Town.OceanY, -744);
+            var at = new Vector3(Town.MarinaDockX + 1.5f + YachtBeam(y) + 0.55f, Town.OceanY, -744);
             var stand = new Vector3(Town.MarinaDockX + 0.9f, 0, -744);
             if (yachtCar != null && yachtIndex >= 0)
             {
@@ -89,7 +88,6 @@ namespace PocketPet
             var t = car.gameObject.AddComponent<Thing>();
             t.Id = "yacht"; t.Title = y.Name + "  ·  yours"; t.Stand = stand; t.Face = 90;
             int idx = yachtIndex;
-            t.Add(new Act { Name = "Go aboard", Door = true, Minutes = 0.5f, Line = "Home sweet boat.", Blocked = s => InCar ? "Get out of your car first" : partyOn ? "The party's on deck" : null, OnDone = l => l.EnterYacht() });
             t.Add(new Act { Name = "Take her out", Minutes = 0.5f, Blocked = s => InCar ? "Get out of your car first" : PalmBlocked() ?? (partyOn ? "Not with a party on board" : null), OnDone = l => l.StartBoat(idx) });
             t.Add(new Act { Name = "Throw a yacht party · $1,500", Minutes = 0, Line = "Call everyone. Party on the boat!", Blocked = s => { float h = s.minute / 60f; return partyOn ? "The party's going" : h >= 3 && h < 19 ? "Parties start at 7 PM" : !CanBuy(s, 1500) ? ShortBy(s, 1500) : null; }, OnDone = l => l.StartCoroutine(l.YachtParty()) });
             t.Add(new Act { Name = "Rent her out for parties", Minutes = 0, Blocked = s => s.yachtRentOut ? "She's already listed: $" + y.Rent.ToString("N0") + " a night" : null, OnDone = l => { l.Save.yachtRentOut = true; l.Toast("Listed with Bayside Yachts: party groups rent her for $" + y.Rent.ToString("N0") + " a night while you're not aboard."); } });
@@ -100,7 +98,7 @@ namespace PocketPet
         void MoorSport()
         {
             var y = Sportfisher;
-            var at = new Vector3(Town.MarinaDockX - 1.5f - YachtBeam(y) - 0.6f, Town.OceanY, -748);
+            var at = new Vector3(Town.MarinaDockX - 1.5f - YachtBeam(y) - 0.55f, Town.OceanY, -748);
             var stand = new Vector3(Town.MarinaDockX - 0.9f, 0, -748);
             var car = Car.Spawn(transform, YachtModelSpec(y), at, 180);
             car.Fuel = 100; car.SetUpSound(); car.Running = false;
@@ -178,62 +176,26 @@ namespace PocketPet
 
         // ---------- Aboard ----------
 
-        void EnterYacht()
+        Vessel yachtShip, sportShip;
+
+        /// Each frame: while you're out on the water nobody walks on.
+        void YourBoatsTick()
         {
-            if (yachtCar == null || Save.yachtSlip < 0) return;
-            var y = Yachts[Save.yachtSlip];
-            TakeDown(ref yachtRoom);
-            string keep = Workplace.NextBizRoom;
-            Workplace.NextBizId = "yacht"; Workplace.NextBizRoom = "yachtcabin"; Workplace.NextBizName = y.Name; Workplace.NextBizColor = y.Hull;
-            yachtRoom = Workplace.Build(transform, "biz", new Vector3(5200, 0, 30));
-            Workplace.NextBizRoom = keep;
-            var r = yachtRoom;
-            r.Exit?.Add(new Act { Name = "Step out onto the dock", Door = true, Minutes = 0, OnDone = l => l.LeaveYacht() });
-            if (r.St.TryGetValue("helm", out var helm)) helm.Add(new Act { Name = "Take her out", Minutes = 0, Line = "Cast off!", OnDone = l => { l.LeaveYacht(); l.StartBoat(l.yachtIndex); } });
-            if (r.St.TryGetValue("bed", out var bed))
-            {
-                bed.Add(new Act { Name = "Sleep aboard", Minutes = 480, Main = Need.Energy, Gain = 16, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "Rocked to sleep by the harbor...", Done = "Gulls and soft water. Good morning.", OnDone = l => l.Save.yachtNights++ });
-                bed.Add(new Act { Name = "Nap", Minutes = 90, Main = Need.Energy, Gain = 14, Pose = Pose.Lie, Asleep = true });
-            }
-            if (r.St.TryGetValue("galley", out var galley))
-            {
-                galley.Add(new Act { Name = "Cook in the galley", Minutes = 40, Main = Need.Hunger, Gain = 110, Trains = Skill.Cooking, Xp = 60, Prop = "pan", Line = "Grilled fish, a squeeze of lemon.", Done = "Dinner on the water." });
-                galley.Add(new Act { Name = "Make coffee", Minutes = 8, Main = Need.Energy, Gain = 60, Prop = "mug" });
-            }
-            if (r.St.TryGetValue("sofa", out var sofa))
-            {
-                sofa.Add(new Act { Name = "Watch TV", Minutes = 60, Pose = Pose.Sit, Main = Need.Fun, Gain = 50 });
-                sofa.Add(new Act { Name = "Nap on the settee", Minutes = 60, Pose = Pose.Sit, Main = Need.Energy, Gain = 16, Asleep = true });
-            }
-            if (r.St.TryGetValue("bar", out var bar)) bar.Add(new Act { Name = "Mix a drink", Minutes = 10, Main = Need.Fun, Gain = 50, Prop = "mug", Line = "Something with rum.", OnDone = l => l.Sip(1) });
-            if (r.St.TryGetValue("shower", out var shower)) shower.Add(new Act { Name = "Shower", Minutes = 15, Main = Need.Hygiene, Gain = 300, Anim = "idle", Done = "Fresh water, warm and quick." });
-            aboard = true;
-            ShopIn = r;
-            You.ResetAll();
-            You.Grid = r.Grid;
-            You.Place(r.Entry, 90);
-            MochiAway = true;
-            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
-            Rig.Bounds = r.Bounds; Rig.Focus = r.Center; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 20;
-            Rig.Snap();
-            Rig.EnterRoom(50);
-            Sfx("ui_open_002", 0.5f);
-            if (Save.First("aboard")) Toast("Aboard the " + y.Name + ". Sleep, cook, shower and live here as long as you like.");
+            if (yachtShip != null) yachtShip.Out = boating && InCar && MyCar == yachtCar; if (sportShip != null) sportShip.Out = boating && InCar && MyCar == sportCar;
+            if (Vessel.Here != null && Vessel.Here == yachtShip && Save.First("aboard")) Toast("She's all yours. Sleep, cook and live here as long as you like.");
         }
 
-        void LeaveYacht()
+        /// What the things aboard do when the boat is yours.
+        void OwnBoat(bool sport, string id, Thing t)
         {
-            aboard = false;
-            ShopIn = null;
-            You.ResetAll();
-            You.Grid = null;
-            var at = yachtIndex >= 0 ? craftHome[yachtIndex].stand : Town.MarinaDesk;
-            You.Place(at, 0);
-            Rig.Mode = CameraRig.View.Overview;
-            Rig.Bounds = Town.CamBounds;
-            Rig.Focus = at; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 22;
-            Rig.FollowTarget = You.transform;
-            Rig.Snap();
+            int idx = sport ? sportIndex : yachtIndex;
+            if (id == "fly")
+            {
+                t.Acts.Insert(0, new Act { Name = "Take her out", Minutes = 0, Line = "Cast off!", Blocked = s => PalmBlocked() ?? (!sport && partyOn ? "Not with a party on board" : null), OnDone = l => l.StartBoat(sport ? l.sportIndex : l.yachtIndex) });
+                if (sport) t.Add(new Act { Name = "Run a fishing charter", Minutes = 0, Line = "Welcome aboard, folks!", Blocked = s => CharterBlocked(s), OnDone = l => l.StartCharter() });
+            }
+            else if (id == "berth") t.Acts.Insert(0, new Act { Name = "Sleep aboard", Minutes = 480, Main = Need.Energy, Gain = 16, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "Rocked to sleep by the harbor...", Done = "Gulls and soft water. Good morning.", OnDone = l => l.Save.yachtNights++ });
+            else if (id == "galley") { t.Add(new Act { Name = "Cook in the galley", Minutes = 40, Main = Need.Hunger, Gain = 110, Trains = Skill.Cooking, Xp = 60, Prop = "pan", Line = "Grilled fish, a squeeze of lemon.", Done = "Dinner on the water." }); t.Add(new Act { Name = "Mix a drink", Minutes = 10, Main = Need.Fun, Gain = 50, Prop = "mug", Line = "Something with rum.", OnDone = l => l.Sip(1) }); }
         }
 
         // ---------- A party on deck ----------
@@ -283,19 +245,19 @@ namespace PocketPet
             for (int i = 0; i < 24; i++)
             {
                 float t = i / 23f, z = Mathf.Lerp(-half * 0.9f, half * 0.8f, t);
-                float yy = deck + 2.4f * y.Scale + Mathf.Sin(t * Mathf.PI) * 0.6f * y.Scale;
+                float yy = (y.Kind == 1 ? 5.9f : 3.4f) + Mathf.Sin(t * Mathf.PI) * 0.5f;
                 Shapes.Ball(partyRoot, new Vector3(0, yy, z), 0.06f * y.Scale + 0.04f, bulbs, "Bulb");
             }
-            var music = Shapes.RoundedBox(partyRoot, new Vector3(beam * 0.5f, deck + 0.4f, -half * 0.75f), new Vector3(0.5f, 0.8f, 0.4f), Shapes.Mat(Shapes.Hex("#1E2024"), 0.4f), "Speaker", false, 0.05f);
+            var music = Shapes.RoundedBox(partyRoot, new Vector3(beam * (y.Kind == 0 ? 0.3f : 0.6f), deck + 0.4f, -half * 0.8f), new Vector3(0.5f, 0.8f, 0.4f), Shapes.Mat(Shapes.Hex("#1E2024"), 0.4f), "Speaker", false, 0.05f);
             // Guests on the aft deck and the foredeck.
             int n = Mathf.Min(y.Guests, 14);
             for (int i = 0; i < n; i++)
             {
                 bool aft = i % 3 != 2;
-                float z = aft ? Mathf.Lerp(-half * 0.85f, -half * 0.55f, (i % 4) / 3f) : Mathf.Lerp(half * 0.25f, half * 0.6f, (i % 3) / 2f);
-                float x = ((i % 2) * 2 - 1) * beam * (0.25f + (i % 3) * 0.15f);
+                float z = aft ? Mathf.Lerp(-half * 0.85f, -half * 0.55f, (i % 4) / 3f) : Mathf.Lerp(half * 0.48f, half * 0.68f, (i % 3) / 2f);
+                float x = ((i % 2) * 2 - 1) * beam * (0.12f + (i % 3) * 0.12f);
                 var a = Avatar.Spawn(partyRoot, Avatar.Bodies[(i * 7 + 3) % Avatar.Bodies.Length].model, i % 6, (i * 3) % 8, (i * 5 + 2) % 12, (i * 7) % 8, "Guest");
-                a.transform.localPosition = new Vector3(x, deck - 0.04f, z);
+                a.transform.localPosition = new Vector3(x, aft ? deck : y.Kind == 1 ? 1.95f : 0.98f, z);
                 a.transform.localRotation = Quaternion.Euler(0, i * 67, 0);
                 a.Play("idle", false, true);
             }
@@ -336,7 +298,7 @@ namespace PocketPet
             for (int i = 0; i < n; i++)
             {
                 var a = Avatar.Spawn(sportCar.Body, Avatar.Bodies[(i * 5 + Save.day) % Avatar.Bodies.Length].model, (i + 2) % 6, (i * 3 + 1) % 8, (i * 7 + Save.day) % 12, (i * 3) % 8, "Charter client");
-                a.transform.localPosition = new Vector3(((i % 2) * 2 - 1) * beam * 0.45f, deck - 0.04f, -half * 0.55f + (i / 2) * 1.0f);
+                a.transform.localPosition = new Vector3(((i % 2) * 2 - 1) * beam * 0.45f, deck, -half * 0.55f + (i / 2) * 1.0f);
                 a.transform.localRotation = Quaternion.Euler(0, i % 2 == 0 ? 90 : 270, 0);
                 a.Play("idle", false, true);
                 charterClients.Add(a);

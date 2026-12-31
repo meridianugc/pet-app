@@ -153,7 +153,7 @@ namespace PocketPet
         void CornerTick(bool feet)
         {
             bool drive = InCar && Dash.Showing && !Dash.Racing;
-            Dash.ShowMap((feet || drive) && worldUi == null);
+            Dash.ShowMap((feet || drive) && worldUi == null && !InMine);
             if (!feet && !drive) return;
             if (feet) Dash.MapAt(MapMe, Rig.Yaw, You.transform.eulerAngles.y, 1.5f);
             Dash.Health(Save.hp / 100f, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
@@ -212,6 +212,7 @@ namespace PocketPet
         {
             // Your cars on another level of a parking garage: go up (or down) there first.
             if (t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) return false;
+            if (!Vessel.Reaches(t)) return false;            // on another deck, or up there while you're on the quay
             if (AirHouse.At(t.transform.position) != null && Mathf.Abs(t.Stand.y - ParkingGarage.FootY) > 2) return false;      // on another floor of the terminal or the tower
             if (!SameSideOfGround(t)) return false;      // on the other side of the ground
             if (Rooftops.On != null && Mathf.Abs(t.transform.position.y - Rooftops.On.Y) > 3) return false;      // down in the street
@@ -420,6 +421,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Work", Sub = "Jobs and gigs", Icon = "briefcase", Pick = OpenWorkApp });
                 items.Add(new RadialDial.Item { Label = "Money", Sub = "Bills, loans and savings", Icon = "money-bag", Pick = OpenMoneyApp });
             }
+            if (MineOpen && !Deployed && !InMine) items.Add(new RadialDial.Item { Label = Pit.next < 1 ? "A job in Varos" : "The salt mine", Sub = Pit.next < 1 ? "A mine wants an engineer. The convoy leaves tonight" : "Back down to level nine", Icon = "hammer", Pick = GoToMine });
             if (!Deployed) items.Add(new RadialDial.Item { Label = "Harrow Group", Sub = "A contract overseas", Icon = "shield", Pick = OpenHarrow });
             items.Add(new RadialDial.Item { Label = "My cars", Sub = "Have one brought to you", Icon = "automobile", Pick = OpenRidesApp });
             items.Add(new RadialDial.Item { Label = "Call", Sub = "Friends and family", Icon = "telephone-receiver", Pick = OpenPeople });

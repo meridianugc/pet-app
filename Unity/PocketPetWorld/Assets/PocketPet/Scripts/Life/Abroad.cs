@@ -26,6 +26,7 @@ namespace PocketPet
             public readonly List<(string name, Vector3 at, float yaw)> Spots = new List<(string, Vector3, float)>();   // taxi destinations
             public System.Func<float, float, float> Height;   // ground height at a local point (hills, cliffs), null = flat
             public readonly List<Rect> Dry = new List<Rect>();      // islands and causeways inside the water
+            public readonly List<(Rect r, float y)> Piers = new List<(Rect, float)>();   // plank floors over the sea bed, in the world
             public readonly List<Rect> Canals = new List<Rect>();   // water inside the islands
             public Vector3 RunwayA, RunwayB;    // touchdown end and far end of the runway (world)
             public readonly List<(Rect r, string name)> Districts = new List<(Rect, string)>();
@@ -386,7 +387,7 @@ namespace PocketPet
             }
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
-            l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
+            l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Piers.Clear(); l.Canals.Clear(); l.Water.Clear();
             l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0;
         }
 
