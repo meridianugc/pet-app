@@ -55,7 +55,7 @@ namespace PocketPet
             {
                 int i = kind * 2 + (mapped ? 1 : 0); if (mats[i] != null) return mats[i];
                 var m = new Material(shader) { name = "War " + Names[kind] }; var (tile, gain) = looks.TryGetValue(Names[kind], out var l) ? l : (1f, Vector4.one);
-                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); return t != null || Lamps == null ? t : Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); }   // common surfaces are kept once
+                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !at.EndsWith("/road/")) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
                 var c = Names[kind] == "glow" ? null : Tile("_c"); var n = Names[kind] == "glow" ? null : Tile("_n");
                 if (c != null) m.SetTexture("_BaseMap", c); else m.SetTexture("_BaseMap", Texture2D.whiteTexture);
                 if (n != null) m.SetTexture("_BumpMap", n);
@@ -173,10 +173,16 @@ namespace PocketPet
 
         /// A fire in the street, seen at night only.
         public static void Lamp(Vector3 at, float reach, Color color) { if (lamps >= 4) return; lampAt[lamps] = new Vector4(at.x, at.y, at.z, 1 / (reach * reach)); lampColor[lamps++] = color; }
+        /// A lamp that goes along with something. steady: it doesn't flicker.
+        public static void MoveLamp(int i, Vector3 at, float reach, Color color, bool steady) { lampAt[i] = new Vector4(at.x, at.y, at.z, 1 / (reach * reach)); lampColor[i] = color; lampStill[i] = steady; lamps = Mathf.Max(lamps, i + 1); }
+        static readonly bool[] lampStill = new bool[4];
+        /// The lights on the front of whatever you're riding in. power 0: off.
+        public static void Headlight(Vector3 at, Vector3 way, float reach, float power) { Shader.SetGlobalVector(TorchAt, new Vector4(at.x, at.y, at.z, 1 / (reach * reach))); Shader.SetGlobalVector(TorchWay, new Vector4(way.x, way.y, way.z, power)); }
+        static readonly int TorchAt = Shader.PropertyToID("_WarTorch");
 
         public static void Begin(bool night = false, WarLamps lampsHere = null)
         {
-            if (On) return; On = true; Under = lampsHere; Night = night; lamps = 0; for (int i = 0; i < 4; i++) lampAt[i] = lampColor[i] = Vector4.zero; near = RenderSettings.fogStartDistance; far = RenderSettings.fogEndDistance;
+            if (On) return; On = true; Under = lampsHere; Night = night; lamps = 0; for (int i = 0; i < 4; i++) { lampAt[i] = lampColor[i] = Vector4.zero; lampStill[i] = false; } near = RenderSettings.fogStartDistance; far = RenderSettings.fogEndDistance;
             // The corners are dark in the light picture already.
             corners = OnePass.Corners; OnePass.Corners = false;
         }
@@ -201,7 +207,7 @@ namespace PocketPet
             FlashTick(Night ? 1 : 0);
             if (!Night) return;
             // Every fire flickers in its own time.
-            for (int i = 0; i < 4; i++) flicker[i] = lampColor[i] * (0.8f + 0.35f * Mathf.PerlinNoise(Time.time * 6.5f, i * 9.1f));
+            for (int i = 0; i < 4; i++) flicker[i] = lampStill[i] ? (Vector4)lampColor[i] : lampColor[i] * (0.8f + 0.35f * Mathf.PerlinNoise(Time.time * 6.5f, i * 9.1f));
             Shader.SetGlobalVectorArray(LampAt, lampAt); Shader.SetGlobalVectorArray(LampColor, flicker);
         }
         static void FlashTick(float dark) { float k = Mathf.Clamp01((flashUntil - Time.time) / 0.07f); var f = flash * k; Shader.SetGlobalVector(FlashColor, new Vector4(f.r, f.g, f.b, dark)); if (k <= 0) Shader.SetGlobalVector(FlashId, Vector4.zero); }

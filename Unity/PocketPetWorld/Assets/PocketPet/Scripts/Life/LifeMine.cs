@@ -51,8 +51,8 @@ namespace PocketPet
 
         IEnumerator IntoMine()
         {
-            mineBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.5f);
-            mineFrom = You.transform.position; mineFace = You.transform.eulerAngles.y; mineGridWas = You.Grid; mineViewWas = Rig.Mode; mineBoundsWas = Rig.Bounds; mineNeeds = (float[])Save.needs.Clone(); mineHp = Mathf.RoundToInt(Save.hp);
+            bool bags = Pit.next < 1; mineBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.5f);
+            mineFrom = You.transform.position; mineFace = You.transform.eulerAngles.y; mineGridWas = You.Grid; mineViewWas = Rig.Mode; mineBoundsWas = Rig.Bounds; mineNeeds = (float[])Save.needs.Clone(); mineHp = Mathf.RoundToInt(Save.hp); if (bags) yield return TheRoad();
             mine = Workplace.Build(transform, "mine", new Vector3(4800, 0, 420)); WarLight.You = mine.Entry; WarLight.Begin(false, mine.War.Lamps); CameraRig.Cave = mine.MineCamera;
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 104, 103, 104, 1, 0); You.Hands?.Restart(); gunOut = false; fistsOn = false; Save.hp = Mathf.Max(Save.hp, 70);
             if (Pit.door) { mine.MineDoorFalls(1); } mine.MineGate(false, true); FillMine(); ShowMule(); StepInto(mine, mine.MineNear(28, 34), 0); Rig.Bounds = new Rect(mine.O.x - 60, mine.O.z - 60, mine.W + 120, mine.D + 120);

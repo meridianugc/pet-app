@@ -8,14 +8,15 @@ import geo
 from geo import put, cbox, hull, tube, grid, noise2, rgb, tyre, wire, parts, solid
 
 L, MX = 168.0, 0.0; PERIOD = np.array([0, L, 0.]); SIZE = 1024
-geo.MATS += [m for m in ('salt', 'saltfloor') if m not in geo.MATS]; geo.TILE.update(salt=9.0, saltfloor=6.0, road=8.0, dirt=6.0)
+geo.MATS += [m for m in ('salt', 'saltfloor') if m not in geo.MATS]; geo.TILE.update(salt=8.4, saltfloor=6.0, road=7.0, dirt=6.0)
 AIM = dict(salt=.30, saltfloor=.34, road=.14, dirt=.20)
 FRONT = lambda name, axis, c: 6
 def g(x, z, y=0.): return np.stack(np.broadcast_arrays(MX - np.asarray(x, float), 24. - np.asarray(z, float), np.asarray(y, float)), -1)
 
 def way(z):
     "the middle of the road: how far to the side, and how high"
-    a = np.asarray(z, float) * 2 * math.pi / L; return 6.5 * np.sin(a) + 1.9 * np.sin(2 * a + .8) - 1.9 * math.sin(.8), .8 * np.sin(a + 1) + .35 * np.sin(3 * a) - .8 * math.sin(1)
+    q = np.mod(np.asarray(z, float), L); a = q * 2 * math.pi / L; flat = np.clip((np.abs(q - 118) - 26) / 22, 0, 1); flat = flat * flat * (3 - 2 * flat)      # level where the convoy is stopped: people walk there
+    return 6.5 * np.sin(a) + 1.9 * np.sin(2 * a + .8) - 1.9 * math.sin(.8), flat * (.8 * np.sin(a + 1) + .35 * np.sin(3 * a) - .8 * math.sin(1))
 def join(f, z):
     "noise that comes round to where it began"
     z = np.mod(np.asarray(z, float), L); k = np.clip((z - (L - 26)) / 26, 0, 1); k = k * k * (3 - 2 * k); return f(z) * (1 - k) + f(z - L) * k
@@ -94,5 +95,13 @@ def loose():
 
 def build(): ground(); cliffs(); loose(); return parts, solid
 
-if __name__ == '__main__':
+def edges():
+    "how far you can walk to each side, metre by metre, where the convoy is stopped: up to where the fallen stuff gets steep"
+    out = []
+    for z in range(90, 148):
+        q = np.linspace(z - .5, z + .5, 5); cx = float(way(z)[0]); out += [f"left {cx - min(6.6, float(foot(q, -1).min()) - 1.9):.2f} {z} 0", f"right {cx + min(6.6, float(foot(q, 1).min()) - 1.9):.2f} {z} 0"]
+    return '\n'.join(out) + '\n'
+
+if __name__ == '__main__' and 'edges' in __import__('sys').argv: print(edges(), end='')      # from ../karsa: PYTHONPATH=.:../mine python3 ../mine/road.py edges > spots.txt
+elif __name__ == '__main__':
     P, S = build(); print('triangles', sum(len(a[0]) for v in P.values() for a in v), {k: sum(len(a[0]) for v in [P[q] for q in P if q[0] == k] for a in v) for k in {q[0] for q in P}})
