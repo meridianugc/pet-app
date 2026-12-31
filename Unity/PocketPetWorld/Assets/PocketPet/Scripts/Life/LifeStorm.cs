@@ -33,13 +33,13 @@ namespace PocketPet
         void StormTick(float dt)
         {
             float eye = Rig.Cam.transform.position.y - mine.ShipO.y; WarLight.Cloud = Mathf.Clamp01(Mathf.InverseLerp(Workplace.CloudTop + 14, Workplace.CloudTop - 14, eye)); WarLight.You = suitFly.Pos + Vector3.up; var sea = mine.Under; if (sea == null) return;
-            if ((stormNext -= dt) < 0)
+            if (WarLight.Dawn < 0.4f && (stormNext -= dt) < 0)
             {
                 stormNext = Random.Range(3.5f, 11); float a = Random.Range(0, 360f), far = Random.Range(180f, 620); var at = mine.ShipO + new Vector3(0, Workplace.CloudTop - 10, 84) + Quaternion.Euler(0, a, 0) * Vector3.forward * far; bool seen = far > 330 && Random_(0.45f); float loud = Mathf.InverseLerp(700, 150, far);
                 sea.Strike(at + (seen ? Vector3.up * 30 : Vector3.zero), Mathf.Lerp(0.35f, 1, loud), seen ? at + new Vector3(Random.Range(-60f, 60), Random.Range(130f, 210), Random.Range(-60f, 60)) : (Vector3?)null); stormThunder = far / 340; stormLoud = loud;
             }
             if (stormThunder >= 0 && (stormThunder -= dt) < 0) Thunder(stormLoud);
-            SkyGunsTick(dt); ShellsTick(dt);
+            SkyGunsTick(dt); ShellsTick(dt); GreatTick(dt); SaleTick(dt);
         }
         void Thunder(float loud) { bool near = loud > 0.6f; PlayClip(Resources.Load<AudioClip>("PocketPet/Places/" + (near ? "thunder_near" : "thunder_far")), Mathf.Lerp(0.3f, 0.95f, loud)); if (near) { flyShake = Mathf.Max(flyShake, 0.5f); Haptics.Hit(0.5f); } }
 
@@ -118,6 +118,6 @@ namespace PocketPet
             }
         }
         void GunsAway() { foreach (var g in skyGuns) { g.Mark.Alive = false; suitGoals.Remove(g.Mark); airThings.Remove(g.Thing); if (g.Root != null) Destroy(g.Root.gameObject); if (g.Eye != null) Destroy(g.Eye); } skyGuns.Clear(); }
-        void StormAway() { GunsAway(); ShellsAway(); airThings.Clear(); }
+        void StormAway() { SaleAway(); GreatAway(); GunsAway(); ShellsAway(); airThings.Clear(); }
     }
 }

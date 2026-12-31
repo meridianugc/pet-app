@@ -225,7 +225,7 @@ namespace PocketPet
         /// Over the weather, at night: a moon, black sky, white hills of cloud under you, and whatever the lamps on board reach.
         public static bool Storm;
         /// How near you are to lamps, and in w how thick the cloud is that you're in: 0 none, 1 you can't see your own hands.
-        public static System.Func<Vector3, float> Warm; public static float Cloud; static float boltAt = -9, boltPower;
+        public static System.Func<Vector3, float> Warm; public static float Cloud, Dawn; static float boltAt = -9, boltPower;
         /// To the moon, as the ship's light was worked out with it (aloft.py's SUN).
         static readonly Vector3 ToMoon = new Vector3(0.52f, 0.76f, 0.40f).normalized; static readonly Color StormMoon = new Color(0.52f, 0.66f, 1);
         public static void Bolt(float power) { boltAt = Time.time; boltPower = power; }
@@ -233,14 +233,15 @@ namespace PocketPet
         static void StormAir(Vector3 p, out Color up, out Color side, out Color low)
         {
             float k = BoltNow * 0.55f, w = Warm != null ? Warm(p) : 0; var lamp = new Color(0.46f, 0.34f, 0.21f) * w; up = new Color(0.050f, 0.070f, 0.120f) + new Color(0.55f, 0.66f, 0.90f) * k + lamp; side = new Color(0.036f, 0.048f, 0.080f) + new Color(0.40f, 0.50f, 0.72f) * k + lamp * 0.9f; low = new Color(0.046f, 0.058f, 0.090f) + new Color(0.45f, 0.55f, 0.80f) * k + lamp * 0.5f;
+            if (Dawn > 0) { up += new Color(0.24f, 0.28f, 0.40f) * Dawn; side += new Color(0.42f, 0.29f, 0.24f) * Dawn; low += new Color(0.34f, 0.24f, 0.23f) * Dawn; }
         }
         static void TickStorm(Light sun)
         {
-            float k = BoltNow; var c = StormMoon * (0.62f * (1 - 0.8f * Cloud)) + new Color(0.70f, 0.84f, 1) * (k * 1.5f); Shader.SetGlobalFloat(SeaId, 1); Shader.SetGlobalVector(SunId, new Vector4(c.r, c.g, c.b, White)); float top = Mathf.Max(c.maxColorComponent, 0.001f);
+            float k = BoltNow * (1 - Dawn); var c = Color.Lerp(StormMoon * 0.62f, new Color(1.9f, 1.02f, 0.52f), Dawn) * (1 - 0.8f * Cloud) + new Color(0.70f, 0.84f, 1) * (k * 1.5f); Shader.SetGlobalFloat(SeaId, 1); Shader.SetGlobalVector(SunId, new Vector4(c.r, c.g, c.b, White)); float top = Mathf.Max(c.maxColorComponent, 0.001f);
             if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-ToMoon); sun.color = new Color(c.r / top, c.g / top, c.b / top).gamma; sun.intensity = top; sun.shadowStrength = 1; }
             StormAir(You, out var up, out var side, out var low); RenderSettings.ambientSkyColor = up.gamma; RenderSettings.ambientEquatorColor = side.gamma; RenderSettings.ambientGroundColor = low.gamma;
-            var haze = Color.Lerp(new Color(0.014f, 0.020f, 0.038f), new Color(0.030f, 0.036f, 0.052f), Cloud) + new Color(0.16f, 0.20f, 0.29f) * (k * (0.35f + Cloud)); RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = Mathf.Lerp(90, 1, Mathf.Sqrt(Cloud)); RenderSettings.fogEndDistance = Mathf.Lerp(1150, 34, Mathf.Sqrt(Cloud));
-            Sky.War(ToMoon, haze.gamma, StormMoon.gamma, true); FlashTick(0);
+            var haze = Color.Lerp(Color.Lerp(new Color(0.014f, 0.020f, 0.038f), new Color(0.030f, 0.036f, 0.052f), Cloud), new Color(0.62f, 0.36f, 0.27f), Dawn) + new Color(0.16f, 0.20f, 0.29f) * (k * (0.35f + Cloud)); RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = Mathf.Lerp(90, 1, Mathf.Sqrt(Cloud)); RenderSettings.fogEndDistance = Mathf.Lerp(1150, 34, Mathf.Sqrt(Cloud));
+            Sky.War(Vector3.Slerp(ToMoon, new Vector3(0.62f, 0.10f, 0.48f).normalized, Dawn), haze.gamma, Color.Lerp(StormMoon, new Color(1, 0.62f, 0.32f), Dawn).gamma, true, false, Dawn); FlashTick(0);
         }
 
         static void TickUnder(Light sun)
@@ -278,7 +279,7 @@ namespace PocketPet
 
         public static void End()
         {
-            if (!On) return; On = Night = false; if (Storm) { Storm = false; Warm = null; Cloud = 0; Shader.SetGlobalFloat(SeaId, 0); } if (Sea) { Sea = false; Shader.SetGlobalFloat(SeaId, 0); } Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; if (Storm) { Storm = false; Warm = null; Cloud = Dawn = 0; Shader.SetGlobalFloat(SeaId, 0); } if (Sea) { Sea = false; Shader.SetGlobalFloat(SeaId, 0); } Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.
