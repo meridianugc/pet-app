@@ -11,7 +11,7 @@ namespace PocketPet
         // ---------- Calling it ----------
 
         float suitComing = -1; Vector3 comeFrom, comeTo; float comeYaw; TrailRenderer comeSmoke; const float ComeTime = 4.6f;
-        bool SuitCallable => Lab.Yours || Save.suits.flown;
+        bool SuitCallable => Lab.Yours || Save.suits.flown || suitLent > 0;
 
         /// A clear spot with nothing over it, close to here.
         bool OpenSpot(Vector3 near, float from, float to, float room, out Vector3 at)

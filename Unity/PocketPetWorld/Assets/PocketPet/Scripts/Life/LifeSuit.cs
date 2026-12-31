@@ -23,7 +23,7 @@ namespace PocketPet
         /// The first clear spot of the motor court, looking out over the drive.
         void FindSuitHome()
         {
-            suitMade = true; suitDown = Lab.Yours; SuitIs = Save.suits.built.Contains(Save.suits.worn) && SuitKind.Real(Save.suits.worn) ? Save.suits.worn : 1; if (suitDown) { LabSuitHome(); return; } suitHome = OnGround(Manor.Court);
+            suitMade = true; suitDown = Lab.Yours; SuitIs = suitLent > 0 ? suitLent : Save.suits.built.Contains(Save.suits.worn) && SuitKind.Real(Save.suits.worn) ? Save.suits.worn : 1; if (suitDown) { LabSuitHome(); return; } suitHome = OnGround(Manor.Court);
             bool Clear(Vector3 p) { for (int i = 0; i < 9; i++) { var q = i == 0 ? p : p + Quaternion.Euler(0, i * 45, 0) * Vector3.forward * 1.5f; if (!Manor.In(q) || Manor.Blocked(new Vector2(q.x, q.z)) || Mathf.Abs(Manor.H(q.x, q.z) - Manor.Top) > 0.15f) return false; } return true; }
             for (float r = 9; r < 17; r += 1) for (int a = 0; a < 24; a++)
             {
@@ -66,7 +66,7 @@ namespace PocketPet
             if (suitOn || InPlane || suit == null || Town == null) return; if (handOn) { Toast("There's no cell in it.", true); return; }
             Hud.Dial?.Close(); Hud.CloseModal(); if (InCar) ExitCar();
             var at = suit.transform.position; float yaw = suit.transform.eulerAngles.y; You.ResetAll(); You.gameObject.SetActive(false); if (suitThing != null) suitThing.gameObject.SetActive(false);
-            SuitLogOn(); suitKneel = 0; Save.suits.flown = true; suitOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; flyShake = 0; suitFly.Heat = 0.12f; SuitTuned(); suitFly.Be(SuitNow); suitFly.Stand(at, yaw); suitDeck = new SuitDeck(); suitCrack = 0; suitWet = suitOnDeck = suitUpHeld = suitDownHeld = false; suitFinger = -99;
+            SuitLogOn(); suitKneel = 0; if (suitLent == 0) Save.suits.flown = true; suitOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; flyShake = 0; suitFly.Heat = 0.12f; SuitTuned(); suitFly.Be(SuitNow); suitFly.Stand(at, yaw); suitDeck = new SuitDeck(); suitCrack = 0; suitWet = suitOnDeck = suitUpHeld = suitDownHeld = false; suitFinger = -99;
             if (InMine) { Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; pineViewLock = true; } else { flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs)); FlyViewOn(at, yaw); }
             suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamBack = 2.2f; suitCamHigh = at.y; suitLitAt = Time.time; flyGround = at.y;
             suit.Wear(); BuildSuitHud(); SuitView(suitInside); if (InMine) { RaftsAway(); raftFrom = -1; splinters = SplinterMost; } else SetUpRafts(); suitWay = Save.hounds == 0 ? 2 : 1; lanceAt = flareAt = -99;

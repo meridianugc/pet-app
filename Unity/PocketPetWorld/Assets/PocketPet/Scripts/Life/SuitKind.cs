@@ -13,6 +13,10 @@ namespace PocketPet
         public List<string> fitted = new List<string>();    // "suit|part", for what's bolted on
         public bool flown;                                  // you've had one on
         public int next = 7;                                // the mission you're up to, once you're out of the mine
+        public int calls, helped;                           // after the story: calls answered, and people carried
+        public bool mochi;                                  // Mochi has a helmet too
+        public List<string> laps = new List<string>();      // "course|seconds", your best round each sky race
+        public List<string> lines = new List<string>();     // "course|x,y,z,...", the way you flew it, twice a second
     }
 
     /// One of the eight, counted as in the lab: what it looks like and what it does better or worse than the Saltfire.

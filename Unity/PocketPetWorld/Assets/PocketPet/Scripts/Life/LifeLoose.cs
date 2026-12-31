@@ -46,14 +46,15 @@ namespace PocketPet
         // ---------- 15. Loose in the city ----------
 
         /// The most open crossing downtown.
-        HoundGround CityGround()
+        HoundGround CityGround(int pass = 0)
         {
-            HoundGround best = null; float most = -1; var mid = PocketPet.Town.CityArea.center;
+            HoundGround best = null; var all = new List<(float score, HoundGround g)>(); float most = -1; var mid = PocketPet.Town.CityArea.center;
             foreach (var c in PocketPet.Town.CityCrossings())
             {
                 if (PocketPet.Town.GroundY(c.x, c.z, 60) > 0.4f) continue; var g = new HoundGround { Den = c, Area = new Rect(c.x - 40, c.z - 40, 80, 80) }; g.Read(Town.Solids, 1.1f); int open = 0; bool clear = true; for (float x = -26; x <= 26; x += 2) for (float z = -26; z <= 26; z += 2) if (g.Open(c + new Vector3(x, 0, z))) { open++; if (PocketPet.Town.GroundY(c.x + x, c.z + z, 60) > 1.5f) clear = false; }
-                float score = open - (new Vector2(c.x, c.z) - mid).magnitude * 0.25f; if (clear && g.Open(c) && score > most) { most = score; best = g; }
+                float score = open - (new Vector2(c.x, c.z) - mid).magnitude * 0.25f; if (clear && g.Open(c)) { all.Add((score, g)); if (score > most) { most = score; best = g; } }
             }
+            if (pass > 0 && all.Count > 1) { all.Sort((a, b) => b.score.CompareTo(a.score)); best = all[Mathf.Min(pass, all.Count - 1)].g; }
             if (best == null) return null; best.Yaw = 180; var w = new List<Vector3>(); foreach (var (x, z) in new[] { (17f, 4f), (-19f, -5f), (3f, 21f), (-5f, -20f) }) { var p = best.Near(best.Den + new Vector3(x, 0, z)); if ((p - best.Den).magnitude > 9) w.Add(p); } best.Wrecks = w.ToArray(); return best;
         }
 

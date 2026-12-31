@@ -49,7 +49,7 @@ namespace PocketPet
             if (Town == null || dt <= 0) return; var me = suitOn ? suitFly.Pos : MePos; float far = Flat(me - (hound != null ? houndAt : HoundDen)).magnitude;
             if (hound == null) { if (far < 230 && me.z > -5000 && (houndTown != null || Time.time - houndGone > 240) && !(houndTown != null && houndTown.Hold) && !InTower && !Deployed && !houndComing) { houndComing = true; StartCoroutine(SetUpHound()); } return; }
             if (far > 330 && (houndNow == HoundIs.Sleep || houndNow == HoundIs.Dead)) { HoundAway(); return; }
-            HoundThinks(dt, me, far); if (hound == null) return;
+            if (houndGuest) HoundFollows(dt, me); else HoundThinks(dt, HoundPrey(me), far); if (hound == null) return;
             hound.transform.SetPositionAndRotation(houndAt, Quaternion.Euler(0, houndYaw, 0)); hound.Vel = houndVel; hound.Tick(dt); HoundShotsTick(dt);
             if (houndMotor != null) { float on = houndNow == HoundIs.Sleep || houndNow == HoundIs.Dead ? 0 : 0.55f; houndMotor.volume = Mathf.MoveTowards(houndMotor.volume, on, dt); houndMotor.pitch = 0.75f + houndVel.magnitude * 0.035f + (1 - houndHp / HoundWhole) * 0.2f; houndMotor.transform.position = houndAt + Vector3.up * 2; }
         }
@@ -191,7 +191,7 @@ namespace PocketPet
             if ((houndRoundClock -= dt) > 0) return; if (houndRounds <= 0 || !sees) { HoundCalms(); return; } houndRounds--; houndRoundClock = 0.14f;
             int s = houndRounds % 2 == 0 ? -1 : 1; var from = hound.Muzzle(s); var d = chest - from; float far = d.magnitude; if (Vector3.Angle(hound.GunWay, d) > 14) return;
             // It aims where you'll be, from how you were going a moment ago: keep changing and it misses.
-            float wide = 0.35f + far * 0.011f + suitFly.Speed * 0.055f; var at = chest + UnityEngine.Random.insideUnitSphere * wide; bool hit = suitOn && (at - chest).magnitude < 0.75f; var end = hit ? chest : at + (at - from).normalized * 30; hound.Fire(); Bullets.Fired(from, end, 2.2f, false); Clip("PocketPet/Audio/guns/bigrifle_" + (1 + houndRounds % 4), 0.7f, from);
+            float wide = 0.35f + far * 0.011f + suitFly.Speed * 0.055f; var at = chest + UnityEngine.Random.insideUnitSphere * wide; bool hit = suitOn && !houndOnMate && (at - chest).magnitude < 0.75f; var end = hit ? chest : at + (at - from).normalized * 30; hound.Fire(); Bullets.Fired(from, end, 2.2f, false); Clip("PocketPet/Audio/guns/bigrifle_" + (1 + houndRounds % 4), 0.7f, from);
             if (!hit) return; bool stopped = SuitWound(4, chest, from); if (!stopped) { Spark(chest, true); PlayClip(CarSound.Any("thud"), 0.5f); Haptics.Hit(0.5f); flyShake = Mathf.Max(flyShake, 0.3f); }
         }
 
@@ -277,6 +277,7 @@ namespace PocketPet
         void HoundHit(Vector3 at, float dmg, HurtBy by)
         {
             if (hound == null || houndNow == HoundIs.Dead) return; if (houndNow == HoundIs.Sleep) { if (suitOn) HoundWakesUp(); else return; }
+            if (houndGuest) { link.Send("J|hit|" + F(dmg) + "|" + F(at.x) + "|" + F(at.y) + "|" + F(at.z) + "|" + (int)by, true); Bullets.Burst(at, (at - hound.Middle).normalized, Vector3.down, Bullets.Kind.Metal, Mathf.Clamp(dmg / 30, 0.6f, 3)); hitShownAt = Time.unscaledTime; hound.Jolt(Mathf.Clamp(dmg / 160, 0.05f, 1)); return; }
             var q = hound.ToBody(at); int side = Mathf.Abs(q.x) > 0.4f && Mathf.Abs(q.z) < 1.5f && q.y > 1.1f ? q.x < 0 ? 0 : 1 : -1; if (houndNow == HoundIs.Reel) dmg *= 1.6f;
             if (side >= 0 && plate[side] > 0)
             {
