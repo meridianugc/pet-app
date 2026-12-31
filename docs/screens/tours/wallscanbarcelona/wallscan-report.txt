@@ -1,10 +1,9 @@
 barcelona: reading the shapes; fences 6209 m, walls cut to their outline: 0
-barcelona: 136433 shapes, 162007k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+barcelona: 135745 shapes, 161600k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 20 s
+  rules known after 22 s
   edges tried: 97682 on foot, 97682 by car
-FAIL  barcelona, on foot: 1 spots, about 9 m, where nothing you can see stops you
-  8.5 m at (-22743.3, -24940.3), x -22745..-22743 z -24945..-24936, by box [-22756.0,-24943.8 12.0x0.8]
+PASS  barcelona, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 65 pieces over 300 m2
     4214 m2, x -22685..-22596 z -24560..-24513, one spot (-22684, -24560)
     4162 m2, x -22684..-22597 z -24649..-24601, one spot (-22683, -24649)
@@ -66,8 +65,7 @@ FAIL  barcelona, on foot: 1 spots, about 9 m, where nothing you can see stops yo
     1471 m2, x -22088..-22043 z -24466..-24433, one spot (-22087, -24465)
     1351 m2, x -21998..-21959 z -24388..-24353, one spot (-21998, -24388)
     1316 m2, x -22769..-22731 z -24388..-24353, one spot (-22769, -24388)
-FAIL  barcelona, by car: 1 spots, about 9 m, where nothing you can see stops you
-  8.5 m at (-22743.3, -24940.3), x -22745..-22743 z -24945..-24936, by box [-22756.0,-24943.8 12.0x0.8]
+PASS  barcelona, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 65 pieces over 300 m2
     4214 m2, x -22685..-22596 z -24560..-24513, one spot (-22684, -24560)
     4162 m2, x -22684..-22597 z -24649..-24601, one spot (-22683, -24649)
@@ -130,7 +128,5 @@ FAIL  barcelona, by car: 1 spots, about 9 m, where nothing you can see stops you
     1351 m2, x -21998..-21959 z -24388..-24353, one spot (-21998, -24388)
     1316 m2, x -22769..-22731 z -24388..-24353, one spot (-22769, -24388)
 PASS  barcelona, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
