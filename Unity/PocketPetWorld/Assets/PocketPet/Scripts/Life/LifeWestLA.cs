@@ -44,7 +44,7 @@ namespace PocketPet
             {
                 At("1924-coliseum", 341, 3049, 352, 8, 3000, 74), At("1925-arena", -14, 3216, 60, 9, 3270, 74), At("1926-figueroa-north", -20, 3205, -240, 40, 3212), At("1927-pershing-square", -140, 3334, -200, 9, 3380, 72), At("1928-library-tower", -250, 3420, -292, 80, 3412, 78), At("1929-broadway-theaters", -120, 3436, -250, 14, 3441),
                 At("1930-city-hall", -520, 3495, -595, 45, 3495, 78), At("1931-concert-hall", -524, 3270, -590, 10, 3270, 78), At("1932-union-station", -595, 3682, -595, 9, 3720, 78), At("1933-little-tokyo", -396, 3610, -404, 5, 3668), At("1934-arts-district", -170, 3776, -260, 5, 3782), At("1935-under-the-ten", 215, 2100, 215, 4, 2200),
-                Up("1940-downtown-from-above", -40, 190, 3060, -300, 60, 3400), Up("1941-hollywood-sign", -1130, 70, 2300, -1840, 100, 2350), Up("1942-observatory", -1590, West.Ground(-1690, 2850) + 34, 2790, -1690, West.Ground(-1690, 2850) + 6, 2850), Up("1943-basin-from-hills", -1700, 240, 2500, -300, 20, 3000), Up("1944-west-side-from-above", -300, 180, 420, -350, 18, 1100), Up("1945-whole-city", 900, 700, 1900, -500, 0, 2400),
+                Up("1940-downtown-from-above", -40, 190, 3060, -300, 60, 3400), Up("1941-hollywood-sign", -1130, 70, 2300, -1640, 80, 2350), Up("1942-observatory", -1490, West.Ground(-1590, 2850) + 34, 2790, -1590, West.Ground(-1590, 2850) + 6, 2850), Up("1943-basin-from-hills", -1700, 240, 2500, -300, 20, 3000), Up("1944-west-side-from-above", -300, 180, 420, -350, 18, 1100), Up("1945-whole-city", 900, 700, 1900, -500, 0, 2400),
                 Up("1946-hollywood-from-above", -1000, 110, 2200, -1230, 20, 2420), Up("1947-beverly-hills-from-above", -420, 110, 1440, -700, 18, 1720), Up("1948-night-downtown", -40, 190, 3060, -300, 60, 3400, 21.5f), Up("1949-dusk-basin", -1700, 240, 2500, -300, 20, 3000, 19.4f),
             };
         }
@@ -86,6 +86,12 @@ namespace PocketPet
         IEnumerator LaRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {
             var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; var at = West.W(-389, West.TownY, 700); Abroad.Feet = at.y; You.Place(at, 0); Rig.Mode = CameraRig.View.Overview; Rig.Snap();
+            bool valley = OnlyShots == "westvalleyroads"; if (valley)
+            {
+                // The Valley's long boulevards, the roads over the hills, both its freeways and their ramps.
+                yield return snap("3560-start", 1); Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; bool Va(West.Road r) { var p = r.At(r.Len / 2, out _); return p.x < -1650 && p.x > -2900 && p.z < 3600; }
+                yield return WestDrives(snap, note, r => r == West.Pass || r == West.Newhall || r == West.Cahuenga || r == West.SunlandRoad || r == West.VerdugoRoad || Va(r) && (r.Name == "Ventura Blvd" || r.Name == "Victory Blvd" || r.Name == "Foothill Blvd" || r.Name == "Van Nuys Blvd" || r.Name == "Brand Blvd")); yield return WestDrives(snap, note, Va, true); note(WestWhole()); yield break;
+            }
             yield return snap("1795-start", 1); yield return WestWalls(land, note, snap, 1); yield return snap("1797-walls-checked", 1); WestLanes(land, note, 1); yield return snap("1797-lanes-checked", 1); WestClosed(land, note, 1); yield return snap("1797-edges-checked", 1);
             Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; yield return WestDrives(snap, note, r => r == West.MonicaSlant || r == West.SunsetSlant || r.Name == "Figueroa St" || r.Name == "Lincoln Blvd"); note(WestWhole());
         }

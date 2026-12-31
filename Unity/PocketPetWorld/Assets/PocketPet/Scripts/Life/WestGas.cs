@@ -47,7 +47,7 @@ namespace PocketPet
                 ("Lincoln Blvd", -50f, 465f, LookBeach), ("Wilshire Blvd", -430, 450, LookCity), ("Washington Ave", -640, 430, LookBeach),
                 ("West Los Angeles", -250, 760, LookCity), ("Hollywood", -1130, 2400, LookCity), ("Fairfax", -600, 2150, LookBay), ("Koreatown", -250, 2790, LookBay), ("South Los Angeles", 380, 2500, LookCity), ("Arts District", 150, 3730, LookCity),
                 ("Palmdale", -3500, 1600, LookDesert), ("Lancaster", -5470, 1600, LookDesert), ("Cedar Gap", -1260, 5550, LookMesa), ("Fort Worth", -430, 6500, LookMesa), ("Fort Worth South", 80, 6700, LookCity), ("Dallas", -300, 8010, LookCity), ("Deep Ellum", -350, 9000, LookMesa),
-                ("Steamboat Springs", -5000, 5400, LookPine), ("Breckenridge", -4170, 8100, LookPine),
+                ("Steamboat Springs", -5000, 5400, LookPine), ("Breckenridge", -4170, 8100, LookPine), ("Van Nuys", -2120, 1600, LookBay), ("Burbank", -2120, 2640, LookCity), ("Sunland", -2665, 2240, LookMesa), ("Studio City", -1720, 1700, LookBeach),
             })
                 if (!FindGas(name, x, z, look)) GasMissed.Add(name);
         }

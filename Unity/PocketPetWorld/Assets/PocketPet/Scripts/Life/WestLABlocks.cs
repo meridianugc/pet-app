@@ -9,7 +9,7 @@ namespace PocketPet
     public partial class Town
     {
         static readonly int[] LaPick = { 824, 825, 826, 827, 828, 829, 830, 831, 832, 833 }, HollywoodPick = { 834, 835, 836, 837, 838, 839, 830, 825 }, BeverlyPick = { 840, 841, 842, 843, 844, 840, 842 }, KoreaPick = { 845, 846, 847, 848, 849, 831, 827 }, DowntownPick = { 850, 851, 852, 853, 832, 829, 827 }, DesertPick = { 856, 857, 858, 859, 860, 861, 862, 824, 826, 827 }, TokyoPick = { 854, 855, 846, 850, 853 };
-        static int[] LaShops(Vector2 at) => West.InMountains(at.x, at.y) ? at.y < 7000 ? SteamPick : BreckPick : at.y > West.TxFrom ? TexasShops(at) : at.x < West.DzFrom ? DesertPick : at.y > 3550 ? at.y < 3670 && at.x < 0 ? TokyoPick : DowntownPick : at.y > 3210 ? DowntownPick : at.y > 2570 && at.y < 2920 && at.x > -660 && at.x < 0 ? KoreaPick : at.y > 2080 && at.y < 2640 && at.x < -920 ? HollywoodPick : at.y > 1430 && at.y < 1870 && at.x > -660 && at.x < -265 ? BeverlyPick : at.y < 760 ? WestPick : LaPick;
+        static int[] LaShops(Vector2 at) => West.InMountains(at.x, at.y) ? at.y < 7000 ? SteamPick : BreckPick : at.y > West.TxFrom ? TexasShops(at) : at.x < West.DzFrom ? DesertPick : InTheValley(at) ? VaPick(at) : at.y > 3550 ? at.y < 3670 && at.x < 0 ? TokyoPick : DowntownPick : at.y > 3210 ? DowntownPick : at.y > 2570 && at.y < 2920 && at.x > -660 && at.x < 0 ? KoreaPick : at.y > 2080 && at.y < 2640 && at.x < -920 ? HollywoodPick : at.y > 1430 && at.y < 1870 && at.x > -660 && at.x < -265 ? BeverlyPick : at.y < 760 ? WestPick : LaPick;
 
         const float LaQuarter = 280;
         static Vector2Int LaKey(float x, float z) => new Vector2Int(Mathf.FloorToInt(x / LaQuarter), Mathf.FloorToInt(z / LaQuarter));
@@ -46,7 +46,7 @@ namespace PocketPet
                 if (c.Kind == West.Lot.Range) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Range " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.RangeSteps(open)); p.Lo = -30; p.Hi = 1e5f; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
                 if (c.Kind == West.Lot.Alpine) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Valley " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 260, T, t => t.AlpineSteps(open)); p.Lo = -30; p.Hi = 1e5f; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
                 if (c.Kind == West.Lot.Desert) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); LaTwin(Put("Desert " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.DesertSquareSteps(open)), c.R.center.x, c.R.center.y); continue; }
-                var cell = c; var r = c.R; quarters.Add(LaKey(r.center.x, r.center.y)); if (c.Kind == West.Lot.Keep) { if (West.InMountains(r.center.x, r.center.y)) PlanMtKeep(c); else if (r.yMin > West.TxFrom) PlanTxKeep(c); else PlanLaKeep(c); }
+                var cell = c; var r = c.R; quarters.Add(LaKey(r.center.x, r.center.y)); if (c.Kind == West.Lot.Keep) { if (c.Valley) PlanVaKeep(c); else if (West.InMountains(r.center.x, r.center.y)) PlanMtKeep(c); else if (r.yMin > West.TxFrom) PlanTxKeep(c); else PlanLaKeep(c); }
                 bool tall = c.Kind == West.Lot.Tall; LaTwin(Put("LA block " + c.N, r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1, tall ? 300 : 230, T, t => t.LaBlockSteps(cell)), r.center.x, r.center.y);
             }
             foreach (var h in West.Homes) if (h.City) quarters.Add(LaKey(h.At.x, h.At.z));
@@ -139,7 +139,7 @@ namespace PocketPet
             foreach (bool north in new[] { true, false })
             {
                 float walk = north ? c.X0 : c.X1; if (walk <= 0) continue; float x = north ? r.xMin - walk + 0.85f : r.xMax + walk - 0.85f; var over = V(north ? -1 : 1, 0, 0);
-                for (float z = r.yMin + 7; z < r.yMax - 4; z += 12, step++) { if (Pace.Long) yield return null; var at = V(x, 0.1f, z); if (!Ok(at)) continue; if (step % 4 == 2) RoadLamp(k, at, over, 8.6f); else Palm(at, (c.N + step) % 3 == 0 ? 15 : 12 + (c.N + step) % 4); if (c.Busy) { if (step % 3 == 0) benches.Add((V(x, 0.12f, z + 4), north ? 90 : 270)); if (!West.AtGas(x, z + 6)) posts.Add(V(x, 0.12f, z + 6)); var g = V(x, 0.12f, z + 8.7f); if (z + 8.7f < r.yMax - 5 && Ok(g)) gaps.Add((g, north ? 90 : 270)); } }
+                for (float z = r.yMin + 7; z < r.yMax - 4; z += 12, step++) { if (Pace.Long) yield return null; var at = V(x, 0.1f, z); if (!Ok(at)) continue; if (step % 4 == 2) RoadLamp(k, at, over, 8.6f); else if (c.Valley && r.xMax < -2400 && r.yMin > 3000) StreetOak(k, at, c.N + step); else if (c.Valley && r.xMax < -2400 && step % 2 == 0) StreetTree(at, c.N * 3 + step); else Palm(at, (c.N + step) % 3 == 0 ? 15 : 12 + (c.N + step) % 4); if (c.Busy) { if (step % 3 == 0) benches.Add((V(x, 0.12f, z + 4), north ? 90 : 270)); if (!West.AtGas(x, z + 6)) posts.Add(V(x, 0.12f, z + 6)); var g = V(x, 0.12f, z + 8.7f); if (z + 8.7f < r.yMax - 5 && Ok(g)) gaps.Add((g, north ? 90 : 270)); } }
             }
             foreach (bool near in new[] { true, false })
             {

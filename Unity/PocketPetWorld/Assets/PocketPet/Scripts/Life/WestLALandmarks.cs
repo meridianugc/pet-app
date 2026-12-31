@@ -34,7 +34,7 @@ namespace PocketPet
         /// The sign on its hill, the observatory, the stars in the sidewalk of Hollywood Boulevard.
         void PlanLaSights()
         {
-            Put("Hollywood sign", -1880, 2280, -1800, 2430, 4600, 0, t => t.LaSignSteps()).Hi = 1e5f; Put("Observatory", -1730, 2800, -1640, 2900, 4600, 0, t => t.LaObservatorySteps()).Hi = 1e5f;
+            Put("Hollywood sign", -1680, 2280, -1600, 2430, 4600, 0, t => t.LaSignSteps()).Hi = 1e5f; Put("Observatory", -1630, 2800, -1540, 2900, 4600, 0, t => t.LaObservatorySteps()).Hi = 1e5f;
             for (float z = 2094; z < 2900; z += 40) foreach (int e in new[] { -1, 1 }) { float a = z; int side = e; Put("Walk of Fame", -1180 + (e < 0 ? -13 : 8), z, -1180 + (e < 0 ? -8 : 13), z + 40, 110, West.TownY, t => t.LaStarSteps(a, side)); }
         }
 
@@ -64,7 +64,7 @@ namespace PocketPet
             var k = new Kit { Chart = true }; var white = Pt("#F7F5EF", 0.25f); var steel = Pt("#8E9498", 0.4f); const float H = 14, W = 9.4f, S = 2.1f; float z = 2282; int n = 0;
             foreach (char ch in "HOLLYWOOD")
             {
-                float w = ch == 'W' ? 13 : ch == 'L' ? 8 : W, lean = new[] { 0, 1.2f, -0.6f, 0.4f, 1.6f, -0.4f, 0.8f, 0, 1 }[n++]; float x = -1842 + lean, y = West.Ground(x, z + w / 2) + 2.2f;
+                float w = ch == 'W' ? 13 : ch == 'L' ? 8 : W, lean = new[] { 0, 1.2f, -0.6f, 0.4f, 1.6f, -0.4f, 0.8f, 0, 1 }[n++]; float x = -1642 + lean, y = West.Ground(x, z + w / 2) + 2.2f;
                 void Bar(float z0, float y0, float z1, float y1) { var a = V(x, y + y0, z + z0); var b = V(x, y + y1, z + z1); var d = b - a; k.Box(white, (a + b) / 2, V(0.5f, d.magnitude, S), Quaternion.LookRotation(Vector3.Cross(V(1, 0, 0), d.normalized), d.normalized), Vector2.one * 0.5f, true, true); }
                 switch (ch)
                 {
@@ -84,7 +84,7 @@ namespace PocketPet
         /// The white observatory with its three copper domes, on its terrace over the city.
         IEnumerator LaObservatorySteps()
         {
-            var k = new Kit { Chart = true }; float cx = -1690, cz = 2850, y = 0; for (float x = cx - 26; x <= cx + 26; x += 13) for (float z = cz - 40; z <= cz + 40; z += 10) y = Mathf.Max(y, West.Ground(x, z)); y += 0.6f; var white = Sf("stucco", "#F1ECDF"); var stone = Sf("ashlar", "#E2DACA"); var copper = Pt("#4E6A60", 0.55f); var glass = Pt("#2E3A40", 0.7f);
+            var k = new Kit { Chart = true }; float cx = -1590, cz = 2850, y = 0; for (float x = cx - 26; x <= cx + 26; x += 13) for (float z = cz - 40; z <= cz + 40; z += 10) y = Mathf.Max(y, West.Ground(x, z)); y += 0.6f; var white = Sf("stucco", "#F1ECDF"); var stone = Sf("ashlar", "#E2DACA"); var copper = Pt("#4E6A60", 0.55f); var glass = Pt("#2E3A40", 0.7f);
             void Drum(float x, float z, float r, float h, float dome) { k.Cyl(white, V(x, y, z), r, h, 28); k.Ring(stone, V(x, y + h - 0.7f, z), r + 0.35f, 0.7f, 28); k.Cyl(white, V(x, y + h, z), r * 0.9f, 1.4f, 28); k.Dome(copper, V(x, y + h + 1.4f, z), r * 0.88f, dome, 28, 8); for (int i = 0; i < 14; i++) { float a = i * Mathf.PI / 7; k.Box(glass, V(x + Mathf.Cos(a) * r, y + h * 0.5f, z + Mathf.Sin(a) * r), V(0.12f, h * 0.55f, 0.9f), -a * Mathf.Rad2Deg, 0.5f, true, true); } }
             // The terrace stands on its own walls down the hill.
             k.Block(stone, V(cx, y - 34, cz), V(50, 34, 84)); Drum(cx, cz, 10.5f, 9.5f, 9); Wide(k, white, cx - 3, y, cz - 21, 12, 7, 24); Wide(k, white, cx - 3, y, cz + 21, 12, 7, 24); yield return null; Drum(cx, cz - 34, 5.6f, 7.6f, 5); Drum(cx, cz + 34, 5.6f, 7.6f, 5);

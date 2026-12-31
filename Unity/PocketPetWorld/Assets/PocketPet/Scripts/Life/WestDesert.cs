@@ -27,7 +27,7 @@ namespace PocketPet
         public static Road Pass, Highway;
         public static bool InDesert(float x, float z, float pad = 0) => x > dzFlat.xMin - pad && x < dzFlat.xMax + pad && z > dzFlat.yMin - pad && z < dzFlat.yMax + pad;
         /// Which part of the land a road belongs to: 0 the coast, 1 Los Angeles, 2 the desert with its pass.
-        public static int Region(Road r) => !r.City ? 0 : InMountains(r.P[0].x, r.P[r.P.Count - 1].z) ? 4 : r.P[r.P.Count - 1].z > TxFrom ? 3 : r == Pass || r.P[0].x < DzFrom ? 2 : 1;
+        public static int Region(Road r) => !r.City ? 0 : InMountains(r.P[0].x, r.P[r.P.Count - 1].z) ? 4 : r.P[r.P.Count - 1].z > TxFrom ? 3 : r == Newhall || r.P[0].x < DzFrom ? 2 : 1;
 
         /// The desert lies level, and the pass is a valley through the mountains with the road at its bottom.
         static float DzGround(float x, float z, float h)
@@ -35,25 +35,24 @@ namespace PocketPet
             if (x > -1050 || z > 4700) return h;
             if (x < -2400)
             {
-                float dx = Mathf.Max(dzFlat.xMin - x, x - dzFlat.xMax, 0), dz = Mathf.Max(dzFlat.yMin - z, z - dzFlat.yMax, 0); if (dx <= 0 && dz <= 0) return TownY;
-                h = Mathf.Lerp(h, TownY, 1 - Smooth(0, 460, Mathf.Sqrt(dx * dx + dz * dz))); if (z > dzFlat.yMax) h = Mathf.Lerp(TownY, h, Smooth(20, 300, Mathf.Abs(x + 4150)));     // where US 40 leaves for the mountains
+                float dx = Mathf.Max(dzFlat.xMin - x, x - dzFlat.xMax, 0), dz = Mathf.Max(dzFlat.yMin - z, z - dzFlat.yMax, 0); if (dx <= 0 && dz <= 0) return TownY; if (InValleyLA(x, z)) return TownY;
+                float wide = Mathf.Lerp(460, 120, Smooth(1420, 1640, z) * (1 - Smooth(3500, 3900, z)));      // the San Gabriels stand steep between Foothill Boulevard and the desert
+                h = Mathf.Lerp(h, TownY, 1 - Smooth(0, wide, Mathf.Sqrt(dx * dx + dz * dz))); if (z > dzFlat.yMax) h = Mathf.Lerp(TownY, h, Smooth(20, 300, Mathf.Abs(x + 4150)));     // where US 40 leaves for the mountains
             }
-            if (Pass != null && x > -3100 && z > Pass.Box.yMin - 430 && z < Pass.Box.yMax + 430) { float lat = Pass.Off(x, z, out float y, out _); if (lat < 420) h = Mathf.Lerp(y, h, Smooth(15, 420, lat)); }
+            foreach (var p in HillRoads) { if (!p.R.Near(x, z, p.Wide)) continue; float lat = p.R.Off(x, z, out float y, out _); if (lat < p.Wide) h = Mathf.Lerp(y, h, Smooth(15, p.Wide, lat)); }
             return h;
         }
-        /// Metres to the middle of the pass road; far away anywhere it doesn't run.
-        public static float PassSide(float x, float z) => x > -1112 || x < -3000 || z < Pass.Box.yMin - 130 || z > Pass.Box.yMax + 130 ? 1e3f : Pass.Off(x, z, out _, out _);
 
         static void PlanDesertRoads()
         {
             const float T = TownY; Vector3 P(float x, float y, float z) => new Vector3(x, y, z);
-            Pass = Lay("Antelope Valley Fwy", PassHalf, 1.4f, 4, true, P(-1050, T, FourOhFiveZ), P(-1130, T + 1, FourOhFiveZ), P(-1330, T + 13, 1108), P(-1580, T + 32, 1172), P(-1850, T + 52, 1132), P(-2030, T + 58, 1064), P(-2220, T + 52, 1040), P(-2500, T + 31, 1130), P(-2760, T + 10, 1262), P(-2920, T + 1, HighwayZ), P(-3000, T, HighwayZ));
-            Pass.City = Pass.Country = true;
+            // Over the Santa Monica Mountains into the Valley (WestValley.cs); from there Newhall Pass goes on to the desert.
+            HillRoads.Clear(); Pass = Lay("San Diego Fwy", PassHalf, 1.4f, 4, true, P(-1050, T, FourOhFiveZ), P(-1130, T + 1, FourOhFiveZ), P(-1230, T + 8.6f, 1100), P(-1330, T + 16.6f, 1126), P(-1400, T + 19.6f, 1130), P(-1470, T + 17.4f, 1118), P(-1560, T + 9.6f, 1094), P(-1634, T + 2.4f, FourOhFiveZ), P(-1666, T + 0.8f, FourOhFiveZ), P(VenturaX, T, FourOhFiveZ)); Hill(Pass, LaHills - 8, VaFlat.xMax - 7, 420, 70);
             Road Go(string name, float half, bool main, bool country, Vector3 a, Vector3 b) { var r = LaStreet(name, half, country ? 1.4f : 3, half >= 8 ? 4 : 2, main, Mathf.Abs(a.x - b.x) < 0.1f, a, b); r.Country = country; return r; }
             // Out of town a street loses its sidewalks and goes on between the Joshua trees.
             Road Inland(string name, float x, float half, bool main, params (float to, bool country)[] legs) { Road first = null, last = null; float z = HighwayZ; foreach (var (to, country) in legs) { var r = Go(name, half, main, country, P(x, T, z), P(x, T, to)); if (last != null) { last.Next = r; r.Prev = last; } first ??= r; last = r; z = to; } return first; }
             Road North(string name, float z, float half, bool main, float x, params (float to, bool country)[] legs) { Road first = null, last = null; foreach (var (to, country) in legs) { var r = Go(name, half, main, country, P(x, T, z), P(to, T, z)); if (last != null) { last.Next = r; r.Prev = last; } first ??= r; last = r; x = to; } return first; }
-            Highway = North("Antelope Valley Fwy", HighwayZ, PassHalf, true, -3000, (-5610, true)); Pass.Next = Highway; Highway.Prev = Pass;
+            Highway = North("Antelope Valley Fwy", HighwayZ, PassHalf, true, -3000, (-5610, true));
             Inland("Avenue S", -3150, 7, true, (2240, false), (3300, true)); Inland("Avenue R-8", -3270, 6, false, (2240, false)); Inland("Avenue R", -3390, 7, false, (2240, false)); Inland("Palmdale Blvd", -3510, 8, true, (2240, false), (3300, true)); Inland("Avenue Q", -3630, 6, false, (2240, false)); Inland("Technology Dr", -3750, 7, false, (2240, false));
             Inland("Avenue P", -4150, 7, true, (3300, true)); Inland("Avenue M", -4600, 7, true, (3300, true));
             Inland("Avenue K", -5100, 7, true, (2090, false), (3300, true)); Inland("Avenue J-8", -5225, 6, false, (2090, false)); Inland("Avenue J", -5350, 7, true, (2090, false), (3300, true)); Inland("Lancaster Blvd", -5480, 7, true, (2090, false)); Inland("Avenue I", -5610, 7, true, (2090, false), (3300, true));
@@ -113,14 +112,13 @@ namespace PocketPet
         static void PlanDesertEdges(EdgeAdd add)
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float Off = PassHalf + 1.4f + 2.6f;
-            Vector2[] Side(int e) { var l = new List<Vector2> { V(LaHills, FourOhFiveZ + e * Off) }; for (float s = 72; s < Pass.Len - 10; s += 24) { var p = Pass.At(s, out var d); d.y = 0; d.Normalize(); l.Add(V(p.x + d.z * e * Off, p.z - d.x * e * Off)); } l.Add(V(DzX1, HighwayZ + e * Off)); l.Add(V(DzX1, e > 0 ? DzZ1 : DzZ0)); return l.ToArray(); }
-            add(Rim.Fence, null, Side(1)); add(Rim.Fence, null, Side(-1)); add(Rim.Fence, null, V(DzX1, DzZ1), V(-4150 + MtRim, DzZ1)); add(Rim.Fence, null, V(-4150 - MtRim, DzZ1), V(DzX0, DzZ1), V(DzX0, DzZ0), V(DzX1, DzZ0));
+            add(Rim.Fence, null, V(DzX1, HighwayZ + Off), V(DzX1, DzZ1)); add(Rim.Fence, null, V(DzX1, HighwayZ - Off), V(DzX1, DzZ0)); add(Rim.Fence, null, V(DzX1, DzZ1), V(-4150 + MtRim, DzZ1)); add(Rim.Fence, null, V(-4150 - MtRim, DzZ1), V(DzX0, DzZ1), V(DzX0, DzZ0), V(DzX1, DzZ0));
         }
 
         static void DesertDistricts(System.Action<string, float, float, float, float> D)
         {
             foreach (var (name, r) in DzPlaces) D(name, r.xMin, r.yMin, r.xMax, r.yMax);
-            D("The BLVD", -5496, 1300, -5464, 2090); D("Lancaster", LancTown.xMin, LancTown.yMin, LancTown.xMax, LancTown.yMax); D("Palmdale", PalmTown.xMin, PalmTown.yMin, PalmTown.xMax, PalmTown.yMax); D("Sepulveda Pass", -2000, 900, -1104, 1300); D("Soledad Pass", -3092, 900, -2000, 1420);
+            D("The BLVD", -5496, 1300, -5464, 2090); D("Lancaster", LancTown.xMin, LancTown.yMin, LancTown.xMax, LancTown.yMax); D("Palmdale", PalmTown.xMin, PalmTown.yMin, PalmTown.xMax, PalmTown.yMax);
             D("Quartz Hill", -4840, 900, -3092, 1780); D("Littlerock", -3850, 2285, -3000, 4100); D("Edwards", -6330, 3230, -4420, 4100); D("Antelope Valley", -6330, 900, -3000, 4110);
         }
 

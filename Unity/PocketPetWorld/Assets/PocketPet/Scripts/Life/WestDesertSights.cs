@@ -24,9 +24,14 @@ namespace PocketPet
             // Windmills in the gap over Lancaster, on the hills to the west.
             for (int i = 0; i < 22; i++) { float x = -4180 - i * 92, z = 560 + i * 37 % 190; int n = i; Put("Windmill " + i, x - 4, z - 4, x + 4, z + 4, 3000, 0, t => t.WindmillSteps(x, z, n)); }
             Put("Water tower", -3800, 1828, -3784, 1844, 1400, T, t => t.WaterTowerSteps(V(-3806, 0, 1836)));
-            foreach (var (s, top, under, back) in new[] { (30f, "14 NORTH", "PALMDALE  ·  LANCASTER", false), (1900, "PALMDALE", "ELEVATION 2,657", false), (2310, "AVENUE S", "PEARBLOSSOM", false), (2670, "PALMDALE BLVD", "DOWNTOWN PALMDALE", false), (3310, "AVENUE P", "BLACKBIRD AIRPARK  ·  PLANT 42", false), (4260, "AVENUE K", "LANCASTER", false), (4480, "AVENUE J", "THE BLVD  ·  DRY LAKE", false), (4300, "14 SOUTH", "PALMDALE  ·  LOS ANGELES", true), (1700, "405", "LOS ANGELES  ·  SANTA MONICA", true) })
+            foreach (var (r, s, top, under, back) in new[]
             {
-                var r = s < West.Pass.Len ? West.Pass : West.Highway; float at = s < West.Pass.Len ? s : s - West.Pass.Len; var p = r.At(at, out _); string a = top, b = under; bool turned = back; Put("Desert sign", p.x - 14, p.z - 14, p.x + 14, p.z + 14, 460, p.y, t => t.RoadBoardSteps(r, at, a, b, turned)).Hi = 1e5f;
+                (West.Pass, 30f, "405 NORTH", "VAN NUYS  ·  PALMDALE", false), (West.Pass, 440, "VENTURA BLVD", "SHERMAN OAKS", false), (West.Pass, 470, "SUNSET BLVD", "BEL AIR  ·  WESTWOOD", true), (West.Cahuenga, 60, "NORTH HOLLYWOOD", "UNIVERSE STUDIOS", false), (West.Cahuenga, 480, "HOLLYWOOD", "HIGHLAND AVE", true), (West.SunlandRoad, 40, "SUNLAND  ·  TUJUNGA", "FOOTHILL BLVD", false), (West.VerdugoRoad, 40, "MONTROSE", "LA CRESCENTA", false),
+                (West.Newhall, 30, "14 NORTH", "PALMDALE  ·  LANCASTER", false), (West.Newhall, 700, "PALMDALE", "ELEVATION 2,657", false), (West.Highway, 330, "AVENUE S", "PEARBLOSSOM", false), (West.Highway, 690, "PALMDALE BLVD", "DOWNTOWN PALMDALE", false), (West.Highway, 1330, "AVENUE P", "BLACKBIRD AIRPARK  ·  PLANT 42", false), (West.Highway, 2280, "AVENUE K", "LANCASTER", false),
+                (West.Highway, 2500, "AVENUE J", "THE BLVD  ·  DRY LAKE", false), (West.Highway, 2320, "14 SOUTH", "PALMDALE  ·  LOS ANGELES", true), (West.Newhall, 600, "405", "VAN NUYS  ·  LOS ANGELES", true),
+            })
+            {
+                var road = r; float at = s; var p = r.At(at, out _); string a = top, b = under; bool turned = back; Put("Desert sign", p.x - 14, p.z - 14, p.x + 14, p.z + 14, 460, p.y, t => t.RoadBoardSteps(road, at, a, b, turned)).Hi = 1e5f;
             }
         }
 

@@ -14,7 +14,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Eye and target in shore metres (West.cs), heights above the ground there unless `up` says above zero.
-        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westcountry" ? CountryViews() : tour == "westlife" ? PlaceViews() : tour == "westcity" ? CityViews() : tour == "westlots" ? LotViews() : tour == "westshore" ? ShoreViews() : tour == "westroads" ? WestRoadViews() : tour == "westfive" ? FiveViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour.StartsWith("westmountains") ? MountainViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westcountry" ? CountryViews() : tour == "westlife" ? PlaceViews() : tour == "westcity" ? CityViews() : tour == "westlots" ? LotViews() : tour == "westvalley" ? ValleyViews() : tour == "westshore" ? ShoreViews() : tour == "westroads" ? WestRoadViews() : tour == "westfive" ? FiveViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour.StartsWith("westmountains") ? MountainViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
         {
             ("1700-pier-arch", 13f, false, V3(3, 1.7f, 74), V3(0, 7, 40), 66f),
             ("1701-ocean-ave", 13f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
@@ -98,7 +98,7 @@ namespace PocketPet
             else if (OnlyShots == "weststudio") yield return StudioTour(snap, Note);
             else if (OnlyShots == "westfive") { yield return WestLooks(snap, Note); yield return FiveTour(snap, Note); }
             else if (OnlyShots == "westfreeways") { yield return WestLooks(snap, Note); yield return FreewayTour(snap, Note); }
-            else if (OnlyShots == "westlaroads") yield return LaRoadTour(snap, Note);
+            else if (OnlyShots == "westlaroads" || OnlyShots == "westvalleyroads") yield return LaRoadTour(snap, Note);
             else if (OnlyShots == "westdesertroads") yield return DesertRoadTour(snap, Note);
             else if (OnlyShots == "westtexasroads") yield return TexasRoadTour(snap, Note);
             else if (OnlyShots == "westmountainroads") yield return MountainRoadTour(snap, Note);
@@ -186,7 +186,7 @@ namespace PocketPet
                 if (OnlyShots == "westlook" || OnlyShots == "westla" || OnlyShots == "westvillage") note(HidRight());
                 note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 2850000) yield return WestWeigh(note, draws, tris);
             }
-            if (OnlyShots == "westroads" || OnlyShots == "westcountry" || OnlyShots == "westshore" || OnlyShots == "westlife" || OnlyShots == "westcity" || OnlyShots == "westlots") { Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots == "westroads" || OnlyShots == "westcountry" || OnlyShots == "westshore" || OnlyShots == "westlife" || OnlyShots == "westcity" || OnlyShots == "westlots" || OnlyShots == "westvalley") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots == "westfreeways" || OnlyShots == "westfive") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots.StartsWith("westdesert") || OnlyShots.StartsWith("westtexas") || OnlyShots.StartsWith("westmountains")) { if (OnlyShots.StartsWith("westtexas")) TexasChecks(Walk, note); else if (OnlyShots.StartsWith("westmountains")) MountainChecks(Walk, note); else DesertChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots.StartsWith("westla")) { LaChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }

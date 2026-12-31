@@ -102,7 +102,7 @@ namespace PocketPet
         /// Lists every piece of the mile. Costs nothing: they're made when you come near.
         public IEnumerator PlanWestSteps()
         {
-            WestParcels.Clear(); MoreUnits[8] = WestShops; foreach (var s in WestShops) s.Ajar = true;
+            WestParcels.Clear(); MoreUnits[8] = WestShops; MoreUnits[90] = VaShops; foreach (var s in WestShops) s.Ajar = true; foreach (var s in VaShops) s.Ajar = true;
             foreach (var r in West.Roads)
                 for (float s = 0; s < r.Len - 0.5f; s += 120)
                 {
