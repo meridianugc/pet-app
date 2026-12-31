@@ -3,3 +3,4 @@ escape
 warehouse
 memory
 wallscan
+buildhome
