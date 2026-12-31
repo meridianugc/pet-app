@@ -87,7 +87,7 @@ Shader "PocketPet/WarLamp"
                     UNITY_BRANCH if (dot(away, away) < 400)
                         light *= 1 - _WarGlow.w * (1 - dot(away, away) / 400) * (1 - MainLightRealtimeShadow(TransformWorldToShadowCoord(i.place.xyz + n0 * 0.05)));
                 }
-                light *= 4 * _WarGlow.y;
+                light = light * 4 * _WarGlow.y + half3(0.020, 0.016, 0.012);        // never so dark that a phone shows nothing
                 half3 paint = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).rgb * i.tint;
                 half2 b = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv.xy)).xy * _Tile.y;
                 // Laid on as in a mirror every other time, so its edges meet: the bumps turn round with it.

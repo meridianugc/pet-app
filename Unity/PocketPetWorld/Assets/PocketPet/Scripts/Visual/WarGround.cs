@@ -143,6 +143,17 @@ namespace PocketPet
         static readonly int GlowId = Shader.PropertyToID("_WarGlow"); static readonly Color Below = new Color(0.030f, 0.024f, 0.019f);
         static Vector3 lampWay = Vector3.up; static Color lampLight; static float lampPull;
 
+        static Vector3 sunWay = Vector3.up; static Color sunLight;
+        static Color Rest(Color light, float pull) => light * (1 - 0.6f * pull) + new Color(0.032f, 0.027f, 0.022f);
+
+        /// There's one live light, and it's turned the way your own lamp shines. Everybody else gets the light of where they
+        /// stand: that light added, and yours taken off again.
+        public static UnityEngine.Rendering.SphericalHarmonicsL2 At(Vector3 p)
+        {
+            var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear(); if (Under == null) return sh; Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
+            float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f); sh.AddDirectionalLight(way.normalized, light * (1 / top), top * pull * 1.5f); if (sunLight.maxColorComponent > 0.001f) sh.AddDirectionalLight(sunWay, sunLight, -1); return sh;
+        }
+
         static void TickUnder(Light sun)
         {
             Under.At(You, out var way, out var light, out float pull); light *= Lamps;
@@ -152,7 +163,7 @@ namespace PocketPet
             var from = lampWay; from.y = Mathf.Max(from.y, 0.55f); from.Normalize();
             float top = Mathf.Max(lampLight.maxColorComponent, 0.001f), power = top * lampPull * 1.5f; var hue = new Color(lampLight.r / top, lampLight.g / top, lampLight.b / top);
             if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-from); sun.color = hue.gamma; sun.intensity = power; sun.shadowStrength = 1; }
-            var rest = lampLight * (1 - 0.6f * lampPull); rest += new Color(0.020f, 0.017f, 0.014f);
+            sunWay = from; sunLight = hue * power; var rest = Rest(lampLight, lampPull);
             RenderSettings.ambientSkyColor = (rest * 1.05f).gamma; RenderSettings.ambientEquatorColor = (rest * 0.85f).gamma; RenderSettings.ambientGroundColor = (rest * 0.60f).gamma;
             RenderSettings.fogColor = Below.gamma; RenderSettings.fogStartDistance = 1; RenderSettings.fogEndDistance = 118; Shader.SetGlobalVector(GlowId, new Vector4(5 * Lamps, Lamps, 0, 0.55f * lampPull));
             Sky.War(from, Below.gamma, (hue * Mathf.Min(power, 1)).gamma, true);

@@ -152,7 +152,7 @@ namespace PocketPet
         void CornerTick(bool feet)
         {
             bool drive = InCar && Dash.Showing && !Dash.Racing;
-            Dash.ShowMap(feet || drive);
+            Dash.ShowMap((feet || drive) && !InMine);
             if (!feet && !drive) return;
             if (feet) Dash.MapAt(MapMe, Rig.Yaw, You.transform.eulerAngles.y, 1.5f);
             Dash.Health(Save.hp / 100f, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);

@@ -27,7 +27,7 @@ namespace PocketPet
         /// Somebody down here: a prisoner at work, or a guard on his round.
         class Digger
         {
-            public Avatar Look; public string Name; public bool Guard, There, Run, Sit; public Vector3 Goal; public Vector3[] Round; public int Leg, Step; public float Yaw = -1, NextAt, PathAt, Stuck, Speed = 1.25f, Hold = 4; public List<Vector2Int> Path; public PocketPet.Gesture.Kind Does; public GameObject Held;
+            public Avatar Look; public string Name; public bool Guard, There, Run, Sit; public Vector3 Goal; public Vector3[] Round, Usual; public int Leg, Step; public float Yaw = -1, NextAt, PathAt, Stuck, Speed = 1.25f, Hold = 4; public List<Vector2Int> Path; public PocketPet.Gesture.Kind Does; public GameObject Held; public Renderer[] Skin; public float LitAt;
         }
         readonly List<Digger> diggers = new List<Digger>(); Digger teo, ines, pike;
         RectTransform mineUi; Image mineImg, mineRing; string minePic = ""; Transform mineMark; float mineSeen; Digger mineSeer; Armful mineLoad; string mineLoadName;
@@ -70,7 +70,7 @@ namespace PocketPet
         void CloseMine()
         {
             if (mine == null) return; mineRun.Clear(); workOn = false; mineWatch = false; StoryChip(false); PutMineLoad(); if (mineMark != null) Destroy(mineMark.gameObject); mineMark = null; Show(mineUi, false);
-            foreach (var d in diggers) { if (d.Held != null) Destroy(d.Held); if (d.Look != null) Destroy(d.Look.gameObject); } diggers.Clear(); teo = ines = pike = null; NoMule(); if (mineCell != null) Destroy(mineCell.gameObject); mineCell = null;
+            foreach (var d in diggers) { if (d.Held != null) Destroy(d.Held); if (d.Look != null) Destroy(d.Look.gameObject); } diggers.Clear(); muleSkin = null; teo = ines = pike = null; NoMule(); if (mineCell != null) Destroy(mineCell.gameObject); mineCell = null;
             CameraRig.Cave = null; WarLight.End(); ShopIn = null; TakeDown(ref mine); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll(); You.Cap = 1; crouched = false; Save.needs = mineNeeds ?? Save.needs; Save.hp = Mathf.Max(Save.hp, mineHp);
             You.Grid = mineGridWas; You.Place(mineFrom, mineFace); Rig.Mode = mineViewWas; Rig.Bounds = mineBoundsWas; Rig.FollowTarget = You.transform; Rig.Focus = mineFrom; Rig.Yaw = mineFace; Rig.Snap(); if (!Shooting) Save.Write();
         }
@@ -100,7 +100,7 @@ namespace PocketPet
             // Everybody else has a job: at the wrecks, at the rock, at the carts.
             var more = new (float x, float z, float yaw, PocketPet.Gesture.Kind does, string body, int skin, int hair)[] { (69.4f, 43.8f, 150, PocketPet.Gesture.Kind.Repair, "Casual_Male", 4, 1), (76.6f, 58.2f, 280, PocketPet.Gesture.Kind.Lift, "Casual2_Male", 0, 3), (43.6f, 45.2f, 160, PocketPet.Gesture.Kind.Lift, "Casual3_Male", 2, 4), (92.2f, 31.0f, 90, PocketPet.Gesture.Kind.Push, "Casual_Bald", 5, 0), (22.8f, 48.6f, 40, PocketPet.Gesture.Kind.Lift, "Casual2_Female", 1, 2), (57.2f, 74.6f, 200, PocketPet.Gesture.Kind.Carry, "Casual_Male", 2, 5) };
             foreach (var m in more) { var d = Mate(new Who { Name = "Prisoner", Model = m.body, Skin = m.skin, Hair = m.hair, Top = diggers.Count % 3 == 0 ? 103 : 104, Bottom = diggers.Count % 2 == 0 ? 104 : 103 }, m.x, m.z, m.yaw, m.does); }
-            MineGuard("Sergeant Rusk", new Vector2(44, 53), new Vector2(62, 54), new Vector2(76, 54), new Vector2(66, 62), new Vector2(48, 53)); MineGuard("Guard", new Vector2(58, 72.5f), new Vector2(57.4f, 64), new Vector2(60, 77), new Vector2(50.5f, 75.5f)); MineGuard("Guard", new Vector2(30, 48.6f), new Vector2(14, 50.5f), new Vector2(8.5f, 54), new Vector2(38, 49.6f)); MineGuard("Guard", new Vector2(88, 42.6f), new Vector2(93.6f, 36), new Vector2(92, 20.4f), new Vector2(60, 19.6f), new Vector2(92, 22));
+            MineGuard("Sergeant Rusk", new Vector2(44, 53), new Vector2(62, 54), new Vector2(76, 54), new Vector2(66, 62), new Vector2(48, 53)); MineGuard("Guard", new Vector2(50.5f, 75.5f), new Vector2(57.4f, 66), new Vector2(46, 60), new Vector2(41, 53), new Vector2(57.4f, 66)); MineGuard("Guard", new Vector2(30, 48.6f), new Vector2(14, 50.5f), new Vector2(8.5f, 54), new Vector2(38, 49.6f)); MineGuard("Guard", new Vector2(88, 42.6f), new Vector2(93.6f, 36), new Vector2(92, 20.4f), new Vector2(60, 19.6f), new Vector2(92, 22));
         }
 
         void SendTo(Digger d, Vector3 at, float yaw = -1, bool run = false, PocketPet.Gesture.Kind does = PocketPet.Gesture.Kind.None) { if (d == null || d.Look == null) return; if (d.Look.TryGetComponent<PocketPet.Gesture>(out var g)) g.Clear(); GetUp(d); d.Goal = at; d.Yaw = yaw; d.Run = run; d.Does = does; d.There = false; d.Path = null; d.Stuck = 0; }
@@ -124,10 +124,29 @@ namespace PocketPet
             t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(way), dt * 7); a.Play(d.Run ? "run" : "walk", false, true);
         }
 
-        /// The guard who can see you now: in front of him, not too far, nothing in between. Bent low you're harder to see.
-        Digger MineSpotter()
+        // ---------- Their own light ----------
+
+        static MaterialPropertyBlock lampBlock; static readonly UnityEngine.Rendering.SphericalHarmonicsL2[] lampOne = new UnityEngine.Rendering.SphericalHarmonicsL2[1]; Renderer[] muleSkin; float muleLitAt;
+        static void LightUp(Renderer[] skin, Vector3 at)
         {
-            var me = You.transform.position; float far = crouched ? 7.5f : You.Run ? 17 : 13; foreach (var d in diggers) { if (!d.Guard || d.Look == null) continue; var to = Flat(me - d.Look.transform.position); float m = to.magnitude; if (m > far || m > 1.7f && Vector3.Angle(d.Look.transform.forward, to) > 52) continue; if (mine.MineClear(d.Look.transform.position, me)) return d; } return null;
+            lampBlock ??= new MaterialPropertyBlock(); lampBlock.Clear(); lampOne[0] = WarLight.At(at); lampBlock.CopySHCoefficientArraysFrom(lampOne);
+            foreach (var r in skin) if (r != null) { r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.CustomProvided; r.SetPropertyBlock(lampBlock); }
+        }
+        void LampTick()
+        {
+            var me = You.transform.position; int left = 4; foreach (var d in diggers)
+            {
+                if (left == 0) break; if (d.Look == null || Time.time < d.LitAt) continue; left--; d.LitAt = Time.time + (Flat(d.Look.transform.position - me).magnitude < 25 ? 0.1f : 0.4f);
+                if (d.Skin == null) { var l = new List<Renderer>(d.Look.GetComponentsInChildren<Renderer>(true)); if (d.Held != null) l.AddRange(d.Held.GetComponentsInChildren<Renderer>(true)); d.Skin = l.ToArray(); } LightUp(d.Skin, d.Look.transform.position);
+            }
+            if (mule != null && Time.time > muleLitAt) { muleLitAt = Time.time + 0.15f; muleSkin ??= mule.GetComponentsInChildren<Renderer>(true); LightUp(muleSkin, mule.transform.position + mule.transform.forward * 0.8f); }
+        }
+
+        /// The guard who can see you now: in front of him, not too far, nothing in between. Bent low you're harder to see.
+        Digger MineSpotter() => MineSees(You.transform.position);
+        Digger MineSees(Vector3 me)
+        {
+            float far = (crouched ? 7.5f : You.Run ? 17 : 13) * Mathf.Lerp(1, 0.75f, mineNight); foreach (var d in diggers) { if (!d.Guard || d.Look == null) continue; var to = Flat(me - d.Look.transform.position); float m = to.magnitude; if (m > far || m > 1.7f && Vector3.Angle(d.Look.transform.forward, to) > 52) continue; if (mine.MineClear(d.Look.transform.position, me)) return d; } return null;
         }
 
         // ---------- Every frame ----------
@@ -135,14 +154,14 @@ namespace PocketPet
         void MineTick(float dt)
         {
             if (mine == null) return; if (cuffed) You.Cap = 0; mine.MineTick(dt); WarLight.You = You.transform.position + Vector3.up; dt = Mathf.Min(dt, 0.1f); for (int i = 0; i < Save.needs.Length; i++) Save.needs[i] = Mathf.Max(Save.needs[i], 45); Save.hp = Mathf.Max(Save.hp, 40);
-            for (int i = 0; i < diggers.Count; i++) DiggerTick(diggers[i], dt); WatchTick(dt); if (mineBusy) return; PitTick(); MineButton(); MarkTick();
+            for (int i = 0; i < diggers.Count; i++) DiggerTick(diggers[i], dt); LampTick(); WatchTick(dt); if (mineBusy) return; PitTick(); MineButton(); MarkTick();
         }
 
         /// While you're carrying something you shouldn't, eyes on you fill the bar.
         void WatchTick(float dt)
         {
             if (!mineWatch || mineCaught || cuffed) { if (mineSeen > 0) { mineSeen = 0; mineSeer = null; GoalBar(-1, default); } return; }
-            var s = MineSpotter(); if (s != null) { if (mineSeer == null && mineSeen <= 0) { NpcLine(s.Look, Random.value < 0.5f ? "You. Stop there." : "What's that you've got?", 1.6f); Sfx("ui_error_004", 0.35f); } mineSeer = s; s.Look.transform.rotation = Quaternion.Slerp(s.Look.transform.rotation, Quaternion.LookRotation(Flat(You.transform.position - s.Look.transform.position) + Vector3.forward * 0.001f), dt * 6); float near = Mathf.InverseLerp(14, 2, Flat(You.transform.position - s.Look.transform.position).magnitude); mineSeen += dt * Mathf.Lerp(0.5f, 1.5f, near) * (crouched ? 0.65f : 1); }
+            var s = MineSpotter(); if (s != null) { if (mineSeer == null && mineSeen <= 0) { NpcLine(s.Look, Random.value < 0.5f ? "You. Stop there." : "What's that you've got?", 1.6f); Sfx("ui_error_004", 0.35f); } mineSeer = s; s.Look.transform.rotation = Quaternion.Slerp(s.Look.transform.rotation, Quaternion.LookRotation(Flat(You.transform.position - s.Look.transform.position) + Vector3.forward * 0.001f), dt * 6); float near = Mathf.InverseLerp(14, 2, Flat(You.transform.position - s.Look.transform.position).magnitude); mineSeen += dt * Mathf.Lerp(0.4f, 1.5f, near) * (crouched ? 0.65f : 1); }
             else { mineSeen = Mathf.Max(0, mineSeen - dt * 0.55f); if (mineSeen <= 0) mineSeer = null; }
             GoalBar(mineSeen > 0 ? mineSeen : -1, Hud.Coral); if (mineSeen >= 1) { mineCaught = true; mineSeen = 0; GoalBar(-1, default); }
         }

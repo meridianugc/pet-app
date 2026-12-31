@@ -137,7 +137,7 @@ namespace PocketPet
         IEnumerator PieceByPiece()
         {
             yield return AtBunk(true); if (!Pit.door) Pit.door = true; if (!mine.MineDoorOpen) mine.MineDoorFalls(1); GetUp(ines); SendTo(ines, Dig(81.0f, 77.2f), 60, false, PocketPet.Gesture.Kind.Repair); ines.Look.transform.position = ines.Goal; GetUp(pike); SendTo(pike, Dig(30.2f, 40.4f), 250); pike.Look.transform.position = pike.Goal; SendTo(teo, Dig(29.6f, 35.4f), 200); teo.Look.transform.position = teo.Goal;
-            var night = diggers.Find(d => d.Guard && d.Name == "Guard"); if (night != null) { night.Round = new[] { Dig(58, 72.5f), Dig(57.4f, 64), Dig(60, 77), Dig(50.5f, 75.5f) }; night.Leg = 0; SendTo(night, night.Round[0]); }
+            var night = diggers.Find(d => d.Guard && d.Name == "Guard"); if (night != null) { night.Round = new[] { Dig(50.5f, 75.5f), Dig(57.4f, 66), Dig(46, 60), Dig(41, 53), Dig(57.4f, 66) }; night.Leg = 0; SendTo(night, night.Round[0]); }
             yield return Curtain(0, 0.9f); yield return Says(teo, Teo, "The lock on the gate's been broken since spring. They think it's fixed, because I told them I fixed it."); yield return Says(teo, Teo, "They search at night. If they see you carrying anything, drop your eyes and pray.");
 
             // Pike wants something before he gives something.
@@ -163,12 +163,21 @@ namespace PocketPet
         /// Fetch something and get it home. Seen with it, you lose it and it starts again from your bunk.
         IEnumerator PitCarry(string what, string find, Vector3 from, string take, string bring, Vector3 to, string putIcon, string put, int cuts = 1)
         {
-            while (true)
+            // Whoever went to look at a noise last time is back on his usual round.
+            foreach (var d in diggers) if (d.Usual != null) { d.Round = d.Usual; d.Usual = null; d.Hold = 4; d.Leg = 0; SendTo(d, d.Round[0]); }
+            for (int tries = 0; ; tries++)
             {
-                mineCaught = false; yield return PitWork(what == "cell" ? "fire" : "puzzle-piece", find, from, 1.9f, cuts > 1 ? "drill" : "grab", take, cuts, n => { if (cuts > 1) CutSparks(from + Vector3.up + UnityEngine.Random.insideUnitSphere * 0.3f + You.transform.forward * 0.8f); }); TakeMineLoad(what); mineWatch = true;
+                mineCaught = false; if (tries == 2) yield return TeoHelps(); yield return PitWork(what == "cell" ? "fire" : "puzzle-piece", find, from, 1.9f, cuts > 1 ? "drill" : "grab", take, cuts, n => { if (cuts > 1) CutSparks(from + Vector3.up + UnityEngine.Random.insideUnitSphere * 0.3f + You.transform.forward * 0.8f); }); TakeMineLoad(what); mineWatch = true;
                 yield return PitWork("man-standing", bring, to, 2.0f, putIcon, put, 1); mineWatch = false; if (!mineCaught) { PutMineLoad(); yield break; }
                 yield return PitCaught();
             }
+        }
+
+        /// Caught twice with the same piece: Teo makes a noise somewhere else, and most of them go and look.
+        IEnumerator TeoHelps()
+        {
+            yield return Says(teo, Teo, "This time I'll drop something loud by the bunk tunnel. When they come running, you go."); SendTo(teo, Dig(16, 49.6f), 270, true); yield return PitWait(3); AirSounds.Under("breaker", 0.6f); Sfx("impactPlate_heavy_001", 0.8f);
+            int i = 0; foreach (var d in diggers) if (d.Guard && i < 3) { d.Usual ??= d.Round; d.Round = new[] { Dig(12 + i * 2.5f, 50.6f), Dig(9 + i * 2, 53) }; d.Leg = 0; d.Hold = 12; SendTo(d, d.Round[0], -1, true); if (i++ == 0) NpcLine(d.Look, "What was that?", 2); }
         }
 
         IEnumerator PitCaught()
