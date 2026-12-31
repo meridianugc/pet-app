@@ -1,4 +1,4 @@
-FAIL  West Los Angeles: drove in 0.0 m
+PASS  West Los Angeles: drove in 10.2 m
 PASS  West Los Angeles: the pumps are here, 0.21 m up
 PASS  West Los Angeles: tank 100, paid $30
 PASS  West Los Angeles: walked in to 0.2,1.9, in a room True, feet 0.00
@@ -8,7 +8,7 @@ PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached
 PASS    Coffee and snacks can be reached
-FAIL  Hollywood: drove in 0.0 m
+PASS  Hollywood: drove in 10.2 m
 PASS  Hollywood: the pumps are here, 0.21 m up
 PASS  Hollywood: tank 100, paid $30
 PASS  Hollywood: walked in to 0.2,1.9, in a room True, feet 0.00
@@ -18,7 +18,7 @@ PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached
 PASS    Coffee and snacks can be reached
-FAIL  Fairfax: drove in 0.0 m
+PASS  Fairfax: drove in 11.4 m
 PASS  Fairfax: the pumps are here, 0.21 m up
 PASS  Fairfax: tank 100, paid $30
 PASS  Fairfax: walked in to 0.2,1.9, in a room True, feet 0.00
@@ -28,7 +28,7 @@ PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached
 PASS    Coffee and snacks can be reached
-PASS  Koreatown: drove in 10.1 m
+PASS  Koreatown: drove in 10.2 m
 PASS  Koreatown: the pumps are here, 0.21 m up
 PASS  Koreatown: tank 100, paid $30
 PASS  Koreatown: walked in to 0.2,1.9, in a room True, feet 0.00
@@ -38,7 +38,7 @@ PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached
 PASS    Coffee and snacks can be reached
-FAIL  South Los Angeles: drove in 0.0 m
+PASS  South Los Angeles: drove in 10.2 m
 PASS  South Los Angeles: the pumps are here, 0.21 m up
 PASS  South Los Angeles: tank 100, paid $30
 PASS  South Los Angeles: walked in to 0.2,1.9, in a room True, feet 0.00
@@ -48,7 +48,7 @@ PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached
 PASS    Coffee and snacks can be reached
-FAIL  Arts District: drove in 0.0 m
+PASS  Arts District: drove in 10.2 m
 PASS  Arts District: the pumps are here, 0.21 m up
 PASS  Arts District: tank 100, paid $30
 PASS  Arts District: walked in to 0.2,1.9, in a room True, feet 0.00
