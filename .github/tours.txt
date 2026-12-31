@@ -1,1 +1,1 @@
-instant
+instant   actions start at once
