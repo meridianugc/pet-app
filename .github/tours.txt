@@ -1,7 +1,3 @@
-story16
+westbumps
 westdrive
-westlaroads
-westdesertroads
-westtexasroads
-westmountainroads
-# [alongside] long drives, jet landing, coast drive
+# [alongside] crossings and the bluff
