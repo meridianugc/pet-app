@@ -1,10 +1,9 @@
 zurich: reading the shapes; fences 8438 m, walls cut to their outline: 0
-zurich: 186183 shapes, 167662k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+zurich: 186335 shapes, 167788k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 19 s
-  edges tried: 105517 on foot, 105517 by car
-FAIL  zurich, on foot: 1 spots, about 6 m, where nothing you can see stops you
-  6.0 m at (-6941.3, -21346.3), x -6943..-6940 z -21348..-21346, by box [-6944.9,-21347.5 4.9x1.7]
+  edges tried: 105499 on foot, 105499 by car
+PASS  zurich, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 42 pieces over 300 m2
     9302 m2, x -6693..-6603 z -20976..-20872, one spot (-6693, -20975)
     8347 m2, x -6819..-6739 z -20976..-20872, one spot (-6818, -20976)
@@ -48,8 +47,7 @@ FAIL  zurich, on foot: 1 spots, about 6 m, where nothing you can see stops you
     3312 m2, x -6271..-6211 z -20732..-20677, one spot (-6271, -20731)
     3129 m2, x -6048..-5984 z -20824..-20775, one spot (-6047, -20824)
     2999 m2, x -6270..-6212 z -20825..-20774, one spot (-6270, -20825)
-FAIL  zurich, by car: 1 spots, about 6 m, where nothing you can see stops you
-  6.0 m at (-6941.3, -21346.3), x -6943..-6940 z -21348..-21346, by box [-6944.9,-21347.5 4.9x1.7]
+PASS  zurich, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 42 pieces over 300 m2
     9302 m2, x -6693..-6603 z -20976..-20872, one spot (-6693, -20975)
     8347 m2, x -6819..-6739 z -20976..-20872, one spot (-6818, -20976)
@@ -94,7 +92,5 @@ FAIL  zurich, by car: 1 spots, about 6 m, where nothing you can see stops you
     3129 m2, x -6048..-5984 z -20824..-20775, one spot (-6047, -20824)
     2999 m2, x -6270..-6212 z -20825..-20774, one spot (-6270, -20825)
 PASS  zurich, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
