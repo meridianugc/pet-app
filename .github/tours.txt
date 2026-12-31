@@ -1,4 +1,5 @@
 mine
+escape
 warehouse
 memory
 wallscan
