@@ -1,2 +1,2 @@
-# the salt mine, second round
-mine
+# the suit lab, first round
+lab
