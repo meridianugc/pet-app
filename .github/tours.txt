@@ -1,2 +1,6 @@
-westcity
-# [alongside] fair, curbs, Venice, Howelsen
+weststeps
+westmem
+wallscanwest4
+wallscanwest5
+wallscanwest6
+# [alongside] steps, memory, walls after the detail
