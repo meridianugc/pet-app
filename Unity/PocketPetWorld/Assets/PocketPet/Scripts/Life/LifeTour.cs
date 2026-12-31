@@ -296,7 +296,7 @@ namespace PocketPet
             var p = w.B.transform.position; var to = Flat(goal - p); if (to.magnitude <= stop) { w.B.Play("idle", false, true); return true; }
             if (!(to.magnitude < 16 && Clear(p, goal)))
             {
-                if (Time.time > w.LookAt) { w.LookAt = Time.time + 1.4f; w.Way.Clear(); foreach (var c in (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(p), HouseGrid.ToCell(goal))) w.Way.Add(HouseGrid.ToWorld(c)); }
+                if (Time.time > w.LookAt) { w.LookAt = Time.time + 1.4f; w.Way.Clear(); foreach (var c in (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(p), HouseGrid.ToCell(goal), true)) w.Way.Add(HouseGrid.ToWorld(c)); }
                 while (w.Way.Count > 1 && Flat(w.Way[0] - p).sqrMagnitude < 0.8f) w.Way.RemoveAt(0); if (w.Way.Count > 0) to = Flat(w.Way[Mathf.Min(1, w.Way.Count - 1)] - p);
             }
             else w.Way.Clear();

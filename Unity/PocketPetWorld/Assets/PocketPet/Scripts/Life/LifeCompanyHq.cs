@@ -74,7 +74,7 @@ namespace PocketPet
             }
             Askers(); for (int i = 0; i < 2; i++) { int who = Save.asking[i]; if (who < 0) continue; var f = SquadFaces[who]; var b = HqOne(who, K(65.6f + i * 5, 10.5f - i), i == 0 ? 60 : 300); atPost.Add(new PostBody { B = b, Who = who, Icon = "handshake", Says = () => f.Name + " wants a job", Do = () => Interview(who, b) }); }
         }
-        Avatar HqOne(int who, Vector3 at, float yaw) { var f = SquadFaces[who]; var b = Avatar.Spawn(karsa.transform, f.Model, f.Skin, f.Hair, ContractTop[who % lakePosts.Length], ContractPants[who % lakePosts.Length], f.Name, -1, 1, 2); b.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); b.Play("idle", true, true); tourFolk.Add(b); return b; }
+        Avatar HqOne(int who, Vector3 at, float yaw) { var f = SquadFaces[who]; var b = Avatar.Spawn(karsa.transform, f.Model, f.Skin, f.Hair, ContractTop[who % 4], ContractPants[who % 4], f.Name, -1, 1, 2); b.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); b.Play("idle", true, true); tourFolk.Add(b); return b; }
         void Post4(int i, float x, float z, float yaw) { if (i < squad.Count) Post(i, x, z, yaw); }
         void SquadBackHq() { var go = HandsOut; bool same = squad.Count == go.Count; for (int i = 0; same && i < go.Count; i++) same = squadWho.Count > i && go[i].who == squadWho[i]; if (!same) SpawnSquad(); foreach (var a in squad) { a.Hp = 100; a.Aboard = false; } }
 

@@ -32,7 +32,7 @@ namespace PocketPet
             void Tap(string label) { var it = Hud.Dial?.Find(label); if (it == null) { Check("the dial has " + label, false, Hud.Dial == null ? "no dial" : ""); return; } Hud.CloseMenu(); it.Pick(); }
             bool Steer(Vector3 to)
             {
-                var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = karsa.Grid.FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to)).Select(HouseGrid.ToWorld).ToList(); }
+                var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = karsa.Grid.FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to), true).Select(HouseGrid.ToWorld).ToList(); }
                 while (cityWay.Count > 1 && Flat(cityWay[0] - me).magnitude < 0.8f) cityWay.RemoveAt(0); if (cityWay.Count == 0) { Hud.Stick.ShotThumb = null; return false; }
                 var d = Flat(cityWay[Mathf.Min(1, cityWay.Count - 1)] - me); if (d.sqrMagnitude > 0.01f) Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y, 0.35f); Rig.ShoulderPitch = 2; Push(Vector2.up); return true;
             }

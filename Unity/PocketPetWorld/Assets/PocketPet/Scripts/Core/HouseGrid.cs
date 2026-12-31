@@ -77,7 +77,9 @@ namespace PocketPet
         static long EdgeKey(Vector2Int a, Vector2Int b)
         {
             if (a.x > b.x || (a.x == b.x && a.y > b.y)) { var t = a; a = b; b = t; }
-            return ((long)(a.x + 512) << 48) | ((long)(a.y + 512) << 32) | ((long)(b.x + 512) << 16) | (long)(b.y + 512);
+            long k = ((long)(a.x + 512) << 48) | ((long)(a.y + 512) << 32) | ((long)(b.x + 512) << 16) | (long)(b.y + 512);
+            // Stirred, or every wall in a city lands in the same twenty drawers of the set and each look goes through thousands.
+            return unchecked(k * (long)0x9E3779B97F4A7C15UL);
         }
 
         public void SetWall(Vector2Int a, Vector2Int b, bool on)
@@ -112,11 +114,12 @@ namespace PocketPet
             return !HasWall(from, to);
         }
 
-        /// A* path from one tile to another, or to the nearest reachable tile if the goal is blocked.
-        public List<Vector2Int> FindPath(Vector2Int start, Vector2Int goal)
+        /// A* path from one tile to another, or to the nearest reachable tile if the goal is blocked. Near: where the goal is a
+        /// pocket nobody can get into (a valve between its pipes), the way to the tile beside it instead of no way at all.
+        public List<Vector2Int> FindPath(Vector2Int start, Vector2Int goal, bool near = false)
         {
             if (!Walkable(goal)) goal = NearestWalkable(goal, start);
-            if (Width * Depth > 40000) return FindFar(start, goal);
+            if (Width * Depth > 40000) return FindFar(start, goal, near);
             var open = new List<Vector2Int> { start };
             var came = new Dictionary<Vector2Int, Vector2Int>();
             var g = new Dictionary<Vector2Int, float> { [start] = 0 };
@@ -148,14 +151,22 @@ namespace PocketPet
         }
 
         // The same search for a whole city: every tile's numbers in plain arrays, and the best one kept on top of a heap.
-        float[] farG; int[] farFrom, farSeen; int farTurn; readonly List<(float f, int c)> heap = new List<(float, int)>();
-        List<Vector2Int> FindFar(Vector2Int start, Vector2Int goal)
+        float[] farG; int[] farFrom, farSeen; int farTurn; readonly List<Vector2Int> pocket = new List<Vector2Int>(); readonly List<(float f, int c)> heap = new List<(float, int)>();
+        List<Vector2Int> FindFar(Vector2Int start, Vector2Int goal, bool near)
         {
             int n = Width * Depth; if (farG == null) { farG = new float[n]; farFrom = new int[n]; farSeen = new int[n]; }
             int Of(Vector2Int c) => (c.y - MinZ) * Width + c.x - MinX; Vector2Int At(int i) => new Vector2Int(i % Width + MinX, i / Width + MinZ);
             if (!InBounds(start)) return new List<Vector2Int> { start };
+            // A pocket around the goal: known after a few tiles, instead of after the whole city.
+            pocket.Clear(); pocket.Add(goal); for (int i = 0; i < pocket.Count && pocket.Count < 160; i++) foreach (var step in Steps) if (CanStep(pocket[i], step) && !pocket.Contains(pocket[i] + step)) pocket.Add(pocket[i] + step);
+            if (pocket.Count < 160 && !pocket.Contains(start))
+            {
+                if (!near) return new List<Vector2Int> { start }; int best = int.MaxValue; var to = goal;
+                for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) { var c = goal + new Vector2Int(x, z); int d = x * x + z * z; if (d < best && Walkable(c) && !pocket.Contains(c)) { best = d; to = c; } }
+                if (best == int.MaxValue) return new List<Vector2Int> { start }; goal = to;
+            }
             farTurn += 2; heap.Clear(); int s = Of(start), g = InBounds(goal) ? Of(goal) : -1; farG[s] = 0; farFrom[s] = -1; farSeen[s] = farTurn; Push(Heuristic(start, goal), s);
-            for (int guard = 0; heap.Count > 0 && guard < 60000; guard++)
+            for (int guard = 0; heap.Count > 0 && guard < n; guard++)
             {
                 int c = Pop(); if (farSeen[c] == farTurn + 1) continue; farSeen[c] = farTurn + 1; var at = At(c);
                 if (c == g) { var path = new List<Vector2Int>(); for (int i = c; i >= 0; i = farFrom[i]) path.Add(At(i)); path.Reverse(); return path; }

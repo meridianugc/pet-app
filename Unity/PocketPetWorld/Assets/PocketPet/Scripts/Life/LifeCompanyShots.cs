@@ -33,7 +33,7 @@ namespace PocketPet
             void Tap(string label) { var it = Hud.Dial?.Find(label); if (it == null) { Check("the dial has " + label, false, Hud.Dial == null ? "no dial" : ""); return; } Hud.CloseMenu(); it.Pick(); }
             bool Steer(Vector3 to)
             {
-                var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to)).Select(HouseGrid.ToWorld).ToList(); }
+                var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to), true).Select(HouseGrid.ToWorld).ToList(); }
                 while (cityWay.Count > 1 && Flat(cityWay[0] - me).magnitude < 0.8f) cityWay.RemoveAt(0); if (cityWay.Count == 0) { Hud.Stick.ShotThumb = null; return false; }
                 var d = Flat(cityWay[Mathf.Min(1, cityWay.Count - 1)] - me); if (d.sqrMagnitude > 0.01f) Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y, 0.35f); Rig.ShoulderPitch = 2; Push(Vector2.up); return true;
             }
@@ -81,6 +81,7 @@ namespace PocketPet
                     float hot = 0, stuck = 0, held = 0, wait = 0; var last = You.transform.position; var done = new HashSet<string>(); int moved = 0;
                     for (float t = 0; t < 480 && !jobEnding && OnJob; t += Time.deltaTime)
                     {
+                        if (t % 60 < Time.deltaTime) Note("INFO    " + t.ToString("0") + " s, step " + jobStep + ", you at " + At(You.transform.position));
                         if (Save.hp < 60) Save.hp = 100; var me = You.transform.position; if (contractBusy) { LetGo(); yield return null; continue; } if (!jobLoud) foreach (var f in foes) if (f.Calm) f.Wary = 0; foreach (var e in escorts) if (e.Hp > 0 && e.Hp < 50) e.Hp = 60;
                         var alive = foes.Where(f => f.Team == 2 && f.Active && !f.Calm && !f.Leaving && !f.Story).ToList(); hot = alive.Count > 0 ? hot + Time.deltaTime : 0; if (hot > 6 && done.Add("fight" + jobStep)) { Face(alive.OrderBy(q => (q.Pos - me).sqrMagnitude).First().Pos, 0); yield return Pic("fight"); } if (hot > 14) { KillAll(); hot = 0; }
                         if (Hud.Dial != null) { if (jobEnding || k != JobBigGuns) { yield return null; continue; } yield return Pic("whats-left-of-corvus"); Tap("Bring them in"); yield return null; continue; }
