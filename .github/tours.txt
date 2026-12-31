@@ -3,6 +3,8 @@ westmem
 westrace
 weststudio
 story4
+story16
+story23
 story11
 storyjob3
 storyjob4
