@@ -1,24 +1,32 @@
-before: 2427 MB
-  trip 1 at 120: 2395 MB, 332 pieces up
-  trip 1 at -100: 2190 MB, 390 pieces up
-  trip 1 at -500: 2152 MB, 433 pieces up
-  trip 1 at -900: 2133 MB, 440 pieces up
-  trip 1 at -1300: 2131 MB, 447 pieces up
-  trip 1 at -1700: 2123 MB, 304 pieces up
-trip 1: home with 2436 MB, the West is put away
-trip 2: home with 2425 MB, the West is put away
-trip 3: home with 2486 MB, the West is put away
-trip 4: home with 2542 MB, the West is put away
-trip 5: home with 2525 MB, the West is put away
-trip 6: home with 2532 MB, the West is put away
-trip 7: home with 2511 MB, the West is put away
-  trip 8 at 120: 2693 MB, 332 pieces up
-  trip 8 at -100: 2584 MB, 390 pieces up
-  trip 8 at -500: 2537 MB, 433 pieces up
-  trip 8 at -900: 2475 MB, 440 pieces up
-  trip 8 at -1300: 2487 MB, 447 pieces up
-  trip 8 at -1700: 2479 MB, 304 pieces up
+before: 2398 MB
+  trip 1 at 120: 2389 MB, 332 pieces up
+  trip 1 at -100: 2178 MB, 390 pieces up
+  trip 1 at -500: 2145 MB, 433 pieces up
+  trip 1 at -900: 2116 MB, 440 pieces up
+  trip 1 at -1300: 2114 MB, 447 pieces up
+  trip 1 at -1700: 2105 MB, 304 pieces up
+trip 1: home with 2359 MB, the West is put away; engine 549 of 834 MB, scripts 142 of 214 MB, 22735 shapes, 536 pictures, 7016 paints, 100032 things
+trip 2: home with 2482 MB, the West is put away; engine 597 of 858 MB, scripts 143 of 232 MB, 22213 shapes, 536 pictures, 7088 paints, 100092 things
+trip 3: home with 2479 MB, the West is put away; engine 621 of 866 MB, scripts 144 of 232 MB, 22222 shapes, 536 pictures, 7104 paints, 100092 things
+trip 4: home with 2492 MB, the West is put away; engine 595 of 882 MB, scripts 146 of 221 MB, 22597 shapes, 536 pictures, 7114 paints, 100092 things
+trip 5: home with 2527 MB, the West is put away; engine 592 of 914 MB, scripts 148 of 232 MB, 22737 shapes, 536 pictures, 7116 paints, 100092 things
+trip 6: home with 2507 MB, the West is put away; engine 610 of 898 MB, scripts 146 of 225 MB, 22665 shapes, 536 pictures, 7124 paints, 100105 things
+trip 7: home with 2508 MB, the West is put away; engine 590 of 898 MB, scripts 146 of 218 MB, 22832 shapes, 536 pictures, 7126 paints, 100105 things
+trip 8: home with 2522 MB, the West is put away; engine 602 of 914 MB, scripts 145 of 225 MB, 22922 shapes, 536 pictures, 7130 paints, 100105 things
+trip 9: home with 2532 MB, the West is put away; engine 593 of 914 MB, scripts 145 of 228 MB, 22892 shapes, 536 pictures, 7135 paints, 100105 things
+trip 10: home with 2536 MB, the West is put away; engine 602 of 914 MB, scripts 147 of 233 MB, 22683 shapes, 536 pictures, 7136 paints, 100105 things
+trip 11: home with 2536 MB, the West is put away; engine 599 of 914 MB, scripts 147 of 233 MB, 22616 shapes, 536 pictures, 7137 paints, 100105 things
+trip 12: home with 2558 MB, the West is put away; engine 597 of 914 MB, scripts 148 of 240 MB, 22962 shapes, 536 pictures, 7138 paints, 100105 things
+trip 13: home with 2564 MB, the West is put away; engine 602 of 914 MB, scripts 145 of 230 MB, 22000 shapes, 536 pictures, 7139 paints, 100105 things
+trip 14: home with 2561 MB, the West is put away; engine 606 of 898 MB, scripts 148 of 248 MB, 22064 shapes, 536 pictures, 7140 paints, 100105 things
+trip 15: home with 2567 MB, the West is put away; engine 611 of 914 MB, scripts 147 of 238 MB, 22421 shapes, 536 pictures, 7141 paints, 100105 things
+  trip 16 at 120: 2675 MB, 332 pieces up
+  trip 16 at -100: 2642 MB, 390 pieces up
+  trip 16 at -500: 2599 MB, 433 pieces up
+  trip 16 at -900: 2545 MB, 440 pieces up
+  trip 16 at -1300: 2557 MB, 447 pieces up
+  trip 16 at -1700: 2549 MB, 304 pieces up
 PASS  0 of 8214 shapes missing 
-trip 8: home with 2531 MB, the West is put away
-FAIL  from trip 2 to 8 it grew 106 MB, most held 2693 MB
+trip 16: home with 2577 MB, the West is put away; engine 600 of 906 MB, scripts 147 of 242 MB, 22895 shapes, 536 pictures, 7142 paints, 100105 things
+FAIL  from trips 3 to 6 to trips 13 to 16 it grew 66 MB, most held 2679 MB
 no errors

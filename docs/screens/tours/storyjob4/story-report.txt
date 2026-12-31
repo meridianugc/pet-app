@@ -2,7 +2,7 @@
 PASS  somebody's hiring  ()
       sent back (1) in part 1, "Throttle down. Put her on the dry lake"
 PASS  back at the checkpoint  (hp 100, 0 m off)
-FAIL  part 1 can be finished  (goal "Throttle down. Put her on the dry lake", pilot Fly, 0 left, 799 m away, car False, scene False, busy False)
+FAIL  part 1 can be finished  (goal "Throttle down. Put her on the dry lake", pilot Fly, 0 left, 251 m away, car False, scene False, busy False)
 PASS  Test Flight can be played through  (medals 15, 0 sent back, 337 s, 12 pictures)
 PASS  nothing of yours is touched  ($50600 and $48000)
 ---- 64. Avalanche Rescue
