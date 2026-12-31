@@ -393,17 +393,19 @@ namespace PocketPet
                 float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; void Take(float x, float z) { x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); z0 = Mathf.Min(z0, z); z1 = Mathf.Max(z1, z); }
                 for (int x = 0; x < p.NX; x++) for (int z = 0; z < p.NZ; z++) if (p.Mass(0, x, z)) { Take(p.X(x), p.Z(z)); Take(p.X(x + 1), p.Z(z + 1)); }
                 foreach (var (z, at, a, b) in p.Runs(0)) { Take(z ? p.X(at) : p.X(a), z ? p.Z(a) : p.Z(at)); Take(z ? p.X(at) : p.X(b), z ? p.Z(b) : p.Z(at)); }
-                if (x1 < x0) return; const float Way = 0.9f; var round = Rect.MinMaxRect(x0 - Way, z0 - Way, x1 + Way, z1 + Way); look.V.Gates.Add(round); look.V.Floors.Add(new Vessel.Floor { R = round, Y0 = 0 }); look.V.Ready();
+                if (x1 < x0) return; const float Way = 0.9f; var round = Rect.MinMaxRect(x0 - Way, z0 - Way, x1 + Way, z1 + Way); look.V.Gates.Add(round); look.V.Floors.Add(new Vessel.Floor { R = round, Y0 = 0 });
                 foreach (var (r, _) in p.Areas((x, z) => p.Inside(0, x, z) ? 1 : 0)) look.Solids.Add(Rect.MinMaxRect(p.X(r.xMin), p.Z(r.yMin), p.X(r.xMax), p.Z(r.yMax)));
                 var k = new Kit { Chart = true }; var stone = Sf("concrete", "#C2BEB4"); bool path = false;
                 foreach (var g in p.Gaps)
                 {
                     if (g.l != 0 || !HomePlan.Kinds[g.k].Door) continue; HomePlan.Span(g, out float a, out float b); int u = Mathf.FloorToInt(g.m * 0.5f); var lo = p.Beside(g.z, g.at, u, 0); var hi = p.Beside(g.z, g.at, u, 1); int o = !p.Mass(0, lo.x, lo.z) ? -1 : !p.Mass(0, hi.x, hi.z) ? 1 : 0; if (o == 0) continue;
-                    float shift = g.z ? 0 : -p.NX * C / 2, line = g.z ? p.X(g.at) : p.Z(g.at), e0 = a + shift - 0.35f, e1 = b + shift + 0.35f; Bar(k, stone, g.z, line + o * (T + 0.03f), line + o * 1.5f, e0, e1, 0, 0.075f, false); look.V.Floors.Add(new Vessel.Floor { R = g.z ? Rect.MinMaxRect(Mathf.Min(line, line + o * 1.5f), e0, Mathf.Max(line, line + o * 1.5f), e1) : Rect.MinMaxRect(e0, Mathf.Min(line, line + o * 1.5f), e1, Mathf.Max(line, line + o * 1.5f)), Y0 = 0.075f });
+                    float shift = g.z ? 0 : -p.NX * C / 2, line = g.z ? p.X(g.at) : p.Z(g.at), e0 = a + shift - 0.35f, e1 = b + shift + 0.35f; Bar(k, stone, g.z, line + o * (T + 0.03f), line + o * 1.5f, e0, e1, 0, 0.075f, false); var slab = g.z ? Rect.MinMaxRect(Mathf.Min(line, line + o * 1.5f), e0, Mathf.Max(line, line + o * 1.5f), e1) : Rect.MinMaxRect(e0, Mathf.Min(line, line + o * 1.5f), e1, Mathf.Max(line, line + o * 1.5f)); look.V.Floors.Add(new Vessel.Floor { R = slab, Y0 = 0.075f });
+                    // The step reaches further out than the strip round the house: you have to be able to walk straight off it.
+                    var off = Rect.MinMaxRect(slab.xMin - Way, slab.yMin - Way, slab.xMax + Way, slab.yMax + Way); look.V.Gates.Add(off); look.V.Floors.Add(new Vessel.Floor { R = off, Y0 = 0 });
                     if (path || g.z || o > 0) continue; int c = Mathf.FloorToInt((a + b) / 2 / C); bool clear = true; for (int z = 0; z < g.at && clear; z++) clear = !p.Mass(0, c, z) && !p.Wall(0, false, z, c); if (!clear) continue; path = true;
                     float mid = (a + b) / 2 + shift; for (float z = line - 1.62f; z > 0.3f; z -= 0.82f) Box(k, stone, mid - 0.75f, mid + 0.75f, 0, 0.035f, Mathf.Max(0.02f, z - 0.7f), z, false);
                 }
-                if (k.Verts > 0) k.Build(look.Floor[0], "Steps", true, true);
+                look.V.Ready(); if (k.Verts > 0) k.Build(look.Floor[0], "Steps", true, true);
             }
         }
     }

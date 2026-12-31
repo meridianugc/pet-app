@@ -112,14 +112,14 @@ namespace PocketPet
 
         void OpenBuildScreen()
         {
-            buildPeek = false; if (link == null) SetSpeed(0); Hud.SetGameUi(true); Hud.ShowCorner(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.IgnoreFinger = -99; Rig.Cam.nearClipPlane = 0.3f; Rig.Cam.fieldOfView = 42;
+            buildPeek = false; if (link == null) SetSpeed(0); Hud.SetGameUi(true); Hud.ShowCorner(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.IgnoreFinger = -99; if (buildNear <= 0) buildNear = Rig.Cam.nearClipPlane; Rig.Cam.fieldOfView = 42;
             if (!buildCamSet) { buildCamSet = true; buildYaw = buildLot.Yaw + 25; buildPitch = 56; buildFar = 47; buildFocus = buildLot.Root.TransformPoint(new Vector3(0, 0, buildLot.NZ * 0.25f - 4)); }
             MakeBuildUi(); ShowLevels(); BuildCamera();
         }
         void CloseBuildScreen()
         {
             if (buildUi != null) Destroy(buildUi.gameObject); buildUi = null; if (buildGhost != null) Destroy(buildGhost.gameObject); buildGhost = null; stroke = 0; Hud.ShowCorner(true); Hud.SetGameUi(false); SetSpeed(1);
-            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Pitch = 46; Rig.Distance = 13; Rig.Snap(); if (buildLot != null && buildLot.Look != null) ShowAll(buildLot.Look);
+            if (buildNear > 0) { Rig.Cam.nearClipPlane = buildNear; buildNear = 0; } Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Pitch = 46; Rig.Distance = 13; Rig.Snap(); if (buildLot != null && buildLot.Look != null) ShowAll(buildLot.Look);
         }
         static void ShowAll(Town.BuiltLook look) { foreach (var t in look.Floor) if (t != null) t.gameObject.SetActive(true); foreach (var t in look.Cap) if (t != null) t.gameObject.SetActive(true); }
 
@@ -201,11 +201,12 @@ namespace PocketPet
         // ---------- The view from above ----------
 
         void ClampFocus() { var q = buildLot.Root.InverseTransformPoint(buildFocus); q.x = Mathf.Clamp(q.x, -buildLot.NX * 0.25f - 2, buildLot.NX * 0.25f + 2); q.z = Mathf.Clamp(q.z, -2, buildLot.NZ * 0.5f + 2); q.y = 0; buildFocus = buildLot.Root.TransformPoint(q); }
-        float buildUp;
+        float buildUp, buildNear;
         void BuildCamera()
         {
             buildPitch = Mathf.Clamp(buildPitch, 22, 88); buildFar = Mathf.Clamp(buildFar, 9, 62); buildUp = Mathf.MoveTowards(buildUp, HomePlan.FloorY(buildLevel), Time.unscaledDeltaTime * 14); var rot = Quaternion.Euler(buildPitch, buildYaw, 0); var look = buildFocus + Vector3.up * (buildUp + 0.8f);
-            Rig.Cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * buildFar, rot); Rig.Focus = buildFocus; if (Rig.Cam.fieldOfView != 42) Rig.Cam.fieldOfView = 42;
+            Rig.Cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * buildFar, rot); Rig.Focus = buildFocus; Rig.Cam.nearClipPlane = Mathf.Max(0.3f, buildFar - 27);      // looks through a building across the street that's in the way
+            if (Rig.Cam.fieldOfView != 42) Rig.Cam.fieldOfView = 42;
         }
 
         // ---------- Fingers ----------
