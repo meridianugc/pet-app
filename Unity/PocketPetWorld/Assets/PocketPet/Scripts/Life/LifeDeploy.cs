@@ -91,7 +91,7 @@ namespace PocketPet
 
         int IssuedGun()
         {
-            if (OnContract) return GunKey("m4a1");
+            if (OnContract) return lakeOn ? GunKey("m4a1") : RoleGun(Save.role);
             switch (Save.armyRoute)
             {
                 case "gunner": return GunKey("m60");
@@ -320,12 +320,12 @@ namespace PocketPet
         {
             var me = squadGoal ?? You.transform.position;
             bool fight = foes.Exists(f => f.Team == 2 && f.Active);
-            bool medic = Save.armyRoute == "medic";
+            bool medic = OnContract ? RoleIs(FieldMedic) : Save.armyRoute == "medic";
             for (int i = 0; i < squad.Count; i++)
             {
                 var a = squad[i];
                 if (a.Body == null || a.Aboard) continue;
-                var p = a.Pos;
+                var p = a.Pos; if (lakeOn && !a.Down && LakeMate(i, a, dt)) continue;
                 if (a.Down)
                 {
                     if (!a.Frozen && Time.time - a.DownAt > 1.3f) { a.Frozen = true; if (!a.Body.Limp) a.Body.Freeze("death"); }
@@ -507,6 +507,7 @@ namespace PocketPet
         /// Called from TryFire whenever you pull the trigger out here.
         void DeployFired(Vector3 from, Vector3 end, bool hitFoe)
         {
+            lakeShots++;
             if (holdFire)
             {
                 firedEarly++;
@@ -561,7 +562,7 @@ namespace PocketPet
         }
 
         string RankName(int level) => MyCareer != null ? MyCareer.Titles[Mathf.Clamp(level, 0, MyCareer.Titles.Length - 1)] : "Private";
-        int MissionPay(int k) => Missions[k].group == "contract" ? KarsaPay : new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850, 600, 750, 900 }[k] + Save.careerLevel * 50;
+        int MissionPay(int k) => Missions[k].group == "contract" ? ContractPay : new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850, 600, 750, 900 }[k] + Save.careerLevel * 50;
         /// Which missions your route gets: sub crews have their own.
         string MissionGroup => Save.armyRoute == "subcrew" ? "sub" : Save.armyRoute == "jetpilot" ? "jet" : RouteGroup;
 
@@ -653,7 +654,7 @@ namespace PocketPet
             objChip.gameObject.SetActive(Deployed && mission >= 0 && !Hud.Busy);
             objLabel.text = objectiveText;
             var o = objChip.Find("Orders").GetComponent<Text>();
-            o.text = OnContract ? "HARROW GROUP   Karsa, Varos" : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
+            o.text = OnContract ? lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : "HARROW GROUP   Karsa, Varos" : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
         }
 
         void EndMission()
@@ -965,7 +966,7 @@ namespace PocketPet
             }
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
-            if (InTank || InHeli || InShip || InJet || InPlane) gunOut = false;
+            if (InTank || InHeli || InShip || InJet || InPlane || lakeRide || lakeNoGun) gunOut = false;
             else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
             ArmorTick();
             NavyTick();

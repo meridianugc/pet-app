@@ -24,7 +24,7 @@ namespace PocketPet
 
         void ScoreTick()
         {
-            if (Town == null || Save.scores == null) return;
+            if (Town == null || Save.scores == null || OnContract) return;      // out there the button is the job's own
             if (!ScoreOn) jobButtonUp = false; LoveTick(); JewelTick(); BankRoomTick(); AceRoomTick(); VesperTick(); EvidenceTick(); GalaRoomTick(); CargoTick(); RailTick(); VaultRoomTick(); BreakRoomTick(); JobTick(); if (ScoreOn) { ShowScoreButton(null); return; }
             for (int i = 0; i < BigScores.Length; i++) TalkTick(i, Score(i));
             TableTick(); int tip = NextTip(); if (tip >= 0) HearScore(tip);
@@ -68,7 +68,7 @@ namespace PocketPet
         /// One round picture button beside the right thumb, for whatever there is to do.
         void ShowScoreButton(string art, Action press = null, float ring = 0, Color? tint = null, bool dots = false)
         {
-            if (scoreUi == null) { if (art == null) return; NeedScoreUi(); }
+            if (OnContract) jobButtonUp = false; if (scoreUi == null) { if (art == null) return; NeedScoreUi(); }
             if (jobButtonUp && art == null) return;
             bool on = art != null; if (scoreBtn.gameObject.activeSelf != on) scoreBtn.gameObject.SetActive(on); if (!on) { scoreHeld = false; return; }
             if (scoreArt != art) { scoreArt = art; Picture(scoreBtn, ActIcons.Art(art), 82); }

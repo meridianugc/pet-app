@@ -43,6 +43,7 @@ namespace PocketPet
             SwapNumbers(ref baseAccel, ref baseTop);
             var m = b.Copy();
             m.Grip = b.Grip + st * 0.06f + grip; m.BrakePower = b.BrakePower + brake; m.Loud = b.Loud + loud;
+            m.GripX = m.Grip / Mathf.Max(b.Grip, 0.1f); m.WingPlus = !superOut && Save.kit != null && Save.kit.Length > 4 && Save.kit[4] > 0 ? 0.04f + 0.02f * Mathf.Min(Save.kit[4], 3) : 0;
             if (b.Real) Tune(m);                    // before the swap changes its engine's name
             m.Engine = SwapEngine(b); m.Chassis = pm.chassis; m.SlideAccel = baseAccel * pm.accel; m.TopSpeed = baseTop * pm.top;
             return m;

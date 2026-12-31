@@ -1,7 +1,4 @@
-parked
-parkeditaly
-parkedsweden
-streetcost
 wallscan
-wallscanitaly
+wallscanrooms
+wallscanwest
 memory
