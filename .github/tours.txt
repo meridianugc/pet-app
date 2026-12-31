@@ -1,4 +1,4 @@
-wallscan
-wallscanrooms
-wallscanwest
-memory
+callridesitaly
+callridessweden
+callridesnorrland
+callrideswest
