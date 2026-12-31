@@ -1,5 +1,5 @@
-PASS on the road: 5.2 s, 71k triangles
-memory 0.51 GB before, 0.52 GB on the road
+PASS on the road: 6.5 s, 71k triangles
+memory 0.53 GB before, 0.54 GB on the road
   2550 pulling-out: draws 172, triangles 401k
   2551 bram-talks: draws 158, triangles 376k
   2552 looking-at-him: draws 101, triangles 351k
@@ -26,19 +26,19 @@ PASS the ride ends in the fight: 68 s
     That's wrong. There's always a fire at the checkpoint. The old man never lets it...
     CONTACT! Hold on! HOLD ON!
     Out. Get out. My rifle's by your feet. Take it, I can't feel my hands.
-  2561 beside-the-truck: draws 283, triangles 567k
+  2561 beside-the-truck: draws 283, triangles 570k
 PASS you stand on the road: (-5.4, 0.0, 115.1)
 PASS with a rifle
-  2562 fight-1: draws 325, triangles 561k
-  2563 fight-2: draws 397, triangles 687k
-  2564 fight-3: draws 430, triangles 694k
-  2565 fight-4: draws 507, triangles 763k
-PASS it's a fight: 8 at once, 74 s
-PASS nobody in the rock: you 0.0 s, them 0.1 s
-  2566 on-the-ground: draws 328, triangles 719k
-  2567 boots: draws 229, triangles 641k
-  2568 over-you: draws 230, triangles 648k
-  2569 the-bag: draws 227, triangles 641k
+  2562 fight-1: draws 330, triangles 621k
+  2563 fight-2: draws 398, triangles 624k
+  2564 fight-3: draws 413, triangles 670k
+  2565 fight-4: draws 411, triangles 674k
+PASS it's a fight: 9 at once, 74 s
+PASS nobody in the rock: you 0.0 s, them 0.0 s
+  2566 on-the-ground: draws 303, triangles 704k
+  2567 boots: draws 225, triangles 633k
+  2568 over-you: draws 232, triangles 667k
+  2569 the-bag: draws 224, triangles 633k
 PASS the bag goes on: 4 of 4 pictures
 PASS you're in the mine
 PASS the road's done
@@ -48,10 +48,10 @@ PASS time at home stood still: 0.0 min
 PASS the mine has its own light
 PASS you can be seen
   2570 number-41: draws 344, triangles 488k
-memory 0.52 GB in the mine
+memory 0.55 GB in the mine
 PASS home again, where you left: (2.6, 0.0, 2.2)
 PASS the light's back
-  2571 home: draws 4245, triangles 2847k
-memory 0.53 GB after
+  2571 home: draws 4098, triangles 2703k
+memory 0.55 GB after
 PASS no errors
 ALL PASSED
