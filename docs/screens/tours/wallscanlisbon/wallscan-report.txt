@@ -1,10 +1,9 @@
 lisbon: reading the shapes; fences 6895 m, walls cut to their outline: 0
-lisbon: 126204 shapes, 133979k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+lisbon: 125700 shapes, 133727k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 17 s
-  edges tried: 127996 on foot, 127996 by car
-FAIL  lisbon, on foot: 1 spots, about 9 m, where nothing you can see stops you
-  8.5 m at (-15130.8, -27393.8), x -15131..-15131 z -27398..-27390, by water that isn't drawn
+  rules known after 18 s
+  edges tried: 128004 on foot, 128004 by car
+PASS  lisbon, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 38 pieces over 300 m2
     5530 m2, x -14282..-14198 z -28224..-28158, one spot (-14282, -28224)
     5464 m2, x -14282..-14199 z -27900..-27834, one spot (-14281, -27899)
@@ -44,8 +43,7 @@ FAIL  lisbon, on foot: 1 spots, about 9 m, where nothing you can see stops you
     357 m2, x -14483..-14476 z -27610..-27559, one spot (-14482, -27609)
     348 m2, x -14341..-14329 z -27976..-27947, one spot (-14341, -27976)
     341 m2, x -14341..-14330 z -28046..-28015, one spot (-14340, -28045)
-FAIL  lisbon, by car: 1 spots, about 8 m, where nothing you can see stops you
-  7.5 m at (-15130.8, -27393.3), x -15131..-15131 z -27397..-27390, by water that isn't drawn
+PASS  lisbon, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 38 pieces over 300 m2
     5530 m2, x -14282..-14198 z -28224..-28158, one spot (-14282, -28224)
     5464 m2, x -14282..-14199 z -27900..-27834, one spot (-14281, -27899)
@@ -86,7 +84,5 @@ FAIL  lisbon, by car: 1 spots, about 8 m, where nothing you can see stops you
     348 m2, x -14341..-14329 z -27976..-27947, one spot (-14341, -27976)
     341 m2, x -14341..-14330 z -28046..-28015, one spot (-14340, -28045)
 PASS  lisbon, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done

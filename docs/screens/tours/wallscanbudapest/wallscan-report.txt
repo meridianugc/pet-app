@@ -1,15 +1,9 @@
 budapest: reading the shapes; fences 7980 m, walls cut to their outline: 0
-budapest: 140814 shapes, 129383k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+budapest: 140724 shapes, 129399k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 20 s
   edges tried: 111606 on foot, 111606 by car
-FAIL  budapest, on foot: 6 spots, about 38 m, where nothing you can see stops you
-  9.0 m at (-26628.3, -21025.8), x -26629..-26628 z -21031..-21022, by water that isn't drawn
-  9.0 m at (-26739.8, -20905.8), x -26741..-26740 z -20911..-20902, by water that isn't drawn
-  5.0 m at (-26621.8, -21030.3), x -26625..-26620 z -21031..-21030, by water that isn't drawn
-  5.0 m at (-26621.8, -21021.8), x -26625..-26620 z -21022..-21022, by water that isn't drawn
-  5.0 m at (-26745.8, -20910.3), x -26749..-26744 z -20911..-20910, by water that isn't drawn
-  5.0 m at (-26745.8, -20901.8), x -26749..-26744 z -20902..-20902, by water that isn't drawn
+PASS  budapest, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     8681 m2, x -26284..-26192 z -21048..-20954, one spot (-26283, -21048)
     8434 m2, x -26286..-26190 z -21315..-21227, one spot (-26285, -21314)
@@ -25,13 +19,7 @@ FAIL  budapest, on foot: 6 spots, about 38 m, where nothing you can see stops yo
     2132 m2, x -26585..-26542 z -20714..-20664, one spot (-26584, -20714)
     1595 m2, x -26498..-26465 z -20714..-20664, one spot (-26497, -20713)
     591 m2, x -26678..-26656 z -20370..-20342, one spot (-26677, -20369)
-FAIL  budapest, by car: 6 spots, about 38 m, where nothing you can see stops you
-  9.0 m at (-26628.3, -21025.8), x -26629..-26628 z -21031..-21022, by water that isn't drawn
-  9.0 m at (-26739.8, -20905.8), x -26741..-26740 z -20911..-20902, by water that isn't drawn
-  5.0 m at (-26621.8, -21030.3), x -26625..-26620 z -21031..-21030, by water that isn't drawn
-  5.0 m at (-26621.8, -21021.8), x -26625..-26620 z -21022..-21022, by water that isn't drawn
-  5.0 m at (-26745.8, -20910.3), x -26749..-26744 z -20911..-20910, by water that isn't drawn
-  5.0 m at (-26745.8, -20901.8), x -26749..-26744 z -20902..-20902, by water that isn't drawn
+PASS  budapest, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     8681 m2, x -26284..-26192 z -21048..-20954, one spot (-26283, -21048)
     8434 m2, x -26286..-26190 z -21315..-21227, one spot (-26285, -21314)
@@ -48,15 +36,5 @@ FAIL  budapest, by car: 6 spots, about 38 m, where nothing you can see stops you
     1595 m2, x -26498..-26465 z -20714..-20664, one spot (-26497, -20713)
     591 m2, x -26678..-26656 z -20370..-20342, one spot (-26677, -20369)
 PASS  budapest, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: car spot 1
-  picture 2107: car spot 2
-  picture 2108: car spot 3
-  picture 2109: car spot 4
-12 FAILED
+ALL PASS
 done

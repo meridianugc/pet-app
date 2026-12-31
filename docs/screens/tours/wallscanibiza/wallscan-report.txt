@@ -1,38 +1,14 @@
 ibiza: reading the shapes; fences 6066 m, walls cut to their outline: 0
-ibiza: 121783 shapes, 136768k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+ibiza: 120919 shapes, 135905k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 18 s
-  edges tried: 90933 on foot, 90933 by car
-FAIL  ibiza, on foot: 29 spots, about 49 m, where nothing you can see stops you
-  6.5 m at (-10059.8, -27812.3), x -10061..-10059 z -27815..-27810, by box [-10060.3,-27813.6 0.6x0.5]
-  3.0 m at (-10034.3, -27945.3), x -10035..-10033 z -27947..-27945, by box [-10036.1,-27945.8 3.4x0.5]
-  3.0 m at (-9742.3, -27945.3), x -9743..-9741 z -27947..-27945, by box [-9743.3,-27945.8 3.4x0.5]
-  3.0 m at (-10054.3, -27775.8), x -10055..-10054 z -27777..-27775, by box [-10054.8,-27775.6 0.6x0.5]; only its far-off shape stands there
-  3.0 m at (-10054.8, -27779.8), x -10056..-10055 z -27781..-27779, by box [-10055.3,-27779.6 0.6x0.5]; only its far-off shape stands there
-  3.0 m at (-10055.3, -27783.3), x -10056..-10055 z -27785..-27783, by box [-10055.8,-27783.5 0.6x0.5]; only its far-off shape stands there
-  3.0 m at (-10058.8, -27806.8), x -10060..-10059 z -27808..-27806, by box [-10059.3,-27806.7 0.6x0.5]
-  2.5 m at (-10055.8, -27786.8), x -10057..-10056 z -27788..-27786, by box [-10056.3,-27786.9 0.6x0.5]; only its far-off shape stands there
-  2.5 m at (-10056.3, -27790.3), x -10057..-10056 z -27791..-27790, by box [-10056.9,-27790.4 0.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10057.3, -27793.3), x -10058..-10057 z -27795..-27793, by box [-10057.4,-27793.8 0.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10057.8, -27796.8), x -10058..-10057 z -27798..-27797, by box [-10057.9,-27797.3 0.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10058.3, -27800.3), x -10059..-10058 z -27802..-27800, by box [-10058.4,-27800.8 0.6x0.5]
-  2.0 m at (-9734.3, -27849.8), x -9735..-9734 z -27851..-27849, by box [-9735.7,-27850.9 2.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10058.8, -27803.3), x -10059..-10058 z -27805..-27803, by box [-10058.8,-27803.7 0.6x0.5]
-  1.0 m at (-9887.8, -27956.3), x -9889..-9888 z -27957..-27956, by box [-9892.0,-27956.9 3.5x0.5]; only its far-off shape stands there
-  1.0 m at (-9767.8, -27943.8), x -9768..-9767 z -27945..-27944, by box [-9767.7,-27944.3 16.2x0.5]
-  1.0 m at (-10008.3, -27943.8), x -10009..-10008 z -27945..-27944, by box [-10024.6,-27944.3 16.2x0.5]
-  1.0 m at (-9887.8, -27578.3), x -9889..-9888 z -27579..-27578, by box [-9892.1,-27578.8 4.5x0.5]; only its far-off shape stands there
-  0.5 m at (-9746.3, -27833.3), x -9747..-9746 z -27834..-27833, by box [-9760.2,-27833.6 13.7x0.5]; only its far-off shape stands there
-  0.5 m at (-10029.8, -27833.3), x -10030..-10030 z -27834..-27833, by box [-10033.2,-27833.6 3.6x0.5]; only its far-off shape stands there
-  0.5 m at (-9746.3, -27866.8), x -9747..-9746 z -27867..-27867, by box [-9746.5,-27866.9 3.6x0.5]; only its far-off shape stands there
-  0.5 m at (-10029.8, -27866.8), x -10030..-10030 z -27867..-27867, by box [-10029.5,-27867.3 13.7x0.5]; only its far-off shape stands there
-  0.5 m at (-9758.3, -27905.3), x -9759..-9758 z -27906..-27905, by box [-9761.0,-27906.8 2.5x41.8]
-  0.5 m at (-10017.8, -27905.3), x -10018..-10018 z -27906..-27905, by box [-10017.6,-27906.8 2.5x41.8]; only its far-off shape stands there
-  0.5 m at (-9782.8, -27929.8), x -9783..-9783 z -27930..-27930, by box [-9873.0,-27929.6 91.8x2.5]
-  0.5 m at (-9993.3, -27929.8), x -9994..-9993 z -27930..-27930, by box [-9994.8,-27929.6 91.8x2.5]
-  0.5 m at (-9752.3, -27625.3), x -9753..-9752 z -27626..-27625, by box [-9756.6,-27625.3 4.4x0.5]; only its far-off shape stands there
-  0.5 m at (-10033.8, -27590.3), x -10034..-10034 z -27591..-27590, by box [-10035.8,-27590.7 3.1x0.5]
-  0.5 m at (-9742.3, -27590.3), x -9743..-9742 z -27591..-27590, by box [-9767.8,-27590.6 25.4x0.5]; only its far-off shape stands there
+  rules known after 26 s
+  edges tried: 90955 on foot, 90955 by car
+FAIL  ibiza, on foot: 5 spots, about 5 m, where nothing you can see stops you
+  1.0 m at (-9887.8, -27956.3), x -9889..-9888 z -27957..-27956, by box [-9891.2,-27956.7 2.8x0.4]; only its far-off shape stands there
+  1.0 m at (-10008.3, -27943.8), x -10009..-10008 z -27945..-27944, by box [-10023.5,-27944.1 15.2x0.2]
+  1.0 m at (-9767.8, -27943.8), x -9768..-9767 z -27945..-27944, by box [-9767.6,-27944.1 15.2x0.2]
+  1.0 m at (-9733.8, -27849.8), x -9734..-9734 z -27851..-27850, by box [-9735.2,-27850.2 1.2x0.4]; only its far-off shape stands there
+  1.0 m at (-9887.8, -27578.3), x -9889..-9888 z -27579..-27578, by box [-9891.2,-27578.6 3.6x0.4]; only its far-off shape stands there
   ground you can't get to although nothing stands on it: 44 pieces over 300 m2
     3756 m2, x -10285..-10220 z -28130..-28072, one spot (-10285, -28130)
     3726 m2, x -10180..-10125 z -27628..-27560, one spot (-10180, -27628)
@@ -78,36 +54,12 @@ FAIL  ibiza, on foot: 29 spots, about 49 m, where nothing you can see stops you
     2186 m2, x -10577..-10533 z -28224..-28174, one spot (-10576, -28223)
     929 m2, x -10813..-10812 z -28672..-27744, one spot (-10813, -28672)
     309 m2, x -10813..-10812 z -27737..-27428, one spot (-10813, -27736)
-FAIL  ibiza, by car: 29 spots, about 49 m, where nothing you can see stops you
-  6.5 m at (-10059.8, -27812.3), x -10061..-10059 z -27815..-27810, by box [-10060.3,-27813.6 0.6x0.5]
-  3.0 m at (-10034.3, -27945.3), x -10035..-10033 z -27947..-27945, by box [-10036.1,-27945.8 3.4x0.5]
-  3.0 m at (-9742.3, -27945.3), x -9743..-9741 z -27947..-27945, by box [-9743.3,-27945.8 3.4x0.5]
-  3.0 m at (-10054.3, -27775.8), x -10055..-10054 z -27777..-27775, by box [-10054.8,-27775.6 0.6x0.5]; only its far-off shape stands there
-  3.0 m at (-10054.8, -27779.8), x -10056..-10055 z -27781..-27779, by box [-10055.3,-27779.6 0.6x0.5]; only its far-off shape stands there
-  3.0 m at (-10055.3, -27783.3), x -10056..-10055 z -27785..-27783, by box [-10055.8,-27783.5 0.6x0.5]; only its far-off shape stands there
-  3.0 m at (-10058.8, -27806.8), x -10060..-10059 z -27808..-27806, by box [-10059.3,-27806.7 0.6x0.5]
-  2.5 m at (-10055.8, -27786.8), x -10057..-10056 z -27788..-27786, by box [-10056.3,-27786.9 0.6x0.5]; only its far-off shape stands there
-  2.5 m at (-10056.3, -27790.3), x -10057..-10056 z -27791..-27790, by box [-10056.9,-27790.4 0.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10057.3, -27793.3), x -10058..-10057 z -27795..-27793, by box [-10057.4,-27793.8 0.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10057.8, -27796.8), x -10058..-10057 z -27798..-27797, by box [-10057.9,-27797.3 0.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10058.3, -27800.3), x -10059..-10058 z -27802..-27800, by box [-10058.4,-27800.8 0.6x0.5]
-  2.0 m at (-9734.3, -27849.8), x -9735..-9734 z -27851..-27849, by box [-9735.7,-27850.9 2.6x0.5]; only its far-off shape stands there
-  2.0 m at (-10058.8, -27803.3), x -10059..-10058 z -27805..-27803, by box [-10058.8,-27803.7 0.6x0.5]
-  1.0 m at (-9887.8, -27956.3), x -9889..-9888 z -27957..-27956, by box [-9892.0,-27956.9 3.5x0.5]; only its far-off shape stands there
-  1.0 m at (-9767.8, -27943.8), x -9768..-9767 z -27945..-27944, by box [-9767.7,-27944.3 16.2x0.5]
-  1.0 m at (-10008.3, -27943.8), x -10009..-10008 z -27945..-27944, by box [-10024.6,-27944.3 16.2x0.5]
-  1.0 m at (-9887.8, -27578.3), x -9889..-9888 z -27579..-27578, by box [-9892.1,-27578.8 4.5x0.5]; only its far-off shape stands there
-  0.5 m at (-9746.3, -27833.3), x -9747..-9746 z -27834..-27833, by box [-9760.2,-27833.6 13.7x0.5]; only its far-off shape stands there
-  0.5 m at (-10029.8, -27833.3), x -10030..-10030 z -27834..-27833, by box [-10033.2,-27833.6 3.6x0.5]; only its far-off shape stands there
-  0.5 m at (-9746.3, -27866.8), x -9747..-9746 z -27867..-27867, by box [-9746.5,-27866.9 3.6x0.5]; only its far-off shape stands there
-  0.5 m at (-10029.8, -27866.8), x -10030..-10030 z -27867..-27867, by box [-10029.5,-27867.3 13.7x0.5]; only its far-off shape stands there
-  0.5 m at (-9758.3, -27905.3), x -9759..-9758 z -27906..-27905, by box [-9761.0,-27906.8 2.5x41.8]
-  0.5 m at (-10017.8, -27905.3), x -10018..-10018 z -27906..-27905, by box [-10017.6,-27906.8 2.5x41.8]; only its far-off shape stands there
-  0.5 m at (-9782.8, -27929.8), x -9783..-9783 z -27930..-27930, by box [-9873.0,-27929.6 91.8x2.5]
-  0.5 m at (-9993.3, -27929.8), x -9994..-9993 z -27930..-27930, by box [-9994.8,-27929.6 91.8x2.5]
-  0.5 m at (-9752.3, -27625.3), x -9753..-9752 z -27626..-27625, by box [-9756.6,-27625.3 4.4x0.5]; only its far-off shape stands there
-  0.5 m at (-10033.8, -27590.3), x -10034..-10034 z -27591..-27590, by box [-10035.8,-27590.7 3.1x0.5]
-  0.5 m at (-9742.3, -27590.3), x -9743..-9742 z -27591..-27590, by box [-9767.8,-27590.6 25.4x0.5]; only its far-off shape stands there
+FAIL  ibiza, by car: 5 spots, about 5 m, where nothing you can see stops you
+  1.0 m at (-9887.8, -27956.3), x -9889..-9888 z -27957..-27956, by box [-9891.2,-27956.7 2.8x0.4]; only its far-off shape stands there
+  1.0 m at (-10008.3, -27943.8), x -10009..-10008 z -27945..-27944, by box [-10023.5,-27944.1 15.2x0.2]
+  1.0 m at (-9767.8, -27943.8), x -9768..-9767 z -27945..-27944, by box [-9767.6,-27944.1 15.2x0.2]
+  1.0 m at (-9733.8, -27849.8), x -9734..-9734 z -27851..-27850, by box [-9735.2,-27850.2 1.2x0.4]; only its far-off shape stands there
+  1.0 m at (-9887.8, -27578.3), x -9889..-9888 z -27579..-27578, by box [-9891.2,-27578.6 3.6x0.4]; only its far-off shape stands there
   ground you can't get to although nothing stands on it: 44 pieces over 300 m2
     3756 m2, x -10285..-10220 z -28130..-28072, one spot (-10285, -28130)
     3726 m2, x -10180..-10125 z -27628..-27560, one spot (-10180, -27628)
@@ -159,12 +111,9 @@ PASS  ibiza, rails and center barriers: 0 stretches you can't see
   picture 2102: foot spot 3
   picture 2103: foot spot 4
   picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-58 FAILED
+  picture 2105: car spot 1
+  picture 2106: car spot 2
+  picture 2107: car spot 3
+  picture 2108: car spot 4
+10 FAILED
 done

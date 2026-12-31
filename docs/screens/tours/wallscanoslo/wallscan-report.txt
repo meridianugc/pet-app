@@ -1,10 +1,9 @@
 oslo: reading the shapes; fences 8134 m, walls cut to their outline: 0
-oslo: 81222 shapes, 81014k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+oslo: 81553 shapes, 81254k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 23 s
+  rules known after 18 s
   edges tried: 155210 on foot, 155210 by car
-FAIL  oslo, on foot: 1 spots, about 28 m, where nothing you can see stops you
-  28.0 m at (-22439.8, -28231.3), x -22447..-22440 z -28246..-28224, by box [-22440.1,-28240.0 0.6x16.0]
+PASS  oslo, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 25 pieces over 300 m2
     4151 m2, x -22283..-22198 z -27999..-27950, one spot (-22282, -27998)
     3946 m2, x -22435..-22380 z -27903..-27831, one spot (-22434, -27902)
@@ -31,8 +30,7 @@ FAIL  oslo, on foot: 1 spots, about 28 m, where nothing you can see stops you
     1330 m2, x -22148..-22120 z -27998..-27950, one spot (-22148, -27998)
     1042 m2, x -22150..-22118 z -27785..-27752, one spot (-22150, -27785)
     308 m2, x -22336..-22329 z -28164..-28120, one spot (-22335, -28163)
-FAIL  oslo, by car: 1 spots, about 25 m, where nothing you can see stops you
-  24.5 m at (-22439.8, -28230.8), x -22446..-22440 z -28243..-28224, by box [-22440.1,-28240.0 0.6x16.0]
+PASS  oslo, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 25 pieces over 300 m2
     4151 m2, x -22283..-22198 z -27999..-27950, one spot (-22282, -27998)
     3946 m2, x -22435..-22380 z -27903..-27831, one spot (-22434, -27902)
@@ -60,7 +58,5 @@ FAIL  oslo, by car: 1 spots, about 25 m, where nothing you can see stops you
     1042 m2, x -22150..-22118 z -27785..-27752, one spot (-22150, -27785)
     308 m2, x -22336..-22329 z -28164..-28120, one spot (-22335, -28163)
 PASS  oslo, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
