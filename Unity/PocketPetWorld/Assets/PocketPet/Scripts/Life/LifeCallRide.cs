@@ -232,12 +232,28 @@ namespace PocketPet
             var about = new Rect(me.x - 120, me.z - 120, 240, 240); var near = new List<Rect>();
             if (!Away) { foreach (var r in Town.Solids) if (r.Overlaps(about)) near.Add(r); foreach (var r in Car.Solids) if (r.Overlaps(about)) near.Add(r); }
             bool Free(Vector3 q) => Town.Walkable(q, near) && !Town.RoomAt(q, out _, out _);
+            // Freeways abroad: the pieces of them it could meet.
+            var fast = new List<(Vector2 a, Vector2 b, float half)>();
+            if (Away && Abroad.Here != null)
+                foreach (var w in Abroad.Here.Ways)
+                {
+                    if (!w.High || !w.Box.Overlaps(about)) continue;
+                    for (int i = 0; i + 1 < w.P.Count; i++) { var lo = Vector2.Min(w.P[i], w.P[i + 1]); var hi = Vector2.Max(w.P[i], w.P[i + 1]); if (Rect.MinMaxRect(lo.x - 20, lo.y - 20, hi.x + 20, hi.y + 20).Overlaps(about)) fast.Add((w.P[i], w.P[i + 1], w.Width / 2 + 1)); }
+                }
+            // On it, not in the street under it: nothing lies higher there than where the car would stand.
+            bool OnFreeway(Vector3 p, float g)
+            {
+                var q = new Vector2(p.x, p.z);
+                foreach (var (a, b, reach) in fast) { var d = b - a; float t = Mathf.Clamp01(Vector2.Dot(q - a, d) / Mathf.Max(d.sqrMagnitude, 0.01f)); if ((a + d * t - q).sqrMagnitude < reach * reach) return Town.GroundY(p.x, p.z, 200) < g + 1; }
+                return false;
+            }
             const float Step = 1;
             bool Fits(Vector3 p, Vector3 f, ref float y)
             {
                 float g = Town.GroundY(p.x, p.z, y); if (Mathf.Abs(g - y) > 0.45f * steep) return false; y = g;
                 // Never out on a highway: you couldn't get to it, or out of it.
                 if (!Away && (Town.HighUp(new Vector3(p.x, g, p.z)) || Town.OnHighway(p) && Town.RawDeck(p.x, p.z) < 1.2f)) return false;
+                if (fast.Count > 0 && OnFreeway(p, g)) return false;
                 foreach (float s in new[] { 0, half, -half }) { var q = p + Right(f) * s; q.y = g; if (s != 0 && Mathf.Abs(Town.GroundY(q.x, q.z, g) - g) > half * 0.36f * steep || !Free(q) || Town.SeaFloor(q.x, q.z) < -0.1f) return false; }
                 foreach (var c in Car.All) if (c != null && c != self && c != MyCar && c.isActiveAndEnabled && (Flat(c.transform.position) - p).sqrMagnitude < 9) return false;
                 return true;
@@ -349,6 +365,17 @@ namespace PocketPet
             // Over to the curb at the end.
             int n = path.Count; var over = new Vector3[n];
             for (int i = 0; i < n; i++) over[i] = Right(Along(i)) * ((curb - lane) * CurbSide) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 4, (n - 1 - i) * PathStep));
+            // Cars standing along that curb (abroad they're part of the street): then it waits beside them, in its lane.
+            if (LandHere != null)
+            {
+                bool shut = false; float y = SandFeet.Ground(You.transform.position);
+                for (int i = n - 1; i >= 0 && !shut && over[i].sqrMagnitude > 0.0001f; i--)
+                {
+                    var f = Along(i); var c = path[i] + over[i]; y = Town.GroundY(c.x, c.z, y);
+                    foreach (float u in new[] { -1f, 0, 1 }) foreach (float w in new[] { -1f, 0, 1 }) shut |= LandHere.Hit(Flat2(c + f * (u * length / 2) + Right(f) * (w * width / 2)), y);
+                }
+                if (shut) for (int i = 0; i < n; i++) over[i] = Vector3.zero;
+            }
             for (int i = 0; i < n; i++) path[i] += over[i];
             return path;
         }

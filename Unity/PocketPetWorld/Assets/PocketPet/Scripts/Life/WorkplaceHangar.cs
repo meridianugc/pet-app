@@ -176,14 +176,21 @@ namespace PocketPet
             k.Build(t, "Plate").transform.localPosition = Vector3.zero; return t;
         }
 
+        /// Steps on wheels, up to the black jet's cockpit.
+        void AirStairs(Kit k, float sx, float sz)
+        {
+            var steel = Surf.Get("brushed", "#9AA1A8", 1); var yellow = Shapes.Mat(Shapes.Hex("#E3B32E"), 0.35f); var rubber = Shapes.Mat(Shapes.Hex("#17181A"), 0.2f);
+            for (int i = 0; i < 7; i++) k.Box(steel, P(sx + 2.3f - i * 0.3f, 0.28f + i * 0.28f, sz), V(0.32f, 0.05f, 0.9f), 0, 0.5f, true, true); k.Box(steel, P(sx - 0.15f, 2.24f, sz), V(0.95f, 0.06f, 1.0f), 0, 0.5f, true, true);
+            foreach (int s in new[] { -1, 1 }) { k.Tube(yellow, P(sx + 2.5f, 0.1f, sz + s * 0.47f), P(sx + 0.3f, 2.2f, sz + s * 0.47f), 0.04f, 8); k.Tube(yellow, P(sx + 2.5f, 1.05f, sz + s * 0.47f), P(sx + 0.3f, 3.15f, sz + s * 0.47f), 0.025f, 8); foreach (var (x, y) in new[] { (2.5f, 0.1f), (1.4f, 1.15f), (0.3f, 2.2f) }) k.Tube(yellow, P(sx + x, y, sz + s * 0.47f), P(sx + x, y + 0.95f, sz + s * 0.47f), 0.022f, 6); foreach (var x in new[] { 0.35f, 2.4f }) { k.Tube(rubber, P(sx + x, 0.13f, sz + s * 0.42f), P(sx + x, 0.13f, sz + s * 0.52f), 0.13f, 14); if (x < 1) k.Tube(steel, P(sx + x, 0.13f, sz + s * 0.44f), P(sx + x, 2.2f, sz + s * 0.44f), 0.03f, 6); } }
+        }
+
         IEnumerator JetPlateSteps()
         {
             JetPlate = MakePlate(root); JetPlate.position = P(PlateMid.x, 0, PlateMid.z); yield return null; var k = new Kit(); var dark = Shapes.Mat(Shapes.Hex("#15181B"), 0.3f); var wall = Surf.Get("concrete", "#59616A", 0.5f); float hx = PlateW / 2, hz = PlateL / 2;
             foreach (int s in new[] { -1, 1 }) { k.Box(wall, P(PlateMid.x + s * (hx + 0.1f), -2, PlateMid.z), V(0.2f, 4, PlateL + 0.4f), 0, 0.5f, false); k.Box(wall, P(PlateMid.x, -2, PlateMid.z + s * (hz + 0.1f)), V(PlateW, 4, 0.2f), 0, 0.5f, false); } k.Box(dark, P(PlateMid.x, -4, PlateMid.z), V(PlateW, 0.1f, PlateL), 0, 0.5f);
             // Stairs on wheels at the cockpit, a fuel cart, chocks, a cart of things that beep.
             var steel = Surf.Get("brushed", "#9AA1A8", 1); var yellow = Shapes.Mat(Shapes.Hex("#E3B32E"), 0.35f); var rubber = Shapes.Mat(Shapes.Hex("#17181A"), 0.2f); var red = Shapes.Mat(Shapes.Hex("#B23A2E"), 0.4f); float sx = PlateMid.x + 2.2f, sz = PlateMid.z + 3.4f + JetAhead;
-            for (int i = 0; i < 7; i++) k.Box(steel, P(sx + 2.3f - i * 0.3f, 0.28f + i * 0.28f, sz), V(0.32f, 0.05f, 0.9f), 0, 0.5f, true, true); k.Box(steel, P(sx - 0.15f, 2.24f, sz), V(0.95f, 0.06f, 1.0f), 0, 0.5f, true, true);
-            foreach (int s in new[] { -1, 1 }) { k.Tube(yellow, P(sx + 2.5f, 0.1f, sz + s * 0.47f), P(sx + 0.3f, 2.2f, sz + s * 0.47f), 0.04f, 8); k.Tube(yellow, P(sx + 2.5f, 1.05f, sz + s * 0.47f), P(sx + 0.3f, 3.15f, sz + s * 0.47f), 0.025f, 8); foreach (var (x, y) in new[] { (2.5f, 0.1f), (1.4f, 1.15f), (0.3f, 2.2f) }) k.Tube(yellow, P(sx + x, y, sz + s * 0.47f), P(sx + x, y + 0.95f, sz + s * 0.47f), 0.022f, 6); foreach (var x in new[] { 0.35f, 2.4f }) { k.Tube(rubber, P(sx + x, 0.13f, sz + s * 0.42f), P(sx + x, 0.13f, sz + s * 0.52f), 0.13f, 14); if (x < 1) k.Tube(steel, P(sx + x, 0.13f, sz + s * 0.44f), P(sx + x, 2.2f, sz + s * 0.44f), 0.03f, 6); } }
+            AirStairs(k, sx, sz);
             { var g = Group("Air stairs", Vector3.zero); var b = k.BuildSteps(g.transform, "Things by the jet", true, true); g.transform.position = Vector3.zero; while (b.MoveNext()) yield return null; }
             k = new Kit(); float cx = PlateMid.x - 10.3f, cz = 46; k.Box(red, P(cx, 0.75f, cz), V(1.5f, 0.9f, 2.6f), 0, 0.5f); k.Tube(steel, P(cx, 1.55f, cz - 1.0f), P(cx, 1.55f, cz + 1.0f), 0.5f, 18); foreach (int s in new[] { -1, 1 }) foreach (int e in new[] { -1, 1 }) k.Tube(rubber, P(cx + s * 0.62f, 0.3f, cz + e * 0.85f), P(cx + s * 0.8f, 0.3f, cz + e * 0.85f), 0.3f, 16); k.Tube(rubber, P(cx + 0.7f, 0.9f, cz), P(cx + 1.0f, 0.05f, cz - 0.6f), 0.05f, 8); k.Tube(rubber, P(cx + 1.0f, 0.05f, cz - 0.6f), P(cx + 1.8f, 0.05f, cz - 2.4f), 0.05f, 8); BlockArea(cx - 1, cz - 1.4f, cx + 1, cz + 1.4f); Sign(P(cx - 0.77f, 0.8f, cz), 270, "JP-0  NO SMOKING", "#20262B", 1.9f, 0.32f);
             var bs = Built(k, "Fuel cart"); while (bs.MoveNext()) yield return null;
