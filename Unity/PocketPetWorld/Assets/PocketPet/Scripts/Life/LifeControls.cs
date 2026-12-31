@@ -159,10 +159,10 @@ namespace PocketPet
             Dash.Health(Save.hp / 100f, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
         }
 
-        /// The stick runs when your thumb slides past its rim, out of doors. Inside you walk.
+        /// Hold the stick all the way and you run, indoors too. While you aim it takes a slide past the rim, out of doors.
         void RunTick(bool feet, float dt)
         {
-            bool rim = feet && Hud.Stick.Rim && !crouched && !Inside && !garageRide;
+            bool rim = feet && !crouched && !garageRide && (Aiming ? Hud.Stick.Rim && !Inside : Hud.Stick.AllTheWay);
             rimFor = rim ? rimFor + dt : 0;
             bool run = Hud.Stick.Locked || rimFor > 0.15f;
             Hud.Stick.Running = run;
