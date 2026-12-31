@@ -1,14 +1,6 @@
-50 fine, 2 wrong
-  far   at (-1640.00, 0.00, 484.00) (The Woods): it stops 216 m away
-  far   at (-1470.00, 0.00, -536.00) (The Woods): it stops 252 m away
-  far   at (-960.00, 0.00, -536.00) (The Woods): it stops 113 m away
-  far   at (-790.00, 0.00, -536.00) (The Woods): it stops 113 m away
-  far   at (-790.00, 0.00, -26.00) (The Woods): it stops 132 m away
-  far   at (-620.00, 0.00, -536.00) (The Woods): it stops 158 m away
-  far   at (-620.00, 0.00, 144.00) (The Woods): it stops 231 m away
-  far   at (-620.00, 0.00, 824.00) (The Woods): it stops 131 m away
-ok     a car finds a way to every spot: 171 spots, 81 by street, 90 over open ground, 0 with none; slowest search 366 ms at (-790.00, 0.00, 824.00) The Woods
-ok     car to Main Street: Wagon stopped 3 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+26 fine, 8 wrong
+ok     a car finds a way to every spot: 171 spots, 82 by street, 89 over open ground, 0 with none; slowest search 265 ms at (-790.00, 0.00, -26.00) The Woods
+ok     car to Main Street: Wagon stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -31,33 +23,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-WRONG  car to the mountains: Trail stopped 101 m away after 60 m and 7 s, -20.0 m above you, biggest step 0.03, in a wall 0, off the ground 0.00
+ok     car to the mountains: Trail stopped 44 m away after 78 m and 7 s, -16.1 m above you, biggest step 0.07, in a wall 0, off the ground 0.00
 ok       got in
-ok       got out
-ok       motorcycle
-ok       mountain bike
-WRONG  car to deep in the mountains: Trail stopped 211 m away after 89 m and 9 s, -109.2 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       got in
-ok       got out
-ok       motorcycle
-ok       mountain bike
-ok     car to Silver Bay: Phantom stopped 21 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Maple International: Trail stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       got in
-ok       got out
-ok       motorcycle
-ok       mountain bike
-ok     car to Northside: 720S stopped 46 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       got in
-ok       got out
-ok       motorcycle
-ok       mountain bike
+WRONG    got out
+WRONG    motorcycle: You're already driving
+WRONG    mountain bike
+WRONG  car to deep in the mountains: You're already driving
+WRONG  car to Silver Bay: You're already driving
+WRONG  car to Maple International: You're already driving
+WRONG  car to Northside: You're already driving
   skip  the far north: nowhere to stand
   skip  the far corner: nowhere to stand
-ok     car to the beach: 720S stopped 25 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       got in
-ok       got out
-ok       motorcycle
-ok       mountain bike
+WRONG  car to the beach: You're already driving
