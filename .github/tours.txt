@@ -1,6 +1,2 @@
-dunes
-ramps1
-westdrive
-steer
-road
-drag
+escape
+mine

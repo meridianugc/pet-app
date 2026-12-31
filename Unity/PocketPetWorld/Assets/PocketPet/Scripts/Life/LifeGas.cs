@@ -59,7 +59,7 @@ namespace PocketPet
             for (int i = 1; i <= 26; i++)
             {
                 float q = i / 26f, p = 1 - q; var at = p * p * p * top + 3 * p * p * q * a + 3 * p * q * q * b + q * q * q * grip;
-                at.y = Mathf.Max(at.y - Mathf.Min(0.5f, far * 0.12f) * 4 * q * p * p, 0.07f); if (i == 26) at = grip;
+                at.y = Mathf.Max(at.y - Mathf.Min(0.5f, far * 0.12f) * 4 * q * p * p, pump.y - 0.13f); if (i == 26) at = grip;
                 k.Tube(rubber, last, at, 0.022f, 8, false); last = at;
             }
             k.Tube(Pt("#2F8F4E", 0.45f), grip, cap + outward * 0.09f + Vector3.up * 0.03f, 0.042f, 12); k.Tube(Pt("#1D2025", 0.5f), grip + Vector3.down * 0.07f, cap + outward * 0.1f + Vector3.down * 0.05f, 0.012f, 6); k.Tube(Nickel, cap + outward * 0.09f + Vector3.up * 0.03f, cap - outward * 0.03f, 0.017f, 10);
