@@ -68,6 +68,9 @@ namespace PocketPet
         public static void LetGo(GameObject go) => TakeIn(go);
         public static Material Tinted(Color c) { var m = new Material(Pane) { name = "Tint" }; Shapes.SetColor(m, c); return m; }
 
+        /// The same see-through color in any light: no shadow on it, and the sun doesn't flash in it.
+        public static Material FlatTint(Color c) { var t = Resources.Load<Material>("PocketPet/Blood"); if (t == null) return Tinted(c); var m = new Material(t) { name = "Flat tint", mainTexture = null }; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null); Shapes.SetColor(m, c); return m; }
+
         /// The board by the sidewalk, and string round the lot while it's empty.
         public Thing HomeSign(Transform g, string id, bool owned, bool empty, float wide, float deep, int price)
         {
@@ -99,9 +102,9 @@ namespace PocketPet
         /// Where you can build, seen from anywhere: a thick bright line on the grass with posts at the corners and a low see-through curtain, and all the rest darker.
         public static Transform HomeLotLine(Transform on, int nx, int nz)
         {
-            var g = new GameObject("Lot line").transform; g.SetParent(on, false); var k = new Kit(); var line = Shapes.Glow(Shapes.Hex("#FFD02E")); var veil = Tinted(new Color(1, 0.82f, 0.2f, 0.3f)); var dark = Tinted(new Color(0.02f, 0.04f, 0.1f, 0.5f)); const float C = HomePlan.Cell, W = 0.16f, Far = 90; float x0 = (HomePlan.Side - nx / 2f) * C, x1 = -x0, z0 = HomePlan.Front * C, z1 = (nz - HomePlan.Side) * C;
-            void Flat(Material m, float a0, float a1, float b0, float b1, float y) => k.Quad(m, V(a0, y, b0), V(a0, y, b1), V(a1, y, b1), V(a1, y, b0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            Flat(dark, x0 - Far, x1 + Far, z0 - Far, z0, 0.3f); Flat(dark, x0 - Far, x1 + Far, z1, z1 + Far, 0.3f); Flat(dark, x0 - Far, x0, z0, z1, 0.3f); Flat(dark, x1, x1 + Far, z0, z1, 0.3f);
+            var g = new GameObject("Lot line").transform; g.SetParent(on, false); var k = new Kit(); var line = Shapes.Glow(Shapes.Hex("#FFD02E")); var veil = FlatTint(new Color(1, 0.82f, 0.2f, 0.3f)); var dark = FlatTint(new Color(0.01f, 0.02f, 0.06f, 0.6f)); const float C = HomePlan.Cell, W = 0.16f, Far = 90; float x0 = (HomePlan.Side - nx / 2f) * C, x1 = -x0, z0 = HomePlan.Front * C, z1 = (nz - HomePlan.Side) * C;
+            void Lay(Material m, float a0, float a1, float b0, float b1, float y) => k.Quad(m, V(a0, y, b0), V(a0, y, b1), V(a1, y, b1), V(a1, y, b0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            Lay(dark, x0 - Far, x1 + Far, z0 - Far, z0, 0.3f); Lay(dark, x0 - Far, x1 + Far, z1, z1 + Far, 0.3f); Lay(dark, x0 - Far, x0, z0, z1, 0.3f); Lay(dark, x1, x1 + Far, z0, z1, 0.3f);
             void Bar(float a0, float a1, float b0, float b1, float h, Material m) => k.Block(m, V((a0 + a1) / 2, 0, (b0 + b1) / 2), V(a1 - a0, h, b1 - b0)); Bar(x0 - W, x1 + W, z0 - W, z0 + W, 0.32f, line); Bar(x0 - W, x1 + W, z1 - W, z1 + W, 0.32f, line); Bar(x0 - W, x0 + W, z0, z1, 0.32f, line); Bar(x1 - W, x1 + W, z0, z1, 0.32f, line);
             Bar(x0, x1, z0 - 0.02f, z0 + 0.02f, 1.1f, veil); Bar(x0, x1, z1 - 0.02f, z1 + 0.02f, 1.1f, veil); Bar(x0 - 0.02f, x0 + 0.02f, z0, z1, 1.1f, veil); Bar(x1 - 0.02f, x1 + 0.02f, z0, z1, 1.1f, veil); foreach (float x in new[] { x0, x1 }) foreach (float z in new[] { z0, z1 }) Bar(x - 0.2f, x + 0.2f, z - 0.2f, z + 0.2f, 1.5f, line);
             k.Build(g, "Line", false, true); return g;
