@@ -1,17 +1,17 @@
 PASS  at Dry Lake
 PASS  The guns comes in
 PASS  The guns starts  (you at 10.0, 0.0, 122.0, 12 of them)
-INFO  Sorvin came in, longest step 20 ms (front)
-INFO    60 s, step 1, you at 24.6, 0.0, 248.9
-INFO    120 s, step 1, you at 24.0, 0.0, 247.7
-INFO    180 s, step 1, you at 22.7, 0.0, 248.1
-INFO    240 s, step 1, you at 23.1, 0.0, 249.4
-INFO    300 s, step 1, you at 23.2, 0.0, 250.4
-INFO    360 s, step 1, you at 21.9, 0.0, 250.4
-INFO    420 s, step 1, you at 21.8, 0.0, 248.9
+INFO  Sorvin came in, longest step 10 ms (front)
+INFO    60 s, step 1, you at 24.0, 0.0, 250.6
+INFO    120 s, step 1, you at 25.4, 0.0, 250.7
+INFO    180 s, step 1, you at 25.0, 0.0, 249.5
+INFO    240 s, step 1, you at 23.7, 0.0, 250.0
+INFO    300 s, step 1, you at 22.7, 0.0, 250.3
+INFO    360 s, step 1, you at 22.6, 0.0, 248.9
+INFO    420 s, step 1, you at 24.0, 0.0, 248.8
 INFO  The guns: step 1, waves 0, unnoticed True, moved by hand 0, lost 0
 FAIL  The guns is done and paid  ($0, days 0, Corvus 55% to 55%)
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
-PASS  nothing left behind
+PASS  nothing left behind  (light FalseFalse, loose False, table False, people 0/0/0/0/0, bid False, part 0)
 PASS  no errors  (0)
 1 FAILED
