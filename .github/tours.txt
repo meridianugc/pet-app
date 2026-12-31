@@ -1,6 +1,2 @@
-westlook
-westla
-westmem
-storyjob2
-story22
-# west on the newest shared build
+westclosed
+# west: outer limit
