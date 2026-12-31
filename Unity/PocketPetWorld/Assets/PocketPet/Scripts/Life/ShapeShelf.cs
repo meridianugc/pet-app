@@ -326,6 +326,9 @@ namespace PocketPet
         public static bool Away;
         static readonly List<Shape> back = new List<Shape>();
 
+        /// Nothing left on its way from the file. Wait for it behind a curtain when somebody comes back to the town.
+        public static bool Settled => coming == 0 && back.Count == 0;
+
         static void Empty()
         {
             int from = shapes.Count * slice / Slices, to = shapes.Count * (slice + 1) / Slices, gone = 0;
