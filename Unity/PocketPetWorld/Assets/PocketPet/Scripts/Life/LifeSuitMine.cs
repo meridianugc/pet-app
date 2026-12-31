@@ -16,7 +16,7 @@ namespace PocketPet
         bool suitFell; Renderer[] belowSkin; Suit belowSkinOf; float belowLitAt, belowMarksAt, saltTold; readonly Dictionary<Foe, SuitMark> foeMarks = new Dictionary<Foe, SuitMark>();
 
         /// Is there something solid here?
-        bool AirHit(Vector3 q) => InMine ? mine.RockAt(q) || HoldWall(q) || InTruck(q) != null : flyAir != null && flyAir.Hit(q);
+        bool AirHit(Vector3 q) => InMine ? mine.RockAt(q) || HoldWall(q) || InTruck(q) != null : flyAir != null && flyAir.Hit(q) || trucks.Count > 0 && InTruck(q) != null;
 
         static readonly Vector2[] bodyRound = { Vector2.zero, Vector2.right, Vector2.left, Vector2.up, Vector2.down };
         /// Would the whole of you, wings folded, be in the rock here?
@@ -86,7 +86,7 @@ namespace PocketPet
                 belowMarksAt = Time.time + 0.3f; foreach (var f in foes) if (f.Active && !foeMarks.ContainsKey(f)) { var g = f; var m = new SuitMark { Where = () => g.Body != null ? g.Pos + Vector3.up * 1.1f : Vector3.down * 99, Size = 1.6f }; m.Hit = at => PitBlast(at, 4.2f, 190, 0.8f, 0.9f); foeMarks[f] = m; suitGoals.Add(m); }
                 foreach (var f in new List<Foe>(foeMarks.Keys)) if (!f.Active || !foes.Contains(f)) { var m = foeMarks[f]; m.Alive = false; suitGoals.Remove(m); foeMarks.Remove(f); }
             }
-            TrucksTick(dt); FreedTick();
+            FreedTick();
         }
         Renderer[] houndSkin, heldSkin; DrayHound houndSkinOf;
 
@@ -115,15 +115,15 @@ namespace PocketPet
         // ---------- Dray's trucks ----------
 
         /// A truck with a gun on the back. It comes along the salt, stops, and two men get down. Empty or not, it can be thrown.
-        class PitTruck { public Heavy H; public Hauler Wheels; public float Hp = 260, V; public Vector3? To; public bool Out, Empty; public Renderer[] Skin; public SuitMark Mark; public Transform Turret; public float Next; public int Crew = 2; }
+        class PitTruck { public Heavy H; public Hauler Wheels; public float Hp = 260, V; public Vector3? To; public bool Out, Empty; public Renderer[] Skin; public SuitMark Mark; public int Crew = 2, Rounds; public bool Hunts, Charging; public float Next, Stun, Clock, Side = 1; }
         readonly List<PitTruck> trucks = new List<PitTruck>(); readonly List<Material> truckGlow = new List<Material>();
 
         PitTruck Truck(Vector3 at, float yaw, Vector3? to = null, int crew = 2)
         {
             if (truckGlow.Count == 0) { truckGlow.Add(new Material(Shapes.Glow(new Color(1, 0.94f, 0.8f)))); truckGlow.Add(new Material(Shapes.Glow(new Color(0.9f, 0.08f, 0.04f)))); }
-            var w = new Hauler { Root = new GameObject("Dray's truck").transform }; w.Root.SetParent(mine.transform, false); WarProps.Put("guntruck", w.Root); foreach (int s in new[] { -1, 1 }) foreach (float z in new[] { 1.9f, -1.85f }) { var hub = new GameObject("Hub").transform; hub.SetParent(w.Root, false); hub.localPosition = new Vector3(s * 1.12f, 0.57f, z); hub.localRotation = Quaternion.Euler(0, s < 0 ? 180 : 0, 0); w.Wheels.Add((WarProps.Put("truckwheel", hub), s < 0 ? -1 : 1)); }
-            HaulerLamps(w, truckGlow[0], truckGlow[1]); at.y = mine.MineFloor(at); w.Root.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); var t = new PitTruck { Wheels = w, H = new Heavy { T = w.Root, Old = true, Long = 6.5f, Wide = 2.35f, High = 2.5f }, To = to, Crew = crew, Skin = w.Root.GetComponentsInChildren<Renderer>(true) };
-            t.Mark = new SuitMark { T = w.Root, Lift = 1.4f, Size = 2.6f }; t.Mark.Hit = p => PitBlast(p, 4.5f, 120, 0.9f, 0); suitGoals.Add(t.Mark); trucks.Add(t); if (to == null) { oldWrecks.Add(t.H); t.V = 0; } return t;
+            var w = new Hauler { Root = new GameObject("Dray's truck").transform }; w.Root.SetParent(InMine ? mine.transform : WingRoot, false); WarProps.Put("guntruck", w.Root); foreach (int s in new[] { -1, 1 }) foreach (float z in new[] { 1.9f, -1.85f }) { var hub = new GameObject("Hub").transform; hub.SetParent(w.Root, false); hub.localPosition = new Vector3(s * 1.12f, 0.57f, z); hub.localRotation = Quaternion.Euler(0, s < 0 ? 180 : 0, 0); w.Wheels.Add((WarProps.Put("truckwheel", hub), s < 0 ? -1 : 1)); }
+            HaulerLamps(w, truckGlow[0], truckGlow[1]); at.y = FlyFloor(at); w.Root.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); var t = new PitTruck { Wheels = w, H = new Heavy { T = w.Root, Old = true, Long = 6.5f, Wide = 2.35f, High = 2.5f }, To = to, Crew = crew, Skin = w.Root.GetComponentsInChildren<Renderer>(true) };
+            t.Mark = new SuitMark { T = w.Root, Lift = 1.4f, Size = 2.6f }; t.Mark.Hit = p => { if (InMine) PitBlast(p, 4.5f, 120, 0.9f, 0); else { BangAt(p, 0.9f); HurtTruck(t, 60); } }; suitGoals.Add(t.Mark); trucks.Add(t); if (to == null) { oldWrecks.Add(t.H); t.V = 0; } return t;
         }
 
         void TruckGone(PitTruck t) { t.Mark.Alive = false; suitGoals.Remove(t.Mark); oldWrecks.Remove(t.H); if (hefted == t.H) hefted = null; thrown.Remove(t.H); if (t.H.T != null) Destroy(t.H.T.gameObject); }
@@ -136,14 +136,14 @@ namespace PocketPet
         void HurtTruck(PitTruck t, float dmg)
         {
             if (t.Out) return; t.Hp -= dmg; var at = t.H.T.position + Vector3.up * 1.2f; Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Metal, 2); if (t.Hp > 0) return; t.Out = true; t.Mark.Alive = false; suitGoals.Remove(t.Mark); burnt ??= Shapes.Mat(Shapes.Hex("#17140F"), 0.08f); gone ??= new Material(Resources.Load<Shader>("PocketPet/BloodPool")) { name = "Blown out" };
-            Blacken(t.H.T); t.To = null; t.Empty = true; if (!oldWrecks.Contains(t.H) && hefted != t.H) oldWrecks.Add(t.H); PitBlast(at, 7, 170, 2, 0); Flames.Burn(at, 1.4f, 40, false, t.H.T);
+            Blacken(t.H.T); t.To = null; t.Empty = true; if (!oldWrecks.Contains(t.H) && hefted != t.H) oldWrecks.Add(t.H); if (InMine) PitBlast(at, 7, 170, 2, 0); else BangAt(at, 2); Flames.Burn(at, 1.4f, 40, false, t.H.T);
         }
 
         void TrucksTick(float dt)
         {
             foreach (var t in trucks)
             {
-                if (t.H.T == null) continue; if (t.To is Vector3 to)
+                if (t.H.T == null) continue; if (t.Hunts && !t.Out) { TruckHunts(t, dt); continue; } if (t.To is Vector3 to)
                 {
                     var root = t.H.T; var way = Flat(to - root.position); float far = way.magnitude; t.V = Mathf.MoveTowards(t.V, far < 14 ? Mathf.Max(1.5f, far * 0.8f) : 13, dt * 7); if (far > 0.5f) { root.rotation = Quaternion.RotateTowards(root.rotation, Quaternion.LookRotation(way), dt * 50); var p = root.position + root.forward * t.V * dt; p.y = mine.MineFloor(p) + 0.03f * Mathf.PerlinNoise(p.z * 0.6f, 4); root.position = p; foreach (var (w, side) in t.Wheels.Wheels) w.Rotate(t.V * dt / 0.57f * Mathf.Rad2Deg * side, 0, 0, Space.Self); if (Random_(dt * 9)) SuitPuffs(p - root.forward * 3, false, 1, 1, 1.4f); }
                     if (far < 1.2f || Vector3.Dot(way, root.forward) < 0 && far < 8) { t.To = null; t.V = 0; oldWrecks.Add(t.H); Unload(t); Sfx("tire", 0.3f); } continue;
@@ -151,6 +151,30 @@ namespace PocketPet
                 if (t.Out && hefted != t.H && Random_(dt * 2)) SuitSmokeAt(t.H.T.position + Vector3.up * 2);
             }
         }
+        void BangAt(Vector3 at, float size) { float far = (at - Rig.Cam.transform.position).magnitude; Flames.Blast(at, size, FlyFloor(at)); Sfx("blast", Mathf.Clamp01(1.1f - far / 260)); if (size > 1.2f) Sfx("blast_b", Mathf.Clamp01(1.05f - far / 260)); if (far < 70) { flyShake = Mathf.Max(flyShake, Mathf.Lerp(0.5f + size * 0.4f, 0.1f, far / 70)); Haptics.Hit(Mathf.Clamp01(1 - far / 70)); } }
+
+        /// One that was thrown comes down: that's the end of it, and of whichever it came down on.
+        void TruckLands(Heavy h, Vector3 at) { foreach (var t in trucks.ToArray()) if (t.H == h) HurtTruck(t, 999); else if (t.H.T != null && hefted != t.H && Flat(t.H.T.position - at).magnitude < 5.5f) HurtTruck(t, 400); }
+
+        /// Nobody at the wheel. It goes round you, fires, and then it comes straight at you.
+        void TruckHunts(PitTruck t, float dt)
+        {
+            var root = t.H.T; if (hefted == t.H || thrown.Contains(t.H)) { t.Stun = 0; return; } float now = Time.time; var me = suitFly.Pos; var way = Flat(me - root.position); float far = way.magnitude; bool low = me.y - FlyFloor(me) < 2;
+            if (now < t.Stun) { if (!oldWrecks.Contains(t.H)) { oldWrecks.Add(t.H); SolidAlong(t.H.Solid, root.position, root.eulerAngles.y, 6, 2.2f); } if (Random_(dt * 3)) SuitSmokeAt(root.position + root.forward * 2.6f + Vector3.up * 1.6f); return; } if (oldWrecks.Remove(t.H)) Unsolid(t.H);
+            t.Clock -= dt; if (t.Clock < 0) { t.Charging = !t.Charging && low && far > 12; t.Clock = t.Charging ? 4 : Random.Range(4f, 7f); if (!t.Charging) t.Side = -t.Side; else PlayClip(CarSound.Any("skid") ?? CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 120)); }
+            var aim = t.Charging ? way : way + Vector3.Cross(Vector3.up, way.normalized) * t.Side * 26 - way.normalized * 14; foreach (var o in trucks) if (o != t && o.H.T != null) { var off = Flat(root.position - o.H.T.position); if (off.magnitude < 9 && off.magnitude > 0.1f) aim += off.normalized * 18; }
+            float turn = Mathf.DeltaAngle(root.eulerAngles.y, Yaw(aim)), top = t.Charging ? 20 : 12; t.V = Mathf.MoveTowards(t.V, top * Mathf.Clamp(1.2f - Mathf.Abs(turn) / 110, 0.35f, 1), dt * 9); float yaw = root.eulerAngles.y + Mathf.Clamp(turn, -1, 1) * Mathf.Min(Mathf.Abs(turn), (t.Charging ? 46 : 70) * dt); var p = root.position + Quaternion.Euler(0, yaw, 0) * Vector3.forward * t.V * dt; var a = Dunes.Area; p.x = Mathf.Clamp(p.x, a.xMin + 12, a.xMax - 20); p.z = Mathf.Clamp(p.z, a.yMin + 12, a.yMax - 12); p.y = FlyFloor(p);
+            float H(float x, float z) => FlyFloor(new Vector3(x, p.y + 1, z)); var up = new Vector3(H(p.x - 1.5f, p.z) - H(p.x + 1.5f, p.z), 3, H(p.x, p.z - 1.5f) - H(p.x, p.z + 1.5f)).normalized; root.SetPositionAndRotation(p, Quaternion.Slerp(root.rotation, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0, yaw, 0), 1 - Mathf.Exp(-dt * 12))); foreach (var (w, side) in t.Wheels.Wheels) w.Rotate(t.V * dt / 0.57f * Mathf.Rad2Deg * side, 0, 0, Space.Self); if (Random_(dt * 12)) SuitPuffs(p - root.forward * 3, false, 1, 1.3f, 2);
+            // Into you. A fist or the shield meets it, or your feet leave the ground.
+            if (t.Charging && low && Mathf.Abs(way.x) < 7 && InTruck(me + Vector3.up, 0.8f * SuitNow.Big) == t && Vector3.Dot(way, root.forward) > 0)
+            {
+                var push = Flat(root.forward).normalized; t.Charging = false; t.Clock = 5; PlayClip(CarSound.Any("crash"), 1); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.9f); Bullets.Burst(me + Vector3.up - push, -push, push, Bullets.Kind.Metal, 4);
+                if (now - punchAt < 0.6f || Shielded(root.position)) { t.V = 0; t.Stun = now + 10; root.position -= push * 1.6f; HurtTruck(t, 40); if (now > truckTold) { truckTold = now + 60; Hud.Say("It's stopped. Pick it up.", Hud.Gold, 2.5f); } return; } SuitWound(16, me + Vector3.up, root.position); SuitThrow(push * 10 + Vector3.up * 5, 0.5f); t.V *= 0.3f; return;
+            }
+            if (t.Charging || far > 85) return; if (now < t.Next) return; if (t.Rounds <= 0) { t.Rounds = 7; t.Next = now + Random.Range(1.6f, 3f); return; } t.Rounds--; t.Next = now + 0.12f;
+            var from = root.position + root.up * 2.7f; var chest = SuitChest; float wide = 0.5f + far * 0.014f + suitFly.Speed * 0.06f; var at = chest + Random.insideUnitSphere * wide; bool hit = (at - chest).magnitude < 0.6f * SuitNow.Big; Bullets.Fired(from, hit ? chest : at + (at - from).normalized * 30, 1.8f, false); Clip("PocketPet/Audio/guns/bigrifle_" + (1 + t.Rounds % 4), 0.5f, from); if (hit && !SuitWound(3, chest, from)) { Spark(chest, true); flyShake = Mathf.Max(flyShake, 0.2f); }
+        }
+        float truckTold;
         void SuitSmokeAt(Vector3 at) { if (suitDust == null) return; suitDust.Emit(new ParticleSystem.EmitParams { position = at, velocity = Vector3.up * 1.6f, startSize = Random.Range(0.8f, 1.6f), startColor = new Color(0.08f, 0.075f, 0.07f, 0.45f), startLifetime = 2.4f }, 1); }
 
         /// They get down on the side away from you.

@@ -190,7 +190,7 @@ namespace PocketPet
             // Low and slow you're somebody people see; high up the town doesn't have to keep up with you.
             if (Save.wanted > 0 || f.Pos.y - ground < 70 && f.Speed < 32) { var y = f.Pos; if (y.z > -5000) You.transform.position = y; }
             suitCrack = Mathf.MoveTowards(suitCrack, 0, dt * 0.055f); flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.6f);
-            if (InMine) BelowTick(dt); SuitSpray(dt, ground); SuitCamera(dt); if (!InMine) Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); SuitSounds(dt); SplinterTick(dt); SuitHudTick(dt);
+            if (InMine) BelowTick(dt); if (trucks.Count > 0) TrucksTick(dt); SuitSpray(dt, ground); SuitCamera(dt); if (!InMine) Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); SuitSounds(dt); SplinterTick(dt); SuitHudTick(dt);
         }
 
         /// A cliff or a steep bank is a wall, not something to be lifted onto.

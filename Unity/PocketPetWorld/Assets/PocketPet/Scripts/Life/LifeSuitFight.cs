@@ -52,7 +52,7 @@ namespace PocketPet
             if (HoundUp && hound.Away(at) < 1.3f * arm) { hit = true; if (houndNow == HoundIs.Leap) HoundReels("counter"); HoundHit(at, 45 * arm * arm, HurtBy.Fist); hound.Jolt(0.8f * arm); }
             foreach (var c in Car.All.ToArray()) { if (c == null || !c.gameObject.activeInHierarchy || !InBox(c, at, 0.9f * arm)) continue; hit = true; c.Shove(Flat(d).normalized * 9 * arm, at); HurtCar(c, 60 * arm * arm, true); Bullets.Burst(at, -d, d, Bullets.Kind.Metal, 2); }
             for (int i = foes.Count - 1; i >= 0; i--) { var f = foes[i]; if (!f.Alive || (f.Pos + Vector3.up - at).sqrMagnitude > 1.7f * 1.7f) continue; hit = true; lastShotFrom = SuitChest; lastShotPower = 3; fallAs = Falling.Limp; HitFoe(f, 200, f.Pos + Vector3.up * 1.2f); }
-            if (InMine) { if (HitsBelow(at, 2.2f * arm * arm, false)) hit = true; else if (!hit && mine.RockAt(at)) { hit = true; Bullets.Burst(at, -d + Vector3.up * 0.3f, d, Bullets.Kind.Stone, 2); } }
+            if (InMine || trucks.Count > 0) { if (HitsBelow(at, 2.2f * arm * arm, false)) hit = true; else if (!hit && InMine && mine.RockAt(at)) { hit = true; Bullets.Burst(at, -d + Vector3.up * 0.3f, d, Bullets.Kind.Stone, 2); } }
             if (!hit) return; PlayClip(CarSound.Any("crash"), 0.55f); Sfx("punch_big", 0.8f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.5f);
         }
 
@@ -68,7 +68,7 @@ namespace PocketPet
                 if (HoundUp && hound.Away(at) < 0.15f) { hit = true; HoundHit(at, 130 * s, HurtBy.Torch); break; }
                 foreach (var c in Car.All) if (c != null && c.gameObject.activeInHierarchy && InBox(c, at, 0.05f)) { hit = true; HurtCar(c, 85 * s, true); break; }
                 if (!hit) foreach (var f in foes.ToArray()) if (f.Alive && (f.Pos + Vector3.up - at).sqrMagnitude < 0.6f) { hit = true; lastShotFrom = a; lastShotPower = 1; HitFoe(f, 260 * s, at); break; }
-                if (!hit && InMine && HitsBelow(at, s * 3.4f, true)) hit = true;
+                if (!hit && (InMine || trucks.Count > 0) && HitsBelow(at, s * 3.4f, true)) hit = true;
                 if (!hit && (at.y < FlyFloor(at) || AirHit(at))) hit = true;
             }
             if (!hit) return; Bullets.Burst(at, -d + Vector3.up * 0.4f, d, Bullets.Kind.Metal, 1.4f); if (Time.time > torchTold) { torchTold = Time.time + 0.25f; Sfx("metal_hit", 0.16f); } Haptics.Hit(0.15f);
@@ -155,7 +155,7 @@ namespace PocketPet
         void HeavyDown(Heavy h, Vector3 at)
         {
             float g = FlyFloor(at), near = (at - suitFly.Pos).magnitude; bool sand = HoundOn(at), street = !sand && Town.World.Contains(new Vector2(at.x, at.z)) && g < 1.5f && at.y < g + 2.5f; var low = at; low.y = 0;
-            if (InMine) { at.y = Mathf.Max(at.y, g); PitBlast(at + Vector3.up * 0.5f, 6, 190, 1.3f, 3); RestWreck(h, at); return; }
+            TruckLands(h, at); if (InMine) { at.y = Mathf.Max(at.y, g); PitBlast(at + Vector3.up * 0.5f, 6, 190, 1.3f, 3); RestWreck(h, at); return; }
             PlayClip(CarSound.Any("crash"), Mathf.Clamp01(1.1f - near / 120)); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(1.1f - near / 90)); if (near < 50) flyShake = Mathf.Max(flyShake, Mathf.Lerp(0.6f, 0.1f, near / 50));
             if (!sand && FlySurface(low) == 1 && at.y < 3) { SuitSplash(at, 3.4f); Destroy(h.T.gameObject); return; }
             if (sand && h.Old) { RestWreck(h, at); SuitPuffs(h.T.position, false, 14, 1.8f, 6); return; }
@@ -223,6 +223,7 @@ namespace PocketPet
             lanceUp = false; lanceTail.emitting = false; lance.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude, loud = Mathf.Clamp01(1.25f - far / 900); var low = at; low.y = 0;
             if (HoundUp) { float d = hound.Away(at); if (d < 6) { HoundHit(at, dog ? 260 : Mathf.Lerp(200, 40, d / 6), HurtBy.Lance); hound.Jolt(2); } }
             if (mark != null && mark.Raft) mark.Hit?.Invoke(at); bool wet = at.y < 3 && FlySurface(low) == 1; if (wet) SuitSplash(at, 5);
+            if (!InMine) foreach (var t in trucks.ToArray()) if (Flat(t.H.T.position - at).magnitude < 7) HurtTruck(t, 400);
             if (InMine) PitBlast(at, 9, 420, Tunnels ? 1.6f : 2.6f, 5); else if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < g + 8 && g < 1.5f && !wet) Blow(at, 13, 420, true, 2.6f); else Flames.Blast(at, 2.9f, at.y < g + 3 && !wet ? g : -60);
             Sfx("blast", loud); Sfx("blast_b", loud); if (far < 150) { flyShake = Mathf.Max(flyShake, Mathf.Lerp(1.4f, 0.1f, far / 150)); Haptics.Hit(Mathf.Clamp01(1.2f - far / 150)); }
         }

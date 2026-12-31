@@ -25,7 +25,7 @@ namespace PocketPet
         /// Somewhere in town instead of the dunes: a street or a yard, and what's open in it. Set by a mission.
         class HoundGround
         {
-            public Vector3 Den; public float Yaw, Tough = 1; public bool Hold, Below; public Rect Area; public Vector3[] Wrecks = new Vector3[0]; public const float Cell = 0.5f; bool[,] shut; int nx, nz;
+            public Vector3 Den; public float Yaw, Tough = 1; public bool Hold, Below, High; public Rect Area; public Vector3[] Wrecks = new Vector3[0]; public const float Cell = 0.5f; bool[,] shut; int nx, nz;
             /// Every wall in there, drawn half a Hound fatter on a grid, so asking about a spot costs nothing.
             public void Read(List<Rect> solids, float fat)
             {
@@ -38,9 +38,9 @@ namespace PocketPet
         }
         HoundGround houndTown; float houndStuck;
         Vector3 HoundDen => houndTown != null ? houndTown.Den : HoundSpot;
-        float SandAt(Vector3 p) => InMine ? mine.MineFloor(p) : houndTown != null ? PocketPet.Town.GroundY(p.x, p.z, 1.5f) : Dunes.H(p.x, p.z);
+        float SandAt(Vector3 p) => InMine ? mine.MineFloor(p) : houndTown != null && houndTown.High ? Mtn.H(p.x, p.z) : houndTown != null ? PocketPet.Town.GroundY(p.x, p.z, 1.5f) : Dunes.H(p.x, p.z);
         /// Somewhere it can go.
-        bool HoundOn(Vector3 p) => InMine ? !Tunnels : houndTown != null ? houndTown.Area.Contains(new Vector2(p.x, p.z)) && p.y < 6 : Dunes.OnSand(p);
+        bool HoundOn(Vector3 p) => InMine ? !Tunnels : houndTown != null ? houndTown.Area.Contains(new Vector2(p.x, p.z)) && (houndTown.High || p.y < 6) : Dunes.OnSand(p);
 
         // ---------- Being there ----------
 

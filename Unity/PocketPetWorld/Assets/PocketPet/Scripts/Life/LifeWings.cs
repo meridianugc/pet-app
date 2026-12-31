@@ -55,7 +55,7 @@ namespace PocketPet
         /// Everything a mission put in the world goes away.
         void WingTidy()
         {
-            LooseAway();             if (wingHeld != null) Destroy(wingHeld.gameObject); wingHeld = null; if (wingRoot != null) { foreach (var f in wingRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(wingRoot.gameObject); }
+            LooseAway(); BelowAway(); if (wingHeld != null) Destroy(wingHeld.gameObject); wingHeld = null; if (wingRoot != null) { foreach (var f in wingRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(wingRoot.gameObject); }
             wingRoot = null; railRush = 0; railStop = null; railWait = Mathf.Min(railWait, 60); suitPinned = false; if (suit != null) { suit.Carry = 0; } suitLifts = false; GoalBar(-1, default);
         }
         Transform WingRoot { get { if (wingRoot == null) { wingRoot = new GameObject("Mission").transform; wingRoot.SetParent(transform, false); } return wingRoot; } }
