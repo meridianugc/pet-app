@@ -1,0 +1,16 @@
+PASS  at Dry Lake
+PASS  Their trench comes in
+PASS  Their trench starts  (you at 160.0, 0.0, 194.0, 10 of them)
+INFO  Sorvin came in, longest step 30 ms (front)
+INFO    60 s, step 1, you at 173.7, 0.0, 284.5
+INFO    caught at 149.8, 0.0, 284.5, moved on
+INFO    120 s, step 1, you at 203.9, 0.0, 284.5
+INFO    caught at 231.2, 0.0, 284.5, moved on
+INFO    180 s, step 2, you at 195.5, 0.0, 239.5
+INFO  Their trench: step 3, waves 9, unnoticed False, moved by hand 0, lost 0
+PASS  Their trench is done and paid  ($26430, days 3, Corvus 55% to 49%)
+FAIL  back at Dry Lake
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  nothing left behind
+PASS  no errors  (0)
+1 FAILED
