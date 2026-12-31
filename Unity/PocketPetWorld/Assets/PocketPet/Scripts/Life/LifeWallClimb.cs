@@ -9,7 +9,7 @@ namespace PocketPet
     {
         const float WallGap = 0.36f, WallHalf = 1.5f, WallEye = 1.35f, WallBack = 0.9f;
 
-        bool onWall; int wallPart;                      // 0 climbing, 1 pulling yourself up over the edge
+        bool onWall; int wallPart;                      // 0 climbing, 1 pulling yourself up over the edge, 2 round something that sticks out
         Vector3 wallInto; float wallWent, wallAsked = -9; Vector3 wallAskedAt;
         GunProbe.Look wallLook; float wallLookAt = -9;   // the wall as last seen
         Vector3 mantleFrom, mantleTo, mantleEdge; float mantleAt, mantleTime, mantleOut;
@@ -112,6 +112,7 @@ namespace PocketPet
         void WallMove(float dt)
         {
             if (wallPart == 1) { MantleMove(dt); return; }
+            if (wallPart == 2) { RoundMove(dt); return; }
             var t = You.transform; var p = t.position; var side = Vector3.Cross(Vector3.up, wallInto);
             var stick = Hud.Stick != null ? Hud.Stick.Value : Vector2.zero; if (stick.sqrMagnitude < 0.03f) stick = Vector2.zero;
             float quick = You.Run ? 1.55f : 1, x = stick.x * 1.35f * quick, y = stick.y * 1.55f * quick;
@@ -123,7 +124,7 @@ namespace PocketPet
             if (y > 0)
             {
                 // Something sticks out over your head further than you could lean round.
-                if (N(-0.25f, 0.25f, 1.95f, 2.45f) < body - 0.55f) { if (RoundTheLip(p, feet)) return; y = 0; }
+                if (N(-0.25f, 0.25f, 1.95f, 2.45f) < body - 0.55f) { if (RoundTheLip(p, feet)) return; AskRound(p); y = 0; }
                 if (TopEdge(w, off, feet, body, out float edge))
                 {
                     var over = p; over.y = edge; RoofMap.Look(over + wallInto * 1.5f);
@@ -206,6 +207,47 @@ namespace PocketPet
                 var edge = rim + wallInto * 0.08f; edge.y = lip; StartMantle(edge, wallInto, land); mantleOut = d + 0.2f; mantleTime += d * 0.3f; return true;
             }
             return false;
+        }
+
+        // ---------- Round an awning ----------
+
+        Vector3 roundFrom, roundLip; float roundAsked = -9, roundAt, roundTime, roundOut, roundUp;
+
+        /// An awning, a sign or a balcony over your head, and the wall goes on above it: a wider picture from further
+        /// back says how far it sticks out and where there's room for you on the wall again.
+        void AskRound(Vector3 p)
+        {
+            if (Time.time - roundAsked < 0.5f) return;
+            const float Back = 2.3f, Up = 3.6f, Tall = 2.6f; float feet = p.y; var into = wallInto;
+            if (!GunProbe.AskWall(p - into * Back + Vector3.up * Up, into, Tall, look =>
+            {
+                if (!onWall || wallPart != 0 || (You.transform.position - p).sqrMagnitude > 0.04f) return;
+                float D(float y) => Near(look, -0.3f, 0.3f, y, y);
+                const float Row = 0.16f;
+                for (float up = 2; up < 4.2f; up += Row)
+                {
+                    int rows = 0, wall = 0; bool room = true;
+                    for (float y = up; y < up + 1.9f && room; y += Row) { float d = D(feet + y); rows++; room = d > Back - 0.1f; if (d < Back + 1.1f) wall++; }
+                    if (!room || wall < rows * 0.6f) continue;
+                    float near = 99, lip = up; for (float y = 1.5f; y < up; y += Row) { float d = D(feet + y); if (d < near - 0.02f) { near = d; lip = y; } }
+                    if (near < 0.2f) return;        // further than anyone could reach round
+                    roundFrom = p; roundOut = Mathf.Max(0, Back - near) + 0.4f; roundUp = up + 0.1f; roundLip = p - into * (Back - near) + Vector3.up * (lip + 0.1f);
+                    roundAt = 0; roundTime = 0.4f + 0.35f * roundOut + 0.4f * roundUp; wallPart = 2; return;
+                }
+            })) return;
+            roundAsked = Time.time;
+        }
+
+        /// Out to its edge, up past it by the hands, and back in to the wall.
+        void RoundMove(float dt)
+        {
+            roundAt = Mathf.Min(1, roundAt + dt / roundTime); float k = roundAt;
+            float Ease(float a, float b) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, k));
+            var p = roundFrom - wallInto * roundOut * Ease(0, 0.25f) * (1 - Ease(0.75f, 1)) + Vector3.up * roundUp * Ease(0.18f, 0.8f);
+            You.transform.position = upLast = p; You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(wallInto), 1 - Mathf.Exp(-dt * 12));
+            var side = Vector3.Cross(Vector3.up, wallInto) * 0.25f; ClimbPose.On(You.Look).Hang(roundLip - side, roundLip + side, wallInto, k > 0.1f && k < 0.72f);
+            Rig.EyesBack = -wallInto * 0.34f;
+            if (k >= 1) { wallPart = 0; wallLookAt = wallAsked = roundAsked = -9; Sfx("footstep_concrete_00" + Random.Range(0, 5), 0.3f); }
         }
 
         /// Somewhere to stand just past the edge you're hanging from.

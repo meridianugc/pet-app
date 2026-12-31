@@ -1,0 +1,13 @@
+highway I-10 East, half 5
+ramp Exit 18, half 3.5
+  1430-highway-right: way 190 m, stop at 107, behind False, arrived after 9.5 s
+ok    1430-highway-right: tank 100, paid $87, full after 21.3 s, gone after 36.7 s, truck True, closest 0.65 m, biggest hop 0.00 m
+  1440-highway-left: way 190 m, stop at 107, behind False, arrived after 9.5 s
+ok    1440-highway-left: tank 100, paid $87, full after 21.4 s, gone after 36.8 s, truck True, closest 0.65 m, biggest hop 0.00 m
+  1450-ramp: way 190 m, stop at 87, behind True, arrived after 8.6 s
+ok    1450-ramp: tank 100, paid $87, full after 20.5 s, gone after 34.1 s, truck True, closest 3.11 m, biggest hop 0.03 m
+  1460-dunes: way 72 m, stop at 71, behind True, arrived after 6.7 s
+ok    1460-dunes: tank 100, paid $87, full after 20.4 s, gone after 45.1 s, truck True, closest 3.18 m, biggest hop 0.13 m
+  1470-garage: on foot, arrived after 0.3 s
+ok    1470-garage: tank 100, paid $87, full after 11.0 s, gone after 18.4 s, truck False, closest 99.00 m, biggest hop 0.00 m
+done

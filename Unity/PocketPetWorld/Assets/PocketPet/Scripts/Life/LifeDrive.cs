@@ -39,6 +39,7 @@ namespace PocketPet
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
             Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
+            Dash.Paddle = by => { if (MyCar != null) MyCar.Shift(by); };
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Dash.RadioTap += RadioNext; Dash.RadioHold += RadioDial;
@@ -323,6 +324,9 @@ namespace PocketPet
             }
         }
 
+        /// Tests: how it was, with the engine pushing against the brakes.
+        public static bool BothPedals;
+
         void DriveTick()
         {
             if (liftBusy || tucking) { MyCar.Throttle = MyCar.Brake = MyCar.Steer = 0; return; }
@@ -334,6 +338,8 @@ namespace PocketPet
             {
                 if (b > 0 && MyCar.Speed < 0.3f) { reverseHold += Time.deltaTime; if (reverseHold > 0.45f) { reverseGear = true; reverseHold = 0; } }
                 else reverseHold = 0;
+                // Brakes win: with a thumb on both pedals the engine used to push against them. (Drifting wants both.)
+                if (b > 0.05f && !MyCar.Park && !BothPedals) { g = 0; Dash.StopNitro(); }
                 MyCar.Throttle = g; MyCar.Brake = b;
             }
             else

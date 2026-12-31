@@ -181,18 +181,6 @@ namespace PocketPet
 
             public int HorsesNow => Mathf.RoundToInt(Hp * PowerX * Pace * Pace * Pace);
             public int TorqueNow => Mathf.RoundToInt(Torque * TorqueX * Pace * Pace);
-
-            /// How hard it stops, m/s2: sticky tires help, weight doesn't.
-            /// Big brakes and sticky tires add less the more there is already, so a car with every part still stops like itself.
-            public float Stopping
-            {
-                get
-                {
-                    if (!Real) return 14 * BrakePower;
-                    float hold = Mathf.Sqrt(Grip) * Mathf.Pow(3400 / Mathf.Max(Weight * WeightX, 1500), 0.22f);
-                    return 14 * Mathf.Pow(BrakePower, 0.3f) * Mathf.Max(hold < 1.1f ? hold : 1.1f + (hold - 1.1f) * 0.6f, 0.78f);
-                }
-            }
         }
     }
 }

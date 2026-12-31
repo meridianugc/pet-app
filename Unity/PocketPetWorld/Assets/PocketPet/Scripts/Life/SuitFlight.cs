@@ -15,6 +15,7 @@ namespace PocketPet
         public Vector3 Pos, Vel;
         public float Yaw, Pitch, Bank;          // the body's heading, how far up its path points, and how far it leans into a turn
         public float Heat, Thrust;              // both 0 to 1
+        public float Weak = 1;                  // less than 1 with a dead wing: how much of its speed is left
         public float Stagger;                   // seconds left of being knocked about
         /// The cell got too hot: no jets until it has cooled.
         public bool Locked { get; private set; }
@@ -91,7 +92,7 @@ namespace PocketPet
             float dy = Mathf.Clamp(off * 3.4f, -turn, turn) * dt, dp = Mathf.Clamp(offUp * 3.4f, -turn, turn) * dt;
             yaw += dy; pitch = Mathf.Clamp(pitch + dp, -84, 80);
             float goal = Mathf.Lerp(46, Top, Mathf.InverseLerp(0.35f, 1, h.Rim ? 1 : h.Stick.y)), slope = Mathf.Sin(pitch * Mathf.Deg2Rad);
-            goal = Mathf.Min(Dive, goal - slope * (slope > 0 ? 22 : 30));
+            goal = Mathf.Min(Dive, goal * Weak - slope * (slope > 0 ? 22 : 30));
             v = Mathf.MoveTowards(v, goal, dt * (v < goal ? Mathf.Lerp(40, 12, v / Top) : 13)); v += -G * slope * 0.35f * dt;
             float c = Mathf.Cos(pitch * Mathf.Deg2Rad), y = yaw * Mathf.Deg2Rad; Vel = new Vector3(Mathf.Sin(y) * c, slope, Mathf.Cos(y) * c) * v; Pos += Vel * dt;
             Yaw = yaw; Pitch = pitch; Bank = Mathf.Lerp(Bank, Mathf.Clamp(off * 1.7f, -68, 68), 1 - Mathf.Exp(-dt * 4));

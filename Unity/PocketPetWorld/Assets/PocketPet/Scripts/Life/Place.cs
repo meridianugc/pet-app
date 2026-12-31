@@ -50,14 +50,14 @@ namespace PocketPet
             float away = Away(me);
             if (near == null)
             {
-                if (away > Range) return false;
+                if (away > Range || leaving.Exists(l => l.Of == this)) return false;
                 near = Holder(root, Id + " near"); filed = 0;
                 steps.Push(Near(near));
             }
             else if (away > Range + Linger) { TakeDown(); return true; }
             if (steps.Count == 0) return false;
             var clock = Stopwatch.StartNew();
-            double room = away < AtOnce ? double.MaxValue : away < Hurry ? 5 : 2;
+            double room = away < AtOnce && !Gentle ? double.MaxValue : away < Hurry ? 5 : 2;
             bool more;
             do more = Step(); while (more && clock.Elapsed.TotalMilliseconds < room);
             // Small things stay hidden from afar while the rest goes up.
@@ -78,13 +78,35 @@ namespace PocketPet
         void TakeDown()
         {
             steps.Clear();
-            foreach (var f in near.GetComponentsInChildren<MeshFilter>(true))
-                if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) UnityEngine.Object.Destroy(f.sharedMesh);
-            foreach (var o in Own) if (o != null) UnityEngine.Object.Destroy(o);
-            Own.Clear();
-            UnityEngine.Object.Destroy(near.gameObject);
-            near = null;
-            PerfLog.Did("took down " + Id);
+            var all = near.GetComponentsInChildren<Transform>(true);
+            leaving.Add(new Leaving { Of = this, All = all, Left = all.Length, Own = Own.ToArray() });
+            Own.Clear(); near = null;
+            PerfLog.Did("taking down " + Id);
+        }
+
+        /// In the air, and for a few seconds after, nothing goes up all in one go: at 230 mph the next place is
+        /// always "right here", and putting it up in one frame stops the game.
+        public static bool Gentle => Time.time < gentleTill;
+        public static void InTheAir() => gentleTill = Time.time + 8;
+        static float gentleTill = -1;
+
+        class Leaving { public Place Of; public Transform[] All; public int Left; public UnityEngine.Object[] Own; }
+        static readonly List<Leaving> leaving = new List<Leaving>();
+
+        /// What's been left behind goes a few things each frame, the innermost first. Returns true while there's more.
+        public static bool Clear()
+        {
+            if (leaving.Count == 0) return false;
+            var l = leaving[0]; var clock = Stopwatch.StartNew();
+            for (int n = 0; l.Left > 0 && n < 40 && clock.Elapsed.TotalMilliseconds < 1.5; n++)
+            {
+                var t = l.All[--l.Left]; if (t == null) continue;
+                if (t.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) UnityEngine.Object.Destroy(f.sharedMesh);
+                UnityEngine.Object.Destroy(t.gameObject);
+            }
+            if (l.Left > 0) return true;
+            foreach (var o in l.Own) if (o != null) UnityEngine.Object.Destroy(o);
+            leaving.RemoveAt(0); PerfLog.Did("took down " + l.Of.Id); return true;
         }
 
         static Transform Holder(Transform root, string name)
@@ -103,6 +125,6 @@ namespace PocketPet
         void FarPlaces() { foreach (var p in Places) p.BuildFar(root); }
 
         /// One place at a time, so two never share a frame.
-        public void PlaceTick(Vector3 me) { foreach (var p in Places) if (p.Tick(root, me)) return; }
+        public void PlaceTick(Vector3 me) { if (PocketPet.Place.Clear()) return; foreach (var p in Places) if (p.Tick(root, me)) return; }
     }
 }
