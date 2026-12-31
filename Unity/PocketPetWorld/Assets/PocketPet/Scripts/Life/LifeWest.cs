@@ -48,7 +48,7 @@ namespace PocketPet
             if (!there && gap < 260 && WestDive.InTube(me.x, me.z, out _) && WestDive.In(me) > WestDive.Out && me.y < 2) { while (!westWhole && Advance(westSteps)) { } CrossOver(land, WestDive.By); moved = there = true; me += WestDive.By; }
             else if (there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); WestPeopleTick(false, me); WestSittersTick(false, me); WestSkiTick(false, me); StudioTick(false, me); OddJobsTick(false, me); return true; }
             // Coming up to the tunnel, what stands at its far end goes up first.
-            var at = there ? me : West.W(West.TubeX, 0, West.PortalZ - 20); float budget = there ? 2.6f : 2;
+            var at = there ? me : West.W(West.TubeX, 0, West.PortalZ - 20); float budget = there ? westWhole ? 2.6f : 8 : gap < 350 ? 7 : 3;
             westClock.Restart(); float t0 = Time.realtimeSinceStartup;
             while (westSteps.Count > 0 && westClock.Elapsed.TotalMilliseconds < budget) { double was = westClock.Elapsed.TotalMilliseconds; Advance(westSteps); if (Shooting) SlowStep("land: " + Town.WestStage, (float)(westClock.Elapsed.TotalMilliseconds - was)); }
             if (westWhole || there) WestParcelsTick(at, there, budget);
@@ -85,7 +85,7 @@ namespace PocketPet
             WestUp = up; if (gone != null) Town.ParcelDown(gone);
             var now = Next(); if (now == null) return;
             // The closer the missing piece, the more of the frame it gets. It never waits for a kit being worked out: that's on another core.
-            budget = best < 30 ? 9 : best < 110 ? 6 : budget;
+            budget = Mathf.Max(budget, best < 30 ? there ? 9 : 5 : best < 110 ? there ? 6 : 4 : 0);
             Pace.Aside = !AsideOff; Pace.Waiting = false;
             try
             {

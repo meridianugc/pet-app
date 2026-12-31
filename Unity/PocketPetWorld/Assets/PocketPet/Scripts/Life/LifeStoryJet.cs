@@ -38,10 +38,16 @@ namespace PocketPet
                     if (f.TouchSink > 5.6f || f.TouchPitch < -9 && f.TouchSink > 2.6f) { JetCrash("You hit the ground too hard"); return; } if (Mathf.Abs(f.TouchBank) > 26) { JetCrash("A wing tip caught the ground"); return; } if (slope > 0.25f) { JetCrash("You flew into the hillside"); return; }
                     PlayClip(CarSound.Clip("skid"), 0.4f); Haptics.Hit(0.4f); flyShake = Mathf.Max(flyShake, 0.3f + f.TouchSink * 0.15f); foreach (int e in new[] { -1, 1 }) Bullets.Burst(f.Pos + Quaternion.Euler(0, f.Yaw, 0) * new Vector3(e * 2.2f, 0.1f, -1), Vector3.up, -a, Bullets.Kind.Soft, 3);
                 }
-                if (f.Pos.y - flyGround < 5 && f.V > 6 && Abroad.CarBlocked(new Vector2(f.Pos.x, f.Pos.z), false)) { JetCrash("You hit something"); return; }
+                if (f.Pos.y - flyGround < 5 && f.V > 6 && JetBlocked(f)) { JetCrash("You hit something"); return; }
             }
             flyAloft = f.OnGround ? 0 : flyAloft + dt; PosePlane(0, dt); Abroad.Feet = flyGround; You.transform.position = new Vector3(f.Pos.x, 0, f.Pos.z);
             flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.6f); if (f.Shake > 0.05f) Haptics.Rumble(f.Shake * 0.5f, f.Stalled ? 14 : 9); FlyCamera(dt); FlyEngine(dt); FlyHudTick(dt);
+        }
+
+        /// Rolling out across the desert she brushes a bush or a lone Joshua tree aside: only walls, rocks and planes stop her there.
+        bool JetBlocked(FlightModel f)
+        {
+            var q = new Vector2(f.Pos.x, f.Pos.z); if (!Abroad.CarBlocked(q, false)) return false; var l = Abroad.At(q); return !f.OnGround || l == null || l.OnWater(q) || Abroad.ByPlane(q) || l.Hit(q, f.Pos.y + 1, 1.6f);
         }
 
         void JetCrash(string why)

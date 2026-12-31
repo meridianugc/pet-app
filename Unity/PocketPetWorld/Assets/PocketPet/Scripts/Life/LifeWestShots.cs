@@ -222,7 +222,7 @@ namespace PocketPet
             You.Place(MyCar.DriverDoor, 0); yield return null; if (!InCar) EnterCar(); Hud.CloseModal(); Rig.Snap(); yield return new WaitForSecondsRealtime(1);
         }
 
-        class WestRun { public float Clock, Jolt, CamJolt, Drop, Moved; public int Hops, Late, Frames; public string JoltAt = "", LateAt = ""; public readonly List<float> Slow = new List<float>(); }
+        class WestRun { public float Clock, Jolt, CamJolt, Drop, Moved; public int Hops, Late, Frames; public float LateLast; public string JoltAt = "", LateAt = ""; public readonly List<float> Slow = new List<float>(); }
 
         /// Follows a line of points at up to `top`, the way a careful person would.
         IEnumerator WestFollow(List<Vector3> line, float top, WestRun r, Func<string, float, IEnumerator> snap, List<(float at, string name)> shots, Action<string> note)
@@ -235,7 +235,7 @@ namespace PocketPet
                 // The line is written in the West's own metres; at home the same road lies one tunnel over.
                 Vector3 off = Abroad.Here == null ? -WestDive.By : Vector3.zero, p = MyCar.transform.position; var to = line[k] + off; var from = line[k - 1] + off; float dt = Time.deltaTime; r.Clock += dt; r.Frames++;
                 var flat = new Vector2(to.x - p.x, to.z - p.z); if (flat.magnitude < 7) { k++; still = 0; best = 1e9f; continue; }
-                var dir = to - from; dir.y = 0; float len = dir.magnitude; dir /= Mathf.Max(len, 0.01f); float along = Mathf.Clamp(Vector3.Dot(p - from, dir), 0, len);
+                var dir = to - from; dir.y = 0; float len = dir.magnitude; dir /= Mathf.Max(len, 0.01f); float along = Mathf.Clamp(Vector3.Dot(p - from, dir), 0, len); if (k == line.Count - 1 && along > len - 7) break;
                 float ahead = 9 + Mathf.Abs(MyCar.Speed) * 0.45f; int j = k; var aim = to; float left = ahead - (len - along); while (left > 0 && j + 1 < line.Count) { var seg = line[j + 1] - line[j]; seg.y = 0; if (left < seg.magnitude) { aim = line[j] + off + seg.normalized * left; break; } left -= seg.magnitude; aim = line[++j] + off; }
                 if (left <= 0) aim = from + dir * Mathf.Min(along + ahead, len); aim.y = p.y;
                 Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); float max = Mathf.Abs(Dash.ShotSteer) > 0.5f ? 11 : top;
@@ -250,7 +250,7 @@ namespace PocketPet
                 float jolt = Mathf.Abs(flatStep - Mathf.Abs(MyCar.Speed) / 30); if (jolt > r.Jolt && r.Frames > 5) { r.Jolt = jolt; var s1 = West.S(now.x, now.z); r.JoltAt = $"{s1.x:0},{s1.y:0}"; }
                 r.Drop = Mathf.Max(r.Drop, Mathf.Abs(stepped.y)); r.CamJolt = Mathf.Max(r.CamJolt, (Rig.Cam.transform.position - camWas - hop).magnitude - speed / 30); done += flatStep; r.Moved += flatStep;
                 was = now; camWas = Rig.Cam.transform.position; land = there;
-                if (there) foreach (var q in Town.WestParcels) if (!q.Ready && q.Up > 200 && q.Far(now) < Mathf.Min(q.Up * 0.5f, 200)) { r.Late++; if (r.LateAt.Length < 300 && !r.LateAt.Contains(q.Name)) r.LateAt += q.Name + " at " + q.Far(now).ToString("0") + " m; "; }
+                if (there) foreach (var q in Town.WestParcels) if (!q.Ready && q.Up > 200 && q.Far(now) < Mathf.Min(q.Up * 0.5f, 200)) { r.Late++; r.LateLast = done; if (r.LateAt.Length < 300 && !r.LateAt.Contains(q.Name)) r.LateAt += q.Name + " at " + q.Far(now).ToString("0") + " m; "; }
                 if (done > next) { next += 200; var s2 = West.S(now.x, now.z); note($"  {done,5:0} m  {(there ? "shore " + s2.x.ToString("0") + "," + s2.y.ToString("0") : "home " + now.x.ToString("0") + "," + now.z.ToString("0"))}  height {now.y:0.0}  {speed:0} m/s  {HeldMB()} MB  pieces up {WestUp}  slowest step {WestWorst:0.0} ms"); WestWorst = 0; }
                 while (shots != null && shots.Count > 0 && done > shots[0].at) { Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; MyCar.Stop(); Dash.ShotGas = 0; Dash.ShotSteer = 0; Vector3 heldAt = MyCar.transform.position; var heldTurn = MyCar.transform.rotation; yield return snap(shots[0].name, 1f); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(heldAt, heldTurn); shots.RemoveAt(0); Time.captureDeltaTime = 1 / 30f; was = MyCar.transform.position; camWas = Rig.Cam.transform.position; land = Abroad.Here != null; }
             }
@@ -277,7 +277,7 @@ namespace PocketPet
             r = new WestRun(); yield return WestFollow(WestLane(-1780, true), 38, r, snap, new List<(float, string)> { (700, "1770-heading-back"), (1750, "1771-pier-ahead"), (2200, "1772-into-the-tunnel"), (2700, "1773-home-again") }, note); Sum("home, fast", r);
             for (int i = 0; i < 90; i++) yield return null; note($"back at Pinecrest: {(Abroad.Here == null ? "PASS home" : "FAIL still over there")}, {HeldMB()} MB");
             var slow = new List<string>(); foreach (var kv in WestSlow) slow.Add($"{kv.Value,6:0.0} ms  {kv.Key}"); slow.Sort(); slow.Reverse(); note("longest single steps:"); foreach (var l in slow) note("  " + l);
-            void Sum(string what, WestRun q) => note($"{(q.Hops == 0 && q.Late == 0 && q.Jolt < 0.6f ? "PASS" : "FAIL")}  {what}: {q.Moved:0} m in {q.Clock:0} s, stuck {q.Hops}, biggest jolt {q.Jolt:0.00} m at {q.JoltAt}, camera {q.CamJolt:0.00} m, biggest drop in a frame {q.Drop:0.00} m, late pieces {q.Late} {q.LateAt}");
+            void Sum(string what, WestRun q) => note($"{(q.Hops == 0 && q.Late == 0 && q.Jolt < 0.6f ? "PASS" : "FAIL")}  {what}: {q.Moved:0} m in {q.Clock:0} s, stuck {q.Hops}, biggest jolt {q.Jolt:0.00} m at {q.JoltAt}, camera {q.CamJolt:0.00} m, biggest drop in a frame {q.Drop:0.00} m, late pieces {q.Late}, the last one {q.LateLast:0} m along, {q.LateAt}");
         }
 
         /// Is any shape over there missing? Shapes shared by many copies must never be freed with one piece.
