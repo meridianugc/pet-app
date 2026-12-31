@@ -1,0 +1,46 @@
+bratislava: reading the shapes; fences 7804 m, walls cut to their outline: 0
+bratislava: 53319 shapes, 50914k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 19 s
+  edges tried: 66291 on foot, 66291 by car
+PASS  bratislava, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    5070 m2, x -18551..-18469 z -38267..-38205, one spot (-18551, -38267)
+    4831 m2, x -18683..-18598 z -38163..-38106, one spot (-18682, -38162)
+    4822 m2, x -18307..-18229 z -38165..-38103, one spot (-18307, -38165)
+    4683 m2, x -18429..-18352 z -38267..-38206, one spot (-18428, -38266)
+    4551 m2, x -18682..-18599 z -38264..-38209, one spot (-18681, -38263)
+    4546 m2, x -18306..-18230 z -38266..-38206, one spot (-18306, -38266)
+    4317 m2, x -18189..-18118 z -38165..-38104, one spot (-18188, -38164)
+    4242 m2, x -18548..-18472 z -38162..-38106, one spot (-18548, -38162)
+    4162 m2, x -18189..-18117 z -38059..-38001, one spot (-18189, -38059)
+    4067 m2, x -18549..-18472 z -38057..-38004, one spot (-18548, -38056)
+    4057 m2, x -18188..-18119 z -38266..-38207, one spot (-18187, -38265)
+    3938 m2, x -18428..-18352 z -37866..-37814, one spot (-18428, -37866)
+    3811 m2, x -18306..-18231 z -37866..-37815, one spot (-18305, -37865)
+    3686 m2, x -18427..-18353 z -37959..-37909, one spot (-18427, -37959)
+    3563 m2, x -18305..-18232 z -37959..-37910, one spot (-18304, -37958)
+    3386 m2, x -18187..-18119 z -37865..-37815, one spot (-18187, -37865)
+    3154 m2, x -18186..-18120 z -37958..-37910, one spot (-18186, -37958)
+PASS  bratislava, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    5070 m2, x -18551..-18469 z -38267..-38205, one spot (-18551, -38267)
+    4831 m2, x -18683..-18598 z -38163..-38106, one spot (-18682, -38162)
+    4822 m2, x -18307..-18229 z -38165..-38103, one spot (-18307, -38165)
+    4683 m2, x -18429..-18352 z -38267..-38206, one spot (-18428, -38266)
+    4551 m2, x -18682..-18599 z -38264..-38209, one spot (-18681, -38263)
+    4546 m2, x -18306..-18230 z -38266..-38206, one spot (-18306, -38266)
+    4317 m2, x -18189..-18118 z -38165..-38104, one spot (-18188, -38164)
+    4242 m2, x -18548..-18472 z -38162..-38106, one spot (-18548, -38162)
+    4162 m2, x -18189..-18117 z -38059..-38001, one spot (-18189, -38059)
+    4067 m2, x -18549..-18472 z -38057..-38004, one spot (-18548, -38056)
+    4057 m2, x -18188..-18119 z -38266..-38207, one spot (-18187, -38265)
+    3938 m2, x -18428..-18352 z -37866..-37814, one spot (-18428, -37866)
+    3811 m2, x -18306..-18231 z -37866..-37815, one spot (-18305, -37865)
+    3686 m2, x -18427..-18353 z -37959..-37909, one spot (-18427, -37959)
+    3563 m2, x -18305..-18232 z -37959..-37910, one spot (-18304, -37958)
+    3386 m2, x -18187..-18119 z -37865..-37815, one spot (-18187, -37865)
+    3154 m2, x -18186..-18120 z -37958..-37910, one spot (-18186, -37958)
+PASS  bratislava, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

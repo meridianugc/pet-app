@@ -1,0 +1,21 @@
+Bern built in 67.9 s, longest frame 2068 ms, 2.19 GB used, 728 MB reserved
+    16 of 16 doors, counters and map spots can be reached
+    spot Federal Palace: 10,-70
+    spot Bern Minster: -110,24
+    spot The Clock Tower: 10,-170
+    spot Granary: 132,-68
+    spot Bear Park: 416,96
+    spot Gurten: 600,-200
+    spot The steps into the Aare: 330,56
+    spot Bern Hauptbahnhof: -240,-20
+    spot Bern: 50,-1012
+ok    The steps into the Aare: you can stand there (0.0)
+ok    Onion market night is open at 23.5
+ok    Onion market night: 30 people after 30 s, 3 lights
+ok    Onion market night: you move to the beat
+ok    Onion market night: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.18 GB used, 791 MB reserved at the end, worst street step 1057 ms
+PASS

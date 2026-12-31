@@ -1,4 +1,4 @@
-Bucharest built in 148.5 s, longest frame 3074 ms, 2.44 GB used, 745 MB reserved
+Bucharest built in 145.7 s, longest frame 2966 ms, 2.45 GB used, 745 MB reserved
     48 of 48 doors, counters and map spots can be reached
     spot Union Square fountains: -144,-108
     spot Caru' cu Bere: -52,-68
@@ -45,11 +45,11 @@ ok    room by candle 6
 ok    all seven lit
 ok    the slide tower has a deck
 ok    off you go
-FAIL  down in 0.0 s
+ok    down in 30.1 s
 ok    the red one's there
 ok    you're in it
 ok    the clock runs
-ok    up at the lake in 4:46.4
+ok    up at the lake in 4:48.4
 ok    the boat's there
 ok    aboard
 ok    ashore on the island
@@ -67,9 +67,9 @@ ok    there's room at the edge
 ok    you jumped
 ok    you came down somewhere you can stand
 ok    Lipscani, the corner is open at 23.5
-ok    Lipscani, the corner: 30 people after 30 s, 3 lights
+ok    Lipscani, the corner: 30 people after 29 s, 3 lights
 ok    Lipscani, the corner: you move to the beat
-ok    Lipscani, the corner: nobody has grown (1.64 m to the head)
+ok    Lipscani, the corner: nobody has grown (1.63 m to the head)
 ok    Island of Roses is open at 23.5
 ok    Island of Roses: 36 people after 36 s, 3 lights
 ok    Island of Roses: you move to the beat
@@ -77,9 +77,9 @@ ok    Island of Roses: nobody has grown (1.64 m to the head)
 ok    Night under the palms is open at 23.5
 ok    Night under the palms: 40 people after 40 s, 3 lights
 ok    Night under the palms: you move to the beat
-ok    Night under the palms: nobody has grown (1.63 m to the head)
+ok    Night under the palms: nobody has grown (1.65 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.45 GB used, 864 MB reserved at the end, worst street step 2096 ms
-FAILED: 2
+2.43 GB used, 847 MB reserved at the end, worst street step 2041 ms
+FAILED: 1

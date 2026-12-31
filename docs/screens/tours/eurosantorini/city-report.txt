@@ -1,4 +1,4 @@
-Santorini built in 122.5 s, longest frame 2208 ms, 2.29 GB used, 746 MB reserved
+Santorini built in 96.1 s, longest frame 1669 ms, 2.30 GB used, 746 MB reserved
     33 of 33 doors, counters and map spots can be reached
     spot The cathedral of Fira: -247,40
     spot The old market: -247,-62
@@ -28,27 +28,27 @@ ok    ashore on the volcano (-46.2)
 ok    the crater steams
 ok    on the jumping rock (-39.0)
 ok    you jumped
-ok    in clean, 53
+ok    in clean, 38
 ok    and out at the tables (-46.4)
 ok    they clap for the sun
 ok    the Nefeli's at the quay
-FAIL  you walk aboard
+ok    you walk aboard (at -507.2, -164.5)
 ok    cast off
-FAIL  into the mist
-ok    Athens comes out of the mist, longest frame 360 ms
-FAIL  tied up at Piraeus, still aboard
+ok    into the mist
+ok    Athens comes out of the mist, longest frame 298 ms
+ok    tied up at Piraeus, still aboard
 ok    The Koo courtyard is open at 23.5
 FAIL  The Koo courtyard: 0 people after 60 s, 0 lights
-FAIL  The Koo courtyard: you move to the beat (you at (-18940.63, 0.00, -31893.85), floor (-14465.00, 0.04, -31124.00), still 0.0 s)
+FAIL  The Koo courtyard: you move to the beat (you at (-14465.00, 0.00, -31129.40), floor (-14465.00, 0.04, -31124.00), still 0.0 s)
 FAIL  The Koo courtyard: nobody has grown (0.00 m to the head)
 ok    Black Sand beach bar is open at 19.5
 FAIL  Black Sand beach bar: 0 people after 60 s, 0 lights
-FAIL  Black Sand beach bar: you move to the beat (you at (-19013.50, 0.00, -31844.10), floor (-13676.00, -46.74, -31500.00), still 0.0 s)
+FAIL  Black Sand beach bar: you move to the beat (you at (-13672.01, 0.00, -31494.01), floor (-13676.00, -46.74, -31500.00), still 0.0 s)
 FAIL  Black Sand beach bar: nobody has grown (0.00 m to the head)
 ok    Sunset on the castle is open at 21.5
 FAIL  Sunset on the castle: 0 people after 60 s, 0 lights
 FAIL  Sunset on the castle: you move to the beat (you at (-14785.58, 0.00, -30428.31), floor (-14783.00, 4.04, -30432.00), still 0.0 s)
 FAIL  Sunset on the castle: nobody has grown (0.00 m to the head)
 ok    the party stays behind
-1.98 GB used, 806 MB reserved at the end, worst street step 989 ms
-FAILED: 12
+2.00 GB used, 804 MB reserved at the end, worst street step 991 ms
+FAILED: 9
