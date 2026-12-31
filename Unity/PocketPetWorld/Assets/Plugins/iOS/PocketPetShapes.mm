@@ -88,6 +88,10 @@ static id Shared(id self, SEL how, NSUInteger length, MTLResourceOptions options
 /// good if it didn't last (PerfLog.ShareWhenReady).
 extern "C" void PocketPetShareSmallShapes(int share)
 {
+#if TARGET_OS_SIMULATOR
+    // The simulator has no blocks that both chips can see: asking for one ends the game.
+    return;
+#endif
     on = share != 0;
     if (engines) return;
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
