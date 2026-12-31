@@ -1,5 +1,6 @@
-wallscanwest4
-wallscanwest5
-wallscanwest7
-wallscanwest
-# alongside walls again after the new detail
+westla
+westcity
+westlook
+weststeps
+westmem
+# alongside weight of the new detail
