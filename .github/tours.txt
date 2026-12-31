@@ -1,6 +1,6 @@
 westla
+westlots
 westcity
 westlook
 weststeps
-westmem
-# alongside weight of the new detail
+# [alongside] weight after lighter shadows
