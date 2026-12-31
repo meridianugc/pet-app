@@ -1,4 +1,3 @@
-eurodubai
-eurokrakow
-euromadrid
-euroseville
+euroibiza
+eurobarcelona
+euronewyork
