@@ -1,43 +1,19 @@
 west7: reading the shapes; fences 0 m, walls cut to their outline: 0
-west7: 139397 shapes, 108246k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west7: 139370 shapes, 108231k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 456 s
-  edges tried: 85193 on foot, 85193 by car
-FAIL  west7, on foot: 15 spots, about 26 m, where nothing you can see stops you
-  6.5 m at (13555.3, -10026.8), x 13555..13558 z -10029..-10027, by box [13555.2,-10029.1 2.6x2.6]
-  3.0 m at (13533.3, -10519.3), x 13533..13534 z -10521..-10518, by box [13524.0,-10522.8 9.5x8.0]
-  2.0 m at (13524.3, -10580.3), x 13524..13525 z -10581..-10580, by box [13524.0,-10581.0 9.5x8.0]
-  2.0 m at (13525.3, -10561.3), x 13524..13526 z -10562..-10561, by box [13524.0,-10561.6 9.5x8.0]
-  2.0 m at (13524.3, -10540.8), x 13524..13525 z -10542..-10540, by box [13524.0,-10542.2 9.5x8.0]
+  rules known after 398 s
+  edges tried: 85119 on foot, 85119 by car
+FAIL  west7, on foot: 3 spots, about 4 m, where nothing you can see stops you
   1.5 m at (13544.8, -10933.3), x 13545..13545 z -10934..-10933, by box [13544.4,-10935.6 3.2x3.2]
-  1.5 m at (13524.3, -10553.8), x 13524..13525 z -10555..-10554, by box [13524.0,-10561.6 9.5x8.0]
-  1.5 m at (13524.3, -10534.3), x 13524..13525 z -10535..-10534, by box [13524.0,-10542.2 9.5x8.0]
   1.5 m at (13554.8, -10033.3), x 13555..13555 z -10034..-10033, by box [13554.4,-10035.6 3.2x3.2]
-  1.0 m at (13530.3, -10573.3), x 13530..13531 z -10574..-10573, by box [13524.0,-10581.0 9.5x8.0]
-  1.0 m at (13533.3, -10480.3), x 13533..13534 z -10481..-10480, by box [13524.0,-10484.0 9.5x8.0]
-  0.5 m at (13545.3, -10926.8), x 13545..13546 z -10927..-10927, by box [13545.2,-10929.1 2.6x2.6]
-  0.5 m at (13531.3, -10541.8), x 13531..13532 z -10542..-10542, by box [13524.0,-10542.2 9.5x8.0]
-  0.5 m at (13533.3, -10524.8), x 13533..13534 z -10525..-10525, by box [13524.0,-10532.5 9.5x8.0]
-  0.5 m at (13524.3, -10483.8), x 13524..13525 z -10484..-10484, by box [13524.0,-10484.0 9.5x8.0]
+  0.5 m at (13531.3, -10530.8), x 13531..13532 z -10531..-10531, by box [13524.7,-10531.8 6.6x6.6]
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     7771950 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
     1210793 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
-FAIL  west7, by car: 15 spots, about 26 m, where nothing you can see stops you
-  6.5 m at (13555.3, -10026.8), x 13555..13558 z -10029..-10027, by box [13555.2,-10029.1 2.6x2.6]
-  3.0 m at (13533.3, -10519.3), x 13533..13534 z -10521..-10518, by box [13524.0,-10522.8 9.5x8.0]
-  2.0 m at (13524.3, -10580.3), x 13524..13525 z -10581..-10580, by box [13524.0,-10581.0 9.5x8.0]
-  2.0 m at (13525.3, -10561.3), x 13524..13526 z -10562..-10561, by box [13524.0,-10561.6 9.5x8.0]
-  2.0 m at (13524.3, -10540.8), x 13524..13525 z -10542..-10540, by box [13524.0,-10542.2 9.5x8.0]
+FAIL  west7, by car: 3 spots, about 4 m, where nothing you can see stops you
   1.5 m at (13544.8, -10933.3), x 13545..13545 z -10934..-10933, by box [13544.4,-10935.6 3.2x3.2]
-  1.5 m at (13524.3, -10553.8), x 13524..13525 z -10555..-10554, by box [13524.0,-10561.6 9.5x8.0]
-  1.5 m at (13524.3, -10534.3), x 13524..13525 z -10535..-10534, by box [13524.0,-10542.2 9.5x8.0]
   1.5 m at (13554.8, -10033.3), x 13555..13555 z -10034..-10033, by box [13554.4,-10035.6 3.2x3.2]
-  1.0 m at (13530.3, -10573.3), x 13530..13531 z -10574..-10573, by box [13524.0,-10581.0 9.5x8.0]
-  1.0 m at (13533.3, -10480.3), x 13533..13534 z -10481..-10480, by box [13524.0,-10484.0 9.5x8.0]
-  0.5 m at (13545.3, -10926.8), x 13545..13546 z -10927..-10927, by box [13545.2,-10929.1 2.6x2.6]
-  0.5 m at (13531.3, -10541.8), x 13531..13532 z -10542..-10542, by box [13524.0,-10542.2 9.5x8.0]
-  0.5 m at (13533.3, -10524.8), x 13533..13534 z -10525..-10525, by box [13524.0,-10532.5 9.5x8.0]
-  0.5 m at (13524.3, -10483.8), x 13524..13525 z -10484..-10484, by box [13524.0,-10484.0 9.5x8.0]
+  0.5 m at (13531.3, -10530.8), x 13531..13532 z -10531..-10531, by box [13524.7,-10531.8 6.6x6.6]
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     7771950 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
     1210793 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
@@ -45,14 +21,8 @@ PASS  west7, rails and center barriers: 0 stretches you can't see
   picture 2100: foot spot 1
   picture 2101: foot spot 2
   picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-30 FAILED
+  picture 2103: car spot 1
+  picture 2104: car spot 2
+  picture 2105: car spot 3
+6 FAILED
 done
