@@ -65,7 +65,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) for (int j = 0; j < 2; j++) { lit.Box(warm, c + V(-12 + i * 8, H - 0.2f, -4 + j * 8), V(3.6f, 0.08f, 0.4f), 0, 0.5f, true, true); }
             if (cars)
             {
-                for (int i = 0; i < 5; i++) { var p = c + V(-12.5f + i * 6.25f, 0, 3.6f); k.Cyl(Pt("#E7E2D6", 0.7f), p, 2.9f, 0.18f, 30); k.Ring(gold, p + V(0, 0.16f, 0), 2.9f, 0.04f, 30); SolidRound(new Vector2(p.x, p.z), 1.5f, 2.5f); ShowTruck(k, p + V(0, 0.18f, 0), 200 + i * 12, new[] { "#B5281E", "#F4F1E8", "#1F3E7A", "#22262B", "#C9772B" }[i], i); if (i < 4) Ropes(k, p + V(1.9f, 0, -3.4f), p + V(4.3f, 0, -3.4f)); SeatAt(p + V(-1.2f, 0, -4.4f), 10, Rest.Stand); if (i % 2 == 0) SeatAt(p + V(-0.2f, 0, -4.6f), 350, Rest.Stand); yield return null; }
+                for (int i = 0; i < 5; i++) { var p = c + V(-12.5f + i * 6.25f, 0, 3.6f); k.Cyl(Pt("#E7E2D6", 0.7f), p, 2.9f, 0.18f, 30); k.Ring(gold, p + V(0, 0.16f, 0), 2.9f, 0.04f, 30); SolidRound(new Vector2(p.x, p.z), 1.5f, 2.5f); ParkedCars.Put(new[] { "bl-hauler", "bl-suv", "bl-hauler", "bl-sprint", "bl-hauler" }[i], p + V(0, 0.18f, 0), 200 + i * 12, new[] { "#B5281E", "#F4F1E8", "#1F3E7A", "#E0A82B", "#C9772B" }[i]); if (i < 4) Ropes(k, p + V(1.9f, 0, -3.4f), p + V(4.3f, 0, -3.4f)); SeatAt(p + V(-1.2f, 0, -4.4f), 10, Rest.Stand); if (i % 2 == 0) SeatAt(p + V(-0.2f, 0, -4.6f), 350, Rest.Stand); yield return null; }
                 for (int i = 0; i < 5; i++) B(trim, -12.5f + i * 6.25f, 4.6f, D - 0.4f, 1.6f, 5, 0.06f);
             }
             else
@@ -76,13 +76,6 @@ namespace PocketPet
             }
             foreach (int e in new[] { -1, 1 }) { FairFlag(k, c + V(e * 17.6f, 0, -D - 1.4f), 9, hex, "#F4EEDC"); }
             var done = Done(k, lit, fronts, name); while (done.MoveNext()) yield return null;
-        }
-
-        /// A pickup on show: a long cab, a bed, big wheels, bright trim.
-        static void ShowTruck(Kit k, Vector3 at, float yaw, string hex, int n)
-        {
-            var q = Quaternion.Euler(0, yaw, 0); Vector3 P(float x, float y, float z) => at + q * V(x, y, z); void B(Material m, float x, float y, float z, float w, float h, float d) => k.Box(m, P(x, y, z), V(w, h, d), yaw, 0.5f, true, true); var paint = Pt(hex, 0.85f); var chrome = Pt("#D5D9DC", 0.9f); var glass = Pt("#1D2A33", 0.95f); var dark = Pt("#1B1C1E", 0.3f);
-            B(paint, 0, 0.78f, 0, 1.95f, 0.5f, 5.3f); B(paint, 0, 1.12f, 1.75f, 1.85f, 0.24f, 1.7f); B(paint, 0, 1.2f, 0.05f, 1.9f, 0.4f, 1.9f); B(glass, 0, 1.6f, 0, 1.66f, 0.5f, 1.65f); B(paint, 0, 1.88f, -0.05f, 1.68f, 0.09f, 1.5f); foreach (int e in new[] { -1, 1 }) { B(paint, e * 0.92f, 1.2f, -1.75f, 0.12f, 0.42f, 1.75f); foreach (float z in new[] { -1.65f, 1.65f }) { k.Tube(dark, P(e * 0.72f, 0.46f, z), P(e * 1.03f, 0.46f, z), 0.46f, 18); k.Tube(chrome, P(e * 1.02f, 0.46f, z), P(e * 1.045f, 0.46f, z), 0.28f, 14); B(dark, e * 0.99f, 0.95f, z, 0.08f, 0.12f, 1.15f); } B(chrome, e * 1.03f, 0.5f, 0, 0.12f, 0.07f, 1.9f); B(Shapes.Glow(Shapes.Hex("#FFF6DC")), e * 0.72f, 1.02f, 2.62f, 0.34f, 0.2f, 0.06f); B(Pt("#B5281E", 0.7f), e * 0.88f, 1.05f, -2.66f, 0.14f, 0.36f, 0.05f); B(paint, e * 1.08f, 1.42f, 0.75f, 0.24f, 0.18f, 0.1f); } B(paint, 0, 1.2f, -2.6f, 1.9f, 0.42f, 0.1f); B(dark, 0, 0.98f, 2.64f, 1.05f, 0.36f, 0.06f); for (int i = 0; i < 4; i++) B(chrome, 0, 0.86f + i * 0.08f, 2.68f, 1, 0.025f, 0.03f); B(chrome, 0, 0.6f, 2.72f, 1.95f, 0.18f, 0.16f); B(chrome, 0, 0.6f, -2.72f, 1.9f, 0.16f, 0.14f); if (n % 2 == 0) foreach (int e in new[] { -1, 1 }) k.Tube(chrome, P(e * 0.8f, 1.4f, -1), P(e * 0.7f, 2.05f, -0.95f), 0.04f, 7);
         }
 
         /// People on the walks, in twos and threes and in line at the stands.
