@@ -11,7 +11,7 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = next((__import__(q) for q in ('camp', 'houses') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else 2048; DENS = .5 if quick else 1
 SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = np.array([1, .72, .45]) * 3.4; AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
@@ -92,7 +92,7 @@ for i, (m, e, lo, hi, d) in enumerate(L):
         B = np.stack([1 - u - v, v, u], 1)[s]; PX.append(((Y[s] - .5).astype(int) + y) * SIZE + (X[s] - .5).astype(int) + x); PP.append(B @ T[t]); n = B @ N[t]; PN.append(n / np.linalg.norm(n, axis=1)[:, None])
 PX, PP, PN = map(np.concatenate, (PX, PP, PN)); _, u = np.unique(PX, return_index=True); PX, PP, PN = PX[u], PP[u], PN[u]; print('dots', len(PX), flush=True)
 # corners of the rest: a touch in from the corner, so a wall doesn't blacken it
-vi = np.flatnonzero(~isMap); VT = T[vi]; mid = VT.mean(1, keepdims=True); d = mid - VT; l = np.linalg.norm(d, axis=2, keepdims=True); VP = VT + d * np.minimum(.4, .06 / np.maximum(l, 1e-6)); VN = N[vi] * .6 + FN[vi][:, None] * .4; VN /= np.linalg.norm(VN, axis=2)[..., None]
+vi = np.flatnonzero(~isMap & (np.array([q[1] for q in keys])[K] != 255)); VT = T[vi]; mid = VT.mean(1, keepdims=True); d = mid - VT; l = np.linalg.norm(d, axis=2, keepdims=True); VP = VT + d * np.minimum(.4, .06 / np.maximum(l, 1e-6)); VN = N[vi] * .6 + FN[vi][:, None] * .4; VN /= np.linalg.norm(VN, axis=2)[..., None]
 row = np.concatenate([np.round(VT.reshape(-1, 3) * 500), np.round(N[vi].reshape(-1, 3) * 20)], 1).astype(np.int32); _, first, back = np.unique(row, axis=0, return_index=True, return_inverse=True); back = back.ravel(); VP, VN = VP.reshape(-1, 3)[first], VN.reshape(-1, 3)[first]; print('corners', len(VP), flush=True)
 
 def run(P_, N_, bounce):
