@@ -1,11 +1,9 @@
 newyork: reading the shapes; fences 7537 m, walls cut to their outline: 0
-newyork: 98692 shapes, 99154k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+newyork: 97683 shapes, 98413k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 19 s
+  rules known after 25 s
   edges tried: 122385 on foot, 122385 by car
-FAIL  newyork, on foot: 2 spots, about 542 m, where nothing you can see stops you
-  374.0 m at (-13771.8, -25184.3), x -13959..-13585 z -25185..-25184, by water that isn't drawn
-  168.0 m at (-13490.8, -25184.3), x -13575..-13407 z -25185..-25184, by water that isn't drawn
+PASS  newyork, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 62 pieces over 300 m2
     11521 m2, x -14592..-14489 z -25160..-25036, one spot (-14591, -25159)
     2560 m2, x -13897..-13831 z -24826..-24787, one spot (-13896, -24825)
@@ -67,9 +65,7 @@ FAIL  newyork, on foot: 2 spots, about 542 m, where nothing you can see stops yo
     580 m2, x -14356..-14299 z -24674..-24649, one spot (-14355, -24674)
     531 m2, x -14567..-14514 z -24372..-24346, one spot (-14567, -24372)
     513 m2, x -14251..-14192 z -24371..-24347, one spot (-14250, -24370)
-FAIL  newyork, by car: 2 spots, about 542 m, where nothing you can see stops you
-  374.0 m at (-13771.8, -25184.3), x -13959..-13585 z -25185..-25184, by water that isn't drawn
-  168.0 m at (-13490.8, -25184.3), x -13575..-13407 z -25185..-25184, by water that isn't drawn
+PASS  newyork, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 62 pieces over 300 m2
     11521 m2, x -14592..-14489 z -25160..-25036, one spot (-14591, -25159)
     2560 m2, x -13897..-13831 z -24826..-24787, one spot (-13896, -24825)
@@ -132,9 +128,5 @@ FAIL  newyork, by car: 2 spots, about 542 m, where nothing you can see stops you
     531 m2, x -14567..-14514 z -24372..-24346, one spot (-14567, -24372)
     513 m2, x -14251..-14192 z -24371..-24347, one spot (-14250, -24370)
 PASS  newyork, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
