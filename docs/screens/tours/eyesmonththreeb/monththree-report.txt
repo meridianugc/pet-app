@@ -1,0 +1,35 @@
+PASS  back at Post Nine, and it's month three  (day 1, 2400 a day)
+PASS  The last helicopter is on the table
+PASS  The last helicopter starts  (you at 262.0, 0.0, 32.0, 0 of them)
+INFO    60 s, step 0, you at 230.6, 9.9, 94.6, 0 of them
+INFO    120 s, step 0, you at 231.0, 9.9, 94.7, 0 of them
+INFO    180 s, step 0, you at 230.9, 9.9, 94.6, 0 of them
+INFO    240 s, step 0, you at 233.3, 9.8, 94.7, 0 of them
+INFO    300 s, step 0, you at 231.9, 9.9, 93.4, 0 of them
+INFO    360 s, step 0, you at 231.6, 9.9, 93.5, 0 of them
+INFO  The last helicopter: step 0, waves 3, up high 0, unnoticed True, clock 0, moved by hand 0, Mr. Alder 100%
+FAIL  The last helicopter is done and paid  ($0, days 0)
+PASS  The gate is on the table
+PASS  The gate starts  (you at 204.5, 0.0, 4.0, 8 of them)
+INFO    60 s, step 1, you at 227.9, 0.0, 143.4, 2 of them
+INFO  The gate: step 3, waves 1, up high 0, unnoticed True, clock 0, moved by hand 0, tank 78%
+PASS  The gate is done and paid  ($15920, days 2)
+PASS  back at the post
+PASS  The refinery is on the table
+PASS  The refinery starts  (you at 246.0, 0.0, 179.0, 8 of them)
+INFO    60 s, step 1, you at 310.3, 0.0, 148.3, 0 of them
+INFO    120 s, step 1, you at 310.3, 0.0, 148.3, 0 of them
+INFO  The refinery: step 1, waves 4, up high 0, unnoticed True, clock 0, moved by hand 0, Osman 69%
+PASS  The refinery is done and paid  ($15180, days 2)
+PASS  back at the post
+PASS  The last pier is on the table
+PASS  The last pier starts  (you at 118.0, 0.0, 84.0, 10 of them)
+INFO    60 s, step 1, you at 69.7, 0.0, 307.6, 6 of them
+INFO  The last pier: step 2, waves 2, up high 0, unnoticed True, clock 133, moved by hand 0, Ms. Hale 100%
+PASS  The last pier is done and paid  ($36800, days 2)
+PASS  the port is ours  (won 3, Ms. Hale 1)
+PASS  back at the post
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+1 FAILED
