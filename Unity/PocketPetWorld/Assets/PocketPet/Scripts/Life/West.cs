@@ -104,6 +104,8 @@ namespace PocketPet
                 int n = Mathf.Max(1, Mathf.RoundToInt((c - b).magnitude / 4));
                 Vector3 m0 = (c - a) * 0.5f, m1 = (d - b) * 0.5f; float len = (c - b).magnitude;
                 m0 = Vector3.ClampMagnitude(m0, len * 1.2f); m1 = Vector3.ClampMagnitude(m1, len * 1.2f);
+                // Level from knot to knot stays level: swinging through the knots, a long street rose ten centimetres over the ones that cross it.
+                if (Mathf.Abs(b.y - c.y) < 0.001f) m0.y = m1.y = 0;
                 for (int j = 0; j < n; j++)
                 {
                     float t = j / (float)n, t2 = t * t, t3 = t2 * t;
