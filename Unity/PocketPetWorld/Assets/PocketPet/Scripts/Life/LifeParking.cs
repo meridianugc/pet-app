@@ -41,6 +41,7 @@ namespace PocketPet
             if (ParkingGarage.All.Count == 0) return;
             if (InCar)
             {
+                Vessel.Here = null; Vessel.Seated = false;
                 var p = MyCar.transform.position;
                 Basement.Here = Basement.At(p);
                 bool inside = ParkingGarage.At(p) != null || Basement.Here != null;
@@ -58,18 +59,21 @@ namespace PocketPet
                 var p = You.transform.position;
                 var g = ParkingGarage.At(p);
                 bool down = false;
-                if (!garageRide && ShopIn == null && Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) { ParkingGarage.FootY = under; down = true; }
+                if (garageRide || ShopIn != null || InTower || Rooftops.Aloft || !Vessel.Feel(p, out float deck)) { if (Vessel.Here != null) { Vessel.Here = null; ParkingGarage.FootY = 0; } deck = float.NaN; }
+                Vessel.Seated = Vessel.Here != null && (You.Sitting || You.Lying);
+                if (!float.IsNaN(deck)) ParkingGarage.FootY = deck;
+                else if (!garageRide && ShopIn == null && Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) { ParkingGarage.FootY = under; down = true; }
                 else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : AirHouse.At(p) is AirHouse air ? air.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
                 p.y = ParkingGarage.FootY;
                 if (!Basement.Riding) Basement.Here = down ? Basement.At(p) : null;
-                ParkingGarage.OnFoot = g != null || Basement.Here != null;
+                ParkingGarage.OnFoot = g != null || Basement.Here != null || Vessel.Here != null;
                 GarageView.Viewer = p;
             }
             BasementTick();
             if (myCapsule == null) myCapsule = You.GetComponent<CapsuleCollider>();
             if (myCapsule != null)
             {
-                float y = 0.9f + (InCar ? 0 : Lab.GroundY(You.transform.position, out float lab) ? lab : ParkingGarage.FootY);
+                float y = 0.9f + (InCar || Vessel.Seated ? 0 : Lab.GroundY(You.transform.position, out float lab) ? lab : ParkingGarage.FootY);
                 if (Mathf.Abs(myCapsule.center.y - y) > 0.01f) myCapsule.center = new Vector3(0, y, 0);
             }
             ParkingGarage.OwnCars.Clear(); Basement.OwnCars.Clear();

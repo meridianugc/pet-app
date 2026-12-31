@@ -358,6 +358,7 @@ namespace PocketPet
         public static float Ground(Vector3 p)
         {
             if (Basement.Riding) return ParkingGarage.FootY;
+            if (Vessel.With(p, out float deck)) return deck;
             if (p.z < -5000) return Basement.GroundY(p.x, p.z, Basement.Feet, out float deep) ? deep : Abroad.Level(p.x, p.z, Abroad.Feet);
             if (Lab.GroundY(p, out float lab)) return lab;
             if (Manor.In(p)) return Manor.H(p.x, p.z);
@@ -381,11 +382,12 @@ namespace PocketPet
         {
             using var part = FrameParts.In("standing on hills");
             var p = transform.position;
-            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || (Pet != null || Avatar.Player == transform) && AirHouse.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && !(Rooftops.Aloft && Avatar.Player == transform) && p.y < 0.05f;
+            bool aboard = Vessel.With(p, out _), mine = Avatar.Player == transform;
+            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || (Pet != null || Avatar.Player == transform) && AirHouse.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null || aboard) && (Pet == null || !Pet.Riding) && !(Rooftops.Aloft && Avatar.Player == transform) && p.y < 0.05f && !(aboard && mine && Vessel.Seated);
             if (!on && Avatar.Player == transform && !Rooftops.Aloft) Feet = 0;
             if (!on && !lifted) return;
             float h = on ? Ground(p) : 0;
-            if (on && p.z < -5000 && Basement.Here == null)
+            if (on && p.z < -5000 && Basement.Here == null && !aboard)
             {
                 // Everyone keeps to the level they're on; you say which one that is when you're put somewhere.
                 if (Avatar.Player == transform || (p - was).sqrMagnitude > 16) feet = Abroad.Feet;

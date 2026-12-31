@@ -34,6 +34,8 @@ namespace PocketPet
 
         /// How much farther than usual small things show right now: 1 normally, up to 9 through a scope.
         public static float Zoom { get; private set; } = 1;
+        /// Below deck you look out through a window or a doorway: small things ashore stop showing sooner (1 = as usual).
+        public static float Cabin = 1;
         /// From how far something on this layer is drawn right now.
         public static float Seen(int layer) => near[layer] > 0 ? near[layer] : float.MaxValue;
 
@@ -77,7 +79,7 @@ namespace PocketPet
         /// Called every frame: zoomed in (a scope), small things show from farther away.
         public static void Apply(Camera cam, int tier)
         {
-            float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f);
+            float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f) * Cabin;
             if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && fineShown == FineAlways && rockShown == Rock) return;
             Zoom = Mathf.Max(k, 1);
             for (int i = 0; i < SeenFrom.Length; i++) near[First + i] = SeenFrom[i] * k;
