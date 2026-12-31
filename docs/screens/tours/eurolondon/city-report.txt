@@ -1,4 +1,4 @@
-London built in 77.6 s, longest frame 2208 ms, 2.14 GB used, 709 MB reserved
+London built in 71.6 s, longest frame 1682 ms, 2.14 GB used, 717 MB reserved
     35 of 35 doors, counters and map spots can be reached
     spot Big Ben: -127,-98
     spot Houses of Parliament: -250,-78
@@ -24,19 +24,19 @@ London built in 77.6 s, longest frame 2208 ms, 2.14 GB used, 709 MB reserved
     spot London St Pancras: 320,212
     spot London Heathrow: 50,-1012
 ok    the Shard's lift is there
-ok    Shard lift up to 172 m in 19 s
+ok    Shard lift up to 172 m in 20 s
 ok    Shard lift down to 0 m in 25 s
 ok    the wheel is there
 ok    once round the wheel in 88 s, 108 m up, never more than 0.07 m off its floor
 ok    you're in a black cab
 ok    somebody waves
-ok    they get in, bound for Battersea Power Station
-ok    fare paid: $96
+ok    they get in, bound for The Globe
+ok    fare paid: $75
 ok    your own car's yours again
-ok    cars keep left (769 times left, 1 right), a cab: True, a bus: True
+ok    cars keep left (725 times left, 0 right), a cab: True, a bus: True
 ok    the sides are out
-FAIL  the match was played: 0 won of 0, 1 frames a second, longest 757 ms
+ok    the match was played: 0 won of 1, 120 minutes in 103 s, gone True, 2 frames a second, longest 745 ms
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.18 GB used, 784 MB reserved at the end, worst street step 1002 ms
-FAILED: 1
+2.22 GB used, 786 MB reserved at the end, worst street step 956 ms
+PASS
