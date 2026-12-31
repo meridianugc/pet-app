@@ -45,12 +45,14 @@ namespace PocketPet
             Spot("worldwall", new Vector3(Town.WorldLobby + 0.4f, 0, 33.5f), new Vector3(0, 3.7f, 0), new Vector3(0.3f, 5.4f, 14), new Vector3(Town.WorldLobby + 2.2f, 0, 33.5f), 270);
         }
 
+        double worldBlindMs;       // what WorldBlinds took this frame, for the tour
+
         void AutoWorldTick()
         {
             if (Town == null || worldRoot == null) return;
             var at = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; var H = Town.WorldHall;
             float far = Abroad.Here != null || Inside ? 9999 : Mathf.Max(Mathf.Abs(at.x - H.center.x) - H.width / 2, Mathf.Abs(at.z - H.center.y) - H.height / 2);
-            Town.WorldBlinds(Rig.Cam.transform.position);
+            long began = System.Diagnostics.Stopwatch.GetTimestamp(); Town.WorldBlinds(Rig.Cam.transform.position); worldBlindMs = (System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             if (far > 240) { if (worldOut > 0 || worldHost != null || worldLoad != null) ClearWorld(); return; }
             WorldSolids(); WireWorldLift();
 
@@ -417,8 +419,8 @@ namespace PocketPet
             // Walking the whole concourse out into the lobby, 5 m a second at 60 frames: what leaving out the hidden town costs a frame.
             {
                 var ms = new List<double>(); bool was = Rig.Cam.enabled; Rig.Cam.enabled = false; for (int i = 0; i < 240; i++) yield return null;
-                for (float x = Town.WorldBack + 6; x < Town.WorldLobby + 6; x += 5f / 60) { Eye(x, 47, 90, 0); var clock = System.Diagnostics.Stopwatch.StartNew(); Town.WorldBlinds(new Vector3(x, 1.65f, 47)); ms.Add(clock.Elapsed.TotalMilliseconds); yield return null; }
-                Rig.Cam.enabled = was; int at = ms.IndexOf(ms.Max()); double most = ms[at]; ms.Sort(); Note($"walk: hiding the town takes {ms[ms.Count / 2]:0.00} ms, slow frames {ms[(int)(ms.Count * 0.98f)]:0.00}, slowest {most:0.00} (frame {at} of {ms.Count})");
+                for (float x = Town.WorldBack + 6; x < Town.WorldLobby + 6; x += 5f / 60) { Eye(x, 47, 90, 0); yield return null; ms.Add(worldBlindMs); }
+                Rig.Cam.enabled = was; int at = ms.IndexOf(ms.Max()); double most = ms[at]; ms.Sort(); Note($"walk: hiding the town takes {ms[ms.Count / 2]:0.00} ms, slow frames {ms[(int)(ms.Count * 0.98f)]:0.00}, slowest {most:0.00} (frame {at} of {ms.Count}), still hidden in the lobby {Town.WorldHidden}");
             }
             Cam(new Vector3(-262, 0, 48), 0, 62, 70); yield return snap("2952-from-above", 1);
             Eye(-203, 48, 270); yield return Settle(30); OpenWorldBrands(); yield return snap("2953-brands", 1); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[2]); yield return snap("2954-jeep", 0.6f); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[3]); yield return snap("2955-ram", 0.6f); Hud.CloseModal();
