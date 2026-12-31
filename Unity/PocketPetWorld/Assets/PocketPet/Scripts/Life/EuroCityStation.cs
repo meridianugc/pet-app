@@ -92,7 +92,7 @@ namespace PocketPet
             var wall = HallWall; var trim = HallTrim; var floor = EuroTex.Slabs(FloorHex); var line = EuroTex.Slabs("#8C5A44"); var plaster = M("#EFE4CF", 0.15f); var oak = PocketPet.Look.Wood("#5E3B24"); var red = M("#8E2A2A", 0.35f); var pane = Town.Fit.HouseGlass;
             k.Ground(floor, L.R(x0, z0 - 1, x1, z1 + 0.2f), 0.03f, 0.5f); for (float x = x0 + 8; x < x1; x += 8) B(k, line, x - 0.12f, x + 0.12f, 0.02f, 0.036f, z0, z1, false); foreach (float x in new[] { SX - 21, SX + 21 }) B(k, line, x - 0.4f, x + 0.4f, 0.02f, 0.038f, z0, z1, false);
             // Its ends, its back beside the trains, and the arches you walk through.
-            foreach (var (a, b) in new[] { (x0, x0 + 0.8f), (x1 - 0.8f, x1) }) { B(k, wall, a, b, 0, H, z0, z1); Solid(a, z0, b, z1); }
+            foreach (var (a, b) in new[] { (x0, x0 + 0.8f), (x1 - 0.8f, x1) }) { B(k, wall, a, b, 0, H, z0, z1); Solid(a, z0, b, z1); Rows(k, At(a < SX ? a : b, (z0 + z1) / 2, a < SX ? 90 : -90), (z0 - z1) / 2 + 1, (z1 - z0) / 2 - 1, H, wall, trim, 2); }
             foreach (var (a, b) in new[] { (x0, SX - 21), (SX + 21, x1) }) { B(k, wall, a, b, 0, H, z1 - 1, z1); Solid(a, z1 - 1, b, z1); }
             Town.EuroArches(k, wall, P(SX - 21, 0, z1 - 1), P(SX + 21, 0, z1 - 1), H, 5, 0.72f, 5.6f, 1, 1, null, trim, true); for (int i = 0; i <= 5; i++) { float x = SX - 21 + i * 8.4f; Solid(Mathf.Max(SX - 21, x - 1.18f), z1 - 1, Mathf.Min(SX + 21, x + 1.18f), z1); }
             Town.EuroArches(k, wall, P(SX - 16, 0, z0), P(SX + 16, 0, z0), 9, 4, 0.66f, 4.2f, 1, 1.2f, null, trim, true); for (int i = 0; i <= 4; i++) { float x = SX - 16 + i * 8; Solid(Mathf.Max(SX - 16, x - 1.36f), z0, Mathf.Min(SX + 16, x + 1.36f), z0 + 1.2f); }

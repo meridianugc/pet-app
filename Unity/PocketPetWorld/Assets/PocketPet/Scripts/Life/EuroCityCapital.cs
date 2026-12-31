@@ -54,7 +54,7 @@ namespace PocketPet
             Take(-44, -74, 64, 14); Lay();
             if (South is (float r0, float r1, string over, string)) { if (r0 > -304) throw new Exception("river in the streets"); Graded(Road("Airport Road", Town.WayCountry, 9, true, 191, -296.2f, 191, r1 + 7.8f), 0, 0); Graded(Road("Airport Road II", Town.WayCountry, 9, true, Smooth(3, 191, r0 - 7.8f, 191, r0 - 60, 212, r0 - 180, 212, -996)), 0, 0); }
             else Graded(Road("Airport Road", Town.WayCountry, 9, true, Smooth(3, 191, -296.2f, 191, -420, 212, -560, 212, -996)), 0, 0);
-            Villages(); if (Its.Do.name != null) Sight(Its.Do.name, Its.Do.x, Its.Do.z - 6, 0);
+            Villages(); if (Its.Do.name != null && Its.Do.y < Height(Its.Do.x, Its.Do.z) + 5) Sight(Its.Do.name, Its.Do.x, Its.Do.z - 6, 0);
         }
         /// What else the plan holds: takes, water, pads, roads, districts, sights.
         protected abstract void Lay();
@@ -159,10 +159,11 @@ namespace PocketPet
             float[] w = { 0.72f, 0.96f, 1.04f, 0.98f, 0.76f, 0.46f, 0.22f, 0.08f, 0.02f }, y = { 0, 0.3f, 0.62f, 0.95f, 1.28f, 1.6f, 1.9f, 2.2f, 2.5f }; for (int i = 0; i + 1 < w.Length; i++) k.Cyl(m, foot + Vector3.up * y[i] * r, w[i] * r, (y[i + 1] - y[i]) * r, r > 1.6f ? 18 : 10, false, 0.5f, w[i + 1] * r); if (cross > 0) Cross(k, foot + Vector3.up * 2.4f * r, cross, 0);
         }
         /// A round drum with long windows and a dome or an onion on it, standing on a roof.
+        protected bool civil;
         protected void Drum(Rooftops.Deck deck, Vector3 at, float r, float h, Material wall, Material trim, Material skin, bool onion)
         {
             var o = at - P(0, 0, 0); var k = K(o.x, o.z); int n = r > 4 ? 12 : 8; k.Cyl(wall, at, r, h, 24, false); k.Cyl(trim, at, r + 0.3f, 0.5f, 24); for (int i = 0; i < n; i++) { float a = i * 2 * Mathf.PI / n; var q = new Site(L, at + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r * 0.99f, -a * Mathf.Rad2Deg - 90); Opening(k, q, 0, h * 0.2f, Mathf.Min(1.6f, r * 0.42f), h * 0.6f, true, trim, dark, 0.14f); float b = a + Mathf.PI / n; k.Cyl(trim, at + new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)) * (r + 0.05f), 0.18f, h, 6, false); } Eave(k, trim, at + Vector3.up * h, r, r + 0.6f, 24); at += Vector3.up * h;
-            if (onion) Onion(k, skin, at, r + 0.1f, r * 0.9f); else { k.Dome(skin, at, r + 0.5f, r * 0.95f, 24, 8); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; for (int j = 0; j < 5; j++) { Vector3 F(float t) => at + new Vector3(Mathf.Cos(a) * Mathf.Cos(t) * (r + 0.54f), Mathf.Sin(t) * r * 0.97f, Mathf.Sin(a) * Mathf.Cos(t) * (r + 0.54f)); k.Tube(skin, F(j * 0.3f), F((j + 1) * 0.3f), 0.07f + r * 0.012f, 4, false); } } k.Cyl(trim, at + Vector3.up * r * 0.9f, r * 0.2f, r * 0.34f, 10, false); Onion(k, gilt, at + Vector3.up * r * 1.22f, r * 0.2f, r * 0.7f); }
+            if (onion) Onion(k, skin, at, r + 0.1f, r * 0.9f); else { k.Dome(skin, at, r + 0.5f, r * 0.95f, 24, 8); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; for (int j = 0; j < 5; j++) { Vector3 F(float t) => at + new Vector3(Mathf.Cos(a) * Mathf.Cos(t) * (r + 0.54f), Mathf.Sin(t) * r * 0.97f, Mathf.Sin(a) * Mathf.Cos(t) * (r + 0.54f)); k.Tube(skin, F(j * 0.3f), F((j + 1) * 0.3f), 0.07f + r * 0.012f, 4, false); } } k.Cyl(trim, at + Vector3.up * r * 0.9f, r * 0.2f, r * 0.34f, 10, false); if (civil) { k.Dome(skin, at + Vector3.up * r * 1.22f, r * 0.24f, r * 0.2f, 10, 4); k.Tube(gilt, at + Vector3.up * r * 1.4f, at + Vector3.up * r * 1.9f, 0.06f, 6); } else Onion(k, gilt, at + Vector3.up * r * 1.22f, r * 0.2f, r * 0.7f); }
             if (deck != null) Rooftops.Block(deck, at.x, at.z, r * 1.9f, r * 1.9f);
         }
         /// An eastern church: painted inside, gold at the end, as many domes as you give it (u, v, radius, drum). You can walk in, and up a ladder at the back.

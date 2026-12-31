@@ -80,6 +80,10 @@ namespace PocketPet
             City("Vaduz", "Bahnhof Schaan-Vaduz", "SCHAAN-VADUZ", "vaduz", "Liechtenstein", 9.52f, 47.14f);
             City("Bratislava", "Bratislava hlavná stanica", "BRATISLAVA HL. ST.", "bratislava", "Slovakia", 17.11f, 48.15f);
             City("Ljubljana", "Železniška postaja Ljubljana", "LJUBLJANA", "ljubljana", "Slovenia", 14.51f, 46.05f);
+            City("Zagreb", "Zagreb Glavni kolodvor", "ZAGREB GL. KOL.", "zagreb", "Croatia", 15.98f, 45.81f);
+            City("Sarajevo", "Željeznička stanica Sarajevo", "SARAJEVO", "sarajevo", "Bosnia", 18.41f, 43.86f);
+            City("Podgorica", "Željeznička stanica Podgorica", "PODGORICA", "podgorica", "Montenegro", 19.26f, 42.44f);
+            City("Tirana", "Stacioni i Trenit Tiranë", "TIRANË", "tirana", "Albania", 19.82f, 41.33f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -168,10 +172,15 @@ namespace PocketPet
             Run("Zurich", "Bern", 125, 56, "hills", "plain");     // the Intercity, every half hour, on the dot
             Run("Bern", "Zermatt", 120, 58, "hills", "tunnel", "peaks");     // through the Lötschberg
             Run("Zurich", "Vaduz", 115, 62, "coast", "peaks");     // along the lake to Sargans and over the Rhine
-            Run("Vienna", "Bratislava", 65, 66, "plain", "plain");     // the shortest ride between two capitals
-            Run("Bratislava", "Budapest", 200, 66, "plain", "coast");     // down the Danube
+            Run("Vienna", "Bratislava", 65, 14, "plain", "plain");     // the shortest ride between two capitals
+            Run("Bratislava", "Budapest", 200, 28, "plain", "coast");     // down the Danube
             Run("Vienna", "Ljubljana", 365, 40, "hills", "peaks", "tunnel");     // over the Semmering
             Run("Salzburg", "Ljubljana", 255, 44, "peaks", "tunnel", "peaks");     // under the Tauern
+            Run("Ljubljana", "Zagreb", 140, 46, "hills", "woods");     // down the Sava gorge
+            Run("Zagreb", "Budapest", 390, 40, "plain", "coast");     // past the Balaton
+            Run("Zagreb", "Sarajevo", 540, 34, "plain", "hills", "woods");     // over the Una and up the Bosna
+            Run("Belgrade", "Podgorica", 660, 34, "hills", "tunnel", "peaks");     // over the Mala Rijeka viaduct, two hundred meters up
+            Run("Podgorica", "Tirana", 210, 36, "coast", "hills");     // along Lake Skadar
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno

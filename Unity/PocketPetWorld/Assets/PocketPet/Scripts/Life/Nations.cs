@@ -38,6 +38,9 @@ namespace PocketPet
             new Nation { Id = "liechtenstein", Name = "Liechtenstein", Own = "Liechtenstein", Main = "vaduz", Air = "vaduz", Flag = "h:#002B7F,#CE1126", Fly = "FL", Hello = "Hoi zemma!", Paint = Jet.VaduzAir },
             new Nation { Id = "slovakia", Name = "Slovakia", Own = "Slovensko", Main = "bratislava", Air = "bratislava", Flag = "h:#FFFFFF,#0B4EA2,#EE1C25", Fly = "SK", Hello = "Vitajte!", Paint = Jet.BratislavaAir },
             new Nation { Id = "slovenia", Name = "Slovenia", Own = "Slovenija", Main = "ljubljana", Air = "ljubljana", Flag = "h:#FFFFFF,#005CE5,#ED1C24", Fly = "SI", Hello = "Dobrodošli!", Paint = Jet.LjubljanaAir },
+            new Nation { Id = "bosnia", Name = "Bosnia and Herzegovina", Own = "Bosna i Hercegovina", Main = "sarajevo", Air = "sarajevo", Flag = "v:#1F3F8E,#F2C230,#1F3F8E", Fly = "BA", Hello = "Dobro došli!", Paint = Jet.SarajevoAir },
+            new Nation { Id = "montenegro", Name = "Montenegro", Own = "Crna Gora", Main = "podgorica", Air = "podgorica", Flag = "h:#C8202A,#D9A82E,#C8202A", Fly = "ME", Hello = "Dobro došli!", Paint = Jet.PodgoricaAir },
+            new Nation { Id = "albania", Name = "Albania", Own = "Shqipëria", Main = "tirana", Air = "tirana", Flag = "h:#C8102E,#22262A,#C8102E", Fly = "AB", Hello = "Mirë se vini!", Paint = Jet.TiranaAir },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -317,6 +320,34 @@ namespace PocketPet
                 Departures = "ODHODI", Arrivals = "PRIHODI", Gates = "IZHODI", Security = "VARNOST", Passport = "POTNA KONTROLA", Baggage = "PRTLJAGA", Exit = "IZHOD",
                 Coffee = "Kava Zmaj", Food = "Štruklji", Bar = "Bar Emona", Duty = "Honey & Potica", Lounge = "Zmaj Lounge",
                 OutsideA = Jet.LjubljanaAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "zagreb", Name = "Zagreb", Code = "ZAG", Style = new Workplace.AirStyle
+            {
+                Name = "ZAGREB", Code = "ZAG", Floor = "#D8D4CA", Accent = "#1F62A8", Accent2 = "#C8202A", Wall = "#F4F1E8",
+                Departures = "ODLASCI", Arrivals = "DOLASCI", Gates = "IZLAZI", Security = "SIGURNOST", Passport = "PUTOVNICE", Baggage = "PRTLJAGA", Exit = "IZLAZ",
+                Coffee = "Kava Grič", Food = "Štrukli & Co", Bar = "Bar Savica", Duty = "Licitar Gifts", Lounge = "Licitar Lounge",
+                OutsideA = Jet.ZagrebAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "sarajevo", Name = "Sarajevo", Code = "SJJ", Style = new Workplace.AirStyle
+            {
+                Name = "SARAJEVO", Code = "SJJ", Floor = "#D8D4CA", Accent = "#1F3F8E", Accent2 = "#D9A82E", Wall = "#F4F1E8",
+                Departures = "ODLASCI", Arrivals = "DOLASCI", Gates = "IZLAZI", Security = "SIGURNOST", Passport = "PASOŠKA KONTROLA", Baggage = "PRTLJAG", Exit = "IZLAZ",
+                Coffee = "Kahva Sebilj", Food = "Ćevap Express", Bar = "Bar Miljacka", Duty = "Bakar & Lokum", Lounge = "Vučko Lounge",
+                OutsideA = Jet.SarajevoAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "podgorica", Name = "Podgorica", Code = "TGD", Style = new Workplace.AirStyle
+            {
+                Name = "PODGORICA", Code = "TGD", Floor = "#D8D4CA", Accent = "#C8202A", Accent2 = "#D9A82E", Wall = "#F4F1E8",
+                Departures = "ODLASCI", Arrivals = "DOLASCI", Gates = "IZLAZI", Security = "BEZBJEDNOST", Passport = "PASOŠKA KONTROLA", Baggage = "PRTLJAG", Exit = "IZLAZ",
+                Coffee = "Kafa Orao", Food = "Pršut & Sir", Bar = "Bar Morača", Duty = "Vranac Cellar", Lounge = "Orao Lounge",
+                OutsideA = Jet.PodgoricaAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "tirana", Name = "Tirana", Code = "TIA", Style = new Workplace.AirStyle
+            {
+                Name = "TIRANA", Code = "TIA", Floor = "#D8D4CA", Accent = "#C8102E", Accent2 = "#22262A", Wall = "#F4F1E8",
+                Departures = "NISJET", Arrivals = "MBËRRITJET", Gates = "PORTAT", Security = "SIGURIA", Passport = "PASAPORTAT", Baggage = "BAGAZHET", Exit = "DALJA",
+                Coffee = "Kafe Shqiponja", Food = "Byrek Express", Bar = "Raki Bar", Duty = "Qilim & Mjaltë", Lounge = "Eagle Lounge",
+                OutsideA = Jet.TiranaAir, OutsideB = Jet.Lastun,
             } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
