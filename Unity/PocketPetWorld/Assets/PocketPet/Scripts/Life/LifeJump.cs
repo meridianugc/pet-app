@@ -245,7 +245,7 @@ namespace PocketPet
         bool CarAhead(Vector3 me, Vector3 dir, float reach, out Hurdle h)
         {
             h = default;
-            if (Inside || Basement.Here != null) return false;
+            if (Inside || Basement.Here != null || Lab.Down) return false;
             float best = reach; bool any = false;
             foreach (var c in FightMap.CarsNear(new Vector3(me.x, SandFeet.Ground(me), me.z), reach + 1))
             {

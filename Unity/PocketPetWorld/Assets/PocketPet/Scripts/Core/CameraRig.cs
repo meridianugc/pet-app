@@ -349,7 +349,7 @@ namespace PocketPet
         /// Up in the mountains, never let the camera sink into a hillside.
         static Vector3 AboveMountain(Vector3 p)
         {
-            if (Basement.Here != null) return p;        // down there the hillside is overhead
+            if (Basement.Here != null || Lab.Down) return p;        // down there the hillside is overhead
             if (p.z < -5000) { if (Abroad.TunnelAt(p, 2) != null) return p; float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
@@ -387,7 +387,7 @@ namespace PocketPet
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => (Gun || EyesWanted || StepBack && FirstPerson || (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null))) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (Gun || EyesWanted || Cave != null || StepBack && FirstPerson || (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null))) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
         static bool InRoom => Avatar.Player != null && (Town.RoomAt(Avatar.Player.position, out _, out _) || AirHouse.At(Avatar.Player.position) != null);
         /// Inside a workplace, shop or home: over your shoulder at eye level, or pinched all the way out,
@@ -402,7 +402,7 @@ namespace PocketPet
         /// Just walked in: stand behind you at the door, looking this way into the room.
         public void EnterRoom(float yaw)
         {
-            if (!FirstPerson && (!Indoors || !CloseInside) || Mode != View.Overview) return;
+            if (!FirstPerson && Cave == null && (!Indoors || !CloseInside) || Mode != View.Overview) return;
             FollowTarget = Avatar.Player; ShoulderDistance = Mathf.Min(ShoulderDistance, 2.7f); ShoulderPitch = 8;
             ShoulderFrom(yaw); Snap();
         }
@@ -417,7 +417,7 @@ namespace PocketPet
             if (EyesWanted) { PinchEyes(factor); return; }
             if (Shoulder)
             {
-                ShoulderDistance *= factor;
+                ShoulderDistance *= factor; if (Cave != null) ShoulderDistance = Mathf.Min(ShoulderDistance, ShoulderMax);      // no high view through solid rock
                 if (ShoulderDistance > ShoulderMax + 0.6f)
                 {
                     // Pinched all the way out: back to the high view.
@@ -494,7 +494,7 @@ namespace PocketPet
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
             float floor = Dunes.H(position.x, position.z) + 0.35f;
-            if (position.y < floor && Basement.Here == null) position.y = floor;
+            if (position.y < floor && Basement.Here == null && !Lab.Down) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
                 // Walking under a freeway: stay below the deck.
@@ -615,9 +615,13 @@ namespace PocketPet
             Focus = focusSmooth = Walker.position;
         }
 
+        /// Under the ground nothing is a box: the place itself says how far back the camera can go.
+        public static System.Func<Vector3, Vector3, Vector3> Cave;
+
         /// In a shop, pull the camera in along its line until it's inside the walls and under the ceiling.
         static Vector3 StayInRoom(Vector3 me, Vector3 look, Vector3 cam)
         {
+            if (Cave != null) return Cave(look, cam);
             if (!Town.RoomAt(me, out var r, out float ceiling) && !Workplace.RoomAt(me, out r, out ceiling)) return cam;
             float k = 1;
             void Fit(float from, float to, float lo, float hi)
@@ -653,7 +657,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (Basement.Here != null) return cam;        // under the ground, the walls out there are out of the way
+            if (Basement.Here != null || Lab.Down) return cam;        // under the ground, the walls out there are out of the way
             if (Rooftops.On != null) return RoofClip(from, cam);
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);

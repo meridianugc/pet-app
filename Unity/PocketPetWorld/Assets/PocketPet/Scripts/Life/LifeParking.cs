@@ -69,7 +69,7 @@ namespace PocketPet
             if (myCapsule == null) myCapsule = You.GetComponent<CapsuleCollider>();
             if (myCapsule != null)
             {
-                float y = 0.9f + (InCar ? 0 : ParkingGarage.FootY);
+                float y = 0.9f + (InCar ? 0 : Lab.GroundY(You.transform.position, out float lab) ? lab : ParkingGarage.FootY);
                 if (Mathf.Abs(myCapsule.center.y - y) > 0.01f) myCapsule.center = new Vector3(0, y, 0);
             }
             ParkingGarage.OwnCars.Clear(); Basement.OwnCars.Clear();

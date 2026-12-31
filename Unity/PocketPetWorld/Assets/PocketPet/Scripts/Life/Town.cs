@@ -745,6 +745,7 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
+            if (Lab.At == Lab.Level.Below && Manor.In(p)) return Lab.Open(p);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (WestDive.InTube(p.x, p.z, out float off) && WestDive.Floor(p.x, p.z, p.y, out _)) return Mathf.Abs(off) < TubeHalf - 0.6f;
             if (ParkingGarage.At(p) != null || AirHouse.At(p) != null) return false;      // only you go in there (see StepOk)
@@ -757,6 +758,7 @@ namespace PocketPet
         public bool StepOk(Vector3 from, Vector3 to)
         {
             if (RailStep != null) return RailStep(from, to); if (OnRailBody(to.x, to.z) && !OnRailBody(from.x, from.z)) return false;
+            if (Lab.Stops(from, to, out bool lab)) return false; if (lab) return true;
             // Up on a roof or a fire escape, only its own edges count.
             if (Rooftops.On != null) return Rooftops.On.Open(to);
             // Down a ramp and in the garage under a building, on foot.
@@ -775,7 +777,7 @@ namespace PocketPet
         public string District(Vector3 p)
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
-            var deep = Basement.Here; if (deep != null) return deep.Name;
+            var deep = Basement.Here; if (deep != null) return deep.Name; if (Lab.Down) return "The suit lab";
             var garage = ParkingGarage.At(p);
             if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
