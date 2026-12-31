@@ -1,0 +1,17 @@
+PASS  at Dry Lake
+PASS  The hum comes in
+PASS  The hum starts  (you at 238.0, 0.0, 206.0, 0 of them)
+INFO  Sorvin came in, longest step 24 ms (front)
+INFO    60 s, step 2, you at 275.5, 0.0, 318.2
+INFO    120 s, step 2, you at 275.5, 0.0, 318.3
+INFO    180 s, step 2, you at 276.4, 0.0, 318.0
+INFO    240 s, step 2, you at 275.5, 0.0, 317.4
+INFO    300 s, step 2, you at 275.7, 0.0, 316.6
+INFO    360 s, step 2, you at 275.5, 0.0, 317.0
+INFO    420 s, step 2, you at 276.5, 0.0, 317.3
+INFO  The hum: step 2, waves 1, unnoticed True, moved by hand 0, lost 0
+FAIL  The hum is done and paid  ($0, days 0, Corvus 55% to 55%)
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  nothing left behind
+PASS  no errors  (0)
+1 FAILED
