@@ -315,10 +315,34 @@ namespace PocketPet
                     if (n % 8 == 7) yield return null;
                 }
             }
+            var face = BluffFaceSteps(i, x0, x1); while (face.MoveNext()) yield return null;
             // Fallen rock along the foot, held back by the highway's low concrete wall.
             var wall = Sf("concrete", "#C4BEB0");
             for (float x = x0; x < x1; x += 4) { if (Pace.Long) yield return null; var m = V(x + 2, 0, West.C(x + 2) + 15.4f); if (x > 92 || West.RoadAt(m.x, m.z, 2.5f) is West.Road r && r != West.Pch || West.Top(x) < 8 || x < -2100 && West.PadAt(x + 2, 17) > 0.15f) continue; float yaw = Mathf.Atan2(West.C(x + 4) - West.C(x), 4) * Mathf.Rad2Deg; k.Block(wall, m, V(4.02f, 0.5f, 0.62f), -yaw); k.Block(wall, m + Vector3.up * 0.5f, V(4.02f, 0.42f, 0.26f), -yaw); if (rng.Next(3) == 0) Boulder(k, V(m.x, -0.05f, m.z + 1.3f), 0.5f, 0.45f, rng.Next(99), "#B79A6C"); }
             var steps = k.BuildSteps(root, "Bluff", true, true); while (steps.MoveNext()) yield return null;
+        }
+
+        static Material bluffStone; static Material BluffStone => bluffStone != null ? bluffStone : bluffStone = Surf.Get("rock", "#CDA873", 1);
+        /// The sandstone that rain has cut into ribs and gullies, standing out of the loose earth, with sage and buckwheat in the hollows.
+        IEnumerator BluffFaceSteps(int i, float x0, float x1)
+        {
+            const int Nu = 73, Nv = 15; var at = new Vector3[Nu, Nv]; var room = new float[Nu]; float step = (x1 - x0) / (Nu - 1); bool any = false; for (int c = 0; c < Nu; c++)
+            {
+                if (Pace.Long) yield return null; float x = x0 + c * step, mid = West.C(x), top = West.Top(x), far = 0; bool ok = top > 9 && !(x > 100 && x < 254); for (float d = 20; ok && d < 50; d += 1.5f) if (West.Ground(x, mid + d) > top - 0.7f) { far = d; break; }
+                ok &= far > 22; for (float d = 18; ok && d <= far; d += 5) ok = West.RoadAt(x, mid + d, 6.5f) == null && !West.AtMouth(x, mid + d, 5) && !(x < -2100 && West.PadAt(x, d) > 0.1f); ok &= Mathf.Abs(x + 300) > 6; if (!ok) far = 30; room[c] = ok ? 1 : 0; any |= ok;
+                for (int j = 0; j < Nv; j++) { float d = Mathf.Lerp(17.8f, far, j / (Nv - 1f)), z = mid + d; at[c, j] = V(x, ok ? West.Ground(x, z) : -3, z); }
+            }
+            if (!any) yield break; var pile = new SnowPile(); float Room(int c) { float m = 1; for (int q = -4; q <= 4; q++) m = Mathf.Min(m, room[Mathf.Clamp(c + q, 0, Nu - 1)] + Mathf.Abs(q) / 5f); return m; } float P(float u, float v) => Mathf.PerlinNoise(u + 310, v + 120);
+            float Out(float x, float y, float t) { float bend = x + (P(x * 0.05f, y * 0.12f) - 0.5f) * 5, rib = 1 - Mathf.Abs(2 * P(bend * 0.19f, y * 0.035f) - 1), fine = 1 - Mathf.Abs(2 * P(bend * 0.55f, y * 0.09f + 40) - 1), bed = Mathf.Repeat(y / 2.6f + P(x * 0.03f, 9) * 2, 1); return (rib * rib * 1.55f + fine * fine * 0.4f + (bed < 0.3f ? 0.22f : 0) - 0.85f) * Mathf.Clamp01(Mathf.Min(t, 1 - t) * 5) - 0.12f; }
+            pile.Sheet(Nu, Nv, (c, j) => { var p = at[c, j]; float t = j / (Nv - 1f), m = Room(c), o = Mathf.Lerp(-0.9f, Out(p.x, p.y, t), m); return p + V(0, 0.62f, -0.78f) * o; }, V(0, 0.6f, -0.8f)); pile.Build(root, BluffStone, "Sandstone"); yield return null;
+            // Low growth where the earth stays.
+            var k = new Kit { Chart = true }; var rng = new System.Random(i * 77 + 41); float R() => (float)rng.NextDouble(); string[,] hue = { { "#8C9A78", "#9DAA88", "#74835F" }, { "#6F8A4A", "#82A05A", "#5C743C" }, { "#A58A5C", "#B79C6C", "#8C7148" } };
+            for (int n = 0; n < 95; n++)
+            {
+                if (Pace.Long) yield return null; int c = rng.Next(1, Nu - 1); float t = 0.05f + R() * 0.93f, q = t * (Nv - 1); int j = (int)q; if (room[c] < 1) continue; var p = Vector3.Lerp(at[c, j], at[c, Mathf.Min(j + 1, Nv - 1)], q - j); float o = Out(p.x, p.y, t); if (o > 0.25f) continue; p += V(0, 0.62f, -0.78f) * Mathf.Max(0, o); float r = 0.32f + R() * 0.5f; int h = n % 7 == 0 ? 2 : n % 2; for (int b = 0; b < 15; b++) { float a = R() * 6.28f, u = Mathf.Sqrt(R()), up = (1 - u * u * 0.7f) * (0.15f + 0.85f * R()); LeafBit(k, Pt(hue[h, b % 3], 0.1f), p + V(Mathf.Cos(a) * u * r, up * r * 0.95f, Mathf.Sin(a) * u * r), r * (0.17f + R() * 0.1f), R() * 90 - 45, a * -57.3f + 90, R() * 360); }
+                if (n % 9 == 0) for (int b = 0; b < 6; b++) { float a = R() * 6.28f; var f = p + V(Mathf.Cos(a) * r * 0.6f, r * (0.8f + R() * 0.5f), Mathf.Sin(a) * r * 0.6f); LeafBit(k, Pt(n % 2 == 0 ? "#D8569A" : "#E8C84A", 0.2f), f, 0.07f, 40, a * 57, 0); }
+            }
+            var up2 = k.BuildSteps(root, "Bluff brush", false, true); while (up2.MoveNext()) yield return null;
         }
 
         // ---------- Beside the highway ----------
