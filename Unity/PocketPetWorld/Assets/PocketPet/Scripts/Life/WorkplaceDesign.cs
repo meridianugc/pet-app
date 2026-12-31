@@ -29,7 +29,7 @@ namespace PocketPet
             // The living room set on the back left.
             Rug(V(4.0f, 0.012f, 9.8f), V(3.8f, 0.01f, 2.6f), "#C9B8A6");
             yield return null;
-            Put(new[] { "loungeSofa" }, V(4.0f, 0, 10.9f), 180, V(2.3f, 0.85f, 0.95f));
+            Put(new[] { "loungeSofa" }, V(4.0f, 0, 11.35f), 180, V(2.3f, 0.85f, 0.95f));
             yield return null;
             Put(new[] { "tableCoffee" }, V(4.0f, 0, 9.6f), 180, V(1.1f, 0.42f, 0.65f));
             yield return null;

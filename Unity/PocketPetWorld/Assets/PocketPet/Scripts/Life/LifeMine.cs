@@ -62,12 +62,22 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) yield return null; Resources.UnloadUnusedAssets(); mineBusy = false; StartPit();
         }
 
+        /// On the road to the mine or in it: a curtain lies between them and the town, so its big shapes can go.
+        public bool DeepAway => mine != null || road != null;
+
+        /// Behind a curtain, back in the town: the shapes around you first, for two and a half seconds at most.
+        IEnumerator TownBack()
+        {
+            float until = Time.realtimeSinceStartup + 2.5f; int quiet = 0;
+            while (quiet < 18 && Time.realtimeSinceStartup < until) { yield return null; quiet = ShapeShelf.Settled ? quiet + 1 : 0; }
+        }
+
         /// Back to where you were. The mission starts over next time; everything finished stays finished.
         void LeaveMine() { if (!mineBusy && InMine) StartCoroutine(OutOfMine()); }
 
         IEnumerator OutOfMine()
         {
-            mineBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.4f); CloseMine(); yield return null; yield return null; Resources.UnloadUnusedAssets(); yield return Curtain(0, 0.7f); mineBusy = false;
+            mineBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.4f); CloseMine(); yield return null; yield return null; Resources.UnloadUnusedAssets(); yield return TownBack(); yield return Curtain(0, 0.7f); mineBusy = false;
         }
 
         void CloseMine()
