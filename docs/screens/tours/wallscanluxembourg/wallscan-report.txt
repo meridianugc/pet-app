@@ -1,0 +1,48 @@
+luxembourg: reading the shapes; fences 7952 m, walls cut to their outline: 0
+luxembourg: 48190 shapes, 44597k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 25 s
+  edges tried: 54093 on foot, 54093 by car
+PASS  luxembourg, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 18 pieces over 300 m2
+    5070 m2, x -6551..-6469 z -34867..-34805, one spot (-6551, -34867)
+    4963 m2, x -6430..-6351 z -34766..-34703, one spot (-6429, -34765)
+    4831 m2, x -6683..-6598 z -34763..-34706, one spot (-6682, -34762)
+    4822 m2, x -6307..-6229 z -34765..-34703, one spot (-6307, -34765)
+    4683 m2, x -6429..-6352 z -34867..-34806, one spot (-6428, -34866)
+    4551 m2, x -6682..-6599 z -34864..-34809, one spot (-6681, -34863)
+    4546 m2, x -6306..-6230 z -34866..-34806, one spot (-6306, -34866)
+    4317 m2, x -6189..-6118 z -34765..-34704, one spot (-6188, -34764)
+    4279 m2, x -6551..-6470 z -34467..-34414, one spot (-6550, -34466)
+    4242 m2, x -6548..-6472 z -34762..-34706, one spot (-6548, -34762)
+    4067 m2, x -6549..-6472 z -34657..-34604, one spot (-6548, -34656)
+    4057 m2, x -6188..-6119 z -34866..-34807, one spot (-6187, -34865)
+    3938 m2, x -6428..-6352 z -34466..-34414, one spot (-6428, -34466)
+    3811 m2, x -6306..-6231 z -34466..-34415, one spot (-6305, -34465)
+    3686 m2, x -6427..-6353 z -34559..-34509, one spot (-6427, -34559)
+    3563 m2, x -6305..-6232 z -34559..-34510, one spot (-6304, -34558)
+    3386 m2, x -6187..-6119 z -34465..-34415, one spot (-6187, -34465)
+    3154 m2, x -6186..-6120 z -34558..-34510, one spot (-6186, -34558)
+PASS  luxembourg, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 18 pieces over 300 m2
+    5070 m2, x -6551..-6469 z -34867..-34805, one spot (-6551, -34867)
+    4963 m2, x -6430..-6351 z -34766..-34703, one spot (-6429, -34765)
+    4831 m2, x -6683..-6598 z -34763..-34706, one spot (-6682, -34762)
+    4822 m2, x -6307..-6229 z -34765..-34703, one spot (-6307, -34765)
+    4683 m2, x -6429..-6352 z -34867..-34806, one spot (-6428, -34866)
+    4551 m2, x -6682..-6599 z -34864..-34809, one spot (-6681, -34863)
+    4546 m2, x -6306..-6230 z -34866..-34806, one spot (-6306, -34866)
+    4317 m2, x -6189..-6118 z -34765..-34704, one spot (-6188, -34764)
+    4279 m2, x -6551..-6470 z -34467..-34414, one spot (-6550, -34466)
+    4242 m2, x -6548..-6472 z -34762..-34706, one spot (-6548, -34762)
+    4067 m2, x -6549..-6472 z -34657..-34604, one spot (-6548, -34656)
+    4057 m2, x -6188..-6119 z -34866..-34807, one spot (-6187, -34865)
+    3938 m2, x -6428..-6352 z -34466..-34414, one spot (-6428, -34466)
+    3811 m2, x -6306..-6231 z -34466..-34415, one spot (-6305, -34465)
+    3686 m2, x -6427..-6353 z -34559..-34509, one spot (-6427, -34559)
+    3563 m2, x -6305..-6232 z -34559..-34510, one spot (-6304, -34558)
+    3386 m2, x -6187..-6119 z -34465..-34415, one spot (-6187, -34465)
+    3154 m2, x -6186..-6120 z -34558..-34510, one spot (-6186, -34558)
+PASS  luxembourg, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done
