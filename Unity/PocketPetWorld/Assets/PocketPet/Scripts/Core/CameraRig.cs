@@ -349,7 +349,7 @@ namespace PocketPet
         /// Up in the mountains, never let the camera sink into a hillside.
         static Vector3 AboveMountain(Vector3 p)
         {
-            if (Basement.Here != null) return p;        // down there the hillside is overhead
+            if (Basement.Here != null || Lab.Down) return p;        // down there the hillside is overhead
             if (p.z < -5000) { if (Abroad.TunnelAt(p, 2) != null) return p; float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
@@ -494,7 +494,7 @@ namespace PocketPet
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
             float floor = Dunes.H(position.x, position.z) + 0.35f;
-            if (position.y < floor && Basement.Here == null) position.y = floor;
+            if (position.y < floor && Basement.Here == null && !Lab.Down) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
                 // Walking under a freeway: stay below the deck.
@@ -656,7 +656,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (Basement.Here != null) return cam;        // under the ground, the walls out there are out of the way
+            if (Basement.Here != null || Lab.Down) return cam;        // under the ground, the walls out there are out of the way
             if (Rooftops.On != null) return RoofClip(from, cam);
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
