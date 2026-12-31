@@ -454,7 +454,7 @@ namespace PocketPet
                 Hud.CloseModal();
                 if (why != null) return;
                 if (InCar) ExitCar();
-                You.Enqueue(t, act);
+                You.Use(t, act);
                 Rig.FollowTarget = You.transform;
             });
             Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(380, 74));

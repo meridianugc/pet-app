@@ -121,6 +121,7 @@ namespace PocketPet
             bool letGo = feet && LettingGo; if (letGo) { offer = letGoAct; DrawMain(); }
             bool cabin = InCabin && !Hud.Busy; if (cabin) { offerScan -= dt; if (offer == null || offerScan <= 0) { offerScan = 0.12f; offer = CabinAct(); } DrawMain(); }
             Show(mainImg, letGo || cabin || big && !fistsOn && !BigTaken);
+            StopTick(feet, dt);
             NearTick(big && !fistsOn && !BigTaken && You.Current == null && !Hud.OnBike);
 
             bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn && !lakeNoGun;
@@ -139,6 +140,15 @@ namespace PocketPet
                 }
             }
             Show(homeImg, big && !fistsOn && !combatUi.gameObject.activeSelf && AtYourPlace);
+        }
+
+        float stopPush;
+        /// Busy with something while the big button is hidden or taken: pushing the stick stops it, so you're never stuck.
+        void StopTick(bool feet, float dt)
+        {
+            bool stuck = feet && You.Current != null && !Hud.Busy && !mainImg.gameObject.activeSelf && You.Current.Step == Sim.Job.Phase.Do;
+            stopPush = stuck && Hud.Stick.Value.magnitude > 0.4f ? stopPush + dt : 0;
+            if (stopPush > 0.3f) { stopPush = 0; You.CancelAll(); }
         }
 
         /// Messages come up at the very top, out of the view, unless something already stands there.
@@ -261,7 +271,7 @@ namespace PocketPet
             return new MainAct
             {
                 Say = Short(act.Name) + (CostOf(act) > 0 ? "  $" + CostOf(act) : ""), Icon = ActIcons.Name(act.Name) ?? ActIcons.Name(t.Title),
-                Tap = () => { if (DoorBlock(t, act) != null) { all(); return; } You.Enqueue(t, act); if (Speed == 0) SetSpeed(1); }, Hold = shown > 1 ? all : null,
+                Tap = () => { if (DoorBlock(t, act) != null) { all(); return; } You.Use(t, act); if (Speed == 0) SetSpeed(1); }, Hold = shown > 1 ? all : null,
             };
         }
 

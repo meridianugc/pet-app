@@ -83,7 +83,7 @@ namespace PocketPet
             string why = act.Blocked?.Invoke(Save); if (why != null) { Toast(why, true); return; }
             // In from the ladder, and out by it again.
             if (FeetOk(c.Foot, c.Foot, out _)) { t.Stand = c.Foot; t.Face = c.Yaw; }
-            You.ResetAll(); You.Enqueue(t, act); if (Speed == 0) SetSpeed(1);
+            You.ResetAll(); You.Use(t, act); if (Speed == 0) SetSpeed(1);
         }
 
         void GetOn(Rooftops.Climb c, bool up)

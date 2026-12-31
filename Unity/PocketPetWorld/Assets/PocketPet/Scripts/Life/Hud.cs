@@ -7,12 +7,11 @@ using UnityEngine.UI;
 namespace PocketPet
 {
     /// The interface: one line with the time and your money, whichever needs are low, the
-    /// phone at the right edge, the thumbstick, the action queue, the action dial,
+    /// phone at the right edge, the thumbstick, the action dial,
     /// speech and thought bubbles, and panels for skills, phone, mail and wardrobe.
     public class Hud : MonoBehaviour
     {
         public static readonly Color Glass = new Color(0.09f, 0.11f, 0.18f, 0.82f);
-        public static readonly Color GlassLight = new Color(1, 1, 1, 0.95f);
         public static readonly Color Text = Color.white;
         public static readonly Color Muted = Shapes.Hex("#AEB8CC");
         public static readonly Color Mint = Shapes.Hex("#3DDC97");
@@ -41,9 +40,6 @@ namespace PocketPet
         readonly Image[] needFills = new Image[6];
         static readonly string[] NeedPicture = { "hamburger", "high-voltage", "shower", "toilet", "video-game", "speech-balloon" };
         readonly RectTransform[] needAt = new RectTransform[6];
-        // Queue
-        RectTransform queueRow;
-        readonly List<(Image bg, Text label, Image bar, Image barBg)> chips = new List<(Image, Text, Image, Image)>();
         // Bubbles and toasts
         RectTransform bubble; Text bubbleText; float bubbleLeft; Image bubbleDot;
         RectTransform reply; Text replyText; float replyLeft; Image replyDot; Func<Vector3> replyAt;
@@ -69,7 +65,6 @@ namespace PocketPet
         public bool OnBike { get; private set; }
         public void ShowBike(bool on) => OnBike = on;
         public void HopOff() => BikePressed?.Invoke();
-        public event Action<int> CancelPressed;
 
         public static Hud Build(Transform parent, Life life, Camera cam)
         {
@@ -228,7 +223,7 @@ namespace PocketPet
             if (quiet == null)
             {
                 var list = new List<CanvasGroup>();
-                foreach (Transform t in safe) if (t.name == "Time" || t.name == "phone" || t.name == "Needs" || t.name == "Queue" || t.name == "Stash") list.Add(t.gameObject.AddComponent<CanvasGroup>());
+                foreach (Transform t in safe) if (t.name == "Time" || t.name == "phone" || t.name == "Needs" || t.name == "Stash") list.Add(t.gameObject.AddComponent<CanvasGroup>());
                 quiet = list.ToArray();
             }
             foreach (var g in quiet) { g.alpha = on ? 0 : 1; g.blocksRaycasts = g.interactable = !on; }
@@ -288,42 +283,11 @@ namespace PocketPet
                 back.gameObject.SetActive(false);
             }
 
-            // Action queue, bottom center.
-            queueRow = Ui.Rect("Queue", safe);
-            Ui.Place(queueRow, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-70, 22), new Vector2(760, 84));
-            for (int i = 0; i < 4; i++)
-            {
-                int index = i;
-                var bg = Card("Job", queueRow, i == 0 ? GlassLight : Glass);
-                Ui.Place(bg.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(i == 0 ? 0 : 240 + (i - 1) * 176, 0), new Vector2(i == 0 ? 228 : 166, i == 0 ? 84 : 68));
-                var btn = bg.gameObject.AddComponent<Button>();
-                btn.onClick.AddListener(() => { Life.Sfx("ui_close_002", 0.5f); CancelPressed?.Invoke(index); });
-                var label = Ui.Label("Name", bg.transform, "", i == 0 ? 22 : 19, i == 0 ? Ink : Text, true);
-                Ui.Stretch(label.rectTransform, 14, 30, 6, i == 0 ? 22 : 6);
-                var x = new GameObject("X", typeof(RectTransform)).AddComponent<Image>();
-                x.transform.SetParent(bg.transform, false);
-                x.sprite = Icons.Get("close");
-                x.color = i == 0 ? new Color(0.1f, 0.12f, 0.2f, 0.45f) : new Color(1, 1, 1, 0.5f);
-                x.raycastTarget = false;
-                Ui.Place(x.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-8, -8), new Vector2(20, 20));
-                Image barBg = null, bar = null;
-                if (i == 0)
-                {
-                    barBg = Ui.Panel("BarBg", bg.transform, new Color(0, 0, 0, 0.1f), false, 4f);
-                    Ui.Place(barBg.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(16, 12), new Vector2(196, 10));
-                    bar = Ui.Panel("Bar", barBg.transform, Mint, false, 4f);
-                    bar.rectTransform.anchorMin = Vector2.zero; bar.rectTransform.anchorMax = Vector2.one; bar.rectTransform.pivot = new Vector2(0, 0.5f);
-                    bar.rectTransform.offsetMin = bar.rectTransform.offsetMax = Vector2.zero;
-                }
-                chips.Add((bg, label, bar, barBg));
-                bg.gameObject.SetActive(false);
-            }
-
             // The phone, at the right edge: a tap opens it, holding it goes straight to the things you need most.
             PressButton(safe, "phone", Glass, Color.white, 104, () => PhonePressed?.Invoke(), () => PhoneHeld?.Invoke(), out var phoneImg).name = "phone";
             phonePress = phoneImg.GetComponent<HudPress>();
             Thumbs.Put(phoneImg.rectTransform, new Vector2(66, 505), new Vector2(104, 104));
-            homeUi.AddRange(new[] { phoneImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
+            homeUi.AddRange(new[] { phoneImg.gameObject, needsPanel.gameObject });
             phoneBadge = Ui.Panel("Badge", phoneImg.transform, Shapes.Hex("#E5484D"), true);
             phoneBadge.type = Image.Type.Simple; phoneBadge.raycastTarget = false;
             Ui.Place(phoneBadge.rectTransform, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-12, -12), new Vector2(36, 36));
@@ -343,16 +307,16 @@ namespace PocketPet
             Ui.Place((RectTransform)Stick.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 30), new Vector2(196, 196));
 
             // Bubble.
-            var bub = Ui.Panel("Bubble", Root, GlassLight, false, 1.2f);
+            var bub = Ui.Panel("Bubble", Root, Glass, false, 1.2f);
             Ui.Shadow(bub, 0.2f, 5);
             bubble = bub.rectTransform; Ui.OwnSheet(bub);
             bubble.pivot = new Vector2(0.5f, 0);
             bubble.sizeDelta = new Vector2(380, 70);
             bubbleDot = Ui.Panel("Dot", bubble, Coral, true);
             Ui.Place(bubbleDot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(18, 18));
-            bubbleText = Ui.Label("Text", bubble, "", 22, Ink, true);
+            bubbleText = Ui.Label("Text", bubble, "", 22, Text, true);
             Ui.Stretch(bubbleText.rectTransform, 40, 18, 8, 8);
-            var tail = Ui.Panel("Tail", bubble, GlassLight, false);
+            var tail = Ui.Panel("Tail", bubble, Glass, false);
             Ui.Place(tail.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(22, 22));
             tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             tail.sprite = null;
@@ -360,16 +324,16 @@ namespace PocketPet
             bubble.gameObject.SetActive(false);
 
             // A second bubble for whoever you're talking to.
-            var rep = Ui.Panel("Reply", Root, GlassLight, false, 1.2f);
+            var rep = Ui.Panel("Reply", Root, Glass, false, 1.2f);
             Ui.Shadow(rep, 0.2f, 5);
             reply = rep.rectTransform; Ui.OwnSheet(rep);
             reply.pivot = new Vector2(0.5f, 0);
             reply.sizeDelta = new Vector2(380, 70);
             replyDot = Ui.Panel("Dot", reply, Shapes.Hex("#FF7FB0"), true);
             Ui.Place(replyDot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(18, 18));
-            replyText = Ui.Label("Text", reply, "", 22, Ink, true);
+            replyText = Ui.Label("Text", reply, "", 22, Text, true);
             Ui.Stretch(replyText.rectTransform, 40, 18, 8, 8);
-            var rtail = Ui.Panel("Tail", reply, GlassLight, false);
+            var rtail = Ui.Panel("Tail", reply, Glass, false);
             Ui.Place(rtail.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(22, 22));
             rtail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             rtail.sprite = null;
@@ -457,21 +421,6 @@ namespace PocketPet
                 var at = new Vector2(nx + 50, 62);
                 if (needAt[i].anchoredPosition != at) needAt[i].anchoredPosition = at;
                 nx += 100;
-            }
-
-            var q = life.You.Queue;
-            for (int i = 0; i < chips.Count; i++)
-            {
-                bool on = i < q.Count;
-                chips[i].bg.gameObject.SetActive(on);
-                if (!on) continue;
-                chips[i].label.text = q[i].Act.Name;
-                if (i == 0 && chips[i].bar != null)
-                {
-                    bool doing = q[0].Step == Sim.Job.Phase.Do;
-                    chips[i].barBg.gameObject.SetActive(false);   // no progress bars: actions are instant or a quick few seconds
-                    SetFill(chips[i].bar, q[0].Progress);
-                }
             }
 
             // Bubble over your head.
@@ -634,7 +583,7 @@ namespace PocketPet
         /// Every menu is a page that fills the screen: what's on it is drawn as big as fits, X is always in the same top
         /// right corner and Back in the top left. Nothing outside it can be touched, so a thumb that misses never closes
         /// it. The world behind isn't drawn meanwhile. `see` keeps the world showing above a page at the bottom (clothes).
-        public RectTransform OpenModal(string title, Vector2 size, out RectTransform body, bool dark = true, bool see = false)
+        public RectTransform OpenModal(string title, Vector2 size, out RectTransform body, bool see = false)
         {
             CloseModal();
             CloseMenu();
@@ -651,13 +600,13 @@ namespace PocketPet
             scale = Mathf.Max(scale, Mathf.Min(1, (w - 30) / size.x));
             if (see) scale = Mathf.Min(scale, 1.05f);
 
-            var card = Card("Card", shade.transform, dark ? see ? new Color(PageColor.r, PageColor.g, PageColor.b, 0.95f) : PageColor : GlassLight);
-            if (!see && dark) card.GetComponent<Shadow>().enabled = false;
+            var card = Card("Card", shade.transform, see ? new Color(PageColor.r, PageColor.g, PageColor.b, 0.95f) : PageColor);
+            if (!see) card.GetComponent<Shadow>().enabled = false;
             Ui.Place(card.rectTransform, new Vector2(0.5f, see ? 0 : 0.5f), new Vector2(0.5f, see ? 0 : 0.5f), new Vector2(0, see ? 10 : 0), size);
             card.rectTransform.localScale = new Vector3(scale, scale, 1);
             float left = (w - size.x * scale) / 2;
             float inset = Back != null ? Mathf.Max(34, (edge + 92 - left) / scale) : 34;
-            var t = Ui.Label("Title", card.transform, title, 34, dark ? Text : Ink, true, TextAnchor.UpperLeft);
+            var t = Ui.Label("Title", card.transform, title, 34, Text, true, TextAnchor.UpperLeft);
             Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(inset, -26), new Vector2(size.x - 86 - inset, 48));
             body = Ui.Rect("Body", card.transform);
             Ui.Stretch(body, 34, 34, 90, 30);
@@ -673,7 +622,7 @@ namespace PocketPet
                 Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(edge, -14), new Vector2(76, 76));
                 var arrow = back.transform.Find("Icon").GetComponent<Image>(); arrow.sprite = ActIcons.Art("left-arrow"); arrow.preserveAspect = true;
             }
-            tint = dark; if (!see) HideWorld(true);
+            tint = true; if (!see) HideWorld(true);
             return card.rectTransform;
         }
 
