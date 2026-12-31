@@ -75,7 +75,7 @@ namespace PocketPet
             var deck = High(-2, -238, 66, -190, H, 1); Rooftops.Block(deck, OX + 42, OZ - 214, 16.4f, 16.4f); Ladder(66.4f, -226, 90, H, deck, 2.4f); Ladder(20.6f, -238.4f, 180, H, deck, 2.4f);
             // The tomb four kings carry on their shoulders. Two countries say he's inside. Both may be right.
             { var ki = K(26, -234); foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) Town.EuroStatue(ki, M(a < 0 ? "#8E2A34" : "#2E4E7A", 0.4f), P(24 + a * 1.5f, 0.05f, -231.6f + b * 1), 2, 90, a + b + 2); B(ki, M("#4E4238", 0.5f), 22, 26, 2, 2.9f, -232.7f, -230.5f, true); k.Dome(gilt, P(24, 2.9f, -231.6f), 0.3f, 0.3f, 8, 3); Solid(22.1f, -233, 25.9f, -230.2f); }
-            Lamps(-9, -258, 80, -258, 6); foreach (float z in new[] { -252f, -184, -174 }) Trees(Town.EuroPlant.Lemon, 4.4f, -9, z); { Carriage(-8, -206, 180, "#E8B02E", "#22262A"); Carriage(-8, -224, 180, "#2E4E3A", "#8E2A24"); Solid(-9.4f, -210, -6.8f, -201); Solid(-9.4f, -228, -6.8f, -219); } Stroll(-9.6f, -262, -9.6f, -168); Stroll(6, -256, 78, -256); Someone(-5.6f, 0.03f, -196, 120); Someone(76, 0.03f, -206, 30);
+            Lamps(-9, -258, 80, -258, 6); foreach (float z in new[] { -252f, -184, -174 }) Trees(Town.EuroPlant.Lemon, 4.4f, -9, z); { Parked(-8, -206, 180, "#E8B02E", "#22262A"); Parked(-8, -224, 180, "#2E4E3A", "#8E2A24"); } Stroll(-9.6f, -262, -9.6f, -168); Stroll(6, -256, 78, -256); Someone(-5.6f, 0.03f, -196, 120); Someone(76, 0.03f, -206, 30);
         }
 
         public const float GX = 72, GZ = -160, GTop = 60, GTurn = 4.6f; const float GR = 4.8f, GIn = 3.4f, GWall = 6.4f, GOut = 7;

@@ -108,6 +108,9 @@ namespace PocketPet
             for (float z = z0; z < z1 - 0.01f; z += 1) { float from = x0; bool open = false; for (float x = x0; x <= x1 + 0.01f; x += 1) { bool now = x < x1 - 0.01f && ok(x + 0.5f, z + 0.5f); if (now == open) continue; if (now) { if (x > from) Rooftops.Block(deck, L.Origin.x + (from + x) / 2, L.Origin.y + z + 0.5f, x - from, 1); } else from = x; open = now; } if (!open && x1 > from) Rooftops.Block(deck, L.Origin.x + (from + x1) / 2, L.Origin.y + z + 0.5f, x1 - from, 1); }
         }
 
+        /// A carriage waiting for somebody, with a solid that's as long as it is and no longer.
+        protected void Parked(float x, float z, float yaw, string body, string coat) { Carriage(x, z, yaw, body, coat); Slant(At(x, z, yaw), -0.85f, 0.85f, -2.6f, 3.8f); }
+
         /// A solid that follows a wall standing at an angle: Site.Solid would block the whole box round it.
         protected void Slant(Site s, float u0, float u1, float v0, float v1) { Vector2 F(float u, float v) { var p = s.W(u, 0, v) - P(0, 0, 0); return new Vector2(p.x, p.z); } SolidShape(new[] { F(u0, v0), F(u1, v0), F(u1, v1), F(u0, v1) }, 0.5f); }
 
