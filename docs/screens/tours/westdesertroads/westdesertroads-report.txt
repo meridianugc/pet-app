@@ -1,75 +1,83 @@
-FAIL  walls with nothing to see: 1 of 12875
-PASS  walls that stick out past what you see: 0 (4201 shapes could only be checked by their size)
+FAIL  walls with nothing to see: 1 of 14636
+PASS  walls that stick out past what you see: 0 (5679 shapes could only be checked by their size)
   NOTHING THERE  Joshua Tree Inn at shore -4652,1395, 9.0 by 18.0 m
-PASS  Antelope Valley Fwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.01 m off the road at most 
-PASS  Antelope Valley Fwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue S: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue S: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue R-8: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue R: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Palmdale Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Palmdale Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue Q: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Technology Dr: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue P: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue M: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue K: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue K: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue J-8: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue J: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue J: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Lancaster Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue I: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Avenue I: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  10th St W: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  10th St W: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  10th St W: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Division St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Division St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Sierra Hwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Sierra Hwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  Sierra Hwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  10th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  10th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  25th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  47th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-PASS  90th St E: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Antelope Valley Fwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
+PASS  Antelope Valley Fwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue S: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue S: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue R-8: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue R: 0 blocked spots on the road, 0 on the sidewalks, 256 m of parked cars, ground 0.00 m off the road at most 
+PASS  Palmdale Blvd: 0 blocked spots on the road, 0 on the sidewalks, 519 m of parked cars, ground 0.00 m off the road at most 
+PASS  Palmdale Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue Q: 0 blocked spots on the road, 0 on the sidewalks, 257 m of parked cars, ground 0.00 m off the road at most 
+PASS  Technology Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue P: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue M: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue K: 0 blocked spots on the road, 0 on the sidewalks, 43 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue K: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue J-8: 0 blocked spots on the road, 0 on the sidewalks, 124 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue J: 0 blocked spots on the road, 0 on the sidewalks, 308 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue J: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lancaster Blvd: 0 blocked spots on the road, 0 on the sidewalks, 423 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue I: 0 blocked spots on the road, 0 on the sidewalks, 208 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue I: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  10th St W: 0 blocked spots on the road, 0 on the sidewalks, 111 m of parked cars, ground 0.00 m off the road at most 
+PASS  10th St W: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  10th St W: 0 blocked spots on the road, 0 on the sidewalks, 183 m of parked cars, ground 0.00 m off the road at most 
+PASS  Division St: 0 blocked spots on the road, 0 on the sidewalks, 119 m of parked cars, ground 0.00 m off the road at most 
+PASS  Division St: 0 blocked spots on the road, 0 on the sidewalks, 140 m of parked cars, ground 0.00 m off the road at most 
+PASS  Sierra Hwy: 0 blocked spots on the road, 0 on the sidewalks, 107 m of parked cars, ground 0.00 m off the road at most 
+PASS  Sierra Hwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Sierra Hwy: 0 blocked spots on the road, 0 on the sidewalks, 134 m of parked cars, ground 0.00 m off the road at most 
+PASS  10th St E: 0 blocked spots on the road, 0 on the sidewalks, 111 m of parked cars, ground 0.00 m off the road at most 
+PASS  10th St E: 0 blocked spots on the road, 0 on the sidewalks, 130 m of parked cars, ground 0.00 m off the road at most 
+PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, 111 m of parked cars, ground 0.00 m off the road at most 
+PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  20th St E: 0 blocked spots on the road, 0 on the sidewalks, 69 m of parked cars, ground 0.00 m off the road at most 
+PASS  25th St E: 0 blocked spots on the road, 0 on the sidewalks, 61 m of parked cars, ground 0.00 m off the road at most 
+PASS  47th St E: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  90th St E: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  the mile is closed all round: 9.11 sq km to walk on, 0 ways out
-PASS  drive Antelope Valley Fwy: 2009 m in 163 s, stuck 0, bumps 0, 7 m short of the end
-FAIL  drive Antelope Valley Fwy back: 2008 m in 163 s, stuck 0, bumps 1 -1597,1167, 7 m short of the end
-PASS  drive Antelope Valley Fwy: 2589 m in 234 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Antelope Valley Fwy back: 2589 m in 210 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue S: 1037 m in 86 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue S back: 1037 m in 93 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Palmdale Blvd: 1037 m in 86 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Palmdale Blvd back: 1037 m in 85 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue P: 1977 m in 161 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue P back: 1977 m in 170 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue M: 1977 m in 161 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue M back: 1977 m in 164 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue K: 1189 m in 98 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue K back: 1189 m in 98 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue J: 1189 m in 98 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue J back: 1189 m in 98 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue I: 1189 m in 98 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Avenue I back: 1189 m in 98 s, stuck 0, bumps 0, 7 m short of the end
-FAIL  drive Sierra Hwy: 1330 m in 109 s, stuck 0, bumps 1 -4602,1784, 7 m short of the end
-PASS  drive Sierra Hwy back: 1329 m in 126 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive 90th St E: 2437 m in 221 s, stuck 0, bumps 0, 7 m short of the end
-FAIL  drive 90th St E back: 2437 m in 231 s, stuck 0, bumps 1 -4150,3297, 7 m short of the end
-PASS  drive I-20 East: 2497 m in 225 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive I-20 East back: 2497 m in 202 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive I-30: 1017 m in 84 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive I-30 back: 1017 m in 87 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive State Hwy 114: 3689 m in 316 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive State Hwy 114 back: 3689 m in 298 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive US 287: 1097 m in 91 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive US 287 back: 1097 m in 90 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive State Hwy 360: 1877 m in 153 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive State Hwy 360 back: 1877 m in 153 s, stuck 0, bumps 0, 7 m short of the end
-PASS  0 of 3931 shapes missing 
+PASS  drive Antelope Valley Fwy: 2005 m in 162 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Antelope Valley Fwy back: 2005 m in 162 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Antelope Valley Fwy: 2585 m in 233 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Antelope Valley Fwy back: 2585 m in 207 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue S: 1033 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue S back: 1033 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Palmdale Blvd: 1033 m in 85 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Palmdale Blvd back: 1033 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue P: 1973 m in 159 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue P back: 1973 m in 160 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue M: 1973 m in 175 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue M back: 1973 m in 165 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue K: 1185 m in 97 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue K back: 1185 m in 97 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue J: 1185 m in 97 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue J back: 1185 m in 96 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue I: 1185 m in 96 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Avenue I back: 1185 m in 96 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sierra Hwy: 1325 m in 108 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sierra Hwy back: 1325 m in 108 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 90th St E: 2433 m in 195 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 90th St E back: 2433 m in 214 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive I-20 East: 2493 m in 200 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-20 East back: 2493 m in 200 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-30: 1013 m in 83 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-30 back: 1013 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 114: 3685 m in 333 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 114 back: 3685 m in 301 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 287: 1093 m in 89 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 287 back: 1093 m in 89 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 360: 1873 m in 163 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 360 back: 1873 m in 156 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive N Central Expy: 1205 m in 98 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive N Central Expy back: 1205 m in 98 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40: 1289 m in 105 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive US 40 back: 1288 m in 105 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rabbit Ears Pass: 1471 m in 120 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rabbit Ears Pass back: 1482 m in 136 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Hoosier Pass: 1245 m in 102 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Hoosier Pass back: 1245 m in 101 s, stuck 0, bumps 0, 10 m short of the end
+PASS  0 of 3745 shapes missing 
 no errors
