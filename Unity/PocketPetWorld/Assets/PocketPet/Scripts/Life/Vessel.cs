@@ -56,11 +56,32 @@ namespace PocketPet
         /// Once every floor is in.
         public Vessel Ready()
         {
+            NoLedges();
             bounds = Floors.Count > 0 ? Floors[0].R : default;
             foreach (var f in Floors) bounds = Join(bounds, f.R); foreach (var g in Gates) bounds = Join(bounds, g);
             reach = new Vector2(Mathf.Max(-bounds.xMin, bounds.xMax), Mathf.Max(-bounds.yMin, bounds.yMax)).magnitude + 1;
             if (!All.Contains(this)) All.Add(this);
             return this;
+        }
+        /// The strip of deck between an open stair and its railing is no place to stand: hugging the edge on the way up you'd
+        /// hop onto it, behind the rail with nowhere to go. The deck starts at the rail there.
+        void NoLedges()
+        {
+            foreach (var s in Floors)
+            {
+                if (s.Along == 0) continue; int x = s.Along == 1 ? 0 : 1, u = 1 - x;      // across it, and along it
+                foreach (var f in Floors)
+                {
+                    if (f.Along != 0 || f.Y0 < Mathf.Min(s.Y0, s.Y1) - 0.05f || f.Y0 > Mathf.Max(s.Y0, s.Y1) + 0.05f || f.R.min[u] < s.R.min[u] - 0.35f || f.R.max[u] > s.R.max[u] + 0.35f) continue;
+                    foreach (var b in Blocks)
+                    {
+                        if (Mathf.Abs(b.Y0 - f.Y0) > 0.1f || b.Y1 < f.Y0 + 0.7f || b.R.min[u] > f.R.min[u] + 0.3f || b.R.max[u] < f.R.max[u] - 0.3f) continue;
+                        Vector2 lo = f.R.min, hi = f.R.max; float low = b.R.min[x] - s.R.max[x], high = s.R.min[x] - b.R.max[x];
+                        if (Mathf.Abs(lo[x] - s.R.max[x]) < 0.03f && low > 0 && low < 0.15f) lo[x] = b.R.center[x]; else if (Mathf.Abs(hi[x] - s.R.min[x]) < 0.03f && high > 0 && high < 0.15f) hi[x] = b.R.center[x]; else continue;
+                        if (hi[x] > lo[x]) f.R = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
+                    }
+                }
+            }
         }
         static Rect Join(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
 
@@ -127,7 +148,12 @@ namespace PocketPet
         Step Aboard(Vector2 f, Vector2 t, float feet)
         {
             if (Hits(Blocks, f, t, feet) || Hits(Loose, f, t, feet) || Hits(Deckside, f, t, feet)) return Step.No;
-            if (Deck(t, feet, out float y) && y > feet - Down) return Step.Fine;
+            if (Deck(t, feet, out float y) && y > feet - Down)
+            {
+                // A long stride up or down (planning a way) may not skip the gap beside a stair that short steps would fall in.
+                float d = (t - f).magnitude; if (Mathf.Abs(y - feet) > 0.3f && d > 0.06f) for (float u = 0.05f; u < d; u += 0.05f) if (!Deck(Vector2.Lerp(f, t, u / d), feet, out float m) || m <= feet - Down) return Step.No;
+                return Step.Fine;
+            }
             return Gate(f, 0.3f) && Mathf.Abs(feet + Origin.y - Shore) < 0.6f + (Shore - Origin.y < 1.4f ? 0.4f : 0) ? Step.Ashore : Step.No;
         }
 
