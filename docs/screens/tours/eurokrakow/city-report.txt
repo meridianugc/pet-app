@@ -1,4 +1,4 @@
-Kraków built in 116.0 s, longest frame 2053 ms, 2.20 GB used, 715 MB reserved
+Kraków built in 153.6 s, longest frame 2696 ms, 2.23 GB used, 716 MB reserved
     47 of 47 doors, counters and map spots can be reached
     spot Sukiennice: -71,60
     spot Kościół Mariacki: -14,152
@@ -36,8 +36,8 @@ FAIL  window 3 can be stood at
 ok    window 4 can be stood at
 ok    the trumpeter's in his room
 ok    the trumpet is yours
-FAIL  you stop where he stopped: 0%
-FAIL  the dragon breathes fire
+ok    you stop where he stopped: 52%
+ok    the dragon breathes fire
 ok    the cage is up
 ok    down 42 m
 ok    somebody's counting
@@ -53,11 +53,16 @@ ok    a lamp is lit
 ok    one crystal glows
 ok    and back up to the day
 ok    the light's back
-FAIL  you can stand by the bell
-FAIL  the bell rings
+ok    you can stand by the bell
+ok    the bell rings
 ok    Forum lawn is open at 23.5
-FAIL  Forum lawn: 0 people after 60 s, 0 lights
-FAIL  Forum lawn: you move to the beat
+ok    Forum lawn: 24 people after 24 s, 3 lights
+ok    Forum lawn: you move to the beat
 ok    Plac Nowy is open at 23.5
-FAIL  Plac Nowy: 0 people after 60 s, 0 lights
-FAIL  Plac Nowy: you move to the beat
+ok    Plac Nowy: 16 people after 16 s, 3 lights
+ok    Plac Nowy: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.29 GB used, 829 MB reserved at the end, worst street step 1079 ms
+FAILED: 1
