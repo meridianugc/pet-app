@@ -1,2 +1,4 @@
-escape
-mine
+instant
+eyescontrols
+doorcheck
+eyes1
