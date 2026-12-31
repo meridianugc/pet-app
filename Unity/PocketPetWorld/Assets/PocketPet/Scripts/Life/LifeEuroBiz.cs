@@ -10,6 +10,7 @@ namespace PocketPet
     {
         public string Key, Name, Land, What, About, Job, Go, Grow;
         public int Price, Daily, Pay; public Skill Learn = Skill.Charisma;
+        public float[] RoundY;                                  // where the stops aren't on the ground, how high they are
         public (float x, float z, string say)[] Round;      // the stops of the job, from the middle of the city, and what's said there
         public const int Top = 5;
         public int Morning(int level) => Mathf.RoundToInt(Daily * (0.6f + 0.4f * level));
@@ -130,7 +131,7 @@ namespace PocketPet
                 Round = new[] { (-90f, -267.8f, "Forty crates, off the boat an hour ago."), (-72f, -267.8f, "The label says 1932. We opened in 1931. Do we tell anyone?"), (-64f, -267.8f, "A museum wants six thousand. A museum."), (-96f, -267.8f, "Cat's in the loading bay. The cat's always in the loading bay.") } },
             new EuroBiz { Key = "biz-caves", Name = "Caves Real Douro", Land = "porto", What = "Port wine cellar with its name on the roof", Price = 26000000, Daily = 162000, Pay = 310, Learn = Skill.Business, Job = "Run a tasting", Go = "White, ruby, tawny. If they swirl it, let them. If they gargle, step back.", Grow = "Lay down another vintage",
                 About = "Two hundred barrels in the dark since 1756. Two percent goes off through the wood every year. The monks called it the angels' share, and the angels have never once complained.",
-                Round = new[] { (-25f, -653.6f, "Is this one older than me? It's older than your country, sir."), (-18f, -653.6f, "She'd like the 1863. She'd like to know what it costs. She'd like to sit down."), (-36f, -664f, "Barrel forty's weeping. Not sad. Leaking."), (-46f, -652.6f, "A case of tawny to Ohio. Yes, the whole way.") } },
+                RoundY = new[] { -5f, -10f, -10f, -5f }, Round = new[] { (-25f, -653.6f, "Is this one older than me? It's older than your country, sir."), (-18f, -653.6f, "She'd like the 1863. She'd like to know what it costs. She'd like to sit down."), (-36f, -664f, "Barrel forty's weeping. Not sad. Leaking."), (-46f, -652.6f, "A case of tawny to Ohio. Yes, the whole way.") } },
             new EuroBiz { Key = "biz-livraria", Name = "Livraria Lello", Land = "porto", What = "The bookshop with the red staircase", Price = 9800000, Daily = 71000, Pay = 260, Learn = Skill.Creativity, Job = "Mind the shop", Go = "They'll ask to photograph the stairs. Sell them a book on the way up.", Grow = "Bind a new edition",
                 About = "Everyone's been told a famous writer got the idea here. She says she's never been in. It hasn't hurt the till.",
                 Round = new[] { (-116f, 9f, "He's been on the third step for eleven minutes."), (-112f, 27.6f, "Do we have anything in English? Upstairs. No, not for the photo. For the book."), (-107.6f, 24.4f, "The poetry's been put with the cookbooks again. It's selling."), (-116.4f, 24.4f, "Someone left a letter in the Pessoa. Leave it. It's better there.") } },
@@ -182,6 +183,15 @@ namespace PocketPet
             new EuroBiz { Key = "biz-ferries", Name = "Zea Marina", Land = "athens", What = "Yacht harbor with an island ferry line", Price = 34000000, Daily = 226000, Pay = 320, Learn = Skill.Charisma, Job = "Run the harbor", Go = "Ropes, fuel, champagne, divorces. It all goes over the same three piers.", Grow = "Buy another ferry",
                 About = "Ninety berths and a ferry to everywhere with a white house on it. In August people offer you their cars for a parking space at sea.",
                 Round = new[] { (-396f, -636f, "He's tied up in the wrong place. He owns a bank. He's still in the wrong place."), (-360f, -636f, "She'd like ice. Two hundred kilos of ice."), (-330f, -628f, "The skipper's asleep on the fenders. Leave him, he's sailing at midnight."), (-440f, -632f, "Coast guard. They'd just like a coffee. Give them the good coffee.") } },
+            new EuroBiz { Key = "biz-caves", Name = "Caldera Caves", Land = "santorini", What = "Twenty-five cave suites with pools over the drop", Price = 26000000, Daily = 178000, Pay = 310, Learn = Skill.Charisma, Job = "Run the terraces", Go = "Champagne, towels, proposals. Two a night, on average. Have a ring box ready, they always forget the ring box.", Grow = "Dig ten more suites",
+                About = "Three rows of white rooms on the edge of a volcano. The price goes up one euro for every meter you can see down.",
+                RoundY = new[] { -5f, -10, -10, -5 }, Round = new[] { (-404f, 64f, "He's proposing at sunset. She already knows. Bring two glasses and act surprised."), (-412.6f, 28f, "There's a cat in the pool suite. The cat has the booking."), (-412.6f, 110f, "She'd like the sun moved a little to the left."), (-404f, 150f, "Sheets for four rooms. Watch the step. Really, watch the step.") } },
+            new EuroBiz { Key = "biz-assyrtiko", Name = "Κτήμα Ασύρτικο", Land = "santorini", What = "Winery with hundred-year-old vines in baskets", Price = 11500000, Daily = 84000, Pay = 285, Learn = Skill.Business, Job = "Bring in the harvest", Go = "Bend, lift the leaves, cut. Your back will tell you about it for a week.", Grow = "Plant the next terrace",
+                About = "No watering, no rows, no machines. The roots are older than the country.",
+                Round = new[] { (290f, -520f, "The ripe ones are the ones the wasps like. Ask the wasps."), (290f, -470f, "Lift the basket gently. It's older than your grandmother."), (270f, -494f, "Six people want to taste. One of them wants to talk about minerality."), (262f, -536f, "Barrel three's singing. That's good. That's sugar.") } },
+            new EuroBiz { Key = "biz-catamaran", Name = "Sunset Sailing", Land = "santorini", What = "Six catamarans and a very patient cook", Price = 9800000, Daily = 76000, Pay = 300, Learn = Skill.Charisma, Job = "Get the boats out", Go = "Forty people, six boats, one hour of light. Smile and count the life jackets.", Grow = "Buy another catamaran",
+                About = "Every evening the whole island goes to look at the same sun, and half of them pay you to do it from the water.",
+                RoundY = new[] { -46.4f, -46.4f, -46.4f, -46.4f }, Round = new[] { (-498f, -200f, "He's never been on a boat. Sit him in the middle and tell him that's the best seat."), (-498f, -170f, "Ice, lemons, two octopuses. The cook will want to see the octopuses."), (-496f, -130f, "They've booked for eight and there are eleven. They're a family. Of course there are eleven."), (-496f, -84f, "The donkey man wants to know if you'd like to buy a donkey. You wouldn't.") } },
             new EuroBiz { Key = "biz-gold", Name = "King of Gold", Land = "dubai", What = "Three windows in the Gold Souk", Price = 18500000, Daily = 118000, Pay = 340, Learn = Skill.Business, Job = "Work the counter", Go = "They'll ask for your best price. That was your best price.", Grow = "Rent another window",
                 About = "Forty kilos of gold in the window and a wooden door from 1950. Nobody has ever tried it. Everybody knows everybody's grandmother here.",
                 Round = new[] { (430f, 374f, "She wants it heavier. Show her the heavy one."), (444f, 375f, "Weigh it twice, in front of him. Smile the second time."), (438f, 372f, "A groom, sweating. Pour the tea before you say the number."), (424f, 373f, "He walked out. Count to ten. Here he comes.") } },
@@ -286,7 +296,7 @@ namespace PocketPet
 
         // ---------- The job: a round on foot ----------
 
-        Vector3 RoundStop(int i) { var o = Abroad.Here.Origin; var r = roundOf.Round[i]; float x = o.x + r.x, z = o.y + r.z; return new Vector3(x, Abroad.H(x, z), z); }
+        Vector3 RoundStop(int i) { var o = Abroad.Here.Origin; var r = roundOf.Round[i]; float x = o.x + r.x, z = o.y + r.z; return new Vector3(x, roundOf.RoundY != null ? roundOf.RoundY[i] : Abroad.H(x, z), z); }
 
         void RoundGo(EuroBiz b) { if (RoundOn || Abroad.Here?.Id != b.Land) return; roundOf = b; roundStop = 0; roundWait = 0; wayQuiet = true; SetWaypoint(RoundStop(0), b.Name); Toast("First stop's on your map."); }
 

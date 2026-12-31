@@ -216,6 +216,13 @@ namespace PocketPet
                 Coffee = "Καφές Φρέντο", Food = "Πίτα & Σία", Bar = "Bar Μελτέμι", Duty = "Λάδι & Ούζο", Lounge = "Αίθουσα Αιγαίο",
                 OutsideA = Jet.Meltemi, OutsideB = Jet.Lundi,
             } },
+            new Port { Land = "santorini", Name = "Santorini", Code = "JTR", Style = new Workplace.AirStyle
+            {
+                Name = "SANTORINI", Code = "JTR", Floor = "#E4DFD2", Accent = "#2B6FB4", Accent2 = "#F2C230", Wall = "#F6F4EE",
+                Departures = "ΑΝΑΧΩΡΗΣΕΙΣ", Arrivals = "ΑΦΙΞΕΙΣ", Gates = "ΠΥΛΕΣ", Security = "ΕΛΕΓΧΟΣ", Passport = "ΔΙΑΒΑΤΗΡΙΑ", Baggage = "ΑΠΟΣΚΕΥΕΣ", Exit = "ΕΞΟΔΟΣ",
+                Coffee = "Καφέ Καλντέρα", Food = "Φάβα & Σία", Bar = "Bar Ηφαίστειο", Duty = "Κρασί & Κάπαρη", Lounge = "Αίθουσα Θήρα",
+                OutsideA = Jet.Meltemi, OutsideB = Jet.Lundi,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",

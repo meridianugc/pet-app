@@ -350,7 +350,7 @@ namespace PocketPet
             }
 
             /// Water you can walk on into: a beach that goes on under it, or a bridge that starts level with the ground.
-            bool Wade(Vector2 q) { foreach (var d in Land.Decks) if (d.Over(q.x, q.y, out _, out _, out float h) && h < 0.35f && h > -3) return true; return false; }
+            bool Wade(Vector2 q) { foreach (var d in Land.Decks) if (d.Over(q.x, q.y, out _, out _, out float h) && (d.Beach || h < 0.35f && h > -3)) return true; return false; }
 
             /// Where a rail begins: a deck's edge holds a car a metre in from it.
             bool RailBy(int at) { int x = at % W, z = at / W; for (int j = Mathf.Max(0, z - 3); j <= Mathf.Min(H - 1, z + 3); j++) for (int i = Mathf.Max(0, x - 3); i <= Mathf.Min(W - 1, x + 3); i++) if ((See[j * W + i] & (Seen | Rail)) != 0) return true; return false; }

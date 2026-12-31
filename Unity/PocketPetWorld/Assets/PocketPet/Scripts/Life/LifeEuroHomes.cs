@@ -237,6 +237,15 @@ namespace PocketPet
             new EuroHome { Key = "hvoula", Name = "Villa Thetis", Land = "athens", Where = "Athens, on the Riviera", What = "White beach villa with a pool above the sea", Price = 14800000, Style = "greek", No = 2,
                 About = "The last owner was in shipping. That's all anyone will say. He left the pool on and a boat key in the fridge.",
                 Buy = "I'm in shipping now too.", Night = "The sea breathes in, the sea breathes out. A ferry goes by like a lit-up street...", Morning = "Καλημέρα! Swim first. Coffee second. The rest never.", Dish = "Grill a sea bream", DishLine = "Salt, lemon, oregano, and don't touch it. Do not touch it.", Party = "Pool party till the ferries come in · $60", PartyLine = "Somebody arrived by boat. Nobody knew them. They stayed till noon." },
+            new EuroHome { Key = "hoiacave", Name = "Spiti Kapetaniou", Land = "santorini", Where = "Santorini, in Oia", What = "Captain's cave house in the cliff, with a pool", Price = 7800000, Style = "greek", No = 3,
+                About = "Dug by hand into the edge of a volcano. Cool in August, warm in January, and the bath looks straight down fifty meters.",
+                Buy = "I'll take the hole in the cliff.", Night = "The boats have their lights on, down there. It's like having sky on both sides...", Morning = "Καλημέρα! There's a cruise ship in your window. Wave. They're all photographing you.", Dish = "Make tomato fritters", DishLine = "Grate, squeeze, mint, flour. The oil tells you when.", Party = "Sunset party, bring nothing · $60", PartyLine = "Everyone stopped talking at the same second. Then it went under, and everyone cheered." },
+            new EuroHome { Key = "hfira", Name = "Archontiko", Land = "santorini", Where = "Santorini, in Fira", What = "Neat white town house behind a blue door", Price = 3400000, Style = "greek", No = 4,
+                About = "A ship owner's house: high ceilings, a walnut bed that came from Odessa, and a courtyard full of basil.",
+                Buy = "Does the bed stay? The bed stays.", Night = "Somebody's grandmother is shelling peas on the step. She doesn't sleep, she says...", Morning = "Καλημέρα! Church bells. All of them. There are four hundred.", Dish = "Cook yellow fava", DishLine = "It isn't a bean, it's a pea. Say bean in here and see what happens.", Party = "Courtyard party · $60", PartyLine = "They came for one glass. Somebody had to go and get the priest's chairs." },
+            new EuroHome { Key = "hcanava", Name = "The Canava", Land = "santorini", Where = "Santorini, on the wine road", What = "Old wine cellar turned into a house", Price = 4600000, Style = "greek", No = 5,
+                About = "They used to tread the grapes in what is now your living room. On hot nights it still smells of it.",
+                Buy = "It comes with a hundred vines? Then yes.", Night = "Wind over the vines. Every one of them's a basket somebody made by hand...", Morning = "Καλημέρα! It's harvest somewhere in there. You can hear them singing badly.", Dish = "Grill aubergine over vine cuttings", DishLine = "White ones. They only grow here, and they know it.", Party = "New wine party · $60", PartyLine = "Somebody trod the grapes in a dinner jacket. It was a good dinner jacket." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -690,6 +699,11 @@ namespace PocketPet
                 {
                     new Dish { Name = "Moussaka", Cost = 14, Minutes = 16, Gain = 60, Too = 24, Sit = true, Line = "It's been resting since eleven. It's had a better day than you have.", Done = "The man asks if you liked it. He asks as if his mother's behind the door. She is." },
                     new Dish { Name = "Greek salad, no lettuce", Cost = 9, Minutes = 10, Gain = 36, Too = 20, Sit = true, Line = "If there's lettuce in it, leave the country. There's a brick of feta on it like a lid." },
+                },
+                ["santo"] = new[]
+                {
+                    new Dish { Name = "Tomato fritters and fava", Cost = 11, Minutes = 12, Gain = 38, Too = 22, Sit = true, Line = "The tomatoes here never get watered. They drink fog. You can taste how annoyed they were.", Done = "You'd fight someone for the last one. There's nobody at the table but you." },
+                    new Dish { Name = "White aubergine, one cold Assyrtiko", Cost = 19, Minutes = 16, Gain = 34, Too = 32, Sit = true, Line = "The wine tastes of lemon, salt and volcano. That isn't poetry, that's the soil report." },
                 },
                 ["psari"] = new[]
                 {

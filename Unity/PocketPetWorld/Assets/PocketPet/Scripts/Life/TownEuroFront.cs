@@ -385,7 +385,7 @@ namespace PocketPet
                 }
                 case EuroTop.Terrace:
                 {
-                    k.Ground(Sf("tile", north ? "#9A9A96" : "#C08A66"), Inset(r, 0.2f), y + 0.06f);
+                    k.Ground(Sf("tile", north ? "#9A9A96" : s.Shops == 30 ? "#E4E0D4" : "#C08A66"), Inset(r, 0.2f), y + 0.06f);
                     for (int i = 0; i < 4; i++) { var e = new Side(r, i); e.Box(k, s.Paint(l.Id), 0, e.Wide, y, y + 0.95f, 0, 0.24f); e.Box(k, s.Stone, -0.04f, e.Wide + 0.04f, y + 0.95f, y + 1.05f, 0.06f, 0.3f); }
                     // Stairs up, a pergola with vines, lemon pots, a table.
                     var hut = new Rect(c.x - w * 0.3f - 1.3f, c.y - 1.3f, 2.6f, 2.6f); for (int i = 0; i < 4; i++) { var e = new Side(hut, i); EuroPlain(k, l, e, 0, e.Wide, y, y + 2.5f); } EuroHip(k, roof, hut, y + 2.5f, 0.6f, 0.3f);

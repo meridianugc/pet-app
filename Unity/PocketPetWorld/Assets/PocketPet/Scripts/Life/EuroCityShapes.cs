@@ -22,10 +22,10 @@ namespace PocketPet
         protected static List<Vector2> Grown(IList<Vector2> p, float by) { Vector2 c = Vector2.zero; foreach (var q in p) c += q / p.Count; var l = new List<Vector2>(); foreach (var q in p) { var d = q - c; l.Add(c + d.normalized * (d.magnitude + by)); } return l; }
 
         /// Stops you where an outline's walls are, in strips.
-        protected void SolidShape(IList<Vector2> p, float step = 1)
+        protected void SolidShape(IList<Vector2> p, float step = 1, float top = 1e6f)
         {
             float lo = float.MaxValue, hi = float.MinValue; foreach (var q in p) { lo = Mathf.Min(lo, q.y); hi = Mathf.Max(hi, q.y); } int n = Mathf.CeilToInt((hi - lo) / step); var cut = new List<float>();
-            for (int i = 0; i < n; i++) { float z0 = Mathf.Lerp(lo, hi, i / (float)n), z1 = Mathf.Lerp(lo, hi, (i + 1f) / n), z = (z0 + z1) / 2; cut.Clear(); for (int j = 0; j < p.Count; j++) { var a = p[j]; var b = p[(j + 1) % p.Count]; if (a.y > z != b.y > z) cut.Add(Mathf.Lerp(a.x, b.x, (z - a.y) / (b.y - a.y))); } cut.Sort(); for (int j = 0; j + 1 < cut.Count; j += 2) Solid(cut[j], z0, cut[j + 1], z1); }
+            for (int i = 0; i < n; i++) { float z0 = Mathf.Lerp(lo, hi, i / (float)n), z1 = Mathf.Lerp(lo, hi, (i + 1f) / n), z = (z0 + z1) / 2; cut.Clear(); for (int j = 0; j < p.Count; j++) { var a = p[j]; var b = p[(j + 1) % p.Count]; if (a.y > z != b.y > z) cut.Add(Mathf.Lerp(a.x, b.x, (z - a.y) / (b.y - a.y))); } cut.Sort(); for (int j = 0; j + 1 < cut.Count; j += 2) if (top < 1e5f) L.Solid(L.R(cut[j], z0, cut[j + 1], z1), -1e6f, top); else Solid(cut[j], z0, cut[j + 1], z1); }
         }
 
         /// A ball, whole.

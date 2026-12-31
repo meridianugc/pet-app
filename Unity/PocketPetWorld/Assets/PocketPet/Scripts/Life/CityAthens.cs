@@ -7,7 +7,7 @@ namespace PocketPet
     /// Athens: white flats to the horizon with awnings on all of them, a cat on every step, and in the middle a rock with the most copied
     /// building in the world on it. The town is here; the rock, the marble stadium, Lycabettus, Piraeus and the beach are in
     /// CityAthensRock.cs and CityAthensSea.cs; what moves is in LifeAthens.cs.
-    public partial class Athens : LusoCity
+    public partial class Athens : GreekCity
     {
         public override string Id => "athens"; public override string Name => "Athens";
         public override string Language => "Greek"; public override string Hello => "Γεια σου!"; public override string Thanks => "Ευχαριστώ!";
@@ -30,10 +30,10 @@ namespace PocketPet
         protected override string[] AcrossNames => new[] { "Kallirrois", "Athanasiou Diakou", "Rovertou Galli", "Dionysiou Areopagitou", "Mitropoleos", "Ermou", "Athinas", "Sofokleous", "Stadiou", "Alexandras" };
         protected override Material Flat => whiteA; protected override Material Lead => iron;
         public static Vector3 A3(float x, float y, float z) => new Vector3(OX + x, y, OZ + z);
-        public const float Low = -4, Rock = 38, Lyka = 66, Cape = 24; protected override float WaterY(float x, float z) => Low;
+        public const float Low = -3.9f, Rock = 38, Lyka = 66, Cape = 24; protected override float WaterY(float x, float z) => Low;
         static readonly Rect RockR = Rect.MinMaxRect(-700, -66, -490, 68), LykaR = Rect.MinMaxRect(624, 100, 720, 202), CapeR = Rect.MinMaxRect(-900, -582, -788, -484);
         static readonly Rect SeaW = Rect.MinMaxRect(-1000, -1400, -640, -640), Harbor = Rect.MinMaxRect(-640, -1400, -296, -640), SeaE = Rect.MinMaxRect(-296, -1400, -40, -640);
-        Material whiteA, pent, pentD, ochreA, blueA, pinkA, dirtA, bronze, maroon, boug, asphA; SlopeRail teleferik; Abroad.Way rockWay, lykaWay, capeWay;
+        Material pent, pentD, ochreA, pinkA, dirtA, bronze, maroon, asphA; SlopeRail teleferik; Abroad.Way rockWay, lykaWay, capeWay;
 
         static float Rough(float x, float z) => Mathf.Sin(x * 0.012f + z * 0.008f + 2) * 0.5f + Mathf.Sin(x * 0.024f - z * 0.019f) * 0.3f + Mathf.Sin(z * 0.043f + x * 0.013f) * 0.2f;
         protected override float Hills(float x, float z)
@@ -45,7 +45,7 @@ namespace PocketPet
 
         protected override void Plan()
         {
-            HillsBegin(); IberBegin(); straw = grass; whiteA = Surf.Get("stucco", "#F6F4EE", 1) ?? white; pent = EuroTex.Stone("#E9DEC6", 1.5f); pentD = EuroTex.Stone("#CDBE9E", 1.3f); ochreA = Surf.Get("stucco", "#E2B66A", 1) ?? ocher; blueA = M("#2B6FB4", 0.35f); pinkA = Surf.Get("stucco", "#D98E7A", 1) ?? rose; dirtA = Surf.Get("dirt", "#B9A27A", 1) ?? clay; bronze = M("#4E6A5C", 0.5f); maroon = M("#7A1F2A", 0.1f); boug = M("#C2347E", 0.1f); asphA = Surf.Get("asphalt", "#5C5A57", 1) ?? asphalt; granite = EuroTex.Stone("#B4AEA2", 1.1f); lioz = pent; asph = asphA; telha = tileR; rock = Surf.Get("rock", "#A89C88", 1) ?? rock; water = EuroTex.Water("#1F7FA8"); pretaP = Surf.Get("cobble", "#6E6A62", 1) ?? cobble; built.Clear();
+            HillsBegin(); IberBegin(); GreekBegin(); straw = grass; pent = EuroTex.Stone("#E9DEC6", 1.5f); pentD = EuroTex.Stone("#CDBE9E", 1.3f); ochreA = Surf.Get("stucco", "#E2B66A", 1) ?? ocher; pinkA = Surf.Get("stucco", "#D98E7A", 1) ?? rose; dirtA = Surf.Get("dirt", "#B9A27A", 1) ?? clay; bronze = M("#4E6A5C", 0.5f); maroon = M("#7A1F2A", 0.1f); asphA = Surf.Get("asphalt", "#5C5A57", 1) ?? asphalt; granite = EuroTex.Stone("#B4AEA2", 1.1f); lioz = pent; asph = asphA; telha = tileR; rock = Surf.Get("rock", "#A89C88", 1) ?? rock; water = EuroTex.Water("#1F7FA8"); pretaP = Surf.Get("cobble", "#6E6A62", 1) ?? cobble; built.Clear();
             Up(-393, 14, -311, 14, -201, 14, -107, 10, -20, 14, 93, 14, 227, 14, 310, 10, 392, 10, 465, 14); Across(-449, 14, -360, 9, -270, 9, -180, 9, -90, 14, -10, 10, 71, 14, 168, 10, 264, 10, 361, 14);
             Canal(Harbor.xMin, Harbor.yMin, Harbor.xMax, Harbor.yMax); Wet(SeaW.xMin, SeaW.yMin, SeaW.xMax, SeaW.yMax); Wet(SeaE.xMin, SeaE.yMin, SeaE.xMax, SeaE.yMax);
             Take(-13, -175.5f, 86, -97); Take(100, -265.5f, 220, -97); Take(100, -442, 220, -274.5f); Take(-13, -442, 86, -274.5f); Take(-194, -83, -112, -15); Take(-304, -83, -208, 64); Take(-304, -175.5f, -208, -97); Take(-194, -175.5f, -112, -97); Take(-102, 78, -27, 163); Take(-13, 78, 86, 163); Take(-102, 173, -27, 259);
@@ -81,24 +81,6 @@ namespace PocketPet
             if (!roofed) return; float top = y + a * 2.3f, rise = W * 0.27f; Town.EuroPediment(At1(0, 0), m, m, s.W(-W, top, 0), s.W(W, top, 0), rise, 1.2f); Town.EuroPediment(At1(0, D), m, m, s.W(W, top, D), s.W(-W, top, D), rise, 1.2f); At1(0, D / 2).Gable(tiles ?? tileR, m, s.W(0, top, D / 2), D - 1, W * 2, rise, s.Yaw + 90, 0.3f);
         }
         /// A street kiosk: cigarettes, crisps, phone chargers, the news of the whole world, and a man who's awake at four.
-        void Periptero(float x, float z, float yaw, int seed)
-        {
-            var s = At(x, z, yaw); var k = K(x, z); s.Box(k, M("#E8B93A", 0.3f), -1.3f, 1.3f, 0, 2.5f, 0, 2.2f); s.Box(k, whiteA, -2.2f, 2.2f, 2.5f, 2.62f, -1.3f, 3); foreach (float u in new[] { -2.1f, 2.1f }) foreach (float v in new[] { -1.2f, 2.9f }) k.Tube(steel, s.W(u, 0, v), s.W(u, 2.5f, v), 0.03f, 5); s.Box(k, warm, -0.6f, 0.6f, 1.2f, 2.1f, -0.03f, 0); s.Box(k, oak, -1.2f, 1.2f, 0.95f, 1.05f, -0.4f, 0); for (int i = 0; i < 12; i++) s.Box(k, M(Shards[(i + seed) % 8], 0.3f), -1.25f + i % 6 * 0.42f, -0.9f + i % 6 * 0.42f, 0.2f + i / 6 * 0.36f, 0.48f + i / 6 * 0.36f, -0.3f, 0); foreach (int e in new[] { -1, 1 }) { s.Box(k, blueA, e * 1.9f - 0.35f, e * 1.9f + 0.35f, 0, 1.9f, 0.4f, 1.6f); s.Box(k, glass, e * 1.9f - 0.3f, e * 1.9f + 0.3f, 0.3f, 1.7f, 0.37f, 0.4f); } On(s, 0, 2.9f, -1.32f, "ΠΕΡΙΠΤΕΡΟ", "#1F5FA8", 2.8f, 0.42f); s.Solid(-2.25f, 2.25f, 0, 2.2f); s.Solid(-1.2f, 1.2f, -0.4f, 0);
-        }
-        /// Every third step in Athens has one of these on it.
-        void Cat(float x, float y, float z, float yaw, int seed)
-        {
-            string[] coat = { "#D98A3E", "#2A2624", "#E9E4DA", "#8E8478" }; Town.EuroThing(L, P(x, y, z), 0.7f, 1, (k, p) => { var q = Quaternion.Euler(0, yaw, 0); var m = M(coat[seed % 4], 0.1f); Vector3 V(float a, float b, float c) => p + q * new Vector3(a, b, c); if (seed % 3 == 0) { k.Dome(m, V(0, 0, 0), 0.2f, 0.16f, 9, 4); k.Dome(m, V(0.12f, 0.05f, 0.14f), 0.09f, 0.12f, 7, 3); k.Tube(m, V(-0.18f, 0.03f, 0), V(0, 0.03f, 0.22f), 0.03f, 5); } else { k.Tube(m, V(0, 0.08f, -0.1f), V(0, 0.3f, 0.06f), 0.11f, 8, true, 0.075f); k.Dome(m, V(0, 0.3f, 0.09f), 0.085f, 0.13f, 8, 4); foreach (int e in new[] { -1, 1 }) { k.Tube(m, V(e * 0.05f, 0, 0.12f), V(e * 0.05f, 0.22f, 0.08f), 0.025f, 5); k.Tube(m, V(e * 0.05f, 0.39f, 0.09f), V(e * 0.06f, 0.46f, 0.09f), 0.03f, 4, true, 0.004f); } k.Tube(m, V(0, 0.04f, -0.16f), V(0.16f, 0.03f, -0.28f), 0.022f, 5); } });
-        }
-        /// Nine stripes and a cross.
-        void Greek(Kit k, Vector3 top, float yaw, float w)
-        {
-            var q = Quaternion.Euler(0, yaw, 0); float h = w * 0.66f; void R(Material m, float x0, float x1, float y0, float y1, float d) => k.Box(m, top + q * new Vector3((x0 + x1) / 2, -(y0 + y1) / 2, 0), new Vector3(x1 - x0, y1 - y0, d), yaw, 1, true, true); for (int i = 0; i < 9; i++) R(i % 2 == 0 ? blueA : white, 0, w, i * h / 9, (i + 1) * h / 9, 0.03f); float c = h * 5 / 9; R(blueA, 0, c, 0, c, 0.04f); R(white, c * 0.4f, c * 0.6f, 0, c, 0.05f); R(white, 0, c, c * 0.4f, c * 0.6f, 0.05f);
-        }
-        void FlagPole(float x, float z, float high, float yaw) { var k = K(x, z); k.Cyl(steel, P(x, 0, z), 0.12f, high, 8); Greek(k, P(x, high - 0.1f, z), yaw, high * 0.34f); SolidPoly(x, z, 0.16f, 6, 0); }
-        /// A pink cloud growing out of a wall.
-        void Bougainvillea(Kit k, Vector3 foot, float high, int seed) { k.Tube(oak, foot, foot + Vector3.up * high * 0.8f, 0.05f, 5); for (int i = 0; i < 9; i++) { float a = i * 2.4f + seed; k.Dome(i % 4 == 3 ? pine : boug, foot + new Vector3(Mathf.Cos(a) * 0.7f, high * (0.5f + i * 0.055f), Mathf.Sin(a) * 0.35f), 0.4f + i % 3 * 0.12f, 0.36f, 6, 3); } }
-
         // ---------- Syntagma ----------
 
         void Syntagma()
