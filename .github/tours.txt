@@ -1,3 +1,5 @@
-westmem
-weststeps
-# [alongside] memory by kind and building steps again
+westdrive
+westlook
+story5
+westbumps
+# [alongside] last look at the merged game
