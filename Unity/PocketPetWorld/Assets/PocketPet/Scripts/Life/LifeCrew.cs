@@ -33,6 +33,8 @@ namespace PocketPet
         readonly GameObject[] flags = new GameObject[6];
         Avatar rival;
         Thing rivalThing;
+        readonly List<Avatar> rivalGang = new List<Avatar>();   // the rest of the Vipers standing with him
+        bool rivalHinted;
         string lastCrewReport = "";
 
         void DirtyEarn(int amount)
@@ -117,6 +119,7 @@ namespace PocketPet
                 Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first (Crew on your phone)" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
                 OnDone = l => l.ClaimBlock(k)
             });
+            if (hit) t.Add(new Act { Name = "Run the Vipers off", Minutes = 10, Anim = "punch", Loop = false, Line = "This is our block. Beat it.", Blocked = s => s.turfHit != k ? "They're gone" : null, OnDone = l => l.Standoff() });
             t.Add(new Act { Name = "Check on the corner", Minutes = 10, Main = Need.Social, Gain = 30, Line = "Everything good out here?", Blocked = s => s.turf[k] > 0 ? null : "Not your turf" });
             flags[b] = go;
             go.SetActive(Save.dealOn && (ours || Save.runners > 0));
@@ -157,9 +160,16 @@ namespace PocketPet
                 runnerBodies.Add(r);
             }
 
-            bool rivalOut = show && Save.turfHit >= 0;
+            // The Vipers stand on your block from the moment they move in, day or night, until you
+            // deal with them. (They used to come out only after 8 PM, so in daytime the waypoint led to nobody.)
+            bool rivalOut = Save.dealOn && Save.turfHit >= 0 && fightBlock < 0;
             if (rivalOut && rival == null) SpawnRival();
-            if (!rivalOut && rival != null) { Destroy(rival.gameObject); rival = null; rivalThing = null; }
+            if (!rivalOut && rival != null && fightBlock < 0) ClearRival();
+            if (rival != null && !rivalHinted && !Shooting && Flat(rival.transform.position - You.transform.position).magnitude < 25)
+            {
+                rivalHinted = true;
+                Toast("The Vipers are on " + BlockName(Save.turfHit) + ". Tap one of them: run them off, pay them, or pull your gun.", true);
+            }
         }
 
         Vector3 RunnerSpot(int i)
@@ -183,7 +193,25 @@ namespace PocketPet
             rivalThing.Stand = at + new Vector3(0, 0, -1.2f); rivalThing.Face = 0;
             rivalThing.Add(new Act { Name = "Pull your gun", Minutes = 1, Line = "Last chance. Walk away.", Blocked = s => !s.dealOn ? "Not now" : GunBlocked(s), OnDone = l => l.ViperShootout() });
             rivalThing.Add(new Act { Name = "Run them off", Minutes = 10, Anim = "punch", Loop = false, Line = "This is our block. Beat it.", OnDone = l => l.Standoff() });
+            // Two more of them hanging around, so it reads as a crew from down the street.
+            for (int i = 0; i < 2; i++)
+            {
+                var g = Avatar.Spawn(Town.transform, Avatar.Bodies[(i * 5 + 3) % Avatar.Bodies.Length].model, 1, i, 2 + i, 1, "Viper");
+                g.transform.position = at + new Vector3(i == 0 ? -1.4f : 1.6f, 0, 0.8f + i * 0.5f);
+                g.transform.rotation = Quaternion.Euler(0, 180 + (i == 0 ? 25 : -25), 0);
+                g.Play("idle", false, true);
+                rivalGang.Add(g);
+            }
+            rivalHinted = false;
             rivalThing.Add(new Act { Name = "Pay them to leave · $400", Minutes = 5, Line = "Take it and go.", Blocked = s => s.money + s.dirty < 400 ? "Not enough cash" : null, OnDone = l => { l.PayMixed(400); l.EndHit(true, "The Vipers took the money and left."); } });
+        }
+
+        void ClearRival()
+        {
+            if (rival != null) Destroy(rival.gameObject);
+            rival = null; rivalThing = null;
+            foreach (var g in rivalGang) if (g != null) Destroy(g.gameObject);
+            rivalGang.Clear();
         }
 
         void Standoff()
@@ -205,7 +233,7 @@ namespace PocketPet
         {
             int b = Save.turfHit;
             Save.turfHit = -1;
-            if (rival != null) { Destroy(rival.gameObject); rival = null; rivalThing = null; }
+            ClearRival();
             if (b >= 0) MakeFlag(b);
             Toast(text, !good);
             Sfx(good ? "jingle_skill" : "ui_error_004", 0.6f);
