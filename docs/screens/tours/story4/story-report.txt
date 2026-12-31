@@ -10,3 +10,12 @@ PASS  nothing of yours is touched  ($600 and $48000)
 ---- 10. Locals Only
 PASS  the phone rings  ()
       part 1 done in 16 s
+FAIL  part 2 can be finished  (goal "Follow Dash. Not too close", pilot Wheel, 0 left, no place, car True, scene False, busy False)
+      part 2 done in 0 s
+PASS  Locals Only can be played through  (medals 15, 0 sent back, 366 s, 7 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+1 FAILED
