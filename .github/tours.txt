@@ -1,4 +1,12 @@
-eurooslo
-eurodubai
-train
-westmap
+eurobergen
+wallscanmilan
+wallscannaples
+wallscangothenburg
+wallscanmalmo
+wallscanparis
+wallscanriviera
+wallscanchamonix
+wallscanlondon
+wallscanedinburgh
+wallscaninverness
+wallscandublin
