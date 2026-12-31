@@ -214,15 +214,18 @@ namespace PocketPet
         {
             int at = CurbNear(me, out var curb, out float away); float feet = SandFeet.Ground(You.transform.position);
             var road = at < 0 ? null : StreetRoute(at, me, width, length, self);
-            bool level = Mathf.Abs(Town.GroundY(curb.x, curb.z, feet) - feet) < 4, run = road != null && road.Count * PathStep > 25;
-            if (run && level && away < 60) return road;
-            return OpenRoute(me, 25, false, width, length, self) ?? road ?? OpenRoute(me, 6, false, width, length, self) ?? OpenRoute(me, 3, true, width, length, self)
+            float drop = Mathf.Abs(Town.GroundY(curb.x, curb.z, feet) - feet); bool run = road != null && road.Count * PathStep > 25;
+            if (run && drop < 4 && away < 60) return road;
+            var open = OpenRoute(me, 25, 1, width, length, self); if (open != null) return open;
+            // A road a long way off, or at the foot of the mountain you're on, is no use while there's any other way.
+            if (road != null && away < 100 && drop < 12) return road;
+            return OpenRoute(me, 8, 1, width, length, self) ?? OpenRoute(me, 12, 1.6f, width, length, self) ?? road ?? OpenRoute(me, 3, 3, width, length, self)
                 ?? ((at = CurbNear(me, 1e6f, out _, out _)) < 0 ? null : StreetRoute(at, me, width, length, self));
         }
 
         /// Straight in over a beach, a field or the desert floor, stopping with the driver's door beside you.
-        /// steep: on a mountainside it takes any slope, when there's nothing gentler.
-        List<Vector3> OpenRoute(Vector3 me, float least, bool steep, float width, float length, Car self)
+        /// steep: 1 for slopes any car looks right on, more for a mountainside with nothing gentler.
+        List<Vector3> OpenRoute(Vector3 me, float least, float steep, float width, float length, Car self)
         {
             me = Flat(me); float feet = SandFeet.Ground(You.transform.position), half = width / 2 + 0.35f;
             // Only the walls it could meet on the way: this asks about a few thousand spots.
@@ -232,13 +235,13 @@ namespace PocketPet
             const float Step = 1;
             bool Fits(Vector3 p, Vector3 f, ref float y)
             {
-                float g = Town.GroundY(p.x, p.z, y); if (Mathf.Abs(g - y) > (steep ? 0.8f : 0.45f)) return false; y = g;
-                foreach (float s in new[] { 0, half, -half }) { var q = p + Right(f) * s; q.y = g; if (!steep && s != 0 && Mathf.Abs(Town.GroundY(q.x, q.z, g) - g) > half * 0.36f || !Free(q) || Town.SeaFloor(q.x, q.z) < -0.1f) return false; }
+                float g = Town.GroundY(p.x, p.z, y); if (Mathf.Abs(g - y) > 0.45f * steep) return false; y = g;
+                foreach (float s in new[] { 0, half, -half }) { var q = p + Right(f) * s; q.y = g; if (s != 0 && Mathf.Abs(Town.GroundY(q.x, q.z, g) - g) > half * 0.36f * steep || !Free(q) || Town.SeaFloor(q.x, q.z) < -0.1f) return false; }
                 foreach (var c in Car.All) if (c != null && c != self && c != MyCar && c.isActiveAndEnabled && (Flat(c.transform.position) - p).sqrMagnitude < 9) return false;
                 return true;
             }
             List<Vector3> best = null; float score = float.MinValue;
-            foreach (float ring in new[] { 0f, 8, 16, 28 })
+            foreach (float ring in new[] { 0f, 8, 16, 28, 42 })
             {
                 for (int k = 0; k < (ring == 0 ? 1 : 8); k++)
                 {
@@ -246,7 +249,7 @@ namespace PocketPet
                     var mid = me + Quaternion.Euler(0, k * 45, 0) * Vector3.forward * ring; float there = feet;
                     for (float s = 1; s <= ring; s++) { var q = Vector3.Lerp(me, mid, s / ring); there = Town.GroundY(q.x, q.z, there); }
                     if (!Free(new Vector3(mid.x, there, mid.z))) continue;
-                    for (int d = 0; d < 24; d++)
+                    for (int d = 0; d < 24; d += ring == 0 ? 1 : 2)
                     {
                         var f = Quaternion.Euler(0, d * 15, 0) * Vector3.forward; var end = mid + Right(f) * (width / 2 + 1.1f); float y = Town.GroundY(end.x, end.z, there), nose = y; bool clear = Fits(end, f, ref y); for (float s = Step; clear && s <= length / 2 + 0.5f; s += Step) clear = Fits(end + f * s, f, ref nose);
                         if (!clear) continue;
