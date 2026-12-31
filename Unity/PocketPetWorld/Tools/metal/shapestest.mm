@@ -9,6 +9,7 @@
 
 extern "C" void PocketPetShareSmallShapes(int share);
 extern "C" void PocketPetTidyShapes(void);
+extern "C" void PocketPetShapeGoes(int points, int indexes);
 extern "C" long long PocketPetSmallShapes(int what);
 
 struct One { id<MTLBuffer> b; uint8_t mark; };
@@ -91,6 +92,26 @@ static bool Drain(id<MTLDevice> d)
     return bad == 0 && after < most && end <= usedEnd * 1.4;
 }
 
+/// As the game opens: small shapes that stay among bigger ones, most of which are put away once the town stands.
+static bool Opens(id<MTLDevice> d)
+{
+    std::mt19937 r(3); std::vector<id<MTLBuffer>> stay, go;
+    auto make = [&](NSUInteger n) { return [d newBufferWithLength:n options:MTLResourceStorageModeShared]; };
+    for (int i = 0; i < 24000; i++)
+        if (r() % 10 < 6) { stay.push_back(make(100 + r() % 4000)); stay.push_back(make(50 + r() % 1500)); }
+        else
+        {
+            int points = 6000 + r() % 24000, indexes = 1000 + r() % 7000; PocketPetShapeGoes(points, indexes);
+            auto &to = i / 200 % 3 == 0 ? stay : go; to.push_back(make(points)); to.push_back(make(indexes));
+        }
+    long long most = PocketPetSmallShapes(0); for (auto b : go) [b release];
+    PocketPetTidyShapes(); long long after = PocketPetSmallShapes(0), used = PocketPetSmallShapes(1) >> 20;
+    printf("SHAPES game opens: %lld MB of blocks, once most is put away %lld for %lld MB in use (come and go: %lld for %lld), %lld told ahead\n", most, after, used, PocketPetSmallShapes(9), PocketPetSmallShapes(8) >> 20, PocketPetSmallShapes(7));
+    for (auto b : stay) [b release];
+    PocketPetTidyShapes();
+    return after <= used * 1.4;
+}
+
 int main()
 {
     @autoreleasepool
@@ -103,7 +124,7 @@ int main()
         PocketPetShareSmallShapes(1);
         double together = Run(d, "in shared blocks");
         printf("SHAPES MB of blocks %lld, used %lld bytes, handed out %lld, saved so far %.1f MB, alone %lld, no room %lld\n", PocketPetSmallShapes(0), PocketPetSmallShapes(1), PocketPetSmallShapes(2), PocketPetSmallShapes(3) / 1048576.0, PocketPetSmallShapes(4), PocketPetSmallShapes(6));
-        PocketPetTidyShapes(); bool drains = Drain(d); PocketPetTidyShapes();
+        PocketPetTidyShapes(); bool drains = Drain(d); PocketPetTidyShapes(); drains &= Opens(d);
         printf("SHAPES MB of blocks left once everything is put away: %lld\n", PocketPetSmallShapes(0));
         bool good = alone > 0 && together > 0 && together < 1.5 && drains && PocketPetSmallShapes(0) == 0;
         printf("SHAPES %s\n", good ? "ALL GOOD" : "FAILED");

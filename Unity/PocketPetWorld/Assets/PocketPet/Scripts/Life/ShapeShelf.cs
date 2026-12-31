@@ -160,6 +160,7 @@ namespace PocketPet
                 s.PointBytes = points.Length; s.IndexBytes = indexes.Length; s.Indexes = indexes.Length / (s.Wide ? 4 : 2);
                 // Small ones stay in memory; big flat ones among them still go in the file, for the view from the air (ShapeShelfFar).
                 if (s.Bytes < Smallest) { if (s.Box.size.magnitude < Reach.Big) return; s.Small = true; }
+                if (!s.Small) PerfLog.ComesAndGoes(s.PointBytes, s.IndexBytes);
                 all = new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
                 NativeArray<byte>.Copy(points, 0, all, 0, points.Length); NativeArray<byte>.Copy(indexes, 0, all, points.Length, indexes.Length);
             }
@@ -449,7 +450,7 @@ namespace PocketPet
                     m.subMeshCount = s.Parts.Length;
                     for (int i = 0; i < s.Parts.Length; i++) m.SetSubMesh(i, s.Parts[i], Quiet);
                     m.bounds = s.Box; MeshThin.Put(m, s.Lods);
-                    m.bounds = s.Box; m.UploadMeshData(true);
+                    PerfLog.ComesAndGoes(s.PointBytes, s.IndexBytes); m.bounds = s.Box; m.UploadMeshData(true);
                     s.Mesh = m; Held += s.Bytes;
                     for (int u = s.First; u < s.First + s.Users; u++) if (users[u].F != null) users[u].F.sharedMesh = m;
                 }
