@@ -67,10 +67,10 @@ namespace PocketPet
         void OpenBeltRoads()
         {
             // Only the big no-go areas are cut, but every piece left of one is cut by the next road too.
-            var pieces = new List<Rect>();
+            var pieces = new List<Rect>(); var open = new List<Rect>(beltRoadAreas); open.AddRange(NorthfieldOpen);
             for (int i = Solids.Count - 1; i >= 0; i--)
-                if (Solids[i].width * Solids[i].height >= 6000 && beltRoadAreas.Exists(h => h.Overlaps(Solids[i]))) { pieces.Add(Solids[i]); limits.Remove(Solids[i]); Solids.RemoveAt(i); }
-            foreach (var h in beltRoadAreas)
+                if (Solids[i].width * Solids[i].height >= 6000 && open.Exists(h => h.Overlaps(Solids[i]))) { pieces.Add(Solids[i]); limits.Remove(Solids[i]); Solids.RemoveAt(i); }
+            foreach (var h in open)
             {
                 var next = new List<Rect>();
                 foreach (var s in pieces)

@@ -23,7 +23,7 @@ namespace PocketPet
         void Place()
         {
             var p = Vector3.Lerp(a, b, t);
-            p.y = Abroad.H(p.x, p.z);
+            p.y = Abroad.Here != null && Abroad.Here.Decks.Count == 0 ? Abroad.Level(p.x, p.z, 0) : Abroad.H(p.x, p.z);
             transform.position = p;
             var dir = (back ? a - b : b - a); dir.y = 0;
             if (dir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(dir);

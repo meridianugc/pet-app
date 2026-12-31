@@ -98,13 +98,14 @@ namespace PocketPet
             const int w = 60, h = 40;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[w * h];
-            Color32 red = Shapes.Hex("#C8313E"), white = Shapes.Hex("#FFFFFF"), blue = Shapes.Hex("#2B3F77");
+            Color32 red = Shapes.Hex("#C8313E"), white = Shapes.Hex("#FFFFFF"), blue = Shapes.Hex("#2B3F77"), green = Shapes.Hex("#1E9150");
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
                     int top = h - 1 - y;
                     Color32 c;
                     if (paint != null) c = paint((x + 0.5f) / w, (top + 0.5f) / h);
+                    else if (key == "west") c = BearFlag(x, top, white, red, green);
                     else if (top < 22 && x < 27) c = (x % 6 == 3 || x % 6 == 2) && (top % 6 == 3 || top % 6 == 2) ? white : blue;
                     else c = top * 13 / h % 2 == 0 ? red : white;
                     // Round corners.
@@ -291,7 +292,7 @@ namespace PocketPet
 
         void OpenPhone()
         {
-            if (Locked && !(InPrison && Save.cellPhone)) { Toast("They took your phone. There's one on the wall"); return; }
+            if (Locked && !(InPrison && Save.cellPhone)) { Toast(InMine ? "They took your phone up on the road" : "They took your phone. There's one on the wall"); return; }
             var body = PhonePage(ClockText + "   " + DayName(Save.day), null);
             const float left = 490, gap = 16;
 
@@ -359,7 +360,7 @@ namespace PocketPet
             string land = Save.abroad;
             if (airIn != null) return AirportName(land);
             var at = MapMe; string name = land == "" ? Town.District(at) : LandMap.Of(land)?.DistrictAt(at) ?? CityOf(land);
-            return land == "" ? name : name + ", " + LandName(land);
+            return land == "" ? name : name + ", " + StateAt(land, Flat2(at));
         }
     }
 }

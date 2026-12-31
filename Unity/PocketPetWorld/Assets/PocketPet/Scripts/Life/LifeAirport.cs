@@ -314,7 +314,7 @@ namespace PocketPet
         void CheckInNow()
         {
             Save.checkedIn = true;
-            Save.ticketGate = UnityEngine.Random.Range(0, Save.abroad == "" ? 24 : 6);
+            Save.ticketGate = Save.abroad == "" ? SomeGate() : UnityEngine.Random.Range(0, 6);
             Sfx("ui_select_003", 0.5f);
             gunOut = false;
             Toast("Checked in! " + FareNames[Save.ticketClass] + ", seat " + MySeat + ", Gate " + MyGate + ". Security is straight ahead."

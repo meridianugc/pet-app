@@ -183,9 +183,15 @@ namespace PocketPet
 
         void BuildFloor(int kind, int floor)
         {
-            Tower.BuildTowerFloor(kind, floor, R);
+            MakeFloor(kind, floor);
             RaidNewFloor();
             Tower.TowerRide(false, floor);
+        }
+
+        /// The floor and everything you can do on it. Riding, it's made while the cab still stands behind its shut doors.
+        void MakeFloor(int kind, int floor)
+        {
+            Tower.BuildTowerFloor(kind, floor, R);
             Tower.CabDoors(0);
             Tower.Daylight(darkness);
             TowerActs(kind, floor);
@@ -296,7 +302,7 @@ namespace PocketPet
             }
             towerRide = false; climbing = false;
             if (garageRide) { garageRide = false; Basement.Riding = false; }
-            RideLabel(false, 1, true);
+            RideLabel(false, 1, true); AirSounds.Ride("lift", 0);
             Hud.SetGameUi(false);
             if (!InTower) yield break;
             Tower.TowerRide(false, Tower.OnFloor);
@@ -312,7 +318,7 @@ namespace PocketPet
         void StickTick()
         {
             bool busy = miniPanel != null || bowling || InBootCamp || palmBusy || legendRoot != null || drillUp || towerRide || garageRide || armyScript;
-            if (!Hud.StickAway || busy || Hud.Busy) { stickGone = 0; return; }
+            if (!Hud.StickAway || busy || Hud.Busy || Building) { stickGone = 0; return; }
             stickGone += Time.unscaledDeltaTime;
             if (stickGone < 1) return;
             stickGone = 0;
@@ -336,69 +342,97 @@ namespace PocketPet
         IEnumerator TowerBoard()
         {
             var T = Tower;
-            Hud.CloseMenu();
+            Hud.CloseMenu(); Hud.SetGameUi(true);     // no stick and no buttons from the press on
             You.ResetAll();
             // Press the call button and the doors slide open.
             You.Hands?.Press(T.CallButton);
             yield return new WaitForSecondsRealtime(0.55f);
             Sfx("ui_click_002", 0.6f);
-            yield return Doors(0, 1, 0.55f);
+            yield return Doors(0, 1, 0.7f);
             You.WalkTo(T.CabStand);
-            for (float w = 0; w < 4 && You.Moving; w += Time.unscaledDeltaTime) yield return null;
-            You.Place(T.CabStand, 0);   // turn to the glass
-            yield return new WaitForSecondsRealtime(0.2f);
+            for (float w = 0; w < 4 && You.Moving; w += RideStep) yield return null;
+            if ((You.transform.position - T.CabStand).magnitude > 0.05f) { You.StepTo(T.CabStand); for (float w = 0; w < 1 && You.Moving; w += RideStep) yield return null; }
+            You.transform.position = T.CabStand;
+            // Round to the doors, press the button beside them and see them shut.
+            yield return RideTurn(180, 0.6f);
             You.Hands?.Press(T.CabButton);
-            yield return new WaitForSecondsRealtime(0.6f);
-            yield return Doors(1, 0, 0.5f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Sfx("ui_click_002", 0.5f);
+            yield return Doors(1, 0, 0.7f);
+        }
+
+        /// The ride's own clock: a slow frame makes it wait, not jump.
+        static float RideStep => Time.captureDeltaTime > 0 ? Time.deltaTime : Mathf.Min(Time.unscaledDeltaTime, 1 / 20f);
+
+        /// Turns you on the spot; through your own eyes the view goes along.
+        IEnumerator RideTurn(float yaw, float seconds)
+        {
+            Rig.LetBodyLead(); float from = You.transform.eulerAngles.y;
+            for (float t = 0; t < 1; t += RideStep / seconds) { You.transform.rotation = Quaternion.Euler(0, Mathf.LerpAngle(from, yaw, Smooth01(t)), 0); yield return null; }
+            You.transform.rotation = Quaternion.Euler(0, yaw, 0);
         }
 
         /// The ride. 'moving': it was already on its way up from the garage; 'on': it carries on down there.
         IEnumerator TowerRun(float from, int target, bool moving = false, bool on = false)
         {
-            var T = Tower;
+            var T = Tower; bool eyes = CameraRig.FirstPerson;
             Hud.SetGameUi(true);     // the stick goes away for the ride...
             RideLabel(true, Mathf.RoundToInt(from), target > from);
             T.TowerRide(true, from);
+            // The floor you're going to is made now, behind shut doors in a cab that stands still, so nothing stops the ride.
+            if (!on && T.OnFloor != target) { yield return null; MakeFloor(towerIn, target); T.TowerRide(true, from); yield return null; }
             Rig.Mode = CameraRig.View.Overview;
-            Rig.FollowTarget = null;
-            var cab = T.CabCenter;
-            Rig.Bounds = new Rect(cab.x - 12, cab.z - 12, 24, 24);
-            Rig.Focus = cab + new Vector3(0, 0.2f, 0); Rig.Yaw = 205; Rig.Pitch = 9; Rig.Distance = 8.5f;
-            float dist = Mathf.Abs(target - from);
-            float dur = 2.6f + dist * 0.38f;
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / dur)
+            if (eyes) { Rig.FollowTarget = You.transform; Rig.LetBodyLead(); }
+            else
+            {
+                Rig.FollowTarget = null;
+                var cab = T.CabCenter;
+                Rig.Bounds = new Rect(cab.x - 12, cab.z - 12, 24, 24);
+                Rig.Focus = cab + new Vector3(0, 0.2f, 0); Rig.Yaw = 205; Rig.Pitch = 9; Rig.Distance = 8.5f;
+            }
+            float dist = Mathf.Abs(target - from), dur = 2.6f + dist * 0.38f, was = from, body = You.transform.eulerAngles.y; bool mine = false;
+            float turnBack = on ? 2 : 1 - Mathf.Min(0.4f, 1.3f / dur);      // time to face the doors again
+            for (float t = 0; t < 1; t += RideStep / dur)
             {
                 float k = moving ? 1 - (1 - t) * (1 - t) : on ? t * t : t < 0.5f ? 2 * t * t : 1 - Mathf.Pow(-2 * t + 2, 2) / 2;
-                float level = Mathf.Lerp(from, target, k);
-                T.RideSlabs(level);
+                float level = Mathf.Lerp(from, target, k), speed = RideStep > 0 ? Mathf.Abs(level - was) / RideStep : 0; was = level;
                 T.TowerLevel(level);
+                AirSounds.Ride("lift", 0.08f + Mathf.Clamp01(speed / 5) * 0.6f);
                 RideLabel(true, Mathf.RoundToInt(level), target > from);
-                Rig.Yaw = 205 + Mathf.Sin(t * Mathf.PI) * 30;   // drift round a little to show it off
+                // Out to the view, and back to the doors before they open. Look somewhere yourself and you stay turned that way.
+                if (eyes && t < turnBack && Rig.LookedAgo < 1) { body = Rig.Yaw; mine = true; }
+                else if (t >= turnBack || !mine) { float want = t < turnBack ? 0 : 180; body = Mathf.MoveTowardsAngle(body, want, RideStep * 170 * Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(body, want)) / 45 + 0.08f)); }
+                You.transform.rotation = Quaternion.Euler(0, body, 0);
+                if (!eyes) Rig.Yaw = 205 + Mathf.Sin(t * Mathf.PI) * 30;   // drift round a little to show it off
                 yield return null;
             }
+            T.TowerLevel(target); AirSounds.Ride("lift", 0);
         }
 
         IEnumerator TowerArrive(int kind, int target)
         {
-            var T = Tower;
+            var T = Tower; bool eyes = CameraRig.FirstPerson;
             Sfx("jingle_skill", 0.35f);
-            BuildFloor(kind, target);
+            if (T.OnFloor != target) MakeFloor(kind, target);
+            T.TowerRide(false, target); T.Daylight(darkness); RaidNewFloor();
             You.Grid = T.Grid;
-            You.Place(T.CabStand, 180);
+            You.transform.position = T.CabStand;
+            yield return RideTurn(180, Mathf.Abs(Mathf.DeltaAngle(You.transform.eulerAngles.y, 180)) < 3 ? 0.05f : 0.5f);
             RideLabel(false, target, true);
             Hud.SetGameUi(false);    // ...and comes back when the doors open
-            TowerCamera(false);
-            yield return Doors(0, 1, 0.5f);
+            if (eyes) { Rig.Mode = CameraRig.View.Overview; Rig.Bounds = T.Bounds; Rig.FollowTarget = You.transform; } else TowerCamera(false);
+            yield return Doors(0, 1, 0.7f);
             You.WalkTo(T.CabOutside);
-            for (float w = 0; w < 3 && You.Moving; w += Time.unscaledDeltaTime) yield return null;
-            yield return Doors(1, 0, 0.5f);
+            for (float w = 0; w < 3 && You.Moving; w += RideStep) yield return null;
+            yield return Doors(1, 0, 0.7f);
             towerRide = false;
             Toast(target + " · " + FloorLabel(kind, target));
         }
 
         IEnumerator Doors(float a, float b, float seconds)
         {
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / seconds) { Tower.CabDoors(Mathf.Lerp(a, b, Smooth01(t))); yield return null; }
+            AirSounds.Under("lift_doors", 0.5f);
+            for (float t = 0; t < 1; t += RideStep / seconds) { Tower.CabDoors(Mathf.Lerp(a, b, Smooth01(t))); yield return null; }
             Tower.CabDoors(b);
         }
 

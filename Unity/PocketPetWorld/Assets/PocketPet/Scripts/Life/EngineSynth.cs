@@ -22,6 +22,7 @@ namespace PocketPet
         public bool Pops;                                // crackles on overrun
         public float Volume = 1f;
         public float Scream = 1f;                        // pitches a recorded bank up (an F1 engine revs far past the recording)
+        public bool Electric;                            // motors: whine, no idle, no gears
         public string Bank;                              // recorded bank in Resources/PocketPet/EngineBanks, Engine Simulator or a real dyno pull (*real) (null = synth)
 
         public EngineProfile Clone() => (EngineProfile)MemberwiseClone();
@@ -41,7 +42,7 @@ namespace PocketPet
                 case "bl-hauler": case "bl-trail": case "truck": return V8Truck;
                 case "bl-comet": return Flat6;
                 case "bl-sprint": case "bl-spyder": case "bl-luxe": case "bl-suv": return V6;
-                case "van": case "bl-van": case "delivery": case "bl-delivery": return Diesel;
+                case "van": case "bl-van": case "delivery": case "bl-delivery": case "bl-tractor": return Diesel;
                 case "built": return Twin;
                 // Engines named by the car (Legends showroom) or picked as a swap in the shop.
                 case "i6": return I6Dyno;
@@ -61,6 +62,14 @@ namespace PocketPet
                 case "w16": return W16;
                 case "classic6": return Classic6;
                 case "i5": return Inline5;
+                // The trucks at Auto World.
+                case "turbov6": return TurboV6;
+                case "turbofour": return TurboFour;
+                case "turbosix": return TurboSix;
+                case "truckv8": return V8Truck;
+                case "powerstroke": return BigDiesel;
+                case "fourold": return OldFour;
+                case "electric": return Motor;
                 case "moto": return Single;
                 case "motard": return BigSingle;
                 case "vtwin": return VTwin;
@@ -82,6 +91,7 @@ namespace PocketPet
         public static readonly EngineProfile Boxer = new EngineProfile { Name = "boxer turbo", Cyl = 4, Idle = 800, Redline = 6700, Gears = 6, H1 = 1.0f, H2 = 2.4f, H2Mix = 0.5f, Decay = 3.0f, Drive = 2.0f, Noise = 0.3f, Uneven = 0.2f, Bright = 1.0f, Turbo = 0.9f, Flutter = true, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "ej25" };
         public static readonly EngineProfile VQ = new EngineProfile { Name = "vq v6", Cyl = 6, Idle = 700, Redline = 7400, Gears = 6, H1 = 1.0f, H2 = 2.2f, H2Mix = 0.45f, Decay = 3.0f, Drive = 1.9f, Noise = 0.25f, Uneven = 0.04f, Bright = 1.1f, Pops = true, Volume = 1.0f, Bank = "vq" };
         public static readonly EngineProfile TwinV8 = new EngineProfile { Name = "twin turbo v8", Cyl = 8, Idle = 1000, Redline = 8500, Gears = 7, H1 = 1.0f, H2 = 2.5f, H2Mix = 0.6f, Decay = 3.0f, Drive = 2.4f, Noise = 0.2f, Uneven = 0.0f, Bright = 1.35f, Turbo = 0.55f, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "f136" };
+        public static readonly EngineProfile Diesel = new EngineProfile { Name = "diesel", Cyl = 4, Idle = 700, Redline = 4300, Gears = 5, H1 = 1.3f, H2 = 4.5f, H2Mix = 0.5f, Decay = 4.5f, Drive = 1.6f, Noise = 0.5f, Uneven = 0.05f, Bright = 0.6f, Turbo = 0.4f, Volume = 0.85f };
         static EngineProfile From(EngineProfile p, System.Action<EngineProfile> f) { var c = p.Clone(); f(c); return c; }
         public static readonly EngineProfile I6Dyno = From(I6Turbo, p => { p.Name = "turbo six on the dyno"; p.Bank = "i6real"; });
         public static readonly EngineProfile Rotary = From(I6Turbo, p => { p.Name = "rotary"; p.Cyl = 6; p.Idle = 950; p.Redline = 8800; p.Bank = null; p.H2 = 2.2f; p.Decay = 2.1f; p.Drive = 2.9f; p.Noise = 0.3f; p.Uneven = 0.1f; p.Bright = 1.5f; });
@@ -92,13 +102,19 @@ namespace PocketPet
         public static readonly EngineProfile W16 = From(TwinV8, p => { p.Name = "quad turbo w16"; p.Redline = 6900; p.Turbo = 1f; p.Scream = 0.84f; p.Volume = 1.1f; });
         public static readonly EngineProfile Classic6 = From(V6, p => { p.Name = "classic six"; p.Bank = "i6"; p.Scream = 0.9f; p.Redline = 6000; p.Gears = 4; p.Drive = 1.7f; p.Bright = 0.85f; p.Pops = false; });
         public static readonly EngineProfile Inline5 = From(Turbo4, p => { p.Name = "turbo five"; p.Cyl = 5; p.Bank = "i6real"; p.Scream = 0.87f; p.Uneven = 0.12f; p.Drive = 2.6f; });
+        public static readonly EngineProfile TurboV6 = From(V6, p => { p.Name = "twin turbo v6"; p.Idle = 700; p.Redline = 6200; p.Gears = 10; p.Turbo = 0.6f; p.BlowOff = true; p.Pops = false; p.Scream = 0.9f; });
+        public static readonly EngineProfile TurboFour = From(I4, p => { p.Name = "turbo four, quiet"; p.Idle = 750; p.Redline = 6300; p.Gears = 8; p.Turbo = 0.45f; p.Volume = 0.85f; });
+        public static readonly EngineProfile TurboSix = From(I6Dyno, p => { p.Name = "turbo straight six, quiet"; p.Idle = 700; p.Redline = 6500; p.Gears = 8; p.Turbo = 0.5f; p.Flutter = p.Pops = false; p.Volume = 0.85f; p.Scream = 0.92f; });
+        public static readonly EngineProfile BigDiesel = From(Diesel, p => { p.Name = "v8 turbo diesel"; p.Cyl = 8; p.Idle = 620; p.Redline = 3500; p.Gears = 8; p.Uneven = 0.1f; p.Turbo = 0.7f; p.Volume = 1.05f; });
+        public static readonly EngineProfile OldFour = From(I4, p => { p.Name = "old four"; p.Idle = 720; p.Redline = 4800; p.Gears = 4; p.Uneven = 0.06f; p.Volume = 0.85f; });
+        /// Electric motors: one gear, no idle, a whine that climbs with speed (EngineAudio makes it silent at rest).
+        public static readonly EngineProfile Motor = new EngineProfile { Name = "electric", Cyl = 1, Idle = 100, Redline = 16000, Gears = 1, Electric = true, Volume = 0.5f };
         public static readonly EngineProfile Single = From(I4, p => { p.Name = "motocross single"; p.Cyl = 1; p.Idle = 2200; p.Redline = 8300; p.Gears = 5; p.H1 = 1.3f; p.Drive = 2.4f; p.Noise = 0.35f; p.Bright = 1.1f; p.Volume = 0.95f; p.Bank = "moto"; });
         public static readonly EngineProfile BigSingle = From(Single, p => { p.Name = "supermoto single"; p.Idle = 1900; p.Redline = 9200; p.Gears = 6; p.Pops = true; });
         // Motorcycles, cut from real ones (Tools/audio/bikes.py).
         public static readonly EngineProfile VTwin = From(I4, p => { p.Name = "v-twin"; p.Cyl = 2; p.Idle = 850; p.Redline = 5500; p.Gears = 6; p.H1 = 1.3f; p.Drive = 2.2f; p.Uneven = 0.3f; p.Pops = true; p.Volume = 1.05f; p.Bank = "vtwin"; });
         public static readonly EngineProfile LongTwin = From(VTwin, p => { p.Name = "chopper v-twin"; p.Idle = 780; p.Redline = 5200; p.Gears = 5; p.Volume = 1.15f; });
         public static readonly EngineProfile Superbike = From(I4, p => { p.Name = "superbike four"; p.Idle = 2600; p.Redline = 12500; p.Gears = 6; p.Drive = 2.4f; p.Bright = 1.5f; p.Pops = true; p.Volume = 1f; p.Bank = "inline"; });
-        public static readonly EngineProfile Diesel = new EngineProfile { Name = "diesel", Cyl = 4, Idle = 700, Redline = 4300, Gears = 5, H1 = 1.3f, H2 = 4.5f, H2Mix = 0.5f, Decay = 4.5f, Drive = 1.6f, Noise = 0.5f, Uneven = 0.05f, Bright = 0.6f, Turbo = 0.4f, Volume = 0.85f };
         public static readonly EngineProfile Twin = new EngineProfile { Name = "twin", Cyl = 2, Idle = 1100, Redline = 7500, Gears = 4, H1 = 1.0f, H2 = 3.0f, H2Mix = 0.4f, Decay = 2.2f, Drive = 2.2f, Noise = 0.35f, Uneven = 0.25f, Bright = 0.9f, Volume = 0.9f };
     }
 
@@ -219,6 +235,25 @@ namespace PocketPet
                 float v = (float)(Math.Sin(2 * Math.PI * 900 * t) + 0.55 * Math.Sin(2 * Math.PI * 1800 * t) + 0.25 * Math.Sin(2 * Math.PI * 2700 * t)
                           + 0.12 * Math.Sin(2 * Math.PI * 3600 * t)) * (1 + 0.08f * (float)Math.Sin(2 * Math.PI * 30 * t));
                 data[i] = v * 0.5f + bp.Run(w) * 0.6f;
+            }
+            Normalise(data, 0.8f);
+            return data;
+        }
+
+        /// Electric drive: a few inverter tones over soft gear mesh and tire hush (whole-Hz tones, so the loop closes).
+        public static float[] MotorWhine(int seed, bool high)
+        {
+            int n = Rate; var data = new float[n]; var bp = new Biquad(); bp.BandPass(high ? 1500 : 600, 0.9f, Rate);
+            (double hz, double amp)[] tones = high ? new[] { (620.0, 0.5), (1240.0, 0.8), (1860.0, 0.3), (3100.0, 0.22), (3720.0, 0.1) } : new[] { (210.0, 0.8), (420.0, 0.6), (630.0, 0.22), (1050.0, 0.12) };
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var r = new Random(seed);
+                for (int i = 0; i < n; i++)
+                {
+                    double t = (double)i / Rate, v = 0; foreach (var (hz, amp) in tones) v += amp * Math.Sin(2 * Math.PI * hz * t + 0.25 * Math.Sin(2 * Math.PI * 7 * t));
+                    float w = bp.Run((float)(r.NextDouble() * 2 - 1));
+                    if (pass == 1) data[i] = (float)v * 0.45f + w * 0.5f;
+                }
             }
             Normalise(data, 0.8f);
             return data;

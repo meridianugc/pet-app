@@ -1,0 +1,79 @@
+PASS  Vaxholm: you can stand at the foot of the gangway  (-68.5,-20913.1)
+PASS  Vaxholm: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Vaxholm from the quay: draws 772, triangles 654020
+PASS  Vaxholm: aboard
+PASS  Vaxholm saloon  (at 0.1,1.6,-8.8)
+INFO  saloon: draws 1751, triangles 1878814, 2.26 GB
+PASS  Vaxholm cafe  (at 0.0,1.6,0.9)
+INFO  cafe: draws 1639, triangles 1595845, 2.23 GB
+PASS  Vaxholm upper  (at 0.0,4.0,-4.5)
+INFO  upper: draws 1644, triangles 1862001, 2.24 GB
+PASS  Vaxholm sundeck  (at -0.1,6.5,-5.7)
+INFO  sundeck: draws 1800, triangles 1876014, 2.23 GB
+PASS  Vaxholm wheelhouse  (at 0.3,6.5,1.4)
+INFO  wheelhouse: draws 1605, triangles 1768825, 2.22 GB
+PASS  Vaxholm foredeck  (at 0.0,1.6,7.2)
+INFO  foredeck: draws 1663, triangles 1815420, 2.22 GB
+PASS  Vaxholm: back on the quay  (height 0.00)
+INFO  longest step putting things up: 5.9 ms, deck things of Vaxholm
+PASS  Waxö: you can stand at the foot of the gangway  (491.5,-20855.4)
+PASS  Waxö: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Waxö from the quay: draws 924, triangles 945497
+PASS  Waxö: aboard
+PASS  Waxö saloon  (at -0.1,1.6,-8.8)
+INFO  saloon: draws 1231, triangles 1620937, 2.27 GB
+PASS  Waxö cafe  (at 0.0,1.6,0.9)
+INFO  cafe: draws 1480, triangles 1664478, 2.29 GB
+PASS  Waxö upper  (at 0.0,4.0,-4.5)
+INFO  upper: draws 1323, triangles 1447751, 2.30 GB
+PASS  Waxö sundeck  (at -0.1,6.5,-5.7)
+INFO  sundeck: draws 1405, triangles 1473318, 2.33 GB
+PASS  Waxö wheelhouse  (at 0.3,6.5,1.4)
+INFO  wheelhouse: draws 1274, triangles 1470921, 2.32 GB
+PASS  Waxö foredeck  (at 0.0,1.6,7.2)
+INFO  foredeck: draws 1173, triangles 1387493, 2.35 GB
+PASS  Waxö: back on the quay  (height 0.00)
+INFO  longest step putting things up: 4.6 ms, deck things of Waxö
+PASS  Vindros: you can stand at the foot of the gangway  (303.8,-21033.7)
+PASS  Vindros: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Vindros from the quay: draws 1465, triangles 1014988
+PASS  Vindros: aboard
+PASS  Vindros deck  (at 2.7,3.3,-2.6)
+INFO  deck: draws 1346, triangles 888568, 2.25 GB
+PASS  Vindros reception  (at 0.0,3.3,-18.0)
+INFO  reception: draws 1387, triangles 1048950, 2.23 GB
+PASS  Vindros cabin  (at -1.0,0.6,-14.8)
+INFO  cabin: draws 1614, triangles 1269391, 2.20 GB
+PASS  Vindros mess  (at -0.2,0.6,5.6)
+INFO  mess: draws 1389, triangles 1013341, 2.19 GB
+PASS  Vindros washroom  (at 1.0,0.6,7.4)
+INFO  washroom: draws 1351, triangles 918240, 2.26 GB
+PASS  Vindros wheel  (at 1.8,3.3,-25.3)
+INFO  wheel: draws 1718, triangles 1253388, 2.25 GB
+PASS  Vindros: back on the quay  (height 0.00)
+INFO  longest step putting things up: 11.5 ms, rooms of Vindros
+PASS  KNOT WORKING: you can stand at the foot of the gangway  (-2738.3,-8399.8)
+PASS  KNOT WORKING: the ground there is level with the quay  (feet 0.65, quay 0.65)
+INFO  KNOT WORKING from the quay: draws 185, triangles 279683
+PASS  KNOT WORKING: aboard
+PASS  KNOT WORKING settee-berth  (at 0.2,-0.3,-0.9)
+INFO  settee-berth: draws 182, triangles 394299, 2.33 GB
+PASS  KNOT WORKING galley  (at 0.2,-0.4,-0.9)
+INFO  galley: draws 120, triangles 251346, 2.30 GB
+PASS  KNOT WORKING the-wheel  (at 0.2,0.5,-3.0)
+INFO  the-wheel: draws 120, triangles 189050, 2.30 GB
+PASS  KNOT WORKING: back on the quay  (height 0.00)
+INFO  longest step putting things up: 2.8 ms, deck things of KNOT WORKING
+PASS  MARISOL: you can stand at the foot of the gangway  (-2740.6,-8400.3)
+PASS  MARISOL: the ground there is level with the quay  (feet 0.65, quay 0.65)
+INFO  MARISOL from the quay: draws 328, triangles 555168
+PASS  MARISOL: aboard
+PASS  MARISOL settee-berth  (at 0.0,-0.3,-1.1)
+INFO  settee-berth: draws 178, triangles 373008, 2.29 GB
+PASS  MARISOL galley  (at 0.0,-0.3,-1.0)
+INFO  galley: draws 139, triangles 263314, 2.29 GB
+PASS  MARISOL the-wheel  (at 0.0,0.5,-3.3)
+INFO  the-wheel: draws 122, triangles 191894, 2.29 GB
+PASS  MARISOL: back on the quay  (height 0.00)
+INFO  longest step putting things up: 0.0 ms, 
+ALL PASSED

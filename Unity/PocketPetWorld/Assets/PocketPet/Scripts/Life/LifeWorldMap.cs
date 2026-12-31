@@ -131,6 +131,9 @@ namespace PocketPet
                     Prio = mine ? 0 : own != null ? 6 : p.cat == "Fun" ? 2 : p.cat == "Now" ? 5 : 4,
                 });
             }
+            // What you own there without a pin in the file (the cliff house).
+            foreach (var own in EveryPlace)
+                if (own.Land == mapView && Owns(own) && !list.Exists(p => p.Own == own) && DoorOf(own, out var at, out _)) list.Add(new MapPlace { At = Flat2(at), Go = at, Name = own.Name, Cat = own.Group == "Homes" ? "Home" : "Shops", Own = own, Mine = true, Color = Hud.Mint });
             return list;
         }
 
@@ -161,13 +164,13 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) { var d = Ui.Panel("Dot", phone.transform, Color.white, false, 6f); d.raycastTarget = false; At(d.rectTransform, 16 + i % 2 * 17, 16 + i / 2 * 17, 13, 13); }
             Pic(Box(card, 106, 18, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
             float x = 192;
-            // Home, the country you're looking at, the one you're in, then those where you own something, as far as they fit.
-            float end = 1740 - 100 - 74 * MapCats.Length - 20; var lands = new List<string> { "" }; void Want(string id) { if (id != "west" && !lands.Contains(id)) lands.Add(id); }
-            Want(Nation(mapView)); Want(Nation(Save.abroad)); foreach (var p in EveryPlace) if (Owns(p)) Want(Nation(p.Land)); foreach (var id in NationIds) Want(id);
+            // Home, the country you're looking at, the one you're in, those where you own something, the West, then the rest as far as they fit. Only the one you look at says its name.
+            float end = 1740 - 100 - 74 * MapCats.Length - 20; var lands = new List<string> { "" }; void Want(string id) { if (!lands.Contains(id)) lands.Add(id); }
+            Want(Nation(mapView)); Want(Nation(Save.abroad)); foreach (var p in EveryPlace) if (Owns(p)) Want(Nation(p.Land)); Want("west"); foreach (var id in NationIds) Want(id);
             foreach (var land in lands)
             {
-                var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count; if (x + LandChipWide(LandName(l), n) > end) break;
-                x += LandChip(card, x, 18, l, LandName(l), n, Nation(mapView) == l, () => OpenMap(MainLand(l)));
+                var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count; if (x + LandChipWide(Nation(mapView) == l ? LandName(l) : "", n) > end) break;
+                x += LandChip(card, x, 18, l, Nation(mapView) == l ? LandName(l) : "", n, Nation(mapView) == l, () => OpenMap(MainLand(l)));
             }
             if (Nation(mapView) == "sweden" && x + 170 < end) LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
             // Pictures that pick what the map shows.
@@ -193,7 +196,7 @@ namespace PocketPet
             for (int i = mapCard.childCount - 1; i >= 0; i--) Destroy(mapCard.GetChild(i).gameObject);
             float w = mapCard.rect.width > 10 ? mapCard.rect.width : 470; bool here = MeOnMap(mapView); var me = Flat2(MapMe); string land = mapView;
             string Far(Vector2 at) => here ? "  ·  " + Dist(at - me) : "";
-            string Area(Vector2 at) => land == "" ? Town.District(new Vector3(at.x, 0, at.y)) : (LandMap.Of(land)?.DistrictAt(new Vector3(at.x, 0, at.y)) ?? CityOf(land)) + ", " + LandName(land);
+            string Area(Vector2 at) => land == "" ? Town.District(new Vector3(at.x, 0, at.y)) : (LandMap.Of(land)?.DistrictAt(new Vector3(at.x, 0, at.y)) ?? CityOf(land)) + ", " + StateAt(land, at);
             if (p == null && mapDrop == null)
             {
                 if (waypoint != null && mapWorld.Contains(Flat2(waypoint.Value)))
@@ -280,7 +283,7 @@ namespace PocketPet
                 Flag(c, land, 18, h - 60, 57); Words(c, LandName(land), 90, h - 64, w - 200, 46, 34, Color.white);
                 var tag = Box(c, w - 156, h - 64, 140, 46, here ? Hud.Mint : new Color(0.06f, 0.08f, 0.14f, 0.88f)); Words(tag.transform, here ? "You're here" : mine.Count + " yours", 8, 0, 124, 46, 20, here ? Hud.Ink : Color.white, TextAnchor.MiddleCenter);
             }
-            Island("", 24, 60, 500, PhoneH - 120);
+            float half = (PhoneH - 76) / 2; Island("", 24, 24, 500, half); Island("west", 24, 52 + half, 500, half); WestRoadLink(sea.transform, trip == "west", 274 - 17, 24 + half - 6);
         }
 
         /// Europe as it lies: every city with a station or an airport in its true place, the railways between them, and

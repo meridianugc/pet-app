@@ -1,26 +1,26 @@
-the field went up in 885 ms
-shapes 744, triangles 633867, solids 262, tops 190
+the field went up in 634 ms
+shapes 879, triangles 728539, solids 273, tops 190
 1440-front: 0 crew, 3 fps
 1441-hall-through-glass: 0 crew, 3 fps
-1442-gates: 4 crew, 3 fps
-1443-jet-bridge: 5 crew, 3 fps
+1442-gates: 4 crew, 4 fps
+1443-jet-bridge: 5 crew, 4 fps
 1444-under-the-wing: 6 crew, 3 fps
 1445-marshaller: 6 crew, 3 fps
 1446-tower: 3 crew, 3 fps
-1447-cargo: 2 crew, 3 fps
+1447-cargo: 2 crew, 4 fps
 1448-fire-station: 1 crew, 3 fps
 1449-headquarters-works: 0 crew, 3 fps
 1450-hangar-1: 1 crew, 3 fps
-1451-in-hangar-1: 4 crew, 3 fps
-1452-hangar-1-office: 6 crew, 3 fps
+1451-in-hangar-1: 4 crew, 4 fps
+1452-hangar-1-office: 6 crew, 4 fps
 1453-in-hangar-2: 6 crew, 3 fps
-1454-stands: 6 crew, 3 fps
-1455-ramp-crew: 5 crew, 3 fps
-1456-fuel-farm: 0 crew, 3 fps
-1457-run-up: 0 crew, 3 fps
-1458-runway-side: 0 crew, 3 fps
-1459-radar: 0 crew, 3 fps
-1460-taxi-signs: 0 crew, 3 fps
+1454-stands: 6 crew, 4 fps
+1455-ramp-crew: 5 crew, 4 fps
+1456-fuel-farm: 0 crew, 4 fps
+1457-run-up: 0 crew, 4 fps
+1458-runway-side: 0 crew, 4 fps
+1459-radar: 0 crew, 4 fps
+1460-taxi-signs: 0 crew, 4 fps
 1461-from-above: 0 crew, 3 fps
 1462-north-from-above: 0 crew, 3 fps
 1465-front-night: 0 crew, 3 fps
@@ -28,8 +28,8 @@ shapes 744, triangles 633867, solids 262, tops 190
 1467-hangar-night: 1 crew, 3 fps
 1468-stands-night: 5 crew, 3 fps
 1469-tower-night: 3 crew, 3 fps
-FAIL  a bag train drove 20 m in 10 s
-FAIL  it stopped 11.9 m from you
+PASS  a bag train drove 65 m in 10 s
+PASS  it stopped 10.9 m from you
 1470-regional-tower: 0 crew, 3 fps
 1471-regional-ramp: 1 crew, 3 fps
 1472-airstrip: 2 crew, 3 fps

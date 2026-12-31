@@ -239,58 +239,11 @@ namespace PocketPet
 
         static readonly string[] EuroPaints = { "#E8E4DC", "#B8342B", "#2C3E5C", "#6E7B5A", "#D9A441", "#1E1E24", "#8FA3B3", "#F0EEE6", "#7FB2B8", "#5A2F36" };
 
-        /// kind 0: a little round city car. 1: a square estate car.
+        /// A car at the curb (ParkedCars.cs). kind 0: something small. 1: an estate or a saloon.
         public static void EuroCar(Abroad.Land l, Vector3 at, float yaw, int kind)
         {
-            int h = Mathf.Abs(Mathf.RoundToInt(at.x * 7 + at.z * 17)); var hex = EuroPaints[h % EuroPaints.Length];
-            EuroSwap(l, at, 2.4f, 1.6f, (k, p) => CarShape(k, p, yaw, hex, kind, false), (k, p) => CarShape(k, p, yaw, hex, kind, true));
-        }
-
-        static void CarShape(Kit k, Vector3 at, float yaw, string hex, int kind, bool near)
-        {
-            var q = Quaternion.Euler(0, yaw, 0); float sz = kind == 1 ? 1.25f : 1, sx = kind == 1 ? 1.06f : 1, belt = kind == 1 ? 0.92f : 0.95f, roof = kind == 1 ? 1.44f : 1.47f;
-            Vector3 A(float x, float y, float z) => at + q * V(x * sx, y, z * sz);
-            var paint = Pt(hex, 0.6f); var glass = Pt("#1F2C33", 0.85f); var black = Pt("#1A1B1D", 0.3f); var chrome = Pt("#C9CDD1", 0.8f); var tire = Pt("#18191A", 0.15f);
-            // From tail to nose: how far along, how wide, how low, how high.
-            var ring = kind == 1
-                ? new[] { (-1.84f, 0.72f, 0.36f, 0.88f), (-1.78f, 0.8f, 0.26f, 0.92f), (-1.1f, 0.82f, 0.22f, 0.92f), (0f, 0.82f, 0.2f, 0.92f), (0.72f, 0.82f, 0.2f, 0.92f), (1.4f, 0.81f, 0.24f, 0.88f), (1.74f, 0.78f, 0.28f, 0.82f), (1.82f, 0.7f, 0.36f, 0.76f) }
-                : new[] { (-1.8f, 0.62f, 0.42f, 0.74f), (-1.68f, 0.75f, 0.28f, 0.9f), (-1.1f, 0.81f, 0.22f, 0.97f), (0f, 0.82f, 0.2f, 0.95f), (0.75f, 0.82f, 0.2f, 0.93f), (1.35f, 0.79f, 0.24f, 0.86f), (1.68f, 0.71f, 0.3f, 0.75f), (1.8f, 0.58f, 0.42f, 0.62f) };
-            Vector3 Pp((float z, float w, float lo, float hi) r, int i, int side) => i == 0 ? A(side * r.w * 0.93f, r.lo, r.z) : i == 1 ? A(side * r.w, Mathf.Lerp(r.lo, r.hi, 0.4f), r.z) : i == 2 ? A(side * r.w * 0.985f, Mathf.Lerp(r.lo, r.hi, 0.78f), r.z) : i == 3 ? A(side * r.w * 0.88f, r.hi, r.z) : A(0, r.hi + 0.035f, r.z);
-            void Q(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d) => k.Quad(m, a, b, c, d, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            int step = near ? 1 : 2;
-            for (int s = 0; s + step < ring.Length + (near ? 0 : 1); s += step)
-            {
-                var r0 = ring[s]; var r1 = ring[Mathf.Min(ring.Length - 1, s + step)];
-                for (int i = 0; i < 4; i += near ? 1 : i == 0 ? 3 : 1) { int j = near ? i + 1 : i == 0 ? 3 : 4; Q(paint, Pp(r1, i, 1), Pp(r1, j, 1), Pp(r0, j, 1), Pp(r0, i, 1)); Q(paint, Pp(r0, i, -1), Pp(r0, j, -1), Pp(r1, j, -1), Pp(r1, i, -1)); }
-            }
-            var n0 = ring[0]; var n1 = ring[ring.Length - 1]; Q(paint, Pp(n0, 0, -1), Pp(n0, 0, 1), Pp(n0, 3, 1), Pp(n0, 3, -1)); Q(paint, Pp(n1, 0, 1), Pp(n1, 0, -1), Pp(n1, 3, -1), Pp(n1, 3, 1));
-            Q(paint, Pp(n0, 0, 1), Pp(n0, 0, -1), Pp(n0, 3, -1), Pp(n0, 3, 1));
-            // The cabin: glass all round, the roof on its pillars.
-            float b0 = kind == 1 ? -1.74f : -1.42f, b1 = kind == 1 ? 0.62f : 0.88f, t0 = kind == 1 ? -1.6f : -1.0f, t1 = kind == 1 ? 0.12f : 0.18f; const float wb = 0.72f, wt = 0.57f;
-            Vector3 B(int side, bool front, float up, float out_ = 0) => A(side * (Mathf.Lerp(wb, wt, up) + out_), Mathf.Lerp(belt, roof, up), Mathf.Lerp(front ? b1 : b0, front ? t1 : t0, up));
-            Q(glass, B(1, true, 0), B(-1, true, 0), B(-1, true, 1), B(1, true, 1)); Q(glass, B(1, true, 0), B(1, true, 1), B(-1, true, 1), B(-1, true, 0)); Q(glass, B(-1, false, 0), B(-1, false, 1), B(1, false, 1), B(1, false, 0));
-            Q(glass, B(1, true, 0), B(1, true, 1), B(1, false, 1), B(1, false, 0)); Q(glass, B(1, false, 0), B(1, false, 1), B(1, true, 1), B(1, true, 0)); Q(glass, B(-1, false, 0), B(-1, false, 1), B(-1, true, 1), B(-1, true, 0)); Q(glass, B(-1, true, 0), B(-1, true, 1), B(-1, false, 1), B(-1, false, 0));
-            Vector3 mid0 = A(0, roof + 0.05f, t0 + 0.08f), mid1 = A(0, roof + 0.05f, t1 - 0.08f); Q(paint, B(-1, false, 1), B(-1, true, 1), mid1, mid0); Q(paint, mid0, mid1, B(1, true, 1), B(1, false, 1)); k.Tri(paint, B(-1, true, 1), B(1, true, 1), mid1, Vector2.zero, Vector2.up, Vector2.right); k.Tri(paint, B(1, false, 1), B(-1, false, 1), mid0, Vector2.zero, Vector2.up, Vector2.right);
-            foreach (float z in new[] { -1.12f, 1.16f }) foreach (int e in new[] { -1, 1 })
-                {
-                    k.Tube(black, A(e * 0.62f, 0.33f, z), A(e * 0.826f, 0.33f, z), 0.345f, near ? 16 : 8); k.Tube(tire, A(e * 0.64f, 0.29f, z), A(e * 0.84f, 0.29f, z), 0.29f, near ? 16 : 8);
-                    if (near) { k.Tube(chrome, A(e * 0.8f, 0.29f, z), A(e * 0.85f, 0.29f, z), 0.17f, 12); k.Tube(black, A(e * 0.83f, 0.29f, z), A(e * 0.853f, 0.29f, z), 0.1f, 8); }
-                }
-            if (!near) return;
-            foreach (int e in new[] { -1, 1 })
-            {
-                foreach (bool f in new[] { true, false }) k.Tube(paint, B(e, f, 0, 0.004f), B(e, f, 1, 0.004f), 0.028f, 5, false); k.Tube(paint, B(e, true, 1), B(e, false, 1), 0.026f, 5, false);
-                float pz = kind == 1 ? -0.55f : -0.35f; k.Tube(kind == 1 ? black : paint, A(e * (wb + 0.004f), belt, pz), A(e * (wt + 0.004f), roof, pz + 0.05f), 0.026f, 5, false); if (kind == 1) k.Tube(black, A(e * (wb + 0.004f), belt, -1.15f), A(e * (wt + 0.004f), roof, -1.12f), 0.03f, 5, false);
-                // Lamps, handles, mirrors, door lines.
-                if (kind == 0) { k.Tube(chrome, A(e * 0.5f, 0.66f, 1.6f), A(e * 0.5f, 0.66f, 1.765f), 0.115f, 12); k.Tube(Pt("#F4F0E2", 0.85f), A(e * 0.5f, 0.66f, 1.7f), A(e * 0.5f, 0.66f, 1.785f), 0.095f, 12); }
-                else k.Box(Pt("#F4F0E2", 0.85f), A(e * 0.56f, 0.64f, 1.79f), V(0.3f, 0.15f, 0.12f), q, Vector2.one * 0.5f, true, true);
-                k.Box(Pt("#B8261E", 0.7f), A(e * (kind == 1 ? 0.68f : 0.6f), kind == 1 ? 0.68f : 0.63f, kind == 1 ? -1.82f : -1.74f), V(0.12f, kind == 1 ? 0.34f : 0.18f, 0.12f), q, Vector2.one * 0.5f, true, true);
-                k.Box(chrome, A(e * 0.815f, 0.78f, kind == 1 ? -0.42f : -0.22f), V(0.025f, 0.025f, 0.15f), q, Vector2.one * 0.5f, true, true); k.Box(paint, A(e * 0.88f, 0.98f, 0.55f), V(0.16f, 0.11f, 0.09f), q, Vector2.one * 0.5f, true, true);
-                foreach (float z in kind == 1 ? new[] { 0.5f, -0.55f } : new[] { 0.62f, -0.42f }) k.Box(black, A(e * 0.818f, 0.6f, z), V(0.012f, 0.5f, 0.012f), q, Vector2.one * 0.5f); k.Box(black, A(e * 0.8f, 0.24f, 0), V(0.05f, 0.08f, 1.7f), q, Vector2.one * 0.5f, true, true);
-            }
-            foreach (int e in new[] { -1, 1 }) { float z = e * 1.8f; k.Tube(kind == 1 ? black : chrome, A(-0.66f, 0.42f, z), A(0.66f, 0.42f, z), 0.045f, 7); k.Box(Pt("#EDEDE6", 0.4f), A(0, 0.47f, z + e * 0.05f), V(0.5f, 0.11f, 0.02f), q, Vector2.one * 0.5f, true, true); k.Box(Pt("#2D5DA8", 0.4f), A(-0.225f, 0.47f, z + e * 0.056f), V(0.05f, 0.11f, 0.02f), q, Vector2.one * 0.5f); }
-            k.Box(black, A(0, 0.55f, kind == 1 ? 1.81f : 1.77f), V(0.5f, 0.1f, 0.04f), q, Vector2.one * 0.5f, true, true); k.Tube(chrome, A(-0.4f, belt + 0.03f, b1 + 0.03f), A(0.1f, belt + 0.16f, b1 - 0.12f), 0.01f, 4); k.Tube(black, A(0.45f, 0.25f, -1.7f), A(0.45f, 0.25f, -1.88f), 0.03f, 7);
-            if (kind == 1) foreach (int e in new[] { -1, 1 }) k.Tube(black, A(e * 0.5f, roof + 0.07f, -1.45f), A(e * 0.5f, roof + 0.07f, 0), 0.016f, 5);
+            int h = Mathf.Abs(Mathf.RoundToInt(at.x * 7 + at.z * 17));
+            ParkedCars.Put(kind == 1 ? h % 3 == 0 ? "bl-sedan" : "bl-wagon" : h % 4 == 0 ? "bl-sedan" : "bl-hatch", at, yaw, EuroPaints[h % EuroPaints.Length], l.Root);
         }
 
         /// A little step-through scooter on its stand.

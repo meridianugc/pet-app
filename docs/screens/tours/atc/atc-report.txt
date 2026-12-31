@@ -1,0 +1,41 @@
+PASS there's an empty desk in the tower
+PASS standing up in the glass, feet at 30.5
+PASS the runway isn't yours on the first day
+PASS in the chair as Ground
+PASS 8 planes that only stood there made room
+  8 planes, 105772 triangles; most at once 5
+PASS somebody at a gate wants to go
+PASS the dial has only what makes sense: 1
+PASS she's being pushed
+PASS she stops when told
+PASS and goes on when told
+PASS somebody landed and wants a gate
+PASS on the way to Gate N1
+PASS the shift ended by itself
+PASS nobody was hurt; moved 3, score 93
+PASS the shift went in the book
+PASS on your feet again, up in the tower at 30.5
+PASS the planes at the gates are back
+PASS and the traffic's gone
+PASS in the chair as Chief
+  10 planes, 132480 triangles
+PASS the deer left
+PASS she comes past to be looked at: Coming, 7743 m to go, Gear, orbiting False, at (1728.00, 40.87, 886.01)
+PASS she's landing on her belly
+PASS and she's off the runway in the end
+PASS she circles when told
+PASS and comes back in
+PASS the shift ended by itself
+PASS chief's rush, nobody hurt; moved 7, score 89, close calls 0
+  the one coming in: Wreck, 4469 m to go, the one on the runway: Wreck, 88 m along, 10 m apart
+PASS two on one runway is a crash
+PASS up in Maple's tower
+PASS in the chair as Chief
+  Maple: 14 gates, 9 planes, 114876 triangles
+PASS enough gates at Maple
+PASS the shift ended by itself
+PASS Maple, nobody hurt; moved 7, score 105
+PASS standing in Maple's tower again
+PASS Maple's own jets fly again
+PASS nobody stood still longer than 77 s
+ALL PASS

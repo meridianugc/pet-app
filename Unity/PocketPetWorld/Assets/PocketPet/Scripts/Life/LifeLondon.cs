@@ -41,7 +41,7 @@ namespace PocketPet
 
         /// A wheel you can ride: its hub, how far out the cabins hang, how many degrees between two, half of a cabin's floor, and who builds it.
         class EyePlace { public string Land, First, Told; public Vector3 Hub; public float R, Step, W, D0, D1; public Func<Transform, (Transform rim, Transform[] pods)> Make; }
-        static readonly EyePlace[] Eyes =
+        static readonly EyePlace[] EyePlaces =
         {
             new EyePlace { Land = "london", Hub = London.Eye, R = London.EyeR, Step = 15, W = 2.6f, D0 = -1.2f, D1 = 1.2f, First = "londoneye", Told = "Once round. Walk about in the cabin and look where you like.", Make = London.Wheel },
             new EyePlace { Land = "vienna", Hub = Vienna.Hub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "riesenrad", Told = "Once round, in a red wooden wagon from 1897. They still go up the way they did then: slowly.", Make = Vienna.Wheel },
@@ -49,7 +49,7 @@ namespace PocketPet
             new EyePlace { Land = "newyork", Hub = NewYork.WheelHub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "wonderwheel", Told = "Once round, over the boardwalk. On a clear day you see the whole island.", Make = r => Vienna.Wheel(r, NewYork.WheelHub, "#C8322E") },
             new EyePlace { Land = "dubai", Hub = Dubai.EyeHub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "dubaieye", Told = "Once round, over the marina. Look for the palm when you're at the top.", Make = r => Vienna.Wheel(r, Dubai.EyeHub, "#F4F6F7") },
         };
-        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "dubai" ? Eyes[4] : Abroad.Here != null && Abroad.Here.Id == "newyork" ? Eyes[3] : Abroad.Here != null && Abroad.Here.Id == "budapest" ? Eyes[2] : Abroad.Here != null && Abroad.Here.Id == "vienna" ? Eyes[1] : Eyes[0];
+        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "dubai" ? EyePlaces[4] : Abroad.Here != null && Abroad.Here.Id == "newyork" ? EyePlaces[3] : Abroad.Here != null && Abroad.Here.Id == "budapest" ? EyePlaces[2] : Abroad.Here != null && Abroad.Here.Id == "vienna" ? EyePlaces[1] : EyePlaces[0];
 
         void EyeGone() { if (eye == null) return; Rooftops.Decks.Remove(eye.Floor); eye = null; }
 

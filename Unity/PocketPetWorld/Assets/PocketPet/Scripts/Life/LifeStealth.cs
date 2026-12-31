@@ -27,7 +27,7 @@ namespace PocketPet
         readonly List<(Avatar who, float at, float from)> callers = new List<(Avatar, float, float)>();
 
         /// Guards nearby who haven't noticed you.
-        bool Sneaking => foes.Exists(f => f.Active && f.Calm && (f.Pos - You.transform.position).sqrMagnitude < 45 * 45);
+        bool Sneaking => foes.Exists(f => f.Active && f.Calm && (f.Pos - YouAt).sqrMagnitude < 45 * 45);
 
         void MakeCalm(Foe f, Vector3 around)
         {
@@ -109,7 +109,7 @@ namespace PocketPet
         {
             if (f.Mood == mood || f.Body == null) return;
             f.Mood = mood;
-            if (Flat(f.Pos - You.transform.position).sqrMagnitude > 24 * 24) return;
+            if (Flat(f.Pos - YouAt).sqrMagnitude > 24 * 24) return;
             var lines = mood == 1 ? HuhLines : mood == 2 ? GoLines : EaseLines;
             NpcLine(f.Body, lines[Random.Range(0, lines.Length)], 1.8f);
         }
@@ -138,13 +138,13 @@ namespace PocketPet
         {
             bool sneaky = Sneaking;
             if (sneaky) { sneakAt = Time.time; if (gunOut) lastShotAt = Mathf.Max(lastShotAt, Time.time - 6); }
-            if ((lightClock -= dt) <= 0) { lightClock = 0.25f; yourLight = sneaky || callers.Count > 0 || Save.bloodOn > 0.3f ? LightAt(You.transform.position) : 1; }
+            if ((lightClock -= dt) <= 0) { lightClock = 0.25f; yourLight = sneaky || callers.Count > 0 || Save.bloodOn > 0.3f ? LightAt(YouAt) : 1; }
             noiseShown = Mathf.MoveTowards(noiseShown, 0, dt * Mathf.Max(6, noiseShown * 1.6f));
             if (sneaky && !InCar && You.Moving && rollLeft <= 0)
             {
                 float reach = crouched || inCover ? StepCrouched : You.Run ? StepRun : StepWalk;
                 noiseShown = Mathf.Max(noiseShown, reach);
-                if ((stepClock -= dt) <= 0) { stepClock = 0.5f; Noise(You.transform.position, reach); }
+                if ((stepClock -= dt) <= 0) { stepClock = 0.5f; Noise(YouAt, reach); }
             }
             CallersTick();
             BloodyTick(dt);
@@ -154,7 +154,7 @@ namespace PocketPet
         void CalmTick(Foe f, float dt)
         {
             if (f.Guard != null) { if (UnderFight && !garageRide) { if (f.AlertAt > 0 && Time.time >= f.AlertAt) Alert(f, f.Found); else GuardTick(f, dt); } return; }   // they were there before the elevator was
-            float now = Time.time; var p = f.Pos; var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; float d = Flat(me - p).magnitude;
+            float now = Time.time; var p = f.Pos; var me = InCar && MyCar != null ? MyCar.transform.position : YouAt; float d = Flat(me - p).magnitude;
             if (f.Raid ? raidStage == 0 || (me - raidAt).magnitude > 85 : d > 90 && !f.Story) { f.Calm = false; GiveUp(f); return; }
             if (f.AlertAt > 0 && now >= f.AlertAt) { Alert(f, f.Found); return; }
             var t = f.Body.transform;
@@ -246,7 +246,7 @@ namespace PocketPet
             {
                 var (who, at, _) = callers[i];
                 if (who == null || !who.isActiveAndEnabled || who.Limp || Save.wanted > 0) { callers.RemoveAt(i); continue; }
-                if (Time.time < at) { if (at - Time.time < 3 && who.TryGetComponent<Scared>(out var s) && s.Now == Scared.Doing.Run) Scared.Start(who, Scared.Doing.Call, You.transform.position, Vector3.zero, Quiet); continue; }
+                if (Time.time < at) { if (at - Time.time < 3 && who.TryGetComponent<Scared>(out var s) && s.Now == Scared.Doing.Run) Scared.Start(who, Scared.Doing.Call, YouAt, Vector3.zero, Quiet); continue; }
                 callers.RemoveAt(i); ShotsFired("Somebody saw you and called it in. Get out of sight!");
             }
         }
@@ -263,7 +263,7 @@ namespace PocketPet
         float bloodyClock;
         bool bloodyTold;
 
-        void Bloody(float more) { Save.bloodOn = Mathf.Min(1, Save.bloodOn + more); Gore.Wound(You.Look, You.transform.position + Vector3.up * Random.Range(1.0f, 1.35f) + You.transform.forward * 0.16f + You.transform.right * Random.Range(-0.14f, 0.2f)); }
+        void Bloody(float more) { Save.bloodOn = Mathf.Min(1, Save.bloodOn + more); Gore.Wound(You.Look, YouAt + Vector3.up * Random.Range(1.0f, 1.35f) + You.transform.forward * 0.16f + You.transform.right * Random.Range(-0.14f, 0.2f)); }
 
         void WashOff() { if (Save.bloodOn > 0.3f) Hud.Say("Clean. Nobody will look twice.", Hud.Mint, 2); Save.bloodOn = 0; bloodyTold = false; Gore.Clean(You.Look); }
 
@@ -272,9 +272,9 @@ namespace PocketPet
             if (Save.bloodOn < 0.3f || InCar || (bloodyClock -= dt) > 0) return;
             bloodyClock = 1;
             if (!bloodyTold && !InFight && !Sneaking) { bloodyTold = true; Toast("There's blood all over your clothes. Change, shower or patch up before somebody notices."); }
-            if (Save.wanted > 0 || callers.Count > 0 || Time.time - alarmAt < 20 || HiddenAt(You.transform.position) || Deployed) return;
-            GatherStreet(You.transform.position, 9);
-            var me = You.transform.position;
+            if (Save.wanted > 0 || callers.Count > 0 || Time.time - alarmAt < 20 || HiddenAt(YouAt) || Deployed) return;
+            GatherStreet(YouAt, 9);
+            var me = YouAt;
             foreach (var a in street)
             {
                 var to = Flat(me - a.transform.position);

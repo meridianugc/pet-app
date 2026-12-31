@@ -69,13 +69,13 @@ namespace PocketPet
             bool snow = l.Id == "norrland" || l.Id == "chamonix" || l.Id == "zermatt";
             Color32 H(string hex) => Shapes.Hex(hex);
             void Area(Rect r, Color32 c) => country.Add(new Bit { A = new Vector2(r.xMin, r.center.y), B = new Vector2(r.xMax, r.center.y), Half = r.height / 2, C = c });
-            Color32 land = H(snow ? "#E6EDF2" : Nations.Id(l.Id) == "italy" ? "#B9CE8E" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : "#7DB9DC");
+            bool west = l.Id == "west"; Color32 land = H(snow ? "#E6EDF2" : Nations.Id(l.Id) == "italy" ? "#B9CE8E" : west ? "#C9CFA8" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : west ? "#6FA8BC" : "#7DB9DC");
             Area(l.Area, land);
             foreach (var r in l.Water) Area(r, sea);
             foreach (var r in l.Dry) Area(r, land);
             foreach (var r in l.Canals) Area(r, sea);
-            var shapes = new List<(Rect area, Color color, int layer)>(l.Map); shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
-            foreach (var s in shapes) Area(s.area, s.color);
+            // In the order they were laid within a layer (List.Sort shuffles equal ones, and the sea ended up under the grass).
+            foreach (var s in System.Linq.Enumerable.OrderBy(l.Map, m => m.layer)) Area(s.area, s.color);
             foreach (var r in l.Parking) Area(r, H("#CBD0D8"));
             // Buildings: the walls you can't walk through, big enough to be a house.
             Color32 house = H(snow ? "#C9B7A6" : "#D9C7AE"), hall = H("#C3AE92");
@@ -164,7 +164,7 @@ namespace PocketPet
                 list.Add(new AwayPlace { Name = name, Cat = cat, At = at, Go = go, Face = face, Mine = mine, Pic = pic, Color = Shapes.Hex(c) });
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
-            if (l.Id == "west") { foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
+            if (l.Id == "west") { foreach (var h in Homes) if (h.Kind == "west" && OwnsHome(h) > 0 && HomeDoor(h, out var door, out float into)) Add(h.Name, "Home", door, door, into, true, "house-with-garden"); foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
             var city = EuroCity.Of(l.Id); bool italy = l.Id == "italy", sweden = l.Id == "sweden", italian = Nation(l.Id) == "italy";
             var doors = DoorsOf(l.Id);
             // Homes and businesses: yours first.

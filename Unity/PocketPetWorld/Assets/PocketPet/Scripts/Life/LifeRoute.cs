@@ -44,7 +44,7 @@ namespace PocketPet
             for (int i = 0; i < l.Ways.Count; i++)
                 for (int j = i + 1; j < l.Ways.Count; j++)
                 {
-                    var a = l.Ways[i]; var b = l.Ways[j]; const float pad = 8;
+                    var a = l.Ways[i]; var b = l.Ways[j]; const float pad = 8; if (a.High || b.High) continue;
                     if (a.Box.xMin > b.Box.xMax + pad || a.Box.xMax < b.Box.xMin - pad || a.Box.yMin > b.Box.yMax + pad || a.Box.yMax < b.Box.yMin - pad) continue;
                     void Join(float sa, float sb, Vector2 at)
                     {
@@ -76,7 +76,7 @@ namespace PocketPet
                 }
             for (int i = 0; i < l.Ways.Count; i++)
             {
-                var w = l.Ways[i]; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width, Fast = w.Fast, Track = w.Track }; int seam = -1;
+                var w = l.Ways[i]; if (w.High) continue; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width, Fast = w.Fast, Track = w.Track }; int seam = -1;
                 for (int m = 0; m < w.P.Count; m++) if (!c.Exists(x => Mathf.Abs(x.s - w.S[m]) < 0.5f)) { int id = m == w.P.Count - 1 && seam >= 0 ? seam : NodeAt(w.P[m]); if (m == 0 && w.P.Count > 3 && (w.P[0] - w.P[w.P.Count - 1]).sqrMagnitude < 1) seam = id; c.Add((w.S[m], id)); }      // a ring closes on itself
                 c.Sort((x, y) => x.s.CompareTo(y.s));
                 for (int m = 0; m + 1 < c.Count; m++)
@@ -409,7 +409,7 @@ namespace PocketPet
                     if (routeCheck <= 0)
                     {
                         // Every few seconds, take a clearly shorter way if one opened up (a U-turn, a missed exit).
-                        routeCheck = 2.5f;
+                        routeCheck = 2.5f + Mathf.Min(12, PathLength(routeRaw) / 300);      // a long way is a long search, and changes less
                         var ys = new List<float>();
                         var alt = RoadRoute(me, waypoint.Value, ys, Heading());
                         float now = PathLength(routeRaw), better = PathLength(alt);
@@ -441,6 +441,7 @@ namespace PocketPet
         /// Dense points that ride over hills and onto the right deck: on a highway or ramp the line
         /// sits on that road's own height (never jumping to the deck above or below at a stack); on
         /// streets it follows the ground from where you are.
+        readonly List<Vector3> routeAhead = new List<Vector3>();
         void BakeLine(Vector3 me)
         {
             routePts.Clear();
@@ -449,7 +450,9 @@ namespace PocketPet
             var start = Flat(me);
             Vector3 last = start;
             if (routeY.Count != routeRaw.Count) { routeY.Clear(); for (int i = 0; i < routeRaw.Count; i++) routeY.Add(float.NaN); }
-            var lane = InLane(start, routeRaw, out var src);
+            // Only what you can see of it: a way right across the West is thousands of points, and it was worked out five times a second.
+            routeAhead.Clear(); float far = 0; for (int i = 0; i < routeRaw.Count; i++) { far += (Flat(routeRaw[i]) - (i == 0 ? start : Flat(routeRaw[i - 1]))).magnitude; routeAhead.Add(routeRaw[i]); if (far > 900) break; }
+            var lane = InLane(start, routeAhead, out var src);
             float lastY = me.y;
             for (int i = 0; i < lane.Count; i++)
             {
@@ -460,7 +463,7 @@ namespace PocketPet
                 int steps = Mathf.Max(1, Mathf.CeilToInt(len / 3f));
                 // From a street onto a deck road (or a ramp end): ease up from where the line is to the deck's height.
                 float fromY = float.IsNaN(lastY) ? y : lastY;
-                for (int k = 1; k <= steps; k++)
+                for (int k = 1; k <= steps && routePts.Count <= 320; k++)
                 {
                     float f = k / (float)steps;
                     var p = Vector3.Lerp(last, b, f);
@@ -473,7 +476,7 @@ namespace PocketPet
                     }
                     routePts.Add(Lift(p, y));
                 }
-                last = b; lastY = float.IsNaN(bY) ? float.NaN : bY;
+                last = b; lastY = float.IsNaN(bY) ? float.NaN : bY; if (routePts.Count > 320) break;
             }
             routeLine.positionCount = routePts.Count;
             routeLine.SetPositions(routePts.ToArray());

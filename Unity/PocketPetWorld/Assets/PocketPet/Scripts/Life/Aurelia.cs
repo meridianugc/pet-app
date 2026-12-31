@@ -873,8 +873,7 @@ namespace PocketPet
 
         static void TaxiCar(Kit k, Vector3 at)
         {
-            Town.EuroCar(L, at, 90, 1);
-            k.Box(Shapes.Glow(Shapes.Hex("#F2C230")), at + new Vector3(-0.6f, 1.56f, 0), new Vector3(0.24f, 0.16f, 0.6f), 0, 0.5f); k.Box(dark, at + new Vector3(-0.6f, 1.49f, 0), new Vector3(0.3f, 0.05f, 0.7f), 0, 0.5f);
+            ParkedCars.Put("bl-taxi", at, 90, "#F2B83A", L.Root);
         }
 
         // ---------- Countryside ----------

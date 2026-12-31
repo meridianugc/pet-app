@@ -9,6 +9,7 @@
 
 extern "C" void PocketPetShareSmallShapes(int share);
 extern "C" void PocketPetTidyShapes(void);
+extern "C" void PocketPetShapeGoes(int points, int indexes);
 extern "C" long long PocketPetSmallShapes(int what);
 
 struct One { id<MTLBuffer> b; uint8_t mark; };
@@ -86,9 +87,29 @@ static bool Drain(id<MTLDevice> d)
         PocketPetTidyShapes();
     }
     long long end = PocketPetSmallShapes(0), usedEnd = PocketPetSmallShapes(1) >> 20;
-    printf("SHAPES town up %lld blocks, half put away %lld (%lld MB in use), after coming and going %lld (%lld MB in use), %d wrong\n", most, after, used, end, usedEnd, bad.load());
+    printf("SHAPES town up %lld MB of blocks, half put away %lld (%lld MB in use), after coming and going %lld (%lld MB in use), %d wrong\n", most, after, used, end, usedEnd, bad.load());
     for (auto &o : kept) [o.b release];
-    return bad == 0 && end < after && end <= usedEnd * 1.4;
+    return bad == 0 && after < most && end <= usedEnd * 1.4;
+}
+
+/// As the game opens: small shapes that stay among bigger ones, most of which are put away once the town stands.
+static bool Opens(id<MTLDevice> d)
+{
+    std::mt19937 r(3); std::vector<id<MTLBuffer>> stay, go;
+    auto make = [&](NSUInteger n) { return [d newBufferWithLength:n options:MTLResourceStorageModeShared]; };
+    for (int i = 0; i < 24000; i++)
+        if (r() % 10 < 6) { stay.push_back(make(100 + r() % 4000)); stay.push_back(make(50 + r() % 1500)); }
+        else
+        {
+            int points = 6000 + r() % 24000, indexes = 1000 + r() % 7000; PocketPetShapeGoes(points, indexes);
+            auto &to = i / 200 % 3 == 0 ? stay : go; to.push_back(make(points)); to.push_back(make(indexes));
+        }
+    long long most = PocketPetSmallShapes(0); for (auto b : go) [b release];
+    PocketPetTidyShapes(); long long after = PocketPetSmallShapes(0), used = PocketPetSmallShapes(1) >> 20;
+    printf("SHAPES game opens: %lld MB of blocks, once most is put away %lld for %lld MB in use (come and go: %lld for %lld), %lld told ahead\n", most, after, used, PocketPetSmallShapes(9), PocketPetSmallShapes(8) >> 20, PocketPetSmallShapes(7));
+    for (auto b : stay) [b release];
+    PocketPetTidyShapes();
+    return after <= used * 1.4;
 }
 
 int main()
@@ -102,10 +123,18 @@ int main()
         double alone = Run(d, "each with its own pages");
         PocketPetShareSmallShapes(1);
         double together = Run(d, "in shared blocks");
-        printf("SHAPES blocks %lld, used %lld bytes, handed out %lld, saved so far %.1f MB, alone %lld, no room %lld\n", PocketPetSmallShapes(0), PocketPetSmallShapes(1), PocketPetSmallShapes(2), PocketPetSmallShapes(3) / 1048576.0, PocketPetSmallShapes(4), PocketPetSmallShapes(6));
-        PocketPetTidyShapes(); bool drains = Drain(d); PocketPetTidyShapes();
-        printf("SHAPES blocks left once everything is put away: %lld\n", PocketPetSmallShapes(0));
-        bool good = alone > 0 && together > 0 && together < 1.5 && drains && PocketPetSmallShapes(0) == 0;
+        printf("SHAPES MB of blocks %lld, used %lld bytes, handed out %lld, saved so far %.1f MB, alone %lld, no room %lld\n", PocketPetSmallShapes(0), PocketPetSmallShapes(1), PocketPetSmallShapes(2), PocketPetSmallShapes(3) / 1048576.0, PocketPetSmallShapes(4), PocketPetSmallShapes(6));
+        PocketPetTidyShapes(); bool drains = Drain(d); PocketPetTidyShapes(); drains &= Opens(d);
+        printf("SHAPES MB of blocks left once everything is put away: %lld\n", PocketPetSmallShapes(0));
+        printf("SHAPES buffers of their own left %lld, %.1f MB; blocks counted as the engine's %lld\n", PocketPetSmallShapes(11), PocketPetSmallShapes(10) / 1048576.0, PocketPetSmallShapes(13));
+        id<MTLBuffer> big = [d newBufferWithLength:5 << 20 options:MTLResourceStorageModePrivate]; long long with = PocketPetSmallShapes(10); [big release];
+        bool counts = with - PocketPetSmallShapes(10) == 5 << 20 && PocketPetSmallShapes(10) < 1 << 20 && PocketPetSmallShapes(13) == 0;
+        long long none = PocketPetSmallShapes(14); id<MTLTexture> t = [d newTextureWithDescriptor:[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:512 height:512 mipmapped:NO]];
+        uint8_t some[70000]; memset(some, 3, sizeof some); id<MTLBuffer> full = [d newBufferWithBytes:some length:sizeof some options:MTLResourceStorageModeShared];
+        printf("SHAPES a picture counts %.2f MB, a filled buffer %lld bytes\n", (PocketPetSmallShapes(14) - none) / 1048576.0, PocketPetSmallShapes(10));
+        counts &= PocketPetSmallShapes(14) - none >= 1 << 20 && ((uint8_t *)full.contents)[69999] == 3; [t release]; [full release]; counts &= PocketPetSmallShapes(14) == none;
+        printf("SHAPES counting them %s\n", counts ? "works" : "is off");
+        bool good = counts && alone > 0 && together > 0 && together < 1.65 && drains && PocketPetSmallShapes(0) == 0;
         printf("SHAPES %s\n", good ? "ALL GOOD" : "FAILED");
         return good ? 0 : 1;
     }

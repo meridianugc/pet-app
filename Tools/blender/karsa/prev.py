@@ -29,7 +29,9 @@ def mat(name, mapped):
     # haze
     cd = n('ShaderNodeCameraData'); r = n('ShaderNodeMath'); r.operation = 'MULTIPLY'; L(cd.outputs['View Distance'], r.inputs[0]); r.inputs[1].default_value = -.0036; x = n('ShaderNodeMath'); x.operation = 'EXPONENT'; L(r.outputs[0], x.inputs[0]); mx = n('ShaderNodeMix'); mx.data_type = 'RGBA'; L(x.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = (*FOG, 1); L(fin.outputs[0], mx.inputs[7]); L(mx.outputs[2], e.inputs[0]); return m
 for i, key in enumerate(keys):
-    name, band, kind = key.split('|'); m = np.flatnonzero(K == i); t = T[m]; k = len(t); me = bpy.data.meshes.new(key); me.vertices.add(k * 3); me.vertices.foreach_set('co', t.ravel()); me.loops.add(k * 3); me.loops.foreach_set('vertex_index', np.arange(k * 3, dtype='i')); me.polygons.add(k); me.polygons.foreach_set('loop_start', np.arange(0, k * 3, 3, dtype='i')); me.update(calc_edges=True)
+    name, band, kind = key.split('|')
+    if band == '255': continue
+    m = np.flatnonzero(K == i); t = T[m]; k = len(t); me = bpy.data.meshes.new(key); me.vertices.add(k * 3); me.vertices.foreach_set('co', t.ravel()); me.loops.add(k * 3); me.loops.foreach_set('vertex_index', np.arange(k * 3, dtype='i')); me.polygons.add(k); me.polygons.foreach_set('loop_start', np.arange(0, k * 3, 3, dtype='i')); me.update(calc_edges=True)
     ax = AX[m][:, None]; uv = np.stack([np.where(ax == 0, t[..., 1], t[..., 0]), np.where(ax == 2, t[..., 1], t[..., 2])], 2) / TILE[name]; me.uv_layers.new(name='uv').data.foreach_set('uv', uv.astype('f').ravel()); me.uv_layers.new(name='lm').data.foreach_set('uv', UV[m].ravel())
     def col(nm, c): me.color_attributes.new(nm, 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', np.concatenate([c.reshape(-1, 3), np.ones((k * 3, 1))], 1).astype('f').ravel())
     col('c', lin(C[m])); col('l', lin(LT[m][..., :3])); col('sun', np.repeat(LT[m][..., 3:], 3, 2)); me.normals_split_custom_set(N[m].reshape(-1, 3).tolist()); me.materials.append(mat(name, kind == 'map')); s.collection.objects.link(bpy.data.objects.new(key, me))

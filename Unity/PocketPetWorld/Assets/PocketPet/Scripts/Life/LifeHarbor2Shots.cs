@@ -64,12 +64,7 @@ namespace PocketPet
             yield return snap("1198-marina-dock", 2.4f);
 
             // Aboard.
-            EnterYacht();
-            log.AppendLine("cabin stations: " + string.Join(", ", yachtRoom.St.Keys));
-            yield return snap("1199-aboard-saloon", 2.6f);
-            Rig.Mode = CameraRig.View.Overview; Rig.Focus = yachtRoom.Center; Rig.Yaw = 0; Rig.Pitch = 55; Rig.Distance = 21; Rig.Snap();
-            yield return snap("1200-aboard-above", 1.6f);
-            LeaveYacht();
+            if (yachtShip != null) { You.Place(yachtShip.Board(new Vector2(0, -5), 1), 180); yield return new WaitForSeconds(3); Rig.EnterRoom(0); yield return snap("1199-aboard-saloon", 2.6f); You.Place(craftHome[yachtIndex].stand, 0); }
 
             // A party on deck at night.
             Save.minute = 21 * 60 + 30;

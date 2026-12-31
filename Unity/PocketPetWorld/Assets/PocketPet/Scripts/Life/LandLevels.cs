@@ -60,7 +60,8 @@ namespace PocketPet
         /// there is when they're under all of them.
         public static float Level(float x, float z, float fromY)
         {
-            float ground = H(x, z); var l = z > -5000 ? null : At(new Vector2(x, z)); if (l == null || l.Decks.Count == 0) return ground;
+            float ground = H(x, z); var l = z > -5000 ? null : At(new Vector2(x, z)); if (l != null) foreach (var (r, y) in l.Piers) if (y > ground && r.Contains(new Vector2(x, z))) ground = y;
+            if (l == null || l.Decks.Count == 0) return ground;
             float best = -1e9f, low = ground; if (ground <= fromY + StepUp) best = ground;
             foreach (var d in l.Decks)
             {

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -130,13 +131,15 @@ namespace PocketPet
             pk.Box(plank2, P((px0 + px1) / 2, 0.45f, pz), new Vector3(px1 - px0, 0.2f, 4.6f), 0, 0.5f); { int i = 0; for (float x = px0; x < px1; x += 0.62f, i++) pk.Box(i % 3 == 0 ? plank2 : plank, P(x + 0.3f, 0.6f, pz), new Vector3(0.56f, 0.09f, 5), 0, 0.5f); }
             for (float x = px0 + 2; x < px1; x += 6) foreach (int e in new[] { -1, 1 })
                 {
-                    pk.Cyl(bark, P(x, Town.OceanY - 1, pz + e * 2.35f), 0.17f, 3.95f, 8); pk.Dome(white, P(x, 1.65f, pz + e * 2.35f), 0.17f, 0.12f, 8, 2); if (x + 6 > px1) continue;
+                    pk.Cyl(bark, P(x, Town.OceanY - 1, pz + e * 2.35f), 0.17f, 3.95f, 8); pk.Dome(white, P(x, 1.65f, pz + e * 2.35f), 0.17f, 0.12f, 8, 2); if (x + 6 > px1) continue; if (Enumerable.Range(0, 2).Any(b => (b == 1 ? -1 : 1) == e && x < px0 + 25 - b * 2 - (11 + b) * 0.3f + 0.6f && x + 6 > px0 + 25 - b * 2 - (11 + b) * 0.3f - 0.6f)) continue;
                     for (int s = 0; s < 6; s++) { Vector3 S(float t) => P(x + 6 * t, 1.45f - 0.34f * Mathf.Sin(Mathf.PI * t), pz + e * 2.35f); pk.Tube(rope, S(s / 6f), S((s + 1) / 6f), 0.035f, 5, false); }
                 }
             for (float x = px0 + 8; x < px1; x += 30) Town.EuroLamp(L, P(x, 0.64f, pz - 1.9f), 0);
             for (int b = 0; b < 5; b++) { int i = b; Town.EuroThing(L, P(px0 + 14 + b * 22, Town.OceanY + 0.15f, pz + (b % 2 == 0 ? 5.5f : -5.5f)), 3, 1.5f, (k, p) => Town.EuroRowboat(k, p, 90 + i * 5, new[] { "#F2F0EA", "#2F6BB5", "#D94F3A", "#2F8F6B", "#F2C230" }[i], 5.8f)); }
-            for (int b = 0; b < 4; b++) { int i = b; Town.EuroThing(L, P(-2820 - b % 2 * 60, Town.OceanY, 380 + b * 170), 5, 12, (k, p) => Town.EuroYacht(k, p, 20 + i * 40, i % 2 == 0)); }
-            L.Dry.Add(L.R(px0, pz - 2.5f, px1 + 4, pz + 2.5f));
+            for (int b = 0; b < 4; b++) { int i = b; Town.EuroThing(L, P(-2820 - b % 2 * 60, Town.OceanY, 380 + b * 170), 5, 12, (k, p) => Town.EuroYacht(k, p, 20 + i * 40, true)); }
+            // Two sailing boats made fast at the pier: step over and look round.
+            for (int b = 0; b < 2; b++) { float len = 11 + b, x = px0 + 25 - b * 2; int e = b == 1 ? -1 : 1; var at = P(x, Town.OceanY, pz + e * (2.5f + Town.SailGap(len))); Town.MoorSail(L.Tile(at), "aurelia" + b, at, 90, len, new[] { "#1F3A5F", "#F4F1EA", "#7A2F2A" }[b], 40 + b, e, 0.645f); }
+            L.Dry.Add(L.R(px0, pz - 2.5f, px1 + 4, pz + 2.5f)); L.Piers.Add((L.R(px0 - 0.3f, pz - 2.6f, px1 + 0.3f, pz + 2.6f), 0.645f));     // you walk on the planks, not on the sea bed under them
             yield return null;
 
             // Positina: pastel houses stacked up the cliff, white terraces, lanes of steps between.

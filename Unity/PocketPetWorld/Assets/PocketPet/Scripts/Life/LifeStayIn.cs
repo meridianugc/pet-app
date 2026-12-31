@@ -17,6 +17,8 @@ namespace PocketPet
         {
             // Rides, seats, jumps, swims and scripts move you themselves.
             if (!OnFootFree || garageRide || OnLadder || Rooftops.On != null || tunnelBusy || dying || flyRide || Leaping || cartRiding || You.Current != null || You.OnPath || You.Sitting || You.Lying || You.InAir || You.Bike != null || You.Swim != null && You.Swim.Swimming || !You.gameObject.activeInHierarchy) { strayFor = 0; return; }
+            // About a ship her own decks and rails keep you in; the ground's rules know nothing of them.
+            if (Vessel.Here != null) { strayFor = 0; stayKnown = false; return; }
             strayLook += Time.deltaTime;
             if (strayLook < 0.2f) return;
             float dt = strayLook; strayLook = 0;

@@ -1,0 +1,39 @@
+PASS 737: standing at home
+PASS a pallet came for the people's freight
+PASS and it went when they changed their mind
+PASS 88 went into the hold, out of the stash
+PASS and there's a pallet beside her
+PASS it comes back out again
+  the last pallet: 810 triangles
+PASS you can't walk through it
+PASS the ground's clear again
+PASS sold for cash you can't bank
+PASS caught: the heat's up and she's kept until day 25
+PASS she's standing by the plane
+PASS a clean hold calms her down: 70 to 52
+PASS and she goes
+PASS an officer and a dog
+PASS they went home
+PASS in the chair
+PASS the cross points at runway 36 of Eastgate International
+PASS they're on the radar
+PASS in the plane they really fly: 737
+PASS their tag is up, and you can clear them
+PASS they asked to be talked down
+PASS cleared, and it went out
+PASS the cross says right of it and high: (0.62, 0.60)
+PASS a little left
+PASS right on it: (0.00, 0.00)
+PASS nobody else gets the runway
+PASS paid together: $2950
+PASS but only once
+PASS a plane it doesn't know still shows
+PASS out of the chair, and they know
+PASS in the plane
+PASS a microphone, because somebody you know is up there
+PASS fog up to the glass, and they've been asked
+PASS cleared, and the arrow points there
+PASS down through it, together: $1900
+PASS and the microphone goes when they do
+PASS nonsense on the radio does nothing
+ALL PASS

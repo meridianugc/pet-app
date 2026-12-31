@@ -9,7 +9,7 @@ namespace PocketPet
     /// boat to Es Vedrà and back. The places are in the CityIbiza files.
     public partial class Life
     {
-        Avatar residentDj, drummer, skipper; SetRun set; DrumRun drums; BoatRun boat;
+        Avatar residentDj, drummer, skipper; SetRun set; DrumRun drums; IbizaRun boat;
         static Vector3 ResidentAt => Ibiza.DjAt + new Vector3(3.4f, 0, 0.3f); static Vector3 DrumSeat => Ibiza.DrumAt + new Vector3(4.6f, 0, 0); static Vector3 DrummerAt => Ibiza.DrumAt + new Vector3(2.4f, 0, 2.6f); static Vector3 SkipperAt => Ibiza.PierAt(-432.6f) + new Vector3(0, 0, 1.2f); static Vector3 BoatFoot => Ibiza.PierAt(-434.2f);
 
         void WireIbiza(Abroad.Land land)
@@ -88,14 +88,14 @@ namespace PocketPet
 
         // ---------- The boat ----------
 
-        class BoatRun { public Transform Boat, Mark; public Vector3 At; public float V, Yaw = 250, T, Wash; public int Next; public bool Home; }
+        class IbizaRun { public Transform Boat, Mark; public Vector3 At; public float V, Yaw = 250, T, Wash; public int Next; public bool Home; }
         /// Round the rock with it on your left hand, and home to the pier.
         static readonly Vector2[] Buoys = { new Vector2(-560, -260), new Vector2(-640, -540), new Vector2(-740, -700), new Vector2(-910, -640), new Vector2(-900, -440), new Vector2(-660, -180) }; const float BoatGoal = 150;
         void BoatGo()
         {
             var land = Abroad.Here; if (boat != null || land == null || !CanBuy(Save, 60)) return; Spend(60, "Diesel for a llaüt"); if (Speed == 0) SetSpeed(1); var go = new GameObject("My llaüt"); go.transform.SetParent(land.Root, false); var k = new Kit(); var wood = PocketPet.Look.Wood("#A8784A"); Town.EuroHull(k, Vector3.zero, Quaternion.identity, Shapes.Mat(Shapes.Hex("#F4F1E8"), 0.4f), wood, 7.4f, 2.6f, 0.9f, 0.5f, 0.3f); k.Box(Shapes.Mat(Shapes.Hex("#2E7AA8"), 0.4f), new Vector3(0, 0.98f, -1.9f), new Vector3(1.5f, 0.9f, 1.4f), Quaternion.identity, Vector2.one, true, true); foreach (int e in new[] { -1, 1 }) foreach (float z in new[] { -2.6f, 0.4f }) k.Tube(wood, new Vector3(e * 0.95f, 0.7f, z), new Vector3(e * 0.95f, 2.5f, z), 0.04f, 5); k.Box(Shapes.Mat(Shapes.Hex("#F4F1E8"), 0.05f), new Vector3(0, 2.54f, -1.1f), new Vector3(2.2f, 0.05f, 3.4f), Quaternion.identity, Vector2.one, true, true); k.Tube(wood, new Vector3(0, 0.9f, 2.2f), new Vector3(0, 3.4f, 2.2f), 0.05f, 5); k.Build(go.transform, "Boat");
             var mark = new GameObject("Buoy"); mark.transform.SetParent(land.Root, false); k = new Kit(); k.Cyl(Shapes.Mat(Shapes.Hex("#E0508A"), 0.4f), new Vector3(0, -0.6f, 0), 1.3f, 1.6f, 12); k.Cyl(Shapes.Mat(Shapes.Hex("#F4F1E8"), 0.4f), new Vector3(0, 1, 0), 1, 2.6f, 10, true, 0.5f, 0.12f); k.Dome(Shapes.Glow(Shapes.Hex("#FF4A8A")), new Vector3(0, 3.6f, 0), 0.4f, 0.7f, 10, 4); for (int i = 0; i < 24; i++) { float a = i * Mathf.PI / 12, b = a + Mathf.PI / 12; k.Tube(Shapes.Glow(Shapes.Hex("#FF4A8A")), new Vector3(Mathf.Cos(a) * 9, 0.3f, Mathf.Sin(a) * 9), new Vector3(Mathf.Cos(b) * 9, 0.3f, Mathf.Sin(b) * 9), 0.16f, 5, false); } k.Build(mark.transform, "Buoy", false);
-            boat = new BoatRun { Boat = go.transform, Mark = mark.transform, At = Ibiza.I3(-444, -1.1f, 60) }; You.ResetAll(); gunOut = false; You.Mover = BoatHold; You.Sitting = true; You.Look.Freeze("sitdown"); Rig.Yaw = 250; AirSounds.Under("splash", 0.4f); BoatMark(); BoatSeat(); Rig.Snap(); if (skipper != null) NpcLine(skipper, "Six buoys, rock on your right going down. If the compass starts spinning, that's normal. Don't look at it.", 5);
+            boat = new IbizaRun { Boat = go.transform, Mark = mark.transform, At = Ibiza.I3(-444, -1.1f, 60) }; You.ResetAll(); gunOut = false; You.Mover = BoatHold; You.Sitting = true; You.Look.Freeze("sitdown"); Rig.Yaw = 250; AirSounds.Under("splash", 0.4f); BoatMark(); BoatSeat(); Rig.Snap(); if (skipper != null) NpcLine(skipper, "Six buoys, rock on your right going down. If the compass starts spinning, that's normal. Don't look at it.", 5);
         }
         void BoatMark() { var b = boat; if (b == null) return; bool more = b.Next < Buoys.Length; if (b.Mark != null) { b.Mark.gameObject.SetActive(more); if (more) b.Mark.position = Ibiza.I3(Buoys[b.Next].x, -1.4f, Buoys[b.Next].y); } if (more) SetWaypoint(Ibiza.I3(Buoys[b.Next].x, 0, Buoys[b.Next].y), "Buoy " + (b.Next + 1), null); else SetWaypoint(Ibiza.PierAt(-440), "Moll de Ponent", null); }
         void BoatSeat() { var b = boat; float t = Time.time, fast = Mathf.Abs(b.V) / 17; b.Boat.SetPositionAndRotation(b.At + Vector3.up * (Mathf.Sin(t * 1.5f) * 0.09f + fast * 0.15f), Quaternion.Euler(-fast * 5 + Mathf.Sin(t * 1.3f) * 1.4f, b.Yaw, Mathf.Sin(t * 0.9f) * 2)); var at = b.Boat.position + b.Boat.rotation * new Vector3(0, 0.62f, -0.2f) + Vector3.up * Sim.SitLift; You.transform.SetPositionAndRotation(at, Quaternion.Euler(0, b.Yaw, 0)); upLast = at; }

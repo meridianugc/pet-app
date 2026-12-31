@@ -87,6 +87,13 @@ namespace PocketPet
                 return go;
             }
 
+            /// The same piece drawn straight into a shape that's being made, so a hall full of furniture is one shape.
+            public static bool Into(Kit k, string name, Vector3 at, float yaw, Vector3 size, int seed = 0)
+            {
+                if (!makers.TryGetValue(name, out var maker)) return false; if (size.y <= 0) size.y = 1;
+                maker(new Pen(k, at.x, at.z, yaw, at.y), size.x, size.y, size.z, Mathf.Abs(seed) % 4 + 1); return true;
+            }
+
             const string SharedMesh = "fitting mesh";
 
             /// Lets go of every piece no room or shop has a copy of any more. Call it a frame after a room is

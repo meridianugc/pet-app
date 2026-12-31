@@ -11,7 +11,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Somebody in the story: how they look, and how they sound.
-        class Who { public string Id, Name, Model, Color; public int Skin, Hair, Top, Bottom, Voice; public float Pitch = 1, Rate = 1; public bool Her => Model.Contains("Female"); }
+        class Who { public string Id, Name, Model, Color, Hat; public int Skin, Hair, Top, Bottom, Voice; public float Pitch = 1, Rate = 1; public bool Her => Model != null && Model.Contains("Female"); }
 
         static readonly Who
             Crane = new Who { Id = "crane", Name = "Silas Crane", Model = "Suit_Male", Skin = 1, Hair = 5, Top = 1, Bottom = 1, Color = "#7A1F2B", Voice = 3, Pitch = 0.84f, Rate = 0.9f },
@@ -26,7 +26,7 @@ namespace PocketPet
 
         Avatar Cast(Who w, Vector3 at, float yaw)
         {
-            var a = Mine_(Avatar.Spawn(Town.transform, w.Model, w.Skin, w.Hair, w.Top, w.Bottom, w.Name)); a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); a.Play("idle", true, true); return a;
+            var a = Mine_(Avatar.Spawn(Town.transform, w.Model, w.Skin, w.Hair, w.Top, w.Bottom, w.Name)); a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); a.Play("idle", true, true); if (w.Hat != null) HatOn.Put(a, w.Hat); acting[w.Id] = a; return a;
         }
 
         Avatar Thug(Vector3 at, float yaw, int look) { var a = Mine_(Avatar.Spawn(Town.transform, look % 2 == 0 ? "Suit_Male" : "Casual3_Male", look % 5, look % 3, 1, 1, "Crane's man")); a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); a.Play("idle", true, true); return a; }
@@ -83,13 +83,14 @@ namespace PocketPet
 
         void TapGoal()
         {
+            if (InMine) { PitDial(); return; }
             if (!StoryOn || sceneOn) return;
-            Hud.OpenDial(Act1[Tale.playing].Name, new List<RadialDial.Item>
+            Hud.OpenDial(Tales[Tale.playing].Name, new List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Show the way", Sub = goalAt != null ? "The blue line back to it" : "There's no one place to go right now", Icon = "compass", Enabled = goalAt != null, Pick = ShowWay },
                 new RadialDial.Item { Label = "From the top", Sub = "Start this mission again", Icon = "clapper-board", Pick = () => { bool again = Tale.again; int m = Tale.playing; CloseScene(); HangUp(); TidyPart(); StartMission(m, again); } },
-                new RadialDial.Item { Label = "Not now", Sub = "They'll call you again later. Nothing is lost", Icon = "crescent-moon", Pick = StopStory },
-            }, new RadialDial.Options { Icon = Act1[Tale.playing].Art });
+                new RadialDial.Item { Label = "Not now", Sub = Tales[Tale.playing].Side ? "They'll be there next time" : "They'll call you again later. Nothing is lost", Icon = "crescent-moon", Pick = StopStory },
+            }, new RadialDial.Options { Icon = Tales[Tale.playing].Art });
         }
 
         // ---------- Phone calls ----------
@@ -119,7 +120,7 @@ namespace PocketPet
         /// The phone rings. Pick up and the mission starts; let it go and they write, and try again later.
         IEnumerator Ring(int m)
         {
-            var def = Act1[m]; CallCard(def.From, true); RingTone(true); Buzz(); answer = 0; float until = Time.unscaledTime + 22;
+            var def = Tales[m]; CallCard(def.From, true); RingTone(true); Buzz(); answer = 0; float until = Time.unscaledTime + 22;
             while (answer == 0 && (storyTest || Time.unscaledTime < until && StoryFree)) { if (Mathf.Repeat(Time.unscaledTime, 2) < Time.unscaledDeltaTime) Buzz(); yield return null; }
             RingTone(false);
             if (answer != 1)
@@ -131,7 +132,7 @@ namespace PocketPet
             yield return PickedUp(m);
         }
 
-        IEnumerator PickedUp(int m) { AirSounds.Under("phone_up", 0.4f); CallCard(Act1[m].From, false); yield return Act1[m].Call(); AirSounds.Under("phone_down", 0.35f); HangUp(); StartMission(m, false); }
+        IEnumerator PickedUp(int m) { AirSounds.Under("phone_up", 0.4f); CallCard(Tales[m].From, false); yield return Tales[m].Call(); AirSounds.Under("phone_down", 0.35f); HangUp(); StartMission(m, false); }
 
         /// A call in the middle of a mission: it rings a moment, then you pick up by yourself.
         IEnumerator Phone(Who w, params (Who who, string line)[] lines)
@@ -199,10 +200,12 @@ namespace PocketPet
         }
 
         readonly List<Avatar> table = new List<Avatar>();       // who's in this conversation; you count
+        /// Where somebody's feet are. Abroad you're kept at height 0 and only your body is lifted, so the camera looked up from under the street.
+        Vector3 StoodAt(Avatar a) => a == You.Look ? YouAt : a.transform.position;
         /// Over the shoulder of whoever they're talking to.
         void ShotOf(Avatar a)
         {
-            var from = a == You.Look ? table.Find(x => x != null && x != You.Look) : You.Look; if (from == null) from = You.Look; Vector3 p = a.transform.position, q = from.transform.position; var d = Flat(p - q); if (d.sqrMagnitude < 0.05f) d = a.transform.forward * -1; d.Normalize();
+            var from = a == You.Look ? table.Find(x => x != null && x != You.Look) : You.Look; if (from == null) from = You.Look; Vector3 p = StoodAt(a), q = StoodAt(from); var d = Flat(p - q); if (d.sqrMagnitude < 0.05f) d = a.transform.forward * -1; d.Normalize();
             float side = a == You.Look ? -1 : 1; var eye = q - d * 0.75f + Right(d) * 0.62f * side + Vector3.up * 1.68f; for (int i = 0; i < 4 && !Clear(eye, p); i++) eye += d * 0.35f; EyeFrom(eye, p + Vector3.up * 1.5f + Right(d) * 0.18f * side, 36, d * 0.035f);
         }
 
@@ -232,7 +235,7 @@ namespace PocketPet
             if (chip == null || !chip.gameObject.activeSelf) return;
             chip.localScale = Vector3.MoveTowards(chip.localScale, Vector3.one, Time.unscaledDeltaTime * 0.4f);
             if ((chipClock -= Time.unscaledDeltaTime) > 0) return; chipClock = 0.3f;
-            if (goalAt != null && bar < 0) { float d = Flat(goalAt.Value - MePos).magnitude; chipFar.text = d < 12 ? "Right here" : d < 1000 ? Mathf.RoundToInt(d) + " m" : (d / 1000).ToString("0.0") + " km"; } else chipFar.text = "";
+            if (clockEnd > Time.time) { int left = Mathf.CeilToInt(clockEnd - Time.time); chipFar.text = left / 60 + ":" + (left % 60).ToString("00") + " left"; } else if (goalAt != null && bar < 0) { float d = Flat(goalAt.Value - MePos).magnitude; chipFar.text = d < 12 ? "Right here" : d < 1000 ? Mathf.RoundToInt(d) + " m" : (d / 1000).ToString("0.0") + " km"; } else chipFar.text = "";
         }
 
         // ---------- Black screens and the end of a mission ----------
@@ -250,8 +253,8 @@ namespace PocketPet
         IEnumerator PassCard(int m, int won, int respect, float time)
         {
             while (Hud.Busy || sceneOn) yield return null;
-            var def = Act1[m]; Sfx("jingle_skill", 0.8f); var card = Hud.Card("Mission passed", Hud.Safe, new Color(0.07f, 0.09f, 0.15f, 0.95f)); Ui.Place(card.rectTransform, Center, Center, new Vector2(0, 90), new Vector2(820, 330)); bool gone = false; card.gameObject.AddComponent<Button>().onClick.AddListener(() => gone = true);
-            Pic(card.transform, def.Art, 34, 34, 120); Words(card.transform, def.Name, 180, 34, 600, 60, 44, Color.white); Words(card.transform, "+" + respect + " respect   ·   " + (int)(time / 60) + ":" + ((int)time % 60).ToString("00"), 180, 96, 600, 40, 26, Hud.Gold);
+            var def = Tales[m]; Sfx("jingle_skill", 0.8f); var card = Hud.Card(def.Side ? "Job done" : "Mission passed", Hud.Safe, new Color(0.07f, 0.09f, 0.15f, 0.95f)); Ui.Place(card.rectTransform, Center, Center, new Vector2(0, 90), new Vector2(820, 330)); bool gone = false; card.gameObject.AddComponent<Button>().onClick.AddListener(() => gone = true);
+            Pic(card.transform, def.Art, 34, 34, 120); Words(card.transform, def.Name, 180, 34, 600, 60, 44, Color.white); Words(card.transform, (def.Side ? "$" + respect.ToString("N0") : "+" + respect + " respect") + "   ·   " + (int)(time / 60) + ":" + ((int)time % 60).ToString("00"), 180, 96, 600, 40, 26, Hud.Gold);
             var what = new[] { ("shield", "No restarts"), ("running-shoe", "Under " + Mathf.RoundToInt(def.Par / 60) + " min"), (def.MedalArt, def.Medal) };
             for (int i = 0; i < 3; i++)
             {
@@ -264,19 +267,31 @@ namespace PocketPet
 
         // ---------- The story on your phone ----------
 
-        /// A card for every mission: play the next one, or a finished one again for the medals you're missing.
-        void OpenStoryApp()
+        int storyAct = -1;
+
+        /// The six acts as pictures along the top, and a card for every mission of the one you're looking at: play the next
+        /// one, or a finished one again for the medals you're missing.
+        void OpenStoryApp() { storyAct = Tale.next < StoryCount ? Tales[Tale.next].Act : Tales[StoryCount - 1].Act; StoryPage(); }
+
+        void StoryPage()
         {
-            var body = PhonePage("Untouchable", "clapper-board", OpenPhone); const float gap = 16; float w = (PhoneW - gap * 3) / 4, h = (PhoneH - gap) / 2;
-            for (int i = 0; i < Act1.Length; i++)
+            var body = PhonePage("Untouchable", "clapper-board", OpenPhone); const float gap = 16, top = 104; float tab = (PhoneW - gap * 5) / 6; int open = Tale.next < StoryCount ? Tales[Tale.next].Act : 5;
+            for (int a = 0; a < 6; a++)
             {
-                int m = i; var def = Act1[i]; bool done = (Tale.medals[i] & 8) != 0, next = i == Tale.next, now = StoryOn && Tale.playing == i; Action go = null;
+                int act = a; bool there = a <= open && Array.Exists(Tales, x => x.Act == act); var t = PhotoCard(body, a * (tab + gap), 0, tab, top, null, null, Shapes.Hex(!there ? "#20242F" : a == storyAct ? "#C2872B" : "#234B63"), a == storyAct, there ? () => { storyAct = act; StoryPage(); } : (Action)null);
+                var pic = Pic(t, there ? ActNames[a].art : "locked", 12, 18, 66); if (!there) pic.color = new Color(1, 1, 1, 0.3f); if (!there) continue;
+                Words(t, ActNames[a].name, 88, 14, tab - 96, 34, 22, Color.white); int respect = a == 0 ? Tale.respect : Tale.west[a - 1]; Pic(t, "crown", 88, 52, 30); Words(t, respect.ToString(), 124, 52, tab - 132, 32, 22, Hud.Gold);
+            }
+            var mine = new List<int>(); for (int i = 0; i < Tales.Length; i++) if (Tales[i].Act == storyAct) mine.Add(i); int across = Mathf.Max(4, (mine.Count + 1) / 2); float w = (PhoneW - gap * (across - 1)) / across, h = (PhoneH - top - gap * 2) / 2, art_ = Mathf.Min(116, w - 60);
+            for (int n = 0; n < mine.Count; n++)
+            {
+                int m = mine[n]; var def = Tales[m]; bool done = (Tale.medals[m] & 8) != 0, next = m == Tale.next, now = StoryOn && Tale.playing == m; Action go = null;
                 if (done || next && StoryReady) go = () => { if (now) { Hud.CloseModal(); ShowWay(); return; } Hud.CloseModal(); if (StoryOn || !StoryFree) { Toast(StoryOn ? "Finish the one you're on first." : "Not right now.", true); return; } storyRun.Clear(); if (done) StartMission(m, m < Tale.next); else storyRun.Push(PickedUp(m)); };
-                var c = PhotoCard(body, i % 4 * (w + gap), i / 4 * (h + gap), w, h, null, null, Shapes.Hex(done ? "#234B63" : next ? "#7A1F2B" : "#20242F"), now, go);
-                var art = Pic(c, done || next ? def.Art : "locked", w / 2 - 62, 34, 124); if (!done && !next) art.color = new Color(1, 1, 1, 0.3f);
-                Words(c, done || next ? def.Name : "", 18, h - 116, w - 36, 44, 27, Color.white);
-                if (done) for (int k = 0; k < 3; k++) { var s = Pic(c, k == 0 ? "shield" : k == 1 ? "running-shoe" : def.MedalArt, 18 + k * 54, h - 66, 46); if ((Tale.medals[i] & 1 << k) == 0) s.color = new Color(1, 1, 1, 0.18f); }
-                else if (next) Words(c, now ? "You're on it" : "Call " + def.From.Name.Split(' ')[0], 18, h - 62, w - 36, 38, 22, Hud.Gold);
+                var c = PhotoCard(body, n % across * (w + gap), top + gap + n / across * (h + gap), w, h, null, null, Shapes.Hex(done ? "#234B63" : next ? "#7A1F2B" : "#20242F"), now, go);
+                var art = Pic(c, done || next ? def.Art : "locked", (w - art_) / 2, 24, art_); if (!done && !next) art.color = new Color(1, 1, 1, 0.3f);
+                Words(c, done || next ? def.Name : "", 16, h - 108, w - 32, 42, across > 5 ? 22 : 27, Color.white);
+                if (done) for (int k = 0; k < 3; k++) { var s = Pic(c, k == 0 ? "shield" : k == 1 ? "running-shoe" : def.MedalArt, 16 + k * 50, h - 60, 42); if ((Tale.medals[m] & 1 << k) == 0) s.color = new Color(1, 1, 1, 0.18f); }
+                else if (next) Words(c, now ? "You're on it" : "Call " + def.From.Name.Split(' ')[0], 16, h - 58, w - 32, 36, 21, Hud.Gold);
             }
         }
     }

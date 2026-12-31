@@ -36,6 +36,7 @@ namespace PocketPet
                         case "cabin": p.What = h.K < 4 ? "A-frame cabin" : "Mountain lodge"; p.Price = CabinPrice[h.K]; break;
                         case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal", "Palace rooms by the river", "Rooftop penthouse", "House over the bay" }[h.K]; p.Price = Aurelia.HomePrice[h.K]; break;
                         case "euro": p.What = EuroHome.Of(h.Key).What; p.Price = EuroHome.Of(h.Key).Price; break;
+                        case "west": p.What = "Cliff house over the sea"; break;
                         default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin", "Old wooden town house", "Apartment by the sound", "Gable house on the canal" }[h.K]; p.Price = Norrhamn.HomePrice[h.K]; break;
                     }
                     everyPlace.Add(p);
@@ -50,7 +51,9 @@ namespace PocketPet
         OwnPlace PlaceOf(string key) => EveryPlace.Find(p => p.Key == key);
         bool Owns(OwnPlace p) => p.Home != null ? OwnsHome(p.Home) > 0 : p.Biz != null ? E.Get(p.Key) != null : p.Shop >= 0 ? OwnsShop(p.Key) : R.office;
 
-        static string LandName(string land) => land == "" ? "Home" : Nations.In(land)?.Name ?? "California";
+        static string LandName(string land) => land == "" ? "Home" : Nations.In(land)?.Name ?? "The West";
+        /// The state or country a spot is in: the West holds three states.
+        static string StateAt(string land, Vector2 at) => land != "west" ? LandName(land) : at.x < 10700 ? "California" : at.y < -12000 ? "Texas" : "Colorado";
         /// The country a land lies in: the far north is Sweden too, just its own piece of map.
         static string Nation(string land) => Nations.Id(land);
         /// The land a country's map opens on.
@@ -83,6 +86,7 @@ namespace PocketPet
         string WhereOf(OwnPlace p)
         {
             if (p.Home != null && p.Home.Kind == "sweden") return Norrhamn.HomeWhere[p.Home.K] + ", " + LandName(p.Land);
+            if (p.Land == "west") return "Point Dume, Malibu";
             if (!DoorOf(p, out var at, out _)) return p.Land == "" ? "Maple City" : CityOf(p.Land) + ", " + LandName(p.Land);
             if (p.Land == "") return Town.District(at);
             string part = LandMap.Of(p.Land)?.DistrictAt(at);
@@ -114,7 +118,7 @@ namespace PocketPet
             var mine = EveryPlace.FindAll(Owns);
             // Countries on the left, kinds on the right.
             float x = 0;
-            foreach (var land in NationIds)
+            foreach (var land in new List<string>(NationIds) { "west" })
             {
                 var l = land; int n = mine.FindAll(p => Nation(p.Land) == l).Count; if (n == 0 && l != "" && l != Nation(Save.abroad)) continue;
                 x += LandChip(body, x, 0, l, LandName(l), n, placesLand == l, () => { placesLand = placesLand == l ? "all" : l; placesPick = null; OpenMyPlaces(); });
@@ -231,6 +235,7 @@ namespace PocketPet
             while (here != p.Land && guard++ < 8)
             {
                 string hop = NextHop(here, p.Land); bool rail = ByRail(here, hop);
+                if (ByRoad(here, hop)) { steps.Add(("motorway", "Drive", "I-10 West tunnel")); here = hop; continue; }
                 var gate = GateOf(here, rail);
                 if (steps.Count == 0) steps.Add(("automobile", "Drive", Far(MapMe, gate)));
                 steps.Add(rail ? ("luggage", CityOf(here), "Station") : ("passport-control", here == "" ? "Maple" : CityOf(here), "Airport"));
@@ -359,12 +364,18 @@ namespace PocketPet
         /// Where you go next on the way there: by rail between cities on the same tracks, else by way of the nearest airport.
         static string NextHop(string here, string to)
         {
+            // The West is a drive from home; everywhere else goes by way of home.
+            if (here == "west") return ""; if (to == "west") { if (here == "") return "west"; to = ""; }
             // By train when the whole way takes a third of a day at most, or when no plane gets you any closer.
             string from = EuroNet.Hub(here), goal = EuroNet.Hub(to); var way = EuroNet.Way(here, to, out float minutes);
             if (way != null && (minutes <= 480 || from == goal)) return way[0];
             if (here == from) return goal;
             return EuroNet.Way(here, from, out _)?[0] ?? from;
         }
+
+        /// California is a drive away: the freeway goes under the mountains, no plane and no ticket.
+        static bool ByRoad(string a, string b) => a == "west" && b == "" || a == "" && b == "west";
+        static Vector3 RoadGate(string here) => here == "west" ? West.W(West.TubeX, 0, West.PortalZ - 20) : WestDive.Mouth + new Vector3(-6, 0, 0);
 
         static bool ByRail(string a, string b) => EuroNet.Direct(a, b) != null && (EuroNet.RailOnly(a) || EuroNet.RailOnly(b) || EuroNet.Direct(a, b).Minutes <= 480);
 
@@ -388,6 +399,7 @@ namespace PocketPet
                 tripAsk = false; WayToDoor(t); return;
             }
             string hop = NextHop(here, t.Land); bool rail = ByRail(here, hop); string goal = hop == "" ? "home" : LandName(hop);
+            if (ByRoad(here, hop)) { tripAsk = false; var gate0 = RoadGate(here); gate0.y = 0; SetWaypoint(gate0, "The freeway tunnel, then " + t.Name, () => { }); return; }
             if (!rail && !(Save.ticketTo == hop && Save.ticketFrom == here && HasTicket))
             {
                 if (tripAsk) { tripAsk = false; PickFare(hop); }      // BuyTicket carries on from here
@@ -411,7 +423,7 @@ namespace PocketPet
                 new RadialDial.Item { Label = "Walk", Icon = "man-running", Tag = km.ToString("0.0") + " km", Sub = "Follow the blue arrow", Pick = () => WayToDoor(t) },
             };
             if (renting && MyCar != null) items.Add(new RadialDial.Item { Label = "Your rental", Icon = "automobile", Sub = "It's parked where you left it. The way shows once you drive", Pick = () => WayToDoor(t) });
-            else if (land.Id != "norrland") items.Add(new RadialDial.Item { Label = "Rent a car", Icon = "automobile", Tag = "$90", Sub = "From the desk by the airport", Pick = () => SetWaypoint(land.Rental + new Vector3(0, 0, 1.4f), "Car rental, then " + t.Name, () => WayToDoor(t)) });
+            else if (land.Id != "norrland" && land.Id != "west") items.Add(new RadialDial.Item { Label = "Rent a car", Icon = "automobile", Tag = "$90", Sub = "From the desk by the airport", Pick = () => SetWaypoint(land.Rental + new Vector3(0, 0, 1.4f), "Car rental, then " + t.Name, () => WayToDoor(t)) });
             Hud.OpenDial("To " + t.Name, items, new RadialDial.Options { Icon = "compass", Closed = () => WayToDoor(t) });
         }
 

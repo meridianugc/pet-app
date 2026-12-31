@@ -17,7 +17,7 @@ namespace PocketPet
         GunProbe.Look faceLook; float faceAt = -9, faceAsk = -9, faceFar; Vector3 faceMe, faceDir; bool faceGood;
 
         /// Outdoors, where walls can be climbed: anywhere but in rooms, garages and under the ground.
-        bool CanClimbWalls => GunProbe.Works && Town.I != null && !Inside && !AtWork && ShopIn == null && !InTower && !Deployed && Basement.Here == null && ParkingGarage.At(You.transform.position) == null;
+        bool CanClimbWalls => GunProbe.Works && Town.I != null && !Inside && !AtWork && ShopIn == null && !InTower && !Deployed && Basement.Here == null && !Lab.Down && Vessel.Here == null && ParkingGarage.At(You.transform.position) == null;
 
         /// Could you stand on the ground here? Asked from up on a roof too, where only the roof's edges count otherwise.
         bool CanStandAt(Vector3 p)
@@ -256,11 +256,14 @@ namespace PocketPet
             land = default; var look = body + into * 1.5f; look.y = edge; RoofMap.Look(look);
             if (!RoofMap.Knows(look, 2)) return false;
             // Straight ahead first, then a step to either side: at the top of a steep gable only the ridge will hold you.
-            for (int i = 0; i < 7; i++) for (float d = 0.55f; d < 2.9f; d += 0.1f)
+            // In Karsa you're past the ladder's rails before you let go, and down on the roof rather than up on the wall round it.
+            bool past = OnLadder && !onWall && InKarsaCity; for (int go = past ? 0 : 1; go < 2; go++)
+            for (int i = 0; i < 7; i++) for (float d = go == 0 ? 1.15f : 0.55f; d < 2.9f; d += 0.1f)
             {
                 var q = body + into * d + Vector3.Cross(Vector3.up, into) * ((i + 1) / 2 * (i % 2 == 0 ? -0.3f : 0.3f));
                 if (!RoofMap.Land(q, out float y) || y < edge - 3.2f || y > edge + 0.5f) continue;
-                if (RoofMap.Peak(body + into * WallGap, q) > edge + 1.0f) break;
+                if (RoofMap.Peak(body + into * WallGap, q) > edge + 1.0f) { if (past && go == 0) continue; break; }
+                if (go == 0) { bool lower = false; for (float e = 0.2f; e < 1 && !lower; e += 0.2f) { float h = RoofMap.Floor(q + into * e); lower = h < y - 0.3f && h > y - 1.6f; } if (lower) continue; }
                 q.y = y; land = q; return true;
             }
             return false;

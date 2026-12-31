@@ -1,0 +1,12 @@
+179 Auto World garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 179 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    autoworld ride Garage to Shop took 8.8 s
+ok    up in the showroom
+ok    autoworld ride Shop to Garage took 13.7 s
+ok    back at the cars
+ok    walked out to the street
+ALL OK

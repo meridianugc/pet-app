@@ -261,7 +261,7 @@ namespace PocketPet
                     var q = new Vector2(p.x + Mathf.Cos(ang) * r, p.z + Mathf.Sin(ang) * r);
                     if (Abroad.Walkable(q)) return new Vector3(q.x, Abroad.H(q.x, q.y), q.y);
                 }
-            return Norrhamn.BoatAt + new Vector3(0, 0, 18);
+            return p.x > 3500 ? Shore(West.S(p.x, p.z).x, West.C(West.S(p.x, p.z).x) - 60) : Norrhamn.BoatAt + new Vector3(0, 0, 18);
         }
 
         /// After stepping off the motorboat: a tap spot on the shore to take it back out.

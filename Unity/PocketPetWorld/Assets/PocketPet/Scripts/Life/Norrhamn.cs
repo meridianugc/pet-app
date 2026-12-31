@@ -330,12 +330,13 @@ namespace PocketPet
             Edge(new Vector2(-3000, -260), new Vector2(1400, -260), 0, 1);
             Edge(new Vector2(1400, -1500), new Vector2(1400, -260), 1, 0);
             // Ferries and boats at the quays.
-            foreach (var (x, z) in new[] { (-60f, 97f), (60f, 97f), (-220f, 134.5f), (500f, 134.5f), (650f, 134.5f), (-230f, -177f), (20f, -177f), (1100f, 107f) }) Ferry(x, z, 90);
+            // You can walk aboard every one of them: which side her quay is on, and where its edge runs.
+            { int i = 0; foreach (var (x, edge, e) in new[] { (-60f, 90f, 1), (60f, 90f, 1), (-220f, QuayZ, -1), (500f, QuayZ, -1), (650f, QuayZ, -1), (-230f, -170f, -1), (8f, -170f, -1), (1100f, 100f, 1) }) { const float gap = 4.1f; var at = P(x, Town.OceanY, edge + e * gap); Town.MoorFerry(L.Tile(at), at, 90, e, gap, i++); } }
             for (int b = 0; b < 26; b++)
             {
                 float x = R(-2800, 2800), z = R(-1450, 1450);
                 if (OnLand(x, z, 20)) continue;
-                float yaw = R(0, 360); bool sails = b % 4 != 0; Town.EuroThing(L, P(x, Town.OceanY, z), 6, 13, (k, p) => Town.EuroYacht(k, p, yaw, sails));
+                float yaw = R(0, 360); bool sails = true; Town.EuroThing(L, P(x, Town.OceanY, z), 6, 13, (k, p) => Town.EuroYacht(k, p, yaw, sails));
             }
             // Wooden boats along the old town.
             for (int b = 0; b < 12; b++) { int i = b; Town.EuroThing(L, P(-190 + b * 7 + (b > 5 ? 180 : 0), Town.OceanY + 0.12f, -172.6f), 3.4f, 1.4f, (k, p) => Town.EuroRowboat(k, p, 90, new[] { "#7A4A2A", "#F2F0EA", "#24405E", "#8E2A20" }[i % 4], 5.6f)); }
@@ -566,26 +567,6 @@ namespace PocketPet
         }
 
         /// A white archipelago boat: two decks of windows, wheelhouse, yellow funnel, lifebuoys and flags.
-        static void Ferry(float x, float z, float yaw)
-        {
-            var hullW = Shapes.Mat(Shapes.Hex("#F2F0EA"), 0.45f); var hullB = Shapes.Mat(Shapes.Hex("#1E3A5F"), 0.45f); var funnel = Shapes.Mat(Shapes.Hex("#E0B330"), 0.45f); var teak = Look.Wood("#8A5E3A"); var pane = Shapes.Mat(Shapes.Hex("#2C3E4C"), 0.92f); var red = Shapes.Mat(Shapes.Hex("#C8322E"), 0.4f);
-            Town.EuroThing(L, P(x, Town.OceanY, z), 14, 10, (k, at) =>
-            {
-                var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float a, float b, float c) => at + q * new Vector3(a, b, c); void B(Material m, float a, float b, float c, float sx, float sy, float sz) => k.Box(m, A(a, b, c), new Vector3(sx, sy, sz), q, Vector2.one * 0.5f, true, true);
-                Town.EuroHull(k, at - Vector3.up * 0.5f, q, hullB, teak, 27, 6, 1.5f, 0.7f, 0.1f); Town.EuroHull(k, at + Vector3.up * 1.0f, q, hullW, teak, 27.2f, 6.1f, 0.75f, 0.7f, 0.1f);
-                foreach (var (y, w, z0, z1) in new[] { (1.75f, 4.7f, -10.5f, 7f), (4.05f, 4.2f, -8f, 4f) })
-                {
-                    B(hullW, 0, y + 0.4f, (z0 + z1) / 2, w, 0.8f, z1 - z0); B(pane, 0, y + 1.25f, (z0 + z1) / 2, w - 0.06f, 0.95f, z1 - z0 - 0.06f); B(hullW, 0, y + 1.95f, (z0 + z1) / 2, w, 0.5f, z1 - z0); for (float c = z0; c <= z1 + 0.01f; c += (z1 - z0) / 11) foreach (int e in new[] { -1, 1 }) B(hullW, e * (w / 2 - 0.02f), y + 1.25f, c, 0.08f, 0.98f, 0.24f); foreach (float c in new[] { z0, z1 }) for (int i = -2; i <= 2; i++) B(hullW, i * w / 4.2f, y + 1.25f, c, 0.2f, 0.98f, 0.06f);
-                    B(teak, 0, y + 2.24f, (z0 + z1) / 2 - 0.4f, 5.6f, 0.1f, z1 - z0 + 2);
-                    foreach (int e in new[] { -1, 1 }) { foreach (float h in new[] { 0.45f, 0.95f }) k.Tube(hullW, A(e * 2.75f, y + 2.25f + h, z0 - 1.3f), A(e * 2.75f, y + 2.25f + h, z1 + 0.5f), 0.025f, 4, false); for (float c = z0 - 1.3f; c <= z1 + 0.5f; c += 1.5f) k.Tube(hullW, A(e * 2.75f, y + 2.25f, c), A(e * 2.75f, y + 3.2f, c), 0.025f, 4, false); }
-                }
-                B(hullW, 0, 6.8f, 1.6f, 3, 1, 2.6f); B(pane, 0, 7.6f, 1.6f, 2.94f, 0.75f, 2.54f); B(hullW, 0, 8.05f, 1.6f, 3.4f, 0.16f, 3.1f); foreach (int e in new[] { -1, 1 }) foreach (float c in new[] { 0.35f, 2.85f }) B(hullW, e * 1.45f, 7.6f, c, 0.12f, 0.8f, 0.12f);
-                k.Cyl(funnel, A(0, 6.3f, -3), 0.85f, 1.9f, 14, false, 0.5f, 0.75f); k.Cyl(hullB, A(0, 7.4f, -3), 0.81f, 0.3f, 14, false); k.Cyl(dark, A(0, 8.2f, -3), 0.77f, 0.3f, 14); k.Tube(white, A(0, 8.1f, 1), A(0, 10.4f, 0.6f), 0.05f, 6); k.Tube(white, A(0, 1.8f, -13), A(0, 4.4f, -13.8f), 0.04f, 5); B(hullB, 0, 4, -14.2f, 0.02f, 0.6f, 0.95f); B(funnel, 0, 4, -14.2f, 0.03f, 0.13f, 0.95f); B(funnel, 0, 4, -13.95f, 0.03f, 0.6f, 0.13f);
-                for (int i = 0; i < 4; i++) foreach (int e in new[] { -1, 1 }) k.Tube(i % 2 == 0 ? red : funnel, A(e * 2.36f, 2.2f, -9 + i * 5), A(e * 2.44f, 2.2f, -9 + i * 5), 0.36f, 12); for (int i = 0; i < 4; i++) B(teak, i % 2 == 0 ? -1.1f : 1.1f, 6.7f, -7 + i / 2 * 1.6f, 1.5f, 0.08f, 0.45f);
-                for (int i = 0; i < 6; i++) foreach (int e in new[] { -1, 1 }) k.Tube(dark, A(e * 3.05f, 0.9f, -9 + i * 3), A(e * 3.25f, 0.9f, -9 + i * 3), 0.3f, 10);
-            });
-        }
-
         /// The four sides of a rectangle, each from its left end to its right as you look at it.
         static IEnumerable<(Vector3 a, Vector3 b)> Around(Rect r)
         {
