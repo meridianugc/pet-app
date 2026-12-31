@@ -1,45 +1,8 @@
-FAIL  walls with nothing to see: 67 of 16990
+FAIL  walls with nothing to see: 3 of 16990
 PASS  walls that stick out past what you see: 0 (4949 shapes could only be checked by their size)
-  NOTHING THERE  Ski lift 0 at shore -4156,6433, 2.2 by 0.3 m
-  NOTHING THERE  Ski lift 0 at shore -4156,6435, 2.2 by 0.3 m
-  NOTHING THERE  Ski lift 0 at shore -4157,6428, 2.6 by 2.6 m
-  NOTHING THERE  Ski lift 0 at shore -4673,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 0 at shore -4605,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 0 at shore -4536,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 0 at shore -4468,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 0 at shore -4400,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 0 at shore -4331,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 0 at shore -4263,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 0 at shore -4174,6434, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 1 at shore -4416,6529, 2.2 by 0.3 m
-  NOTHING THERE  Ski lift 1 at shore -4416,6531, 2.2 by 0.3 m
-  NOTHING THERE  Ski lift 1 at shore -4417,6524, 2.6 by 2.6 m
-  NOTHING THERE  Ski lift 1 at shore -4669,6530, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 1 at shore -4598,6530, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 1 at shore -4527,6530, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 1 at shore -4434,6530, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 2 at shore -4482,5641, 2.2 by 0.3 m
-  NOTHING THERE  Ski lift 2 at shore -4482,5643, 2.2 by 0.3 m
-  NOTHING THERE  Ski lift 2 at shore -4483,5636, 2.6 by 2.6 m
-  NOTHING THERE  Ski lift 2 at shore -4669,5642, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 2 at shore -4596,5642, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 2 at shore -4500,5642, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4567,7056, 0.3 by 2.2 m
-  NOTHING THERE  Ski lift 3 at shore -4565,7056, 0.3 by 2.2 m
-  NOTHING THERE  Ski lift 3 at shore -4572,7057, 2.6 by 2.6 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7590, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7519, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7449, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7378, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7307, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7237, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7166, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 3 at shore -4566,7074, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 4 at shore -4475,7176, 0.3 by 2.2 m
-  NOTHING THERE  Ski lift 4 at shore -4473,7176, 0.3 by 2.2 m
-  NOTHING THERE  Ski lift 4 at shore -4480,7177, 2.6 by 2.6 m
-  NOTHING THERE  Ski lift 4 at shore -4474,7585, 1.4 by 1.4 m
-  NOTHING THERE  Ski lift 4 at shore -4474,7512, 1.4 by 1.4 m
+  NOTHING THERE  Ski jumps at shore -4668,5570, 5.0 by 5.0 m
+  NOTHING THERE  Boreas Pass at shore -3483,8793, 30.0 by 0.6 m
+  NOTHING THERE  Boreas Pass at shore -3432,8793, 19.0 by 0.6 m
 PASS  US 40: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.12 m off the road at most at -4156,4224
 PASS  US 40: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.05 m off the road at most 
 PASS  Lincoln Ave: 0 blocked spots on the road, 0 on the sidewalks, 351 m of parked cars, ground 0.12 m off the road at most at -4993,5125
@@ -84,18 +47,18 @@ PASS  Watson Ave: 0 blocked spots on the road, 0 on the sidewalks, 71 m of parke
 PASS  French Gulch Rd: 0 blocked spots on the road, 0 on the sidewalks, 40 m of parked cars, ground 0.00 m off the road at most 
 PASS  Ski Hill Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.09 m off the road at most 
 PASS  S Park Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.09 m off the road at most 
-FAIL  Boreas Pass Rd: 1 blocked spots on the road, 1 on the sidewalks -3446,8793 -3444,8793 (sidewalk), 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Boreas Pass Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  the mile is closed all round: 6.07 sq km to walk on, 0 ways out
 PASS  drive US 40: 905 m in 75 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 40 back: 905 m in 74 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive US 40: 1289 m in 105 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40: 1289 m in 105 s, stuck 0, bumps 0, 10 m short of the end
 PASS  drive US 40 back: 1289 m in 105 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Lincoln Ave: 1034 m in 94 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
-PASS  drive Lincoln Ave back: 1033 m in 87 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Lincoln Ave: 1033 m in 85 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Ave back: 1033 m in 84 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 40: 653 m in 55 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 40 back: 653 m in 54 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Rabbit Ears Pass: 1471 m in 120 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Rabbit Ears Pass back: 1482 m in 132 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rabbit Ears Pass back: 1482 m in 125 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Main St: 1273 m in 104 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Main St back: 1273 m in 103 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Hoosier Pass: 1245 m in 102 s, stuck 0, bumps 0, 11 m short of the end
@@ -104,8 +67,7 @@ PASS  drive Strawberry Park Rd: 562 m in 48 s, stuck 0, bumps 0, 11 m short of t
 PASS  drive Strawberry Park Rd back: 560 m in 47 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Fish Creek Falls Rd: 545 m in 46 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Fish Creek Falls Rd back: 546 m in 46 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore -3447,8791 height 80.0: moved on; in front: nothing
-FAIL  drive Boreas Pass Rd: 592 m in 53 s, stuck 1, bumps 1 -3447,8790, 4 m short of the end
+PASS  drive Boreas Pass Rd: 610 m in 52 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Boreas Pass Rd back: 608 m in 50 s, stuck 0, bumps 0, 11 m short of the end
 PASS  0 of 5025 shapes missing 
 no errors
