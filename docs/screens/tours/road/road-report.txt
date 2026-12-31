@@ -1,11 +1,11 @@
-PASS on the road: 5.7 s, 71k triangles
+PASS on the road: 5.2 s, 71k triangles
 memory 0.51 GB before, 0.52 GB on the road
   2550 pulling-out: draws 172, triangles 401k
   2551 bram-talks: draws 158, triangles 376k
-  2552 looking-at-him: draws 104, triangles 357k
-  2553 white-stones: draws 174, triangles 402k
+  2552 looking-at-him: draws 101, triangles 351k
+  2553 white-stones: draws 173, triangles 402k
   2554 behind-you: draws 162, triangles 460k
-  2555 out-of-your-window: draws 69, triangles 141k
+  2555 out-of-your-window: draws 70, triangles 143k
   2556 the-road-ahead: draws 154, triangles 376k
   2557 no-fire: draws 157, triangles 378k
   2558 the-blast: draws 187, triangles 406k
@@ -26,17 +26,20 @@ PASS the ride ends in the fight: 68 s
     That's wrong. There's always a fire at the checkpoint. The old man never lets it...
     CONTACT! Hold on! HOLD ON!
     Out. Get out. My rifle's by your feet. Take it, I can't feel my hands.
-  2561 beside-the-truck: draws 284, triangles 568k
+  2561 beside-the-truck: draws 283, triangles 567k
 PASS you stand on the road: (-5.4, 0.0, 115.1)
 PASS with a rifle
-  2562 fight-1: draws 318, triangles 565k
-  2563 fight-2: draws 399, triangles 630k
-  2564 fight-3: draws 411, triangles 622k
-  2565 fight-4: draws 423, triangles 622k
-PASS it's a fight: 7 at once, 74 s
-PASS nobody in the rock: you 0.0 s, them 0.0 s
-  2566 on-the-ground: draws 248, triangles 632k
-FAIL the bag goes on: 1 of 4 pictures
+  2562 fight-1: draws 325, triangles 561k
+  2563 fight-2: draws 397, triangles 687k
+  2564 fight-3: draws 430, triangles 694k
+  2565 fight-4: draws 507, triangles 763k
+PASS it's a fight: 8 at once, 74 s
+PASS nobody in the rock: you 0.0 s, them 0.1 s
+  2566 on-the-ground: draws 328, triangles 719k
+  2567 boots: draws 229, triangles 641k
+  2568 over-you: draws 230, triangles 648k
+  2569 the-bag: draws 227, triangles 641k
+PASS the bag goes on: 4 of 4 pictures
 PASS you're in the mine
 PASS the road's done
 PASS the rifle's gone again
@@ -44,25 +47,11 @@ PASS no bill, no money gone
 PASS time at home stood still: 0.0 min
 PASS the mine has its own light
 PASS you can be seen
-  2567 number-41: draws 332, triangles 488k
+  2570 number-41: draws 344, triangles 488k
 memory 0.52 GB in the mine
 PASS home again, where you left: (2.6, 0.0, 2.2)
 PASS the light's back
-  2568 home: draws 4316, triangles 2699k
+  2571 home: draws 4245, triangles 2847k
 memory 0.53 GB after
-FAIL no errors: 2
-Exception: NullReferenceException: Object reference not set to an instance of an object
-PocketPet.Life+Who.get_Her () (at <b17b6248e48d46969b7f6375fea4be2b>:0)
-PocketPet.Life+<Tell>d__8988.MoveNext () (at <b17b6248e48d46969b7f6375fea4be2b>:0)
-PocketPet.Life+<RoadOrNot>d__7378.MoveNext () (at <b17b6248e48d46969b7f6375fea4be2b>:0)
-UnityEngine.Debug:LogException(Exception)
-PocketPet.<RoadOrNot>d__7378:MoveNext()
-UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-
-Exception: NullReferenceException: Object reference not set to an instance of an object.
-UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-UnityEngine.Component.get_transform () (at <d47e0e7ff55142a5937853f584f5466d>:0)
-PocketPet.Life+<>c__DisplayClass7379_0+<<TheRoad>g__Boots|14>d.MoveNext () (at <b17b6248e48d46969b7f6375fea4be2b>:0)
-UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-
-2 FAILED
+PASS no errors
+ALL PASSED
