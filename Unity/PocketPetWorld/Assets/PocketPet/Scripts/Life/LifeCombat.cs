@@ -311,7 +311,7 @@ namespace PocketPet
         {
             if (heldGun != null && (heldKind != gun || heldGun.GetComponent<GunHold>().Hand == null)) { Destroy(heldGun); heldGun = null; heldKind = -1; }
             if (gun < 0 || heldGun != null || You.Look.Hand == null) return;
-            heldGun = Arms.Make(transform, gun);
+            heldGun = Arms.Make(transform, gun); GunProbe.Gun = heldGun;
             var h = heldGun.AddComponent<GunHold>();
             h.Hand = You.Look.Hand; h.Owner = You.transform;
             heldKind = gun; GunKit.Dress(heldGun, gun, rangeOn ? GunKit.AsItCame(gun) : GunKit.Of(Save, gun));

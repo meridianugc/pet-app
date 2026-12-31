@@ -132,7 +132,7 @@ namespace PocketPet
         /// With a gun in your hands there's no Jump button: this one stands where a window's would.
         void LadderButton(bool show)
         {
-            bool on = show && InKarsaCity && ladderNear != null && !OnLadder && !Leaping && !inCover; if (ladderImg == null) { if (!on) return; Hud.RoundButton(gunUi, "ladder", HudReady, Hud.Ink, 100, () => { if (ladderNear != null) GetOn(ladderNear, ladderUp); }, out ladderImg); AtCorner(ladderImg, 505, 450, 50); Hud.AddCaption(ladderImg.transform, "Climb"); }
+            bool on = show && InKarsaCity && Rooftops.On == null && ladderNear != null && !OnLadder && !Leaping && !inCover; if (ladderImg == null) { if (!on) return; Hud.RoundButton(gunUi, "ladder", HudReady, Hud.Ink, 100, () => { if (ladderNear != null) GetOn(ladderNear, ladderUp); }, out ladderImg); AtCorner(ladderImg, 505, 450, 50); Hud.AddCaption(ladderImg.transform, "Climb"); }
             if (ladderImg.gameObject.activeSelf != on) ladderImg.gameObject.SetActive(on); if (!on) return;
             string word = ladderUp ? "Climb up" : "Climb down"; if (word != ladderSays) { ladderSays = word; ladderImg.transform.Find("Caption").GetComponent<UnityEngine.UI.Text>().text = word; }
         }

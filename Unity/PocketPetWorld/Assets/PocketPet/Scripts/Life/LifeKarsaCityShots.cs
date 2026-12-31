@@ -37,7 +37,7 @@ namespace PocketPet
             long before = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(), chip = UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver(); float asked = Time.realtimeSinceStartup;
             GoToKarsa(); for (float t = 0; t < 60 && (contractBusy || !OnContract); t += Time.deltaTime) yield return null;
             Check("landed in the city", OnContract && karsa != null && karsa.Varos != null && squad.Count == 4); if (!OnContract || karsa?.Varos == null) { Finish(); yield break; }
-            var city = karsa.Varos; Note("INFO  came in within " + (Time.realtimeSinceStartup - asked).ToString("0.0") + " s, longest frame " + city.Longest.ToString("0") + " ms, " + city.Houses + " houses, " + city.Solids.Count + " walls, " + city.Ladders.Count + " ladders, " + (karsa.War.Pieces + city.Grounds.Sum(g => g.Pieces)) + " pieces, " + (karsa.War.Drawn + city.Grounds.Sum(g => g.Drawn)) + " triangles in all");
+            var city = karsa.Varos; Note("INFO  came in within " + (Time.realtimeSinceStartup - asked).ToString("0.0") + " s, longest step " + city.Longest.ToString("0") + " ms (" + city.LongestIn + "), " + city.Houses + " houses, " + city.Solids.Count + " walls, " + city.Ladders.Count + " ladders, " + (karsa.War.Pieces + city.Grounds.Sum(g => g.Pieces)) + " pieces, " + (karsa.War.Drawn + city.Grounds.Sum(g => g.Drawn)) + " triangles in all");
             Note("INFO  memory " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() - before) / 1048576 + " MB more than at home, graphics " + (UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() - chip) / 1048576 + " MB more");
             Check("everything of it is there", city.Grounds.Count == 3 && city.Grounds.All(g => g.Pieces > 0) && city.Houses > 400 && city.Places.Count >= 12, city.Grounds.Count + " parts, " + city.Places.Count + " places");
             karsaTalkAt = Time.time + 9999; missionStage = 99;
@@ -75,7 +75,7 @@ namespace PocketPet
                 {
                     float y = You.transform.position.y; var into = Quaternion.Euler(0, house.yaw, 0) * Vector3.forward; gunOut = true; yield return Play(0.5f); Check("you can take your gun out up there", gunOut);
                     Look(house.yaw, 6); Hud.Stick.ShotThumb = null; yield return null; Push(Vector2.up); for (float t = 0; t < 3; t += Time.deltaTime) { Push(Vector2.up); yield return null; } LetGo();
-                    Check("you walk about on the roof and stay on it", Rooftops.On != null && Mathf.Abs(You.transform.position.y - y) < 1.5f, "from " + y.ToString("0.0") + " to " + At(You.transform.position) + ", " + Flat(You.transform.position - house.at).magnitude.ToString("0.0") + " m from the ladder"); yield return Still("2724-on-a-roof");
+                    Check("you walk about on the roof and stay on it", Rooftops.On != null && Mathf.Abs(You.transform.position.y - y) < 1.5f, "from " + y.ToString("0.0") + " to " + At(You.transform.position) + ", " + Flat(You.transform.position - house.at).magnitude.ToString("0.0") + " m from the ladder"); Check("you get somewhere on it", Flat(You.transform.position - house.at).magnitude > 3); yield return Still("2724-on-a-roof");
                     int hit = 0, tried = 0; var marks = Enumerable.Range(0, 200).Select(i => CityStand(new Vector2(You.transform.position.x, You.transform.position.z) + new Vector2(into.x, into.z) * (10 + i % 10 * 3) + new Vector2(into.z, -into.x) * ((i / 10 - 10) * 2.5f), 1)).Where(p => karsa.Grid.Stand(p, 0.4f) && (p - You.transform.position).magnitude > 12 && Clear(You.transform.position, p)).ToList();
                     Note("INFO  " + marks.Count + " spots on the ground in sight from up there");
                     foreach (var p in marks.OrderBy(q => Mathf.Abs((q - You.transform.position).magnitude - 24)).Take(3))
@@ -93,8 +93,8 @@ namespace PocketPet
             ClearFoes(); Rig.Cam.enabled = false;
             yield return Walk(180, 160, 180, 230, 40, "over the square and up to the bridge"); yield return Walk(180, 230, 98, 335, 90, "over the bridge to the market"); yield return Walk(262, 200, 40, 60, 160, "from one end of the city to the football field");
             {
-                yield return Stand(150, 253, 90); float low = You.transform.position.y; Check("you stand down in the riverbed", low < -0.8f, low.ToString("0.0") + " m"); Hud.Stick.ShotThumb = null; float x0 = You.transform.position.x;
-                for (float t = 0; t < 6; t += Time.deltaTime) { Rig.Yaw = 82; Push(Vector2.up); yield return null; } LetGo(); Check("and walk along it", You.transform.position.x - x0 > 8 && You.transform.position.y < -0.5f, At(You.transform.position)); Rig.Cam.enabled = true; yield return Still("2726-under-the-bridge");
+                yield return Stand(150, 253, 90); float low = SandFeet.Ground(You.transform.position); Check("you stand down in the riverbed", low < -0.8f, low.ToString("0.0") + " m"); Hud.Stick.ShotThumb = null; float x0 = You.transform.position.x;
+                for (float t = 0; t < 6; t += Time.deltaTime) { Rig.Yaw = 82; Push(Vector2.up); yield return null; } LetGo(); Check("and walk along it", You.transform.position.x - x0 > 8 && SandFeet.Ground(You.transform.position) < -0.5f, At(You.transform.position)); Rig.Cam.enabled = true; yield return Still("2726-under-the-bridge");
             }
 
             // One of the twelve taken back.

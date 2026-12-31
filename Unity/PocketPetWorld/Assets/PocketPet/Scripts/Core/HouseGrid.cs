@@ -48,6 +48,21 @@ namespace PocketPet
                 for (int x = Mathf.FloorToInt(r.xMin - 0.5f); x <= Mathf.FloorToInt(r.xMax + 0.5f); x++) for (int z = Mathf.FloorToInt(r.yMin - 0.5f); z <= Mathf.FloorToInt(r.yMax + 0.5f); z++)
                     { var c = new Vector2Int(x, z); if (!edgesAt.TryGetValue(c, out var l)) edgesAt[c] = l = new List<Rect>(); l.Add(r); }
         }
+        /// The way from one tile to the next is shut where one of these lies across it, however thin it is.
+        public void ShutAcross(IEnumerable<Rect> rects, float room)
+        {
+            foreach (var r in rects)
+            {
+                float x0 = r.xMin - room, x1 = r.xMax + room, z0 = r.yMin - room, z1 = r.yMax + room;
+                for (int x = Mathf.CeilToInt(x0 - 1.5f); x + 0.5f <= x1; x++) for (int z = Mathf.CeilToInt(z0 - 1.5f); z + 0.5f <= z1; z++)
+                {
+                    float cx = x + 0.5f, cz = z + 0.5f; var c = new Vector2Int(x, z);
+                    if (cz >= z0 && cx + 1 >= x0) SetWall(c, new Vector2Int(x + 1, z), true);
+                    if (cx >= x0 && cz + 1 >= z0) SetWall(c, new Vector2Int(x, z + 1), true);
+                }
+            }
+        }
+
         /// Room for somebody this wide to stand here.
         public bool Stand(Vector3 p, float room = 0)
         {

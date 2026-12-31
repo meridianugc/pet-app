@@ -27,8 +27,10 @@ namespace PocketPet
         readonly Vector3 corner; readonly Transform parent; byte[] low;
         public int Houses { get; private set; }
         public readonly List<WarGround> Grounds = new List<WarGround>();
-        /// The longest the phone was held up while it all came in, in milliseconds.
+        /// The longest one step of its coming in held the game up, in milliseconds, and in which part.
         public float Longest { get; private set; }
+        public string LongestIn { get; private set; }
+        readonly System.Diagnostics.Stopwatch step = new System.Diagnostics.Stopwatch();
 
         /// The city you're in, if any.
         public static WarCity Here;
@@ -72,7 +74,7 @@ namespace PocketPet
             foreach (var (id, use) in new[] { ("karsacity/ground", (List<(Vector3, int)>[])null), ("karsacity/houses", stands), ("karsacity/marks", null) })
             {
                 Grounds.Add(WarGround.Later(parent, id, corner, use, out var work));
-                while (work.MoveNext()) { yield return work.Current; Longest = Mathf.Max(Longest, Time.unscaledDeltaTime * 1000); }
+                while (true) { step.Restart(); bool more = work.MoveNext(); float ms = (float)step.Elapsed.TotalMilliseconds; if (ms > Longest) { Longest = ms; LongestIn = id; } if (!more) break; yield return work.Current; }
             }
         }
 

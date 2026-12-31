@@ -100,11 +100,13 @@ namespace PocketPet
             });
         }
 
-        readonly List<Renderer> yours = new List<Renderer>();
+        readonly List<Renderer> yours = new List<Renderer>(), held = new List<Renderer>();
+        /// The gun in your hands, which hangs beside you and not on you.
+        public static GameObject Gun;
         /// Leaves your own body out of the picture, or puts it back.
         void Yours(bool hide)
         {
-            if (hide) { yours.Clear(); if (Avatar.Player != null) Avatar.Player.GetComponentsInChildren(yours); yours.RemoveAll(r => r.forceRenderingOff); }
+            if (hide) { yours.Clear(); if (Avatar.Player != null) Avatar.Player.GetComponentsInChildren(yours); if (Gun != null) { Gun.GetComponentsInChildren(held); yours.AddRange(held); } yours.RemoveAll(r => r.forceRenderingOff); }
             foreach (var r in yours) if (r != null) r.forceRenderingOff = hide;
         }
 

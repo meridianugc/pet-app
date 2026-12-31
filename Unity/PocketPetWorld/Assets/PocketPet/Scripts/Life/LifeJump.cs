@@ -48,6 +48,7 @@ namespace PocketPet
         /// What the Jump button would do right now: the word and the picture for it (read by whoever draws the button).
         public (string word, string icon) JumpOffer { get; private set; } = ("Jump", "up");
 
+        bool jumpAside;
         void SetUpJump()
         {
             // A tap jumps. Holding it gets you down into a crouch, and from there it's how you sneak (LifeControls.cs).
@@ -79,6 +80,8 @@ namespace PocketPet
             if (show && !OnLadder && !Leaping) KnowTheRoof(You.transform.position);
             ShowRing(show);
             if (jumpImg.gameObject.activeSelf != show) jumpImg.gameObject.SetActive(show);
+            // With a gun out, Crouch has its place.
+            if (jumpAside != (gunOut && InKarsaCity)) { jumpAside = !jumpAside; if (jumpAside) AtCorner(jumpImg, 505, 450, 50); else AtCorner(jumpImg, 300, 97, 60); }
             if (Leaping)
             {
                 if (!OnFootFree || dying || You.Current != null) { EndLeap(false); return; }

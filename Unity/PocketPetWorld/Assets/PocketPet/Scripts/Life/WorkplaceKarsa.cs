@@ -29,7 +29,7 @@ namespace PocketPet
             // The tiles only find the way: one is closed when its middle is.
             foreach (var r in solids)
                 for (int x = Mathf.CeilToInt(r.xMin - 0.5f); x + 0.5f <= r.xMax; x++) for (int z = Mathf.CeilToInt(r.yMin - 0.5f); z + 0.5f <= r.yMax; z++) Grid.Block(new Vector2Int(x, z));
-            Grid.SetEdges(solids);
+            Grid.SetEdges(solids); Grid.ShutAcross(solids, 0.1f);
             FobSpawn = P(40, 0, 8); FobGate = P(40, 0, 11); entryAt = FobSpawn; centerAt = P(40, 0, 60);
         }
     }
