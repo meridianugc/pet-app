@@ -115,15 +115,15 @@ namespace PocketPet
         /// The sidewalks of the mountain towns: iron lamps with fir round them, the bank the plow left along the curb, benches, tubs, bulbs over the busy streets.
         IEnumerator MountainSidewalks(Kit k, SnowPile snow, CityFronts fronts, West.Cell c)
         {
-            var r = c.R; int step = c.N; var things = new List<(Vector3 at, float yaw, int kind)>(); for (int side = 0; side < 4; side++)
+            var r = c.R; int step = c.N; var things = new List<(Vector3 at, float yaw, int kind)>(); var gaps = new List<(Vector3 at, float turn)>(); for (int side = 0; side < 4; side++)
             {
                 float walk = side == 0 ? c.X0 : side == 1 ? c.X1 : side == 2 ? c.Z0 : c.Z1; if (walk < 2) continue; bool alongZ = side < 2; float curb = side == 0 ? r.xMin - walk : side == 1 ? r.xMax + walk : side == 2 ? r.yMin - walk : r.yMax + walk; var over = alongZ ? V(side == 0 ? -1 : 1, 0, 0) : V(0, 0, side == 2 ? -1 : 1); float a = alongZ ? r.yMin : r.xMin, b = alongZ ? r.yMax : r.xMax; Vector3 P(float q, float inn) => (alongZ ? V(curb, 0.1f, q) : V(q, 0.1f, curb)) - over * inn;
-                var open = new List<(float, float)>(); for (float q = a + 9; q < b - 6; q += 13) { if (Pace.Long) yield return null; step++; { var g = P(q, 0.8f); if (West.AtGas(g.x, g.z, 0.5f)) { open.Add((q - 6.6f, q + 6.6f)); continue; } } bool lamp = step % 2 == 0; if (lamp) { InPine(() => PineLamp(k, P(q, 0.75f), over, c.Busy ? step % 6 : -1)); } else { things.Add((P(q, 0.8f), alongZ ? side == 0 ? 90 : 270 : side == 2 ? 0 : 180, step / 2 % 5)); open.Add((q - 1.6f, q + 1.6f)); } open.Add((q + 4.6f, q + 7.4f)); }
+                var open = new List<(float, float)>(); for (float q = a + 9; q < b - 6; q += 13) { if (Pace.Long) yield return null; step++; { var g = P(q, 0.8f); if (West.AtGas(g.x, g.z, 0.5f)) { open.Add((q - 6.6f, q + 6.6f)); continue; } } bool lamp = step % 2 == 0; if (lamp && q + 4.4f < b - 6) { gaps.Add((P(q + 2.8f, 0.8f), alongZ ? side == 0 ? 90 : 270 : side == 2 ? 0 : 180)); open.Add((q + 1.2f, q + 4.7f)); } if (lamp) { InPine(() => PineLamp(k, P(q, 0.75f), over, c.Busy ? step % 6 : -1)); } else { things.Add((P(q, 0.8f), alongZ ? side == 0 ? 90 : 270 : side == 2 ? 0 : 180, step / 2 % 5)); open.Add((q - 1.6f, q + 1.6f)); } open.Add((q + 4.6f, q + 7.4f)); }
                 // Down the busy streets bulbs hang from lamp to lamp.
                 if (c.Busy) for (float q = a + 9 + (c.N % 2 == 0 ? 0 : 13); q + 26 < b - 6; q += 26) if (!West.AtGas(P(q, 0.75f).x, P(q, 0.75f).z, 0.6f) && !West.AtGas(P(q + 26, 0.75f).x, P(q + 26, 0.75f).z, 0.6f) && !West.AtGas(P(q + 13, 0.75f).x, P(q + 13, 0.75f).z, 0.6f)) LampString(k, P(q, 0.75f) + Vector3.up * 3.9f, P(q + 26, 0.75f) + Vector3.up * 3.9f, 0.7f, step + (int)q);
                 if (Pace.Long) yield return null; Bank(snow, a + 2, b - 2, 0, open, q => P(q, 0.1f), -over, c.Busy ? 0.42f : 0.6f, 0.75f, c.N * 4 + side);
             }
-            fronts.Details.Add(d => { foreach (var (at, yaw, kind) in things) StreetThing(d, at, yaw, kind); });
+            fronts.Details.Add(d => { foreach (var (at, yaw, kind) in things) StreetThing(d, at, yaw, kind); }); CurbLife(fronts, gaps, SnowCurb, c.N, c.Busy);
         }
 
         /// A gap between two shops: a snowy garden with a fir in it, lit.
