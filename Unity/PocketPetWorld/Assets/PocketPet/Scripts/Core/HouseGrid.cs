@@ -183,7 +183,7 @@ namespace PocketPet
                 for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++)
                 {
                     var c = from + new Vector2Int(x, z); int d = x * x + z * z; if (d >= best || !Walkable(c) || shut.Contains(c)) continue;
-                    var b = ToWorld(c) - a; int k = Mathf.CeilToInt(b.magnitude / 0.15f); bool free = true; for (int i = 1; i <= k && free; i++) free = Stand(a + b * (i / (float)k)); if (!free || Pocket(c, 40)) continue; best = d; start = c;
+                    var b = ToWorld(c) - a; int k = Mathf.CeilToInt(b.magnitude / 0.15f); bool free = true; for (int i = 1; i <= k && free; i++) { var q = a + b * (i / (float)k); var qc = ToCell(q); free = Stand(q) && (qc == from || !IsBlocked(qc)); } if (!free || Pocket(c, 40)) continue; best = d; start = c;
                 }
                 out_ = start != from; if (!out_) return new List<Vector2Int> { from };
             }
