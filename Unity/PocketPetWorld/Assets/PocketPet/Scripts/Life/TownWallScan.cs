@@ -135,9 +135,21 @@ namespace PocketPet
                     bool flat = true; float y0 = 0; for (int i = 0; i < v.Length && flat; i++) { float y = to.MultiplyPoint3x4(v[i]).y; if (i == 0) y0 = y; else flat = Mathf.Abs(y - y0) < 0.05f; }
                     if (flat && v.Length > 0)
                     {
-                        for (int t = 0; t + 2 < tri.Length; t += 3) { Vector3 a = to.MultiplyPoint3x4(v[tri[t]]), b = to.MultiplyPoint3x4(v[tri[t + 1]]), c = to.MultiplyPoint3x4(v[tri[t + 2]]); a.y = b.y = c.y = 0; level = y0; Fill(a, b, c, -4, 1.5f, Wet, wetTop); level = float.NaN; }
+                        for (int t = 0; t + 2 < tri.Length; t += 3) { Vector3 a = to.MultiplyPoint3x4(v[tri[t]]), b = to.MultiplyPoint3x4(v[tri[t + 1]]), c = to.MultiplyPoint3x4(v[tri[t + 2]]); a.y = b.y = c.y = 0; level = y0; Fill(a, b, c, -4, Deep, Wet, wetTop); level = float.NaN; }
                         Triangles += tri.Length / 3; return;
                     }
+                }
+                // Several sheets in one shape, each at its own height (a river and a lake): the big level ones are measured the same way, piece by piece.
+                if (wet)
+                {
+                    var rest = new List<int>();
+                    for (int t = 0; t + 2 < tri.Length; t += 3)
+                    {
+                        Vector3 a = to.MultiplyPoint3x4(v[tri[t]]), b = to.MultiplyPoint3x4(v[tri[t + 1]]), c = to.MultiplyPoint3x4(v[tri[t + 2]]); float y = a.y; bool big = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude)) > 144;
+                        if (!big || Mathf.Abs(b.y - y) > 0.05f || Mathf.Abs(c.y - y) > 0.05f) { rest.Add(tri[t]); rest.Add(tri[t + 1]); rest.Add(tri[t + 2]); continue; }
+                        a.y = b.y = c.y = 0; level = y; Fill(a, b, c, -4, Deep, Wet, wetTop); level = float.NaN; Triangles++;
+                    }
+                    tri = rest.ToArray();
                 }
                 for (int i = 0; i < v.Length; i++) { var p = to.MultiplyPoint3x4(v[i]); pts[i] = new Vector3(p.x, p.y - Ground(p.x, p.z), p.z); }
                 Triangles += tri.Length / 3; bool decks = nearDeck != null && Land == null && town.Spans.Count > 0;
@@ -152,6 +164,7 @@ namespace PocketPet
                 }
             }
 
+            float Deep => Land != null ? 12 : 1.5f;      // a lake abroad may be this deep under a dock
             float level = float.NaN;      // how high the sheet of water being drawn lies
 
             /// The part of a triangle between two heights, drawn onto the squares.
@@ -181,7 +194,7 @@ namespace PocketPet
                     for (int cx = a0; cx <= a1; cx++)
                     {
                         int i = cz * W + cx;
-                        if (!float.IsNaN(level)) { float o = level - Ground(Area.xMin + (cx + 0.5f) * C, z); if (o > -4 && o < 1.5f) { See[i] |= what; sbyte w = (sbyte)Mathf.Clamp(Mathf.RoundToInt(o * 20), -127, 127); if (w > tops[i]) tops[i] = w; } continue; }
+                        if (!float.IsNaN(level)) { float o = level - Ground(Area.xMin + (cx + 0.5f) * C, z); if (o > -4 && o < Deep) { See[i] |= what; sbyte w = (sbyte)Mathf.Clamp(Mathf.RoundToInt(o * 20), -127, 127); if (w > tops[i]) tops[i] = w; } continue; }
                         See[i] |= what; if (!flat) continue;
                         float x = Area.xMin + (cx + 0.5f) * C, y = Mathf.Clamp(v0.y - (up.x * (x - v0.x) + up.z * (z - v0.z)) / up.y, low, high); sbyte t = (sbyte)Mathf.Clamp(Mathf.RoundToInt(y * 20), -127, 127); if (t > tops[i]) tops[i] = t;
                     }
@@ -498,8 +511,16 @@ namespace PocketPet
                 read(b.Near.transform); if (b.Room != null) read(b.Room.transform);
                 TakeInPine(b); if (++n % 4 == 0) { beat("lodges, thing " + n); yield return null; }
             }
-            foreach (var s in gasStops)
+            var gas = GasEach(null, read, beat); while (gas.MoveNext()) yield return null;
+            var at = GameObject.Find("Edge fences"); if (at != null) beat("edge fences " + LimitMetres.ToString("0") + " m");
+        }
+
+        /// The pumps, the signs and the shop of every gas station, or of the one in this piece of the West.
+        public IEnumerator GasEach(Transform under, Action<Transform> read, Action<string> beat)
+        {
+            foreach (var s in gasStops.ToArray())
             {
+                if (under != null && !s.G.IsChildOf(under)) continue;
                 if (s.Near == null)
                 {
                     var t = new GameObject("Near").transform; t.SetParent(s.G, false); for (var steps = GasNear(s, t); steps.MoveNext();) { }
@@ -518,7 +539,6 @@ namespace PocketPet
                 }
                 beat("gas station " + s.Name); yield return null;
             }
-            var at = GameObject.Find("Edge fences"); if (at != null) beat("edge fences " + LimitMetres.ToString("0") + " m");
         }
 
         /// Every block and every side of one in a country, for standing beside each in turn.

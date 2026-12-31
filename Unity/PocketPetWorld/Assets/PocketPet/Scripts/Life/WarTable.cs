@@ -15,14 +15,16 @@ namespace PocketPet
         internal Vector3 OnTable(Vector2 city) => TableAt + new Vector3((city.x - 180) / 150, 0.02f, (city.y - 180) / 150);
         internal Vector2 CityCenter(int k) { var c = CityPlace(k).R.center; var o = CT(0, 0); return new Vector2(c.x - o.x, c.y - o.z); }
 
+        /// Which model is in the tray: the city, or (month two) the mountains.
+        internal int TableZone; internal bool TablePass => TableZone == 1;
         void SetTable()
         {
-            if (tableSet != null) Destroy(tableSet.gameObject); tableSet = new GameObject("The model").transform; tableSet.SetParent(tourLoose, false); var m = WarProps.Put("citymodel", tableSet); m.position = TableAt;
-            for (int k = 0; k < CityPlaces.Length; k++) Pin(CityHeld(k) ? "flagheld" : "flagours", CityCenter(k), 0.8f); for (int k = 0; k < TourJobs.Length; k++) if (TourOpen(k) && !TourDid(k)) Pin("flagjob", TourJobs[k].Flag, 1.25f);
+            if (tableSet != null) Destroy(tableSet.gameObject); tableSet = new GameObject("The model").transform; tableSet.SetParent(tourLoose, false); var m = WarProps.Put(new[] { "citymodel", "passmodel", "portmodel" }[TableZone], tableSet); m.position = TableAt;
+            if (TableZone == 0) for (int k = 0; k < CityPlaces.Length; k++) Pin(CityHeld(k) ? "flagheld" : "flagours", CityCenter(k), 0.8f); for (int k = 0; k < TourJobs.Length; k++) if (TourOpen(k) && !TourDid(k) && TourJobs[k].Zone == TableZone) Pin("flagjob", TourJobs[k].Flag, 1.25f);
         }
         void Pin(string flag, Vector2 at, float size) { var t = WarProps.Put(flag, tableSet); t.position = OnTable(at); t.localScale = Vector3.one * size; t.rotation = Quaternion.Euler(0, 20, 0); }
 
-        void OpenWarTable() { if (Table != null || !AtBase) return; SetTable(); var root = Hud.OpenOverlay("War map"); Table = root.gameObject.AddComponent<WarTable>(); Table.Open(this); }
+        void OpenWarTable() { if (Table != null || !AtBase) return; TableZone = TableFirst; SetTable(); var root = Hud.OpenOverlay("War map"); Table = root.gameObject.AddComponent<WarTable>(); Table.Open(this); }
 
         internal void TableCamera(bool on)
         {
@@ -30,6 +32,11 @@ namespace PocketPet
             else if (AtBase && !lakeRide) { armyScript = false; ShowPlayer(true); float yaw = Quaternion.LookRotation(Flat(TableAt - You.transform.position) + Vector3.forward * 1e-3f).eulerAngles.y; DeployCamera(yaw); Rig.ShoulderFrom(yaw); }
             else { armyScript = false; ShowPlayer(true); }
         }
+        /// The other model, in the same tray.
+        internal void TurnTable() { TableZone = TableNext; SetTable(); }
+        internal int TableNext => (TableZone + 1) % MonthNow;
+        /// Where the work is.
+        int TableFirst { get { for (int k = JobBread - 1; k >= 0; k--) if (TourOpen(k) && !TourDid(k)) return TourJobs[k].Zone; return MonthNow - 1; } }
         /// Out of the gate with one place in mind.
         internal void WalkOutTo(int k) { cityWant = k; var g = TourPlace("gate"); You.Place(CityStand(new Vector2(g.at.x, g.at.z), 3), 0); DeployCamera(0); Rig.ShoulderFrom(0); Radio("Dalton", CityPlaces[k].name + ". On foot. Out of the gate and we're right behind you.", 3.4f); }
     }
@@ -48,12 +55,22 @@ namespace PocketPet
             life = l; root = (RectTransform)transform; var cam = life.Rig.Cam.transform; from = cam.position; fromLook = cam.rotation; life.TableCamera(true); came = 0;
             // Leaning over the south side, a little to the right, so the card has room beside the tray.
             var mid = life.TableAt + new Vector3(0.62f, 0, 0.02f); eye = mid + new Vector3(0, 1.62f, -1.36f); look = Quaternion.LookRotation(mid - eye);
-            for (int k = 0; k < Life.TourJobs.Length; k++) if (life.TourOpen(k)) Add(life.OnTable(Life.TourJobs[k].Flag), Life.TourJobs[k].Icon, Life.TourJobs[k].Name, !life.TourDid(k), new Spot { Job = k });
-            for (int k = 0; k < life.CityPlaceCount; k++) { var c = life.CityCenter(k); bool taken = false; for (int j = 0; j < Life.TourJobs.Length; j++) if (life.TourOpen(j) && (Life.TourJobs[j].Flag - c).magnitude < 24) taken = true; if (!taken) Add(life.OnTable(c), life.CityIsHeld(k) ? "triangular-flag" : "check-mark-button", life.CityPlaceName(k), false, new Spot { Place = k }); }
-            foreach (var s in spots) if (s.Job >= 0) s.T.SetAsLastSibling();       // a job's name over the flags, not under them
             var safe = Hud.SafeArea(root); Hud.RoundButton(safe, "close", new Color(0, 0, 0, 0.45f), Color.white, 84, () => life.Hud.CloseModal(), out var close); close.type = Image.Type.Simple; Ui.Place(close.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -18), new Vector2(84, 84));
-            var day = Ui.Label("Day", safe, "Day " + Mathf.Min(life.Save.tourDay + 1, 30) + " of 30", 34, Color.white, true, TextAnchor.UpperLeft); Ui.Shadow(day, 0.6f, 2); Ui.Place(day.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(128, -36), new Vector2(400, 48));
-            card = Ui.Rect("Card", safe); Ui.Place(card, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-28, 0), new Vector2(430, 640)); Rings();
+            var day = Ui.Label("Day", safe, (life.MonthNow == 3 ? "Month three, day " : life.MonthNow == 2 ? "Month two, day " : "Day ") + Mathf.Min(life.TourToday, 30) + " of 30", 34, Color.white, true, TextAnchor.UpperLeft); Ui.Shadow(day, 0.6f, 2); Ui.Place(day.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(128, -36), new Vector2(700, 48));
+            card = Ui.Rect("Card", safe); Ui.Place(card, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-28, 0), new Vector2(430, 640)); Flags();
+            if (life.Save.tourTwo > 0) { var turn = Ui.Panel("Turn", safe, Dark, true); turn.type = Image.Type.Simple; Ui.Place(turn.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(250, 72), Vector2.one * 112); turn.gameObject.AddComponent<Button>().onClick.AddListener(Turn); turnArt = turn.rectTransform; TurnArt(); }
+        }
+        RectTransform turnArt;
+        /// The city out of the tray and the mountains in, and back.
+        public void Turn() { Life.Sfx("ui_click_002", 0.5f); foreach (var s in spots) Destroy(s.T.gameObject); spots.Clear(); open = null; Card(); life.TurnTable(); Flags(); card.SetAsLastSibling(); TurnArt(); }
+        void TurnArt() { foreach (Transform t in turnArt) Destroy(t.gameObject); Hud.Art(turnArt, ActIcons.Art(new[] { "cityscape", "snow-capped-mountain", "anchor" }[life.TableNext]), Vector2.zero, 66); var l = Ui.Label("Word", turnArt, new[] { "Karsa", "The Narrows", "Port Selka" }[life.TableNext], 24, Color.white, true, TextAnchor.UpperCenter); l.raycastTarget = false; Ui.Shadow(l, 0.7f, 2); Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(240, 32)); }
+
+        void Flags()
+        {
+            for (int k = 0; k < Life.TourJobs.Length; k++) if (life.TourOpen(k) && Life.TourJobs[k].Zone == life.TableZone) Add(life.OnTable(Life.TourJobs[k].Flag), Life.TourJobs[k].Icon, Life.TourJobs[k].Name, !life.TourDid(k), new Spot { Job = k });
+            if (life.TableZone == 0) for (int k = 0; k < life.CityPlaceCount; k++) { var c = life.CityCenter(k); bool taken = false; for (int j = 0; j < Life.TourJobs.Length; j++) if (life.TourOpen(j) && Life.TourJobs[j].Zone == 0 && (Life.TourJobs[j].Flag - c).magnitude < 24) taken = true; if (!taken) Add(life.OnTable(c), life.CityIsHeld(k) ? "triangular-flag" : "check-mark-button", life.CityPlaceName(k), false, new Spot { Place = k }); }
+            foreach (var s in spots) if (s.Job >= 0) s.T.SetAsLastSibling();       // a job's name over the flags, not under them
+            Rings();
         }
 
         void Add(Vector3 at, string icon, string name, bool gold, Spot s)
@@ -65,7 +82,7 @@ namespace PocketPet
         }
 
         void Rings() { foreach (var s in spots) s.Ring.color = s == open ? Color.white : s.Job >= 0 ? life.TourDid(s.Job) ? Hud.Muted : Hud.Gold : life.CityIsHeld(s.Place) ? Hud.Coral : Hud.Mint; }
-        void Pick(Spot s) { Life.Sfx("ui_click_002", 0.5f); open = s; solo = false; night = s.Job >= 0 && Life.TourJobs[s.Job].Light == 1; Card(); Rings(); }
+        void Pick(Spot s) { Life.Sfx("ui_click_002", 0.5f); open = s; solo = s.Job >= 0 && Life.TourJobs[s.Job].Only; night = s.Job >= 0 && Life.TourJobs[s.Job].Light == 1; Card(); Rings(); }
 
         void Card()
         {
@@ -76,7 +93,7 @@ namespace PocketPet
             if (job)
             {
                 // Two choices, as pictures: the sky and the company.
-                Choice(new Vector2(-100, 6), night ? "crescent-moon" : "sun", night ? "At night" : "By day", j.Light < 0, () => { night = !night; Card(); }); Choice(new Vector2(100, 6), solo ? "man-standing" : "busts-in-silhouette", solo ? "Alone" : "With the four", j.Solo, () => { solo = !solo; Card(); });
+                Choice(new Vector2(-100, 6), night ? "crescent-moon" : "sun", night ? "At night" : "By day", j.Light < 0, () => { night = !night; Card(); }); Choice(new Vector2(100, 6), solo ? "man-standing" : "busts-in-silhouette", solo ? j.Only ? "Two of you" : "Alone" : "With the four", j.Solo, () => { solo = !solo; Card(); });
                 L("Pay", "$" + life.PayFor(open.Job, night, solo).ToString("N0"), 40, Hud.Mint, -468, 50); var days = Ui.Label("Days", card, j.Days + " days", 24, Hud.Muted, true, TextAnchor.UpperRight); Ui.Place(days.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -478), new Vector2(160, 34));
             }
             else if (held) L("Pay", "$" + Life.HeldPay.ToString("N0"), 40, Hud.Mint, -468, 50); if (!job && !held) return;
@@ -97,7 +114,7 @@ namespace PocketPet
         void LateUpdate()
         {
             if (life == null) return; came = Mathf.Min(1, came + Time.unscaledDeltaTime / 0.55f); float k = Mathf.SmoothStep(0, 1, came); var cam = life.Rig.Cam; cam.transform.SetPositionAndRotation(Vector3.Lerp(from, eye, k), Quaternion.Slerp(fromLook, look, k)); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 60, k); var size = root.rect.size;
-            foreach (var s in spots) { var v = cam.WorldToViewportPoint(s.At + Vector3.up * (s.Job >= 0 ? 0.16f : 0.1f)); s.T.anchoredPosition = new Vector2((v.x - 0.5f) * size.x, (v.y - 0.5f) * size.y); }
+            foreach (var s in spots) { var v = cam.WorldToViewportPoint(s.At + Vector3.up * (s.Job >= 0 ? 0.16f : 0.1f)); s.T.anchoredPosition = new Vector2((v.x - 0.5f) * size.x, (v.y - 0.5f) * size.y); if (s.T.gameObject.activeSelf) s.T.anchoredPosition = new Vector2(Mathf.Clamp(s.T.anchoredPosition.x, -size.x / 2 + 70, size.x / 2 - 70), Mathf.Clamp(s.T.anchoredPosition.y, -size.y / 2 + 84, size.y / 2 - 60)); }
         }
 
         void OnDestroy() { if (life == null) return; if (life.Table == this) life.Table = null; life.TableCamera(false); }

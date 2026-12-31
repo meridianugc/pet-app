@@ -106,6 +106,8 @@ namespace PocketPet
     {
         public string Name, Tint, Paint, Glow, Body, Line, Brag, Sulk; public int Skin, Hair, Top, Bottom, Stake; public int[] Rides; public float Edge;
 
+        /// Where the Los Angeles crew starts in the list. Their ladder is their own: the first of them races anybody.
+        public const int West = 8;
         public static readonly NightRacer[] All =
         {
             new NightRacer { Name = "Nickel", Tint = "#7FD1FF", Paint = "#D9DDE3", Glow = "#3CE6FF", Rides = new[] { 1, 6 }, Stake = 300, Edge = 0.80f, Body = "Casual3_Male", Skin = 1, Hair = 2, Top = 2, Bottom = 1, Line = "My mom thinks I'm at the library.", Brag = "Did you see that? Did ANYBODY see that?", Sulk = "I missed a gear. Two gears. All of them." },
@@ -116,6 +118,12 @@ namespace PocketPet
             new NightRacer { Name = "Vega", Tint = "#FFB347", Paint = "#F2A900", Glow = "#FFB347", Rides = new[] { 20, 16 }, Stake = 10000, Edge = 0.99f, Body = "Suit_Female", Skin = 3, Hair = 2, Top = 4, Bottom = 1, Line = "Ten thousand. It's a small number, if you say it fast.", Brag = "Money likes me. It just does.", Sulk = "Fine. I'll buy another one." },
             new NightRacer { Name = "Duchess", Tint = "#FF6FA8", Paint = "#1D2B6B", Glow = "#FF6FA8", Rides = new[] { 18, 17 }, Stake = 20000, Edge = 1.015f, Body = "Casual2_Female", Skin = 4, Hair = 1, Top = 8, Bottom = 0, Line = "You may address me from behind. Everybody does.", Brag = "Do send flowers.", Sulk = "How dreadful. Do that again sometime." },
             new NightRacer { Name = "Zero", Tint = "#FF2F2F", Paint = "#121318", Glow = "#FF2F2F", Rides = new[] { 33, 16 }, Stake = 40000, Edge = 1.04f, Body = "Casual3_Male", Skin = 1, Hair = 4, Top = 9, Bottom = 0, Line = "...", Brag = "...", Sulk = "...Again." },
+            new NightRacer { Name = "Pollo", Tint = "#FFD166", Paint = "#E4572E", Glow = "#FFD166", Rides = new[] { 27, 8 }, Stake = 1000, Edge = 0.86f, Body = "Casual_Bald", Skin = 3, Hair = 0, Top = 1, Bottom = 1, Line = "You drove through a mountain to lose here? Respect.", Brag = "Tacos are on you. That's tradition.", Sulk = "Okay, okay. Tacos are on me." },
+            new NightRacer { Name = "Marisol", Tint = "#4ECDC4", Paint = "#F4F6F8", Glow = "#4ECDC4", Rides = new[] { 34, 15 }, Stake = 2500, Edge = 0.90f, Body = "Casual2_Female", Skin = 3, Hair = 4, Top = 3, Bottom = 1, Line = "I learned to drive on the 405. Nothing scares me.", Brag = "You brake like a tourist.", Sulk = "That light was red. I'm just saying." },
+            new NightRacer { Name = "Deuce", Tint = "#FF6B6B", Paint = "#16181D", Glow = "#FF6B6B", Rides = new[] { 25, 28 }, Stake = 6000, Edge = 0.94f, Body = "Casual3_Male", Skin = 5, Hair = 1, Top = 7, Bottom = 0, Line = "Hear that? That's gas money burning.", Brag = "There is no replacement for it.", Sulk = "She'll do better when she's warm. She's always better warm." },
+            new NightRacer { Name = "Kenji", Tint = "#9B8CFF", Paint = "#F07F13", Glow = "#9B8CFF", Rides = new[] { 17, 18 }, Stake = 15000, Edge = 0.97f, Body = "Casual3_Male", Skin = 1, Hair = 3, Top = 5, Bottom = 2, Line = "I built this engine four times. The fifth one is in there.", Brag = "The data said I'd win by two. It was three.", Sulk = "So we build a sixth one." },
+            new NightRacer { Name = "Lux", Tint = "#FF9FF3", Paint = "#F2C200", Glow = "#FF9FF3", Rides = new[] { 30, 38 }, Stake = 40000, Edge = 1.0f, Body = "Casual3_Female", Skin = 2, Hair = 5, Top = 4, Bottom = 0, Line = "I do my own stunts. All of them.", Brag = "Cut. Print. That's the take.", Sulk = "Nobody films this part." },
+            new NightRacer { Name = "Midnight", Tint = "#5AC8FA", Paint = "#C1121F", Glow = "#5AC8FA", Rides = new[] { 37, 39 }, Stake = 100000, Edge = 1.045f, Body = "Suit_Male", Skin = 5, Hair = 2, Top = 0, Bottom = 0, Line = "There are four million people asleep up there. Try not to wake them.", Brag = "Go home. It's a nice drive.", Sulk = "Then it's your city. Look after it." },
         };
     }
 

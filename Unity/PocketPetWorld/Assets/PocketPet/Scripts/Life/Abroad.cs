@@ -129,6 +129,7 @@ namespace PocketPet
             public float Width;     // edge to edge of what you drive on
             public bool Main;       // named big on the map
             public float Lift;      // how far its surface sits above the ground (a bridge deck)
+            public bool High;       // a freeway up on its deck: on the map, but no corner with the streets under it
             public readonly List<Vector2> P = new List<Vector2>();
             public readonly List<float> S = new List<float>();   // metres from the start at each point
             public Rect Box;
@@ -213,7 +214,7 @@ namespace PocketPet
             Lands.Add(new Land
             {
                 Id = "west", Name = "Santa Monica", Airport = "I-10", Code = "WST", Language = "English", Hello = "Welcome to the coast!", Thanks = "Thanks!", Currency = "dollar",
-                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 640, West.O.y - 420, West.O.x + 590, West.O.y + 1900), Height = West.Height,
+                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 1300, West.O.y - 1200, West.O.x + 9880, West.O.y + 6700), Height = West.Height,
             });
         }
 

@@ -24,7 +24,7 @@ namespace PocketPet
             WarLight.You = mine.Entry; WarLight.Begin(id == "saltflat", mine.War.Lamps); WarLight.Lamps = 1; WarLight.Moon = id == "saltflat" ? 3 : 1; if (id == "saltflat") CameraRig.Cave = null; else CameraRig.Cave = mine.MineCamera; mineNight = 0; for (int i = 0; i < gateHits.Length; i++) gateHits[i] = 0; lastHits = 0; doorPunched = doorDown = false; muleDoorAt = -1; climbUsed = false; trail.Clear(); MineBounds();
         }
         void MineBounds() { You.Grid = mine.Grid; Rig.Bounds = new Rect(mine.O.x - 60, mine.O.z - 60, mine.W + 120, mine.D + 120); }
-        void PutDown(Vector3 at, float yaw) { StepInto(mine, at, yaw); MineBounds(); }
+        void PutDown(Vector3 at, float yaw) { StepInto(mine, at, yaw); MineBounds(); if (Rig.FollowTarget != You.transform) { Rig.FollowTarget = You.transform; Rig.ShoulderPitch = 8; Rig.ShoulderFrom(yaw); Rig.Snap(); } }
 
         // ---------- What a fist or a flame does to steel ----------
 

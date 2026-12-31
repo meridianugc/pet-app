@@ -207,8 +207,8 @@ namespace PocketPet
             /// Furniture is in your way at once; the piece itself goes up a moment later, one a step, as a new kind can take a while to read.
             public void Put(string name, float x, float y, float z, float yaw, float w, float h, float d, bool solid = true)
             {
-                void Go() { if (G != null) Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), Mathf.RoundToInt(x * 3 + z * 7)); }
-                if (shipLater) shipPuts.Enqueue(Go); else Go(); if (!solid) return;
+                int seed = Mathf.RoundToInt(x * 3 + z * 7); void Go() { if (G != null) Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), seed); }
+                if (shipLater) shipPuts.Enqueue((name, Go, Fit.Ready(name, new Vector3(w, h, d), seed))); else Go(); if (!solid) return;
                 bool turn = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.7f; float hx = (turn ? d : w) / 2, hz = (turn ? w : d) / 2; Stop(x - hx, x + hx, y, y + h, z - hz, z + hz);
             }
 
@@ -245,17 +245,43 @@ namespace PocketPet
         class ShipStop
         {
             public Vessel V; public Transform G; public Func<ShipYard, IEnumerator> Near, Room; public GameObject NearGo, RoomGo; public bool NearUp, RoomUp, Follows, WasOut; public Action<string, Thing> Own; public readonly List<Light> Lamps = new List<Light>(); public float RoomAt = 40, NearAt = 90;
+            /// A big ship: nothing under this height (over the waterline) shows from ashore. 0 = she's small, all of her rooms count.
+            public float Below; public List<(Renderer r, float lo, float hi, UnityEngine.Rendering.ShadowCastingMode mode)> Held; public int HeldFor; public float HeldAt;
         }
+        /// Aboard a big ship the rooms two decks away, and from ashore everything inside the hull and the shadows indoors, can't be
+        /// seen by anyone: they aren't drawn. All of it is back the moment it could be.
+        static void ShipSee(ShipStop s, Vector3 cam)
+        {
+            if (s.Below == 0) return; bool aboard = Vessel.Here == s.V, roofed = aboard && Vessel.Under(cam); float feet = ParkingGarage.FootY - s.V.Origin.y;
+            int now = !aboard ? -1000 : Mathf.RoundToInt(feet * 2) * 2 + (roofed ? 1 : 0); bool fresh = s.Held == null || s.HeldAt > 0 && Time.time > s.HeldAt; if (!fresh && now == s.HeldFor) return;
+            if (fresh)
+            {
+                // Once when the rooms are up, and once more a little later: people dress in their own time.
+                bool first = s.Held == null; if (!first) ShipShow(s); s.HeldAt = first ? Time.time + 3 : 0; s.Held = new List<(Renderer, float, float, UnityEngine.Rendering.ShadowCastingMode)>();
+                foreach (var r in s.RoomGo.GetComponentsInChildren<Renderer>(true)) { if (r.forceRenderingOff) continue; var b = r.bounds; s.Held.Add((r, b.min.y - s.V.Origin.y, b.max.y - s.V.Origin.y, r.shadowCastingMode)); }
+            }
+            s.HeldFor = now;
+            foreach (var (r, lo, hi, mode) in s.Held)
+            {
+                if (r == null) continue; bool only = mode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                bool off = aboard ? hi < feet - 5.7f || roofed && lo > feet + 5.4f : hi < s.Below + 0.05f || only; if (r.forceRenderingOff != off) r.forceRenderingOff = off;
+                if (!only && mode != UnityEngine.Rendering.ShadowCastingMode.Off) { var m = aboard ? mode : UnityEngine.Rendering.ShadowCastingMode.Off; if (r.shadowCastingMode != m) r.shadowCastingMode = m; }
+            }
+        }
+        static void ShipShow(ShipStop s) { foreach (var (r, _, _, mode) in s.Held) if (r != null) { r.forceRenderingOff = false; r.shadowCastingMode = mode; } }
         static readonly List<ShipStop> shipStops = new List<ShipStop>();
         static ShipStop shipMaking; static IEnumerator shipSteps; static Transform shipHolder; static bool shipRoom; static Vector3 shipCam;
-        static (float took, string what) shipLongest;
+        static (float took, string what) shipLongest; static string shipDid; static readonly List<(float took, string what)> shipSlow = new List<(float, string)>();
+        /// The steps that took over 15 ms, longest first, and which they were: for the tours.
+        public static string ShipSlow() { shipSlow.Sort((a, b) => b.took.CompareTo(a.took)); string all = ""; for (int i = 0; i < shipSlow.Count && i < 8; i++) all += (i > 0 ? "; " : "") + (shipSlow[i].took * 1000).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " " + shipSlow[i].what; shipSlow.Clear(); return all; }
+        static string ShipStepName() { if (shipDid != null) return shipDid; string n = shipRoom ? "rooms" : "deck"; foreach (var j in shipWithin) n += " " + j.GetType().Name; var at = shipSteps.GetType().GetField("<>1__state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); return n + " part " + (at != null ? at.GetValue(shipSteps) : "?"); }
         /// The longest single step so far, for the tours, and start counting again.
         public static string ShipLongest() { var a = shipLongest; shipLongest = default; return (a.took * 1000).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + a.what; }
 
         /// A ship at her berth: the shell goes up now, the rest when you come near.
-        static ShipStop Moor(Transform parent, Vessel v, Action<ShipYard> shell, Func<ShipYard, IEnumerator> near, Func<ShipYard, IEnumerator> room, float roomAt = 40)
+        static ShipStop Moor(Transform parent, Vessel v, Action<ShipYard> shell, Func<ShipYard, IEnumerator> near, Func<ShipYard, IEnumerator> room, float roomAt = 40, float below = 0)
         {
-            var g = new GameObject(v.Name).transform; g.SetParent(parent, false); g.SetPositionAndRotation(v.Origin, Quaternion.Euler(0, v.Yaw, 0)); var s = new ShipStop { V = v, G = g, Near = near, Room = room, RoomAt = roomAt };
+            var g = new GameObject(v.Name).transform; g.SetParent(parent, false); g.SetPositionAndRotation(v.Origin, Quaternion.Euler(0, v.Yaw, 0)); var s = new ShipStop { V = v, G = g, Near = near, Room = room, RoomAt = roomAt, Below = below };
             var y = new ShipYard(s, g); shell(y); y.K.Build(g, "Shell", true, true); y.Glass.Build(g, "Shell glass", false, true); v.Ready(); shipStops.Add(s); return s;
         }
 
@@ -266,12 +292,12 @@ namespace PocketPet
         }
 
         /// One step of a job whose steps can be jobs of their own (a sheet of shapes going up is one). False when it's all done.
-        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf; static readonly Queue<Action> shipPuts = new Queue<Action>(); static bool shipLater;
+        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf; static readonly Queue<(string name, Action go, IEnumerator ready)> shipPuts = new Queue<(string name, Action go, IEnumerator ready)>(); static bool shipLater;
         static bool Deeper(IEnumerator job)
         {
             if (shipOf != job) { shipWithin.Clear(); shipPuts.Clear(); shipOf = job; }
-            if (shipPuts.Count > 0) { shipPuts.Dequeue()(); return true; }
-            shipLater = true;
+            if (shipPuts.Count > 0) { var put = shipPuts.Peek(); shipDid = put.name; if (!put.ready.MoveNext()) { shipPuts.Dequeue(); put.go(); } return true; }
+            shipLater = true; shipDid = null;
             try
             {
                 while (shipWithin.Count > 0) { var top = shipWithin.Peek(); if (!top.MoveNext()) { shipWithin.Pop(); continue; } if (top.Current is IEnumerator sub) { shipWithin.Push(sub); continue; } return true; }
@@ -290,7 +316,7 @@ namespace PocketPet
             if (shipSteps != null)
             {
                 float far = shipMaking.V.Far(cam); bool now = (jumped || shipJump) && far < 24, more = true; float until = Time.realtimeSinceStartup + (far < 12 ? 0.008f : 0.003f); if (now) shipJump = true;
-                while (more && (now || Time.realtimeSinceStartup < until)) { float t = Time.realtimeSinceStartup; more = Deeper(shipSteps); t = Time.realtimeSinceStartup - t; if (t > shipLongest.took) shipLongest = (t, (shipRoom ? "rooms" : "deck things") + " of " + shipMaking.V.Name); }
+                while (more && (now || Time.realtimeSinceStartup < until)) { float t = Time.realtimeSinceStartup; more = Deeper(shipSteps); t = Time.realtimeSinceStartup - t; if (t > shipLongest.took) shipLongest = (t, (shipRoom ? "rooms" : "deck things") + " of " + shipMaking.V.Name); if (t > 0.015f && shipSlow.Count < 200) shipSlow.Add((t, ShipStepName())); }
                 if (!more) { Reach.Sort(shipHolder); if (shipRoom) shipMaking.RoomUp = true; else shipMaking.NearUp = true; shipSteps = null; }
             }
             ShipStop next = null; float best = 1e9f; bool room = false;
@@ -301,14 +327,14 @@ namespace PocketPet
                     // A boat of your own goes where her Car goes. Back in the slip her rooms go up afresh: what's in them knows where it stands.
                     if (!s.V.Out && !s.WasOut) { var at = s.G.position; float turn = s.G.eulerAngles.y; if ((at - s.V.Origin).sqrMagnitude > 0.0001f || Mathf.Abs(Mathf.DeltaAngle(turn, s.V.Yaw)) > 0.05f) s.V.Move(at, turn); }
                     if (s.V.Out) { s.WasOut = true; continue; }
-                    if (s.WasOut) { s.WasOut = false; if (shipSteps != null && shipMaking == s) { shipSteps = null; if (shipHolder != null) UnityEngine.Object.Destroy(shipHolder.gameObject); } foreach (var g in new[] { s.NearGo, s.RoomGo }) if (g != null) TakeIn(g); s.NearGo = s.RoomGo = null; s.NearUp = s.RoomUp = false; s.V.Deckside.Clear(); s.V.Loose.Clear(); s.Lamps.Clear(); Vessel.Things.RemoveWhere(t => t == null); }
+                    if (s.WasOut) { s.WasOut = false; if (shipSteps != null && shipMaking == s) { shipSteps = null; if (shipHolder != null) UnityEngine.Object.Destroy(shipHolder.gameObject); } foreach (var g in new[] { s.NearGo, s.RoomGo }) if (g != null) TakeIn(g); s.NearGo = s.RoomGo = null; s.NearUp = s.RoomUp = false; s.Held = null; s.V.Deckside.Clear(); s.V.Loose.Clear(); s.Lamps.Clear(); Vessel.Things.RemoveWhere(t => t == null); }
                 }
                 float d = s.V.Far(cam) + Mathf.Max(0, cam.y - 45); bool making = shipSteps != null && shipMaking == s;
                 if (d > s.NearAt + 60 && s.NearGo != null && !making) { TakeIn(s.NearGo); s.NearGo = null; s.NearUp = false; s.V.Deckside.Clear(); }
-                if (d > s.RoomAt + 50 && s.RoomGo != null && !making) { TakeIn(s.RoomGo); s.RoomGo = null; s.RoomUp = false; s.V.Loose.Clear(); s.Lamps.Clear(); Vessel.Things.RemoveWhere(t => t == null); }
+                if (d > s.RoomAt + 50 && s.RoomGo != null && !making) { TakeIn(s.RoomGo); s.RoomGo = null; s.RoomUp = false; s.Held = null; s.V.Loose.Clear(); s.Lamps.Clear(); Vessel.Things.RemoveWhere(t => t == null); }
                 if (s.Room != null && s.RoomGo == null && d < s.RoomAt && d < best) { best = d; next = s; room = true; }
                 else if (s.Near != null && s.NearGo == null && d < s.NearAt && d + 20 < best) { best = d + 20; next = s; room = false; }
-                if (s.RoomUp) { bool on = d < s.RoomAt + 10; if (s.RoomGo.activeSelf != on) s.RoomGo.SetActive(on); foreach (var l in s.Lamps) { bool lit = d < 26 && (Vessel.Here != s.V || Mathf.Abs(l.transform.position.y - cam.y) < 4.5f); if (l.enabled != lit) l.enabled = lit; } }
+                if (s.RoomUp) { bool on = d < s.RoomAt + 10; if (s.RoomGo.activeSelf != on) s.RoomGo.SetActive(on); if (on) ShipSee(s, cam); foreach (var l in s.Lamps) { bool lit = d < 26 && (Vessel.Here != s.V || Mathf.Abs(l.transform.position.y - cam.y) < 4.5f); if (l.enabled != lit) l.enabled = lit; } }
             }
             if (Vessel.Here != null && Vessel.Here.Dry.width > 0) { var v = Vessel.Here; var c = v.World(v.Dry.center.x, 0, v.Dry.center.y); float a = v.Yaw * Mathf.Deg2Rad; Shader.SetGlobalVector("_DryHull", new Vector4(c.x, c.z, Mathf.Cos(a), Mathf.Sin(a))); Shader.SetGlobalVector("_DrySize", new Vector4(v.Dry.width / 2, v.Dry.height / 2, 0, 0)); dryOn = true; }
             else if (dryOn) { dryOn = false; Shader.SetGlobalVector("_DrySize", Vector4.zero); }

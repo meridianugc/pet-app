@@ -34,7 +34,7 @@ namespace PocketPet
         /// Out of it. It stays where it stands; you're put beside it.
         void MuleOff()
         {
-            if (!muleOn) return; muleOn = InPlane = false; pineViewLock = false; if (muleUi != null) muleUi.gameObject.SetActive(false); if (muleSlot != null) muleSlot.SetActive(false); Hud.SetFight(false); WarLight.Headlight(default, default, 1, 0); foreach (var a in new[] { muleBreath, muleBurn }) if (a != null) Destroy(a.gameObject); muleBreath = muleBurn = null;
+            if (!muleOn) return; muleOn = InPlane = mulePinned = false; pineViewLock = false; if (muleUi != null) muleUi.gameObject.SetActive(false); if (muleSlot != null) muleSlot.SetActive(false); Hud.SetFight(false); WarLight.Headlight(default, default, 1, 0); foreach (var a in new[] { muleBreath, muleBurn }) if (a != null) Destroy(a.gameObject); muleBreath = muleBurn = null;
             if (mule != null) { mule.Inside(false); mule.Torch = false; } Rig.Cam.nearClipPlane = 0.1f; You.gameObject.SetActive(true); You.ResetAll(); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; foeSkin.Clear();
         }
 

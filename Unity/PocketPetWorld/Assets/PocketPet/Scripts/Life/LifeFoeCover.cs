@@ -68,7 +68,7 @@ namespace PocketPet
             if (left.sqrMagnitude > 0.004f)
             {
                 var p = f.Pos; float y = p.y; p = Vector3.MoveTowards(p, new Vector3(goal.x, y, goal.z), dt * 2.4f);
-                f.Body.transform.position = p; speed = left.magnitude > 0.12f ? 1.4f : 0;
+                f.Body.transform.position = p; OnGround(f); speed = left.magnitude > 0.12f ? 1.4f : 0;
             }
             if (f.Phase == 1 && !f.Hide.Low) face = f.Hide.Along * (f.LeanEnd ? 1 : -1) + f.Hide.Out * 0.6f;
             return true;

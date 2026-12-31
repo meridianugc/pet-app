@@ -1,0 +1,86 @@
+PASS  back at Post Nine, and it's month two  (day 1, 1200 a day)
+PASS  The road up is on the table
+PASS  The road up starts  (you at 64.7, 0.1, 12.0, 0 of them)
+INFO  the truck stands at 96.6, 0.0, 98.3, yaw 35
+INFO  the truck stands at 96.6, 0.0, 99.0, yaw 38
+INFO  the truck stands at 96.8, 0.0, 98.4, yaw 30
+INFO  the truck stands at 96.6, 0.0, 99.0, yaw 38
+INFO  the truck stands at 96.8, 0.0, 98.3, yaw 30
+INFO  the truck stands at 96.6, 0.0, 98.9, yaw 38
+INFO  the truck stands at 96.7, 0.0, 98.3, yaw 31
+INFO  the truck stands at 96.6, 0.0, 98.9, yaw 38
+INFO  the truck stands at 96.8, 0.0, 98.2, yaw 30
+INFO  the truck stands at 96.6, 0.0, 98.9, yaw 38
+INFO  the truck stands at 96.8, 0.0, 98.2, yaw 30
+INFO  the truck stands at 96.6, 0.0, 98.8, yaw 37
+INFO  the truck stands at 96.8, 0.0, 98.2, yaw 29
+INFO  the truck stands at 96.6, 0.0, 98.8, yaw 37
+INFO  the truck stands at 96.8, 0.0, 98.0, yaw 30
+INFO  the truck stands at 96.6, 0.0, 98.7, yaw 37
+INFO  the truck stands at 96.8, 0.0, 97.9, yaw 30
+INFO  the truck stands at 96.6, 0.0, 98.6, yaw 36
+INFO  the truck stands at 96.8, 0.0, 97.9, yaw 28
+INFO  the truck stands at 96.6, 0.0, 98.5, yaw 36
+INFO  the truck stands at 96.8, 0.0, 97.9, yaw 28
+INFO  the truck stands at 96.6, 0.0, 98.5, yaw 36
+INFO  the truck stands at 96.8, 0.0, 97.8, yaw 28
+INFO  the truck stands at 96.6, 0.0, 98.5, yaw 36
+INFO  the truck stands at 96.8, 0.0, 97.8, yaw 28
+INFO  the truck stands at 96.6, 0.0, 98.4, yaw 36
+INFO  the truck stands at 96.8, 0.0, 97.8, yaw 27
+INFO  the truck stands at 96.6, 0.0, 98.4, yaw 35
+INFO  the truck stands at 96.8, 0.0, 97.7, yaw 27
+INFO  the truck stands at 96.6, 0.0, 98.4, yaw 35
+INFO  the truck stands at 96.8, 0.0, 97.7, yaw 27
+INFO  the truck stands at 96.6, 0.0, 98.3, yaw 35
+INFO  the truck stands at 96.8, 0.0, 97.7, yaw 27
+INFO  the truck stands at 96.6, 0.0, 98.3, yaw 35
+INFO  the truck stands at 96.8, 0.0, 97.5, yaw 28
+INFO  the truck stands at 96.6, 0.0, 98.2, yaw 35
+INFO  the truck stands at 96.9, 0.0, 97.5, yaw 26
+INFO  the truck stands at 96.7, 0.0, 98.1, yaw 34
+INFO  the truck stands at 96.9, 0.0, 97.5, yaw 26
+INFO  The road up: step 2, waves 1, ridge 0, unnoticed True, Sami 100%
+FAIL  The road up is done and paid  ($0, days 0)
+PASS  Tea with the elder is on the table
+PASS  Tea with the elder starts  (you at 129.2, 0.0, 130.8, 0 of them)
+INFO  Tea with the elder: step 4, waves 4, ridge 0, unnoticed True, Haji Karim 89%
+PASS  Tea with the elder is done and paid  ($9100, days 4)
+PASS  back at the post
+PASS  The caves is on the table
+PASS  The caves starts  (you at 140.7, 0.0, 136.4, 8 of them)
+INFO  The caves: step 1, waves 1, ridge 0, unnoticed False, Dr. Lund 100%
+PASS  The caves is done and paid  ($8400, days 4)
+PASS  back at the post
+PASS  Something buzzing is on the table
+PASS  Something buzzing starts  (you at 148.3, 0.0, 138.5, 0 of them)
+INFO  Something buzzing: step 3, waves 2, ridge 0, unnoticed True, Sami 100%, 14 shots at drones
+PASS  Something buzzing is done and paid  ($6600, days 3)
+PASS  back at the post
+PASS  The bridge is on the table
+PASS  The bridge starts  (you at 282.9, 0.0, 221.3, 5 of them)
+INFO  The bridge: step 2, waves 0, ridge 0, unnoticed False
+PASS  The bridge is done and paid  ($10200, days 4)
+PASS  back at the post
+PASS  Kite is down is on the table
+PASS  Kite is down starts  (you at 208.6, 0.0, 324.7, 0 of them)
+INFO  Kite is down: step 3, waves 4, ridge 0, unnoticed True, Marlow 97%
+PASS  Kite is down is done and paid  ($10564, days 4)
+PASS  back at the post
+PASS  The long walk is on the table
+PASS  The long walk starts  (you at 284.0, 0.0, 214.0, 6 of them)
+INFO  The long walk: stuck at 188.9, 0.0, 103.5, step 0, to 231.2, 0.0, 24.5
+INFO  The long walk: stuck at 221.5, 0.0, 78.1, step 0, to 231.2, 0.0, 24.5
+INFO  The long walk: stuck at 230.5, 0.0, 43.2, step 1, to 158.4, 0.0, 143.6
+INFO  The long walk: step 3, waves 0, ridge 0, unnoticed True, Imani 100%, blood 0.61
+FAIL  The long walk is done and paid  ($0, days 0)
+PASS  The man who buys roads is on the table
+PASS  The man who buys roads starts  (you at 170.1, 0.0, 140.8, 6 of them)
+INFO  The man who buys roads: step 3, waves 1, ridge 0, unnoticed False, Varga 100%
+PASS  The man who buys roads is done and paid  ($14000, days 5)
+PASS  month two is over
+PASS  back at the post
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+2 FAILED

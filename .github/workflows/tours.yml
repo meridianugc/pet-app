@@ -122,6 +122,8 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
+      # Only 20 jobs run at once on this account, Macs included: with more tours than this going, a TestFlight waits for hours.
+      max-parallel: 6
       matrix:
         include: ${{ fromJSON(needs.list.outputs.tours) }}
     steps:

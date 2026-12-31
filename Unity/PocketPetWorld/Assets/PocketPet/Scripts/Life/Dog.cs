@@ -263,6 +263,9 @@ namespace PocketPet
             if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(d);
         }
 
+        /// Running at somebody he hasn't seen for three months.
+        public void Gallop() { Play("gallop"); }
+
         public void Release() { Busy = false; busyLeft = 0; }
 
         public void Trick() { Play("jump_toidle", true); Bark(); }

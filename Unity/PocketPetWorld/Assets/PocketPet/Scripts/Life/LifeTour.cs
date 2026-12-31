@@ -28,7 +28,7 @@ namespace PocketPet
 
         void AtPost(string spot)
         {
-            TourClear(); EndMission(); ClearFoes(); mission = ContractMission; missionStage = BaseStage; stageAt = Time.time; order = CrewOrder.Cover; RadioFresh(); tourSpot = "?"; tourTalk = 0; tourIdleAt = Time.time + 20;
+            TourClear(); EndMission(); ClearFoes(); if (Save.tourMonth) MonthTwo(); if (Save.passMonth) MonthThree(); mission = ContractMission; missionStage = BaseStage; stageAt = Time.time; order = CrewOrder.Cover; RadioFresh(); tourSpot = "?"; tourTalk = 0; tourIdleAt = Time.time + 20;
             lakeNoGun = true; gunOut = firing = false; crouched = false; LeaveCover(); You.ResetAll(); Save.plates = PlatesMost; Save.armor = ArmorFull; Save.hp = Mathf.Max(Save.hp, 60); cityAt = -1; cityWoken = false; SquadBack(); TourPosts(); TourPeople();
             if (spot != null) { var (at, yaw) = TourPlace(spot); You.Place(CityStand(new Vector2(at.x, at.z), 3), yaw); DeployCamera(yaw); Rig.ShoulderFrom(yaw); }
             for (int i = 0; i < squad.Count && i < 4; i++) if (lakePosts[i] != null) squad[i].Body.transform.SetPositionAndRotation(lakePosts[i].Value.at, Quaternion.Euler(0, lakePosts[i].Value.yaw, 0));
@@ -46,6 +46,7 @@ namespace PocketPet
         {
             FolkGone(); var s = TourPlace("sami"); sami = TourPerson("Sami", "Casual3_Male", 3, 2, 9, 2, s.at, s.yaw);
             if (Save.tourEnd == 0) reece = TourPerson("Reece", "Casual2_Male", 0, 5, 103, 4, TourPlace("truck").at + new Vector3(3.4f, 0, 1.2f), 250);
+            BunksFill(); CorvusStands();
         }
 
         Avatar TourPerson(string name, string model, int skin, int hair, int top, int bottom, Vector3 at, float yaw)
@@ -53,25 +54,27 @@ namespace PocketPet
             var b = Avatar.Spawn(karsa.transform, model, skin, hair, top, bottom, name, -1, 1, 2); b.transform.SetPositionAndRotation(CityStand(new Vector2(at.x, at.z), 4), Quaternion.Euler(0, yaw, 0)); b.Play("idle", true, true); tourFolk.Add(b); return b;
         }
 
-        void FolkGone() { foreach (var b in tourFolk) if (b != null) Destroy(b.gameObject); tourFolk.Clear(); sami = reece = null; }
+        void FolkGone() { if (tourLoose != null) foreach (Transform t in tourLoose) if (t.name == "fallen") Destroy(t.gameObject); foreach (var b in tourFolk) if (b != null) Destroy(b.gameObject); tourFolk.Clear(); atPost.Clear(); stones.Clear(); sami = reece = null; }
 
         /// Everything a job or the post put down.
         void TourClear()
         {
-            if (dragging != null) DropBody(false); LakeLeaveTruck(); DropEnd(); JobClear(); AloneClear(); FolkGone(); ShowScoreButton(null); postsOn = false; for (int i = 0; i < 4; i++) lakePosts[i] = null; lakeNoGun = false; squadGoal = null; tourShelled = false; evNap = 0;
+            if (dragging != null) DropBody(false); LakeLeaveTruck(); DropEnd(); JobClear(); AloneClear(); CellClear(); FolkGone(); ShowScoreButton(null); postsOn = false; for (int i = 0; i < 4; i++) lakePosts[i] = null; lakeNoGun = false; squadGoal = null; tourShelled = false; evNap = 0;
             if (tourLoose != null) Destroy(tourLoose.gameObject); tourLoose = new GameObject("Out in Karsa").transform; tourLoose.SetParent(karsa.transform, false); tourLoose.position = Vector3.zero;
         }
 
         /// Going home: the same, and nothing stays behind.
         void TourGone() { if (karsa == null) return; TourClear(); if (tourLoose != null) Destroy(tourLoose.gameObject); if (nightLoose != null) Destroy(nightLoose.gameObject); tourLoose = nightLoose = null; tourBusy = false; landAs = 0; aloneOn = false; }
 
-        void SquadBack()
+        /// Everybody on their feet. Fresh (a new day, a new job): whoever is fit and wanted now. Otherwise the ones who were
+        /// there a minute ago, and the dead and the bleeding stay as they are.
+        void SquadBack(bool fresh = true)
         {
-            if (squad.Count == 0) SpawnSquad();
-            foreach (var a in squad) { if (a.Body == null) continue; if (a.Down) { Gore.GetUp(a.Body); a.Down = false; a.Frozen = false; } a.Hp = 100; a.Aboard = false; a.HasHide = false; a.Body.gameObject.SetActive(true); if (a.Held != null) a.Held.SetActive(true); }
+            if (fresh) { if (squad.Exists(a => a.Bleeding)) SettleWounded(true); var go = HandsOut; bool same = squad.Count > 0 && go.Count == squadWho.Count && !squad.Exists(a => a.Dead || a.Hurt); for (int i = 0; same && i < go.Count; i++) same = go[i].who == squadWho[i]; if (!same) SpawnSquad(); }
+            foreach (var a in squad) { if (a.Body == null || a.Dead) continue; if (a.Bleeding) { a.Aboard = false; a.Body.gameObject.SetActive(true); continue; } a.Helping = null; if (a.Down) { Gore.GetUp(a.Body); a.Down = false; a.Frozen = false; } a.Hp = 100; a.Aboard = false; a.HasHide = false; a.Body.gameObject.SetActive(true); if (a.Held != null) a.Held.SetActive(true); }
         }
-        void SquadAway() { foreach (var a in squad) { a.Aboard = true; if (a.Body != null) a.Body.gameObject.SetActive(false); if (a.Held != null) a.Held.SetActive(false); } }
-        void SquadRound(Vector3 at) { int i = 0; foreach (var a in squad) if (a.Body != null) a.Body.transform.position = CityStand(new Vector2(at.x, at.z) + new Vector2(Mathf.Cos(i * 1.57f + 0.6f), Mathf.Sin(i++ * 1.57f + 0.6f)) * 3, 5); }
+        void SquadAway() { foreach (var a in squad) { if (a.Dead) continue; if (a.Bleeding) Patched(a, false); a.Aboard = true; if (a.Body != null) a.Body.gameObject.SetActive(false); if (a.Held != null) a.Held.SetActive(false); } }
+        void SquadRound(Vector3 at) { int i = 0; foreach (var a in squad) if (a.Body != null && !a.Dead && !a.Bleeding) a.Body.transform.position = CityStand(new Vector2(at.x, at.z) + new Vector2(Mathf.Cos(i * 1.57f + 0.6f), Mathf.Sin(i++ * 1.57f + 0.6f)) * 3, 5); }
 
         /// Day or night, with up to four fires where they're needed (the light picture has room for no more). Behind the curtain only.
         void TourLight(bool night, params Vector2[] fires)
@@ -95,9 +98,10 @@ namespace PocketPet
         {
             float z = me.z - karsa.O.z; if (tourShelled) { ShelledTick(); return; }
             if (z > 6 && !tourBusy) { LeavePost(); return; } if (tourBusy || Hud.Busy || contractBusy) { jobButtonUp = false; ShowScoreButton(null); return; }
-            string spot = "", says = "Post Nine   day " + Mathf.Min(Save.tourDay + 1, TourDays), icon = null; float near = 99; System.Action act = null;
+            string spot = "", says = "Post Nine   day " + Mathf.Min(TourToday, TourDays), icon = null; float near = 99; System.Action act = null;
             foreach (var d in TourDoes) { float r = Flat(TourPlace(d.spot).at - me).magnitude; if (r < d.reach && r < near) { near = r; spot = d.spot; says = d.says; icon = d.icon; var key = d.spot; act = () => TourDo(key); } }
             foreach (var who in new[] { sami, reece }) { if (who == null) continue; float r = Flat(who.transform.position - me).magnitude; if (r < 6) { var face = Flat(me - who.transform.position); if (face.sqrMagnitude > 0.1f) who.transform.rotation = Quaternion.Slerp(who.transform.rotation, Quaternion.LookRotation(face), dt * 4); } if (r < 2.3f && r < near) { near = r; spot = who.name; says = "Talk to " + (who == sami ? "Sami" : "Reece"); icon = "speech-balloon"; bool s = who == sami; act = () => TourTalk(s); } }
+            PostPeople(dt, me, ref near, ref spot, ref says, ref icon, ref act); UpsNear(me, ref near, ref spot, ref says, ref icon, ref act);
             jobButtonUp = false; if (act != null) JobButton(icon, act); else ShowScoreButton(null);
             if (spot != tourSpot) { tourSpot = spot; objectiveText = says; ShowObjective(); }
             // They talk to each other when there's nothing else to do.
@@ -163,10 +167,16 @@ namespace PocketPet
 
         // ---------- Nights ----------
 
-        IEnumerator TourSleep(bool? shells = null)
+        IEnumerator TourSleep(bool? shells = null, bool? gate = null)
         {
             tourBusy = true; contractBusy = true; jobButtonUp = false; ShowScoreButton(null); You.ResetAll(); yield return Curtain(1, 0.7f);
-            if (shells ?? Random.value < 0.33f)
+            string held = null;
+            if (gate ?? shells == null && NightDue)
+            {
+                yield return NightAtTheGate(); if (!OnContract || missionStage != AttackStage) { tourBusy = false; yield break; }
+                contractBusy = true; yield return new WaitForSeconds(2.2f); held = GateHeldSays(); yield return Curtain(1, 1.2f); TourLight(false); AtPost("door"); yield return null;
+            }
+            else if (shells ?? Random.value < (HasUp(UpTowers) ? 0.17f : 0.33f))
             {
                 // Three in the morning.
                 TourLight(true); var (door, yaw) = TourPlace("door"); You.Place(CityStand(new Vector2(door.x, door.z), 3), yaw); DeployCamera(yaw); Rig.ShoulderFrom(yaw); yield return null; yield return null; yield return Curtain(0, 0.5f); contractBusy = false;
@@ -175,15 +185,16 @@ namespace PocketPet
                 contractBusy = true; yield return new WaitForSeconds(2.6f); yield return Curtain(1, 0.7f);
             }
             TourMorning(); yield return null; yield return null; yield return new WaitForSeconds(0.5f); yield return Curtain(0, 0.9f); contractBusy = false; tourBusy = false;
-            Hud.Say("Day " + (Save.tourDay + 1) + (Save.tourDay <= TourDays ? "   +$" + TourRate.ToString("N0") : ""), Hud.Gold, 2.4f); Radio(HarrowNames[Random.Range(0, 4)], TourWakes[Random.Range(0, TourWakes.Length)], 3.4f);
+            Hud.Say(held ?? "Day " + TourToday + (OnPayDays ? "   +$" + TourRate.ToString("N0") : ""), Hud.Gold, held != null ? 5 : 2.4f); Radio(HarrowNames[Random.Range(0, 4)], held != null ? "Sun's up. Look at the gate. Look at it. And we're still here." : TourWakes[Random.Range(0, TourWakes.Length)], 3.4f);
         }
 
-        int TourRate => Save.dayRate > 0 ? Save.dayRate : 600;
+        /// Month two pays double, and month three doubles that.
+        int TourRate => (Save.dayRate > 0 ? Save.dayRate : 600) * (MonthNow == 3 ? 4 : MonthNow);
         static readonly string[] TourWakes = { "Nothing happened. Write that down, it's rare.", "Morning. There's coffee, or something that used to be.", "They hit the power station again. You slept through it.", "Quiet night. I didn't sleep at all.", "Somebody left bread at the gate. Nobody knows who. It was good bread." };
 
         void TourMorning()
         {
-            Save.tourDay++; Save.hp = 100; Save.needs[(int)Need.Energy] = 100; if (Save.tourDay <= TourDays) Earn(TourRate, "Harrow Group"); if (WarLight.Night) TourLight(false); var b = TourPlace("door"); foreach (var f in foes.ToArray()) if (f.Down) { }
+            Save.tourDay++; string news = HandsMorning(); SquadBack(); TourPeople(); if (news != null) StartCoroutine(MorningNews(news)); Save.hp = 100; Save.needs[(int)Need.Energy] = 100; if (OnPayDays) Earn(TourRate, "Harrow Group"); UpsMorning(); if (WarLight.Night) TourLight(false); var b = TourPlace("door"); foreach (var f in foes.ToArray()) if (f.Down) { }
             You.Place(CityStand(new Vector2(b.at.x, b.at.z), 3), 0); DeployCamera(0); Rig.ShoulderFrom(0); TourPosts(); for (int i = 0; i < 4 && i < squad.Count; i++) squad[i].Body.transform.position = lakePosts[i].Value.at; if (objBeacon != null) objBeacon.SetActive(false); tourSpot = "?"; if (!Shooting) Save.Write();
         }
 
@@ -212,12 +223,13 @@ namespace PocketPet
         /// Walking home from the city, or put back there after a job.
         void BackAtPost() { cityWant = -1; AtPost(null); Radio("Imani", "Gate's behind us. Guns down.", 2.4f); if (!Shooting) Save.Write(); }
 
-        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
+        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); onBid = null; if (OnPass || OnPort || OnFront) yield return ZoneTo(0); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
 
         /// Gone down out there, on a job or on a walk: Vance sews, and a day is gone.
         void TourDown()
         {
-            Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
+            bool alone = tourSolo && missionStage == JobStage || missionStage == CityStage && !squad.Exists(a => a.Active && !a.Aboard); if (missionStage != BaseStage && alone && MayBeTaken) { TakenPrisoner(); return; }
+            if (onBid != null) { CompanyDown(); return; } if (missionStage != BaseStage) SettleWounded(false); if (missionStage == AttackStage) { gateLost = true; int took = Mathf.Min(4000, (int)Mathf.Max(0, Save.money) / 10); if (took > 0) Spend(took, "What they took from Post Nine"); } Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
         }
         IEnumerator TourWakeUp() { yield return BackToPost("door"); Radio("Vance", "Eleven stitches. You were out for a day. Don't make me run out of thread.", 4); }
 
@@ -261,8 +273,8 @@ namespace PocketPet
             if (watcher != null) return true; var f = Flat(Rig.Cam.transform.forward).normalized;
             for (int i = 0; i < 40; i++)
             {
-                var at = me + Quaternion.Euler(0, Random.Range(-32f, 32f), 0) * f * Random.Range(20f, 38f); if (!karsa.Grid.Stand(at, 0.4f) || WarCity.Low(at, out _) || !Clear(me, at)) continue;
-                for (int j = 0; j < 30; j++) { var to = at + Quaternion.Euler(0, Random.value * 360, 0) * Vector3.forward * Random.Range(8f, 18f); if (!karsa.Grid.Stand(to, 0.4f) || WarCity.Low(to, out _) || Clear(me, to) || !Clear(at, to)) continue; watcherTo = to; watcher = Avatar.Spawn(karsa.transform, "Casual_Bald", 3, 1, 9, 2, "A man on the corner"); watcher.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(me - at))); watcher.Play("idle", true, true); watcherAt = Time.time + Random.Range(3f, 6f); return true; }
+                var at = me + Quaternion.Euler(0, Random.Range(-32f, 32f), 0) * f * Random.Range(20f, 38f); if (!karsa.Grid.Stand(at, 0.4f) || WarCity.Wet(at) || !Clear(me, at)) continue;
+                for (int j = 0; j < 30; j++) { var to = at + Quaternion.Euler(0, Random.value * 360, 0) * Vector3.forward * Random.Range(8f, 18f); if (!karsa.Grid.Stand(to, 0.4f) || WarCity.Wet(to) || Clear(me, to) || !Clear(at, to)) continue; watcherTo = to; watcher = Avatar.Spawn(karsa.transform, "Casual_Bald", 3, 1, 9, 2, "A man on the corner"); watcher.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(me - at))); watcher.Play("idle", true, true); watcherAt = Time.time + Random.Range(3f, 6f); return true; }
             }
             return false;
         }
@@ -276,7 +288,15 @@ namespace PocketPet
 
         // ---------- People who walk with you ----------
 
-        class Escort { public Avatar B; public readonly List<Vector3> Way = new List<Vector3>(); public float LookAt, Hp = 100, Scared; public bool Down; }
+        class Escort { public Avatar B; public readonly List<Vector3> Way = new List<Vector3>(); public float LookAt, Hp = 100, Scared, StillFor; public Vector3 WasAt; public bool Down; }
+
+        /// Where to head next along a way: as far on as you can walk to in a straight line with your shoulders clear, or the next square if a corner's in the way.
+        Vector3 NextOn(List<Vector3> way, Vector3 p)
+        {
+            if (way.Count == 0) return p; var g = karsa.Dry ?? karsa.Grid;
+            for (int i = Mathf.Min(3, way.Count - 1); i > 0; i--) { var d = Flat(way[i] - p); int n = Mathf.CeilToInt(d.magnitude / 0.3f); bool free = true; for (int k = 1; k <= n && free; k++) free = g.Stand(p + d * (k / (float)n), 0.34f); if (free) return way[i]; }
+            return way[0];
+        }
 
         /// One step of the way there: straight if nothing's between, otherwise round it. True once they've arrived.
         bool Lead(Escort w, Vector3 goal, float speed, float dt, float stop = 0.5f)
@@ -284,11 +304,13 @@ namespace PocketPet
             var p = w.B.transform.position; var to = Flat(goal - p); if (to.magnitude <= stop) { w.B.Play("idle", false, true); return true; }
             if (!(to.magnitude < 16 && Clear(p, goal)))
             {
-                if (Time.time > w.LookAt) { w.LookAt = Time.time + 1.4f; w.Way.Clear(); foreach (var c in karsa.Grid.FindPath(HouseGrid.ToCell(p), HouseGrid.ToCell(goal))) w.Way.Add(HouseGrid.ToWorld(c)); }
-                while (w.Way.Count > 1 && Flat(w.Way[0] - p).sqrMagnitude < 0.8f) w.Way.RemoveAt(0); if (w.Way.Count > 0) to = Flat(w.Way[Mathf.Min(1, w.Way.Count - 1)] - p);
+                if (Time.time > w.LookAt) { w.LookAt = Time.time + 1.4f; w.Way.Clear(); foreach (var c in (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(p), HouseGrid.ToCell(goal), true)) w.Way.Add(HouseGrid.ToWorld(c)); }
+                while (w.Way.Count > 1 && Flat(w.Way[0] - p).sqrMagnitude < 0.8f) w.Way.RemoveAt(0); if (w.Way.Count > 0) to = Flat(NextOn(w.Way, p) - p);
             }
             else w.Way.Clear();
             if (to.sqrMagnitude < 0.001f) { w.B.Play("idle", false, true); return false; }
+            // Caught on a corner for two seconds: squeeze past it, onto the next square of the way.
+            if (Flat(p - w.WasAt).magnitude > 0.5f) { w.WasAt = p; w.StillFor = 0; } else if ((w.StillFor += dt) > 2 && w.Way.Count > 0) { w.StillFor = 0; w.B.transform.position = p = Vector3.MoveTowards(p, new Vector3(w.Way[0].x, p.y, w.Way[0].z), 1.5f); w.Way.Clear(); w.LookAt = 0; return false; }
             var step = to.normalized * Mathf.Min(to.magnitude, speed * dt); if (WalkableHere(p + step)) w.B.transform.position = p + step; else for (int s = -1; s <= 1; s += 2) { var q = p + Quaternion.Euler(0, s * 65, 0) * step; if (WalkableHere(q)) { w.B.transform.position = q; break; } }
             w.B.transform.rotation = Quaternion.Slerp(w.B.transform.rotation, Quaternion.LookRotation(to), dt * 8); w.B.Play(speed > 2.6f ? "run" : "walk", false, true); return false;
         }
