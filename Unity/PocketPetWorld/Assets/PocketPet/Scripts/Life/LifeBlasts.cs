@@ -65,7 +65,7 @@ namespace PocketPet
             float ground = FightMap.On ? FightMap.Ground : 0; at.y = Mathf.Max(at.y, ground + 0.15f);
             Flames.Blast(at, size, ground); float near = Flat(at - MePos).magnitude;
             Sfx("blast", Mathf.Clamp01(1.15f - near / 130)); if (size > 1.2f) Sfx("blast_b", Mathf.Clamp01(1.1f - near / 130));
-            if (near < 60) { Jar(Mathf.Lerp(16, 2, near / 60) * size); Haptics.Hit(Mathf.Clamp01(1.2f - near / 40)); }
+            Deafen(near, size); if (near < 60) { Jar(Mathf.Lerp(16, 2, near / 60) * size); Haptics.Hit(Mathf.Clamp01(1.2f - near / 40)); }
             Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Stone, 3);
             if (mine) Loud(at);
             // How much of it gets to somebody there: less with distance, and most of it stops at a wall.

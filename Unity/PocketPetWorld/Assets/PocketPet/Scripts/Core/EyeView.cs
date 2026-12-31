@@ -68,6 +68,8 @@ namespace PocketPet
 
         /// Lying down, seen from beyond the feet.
         public bool Lying;
+        /// Leaning out past a corner: how far to the right, in meters.
+        public float LeanBy;
 
         Transform Head()
         {
@@ -213,7 +215,7 @@ namespace PocketPet
             // Looking down leans the head out over the chest, so you see your own legs and feet.
             var position = neck + Vector3.up * EyeUp + level * Vector3.forward * (EyeAhead + 0.13f * Mathf.Clamp01(pitchSmooth / 70));
             eyesBack = Vector3.Lerp(eyesBack, EyesBack, snap ? 1 : 1 - Mathf.Exp(-dt * 7)); position += eyesBack;
-            position.y = Mathf.Max(position.y, at.y + 0.3f);
+            position += level * Vector3.right * LeanBy; position.y = Mathf.Max(position.y, at.y + 0.3f);
             position = EyeClip(me.position, position);
             if (Mathf.Abs(Down - downWas) > 0.0005f) risingUntil = Clock + 0.15f;
             downWas = Down;
@@ -231,7 +233,7 @@ namespace PocketPet
             EyeAim = aim; Through = Glass ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 0.92f, aim)) : 0;
             Cam.nearClipPlane = 0.04f;
             Cam.fieldOfView = snap ? fov : Mathf.MoveTowards(Cam.fieldOfView, fov, dt * (Zoom > 1 ? 220 : 90));
-            Cam.transform.SetPositionAndRotation(position, Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, 0));
+            Cam.transform.SetPositionAndRotation(position, Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, LeanBy * -26));
             shoulderPos = position; shoulderPivot = neck; distanceSmooth = 0.2f;     // so stepping back glides out from here
             Focus = focusSmooth = me.position;
             wasEyes = true; EyeCam = Cam.transform;

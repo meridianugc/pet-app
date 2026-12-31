@@ -409,6 +409,7 @@ namespace PocketPet
         void Step(float dt, out float gas, out float turnRate, out float steerAngle)
         {
             bool real = Spec.Real && Player && !Park;
+            Unkick();
             float top = real ? 999 : (Spec.Real ? Spec.StreetSpeed : Spec.TopSpeed) * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top = real ? Spec.StreetSpeed * 0.4f : top * 0.4f;     // street cars bog down in the sand
@@ -471,6 +472,7 @@ namespace PocketPet
                 if (Mathf.Sign(turnRate) == Mathf.Sign(slipNow)) turnRate *= Mathf.Clamp01((MaxSlip - Mathf.Abs(slipNow)) / 22f);
             }
             else if (weighty) turnRate = Bite(turnRate, dt);
+            WheelSpin(gas, dt);
             if (Player) turnRate = AlongWall(turnRate);
             transform.Rotate(0, turnRate * dt, 0);
             // The car slides where it was heading and only slowly lines back up while drifting.
@@ -491,6 +493,7 @@ namespace PocketPet
                 if (!Drifting && Speed > 4 && Mathf.Abs(left) > 4) { heading -= left * (1 - Mathf.Exp(-3.5f * dt)); transform.rotation = Quaternion.Euler(0, heading, 0); }
             }
             else moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
+            if (kick != 0 || Spin > 0 || GripUse > 0.8f) { Kick(gas, turnRate, dt); heading += kick; steerAngle = Mathf.Clamp(steerAngle - kick * 0.9f, -38, 38); }
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
             var next = transform.position + (slide * Speed + recoil) * dt;
@@ -558,6 +561,7 @@ namespace PocketPet
             if (Burning) amount = 1.7f;                 // a burnout in the water box
             else if (StripSpin) amount = 1.2f;
             else if (StripRun && (Player ? Throttle : AiGas) > 0.5f && Speed > 0.5f && Speed < 11) amount = Mathf.Max(amount, 0.8f * (1 - Speed / 11));
+            if (Spin > 0.2f) amount = Mathf.Max(amount, 0.65f * Spin);
             if (HardBraking) amount = Mathf.Max(amount, 0.35f);
             if (Airborne) amount = 0;
             if (smokeL == null && amount > 0.01f)
@@ -625,6 +629,7 @@ namespace PocketPet
             else if (seats.Count > 0) Body.localPosition = Vector3.zero;
             wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
             if (Burning) burnSpin += 2300 * dt;
+            if (Spin > 0.05f) { if (Spec.Drive != "fwd") burnSpin += 1500 * Spin * dt; if (Spec.Drive != "rwd") frontSpin += 1500 * Spin * dt; }
             if (Ai) steerAngle = Mathf.Clamp(AiSlip != 0 ? -AiSlip * 0.75f : turnRate * 0.25f, -38, 38);   // sideways, the front wheels point where it's going
             foreach (var w in Wheels)
             {
@@ -632,7 +637,7 @@ namespace PocketPet
                 // Spin about the car's axle and steer about its up, whatever way the model's parts face.
                 var axle = w.parent.InverseTransformDirection(Body.right).normalized;
                 var up = w.parent.InverseTransformDirection(Body.up).normalized;
-                var spin = Quaternion.AngleAxis(front ? wheelSpin : wheelSpin + burnSpin, axle) * wheelBase[w];
+                var spin = Quaternion.AngleAxis(front ? wheelSpin + frontSpin : wheelSpin + burnSpin, axle) * wheelBase[w];
                 if (Camber != 0)
                 {
                     var ahead = w.parent.InverseTransformDirection(Body.forward).normalized;
@@ -648,6 +653,7 @@ namespace PocketPet
                 float top = Spec.TopSpeed;
                 bool blip = Time.time < revUntil;            // two quick blips, then back to idle
                 float t = Time.time - revFrom, on = blip && t > 0.35f && (t < 0.7f || t > 0.95f) && t < 1.45f ? 1 : 0;
+                engine.Gears(Shifting && !Reverse && !blip ? Spec.Figures.Gears : 0, Gear, Spin);
                 engine.Tick(dt, Mathf.Max(Mathf.Abs(Speed) / top, on * 0.1f), Mathf.Max(Mathf.Clamp01(gas), on), (Player && Running) || Heard > 0.02f || blip, blip ? 1.1f : Player ? Spec.Loud : Spec.Loud * Heard);
             }
         }
@@ -710,6 +716,9 @@ namespace PocketPet
             transform.position = new Vector3(p.x, y, p.z);
         }
 
+        /// The same for a car that drives itself over to you.
+        public void LeanNow(float dt) => Lean(dt);
+
         /// Lean with the slope under the wheels (once a frame; the height is followed every step).
         void Lean(float dt)
         {
@@ -732,7 +741,7 @@ namespace PocketPet
         public bool OpenRoad { get; private set; }
 
         /// Screenshots: start the car already rolling at this speed.
-        public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
+        public void Launch(float speed) { Speed = speed; kick = 0; moveYaw = transform.eulerAngles.y; }
 
         public void Stop() { Speed = 0; Wheelie = wheelieV = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null && rubberL.emitting) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
 

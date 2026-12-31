@@ -136,7 +136,7 @@ namespace PocketPet
         {
             PocketPetTidyShapes();
             if (PocketPetSmallShapes(2) + PocketPetSmallShapes(4) == 0) return "";
-            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own")}: {PocketPetSmallShapes(0) * 4} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times";
+            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own")}: {PocketPetSmallShapes(0)} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times";
         }
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;

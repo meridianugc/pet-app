@@ -534,7 +534,7 @@ namespace PocketPet
             if (record) Save.rangeBest = rangeScore;
             if (ShopIn != null) ShopCamera();
             int acc = rangeShots > 0 ? Mathf.RoundToInt(100f * rangeHits / rangeShots) : 0;
-            Sfx(record ? "jingle_skill" : "ui_confirmation_002", 0.6f);
+            Sfx(record ? "jingle_skill" : "ui_confirmation_002", 0.6f); SeenShooting(acc, rangeHits);
             Hud.OpenStory(record ? "trophy" : "bullseye", record ? "New best!" : "Range results", new Vector2(860, 460), out var body);
             var text = Ui.Label("Text", body, rangeScore + " points\n\n" + rangeHits + " hits from " + rangeShots + " shots (" + acc + "% accuracy).\nYour best: " + Save.rangeBest + "   ·   Aim skill level " + AimLevel
                 + "\n\nDusty: \"" + (acc >= 70 ? "Nice grouping. I'd hate to be a paper target around you." : acc >= 40 ? "Not bad. Slow down and let the lock settle." : "Plenty of room to grow. Keep coming back.") + "\"", 25, Color.white, false, TextAnchor.UpperLeft);

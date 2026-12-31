@@ -13,7 +13,7 @@ namespace PocketPet
 
         static readonly HashSet<string> NoThread = new HashSet<string> { "deagle", "luger", "thompson", "garand", "win94", "mosin" };
 
-        static bool TakesSilencer(int g)
+        internal static bool TakesSilencer(int g)
         {
             if (g < 0) return false;
             var gun = Arms.Guns[g];

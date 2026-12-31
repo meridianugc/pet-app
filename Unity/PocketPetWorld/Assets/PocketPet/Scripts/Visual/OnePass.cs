@@ -23,10 +23,12 @@ namespace PocketPet
         /// Corner shading on, whichever way it's drawn.
         public static bool Corners = true;
         /// Brings the smaller picture up to the screen's size in one step instead of three (the "Up" step of OnePass.shader).
-        public static bool OneUp = true;
+        /// On a phone it's only tried out on the small picture of Check until it has been seen right on a Metal screen; the
+        /// simulator's tour (shots.flag) shows it.
+        public static bool OneUp;
         /// Where the test tours keep the two pictures the last check of it compared (null: nowhere).
         public static string Keep;
-        static bool upWorks;                // Check saw it draw the right picture here
+        static bool trying, upWorks;        // Check saw it draw the right picture here
         /// What Check found, for perf.txt.
         public static string Found = "not checked yet";
 
@@ -51,6 +53,7 @@ namespace PocketPet
 
         public static void Build(Camera camera)
         {
+            OneUp = !Application.isMobilePlatform || System.IO.File.Exists(System.IO.Path.Combine(Application.persistentDataPath, "shots.flag"));
             cam = camera; data = camera.GetUniversalAdditionalCameraData(); depthGood = false; noise = null;
             RenderPipelineManager.beginCameraRendering -= Begin; RenderPipelineManager.beginCameraRendering += Begin;
             Shader.SetGlobalFloat(LastDepthOn, 0);
@@ -98,7 +101,7 @@ namespace PocketPet
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset && asset.renderScale < 1)
             {
                 // Mirrors and photos keep the pipeline's own way up.
-                one = mine && OneUp && upWorks; var how = one ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR;
+                one = mine && (OneUp || trying) && upWorks; var how = one ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR;
                 if (asset.upscalingFilter != how) asset.upscalingFilter = how;
             }
             if (!mine) { Shader.SetGlobalFloat(LastDepthOn, 0); if (which == cam) depthGood = false; return; }
@@ -239,13 +242,13 @@ namespace PocketPet
                 if (best != Way.Apart && pipe != null)
                 {
                     if (scale >= 1) pipe.renderScale = 0.75f;
-                    before = Shot(best, small, read); upWorks = true; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-three-steps.png", read.EncodeToPNG());
+                    before = Shot(best, small, read); upWorks = trying = true; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-three-steps.png", read.EncodeToPNG());
                     // A little room: it keeps edges in its own way.
-                    var (mean, share) = Off(Shot(best, small, read), before); upWorks = mean < 4 && share < 6; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-one-step.png", read.EncodeToPNG());
+                    var (mean, share) = Off(Shot(best, small, read), before); trying = false; upWorks = mean < 4 && share < 6; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-one-step.png", read.EncodeToPNG());
                     said += $", up in one step {(upWorks ? "matches" : "DIFFERS")} ({mean:0.0} of 255, {share:0.0}% of dots far off)";
                 }
             }
-            finally { if (pipe != null) pipe.renderScale = scale; cam.targetTexture = null; cam.ResetAspect(); Now = best; depthGood = false; small.Release(); UnityEngine.Object.Destroy(small); UnityEngine.Object.Destroy(read); }
+            finally { trying = false; if (pipe != null) pipe.renderScale = scale; cam.targetTexture = null; cam.ResetAspect(); Now = best; depthGood = false; small.Release(); UnityEngine.Object.Destroy(small); UnityEngine.Object.Destroy(read); }
             Found = best + ": " + said;
             write($"DRAWN {best} ({looks} looks a dot), checked in {clock.ElapsedMilliseconds} ms: {said}");
         }
