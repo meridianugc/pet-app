@@ -207,14 +207,14 @@ namespace PocketPet
             float x1 = West.StreetX(i), x0 = x1 - 100; var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, 26, x1, 56)); fronts.Pick = WestPick; float Y(float x, float z) => West.Ground(x, z) - West.TownY; bool Free(float x, float z, float r) => Mathf.Abs(Y(x, z)) < 0.5f && West.RoadAt(x, z, r + 1.5f) == null && Mathf.Abs(x + 300) > 2.4f + r && Mathf.Abs(x) > 6.5f + r;
             // A winding path of pale decomposed granite, two rows of old palms, lamps and benches facing the sea.
             var path = Sf("gravel", "#D9CBAE"); float Mid(float x) => 48.5f + Mathf.Sin(x * 0.045f) * 1.6f;
-            for (float x = x0; x < x1; x += 2.5f) if (Free(x, Mid(x), 1.5f)) k.Quad(path, V(x, 0.03f, Mid(x) - 1.6f), V(x, 0.03f, Mid(x) + 1.6f), V(x + 2.5f, 0.03f, Mid(x + 2.5f) + 1.6f), V(x + 2.5f, 0.03f, Mid(x + 2.5f) - 1.6f), new Vector2(x, 0) / 2, new Vector2(x, 3.2f) / 2, new Vector2(x + 2.5f, 3.2f) / 2, new Vector2(x + 2.5f, 0) / 2);
-            for (float x = x0 + 4; x < x1; x += 11) { if (Free(x, 53.6f, 0.8f)) Palm(V(x, 0, 53.6f), 13 + (int)Mathf.Abs(x) % 4); if (Free(x + 5, 44.6f, 0.8f)) Palm(V(x + 5, 0, 44.6f), 11 + (int)Mathf.Abs(x) % 5); }
+            for (float x = x0; x < x1; x += 2.5f) if (Pace.Long) { yield return null; x -= 2.5f; } else if (Free(x, Mid(x), 1.5f)) k.Quad(path, V(x, 0.03f, Mid(x) - 1.6f), V(x, 0.03f, Mid(x) + 1.6f), V(x + 2.5f, 0.03f, Mid(x + 2.5f) + 1.6f), V(x + 2.5f, 0.03f, Mid(x + 2.5f) - 1.6f), new Vector2(x, 0) / 2, new Vector2(x, 3.2f) / 2, new Vector2(x + 2.5f, 3.2f) / 2, new Vector2(x + 2.5f, 0) / 2);
+            for (float x = x0 + 4; x < x1; x += 11) { if (Pace.Long) yield return null; if (Free(x, 53.6f, 0.8f)) Palm(V(x, 0, 53.6f), 13 + (int)Mathf.Abs(x) % 4); if (Free(x + 5, 44.6f, 0.8f)) Palm(V(x + 5, 0, 44.6f), 11 + (int)Mathf.Abs(x) % 5); }
             yield return null;
             // The rough concrete-log fence along the edge.
             var log = Sf("concrete", "#A89A84"); float last = float.NaN, lx = 0;
             for (float x = x0; x <= x1 + 0.1f; x += 2.5f)
             {
-                float z = 46; while (z > 28 && Y(x, z - 0.8f) > -0.25f) z -= 0.4f; z += 0.5f; bool ok = Free(x, z, 0.6f) && z < 45.5f;
+                if (Pace.Long) yield return null; float z = 46; while (z > 28 && Y(x, z - 0.8f) > -0.25f) z -= 0.4f; z += 0.5f; bool ok = Free(x, z, 0.6f) && z < 45.5f;
                 if (ok) { k.Tube(log, V(x, -0.2f, z), V(x, 1.05f, z), 0.09f, 7); if (!float.IsNaN(last)) foreach (float y in new[] { 0.45f, 0.9f }) k.Tube(log, V(lx, y, last), V(x, y, z), 0.065f, 7, false); }
                 // Where the rail runs at a slant it blocks in steps, not as one big square.
                 if (ok && !float.IsNaN(last)) { int n = Mathf.Max(1, (int)(Mathf.Abs(z - last) / 0.9f)); for (int j = 0; j < n; j++) { float za = Mathf.Lerp(last, z, j / (float)n), zb = Mathf.Lerp(last, z, (j + 1f) / n); Solids.Add(Rect.MinMaxRect(Mathf.Lerp(lx, x, j / (float)n), Mathf.Min(za, zb) - 0.15f, Mathf.Lerp(lx, x, (j + 1f) / n), Mathf.Max(za, zb) + 0.15f)); } }
@@ -309,7 +309,7 @@ namespace PocketPet
                 while (scrub.Count < 4) { scrub.Add(Trees.Clump("Scrub " + scrub.Count, ScrubSpots(scrub.Count))); yield return null; }
                 for (int n = 0; n < 58; n++)
                 {
-                    float x = x0 + (float)rng.NextDouble() * 100, d = 17.4f + (float)rng.NextDouble() * 32, z = West.C(x) + d; if (x > 108 && x < 246 || x < -2100 && West.PadAt(x, d) > 0.15f || West.RoadAt(x, z, 5.5f) != null || West.AtMouth(x, z, 3) || Mathf.Abs(x + 300) < 5) continue;
+                        if (Pace.Long) yield return null; float x = x0 + (float)rng.NextDouble() * 100, d = 17.4f + (float)rng.NextDouble() * 32, z = West.C(x) + d; if (x > 108 && x < 246 || x < -2100 && West.PadAt(x, d) > 0.15f || West.RoadAt(x, z, 5.5f) != null || West.AtMouth(x, z, 3) || Mathf.Abs(x + 300) < 5) continue;
                     float y = West.Ground(x, z), e0 = West.Ground(x - 2, z), e1 = West.Ground(x + 2, z), slope = Mathf.Abs(West.Ground(x, z + 1) - y); if (y > West.Top(x) - 0.4f || slope > 1.7f || Mathf.Abs(e0 - e1) > 1.8f) continue;
                     var go = Trees.Stand(root, scrub[n % 4], V(x, Mathf.Min(y, (e0 + e1) / 2) - 0.12f, z), 0, 0.75f + (float)rng.NextDouble() * 0.5f, "Scrub", 0.3f, 0.1f); go.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(e1 - e0, 4) * Mathf.Rad2Deg);
                     if (n % 8 == 7) yield return null;
@@ -317,7 +317,7 @@ namespace PocketPet
             }
             // Fallen rock along the foot, held back by the highway's low concrete wall.
             var wall = Sf("concrete", "#C4BEB0");
-            for (float x = x0; x < x1; x += 4) { var m = V(x + 2, 0, West.C(x + 2) + 15.4f); if (x > 92 || West.RoadAt(m.x, m.z, 2.5f) is West.Road r && r != West.Pch || West.Top(x) < 8 || x < -2100 && West.PadAt(x + 2, 17) > 0.15f) continue; float yaw = Mathf.Atan2(West.C(x + 4) - West.C(x), 4) * Mathf.Rad2Deg; k.Block(wall, m, V(4.02f, 0.5f, 0.62f), -yaw); k.Block(wall, m + Vector3.up * 0.5f, V(4.02f, 0.42f, 0.26f), -yaw); if (rng.Next(3) == 0) Boulder(k, V(m.x, -0.05f, m.z + 1.3f), 0.5f, 0.45f, rng.Next(99), "#B79A6C"); }
+            for (float x = x0; x < x1; x += 4) { if (Pace.Long) yield return null; var m = V(x + 2, 0, West.C(x + 2) + 15.4f); if (x > 92 || West.RoadAt(m.x, m.z, 2.5f) is West.Road r && r != West.Pch || West.Top(x) < 8 || x < -2100 && West.PadAt(x + 2, 17) > 0.15f) continue; float yaw = Mathf.Atan2(West.C(x + 4) - West.C(x), 4) * Mathf.Rad2Deg; k.Block(wall, m, V(4.02f, 0.5f, 0.62f), -yaw); k.Block(wall, m + Vector3.up * 0.5f, V(4.02f, 0.42f, 0.26f), -yaw); if (rng.Next(3) == 0) Boulder(k, V(m.x, -0.05f, m.z + 1.3f), 0.5f, 0.45f, rng.Next(99), "#B79A6C"); }
             var steps = k.BuildSteps(root, "Bluff", true, true); while (steps.MoveNext()) yield return null;
         }
 
