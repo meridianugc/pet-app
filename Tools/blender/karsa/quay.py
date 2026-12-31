@@ -469,7 +469,7 @@ def build():
     for f in (land, quarter, southside, yard, cranes, ship, sheds, offices, fence, tanks, works, mole, north, beyond): n = sum(len(a[0]) for v in parts.values() for a in v); f(); print(f.__name__, sum(len(a[0]) for v in parts.values() for a in v) - n)
     return parts, []
 
-ROADW = [(200, -30), (200, 60), (206, 72), (222, 76), (232, 82), (236, 92), (236, 212), (232, 220), (222, 223), (128, 223), (118, 228), (114, 240), (114, 344)]
+ROADW = [(201.5, -30), (201.5, 13), (199.8, 23), (200.2, 56), (202, 66), (208, 73), (218, 75.5), (226, 77.5), (232, 81.5), (235, 87), (236, 94), (236, 150), (236, 206), (235, 214), (231, 220), (224, 223), (176, 223), (128, 223), (122, 225), (118.5, 230), (117, 238), (117, 274), (115, 280), (111.8, 286), (111.5, 292), (111.5, 298), (114, 306), (118, 316), (118.5, 324), (118.5, 344)]      # two meters and more from everything that stands there
 def write(folder):
     import roofs; roofs.C = .25; full = np.full((1440, 1440), 0.); out = list(STOPS)
     if solid:
@@ -483,7 +483,7 @@ def write(folder):
         if all(math.hypot(t[0] - q[0], t[1] - q[1]) > 11 for q in P): P.append(t)
     lines += ['N %.2f %.2f %.2f' % (x, y, z) for x, z, y in P] + ['B %s %.2f %.2f %d' % (n, *v) for n, v in SPOTS.items()] + ['R %.1f %.1f %.1f %.1f' % (a, c, max(0, b), d) for (a, b), (c, d) in ROADS] + ['R 101 134 62 344', 'L 134 226 126 133', 'L 134 226 170 177'] + ['L %d %d 88 214' % (143 + 11 * i, 148 + 11 * i) for i in range(7)]
     lines += ['P 146 226 10 62 The gate', 'P 104 136 10 58 The fishermen', 'P 136 220 88 212 The yard', 'P 101 130 90 210 The quay', 'P 136 224 236 290 The sheds', 'P 250 342 140 240 The refinery', 'P 252 342 252 322 The tanks', 'P 26 98 306 317 The mole']
-    q = ridge.bend(ROADW, 8); lines += ['W %.2f %.2f 0 0' % tuple(v) for v in q[::2]]; open(folder + '/city.txt', 'w').write('\n'.join(lines) + '\n')
+    lines += ['W %.2f %.2f 0 0' % v for v in ROADW]; open(folder + '/city.txt', 'w').write('\n'.join(lines) + '\n')
     a = np.arange(SIZE + 1.); X, Z = np.meshgrid(a, a); land_ = ((X >= EDGE) & (Z >= 4) & (Z <= 346) & (X <= 351)) | ((X >= 24) & (X <= 100) & (Z >= 306) & (Z <= 317)) | ((X > 191) & (X < 209) & (Z >= 0) & (Z < 6)); zero = np.zeros((SIZE + 1) ** 2, 'u1').tobytes(); open(folder + '/low.bytes', 'wb').write(zero + land_.astype('u1').tobytes() + zero); print(len(lines), 'lines', len(P), 'high places', len(LADDERS), 'ladders', len(STOPS), len(solid))
 if __name__ == '__main__':
     P, _ = build(); by = {}

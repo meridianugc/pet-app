@@ -293,7 +293,8 @@ def write(folder):
     for L in LINES[1:]:
         for i in range(0, len(L) - 6, 6): a_, b_ = L[i], L[i + 6]; w = 3; lines.append('L %.1f %.1f %.1f %.1f' % (min(a_[0], b_[0]) - w, max(a_[0], b_[0]) + w, min(a_[1], b_[1]) - w, max(a_[1], b_[1]) + w))
     lines += ['P 130 200 108 178 The village', 'P 80 128 228 278 The caves', 'P 196 240 40 92 The farm', 'P 270 312 200 246 The bowl', 'P 226 262 276 306 The bridge']
-    for i in range(0, len(ROADL) - 1, 2): lines.append('W %.2f %.2f 0 0' % tuple(ROADL[i]))
+    PAST = {(121, 127): (122.9, 124.3), (127, 130): (129.6, 126.8), (132, 133): (133.4, 130.8)}      # round the burnt truck, not through it
+    for i in range(0, len(ROADL) - 1, 2): q = tuple(ROADL[i]); lines.append('W %.2f %.2f 0 0' % PAST.get((round(q[0]), round(q[1])), q))
     open(folder + '/city.txt', 'w').write('\n'.join(lines) + '\n'); a = np.arange(SIZE + 1.); X, Z = np.meshgrid(a, a); d = D(X, Z); Y = -np.minimum(height(X, Z, d), 0); 
     for x, z in FORDS: Y[np.hypot(X - x, Z - z) < 5.0] = 0
     gone = Y.copy(); Y[near(BRIDGEL, X, Z) < 2.6] = 0      # the third part: how it lies once the bridge is gone

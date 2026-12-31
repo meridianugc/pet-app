@@ -50,7 +50,7 @@ namespace PocketPet
         {
             s.At = at; float size = name != null ? 88 : 62; var disc = Ui.Panel("Flag", root, Dark, true); disc.type = Image.Type.Simple; s.T = disc.rectTransform; s.T.SetSiblingIndex(0); Ui.Place(s.T, Vector2.one / 2, Vector2.one / 2, Vector2.zero, Vector2.one * size); disc.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (side != Side.Sealed) Pick(s.Bid, s.Team); });
             s.Ring = Ui.Rect("Ring", s.T).gameObject.AddComponent<Image>(); s.Ring.sprite = Icons.Ring(0.07f); s.Ring.raycastTarget = false; Ui.Place(s.Ring.rectTransform, Vector2.one / 2, Vector2.one / 2, Vector2.zero, Vector2.one * (size + 6)); Hud.Art(s.T, ActIcons.Art(icon), Vector2.zero, size * 0.6f);
-            if (name != null) { var l = Ui.Label("Name", s.T, name, 21, Color.white, true, TextAnchor.UpperCenter); l.raycastTarget = false; Ui.Shadow(l, 0.7f, 2); Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(240, 30)); }
+            if (name != null) { var under = Ui.Panel("Under", s.T, new Color(0.05f, 0.05f, 0.1f, 0.72f), false, 0.7f); under.raycastTarget = false; Ui.Place(under.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(26 + name.Length * 11.5f, 30)); var l = Ui.Label("Name", s.T, name, 21, Color.white, true, TextAnchor.UpperCenter); l.raycastTarget = false; Ui.Shadow(l, 0.7f, 2); Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(240, 30)); }
             spots.Add(s);
         }
         void Rings() { foreach (var s in spots) s.Ring.color = s.Bid != null && s.Bid == open || s.Team != null && s.Team == away ? Color.white : s.Team != null ? SkyBlue : s.Bid.won ? Hud.Mint : Hud.Gold; }
@@ -132,6 +132,12 @@ namespace PocketPet
         {
             if (life == null) return; came = Mathf.Min(1, came + Time.unscaledDeltaTime / 0.55f); float k = Mathf.SmoothStep(0, 1, came); var cam = life.Rig.Cam; cam.transform.SetPositionAndRotation(Vector3.Lerp(from, eye, k), Quaternion.Slerp(fromLook, look, k)); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 60, k); var size = root.rect.size;
             foreach (var s in spots) { var v = cam.WorldToViewportPoint(s.At + Vector3.up * (s.Bid != null ? 0.13f : 0.07f)); s.T.anchoredPosition = new Vector2((v.x - 0.5f) * size.x, (v.y - 0.5f) * size.y); if (s.T.gameObject.activeSelf) s.T.anchoredPosition = new Vector2(Mathf.Clamp(s.T.anchoredPosition.x, -size.x / 2 + 70, size.x / 2 - 70), Mathf.Clamp(s.T.anchoredPosition.y, -size.y / 2 + 84, size.y / 2 - 60)); }
+            // Flags keep off each other's names.
+            for (int turn = 0; turn < 6; turn++) for (int a = 0; a < spots.Count; a++) for (int b = a + 1; b < spots.Count; b++)
+            {
+                if (spots[a].Bid == null || spots[b].Bid == null) continue; var d = spots[b].T.anchoredPosition - spots[a].T.anchoredPosition; float x = 190 - Mathf.Abs(d.x), y = 126 - Mathf.Abs(d.y); if (x <= 0 || y <= 0) continue;
+                var push = x < y ? new Vector2(d.x < 0 ? -x : x, 0) / 2 : new Vector2(0, d.y < 0 ? -y : y) / 2; spots[a].T.anchoredPosition -= push; spots[b].T.anchoredPosition += push;
+            }
         }
         void OnDestroy() { if (life == null) return; if (life.Ops == this) life.Ops = null; life.OpsCamera(false); }
     }

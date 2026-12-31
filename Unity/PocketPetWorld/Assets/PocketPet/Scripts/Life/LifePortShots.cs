@@ -30,8 +30,13 @@ namespace PocketPet
             void Put(Vector3 at, float yaw) { LetGo(); You.ResetAll(); You.Place(CityStand(new Vector2(at.x, at.z), 6), yaw); Rig.FollowTarget = You.transform; Look(yaw, 0); cityWay.Clear(); }
             void Kill() { foreach (var f in foes.ToArray()) if (f.Active && f.Team == 2 && (f.Fight || f.Calm)) { f.Hp = 1; lastShotFrom = f.Pos + Vector3.forward * 5; lastShotPower = 1; HitFoe(f, 999, f.Pos + Vector3.up * 1.2f); } }
             void Tap(string label) { var it = Hud.Dial?.Find(label); if (it == null) { Check("the dial has " + label, false, Hud.Dial == null ? "no dial" : ""); return; } Hud.CloseMenu(); it.Pick(); }
+            var steerFrom = Vector3.zero; float steerSince = 0;
             bool Steer(Vector3 to)
             {
+                // Four seconds in one place: caught on a corner the map is too coarse to show. On a roof by mistake: back down.
+                if (Aloft && !OnLadder && to.y < 2) { Rooftops.On = null; Rooftops.Aloft = false; Put(You.transform.position, Rig.Yaw); }
+                if (Flat(You.transform.position - steerFrom).magnitude > 1.3f || Time.time > steerSince + 7) { steerFrom = You.transform.position; steerSince = Time.time; }
+                else if (Time.time > steerSince + 4) { steerSince = Time.time; Note("INFO    caught at " + At(You.transform.position) + ", moved on"); if (cityWay.Count > 3) { You.Place(cityWay[3], Rig.Yaw); cityWay.Clear(); } }
                 var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to), true).Select(HouseGrid.ToWorld).ToList(); }
                 while (cityWay.Count > 1 && Flat(cityWay[0] - me).magnitude < 0.8f) cityWay.RemoveAt(0); if (cityWay.Count == 0) { Hud.Stick.ShotThumb = null; return false; }
                 var d = Flat(cityWay[Mathf.Min(1, cityWay.Count - 1)] - me); if (d.sqrMagnitude > 0.01f) Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y, 0.35f); Rig.ShoulderPitch = 2; Push(Vector2.up); return true;
