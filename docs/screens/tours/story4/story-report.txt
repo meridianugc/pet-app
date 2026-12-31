@@ -1,0 +1,12 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 9. Salt Air
+PASS  the phone rings  ()
+      picked 1
+      part 1 done in 17 s
+PASS  you can stand at the prize  ((6415.6, 0.0, -14673.1))
+      part 2 done in 3 s
+PASS  Salt Air can be played through  (medals 15, 0 sent back, 43 s, 9 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 10. Locals Only
+PASS  the phone rings  ()
+      part 1 done in 16 s
