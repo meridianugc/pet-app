@@ -498,7 +498,7 @@ namespace PocketPet
 
         static readonly string[] Jokes = { "Why don't eggs tell jokes? They'd crack up.", "I'm reading a book on gravity. Can't put it down.", "What do you call a sleeping dinosaur? A dino-snore!", "Why did the scarecrow win an award? Outstanding in his field." };
         static readonly string[] Compliments = { "I love your style!", "You have a great laugh.", "You always seem so calm.", "That color looks great on you." };
-        static string Pick(string[] a) => a[UnityEngine.Random.Range(0, a.Length)];
+        static string Pick(params string[] a) => a[UnityEngine.Random.Range(0, a.Length)];
 
         void Talk(Townie t, string name, float minutes, string line, Action done, int cost = 0)
         {

@@ -342,7 +342,7 @@ namespace PocketPet
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (!Rooftops.Aloft && p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (!Rooftops.Aloft && p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || AirHouse.At(p) != null || Hall.At(p) || Basement.Here != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
@@ -389,7 +389,7 @@ namespace PocketPet
         }
         public bool Shoulder => (Gun || EyesWanted || StepBack && FirstPerson || (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null))) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
-        static bool InRoom => Avatar.Player != null && Town.RoomAt(Avatar.Player.position, out _, out _);
+        static bool InRoom => Avatar.Player != null && (Town.RoomAt(Avatar.Player.position, out _, out _) || AirHouse.At(Avatar.Player.position) != null);
         /// Inside a workplace, shop or home: over your shoulder at eye level, or pinched all the way out,
         /// the high view with the ceiling and the near walls off. Remembered between sessions.
         public static bool CloseInside
@@ -503,6 +503,7 @@ namespace PocketPet
             }
             if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
             if (Hall.At(me.position)) position = Hall.CameraFit(look, position);
+            else if (Basement.Here == null) position = AirHouse.CameraFit(Lifted(me), look, position);
             Cam.nearClipPlane = 0.08f;
             float fov = Mathf.Lerp(55, 42, aim);
             if (Cam.fieldOfView != fov) Cam.fieldOfView = snap ? fov : Mathf.MoveTowards(Cam.fieldOfView, fov, dt * 90);

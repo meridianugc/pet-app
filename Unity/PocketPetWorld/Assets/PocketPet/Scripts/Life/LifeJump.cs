@@ -150,6 +150,7 @@ namespace PocketPet
             if (Town.I == null || Deployed || InTower) return false;
             var me = Flat(You.transform.position); var dir = You.Heading;
             if (Rooftops.On != null) return Rooftops.On.Mapped ? FindLanding(me, dir, out h) : FindEdge(me, dir, out h);
+            if (AirHouse.At(me) != null) return false;      // its rails and counters keep you where the floor is
             const float S = 0.1f;
             float reach = LeapReach, near = -1, far = -1; bool fence = false;
             var at = me;
@@ -175,7 +176,7 @@ namespace PocketPet
             bool outside = garage != null && ParkingGarage.At(me + dir * far) == null;
             float feet = SandFeet.Ground(me);
             float past = outside && feet > 1 ? 1.5f : 0.4f;
-            var land = me + dir * (far + past);
+            var land = me + dir * (far + past); if (AirHouse.At(land) != null) return false;
             if (!FeetOk(me + dir * far, land, out _)) return false;
             h = new Hurdle { From = me, Dir = dir, Near = near, Far = far, Land = land };
             h.Drop = feet - SandFeet.Ground(land);

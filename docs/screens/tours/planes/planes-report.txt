@@ -1,0 +1,102 @@
+PASS 12 planes standing on the lot of 12
+  747: 11 shapes, 31996 triangles, at (1273.00, 0.00, 1754.60)
+  787: 11 shapes, 22372 triangles, at (1342.00, 0.00, 1752.50)
+  737: 11 shapes, 18940 triangles, at (1396.00, 0.00, 1741.60)
+  a320: 11 shapes, 19024 triangles, at (1437.00, 0.00, 1739.70)
+  g650: 9 shapes, 15036 triangles, at (1475.00, 0.00, 1739.40)
+  atr72: 9 shapes, 14328 triangles, at (1509.00, 0.00, 1734.40)
+  e175: 11 shapes, 18592 triangles, at (1527.90, 0.00, 1697.00)
+  kingair: 9 shapes, 12440 triangles, at (1451.00, 0.00, 1644.00)
+  caravan: 9 shapes, 9080 triangles, at (1471.00, 0.00, 1645.65)
+  baron: 5 shapes, 9244 triangles, at (1487.00, 0.00, 1646.65)
+  cj4: 9 shapes, 11320 triangles, at (1517.30, 0.00, 1665.00)
+  sr22: 5 shapes, 8552 triangles, at (1512.62, 0.00, 1641.00)
+PASS cub: ready as you walk up
+PASS cub: the button starts her up
+PASS cub: back on the ground at (1512.78, 0.00, 1639.11)
+PASS a5: ready as you walk up
+PASS a5: the button starts her up
+PASS a5: back on the ground at (1512.62, 0.00, 1638.75)
+PASS sr22: ready as you walk up
+PASS sr22: the button starts her up
+PASS sr22: back on the ground at (1513.80, 0.00, 1637.81)
+PASS kestrel: ready as you walk up
+PASS kestrel: the button starts her up
+PASS kestrel: back on the ground at (1484.04, 0.00, 1647.69)
+PASS baron: ready as you walk up
+PASS baron: the button starts her up
+PASS baron: back on the ground at (1484.05, 0.00, 1647.59)
+PASS kodiak: ready as you walk up
+PASS kodiak: walked in by the steps
+PASS kodiak: stands up onto the floor
+PASS kodiak: has a way to the pilot's seat
+PASS kodiak: the button starts her up
+PASS kodiak: has a door
+PASS kodiak: walked out by the door
+PASS kodiak: back on the ground at (1468.17, 0.00, 1646.70)
+PASS caravan: ready as you walk up
+PASS caravan: walked in by the steps
+PASS caravan: stands up onto the floor
+PASS caravan: has a way to the pilot's seat
+PASS caravan: the button starts her up
+PASS caravan: has a door
+PASS caravan: walked out by the door
+PASS caravan: back on the ground at (1468.11, 0.00, 1646.22)
+PASS dhc6s: ready as you walk up
+PASS dhc6s: walked in by the steps
+PASS dhc6s: stands up onto the floor
+PASS dhc6s: has a way to the pilot's seat
+PASS dhc6s: the button starts her up
+PASS dhc6s: has a door
+PASS dhc6s: walked out by the door
+PASS dhc6s: back on the ground at (1448.04, 0.00, 1646.38)
+PASS pc12: ready as you walk up
+PASS pc12: walked in by the steps
+PASS pc12: stands up onto the floor
+PASS pc12: has a way to the pilot's seat
+PASS pc12: the button starts her up
+PASS pc12: has a door
+PASS pc12: walked out by the door
+PASS pc12: back on the ground at (1448.20, 0.00, 1645.38)
+PASS kingair: ready as you walk up
+PASS kingair: walked in by the steps
+PASS kingair: stands up onto the floor
+PASS kingair: has a way to the pilot's seat
+PASS kingair: the button starts her up
+PASS kingair: has a door
+PASS kingair: walked out by the door
+PASS kingair: back on the ground at (1448.21, 0.00, 1640.40)
+PASS dc3: ready as you walk up
+PASS dc3: walked in by the steps
+PASS dc3: stands up onto the floor
+PASS dc3: has a way to the pilot's seat
+PASS dc3: the button starts her up
+PASS dc3: has a door
+PASS dc3: walked out by the door
+PASS dc3: back on the ground at (1511.96, 0.00, 1735.30)
+PASS sf50: ready as you walk up
+PASS sf50: walked in by the steps
+PASS sf50: stands up onto the floor
+PASS sf50: has a way to the pilot's seat
+PASS sf50: the button starts her up
+PASS sf50: has a door
+PASS sf50: walked out by the door
+PASS sf50: back on the ground at (1512.92, 0.00, 1662.51)
+PASS bought the SR22 for 620000, 1 owned
+PASS leased the 747: 15600000 down, 312000 a day
+PASS a day's payment: 312000
+PASS missed 2, locked
+PASS three missed: she's gone back
+PASS the lot has a 747 again
+PASS stage 1: sr22 (1693.00, 0.00, 748.00), caravan (1693.00, 0.00, 768.00)
+PASS stage 1: the sr22 may stay there
+PASS stage 1: the caravan may stay there
+PASS stage 2: sr22 (1665.00, 0.00, 848.00), caravan (1665.00, 0.00, 868.00)
+PASS stage 2: the sr22 may stay there
+PASS stage 2: the caravan may stay there
+PASS stage 3: sr22 (1640.00, 0.00, 1781.00), caravan (1640.00, 0.00, 1800.00), 737 (1617.87, 0.00, 1625.00)
+PASS stage 3: the sr22 may stay there
+PASS stage 3: the caravan may stay there
+PASS stage 3: the 737 may stay there
+PASS sold the Caravan
+ALL PASS

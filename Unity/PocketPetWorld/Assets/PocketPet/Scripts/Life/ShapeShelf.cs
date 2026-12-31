@@ -241,6 +241,18 @@ namespace PocketPet
         public static int TooLate { get; private set; }
         /// Tests: fetch everything, to lay a picture beside one with only what's in range.
         public static bool Everything;
+        /// Tests: how much of what stands in one part of the map (x and z) is held, and the biggest pieces that are.
+        public static (long held, long all, string big) Weigh(Rect part)
+        {
+            long held = 0, all = 0; var most = new List<(int bytes, string who)>();
+            foreach (var s in shapes)
+            {
+                bool here = false; for (int i = 0; i < s.Users && !here; i++) { var m = users[s.First + i].Mid; here = part.Contains(new Vector2(m.x, m.z)); }
+                if (!here) continue; all += s.Bytes; if (s.Mesh == null) continue; held += s.Bytes; var u = users[s.First]; most.Add((s.Bytes, (u.T != null ? u.T.name : "gone") + " " + (s.Bytes >> 10) + " KB at " + u.Mid.ToString("0") + " size " + (u.Half * 2).ToString("0") + " layer " + u.Layer));
+            }
+            most.Sort((a, b) => b.bytes.CompareTo(a.bytes)); if (most.Count > 8) most.RemoveRange(8, most.Count - 8);
+            return (held, all, string.Join("; ", most.ConvertAll(m => m.who)));
+        }
         /// For the log.
         public static string Word => Total == 0 ? "" : ", town shapes " + (Held >> 20) + " of " + (Total >> 20) + " MB";
 
@@ -276,7 +288,7 @@ namespace PocketPet
                 Bring(clock, back.Count > 0 ? 4 : 2); return;
             }
             back.Clear();       // out on the map again: the look around below asks for what's needed
-            if (farOn || squares.Count > 0) FarTick(at, clock);
+            if (farOn || squares.Count > 0) FarTick(at, cam.fieldOfView, clock);
             bool jump = moved > 40;
             // In a plane you see kilometres, and holding all of that for a cut is a good part of the town.
             if (farOn) spots.Clear(); else if (jump) { if (any) Spot(last); Spot(at); }

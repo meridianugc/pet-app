@@ -1,0 +1,62 @@
+PASS getting up there: aboard the 787
+PASS collapse 1 > Go back there > Kneel down > Something sweet: over with, stars -1.3
+PASS collapse 2 > Ask for a doctor: over with, stars -0.9
+PASS collapse 3 > Turn back: over with, stars -1.3
+PASS collapse 4 > Keep going: over with, stars -2.2
+PASS engine 1 > Start it again: over with, stars -2.7
+PASS engine 2 > Pull the fire handle: over with, stars -2.7
+PASS engine 3 > Shut it down: over with, stars -2.7
+PASS engine 4 > Turn back: over with, stars -2.5
+PASS gun 1 > Go out and talk > Talk > Look at me > What's the name?: over with, stars -1.2
+PASS gun 2 > Rush them > Now!: over with, stars -0.2
+PASS gun 3 > Drop the nose: over with, stars -0.2
+PASS gun 4 > Do as they say: over with, stars -0.2
+PASS smoke 1 > Go and look > Open the oven: over with, stars 0.3
+PASS smoke 2 > Tell them what to do: over with, stars 0.0
+PASS smoke 3 > Turn back: over with, stars 0.4
+PASS pressure 1 > Masks on, dive: over with, stars 0.5
+PASS pressure 2 > Look at the gauges: over with, stars 0.8
+PASS pressure 3 > Find the hole > Block it: over with, stars 1.5
+PASS storm 1 > Straight through: over with, stars 1.6
+PASS storm 2 > Go around: over with, stars 1.6
+PASS storm 3 > Climb over it: over with, stars 2.0
+PASS storm 4 > Turn back: over with, stars 1.6
+PASS baby 1 > Help out > Hold their hand: over with, stars 3.0
+PASS baby 2 > Find a midwife > Hold their hand: over with, stars 4.4
+PASS baby 3 > Turn back: over with, stars 5.0
+PASS baby 4 > Keep going: over with, stars 5.0
+PASS fight 1 > Go and sort it out > Step in > Move one of them: over with, stars 5.7
+PASS fight 2 > Say it on the speaker: over with, stars 6.0
+PASS fight 3 > Bank her hard: over with, stars 6.1
+PASS fight 4 > Leave it: over with, stars 6.1
+PASS fuel 1 > Look at the wing > Look out > Turn back: over with, stars 6.3
+PASS fuel 2 > Close the valve: over with, stars 6.4
+PASS fuel 3 > Push on: over with, stars 6.5
+PASS fuel 4 > Turn back: over with, stars 6.7
+PASS dog 1 > Go and catch it > Kneel and wait: over with, stars 7.5
+PASS dog 2 > Bribe it: over with, stars 7.9
+PASS dog 3 > Let it be: over with, stars 7.5
+PASS stowaway 1 > Go and meet them > Sit down with them > Belt them in: over with, stars 6.8
+PASS stowaway 2 > Have them held: over with, stars 6.0
+PASS stowaway 3 > Count it as a no-show: over with, stars 6.3
+PASS fish 1 > Fly it alone: over with, stars 6.1
+PASS fish 2 > Anybody fly?: over with, stars 6.7
+PASS fish 3 > Turn back: over with, stars 6.8
+PASS note 1 > Search her yourself > Open the panel > Wrap it: over with, stars 7.4
+PASS note 2 > Tell nobody, land: over with, stars 7.2
+PASS note 3 > Bin it: over with, stars 7.4
+PASS ice 1 > Heat on, wait: over with, stars 7.3
+PASS ice 2 > Get lower: over with, stars 7.3
+PASS ice 3 > Get higher: over with, stars 7.5
+PASS ice 4 > Get higher: over with, stars 7.0
+PASS jets 1 > Rock your wings: over with, stars 7.8
+PASS jets 2 > Try the radio: over with, stars 7.8
+PASS jets 3 > Fly on: over with, stars 7.5
+PASS nice 1 > Go faster: over with, stars 8.0
+PASS nice 2 > Race it: over with, stars 8.1
+PASS nice 3 > Rules are rules: over with, stars 8.0
+PASS lamp 1 > Press on: over with, stars 8.0
+PASS lamp 2 > Look out of the window > Look out > Turn back: over with, stars 7.7
+PASS lamp 3 > Turn back: over with, stars 7.4
+59 ways through it
+ALL PASS

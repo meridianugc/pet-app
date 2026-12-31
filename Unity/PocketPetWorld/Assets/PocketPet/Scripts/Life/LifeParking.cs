@@ -59,7 +59,7 @@ namespace PocketPet
                 var g = ParkingGarage.At(p);
                 bool down = false;
                 if (!garageRide && ShopIn == null && Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) { ParkingGarage.FootY = under; down = true; }
-                else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
+                else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : AirHouse.At(p) is AirHouse air ? air.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
                 p.y = ParkingGarage.FootY;
                 if (!Basement.Riding) Basement.Here = down ? Basement.At(p) : null;
                 ParkingGarage.OnFoot = g != null || Basement.Here != null;

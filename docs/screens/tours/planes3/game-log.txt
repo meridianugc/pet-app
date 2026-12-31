@@ -1,0 +1,200 @@
+16:Forcing GfxDevice: OpenGL Core
+17:kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+18-GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+19-Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+20-Vendor:   Mesa
+21-Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+22-GLES:     0
+23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+--
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 995306768
+31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+34-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+35-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+36-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+--
+39:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+40-Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+41-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+42-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+43-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+44-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+45-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+--
+49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+51-Begin MonoManager ReloadAssembly
+52-- Loaded All Assemblies, in  0.081 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
+54-[Physics::Module] Selected backend.
+55-[Physics::Module] Name: PhysX
+--
+70:[PocketPet] Catalog has 624 models.
+71:[PocketPet] Northfield: 301 groves
+72-[nests] bay_fin on roof (x:1337.50, y:163.50, width:40.00, height:21.00) top 11.0 at (1357.50, 11.00, 164.90) yaw 180
+73-[nests] bay_old on roof (x:994.83, y:18.50, width:11.33, height:13.00) top 18.7 at (1000.50, 18.70, 30.10) yaw 0
+74-[nests] palm_strip on roof (x:685.75, y:-632.10, width:28.25, height:18.00) top 9.7 at (712.60, 9.65, -623.10) yaw 90
+75-[nests] palm_surf on roof (x:249.00, y:-632.30, width:10.40, height:11.00) top 7.1 at (254.20, 7.10, -630.90) yaw 180
+76-[nests] pine_main on roof (x:-1432.30, y:309.50, width:17.80, height:13.70) top 7.3 at (-1430.90, 7.30, 316.35) yaw 270
+77-[nests] flats on roof (x:181.20, y:-129.20, width:9.60, height:9.00) top 7.4 at (186.00, 7.40, -121.60) yaw 0
+--
+79:[PocketPet] Groves on open land: 322
+80:[PocketPet] Street paint: 17085 pieces into 722
+81:[PocketPet] Sorted by size: 19540 and 3981
+82:[PocketPet] Spare mesh copies freed: 193 meshes, 0 MB
+83:[PocketPet] Town shapes: 10303 shapes, 599 MB, can come and go; 1342k of 1916k kit triangles are fine; file 634 MB, 17716 written so far. Staying put, used for copies 17 MB, off: Winter Festival 1 MB, off: Jet plate 0 MB, off: Halcyon shutter 0 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+84:[PocketPet] 19:45:01 0 fps of 60, 0% uneven, slowest 0 ms, 2.11 GB used, 0.00 GB left (engine 478 of 644 MB, scripts 214 of 289 MB, graphics 0 MB, town shapes 599 of 599 MB), cool, look 0, home on foot (5, 0, 2)
+85-  processor, ms a frame (longest): physics 11.5 (11) | in scripts: MovesTick 288.0 (288), ControlsTick 248.5 (249), HustleTick 221.8 (222), near and far town 164.6 (165), main street rooms 91.0 (89), shop fronts 70.6 (70), CombatTick 51.5 (52), DayLight 46.6 (47), FlyTick 41.8 (42), ScoreTick 20.0 (20), what's in view 19.6 (20), sidewalks 17.9 (18)
+86:[PocketPet] LAUNCH 39.2 s: 2.3 s before the game's code ran (engine 0.3), 36.9 s building the world, script memory cleaned 614 times. Shared jobs: filling kits (with packing) 12.0 s (3750), packing 2.9 s (23001), mountain cuts 0.5 s (1), saving shapes 0.4 s (23001), to the graphics chip 0.1 s (23001), waiting for the file 0.0 s (17716), waiting for mountain heights 0.0 s (1), waiting for mountain paint 0.0 s (1), waiting for groves 0.0 s (1). Slowest steps: ShapeShelf.Open 3.07, CleanUpWorld 2.71, roads 2.29, WorldEdge 2.20, StreetLife 2.02, PalmShores 2.02, driving screen 1.87, SilverBay 1.78, MountainGround 1.51, BeltwayDressing 1.23, rest 1.18, PineTown 1.05, home, people and screens 0.94, FarPlaces 0.84
+87:[PocketPet] Launch steps: your save 9, home, people and screens 939, SetUpMochi 1, SetUpShower 5, SetUpOutside 0, SetUpPhone 1, road plan 208, PlanOverpasses 3, PlanI10 7, PlanI35 14, PlanDiagonals 36, PlanBeltway 21, PlanI10West 15, I10WestBeltCuts 0, PlanUS287 3, PlanCargo 1, roads 2287, Houses 171, Shops 685, Park 19, GasStation 1, Dealer 4, Willow 143, Highway 7, Flats 152, LoopHighway 64, City 630, Skyline 515, Overpasses 108, boards and billboards 28, StackDressing 6, WorldEdge 2199, HighwayExtras 0, DuneLand 28, CottageLand 54, SilverBay 1779, I10Dressing 224, I35Dressing 123, DiagonalDressing 395, BeltwayDressing 1229, I-10 West road 113, I-10 West piers 480, I-10 West tunnel 10, I10WestDressing 16, US287Dressing 48, PalmShores 2018, Pinecrest heights 1, MountainGround 1514, mountain roads 151, SnowShed 7, Lookouts 15, PassSigns 10, CrystalLake 131, PineTown 1049, PinecrestMountain 247, PinecrestBiz 169, Forest 215, Pinecrest 0, Airport 689, Northfield 286, DragStrip 162, Legends 24, IronHorse 105, DriftPark 127, F1Circuit 369, EastgateField 93, FarPlaces 838, HomeDriveways 4, Lamps 1, street things 751, street names 8, StreetLife 2024, HideBehind 6, town, the rest 1, traffic 33, driving screen 1875, your car 33, SetUpTown 39, SetUpWork 177, SetUpHustles 172, SetUpPeople 210, SetUpCapybaras 40, SetUpCars 345, SetUpGigs 170, SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 375, SetUpMoves 9, SetUpControls 10, SetUpWillow 2, SetUpGarage 88, SetUpGunRoom 103, SetUpSuperCar 14, RestoreOldCars 0, RefreshFleet 2, SetUpLiftRide 11, SetUpStreetSales 1, SetUpFlats 27, SetUpPolice 10, SetUpClub 19, SetUpLounge 1, SetUpCeo 14, SetUpDunes 23, SetUpPalm 56, SetUpPalmLife 30, SetUpPinecrest 28, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 193, SetUpSniper 359, SetUpCooking 5, SetUpAirport 49, SetUpPhoneApps 0, SetUpStrip 10, SetUpSlide 2, SetUpCircuit 0, SetUpGarages 1, SetUpBasements 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 32, SetUpFun 8, SetUpAuto 38, SetUpField 81, SetUpMotoShop 1, SetUpScores 0, SetUpCrowd 35, SetUpStory 2, CleanUpWorld 2715, Wild 15, Bundle 317, Sort 161, MeshDiet 111, ShapeShelf.Open 3068, rest 1178, first pictures 778
+88-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+89-Unloading 4401 unused Assets to reduce memory usage. Loaded Objects now: 366094.
+90-Total: 156.720699 ms (FindLiveObjects: 24.445574 ms CreateObjectMapping: 6.963590 ms MarkObjects: 120.143960 ms  DeleteObjects: 5.167165 ms)
+91-
+92:[PocketPet] DRAWN Together (1 looks a dot), checked in 7477 ms: Together matches (1.0 of 255, 0.3% of dots far off)
+93:[PocketPet] Gun probe: works
+94:[PocketPet] 19:45:18 0 fps of 60, 0% uneven, slowest 0 ms, 2.34 GB used, 0.00 GB left (engine 484 of 662 MB, scripts 118 of 289 MB, graphics 0 MB, town shapes 588 of 599 MB), cool, look 0, home on foot (3, 0, 2)
+95-  processor, ms a frame (longest): drawing 2942.0 (8084), coroutines 2534.0 (7595), updates 404.2 (1062), loading 52.3 (157), late updates 22.3 (63), screen layout 5.7 (9), physics 2.5 (6), screen shapes 1.5 (2), animation 1.1 (3) | in scripts: HustleTick 17.4 (29), SlideTick 16.2 (47), your car 5.6 (5), shop fronts 5.0 (9), gas stations 5.0 (9), ShapeShelf 4.5 (11), DayLight 3.6 (8), main street rooms 3.1 (7), CombatTick 2.9 (8), DoorsTick 2.9 (9), traffic 2.2 (5), switching town parts 2.0 (5)
+96:[PocketPet] World built, holding 2.34 GB (engine 484 of 662 MB, scripts 118 of 289 MB, graphics 0 MB, town shapes 588 of 599 MB)
+97:[PocketPet] 19:45:33 1 fps of 60, 0% uneven, slowest 718 ms, game 484 ms, draw calls 832 ms, graphics chip 0 ms, 2.31 GB used, 0.00 GB left (engine 482 of 664 MB, scripts 118 of 289 MB, graphics 0 MB, town shapes 494 of 599 MB), cool, look 1, home on foot (3, 0, 2)
+98-  processor, ms a frame (longest): drawing 673.0 (1452), updates 10.6 (14), physics 2.8 (6), screen shapes 2.7 (7), screen layout 1.7 (3), late updates 1.3 (2), movers 0.9 (3), animation end 0.3 (2), coroutines 0.2 (3) | in scripts: your car 7.9 (3), traffic 1.4 (5), ShapeShelf 0.8 (2), people 0.3 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+99:[PocketPet] 19:45:48 1 fps of 60, 0% uneven, slowest 730 ms, game 87 ms, draw calls 426 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 481 of 666 MB, scripts 120 of 289 MB, graphics 0 MB, town shapes 438 of 599 MB), cool, look 2, home on foot (3, 0, 2)
+100-  processor, ms a frame (longest): drawing 643.9 (708), updates 10.0 (15), screen shapes 2.8 (4), physics 2.3 (6), screen layout 1.8 (4), late updates 1.2 (2), movers 0.9 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: your car 7.1 (2), traffic 1.2 (4), ShapeShelf 0.7 (1), people 0.3 (0), people late 0.2 (0), street lights 0.2 (0), capybaras 0.1 (0), hands 0.1 (0)
+101:[PocketPet] 19:46:04 1 fps of 60, 0% uneven, slowest 717 ms, game 58 ms, draw calls 446 ms, graphics chip 0 ms, 2.18 GB used, 0.00 GB left (engine 480 of 666 MB, scripts 122 of 289 MB, graphics 0 MB, town shapes 406 of 599 MB), cool, look 2, home on foot (3, 0, 2)
+102-  processor, ms a frame (longest): drawing 642.5 (692), updates 9.7 (15), screen shapes 2.9 (9), physics 2.8 (9), screen layout 1.7 (5), late updates 1.3 (4), movers 0.9 (2), animation end 0.2 (0), animation 0.2 (0) | in scripts: your car 7.1 (3), traffic 1.1 (1), ShapeShelf 0.8 (3), people 0.3 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+103:[PocketPet] 19:46:19 1 fps of 60, 0% uneven, slowest 730 ms, game 56 ms, draw calls 447 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 480 of 666 MB, scripts 123 of 289 MB, graphics 0 MB, town shapes 384 of 599 MB), cool, look 2, home on foot (3, 0, 2)
+104-  processor, ms a frame (longest): drawing 630.1 (704), updates 10.3 (15), screen shapes 2.8 (4), physics 2.2 (6), screen layout 1.8 (3), late updates 1.1 (1), movers 0.8 (1), animation end 0.2 (0), coroutines 0.2 (4) | in scripts: your car 7.6 (3), traffic 1.1 (1), ShapeShelf 0.7 (1), people 0.3 (0), people late 0.2 (0), street lights 0.2 (0), capybaras 0.1 (0), hands 0.1 (0)
+105:[PocketPet] 19:46:35 1 fps of 60, 0% uneven, slowest 707 ms, game 107 ms, draw calls 477 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 492 of 698 MB, scripts 200 of 218 MB, graphics 0 MB, town shapes 422 of 599 MB), cool, look 2, home on foot (1452, 0, 1727)
+106-  processor, ms a frame (longest): drawing 539.6 (1380), updates 71.4 (641), coroutines 30.8 (512), late updates 4.2 (70), screen layout 2.4 (5), screen shapes 2.0 (3), movers 1.2 (4), physics 1.1 (4), animation end 0.3 (3) | in scripts: MovesTick 26.8 (576), FlyTick 22.3 (152), HustleTick 9.6 (31), your car 6.8 (0), main street rooms 3.7 (24), ScoreTick 3.6 (10), ShapeShelf 3.5 (65), gas stations 2.6 (14), shop fronts 2.4 (6), DayLight 1.6 (11), DoorsTick 1.0 (6), traffic 1.0 (1)
+107:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+108:[PocketPet] 19:46:50 3 fps of 60, 0% uneven, slowest 854 ms, game 95 ms, draw calls 398 ms, graphics chip 0 ms, 2.25 GB used, 0.00 GB left (engine 488 of 714 MB, scripts 206 of 247 MB, graphics 0 MB, town shapes 333 of 599 MB), cool, look 2, home on foot (1447, 0, 1727)
+109-  processor, ms a frame (longest): drawing 329.3 (708), updates 44.8 (396), coroutines 42.9 (403), screen layout 1.9 (6), screen shapes 1.7 (2), late updates 1.4 (2), movers 0.8 (4), physics 0.6 (2), animation end 0.2 (0) | in scripts: ControlsTick 19.0 (346), your car 6.7 (1), FlyTick 5.9 (202), ScoreTick 4.0 (20), HustleTick 1.4 (2), DoorsTick 1.3 (32), traffic 1.0 (2), sidewalks 1.0 (1), MovesTick 0.8 (5), ShapeShelf 0.7 (2), Needs 0.6 (4), camera 0.4 (1)
+110-Can not play a disabled audio source
+111:[PocketPet] 19:47:06 3 fps of 60, 0% uneven, slowest 702 ms, game 52 ms, draw calls 293 ms, graphics chip 0 ms, 2.17 GB used, 0.00 GB left (engine 506 of 714 MB, scripts 224 of 252 MB, graphics 0 MB, town shapes 222 of 599 MB), cool, look 2, home on foot (1448, 0, 1727)
+112-  processor, ms a frame (longest): drawing 258.7 (429), coroutines 27.6 (337), updates 20.2 (307), screen layout 2.0 (6), screen shapes 1.9 (6), late updates 1.2 (4), movers 0.7 (1), physics 0.6 (2), animation end 0.1 (0) | in scripts: ControlsTick 6.7 (291), your car 6.3 (2), FlyTick 5.6 (174), HustleTick 1.3 (2), traffic 1.0 (4), sidewalks 0.9 (2), ShapeShelf 0.8 (3), Needs 0.6 (1), ScoreTick 0.6 (19), DayLight 0.4 (2), near and far town 0.3 (0), CombatTick 0.2 (0)
+113:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+114-Can not play a disabled audio source
+115-Can not play a disabled audio source
+116:[PocketPet] 19:47:21 3 fps of 60, 0% uneven, slowest 890 ms, game 73 ms, draw calls 372 ms, graphics chip 0 ms, 2.13 GB used, 0.00 GB left (engine 488 of 714 MB, scripts 218 of 247 MB, graphics 0 MB, town shapes 155 of 599 MB), cool, look 2, home on foot (1447, 0, 1727)
+117-  processor, ms a frame (longest): drawing 335.1 (712), updates 34.2 (260), coroutines 32.6 (386), screen layout 2.5 (7), screen shapes 2.2 (6), late updates 1.6 (5), movers 1.1 (10), physics 0.7 (3), animation end 0.2 (0) | in scripts: FlyTick 13.4 (239), your car 8.5 (39), HustleTick 1.5 (3), traffic 1.1 (5), sidewalks 1.0 (1), MovesTick 1.0 (3), ShapeShelf 0.7 (4), ControlsTick 0.7 (23), DoorsTick 0.6 (5), camera 0.5 (1), Needs 0.4 (2), near and far town 0.3 (1)
+118-Can not play a disabled audio source
+119-Can not play a disabled audio source
+120-Can not play a disabled audio source
+121-Can not play a disabled audio source
+122-Can not play a disabled audio source
+--
+139:[PocketPet] 19:47:36 3 fps of 60, 0% uneven, slowest 658 ms, game 36 ms, draw calls 301 ms, graphics chip 0 ms, 2.06 GB used, 0.00 GB left (engine 486 of 714 MB, scripts 223 of 247 MB, graphics 0 MB, town shapes 126 of 599 MB), cool, look 2, home on foot (1415, 0, 1720)
+140-  processor, ms a frame (longest): drawing 299.1 (358), updates 12.0 (15), screen layout 2.0 (3), screen shapes 1.7 (2), late updates 1.0 (2), movers 0.9 (4), physics 0.6 (2), animation end 0.2 (0), animation 0.1 (0) | in scripts: your car 6.3 (1), Needs 1.4 (2), HustleTick 1.4 (2), sidewalks 1.0 (1), traffic 0.9 (1), ShapeShelf 0.6 (1), near and far town 0.3 (1), DayLight 0.3 (1), CombatTick 0.2 (0), people 0.2 (0), people late 0.1 (0), street lights 0.1 (0)
+141-Can not play a disabled audio source
+142-Can not play a disabled audio source
+143:[PocketPet] 19:47:51 2 fps of 60, 0% uneven, slowest 792 ms, game 65 ms, draw calls 366 ms, graphics chip 0 ms, 2.08 GB used, 0.00 GB left (engine 486 of 714 MB, scripts 253 of 262 MB, graphics 0 MB, town shapes 117 of 599 MB), cool, look 2, home on foot (1406, 0, 1728)
+144-  processor, ms a frame (longest): drawing 348.4 (460), updates 34.4 (271), screen layout 2.3 (6), screen shapes 2.0 (5), late updates 1.5 (5), movers 0.9 (2), physics 0.6 (3), coroutines 0.3 (3), animation end 0.2 (1) | in scripts: FlyTick 18.6 (258), your car 7.4 (4), HustleTick 1.7 (5), sidewalks 1.1 (2), traffic 1.1 (4), MovesTick 1.1 (4), ControlsTick 1.0 (19), DoorsTick 0.6 (6), camera 0.6 (4), ShapeShelf 0.5 (1), ScoreTick 0.5 (15), Needs 0.4 (2)
+145-Can not play a disabled audio source
+146-Can not play a disabled audio source
+147-Can not play a disabled audio source
+148-Can not play a disabled audio source
+149-Can not play a disabled audio source
+--
+168:[PocketPet] 19:48:07 3 fps of 60, 0% uneven, slowest 700 ms, game 37 ms, draw calls 290 ms, graphics chip 0 ms, 2.09 GB used, 0.00 GB left (engine 487 of 714 MB, scripts 118 of 262 MB, graphics 0 MB, town shapes 143 of 599 MB), cool, look 2, home on foot (1367, 0, 1720)
+169-  processor, ms a frame (longest): drawing 285.3 (350), updates 12.2 (17), screen layout 2.2 (6), screen shapes 2.1 (7), late updates 1.4 (4), movers 0.9 (4), physics 0.5 (2), animation end 0.2 (1), animation 0.1 (0) | in scripts: your car 6.2 (2), HustleTick 1.4 (2), Needs 1.4 (3), sidewalks 1.0 (1), ShapeShelf 1.0 (4), traffic 1.0 (3), DayLight 0.3 (2), near and far town 0.3 (1), CombatTick 0.2 (0), people 0.2 (0), people late 0.1 (0), street lights 0.1 (0)
+170-Can not play a disabled audio source
+171-Can not play a disabled audio source
+172-Can not play a disabled audio source
+173:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+174:[PocketPet] 19:48:22 3 fps of 60, 0% uneven, slowest 870 ms, game 75 ms, draw calls 358 ms, graphics chip 0 ms, 2.05 GB used, 0.00 GB left (engine 489 of 698 MB, scripts 214 of 219 MB, graphics 0 MB, town shapes 119 of 599 MB), cool, look 2, home on foot (1408, 0, 1728)
+175-  processor, ms a frame (longest): drawing 341.4 (712), updates 32.3 (251), coroutines 11.6 (124), screen layout 2.5 (8), screen shapes 2.0 (5), late updates 1.5 (5), movers 1.0 (4), physics 0.6 (2), animation end 0.2 (0) | in scripts: FlyTick 16.4 (224), your car 9.0 (64), HustleTick 1.5 (8), traffic 1.0 (4), sidewalks 0.9 (1), MovesTick 0.9 (2), DoorsTick 0.6 (5), camera 0.5 (1), ControlsTick 0.5 (16), ShapeShelf 0.4 (1), Needs 0.4 (2), near and far town 0.3 (0)
+176-Can not play a disabled audio source
+177-Can not play a disabled audio source
+178-Can not play a disabled audio source
+179-Can not play a disabled audio source
+180-Can not play a disabled audio source
+--
+191:[PocketPet] 19:48:37 3 fps of 60, 0% uneven, slowest 679 ms, game 41 ms, draw calls 316 ms, graphics chip 0 ms, 1.99 GB used, 0.00 GB left (engine 493 of 698 MB, scripts 115 of 226 MB, graphics 0 MB, town shapes 125 of 599 MB), cool, look 2, home on foot (1406, 0, 1727)
+192-  processor, ms a frame (longest): drawing 311.0 (396), updates 15.0 (61), screen layout 3.1 (7), screen shapes 2.6 (8), late updates 1.3 (5), movers 1.1 (4), physics 0.5 (1), animation 0.3 (3), animation end 0.2 (0) | in scripts: your car 6.4 (1), FlyTick 3.1 (56), HustleTick 1.4 (5), Needs 1.1 (2), ControlsTick 1.0 (25), traffic 1.0 (2), sidewalks 0.8 (1), ShapeShelf 0.8 (4), near and far town 0.4 (3), DayLight 0.3 (2), people 0.2 (0), CombatTick 0.2 (0)
+193-Can not play a disabled audio source
+194-Can not play a disabled audio source
+195:[PocketPet] 19:48:52 3 fps of 60, 0% uneven, slowest 803 ms, game 56 ms, draw calls 377 ms, graphics chip 0 ms, 2.03 GB used, 0.00 GB left (engine 487 of 698 MB, scripts 137 of 227 MB, graphics 0 MB, town shapes 120 of 599 MB), cool, look 2, home on foot (1354, 0, 1729)
+196-  processor, ms a frame (longest): drawing 358.7 (417), updates 29.1 (309), screen shapes 2.8 (6), screen layout 2.7 (6), late updates 1.8 (9), movers 1.3 (4), physics 0.7 (2), animation 0.2 (3), animation end 0.2 (0) | in scripts: FlyTick 10.6 (290), your car 7.2 (3), HustleTick 3.9 (14), sidewalks 3.5 (13), traffic 1.0 (1), MovesTick 0.9 (4), ShapeShelf 0.8 (8), ControlsTick 0.7 (23), DoorsTick 0.7 (6), camera 0.5 (1), Needs 0.4 (2), DayLight 0.4 (4)
+197-Can not play a disabled audio source
+198-Can not play a disabled audio source
+199-Can not play a disabled audio source
+200-Can not play a disabled audio source
+201-Can not play a disabled audio source
+--
+219:[PocketPet] 19:49:08 2 fps of 60, 0% uneven, slowest 711 ms, game 44 ms, draw calls 302 ms, graphics chip 0 ms, 2.02 GB used, 0.00 GB left (engine 489 of 698 MB, scripts 141 of 227 MB, graphics 0 MB, town shapes 142 of 599 MB), cool, look 2, home on foot (1313, 0, 1723)
+220-  processor, ms a frame (longest): drawing 292.0 (375), updates 16.1 (30), screen layout 2.7 (6), screen shapes 2.4 (8), late updates 1.9 (8), movers 1.2 (5), physics 0.6 (2), animation end 0.2 (3), animation 0.1 (0) | in scripts: your car 7.4 (15), HustleTick 3.7 (9), sidewalks 3.2 (8), Needs 1.6 (2), ShapeShelf 1.3 (8), traffic 1.0 (1), near and far town 0.3 (1), DayLight 0.3 (1), people 0.3 (3), people late 0.3 (3), CombatTick 0.2 (0), street lights 0.1 (0)
+221-Can not play a disabled audio source
+222-Can not play a disabled audio source
+223:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+224-Can not play a disabled audio source
+225:[PocketPet] 19:49:23 2 fps of 60, 0% uneven, slowest 805 ms, game 94 ms, draw calls 367 ms, graphics chip 0 ms, 2.01 GB used, 0.00 GB left (engine 489 of 698 MB, scripts 216 of 237 MB, graphics 0 MB, town shapes 120 of 599 MB), cool, look 2, home on foot (1354, 0, 1730)
+226-  processor, ms a frame (longest): drawing 335.3 (562), updates 47.8 (442), coroutines 11.1 (73), late updates 3.7 (56), screen layout 3.3 (9), screen shapes 2.4 (6), movers 1.1 (4), physics 0.7 (6), animation end 0.2 (0) | in scripts: FlyTick 28.9 (413), your car 6.9 (9), HustleTick 5.6 (52), sidewalks 5.1 (49), MovesTick 1.2 (7), ControlsTick 1.2 (23), traffic 1.0 (1), club people 0.7 (24), ShapeShelf 0.7 (3), DoorsTick 0.6 (6), camera 0.5 (1), Needs 0.4 (2)
+227-Can not play a disabled audio source
+228-Can not play a disabled audio source
+229-Can not play a disabled audio source
+230-Can not play a disabled audio source
+231-Can not play a disabled audio source
+--
+248:[PocketPet] 19:49:38 3 fps of 60, 0% uneven, slowest 701 ms, game 43 ms, draw calls 296 ms, graphics chip 0 ms, 2.03 GB used, 0.00 GB left (engine 488 of 698 MB, scripts 224 of 243 MB, graphics 0 MB, town shapes 140 of 599 MB), cool, look 2, home on foot (1317, 0, 1723)
+249-  processor, ms a frame (longest): drawing 286.9 (362), updates 15.7 (24), screen layout 2.6 (6), screen shapes 2.4 (6), late updates 1.3 (3), movers 0.9 (4), physics 0.6 (2), animation end 0.2 (0), animation 0.1 (0) | in scripts: your car 6.8 (3), HustleTick 4.2 (12), sidewalks 3.7 (12), Needs 1.5 (2), traffic 1.0 (1), ShapeShelf 0.9 (3), DayLight 0.4 (1), near and far town 0.3 (0), people 0.2 (0), CombatTick 0.2 (0), people late 0.1 (0), street lights 0.1 (0)
+250-Can not play a disabled audio source
+251-Can not play a disabled audio source
+252-Can not play a disabled audio source
+253-Can not play a disabled audio source
+254:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+255:[PocketPet] 19:49:53 2 fps of 60, 0% uneven, slowest 805 ms, game 102 ms, draw calls 373 ms, graphics chip 0 ms, 2.07 GB used, 0.00 GB left (engine 489 of 698 MB, scripts 220 of 238 MB, graphics 0 MB, town shapes 121 of 599 MB), cool, look 2, home on foot (1360, 0, 1730)
+256-  processor, ms a frame (longest): drawing 323.7 (490), updates 54.9 (431), coroutines 11.7 (77), screen layout 3.1 (12), screen shapes 2.5 (5), late updates 2.0 (5), movers 1.2 (4), physics 0.6 (1), animation 0.2 (2) | in scripts: FlyTick 35.6 (402), your car 8.0 (9), HustleTick 4.9 (40), sidewalks 4.5 (39), traffic 1.1 (2), MovesTick 1.0 (7), ControlsTick 0.9 (17), ShapeShelf 0.8 (4), camera 0.6 (4), DoorsTick 0.6 (5), Needs 0.3 (2), DayLight 0.3 (2)
+257-Can not play a disabled audio source
+258:[PocketPet] 19:50:08 4 fps of 60, 0% uneven, slowest 724 ms, game 44 ms, draw calls 293 ms, graphics chip 0 ms, 2.05 GB used, 0.00 GB left (engine 489 of 698 MB, scripts 229 of 245 MB, graphics 0 MB, town shapes 152 of 599 MB), cool, look 2, home on foot (1355, 0, 1730)
+259-  processor, ms a frame (longest): drawing 287.6 (385), updates 17.4 (44), screen layout 2.9 (7), screen shapes 2.7 (6), late updates 1.5 (5), movers 1.2 (4), physics 0.7 (3), animation 0.2 (2), animation end 0.2 (0) | in scripts: your car 6.7 (6), HustleTick 5.6 (22), sidewalks 5.1 (21), traffic 1.1 (5), ShapeShelf 1.0 (4), Needs 0.8 (2), ControlsTick 0.6 (26), DayLight 0.4 (3), near and far town 0.3 (0), people 0.3 (3), MovesTick 0.2 (2), CombatTick 0.2 (0)
+260:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+261:[PocketPet] 19:50:24 2 fps of 60, 0% uneven, slowest 807 ms, game 80 ms, draw calls 355 ms, graphics chip 0 ms, 2.05 GB used, 0.00 GB left (engine 491 of 698 MB, scripts 223 of 236 MB, graphics 0 MB, town shapes 120 of 599 MB), cool, look 2, home on foot (1359, 0, 1729)
+262-  processor, ms a frame (longest): drawing 325.5 (531), updates 46.0 (412), coroutines 10.4 (77), screen layout 2.5 (6), screen shapes 2.3 (5), late updates 1.4 (5), movers 1.2 (7), physics 0.6 (4), animation 0.2 (1) | in scripts: FlyTick 25.8 (389), your car 8.2 (6), HustleTick 6.0 (23), sidewalks 5.5 (18), traffic 1.3 (9), DoorsTick 0.8 (15), MovesTick 0.8 (6), ShapeShelf 0.6 (4), ControlsTick 0.6 (18), near and far town 0.5 (6), camera 0.4 (1), people 0.4 (6)
+263-Can not play a disabled audio source
+264:[PocketPet] 19:50:39 3 fps of 60, 0% uneven, slowest 703 ms, game 57 ms, draw calls 320 ms, graphics chip 0 ms, 2.01 GB used, 0.00 GB left (engine 493 of 698 MB, scripts 137 of 236 MB, graphics 0 MB, town shapes 128 of 599 MB), cool, look 2, home on foot (1355, 0, 1729)
+265-  processor, ms a frame (longest): drawing 299.5 (402), updates 19.4 (47), screen layout 2.8 (10), screen shapes 2.5 (6), late updates 1.3 (4), movers 1.1 (5), physics 0.6 (1), animation end 0.2 (2), animation 0.2 (3) | in scripts: your car 8.4 (4), HustleTick 5.9 (12), sidewalks 5.5 (12), FlyTick 1.2 (48), traffic 1.1 (4), Needs 0.8 (5), ShapeShelf 0.8 (4), ControlsTick 0.6 (24), near and far town 0.3 (1), DayLight 0.3 (2), MovesTick 0.3 (3), people 0.2 (1)
+266-Can not play a disabled audio source
+267:[PocketPet] 19:50:54 3 fps of 60, 0% uneven, slowest 875 ms, game 74 ms, draw calls 373 ms, graphics chip 0 ms, 2.06 GB used, 0.00 GB left (engine 490 of 714 MB, scripts 159 of 274 MB, graphics 0 MB, town shapes 126 of 599 MB), cool, look 2, home on foot (1287, 0, 1727)
+268-  processor, ms a frame (longest): drawing 349.3 (415), updates 49.4 (546), screen layout 2.5 (6), screen shapes 2.2 (5), late updates 2.1 (11), movers 1.0 (4), physics 0.6 (2), coroutines 0.3 (6), animation end 0.2 (0) | in scripts: FlyTick 21.8 (532), HustleTick 9.8 (22), your car 9.3 (3), sidewalks 9.2 (22), ControlsTick 1.3 (24), ShapeShelf 1.2 (10), traffic 1.1 (2), MovesTick 1.0 (4), DayLight 0.7 (3), DoorsTick 0.7 (10), camera 0.5 (1), near and far town 0.3 (1)
+269:[PocketPet] 19:51:09 3 fps of 60, 0% uneven, slowest 693 ms, game 48 ms, draw calls 307 ms, graphics chip 0 ms, 2.08 GB used, 0.00 GB left (engine 486 of 714 MB, scripts 160 of 274 MB, graphics 0 MB, town shapes 135 of 599 MB), cool, look 2, home on foot (1287, 0, 1727)
+270-  processor, ms a frame (longest): drawing 293.6 (369), updates 20.1 (83), screen shapes 2.7 (6), screen layout 2.3 (5), movers 1.5 (7), late updates 1.3 (5), physics 0.7 (3), animation end 0.2 (0), animation 0.1 (0) | in scripts: HustleTick 9.1 (54), sidewalks 8.6 (54), your car 6.8 (4), traffic 1.2 (9), ShapeShelf 1.0 (4), Needs 0.7 (1), DayLight 0.4 (5), near and far town 0.3 (1), CombatTick 0.2 (0), people 0.2 (0), people late 0.1 (0), street lights 0.1 (0)
+271:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+272:[PocketPet] 19:51:25 2 fps of 60, 0% uneven, slowest 883 ms, game 102 ms, draw calls 360 ms, graphics chip 0 ms, 2.10 GB used, 0.00 GB left (engine 489 of 714 MB, scripts 241 of 256 MB, graphics 0 MB, town shapes 123 of 599 MB), cool, look 2, home on foot (1290, 0, 1732)
+273-  processor, ms a frame (longest): drawing 325.4 (758), updates 59.4 (511), coroutines 10.3 (81), screen layout 2.5 (6), screen shapes 2.4 (6), late updates 1.7 (5), movers 1.1 (5), physics 0.5 (1), animation end 0.3 (3) | in scripts: FlyTick 41.9 (495), your car 7.7 (13), HustleTick 4.3 (23), sidewalks 3.8 (23), traffic 1.1 (4), MovesTick 0.9 (2), ShapeShelf 0.7 (1), DoorsTick 0.6 (5), ControlsTick 0.5 (18), camera 0.5 (1), DayLight 0.3 (2), near and far town 0.3 (0)
+274-Can not play a disabled audio source
+275-Can not play a disabled audio source
+276-Can not play a disabled audio source
+277-Can not play a disabled audio source
+278-Can not play a disabled audio source
+--
+294:[PocketPet] 19:51:40 3 fps of 60, 0% uneven, slowest 743 ms, game 41 ms, draw calls 302 ms, graphics chip 0 ms, 2.10 GB used, 0.00 GB left (engine 492 of 714 MB, scripts 250 of 261 MB, graphics 0 MB, town shapes 153 of 599 MB), cool, look 2, home on foot (1254, 0, 1726)
+295-  processor, ms a frame (longest): drawing 295.0 (397), updates 14.1 (49), screen layout 2.2 (6), screen shapes 2.1 (6), late updates 1.7 (4), movers 1.2 (4), physics 0.6 (2), animation end 0.2 (2), animation 0.1 (1) | in scripts: your car 6.5 (4), HustleTick 2.0 (28), sidewalks 1.6 (28), Needs 1.3 (2), ShapeShelf 1.3 (4), traffic 0.9 (1), ControlsTick 0.4 (16), DayLight 0.4 (2), near and far town 0.3 (0), CombatTick 0.2 (0), people 0.2 (0), people late 0.1 (0)
+296-Can not play a disabled audio source
+297-Can not play a disabled audio source
+298-Can not play a disabled audio source
+299-Can not play a disabled audio source
+300-Can not play a disabled audio source
+301:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+302:[PocketPet] 19:51:55 2 fps of 60, 0% uneven, slowest 873 ms, game 82 ms, draw calls 365 ms, graphics chip 0 ms, 2.08 GB used, 0.00 GB left (engine 492 of 714 MB, scripts 195 of 242 MB, graphics 0 MB, town shapes 124 of 599 MB), cool, look 2, home on foot (1292, 0, 1731)
+303-  processor, ms a frame (longest): drawing 324.2 (545), updates 46.4 (469), coroutines 12.3 (108), screen layout 2.4 (7), screen shapes 2.0 (5), late updates 2.0 (10), movers 1.6 (25), physics 0.7 (2), animation 0.2 (3) | in scripts: FlyTick 30.9 (439), your car 9.2 (24), ShapeShelf 1.1 (9), traffic 1.0 (1), MovesTick 0.8 (3), HustleTick 0.7 (4), DoorsTick 0.6 (5), camera 0.5 (4), ControlsTick 0.5 (16), near and far town 0.5 (4), Needs 0.4 (2), DayLight 0.3 (1)
+304-Can not play a disabled audio source
+305-Can not play a disabled audio source
+306-Can not play a disabled audio source
+307-Can not play a disabled audio source
+308-Can not play a disabled audio source
+--
+322:[PocketPet] 19:52:11 3 fps of 60, 0% uneven, slowest 690 ms, game 50 ms, draw calls 303 ms, graphics chip 0 ms, 2.06 GB used, 0.00 GB left (engine 492 of 714 MB, scripts 202 of 242 MB, graphics 0 MB, town shapes 135 of 599 MB), cool, look 2, home on foot (1258, 0, 1726)
+323-  processor, ms a frame (longest): drawing 311.2 (481), updates 12.4 (37), screen shapes 3.1 (6), screen layout 2.8 (6), late updates 1.6 (4), movers 1.3 (4), physics 0.5 (1), animation end 0.2 (0), animation 0.1 (0) | in scripts: your car 6.5 (3), Needs 1.4 (2), ShapeShelf 1.1 (4), traffic 1.0 (1), HustleTick 0.5 (1), ControlsTick 0.5 (20), near and far town 0.3 (0), MovesTick 0.3 (3), DayLight 0.3 (1), CombatTick 0.2 (0), people 0.2 (0), people late 0.1 (0)
+324-Can not play a disabled audio source
+325-Can not play a disabled audio source
+326-Can not play a disabled audio source
+327-Can not play a disabled audio source
+328-Can not play a disabled audio source
+--
+331:[PocketPet] Beyond the map: 321 pieces of land, 1164k points, 6156 far trees, 294 groves, 11 farms, 287 bales
+332:[PocketPet] 19:52:26 2 fps of 60, 0% uneven, slowest 875 ms, game 73 ms, draw calls 357 ms, graphics chip 0 ms, 2.07 GB used, 0.00 GB left (engine 492 of 698 MB, scripts 215 of 246 MB, graphics 0 MB, town shapes 122 of 599 MB), cool, look 2, home on foot (1290, 0, 1734)
+333-  processor, ms a frame (longest): drawing 337.3 (474), updates 37.7 (349), coroutines 10.8 (81), screen layout 3.7 (19), screen shapes 2.9 (18), late updates 1.7 (11), movers 0.9 (2), physics 0.7 (3), animation end 0.3 (3) | in scripts: FlyTick 21.9 (283), your car 8.5 (18), traffic 1.5 (13), Needs 0.7 (2), MovesTick 0.7 (1), ControlsTick 0.6 (20), people 0.5 (10), HustleTick 0.5 (1), ShapeShelf 0.5 (1), DoorsTick 0.5 (7), camera 0.3 (1), near and far town 0.3 (1)
+334-Can not play a disabled audio source
+335-Can not play a disabled audio source
