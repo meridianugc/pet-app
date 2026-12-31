@@ -262,7 +262,7 @@ namespace PocketPet
         {
             if (crafts.Count == 0) return;
             float dt = Time.deltaTime;
-            BikesTick(dt);
+            BikesTick(dt); YourBoatsTick();
             // The wetsuit rider on whatever you're driving from the marina.
             foreach (var c in crafts)
             {

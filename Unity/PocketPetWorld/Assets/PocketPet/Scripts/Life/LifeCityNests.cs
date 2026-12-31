@@ -42,11 +42,13 @@ namespace PocketPet
             foreach (var n in cityNests) if (n.Land == null) PlaceCityNest(n);
         }
 
-        float cityNestAt;
+        float cityNestAt; IEnumerator<int> nestWork;
 
         void CityNestTick()
         {
             if (Time.time < cityNestAt) return;
+            // One nest at a time, a few roofs a picture: all of a city in one go held the game for a second (TestFlight 462 and 468).
+            if (nestWork != null) { var clock = System.Diagnostics.Stopwatch.StartNew(); while (clock.Elapsed.TotalMilliseconds < 1.5) if (!nestWork.MoveNext()) { nestWork = null; break; } return; }
             cityNestAt = Time.time + 2;
             var here = Abroad.Here;
             foreach (var n in cityNests)
@@ -56,8 +58,7 @@ namespace PocketPet
                 if (n.P != null && !n.Checked) CheckNestRoof(n);
                 if (n.P != null || Time.time < n.NextTry) continue;
                 if (n.Land == null ? here != null : here == null || here.Id != n.Land || !here.Built) continue;
-                PlaceCityNest(n);
-                n.NextTry = Time.time + 8;
+                n.NextTry = Time.time + 8; nestWork = PlaceNestSteps(n); cityNestAt = 0; return;
             }
         }
 
@@ -119,23 +120,26 @@ namespace PocketPet
 
         /// Pick the best roof: about the right height, room to lie down, a street right below one edge, and
         /// another roof close enough to jump to.
-        void PlaceCityNest(CityNest n)
+        void PlaceCityNest(CityNest n) { var steps = PlaceNestSteps(n); while (steps.MoveNext()) { } }
+
+        IEnumerator<int> PlaceNestSteps(CityNest n)
         {
             var roofs = new List<(Rect foot, float top, Transform under)>(NestRoofsOf(n.Land));
-            if (roofs.Count == 0) return;
+            if (roofs.Count == 0) yield break;
             float bestScore = -1e9f; (Rect foot, float top, Transform under) best = default; Vector3 bestAt = default; float bestYaw = 0, bestStreet = 10;
             int[] why = new int[5]; var seen = new HashSet<string>(); float hLo = 1e9f, hHi = -1e9f;
             foreach (var r in roofs)
             {
                 var f = r.foot;
                 if (f.width < 5 || f.height < 5 || f.width > 70 || f.height > 70 || n.Bad.Contains(f)) { why[0]++; continue; }
+                string dn = NestDistrict(n.Land, new Vector3(f.center.x, 0, f.center.y));
+                if (!n.In(dn)) { why[2]++; if (seen.Count < 4) seen.Add(dn); continue; }
+                yield return 0;
                 // Abroad the ground under a roof can be a deck or a bridge: look down from just under the roof.
                 float ground = Town.GroundY(f.center.x, f.center.y, n.Land == null ? 0 : r.top - 1);
                 float high = r.top - ground;
                 hLo = Mathf.Min(hLo, high); hHi = Mathf.Max(hHi, high);
                 if (high < n.Lo || high > n.Hi) { why[1]++; continue; }
-                string dn = NestDistrict(n.Land, new Vector3(f.center.x, 0, f.center.y));
-                if (!n.In(dn)) { why[2]++; if (seen.Count < 4) seen.Add(dn); continue; }
                 // Another nest of ours too close by: spread them out.
                 bool near = false;
                 foreach (var o in cityNests) if (o != n && o.P != null && (new Vector2(o.P.Roof.x, o.P.Roof.z) - f.center).magnitude < 90) near = true;
@@ -157,8 +161,9 @@ namespace PocketPet
             if (bestScore < -1e8f)
             {
                 if (!string.IsNullOrEmpty(OnlyShots)) Debug.Log("[nests] " + n.Id + " no roof yet: " + roofs.Count + " roofs, size " + why[0] + ", height " + why[1] + " (" + hLo.ToString("0") + "-" + hHi.ToString("0") + " m), district " + why[2] + " (" + string.Join(", ", seen) + "), near " + why[3] + ", street " + why[4]);
-                return;
+                yield break;
             }
+            if (best.under == null) yield break;      // that piece of the map came down meanwhile
             var fwd = Quaternion.Euler(0, bestYaw, 0) * Vector3.forward;
             var roof = new Vector3(bestAt.x, best.top, bestAt.z) - fwd * 1.4f;
             var stand = roof - fwd * 1.6f;

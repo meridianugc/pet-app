@@ -283,12 +283,12 @@ namespace PocketPet
         IEnumerator IntoLodge()
         {
             var door = Shore(-4072, 7060.6f); skyFoot = Spot(Shore(-4072, 7062.4f), 0.5f, false); Goal("door", "Go in through the front door", skyFoot, "High Lonesome"); goalAt = skyFoot; pilot = Pilot.None; OnlySky("lodge"); bool near = false;
-            while (true) { near = !InCar && FarFrom(door) < 3.2f; if (sky.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); do sky.BuildSome(); while (sky.Unfinished && clock.Elapsed.TotalMilliseconds < (near ? 30 : 3)); } if (near && !sky.Unfinished && !Hud.Busy) break; yield return null; } sky.Exit.Acts.Clear(); sky.LodgeMap.Acts.Clear(); ClearWaypoint(false, true); StepOver(sky, 1.4f, 2.2f, 90); gunOut = false; yield return null;
+            while (true) { near = !InCar && FarFrom(door) < 3.2f; if (skyRoom.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); do skyRoom.BuildSome(); while (skyRoom.Unfinished && clock.Elapsed.TotalMilliseconds < (near ? 30 : 3)); } if (near && !skyRoom.Unfinished && !Hud.Busy) break; yield return null; } skyRoom.Exit.Acts.Clear(); skyRoom.LodgeMap.Acts.Clear(); ClearWaypoint(false, true); StepOver(skyRoom, 1.4f, 2.2f, 90); gunOut = false; yield return null;
         }
 
         IEnumerator LoneHall()
         {
-            Storm(0.7f); yield return IntoLodge(); var w = sky; bool took = false, out_ = false; w.Exit.Add(new Act { Name = "Back out into the snow", Door = true, Minutes = 0, Blocked = s => !took ? "Not yet" : null, OnDone = l => out_ = true });
+            Storm(0.7f); yield return IntoLodge(); var w = skyRoom; bool took = false, out_ = false; w.Exit.Add(new Act { Name = "Back out into the snow", Door = true, Minutes = 0, Blocked = s => !took ? "Not yet" : null, OnDone = l => out_ = true });
             w.LodgeMap.Add(new Act { Name = "Take the book off the map", Minutes = 2, Anim = "pickup", Loop = false, Line = "Handwritten. All of it.", Blocked = s => took ? "You have it" : StoryLoud ? "Not while they're shooting" : null, OnDone = l => took = true });
             (float x, float z)[] posts = { (10, 14), (14, 4.6f), (25, 14.6f), (30, 9), (22, 18), (8, 20) }; int[] guns = { 5, 6, 5, 4, 6, 5 }; int n = Picked("end clever") ? 4 : 6; for (int i = 0; i < n; i++) Upstairs(w.P0(posts[i].x, 0, posts[i].z), guns[i], false, null, "Crane's last man");
             Goal("crossed-swords", "The ones who are still being paid. Clear the hall"); pilot = Pilot.Fight; pilotSpot = w.P0(6, 0, 4); int wave = 0; while (BadLeft > 0 || wave == 0) { if (!SkyFight) { StoryFail("You left without finishing it"); yield return null; } if (wave == 0 && BadLeft < 2) { wave = 1; Hud.Say("On the stairs!", Hud.Coral, 2); for (int i = 0; i < 3; i++) Upstairs(w.P0(31.5f - i * 1.4f, 0, 19.5f), i == 0 ? 4 : 6, false, null, "Crane's last man"); } yield return null; }

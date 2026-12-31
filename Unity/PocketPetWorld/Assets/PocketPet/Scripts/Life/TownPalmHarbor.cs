@@ -86,7 +86,7 @@ namespace PocketPet
                     for (float z = -688; z > -758; z -= 14) foreach (int e in new[] { -1, 1 })
                     {
                         // A power post, a cleat, a dock box.
-                        var at = V(dx + e * 1.25f, 0.05f, z + 5.5f); d.Block(Pt("#F2F0E8", 0.4f), at, V(0.2f, 0.95f, 0.2f)); d.Box(Pt("#2F6FC0", 0.5f), at + V(0, 1.02f, 0), V(0.24f, 0.14f, 0.24f)); d.Box(iron, V(dx + e * 1.3f, 0.12f, z), V(0.08f, 0.1f, 0.36f)); d.Box(iron, V(dx + e * 1.3f, 0.18f, z), V(0.09f, 0.05f, 0.56f)); if (e > 0) { d.Block(Pt("#F2F0E8", 0.35f), V(dx + 1.15f, 0.05f, z + 3.4f), V(0.55f, 0.5f, 1.1f)); d.Box(Pt("#DAD6CA", 0.35f), V(dx + 1.15f, 0.58f, z + 3.4f), V(0.6f, 0.06f, 1.16f)); }
+                        var at = V(dx + e * 1.25f, 0.05f, z + 5.5f); d.Block(Pt("#F2F0E8", 0.4f), at, V(0.2f, 0.95f, 0.2f)); d.Box(Pt("#2F6FC0", 0.5f), at + V(0, 1.02f, 0), V(0.24f, 0.14f, 0.24f)); d.Box(iron, V(dx + e * 1.3f, 0.12f, z), V(0.08f, 0.1f, 0.36f)); d.Box(iron, V(dx + e * 1.3f, 0.18f, z), V(0.09f, 0.05f, 0.56f)); if (e > 0) { d.Block(Pt("#F2F0E8", 0.35f), V(dx + 1.15f, 0.05f, z + 7.3f), V(0.55f, 0.5f, 1.1f)); d.Box(Pt("#DAD6CA", 0.35f), V(dx + 1.15f, 0.58f, z + 7.3f), V(0.6f, 0.06f, 1.16f)); }
                     }
                     for (int i = 0; i < 3; i++) d.Ring(Pt("#D9C59A"), V(dx + 0.9f, 0.05f + i * 0.04f, -702), 0.26f - i * 0.04f, 0.045f, 14);
                 });
@@ -94,11 +94,9 @@ namespace PocketPet
                     for (float z = -688; z > -756; z -= 14)
                     {
                         if (rng.NextDouble() < 0.3 || rentals) continue;
-                        float len = 8 + (float)rng.NextDouble() * 6; int pick = rng.Next(5); double mast = rng.NextDouble(); float bx = x + side * 5.5f;
-                        Moored.Add(new Rect(bx - 2.2f, z - len / 2 - 0.8f, 4.4f, len + 1.6f));
-                        int kind = mast < 0.4 ? 0 : len > 11 ? 1 : pick % 2 == 0 ? 2 : 3, seed = (int)(z * 3 + x); string paint = HullPaint[(pick + row) % 6]; float yaw = side < 0 ? 0 : 180; var spot = V(bx, OceanY, z);
-                        Pen At(Kit q) { var p = PenAt(q, spot, yaw); return p; }
-                        Boat(At(k), kind, len, paint, seed); fronts.Details.Add(d => { var p = At(d); foreach (float t in new[] { -0.4f, 0.35f }) d.Tube(Pt("#D9C59A"), V(dx + side * 1.3f, 0.15f, z + t * len), V(bx - side * 1.3f, OceanY + 1.0f, z + t * len * 0.9f), 0.018f, 5); BoatTrim(p, kind, len, seed); });
+                        float len = 8 + (float)rng.NextDouble() * 6; int pick = rng.Next(5); double mast = rng.NextDouble(); 
+                        int kind = mast < 0.4 ? 0 : len > 11 ? 1 : pick % 2 == 0 ? 2 : 3, seed = Mathf.Abs((int)(z * 3 + x)); string paint = HullPaint[(pick + row) % 6]; len = Mathf.Clamp(len, kind == 0 ? 10 : kind == 1 ? 12 : 8, kind < 2 ? 12.8f : 9.5f); float yaw = side < 0 ? 0 : 180, half = BoatBeam(kind, len), bx = x + side * (1.5f + 0.55f + half);
+                        Moored.Add(new Rect(bx - half - 0.4f, z - len / 2 - 0.8f, half * 2 + 0.8f, len + 1.6f)); MoorBoat(root, "boat" + (int)x + "_" + (int)-z, new[] { "Sailboat", "Motor yacht", "Fishing boat", "Runabout" }[kind], V(bx, OceanY, z), yaw, kind, len, paint, seed, 1, 0.05f);
                     }
             }
             // Along the quay: a chain between posts, lamps, benches, crab pots, gulls.

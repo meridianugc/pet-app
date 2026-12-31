@@ -124,23 +124,23 @@ namespace PocketPet
             else { Pick_("ten clever", "ten loud", "ten quiet"); yield return Overhear(at, "the men at the hatch", "Blackbird Airpark", false, (Voss, "Who's that with the clipboard?"), (Tully, "That's, uh. That's the new me, sir."), (Voss, "Does he know where he's going?"), (Tully, "None of us do, sir. That's the whole job."), (Voss, "Fine. Open it for him.")); }
         }
 
-        /// One of the rooms the story keeps at SkyAt. Only one stands at a time.
-        void OnlySky(string id) { if (sky != null && sky.Id != id) { if (ShopIn == sky) LeaveSky(); TakeDown(ref sky); } if (sky == null) sky = Workplace.Build(transform, id, SkyAt, true); }
+        /// One of the rooms the story keeps at SkyRoomAt. Only one stands at a time.
+        void OnlySky(string id) { if (skyRoom != null && skyRoom.Id != id) { if (ShopIn == skyRoom) LeaveSky(); TakeDown(ref skyRoom); } if (skyRoom == null) skyRoom = Workplace.Build(transform, id, SkyRoomAt, true); }
 
         /// Down the hatch behind the planes, and up again inside.
         IEnumerator Down()
         {
             var foot = Spot(Known("Blackbird Airpark") + new Vector3(-3, 0, 4), 0.9f, false); skyFoot = foot; var lid = Prop("Hatch", foot + Toward(foot) * -1.4f, Yaw(foot + Toward(foot) * -1.4f, MePos)); { var t = lid.transform; var steel = Shapes.Mat(Shapes.Hex("#6E757A"), 0.55f); var dark = Shapes.Mat(Shapes.Hex("#0E1012"), 0.1f); Shapes.Cylinder(t, new Vector3(0, 0.1f, 0), new Vector3(1.5f, 0.1f, 1.5f), Shapes.Mat(Shapes.Hex("#9A9488"), 0.1f), "Collar"); Shapes.Cylinder(t, new Vector3(0, 0.202f, 0), new Vector3(1.2f, 0.004f, 1.2f), dark, "Shaft"); var lean = Shapes.Cylinder(t, new Vector3(0, 0.75f, -0.72f), new Vector3(1.24f, 0.035f, 1.24f), steel, "Lid"); lean.transform.localRotation = Quaternion.Euler(78, 0, 0); foreach (int e in new[] { -1, 1 }) Shapes.Cylinder(t, new Vector3(e * 0.22f, 0.45f, 0.42f), new Vector3(0.04f, 0.3f, 0.04f), Shapes.Mat(Shapes.Hex("#E3B32E"), 0.4f), "Rail"); }
             bool down = false; Goal("locked", "Down the hatch", foot, "Blackbird Airpark"); StoryReachable(lid, "hatch", "The steam tunnel", foot, Yaw(foot, lid.transform.position)).Add(new Act { Name = "Climb down", Minutes = 2, Anim = "pickup", Loop = false, Blocked = s => InFight ? "Not while they're shooting" : null, OnDone = l => down = true }); pilot = Pilot.Use; pilotUse = "hatch"; OnlySky("siteten");
-            while (!down || sky.Unfinished) { if (sky.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); do sky.BuildSome(); while (sky.Unfinished && clock.Elapsed.TotalMilliseconds < (down ? 30 : 3)); } yield return null; }
-            var w = sky; while (Hud.Busy) yield return null; foreach (var t in new[] { w.Exit, w.TenBook, w.TenLadder }) t.Acts.Clear(); StepOver(w, 1.4f, 2.2f, 90); gunOut = false; yield return null;
+            while (!down || skyRoom.Unfinished) { if (skyRoom.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); do skyRoom.BuildSome(); while (skyRoom.Unfinished && clock.Elapsed.TotalMilliseconds < (down ? 30 : 3)); } yield return null; }
+            var w = skyRoom; while (Hud.Busy) yield return null; foreach (var t in new[] { w.Exit, w.TenBook, w.TenLadder }) t.Acts.Clear(); StepOver(w, 1.4f, 2.2f, 90); gunOut = false; yield return null;
         }
 
         void SkyClear() { for (int i = foes.Count - 1; i >= 0; i--) if (foes[i].Story) { Remove(foes[i]); foes.RemoveAt(i); } }
 
         IEnumerator TenInside()
         {
-            bool loud = Picked("ten loud"), clever = Picked("ten clever"); yield return Down(); var w = sky; bool read = false, out_ = false; w.TenBook.gameObject.SetActive(true); var watch = w.P0(21, 0, 12);
+            bool loud = Picked("ten loud"), clever = Picked("ten clever"); yield return Down(); var w = skyRoom; bool read = false, out_ = false; w.TenBook.gameObject.SetActive(true); var watch = w.P0(21, 0, 12);
             w.Exit.Add(new Act { Name = "Back down the tunnel", Door = true, Minutes = 0, Blocked = s => !read ? "Not without the pay book" : null, OnDone = l => out_ = true }); w.TenBook.Add(new Act { Name = "Read the pay book", Minutes = 2, Anim = "pickup", Loop = false, Line = "Names, amounts, and one phone number I know by heart.", Blocked = s => read ? "You have it" : StoryLoud ? "Not while they're shooting" : null, OnDone = l => read = true });
             (float x, float z)[] posts = { (12, 8), (27, 8.6f), (30, 13), (17, 27), (10, 17), (35.5f, 11.6f) }; int n = loud ? 6 : clever ? 3 : 5; int[] guns = { 5, 6, 5, 4, 6, 5 }; for (int i = 0; i < n; i++) Upstairs(w.P0(posts[i].x, 0, posts[i].z), guns[i], !loud, watch, "Plant guard");
             Goal(loud ? "crossed-swords" : "eyes", loud ? "They heard you. Clear the hangar" : "Get to the office in the far corner. They haven't seen you"); bool told = loud; pilot = loud ? Pilot.Fight : Pilot.Room; pilotSpot = w.TenBook.Stand; pilotUse = "book";
@@ -184,7 +184,7 @@ namespace PocketPet
 
         IEnumerator PlaneIn()
         {
-            yield return Down(); var w = sky; bool aboard = false; w.TenBook.gameObject.SetActive(false); w.Exit.Add(new Act { Name = "Back down the tunnel", Door = true, Minutes = 0, Blocked = s => "Not without the jet" }); w.TenLadder.Add(new Act { Name = "Climb in", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => StoryLoud ? "Not while they're shooting" : null, OnDone = l => aboard = true });
+            yield return Down(); var w = skyRoom; bool aboard = false; w.TenBook.gameObject.SetActive(false); w.Exit.Add(new Act { Name = "Back down the tunnel", Door = true, Minutes = 0, Blocked = s => "Not without the jet" }); w.TenLadder.Add(new Act { Name = "Climb in", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => StoryLoud ? "Not while they're shooting" : null, OnDone = l => aboard = true });
             int n = Picked("kai feeds") ? 4 : 6; (float x, float z)[] posts = { (12, 8), (30, 13), (17, 27), (28, 25), (10, 17), (27, 8.6f) }; int[] guns = { 6, 5, 4, 6, 5, 6 }; for (int i = 0; i < n; i++) Upstairs(w.P0(posts[i].x, 0, posts[i].z), guns[i], true, w.P0(26, 0, 18), "Plant guard");
             Goal("airplane", "Get to the steps and climb in"); bool told = false; pilot = Pilot.Room; pilotSpot = w.TenLadder.Stand; pilotUse = "ladder"; while (!aboard) { if (!SkyFight) { StoryFail("You left her there"); yield return null; } if (!told && StoryLoud) { told = true; Goal("crossed-swords", "Clear the hangar, then climb in"); } if (told && !StoryLoud) { told = false; Goal("airplane", "Climb in"); pilot = Pilot.Room; pilotUse = "ladder"; } yield return null; }
             var dark = Dark("Somebody opens the big doors", false); for (float t = 0; t < 0.5f; t += Time.unscaledDeltaTime) { Shade(dark, t / 0.5f); yield return null; } Shade(dark, 1); SkyClear(); pilot = Pilot.None; LeaveSky(); yield return Hold_(1.2f); StartCoroutine(Lift(dark));

@@ -54,7 +54,7 @@ namespace PocketPet
             leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds;
             OnContract = true; Deployed = true; lakeOn = true; You.ResetAll(); armorHome = Save.armor;
             karsa = deployMap = Workplace.Build(transform, "drylake", new Vector3(4800, 0, 200));
-            { var o = karsa.O; Dash.WarMap(new Rect(o.x, o.z, Workplace.LakeW, Workplace.LakeD), karsa.War.Solids.ConvertAll(r => new Rect(r.x + o.x, r.y + o.z, r.width, r.height)), new Rect(o.x + 93, o.z + 32, 6, 108)); }
+            { var o = karsa.O; Dash.WarMap(new Rect(o.x, o.z, Workplace.LakeW, Workplace.LakeD), karsa.War.Solids.ConvertAll(r => new Rect(r.x + o.x, r.y + o.z, r.width, r.height)), new List<Rect> { new Rect(o.x + 93, o.z + 32, 6, 108) }); }
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
             Save.gun = issuedGun; You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DressDeployVest();

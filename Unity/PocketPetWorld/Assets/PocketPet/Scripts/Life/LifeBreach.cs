@@ -50,7 +50,7 @@ namespace PocketPet
             }
         }
 
-        void NoOpenings() { warDoors.Clear(); warWindows.Clear(); flung.Clear(); FightMap.Leaves.Clear(); FightMap.Sills.Clear(); FightMap.Exact = null; doorBy = null; windowBy = null; leanNow = 0; Rig.LeanBy = 0; WarProps.Free(); }
+        void NoOpenings() { warDoors.Clear(); warWindows.Clear(); flung.Clear(); FightMap.Leaves.Clear(); FightMap.Sills.Clear(); FightMap.Exact = null; FightMap.ExactTops = null; doorBy = null; windowBy = null; leanNow = 0; Rig.LeanBy = 0; WarProps.Free(); }
 
         static void HangDoor(WarDoor d)
         {
@@ -107,6 +107,7 @@ namespace PocketPet
 
         void BreachTick(float dt, bool show)
         {
+            LadderButton(show);
             if (warDoors.Count == 0 && warWindows.Count == 0) { if (breachKickImg != null) { Show(breachKickImg, false); Show(chargeImg, false); Show(climbImg, false); } return; }
             var me = You.transform.position;
             foreach (var d in warDoors)

@@ -7,7 +7,7 @@ PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
 PASS  got to level 2
 PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
 PASS  got to level 3
-PASS  level 3: 2146 squares to walk on, 940 edges, 0 blocked with nothing there
+PASS  level 3: 2146 squares to walk on, 1030 edges, 0 blocked with nothing there
 PASS  got to level 5
 PASS  level 5: 1410 squares to walk on, 518 edges, 0 blocked with nothing there
 PASS  got to level 6
@@ -101,7 +101,7 @@ PASS  business glamp: 188 squares to walk on, 132 edges, 0 blocked with nothing 
 PASS  business nestnook: 192 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  business threadhem: 187 squares to walk on, 126 edges, 0 blocked with nothing there
 PASS  business casino: 480 squares to walk on, 198 edges, 0 blocked with nothing there
-PASS  business eastgate: 158 squares to walk on, 96 edges, 0 blocked with nothing there
+PASS  business eastgate: 152 squares to walk on, 100 edges, 0 blocked with nothing there
 PASS  business autobody: 140 squares to walk on, 112 edges, 0 blocked with nothing there
 PASS  business starlite: 186 squares to walk on, 124 edges, 0 blocked with nothing there
 PASS  business pinline: 189 squares to walk on, 104 edges, 0 blocked with nothing there

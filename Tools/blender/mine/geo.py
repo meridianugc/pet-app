@@ -9,11 +9,11 @@ _s = importlib.util.spec_from_file_location('karsageo', os.path.join(os.path.dir
 from shapely.geometry import Polygon, box as sbox, Point
 from shapely import affinity
 from skimage import measure
-rgb, rot, hull, cbox, tube, grid, cut, noise2, wire = K.rgb, K.rot, K.hull, K.cbox, K.tube, K.grid, K.cut, K.noise2, K.wire
+rgb, rot, hull, cbox, _tube, grid, cut, noise2, wire = K.rgb, K.rot, K.hull, K.cbox, K.tube, K.grid, K.cut, K.noise2, K.wire
 
 W, D, CELL, STEP = 104, 92, 24, .5
-MATS = ['plaster', 'concrete', 'brick', 'road', 'dirt', 'metal', 'wood', 'cloth', 'salt', 'saltfloor', 'glow']
-TILE = dict(plaster=6.0, concrete=4.0, brick=1.6, road=7.0, dirt=5.0, metal=1.6, wood=1.6, cloth=1.0, salt=5.0, saltfloor=5.0, glow=1.0)
+MATS = ['plaster', 'concrete', 'brick', 'road', 'dirt', 'metal', 'wood', 'cloth', 'salt', 'saltfloor', 'glow', 'timber']
+TILE = dict(plaster=6.0, concrete=4.0, brick=1.6, road=7.0, dirt=5.0, metal=1.6, wood=1.6, cloth=1.0, salt=5.0, saltfloor=5.0, glow=1.0, timber=1.6)
 parts = {}; solid = []; lamps = []; spots = {}      # lamps: (where, colour, power, how big); spots: places the game asks for by name
 
 def put(mat, tri, col, nor=None, small=False, uv=None, shift=None):
@@ -26,6 +26,13 @@ def put(mat, tri, col, nor=None, small=False, uv=None, shift=None):
     m = tri.mean(1); b = np.clip(m[:, 0] // CELL, 0, 4).astype(int) * 5 + np.clip(m[:, 1] // CELL, 0, 4).astype(int); size = 'map' if mat == 'saltfloor' else 'small' if small else 'big'
     for k in np.unique(b): q = b == k; parts.setdefault((mat, int(k), size), []).append((tri[q], N[q], ax[q], c[q]))
 K.put = put
+def tube(pts, r, mat, col, n=6, small=True, caps=False):
+    "round, with its ends closed the right way out"
+    K.tube(pts, r, mat, col, n, small)
+    if not caps: return
+    pts = np.asarray(pts, float); q = np.broadcast_to(r, len(pts))
+    for e, i in ((0, 1), (-1, -2)):
+        d = pts[e] - pts[i]; d /= np.linalg.norm(d); u = np.cross(d, [0, 0, 1.] if abs(d[2]) < .9 else [1., 0, 0]); u /= np.linalg.norm(u); v = np.cross(d, u); a = np.arange(n + 1) * 2 * math.pi / n; c = pts[e] + (np.cos(a)[:, None] * u + np.sin(a)[:, None] * v) * q[e]; put(mat, [[pts[e], c[j], c[j + 1]] for j in range(n)], col, small=small)
 def block(x0, x1, y0, y1): solid.append((min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)))
 def turned(cx, cy, w, l, yaw):
     "a turned thing you can't walk through, as squares"
@@ -33,7 +40,7 @@ def turned(cx, cy, w, l, yaw):
     if abs(math.sin(2 * yaw)) < .05: q = abs(s) > .7; a, b = (l, w) if q else (w, l); return block(cx - a / 2, cx + a / 2, cy - b / 2, cy + b / 2)
     for i in range(n):
         t = (i + .5) / n - .5; d = min(w, l); px, py = (t * w, 0) if w > l else (0, t * l); block(cx + px * c - py * s - d * .42, cx + px * c - py * s + d * .42, cy + px * s + py * c - d * .42, cy + px * s + py * c + d * .42)
-def lamp(p, col='#FFB469', power=9.0, size=.09): lamps.append((np.array(p, float), np.array(K.rgb(col)) ** 2.2, power, size))
+def lamp(p, col='#FFD0A0', power=9.0, size=.09): lamps.append((np.array(p, float), np.array(K.rgb(col)) ** 2.2, power, size))
 
 # ---------- the hollow ----------
 # x0, x1, y0, y1, how high, how round the roof is
@@ -64,7 +71,7 @@ SALT = [('#E9E1D8', 0), ('#D9C3B8', .28), ('#C99A8C', .5), ('#B9B2AE', .68), ('#
 def strata(p):
     "beds of white, pink and grey, tilted and folded, right through every wall"
     t = p[..., 2] * .30 + p[..., 0] * .025 + p[..., 1] * .012 + .8 * noise2(p[..., 0] * .06 + 9, p[..., 1] * .06 + 3, 41, 3) + .16 * noise2(p[..., 0] * .5 + p[..., 1] * .5, p[..., 2] * 2.0, 42, 3); f = t % 1; band = .5 + .5 * np.sin(t * 2 * math.pi * 5.3 + 2 * np.sin(t * 9))
-    c = np.stack([np.interp(f, [k for _, k in SALT], [rgb(h)[i] for h, _ in SALT]) for i in range(3)], -1); c = c * (1 - .20 * band[..., None] * (f[..., None] > .2)); dirt = np.clip(1 - p[..., 2] / 1.3 - .5 * (noise2(p[..., 0] * .8, p[..., 1] * .8, 43, 3) - .3), 0, 1) * .45
+    c = np.stack([np.interp(f, [k for _, k in SALT], [rgb(h)[i] for h, _ in SALT]) for i in range(3)], -1); m = c.mean(-1, keepdims=True); c = np.clip((m + (c - m) * .5) / .84, 0, 1.0); c = c * (1 - .10 * band[..., None]); dirt = np.clip(1 - p[..., 2] / 1.3 - .5 * (noise2(p[..., 0] * .8, p[..., 1] * .8, 43, 3) - .3), 0, 1) * .45
     return np.clip(c * (1 - dirt[..., None]) + np.array(rgb('#4E4740')) * dirt[..., None], 0, 1)
 
 def rock():
@@ -98,14 +105,14 @@ def beam(a, b, w=.2, h=.2, mat='metal', col=STEEL, small=False):
     "an I beam from a to b"
     a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); m = (a + b) / 2; yaw = math.atan2(d[1], d[0]); pit = -math.asin(d[2] / L); R = rot(0, 0, yaw) @ rot(0, pit, 0); c = rgb(col)
     for o, s in (((0, 0, h / 2 - .012), (L, w, .024)), ((0, 0, -h / 2 + .012), (L, w, .024)), ((0, 0, 0), (L, .018, h - .04))): cbox(m + R @ np.array(o), s, mat, c, (0, pit, yaw), .004, small)
-def post(x, y, h, w=.22, lean=0, col='#5E4A34', r=random.Random(1)): cbox((x, y, h / 2 - .05), (w, w, h + .1), 'wood', rgb(col, r.uniform(.8, 1.15)), (lean, r.uniform(-.02, .02), r.uniform(-.1, .1)), .025)
+def post(x, y, h, w=.22, lean=0, col='#5E4A34', r=random.Random(1)): cbox((x, y, h / 2 - .05), (w, w, h + .1), 'timber', rgb(col, r.uniform(.8, 1.15)), (lean, r.uniform(-.02, .02), r.uniform(-.1, .1)), .025)
 def frame(x, y, yaw, w, h, r):
     "pit props: two posts and a cap, wedged"
     c, s = math.cos(yaw), math.sin(yaw)
     for q in (-1, 1): post(x + c * q * w / 2, y + s * q * w / 2, h, .24, r.uniform(-.02, .02), r=r); block(x + c * q * w / 2 - .13, x + c * q * w / 2 + .13, y + s * q * w / 2 - .13, y + s * q * w / 2 + .13)
     cbox((x, y, h + .1), (w + .7, .26, .26), 'wood', rgb('#5E4A34', r.uniform(.8, 1.1)), (0, r.uniform(-.015, .015), yaw), .03)
     for q in (-.32, 0, .3): cbox((x + c * q * w, y + s * q * w, h + .3), (.3, 1.3, .06), 'wood', rgb('#6A563E', r.uniform(.7, 1.1)), (r.uniform(-.08, .08), 0, yaw + r.uniform(-.1, .1)), .01, True)
-def bulb(p, drop=.5, col='#FFB469', power=9.0, cage=True):
+def bulb(p, drop=.5, col='#FFD0A0', power=9.0, cage=True):
     "a caged bulb on its flex"
     x, y, z = p; b = z - drop; tube([(x, y, z), (x, y, b + .14)], .008, 'cloth', rgb('#1C1A18'), 4); tube([(x, y, b + .16), (x, y, b + .06)], [.03, .035], 'metal', rgb(DARK), 8, caps=True)
     a = np.linspace(0, math.pi, 7); P = np.array([[(x + .048 * math.sin(t) * math.cos(u), y + .048 * math.sin(t) * math.sin(u), b + .05 * math.cos(t)) for u in np.linspace(0, 2 * math.pi, 9)[:-1]] for t in a]); grid(P, 'glow', rgb(col), small=True, wrap=True)
@@ -206,7 +213,7 @@ def tank(x, y, yaw, r, turret=True, cutaway=False, tracks=(True, True), col=OLIV
 def dome(p, yaw, r, col=OLIVE, gun=True, R=None):
     "a turret, round and low, with its hatches and the gun"
     R = rot(0, 0, yaw) if R is None else R; p = np.asarray(p, float); at = lambda *q: p + R @ np.array(q, float); a = np.arange(26) * 2 * math.pi / 26; prof = [(1.0, 0), (1.22, .10), (1.27, .26), (1.10, .52), (.78, .72), (.36, .80), (.02, .82)]
-    P = np.array([[at(k * math.cos(u) * (1.22 if math.cos(u) > 0 else 1.08), k * math.sin(u), h) for u in a] for k, h in prof]); C = np.array([[rgb(col, .62 + .3 * h + .12 * math.sin(u * 3)) for u in a] for k, h in prof]); grid(P, 'metal', C, wrap=True)
+    P = np.array([[at(k * math.cos(u) * (1.22 if math.cos(u) > 0 else 1.08), k * math.sin(u), h) for u in a] for k, h in prof]); C = np.array([[rgb(col, .62 + .3 * h + .12 * math.sin(u * 3)) for u in a] for k, h in prof]); grid(P[::-1], 'metal', C[::-1], wrap=True)
     for s in (-.42, .42): tube([at(-.15, s, .70), at(-.15, s, .84)], [.30, .27], 'metal', rgb(col, .7), 16, caps=True)
     cbox(at(1.38, 0, .34), (.5, .62, .42), 'metal', rgb(col, .7), tuple(np.array([0, 0, yaw])), .06) if abs(R[2, 2]) > .95 else None
     if gun: tube([at(1.4, 0, .36), at(2.9, 0, .42), at(2.95, 0, .42), at(3.5, 0, .44), at(3.55, 0, .44), at(5.3, 0, .52)], [.12, .105, .15, .15, .095, .085], 'metal', rgb(col, .7), 14, caps=True)
@@ -229,9 +236,9 @@ def bunk(x, y, yaw, r):
 def table(x, y, yaw, l, r, w=.8):
     R = rot(0, 0, yaw); at = lambda *q: np.array([x, y, 0]) + R @ np.array(q, float)
     for i in range(4): cbox(at(0, -w / 2 + (i + .5) * w / 4, .75), (l, w / 4 - .01, .04), 'wood', rgb('#6B563C', r.uniform(.75, 1.1)), (0, 0, yaw), .006, jit=.004, rnd=r)
-    for u in (-l / 2 + .15, l / 2 - .15): cbox(at(u, 0, .36), (.06, w - .1, .72), 'wood', rgb('#574630'), (0, 0, yaw), .01)
+    for u in (-l / 2 + .15, l / 2 - .15): cbox(at(u, 0, .36), (.06, w - .1, .72), 'timber', rgb('#574630'), (0, 0, yaw), .01)
     turned(x, y, l, w, yaw)
-def bench(x, y, yaw, l, r): cbox((x, y, .44), (l, .28, .045), 'wood', rgb('#64513A', r.uniform(.8, 1.1)), (0, 0, yaw), .008); R = rot(0, 0, yaw); [cbox(np.array([x, y, .21]) + R @ np.array([u, 0, 0]), (.05, .24, .42), 'wood', rgb('#54442F'), (0, 0, yaw), .008) for u in (-l / 2 + .2, l / 2 - .2)]; turned(x, y, l, .28, yaw)
+def bench(x, y, yaw, l, r): cbox((x, y, .44), (l, .28, .045), 'wood', rgb('#64513A', r.uniform(.8, 1.1)), (0, 0, yaw), .008); R = rot(0, 0, yaw); [cbox(np.array([x, y, .21]) + R @ np.array([u, 0, 0]), (.05, .24, .42), 'timber', rgb('#54442F'), (0, 0, yaw), .008) for u in (-l / 2 + .2, l / 2 - .2)]; turned(x, y, l, .28, yaw)
 def tin(x, y, z, r): tube([(x, y, z), (x, y, z + .055)], [.05, .055], 'metal', rgb('#8E8F8D', r.uniform(.6, 1)), 10); tube([(x, y, z + .01), (x, y, z + .012)], .05, 'metal', rgb('#4A3A2C'), 10, caps=True)
 def drum(x, y, col, r): tube([(x, y, 0), (x, y, .28), (x, y, .30), (x, y, .33), (x, y, .58), (x, y, .60), (x, y, .63), (x, y, .88)], [.29, .29, .305, .29, .29, .305, .29, .29], 'metal', rgb(col, r.uniform(.8, 1.1)), 18, small=False); tube([(x, y, .86), (x, y, .865)], .285, 'metal', rgb(col, .7), 18, caps=True); block(x - .27, x + .27, y - .27, y + .27)
 def bottle(x, y, h, col, lean=(0, 0)): p = lambda z: (x + lean[0] * z, y + lean[1] * z, z); tube([p(0), p(h * .82), p(h * .9), p(h * .95), p(h)], [.115, .115, .08, .035, .035], 'metal', rgb(col), 14, small=False, caps=True); block(x - .12, x + .12, y - .12, y + .12)
@@ -246,7 +253,7 @@ def number(txt, O, U, h, col, w=.16):
             t = h * w / 2; g = .012 * h * 4; q = [(a - t, c - t + (g if d == a else 0)), (d + t, c - t + (g if d == a else 0)), (d + t, e + t - (g if d == a else 0)), (a - t, e + t - (g if d == a else 0))]; P = [O + U * (x0 + u) + V * v + n * .012 for u, v in q]; put('cloth', [[P[0], P[1], P[2]], [P[0], P[2], P[3]]], rgb(col), small=True)
 def duct(pts, rad, r):
     "a canvas air pipe, ringed, slung from the roof"
-    pts = np.array(pts, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; n = int(s[-1] / .3); t = np.linspace(0, s[-1], n + 1); P = np.stack([np.interp(t, s, pts[:, i]) for i in range(3)], 1); P[:, 2] -= .07 * np.abs(np.sin(t * math.pi / 2.4)); q = np.where(np.arange(n + 1) % 2 == 0, rad, rad * .9); tube(P, q, 'cloth', rgb('#8C7A3E'), 12, small=False)
+    pts = np.array(pts, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; n = int(s[-1] / .3); t = np.linspace(0, s[-1], n + 1); P = np.stack([np.interp(t, s, pts[:, i]) for i in range(3)], 1); P[:, 2] -= .07 * np.abs(np.sin(t * math.pi / 2.4)); q = np.where(np.arange(n + 1) % 2 == 0, rad, rad * .9); tube(P, q, 'cloth', rgb('#7C704A'), 12, small=False)
     for i in range(0, n, 8): tube([P[i] + (0, 0, rad), P[i] + (0, 0, rad + 1.6)], .008, 'metal', rgb(DARK), 3)
 
 def furnish():
@@ -346,9 +353,66 @@ def furnish():
     g = np.random.default_rng(5); c = np.stack([g.uniform(2, W - 2, 9000), g.uniform(8, D - 2, 9000), np.full(9000, .3)], 1); d = hollow(c); c = c[(d < -.12) & (d > -.75)]
     for p in c[:900]: stone((p[0], p[1], .02), r.uniform(.04, .15) if r.random() < .85 else r.uniform(.2, .42), r)
 
+def pick(p, yaw, r, lean=.25):
+    "a pickaxe stood against something"
+    p = np.array(p, float); d = np.array([math.cos(yaw) * lean, math.sin(yaw) * lean, 1.]); d /= np.linalg.norm(d); e = p + d * .92; q = np.array([-math.sin(yaw), math.cos(yaw), 0]); tube([p, e], .019, 'timber', rgb('#8A6A48', r.uniform(.7, 1.1)), 6, caps=True); t = np.linspace(-1, 1, 9)[:, None]; tube(e + q * t * .33 - d * .10 * t * t, .021 * (1 - .75 * np.abs(t[:, 0]) ** 1.5), 'metal', rgb('#6E6A66'), 5)
+def shovel(p, yaw, r): p = np.array(p, float); d = np.array([math.cos(yaw) * .22, math.sin(yaw) * .22, 1.]); d /= np.linalg.norm(d); tube([p + d * .3, p + d * 1.35], .017, 'timber', rgb('#8A6A48', r.uniform(.7, 1.1)), 6, caps=True); q = np.array([-math.sin(yaw), math.cos(yaw), 0]); n = np.cross(q, d); grid(np.array([[p + d * v + q * u * (.13 if v > .06 else .07) + n * .03 * (u * u) for u in np.linspace(-1, 1, 6)] for v in (0, .08, .2, .31)]), 'metal', rgb('#6E6A66'), both=True, small=True)
+def helmet(p, col, r): a = np.arange(14) * 2 * math.pi / 14; p = np.array(p, float); grid(np.array([[p + np.array([k * math.cos(u) * 1.15, k * math.sin(u), z]) for u in a] for k, z in ((.155, 0), (.125, .015), (.122, .05), (.095, .10), (.045, .127), (.004, .132))])[::-1], 'metal', rgb(col, r.uniform(.6, 1)), wrap=True, small=True)
+def bucket(x, y, r, z=0): col = rgb(r.choice(['#6E6A66', '#5B4A3A', '#3E5A6A'])); tube([(x, y, z), (x, y, z + .30)], [.12, .155], 'metal', col, 14, caps=False); tube([(x, y, z + .02), (x, y, z + .021)], .12, 'metal', col, 14, caps=True); a = np.linspace(0, math.pi, 9); tube([(x + .155 * math.cos(u), y, z + .30 - .10 * math.sin(u)) for u in a], .005, 'metal', rgb(DARK), 4); grid(np.array([[(x + k * math.cos(u), y + k * math.sin(u), z + h) for u in np.arange(14) * 2 * math.pi / 14] for k, h in ((.15, .30), (.116, .03))]), 'metal', tuple(c * .6 for c in col), wrap=True, small=True)
+def shelf(x, y, yaw, w, r, things=14):
+    R = rot(0, 0, yaw); at = lambda *q: np.array([x, y, 0]) + R @ np.array(q, float)
+    for u in (-w / 2, w / 2):
+        for v in (-.2, .2): cbox(at(u, v, 1.0), (.05, .05, 2.0), 'metal', rgb('#55584F'), (0, 0, yaw), .006)
+    for z in (.3, .85, 1.4, 1.95):
+        cbox(at(0, 0, z), (w + .05, .46, .03), 'wood', rgb('#6A563E', r.uniform(.8, 1.1)), (0, 0, yaw), .005)
+        for _ in range(things // 4): q = at(r.uniform(-w / 2 + .15, w / 2 - .15), r.uniform(-.1, .1), z + .09); k = r.random(); scrap(q, r, .32) if k < .55 else tube([q - (0, 0, .07), q + (0, 0, r.uniform(.05, .16))], r.uniform(.05, .10), 'metal', rgb(r.choice(['#6E2E26', '#3E5A6A', '#8E8B80', '#5B4A3A'])), 12, caps=True)
+    turned(x, y, w + .1, .5, yaw)
+def icicles(n, r):
+    "salt that dripped and set, along the roofs"
+    g = np.random.default_rng(17); c = np.stack([g.uniform(3, W - 3, 5000), g.uniform(9, D - 3, 5000)], 1); z = np.arange(2.2, 14, .25); f = np.stack([hollow(np.c_[c, np.full(len(c), h)]) for h in z], 1); air = f[:, 0] < -.4; top = np.where((f > 0).any(1), z[(f > 0).argmax(1)], 0); k = 0
+    drift = noise2(c[:, 0] * .13, c[:, 1] * .13, 91, 2)
+    for (x, y), a, h, q in zip(c, air, top, drift):
+        if not a or h < 3 or q < .53 or 46 < x < 56 and 24 < y < 32: continue
+        for _ in range(r.randint(2, 6)): u, v = x + r.gauss(0, .22), y + r.gauss(0, .22); L = r.uniform(.12, .55) * (1.5 if h > 6 else 1); s = r.uniform(.018, .05); tube([(u, v, h + .2), (u, v, h - L * .4), (u + r.uniform(-.02, .02), v, h - L)], [s * 1.8, s, .003], 'salt', rgb('#F0E8DF'), 6)
+        k += 1
+        if k > n: break
+def plate(txt, c, yaw, h, r, col='#C9A23A', ink='#1E1A16'):
+    "a steel sign: its level, or who sleeps here"
+    U = np.array([math.cos(yaw), math.sin(yaw), 0]); w = len(txt) * h * .78 + h * .35; cbox(c, (w, .02, h * 1.4), 'metal', rgb(col, .8), (0, r.uniform(-.03, .03), yaw), .003); n = np.cross(U, [0, 0, 1.]); number(txt, np.array(c) - U * (w / 2 - h * .30) + n * .012 - np.array([0, 0, h / 2]), U, h, ink)
+def dress():
+    r = random.Random(77); icicles(170, r)
+    # signs: which level this is, on both hands of the way in; the numbers over the beds
+    plate('9', (20.5, 49.2, 3.5), -math.pi / 2, .62, r); plate('9', (38.6, 49.2, 3.5), -math.pi / 2, .62, r); plate('9', (40.2, 49.2, 4.2), math.pi / 2, .7, r); plate('09', (93.8, 38.4, 3.1), 0, .45, r)
+    for i, y in enumerate((25.6, 28.4, 31.2, 34.0, 36.8, 39.6)): plate(str(12 + i * 3) if i != 3 else '41', (31.04, y, 2.2), -math.pi / 2, .16, r, '#8E8B80')
+    # tools down where they were dropped
+    for x, y, a in ((19.7, 47.3, 1.2), (25.4, 47.0, 1.4), (34.0, 46.9, 1.9), (66.2, 13.9, .4), (77.0, 17.6, 2.8), (96.0, 30.2, 0), (92.0, 26.0, 3.1)): pick((x, y, 0), a, r) if r.random() < .6 else shovel((x, y, 0), a, r)
+    for x, y in ((47.0, 51.2), (59.5, 47.0), (75.0, 46.6), (16.0, 56.0), (31.5, 24.4), (24.6, 18.0), (18.2, 26.0), (53.0, 74.0), (62.2, 76.8), (87.8, 82.0), (79.0, 81.0)): bucket(x + r.uniform(-.2, .2), y + r.uniform(-.2, .2), r)
+    for p in ((29.6, 26.2, .55), (26.0, 29.0, .02), (12.0, 23.0, .775), (13.2, 26.2, .775), (59.0, 84.7, .775), (86.2, 84.9, .775), (52.0, 29.7, .775)): helmet(p, r.choice([YELLOW, '#C4BFB4', '#8A3A2A']), r)
+    # the salt works: moulds on racks, blocks of set salt, sacks, a quench trough, tongs
+    shelf(49.2, 72.4, 0, 2.2, r); shelf(65.0, 85.0, math.pi / 2, 2.6, r); shelf(63.0, 72.3, 0, 2.4, r)
+    for i in range(22): k = i % 4; cbox((61.6 + k * .52, 81.4 + (i // 4 % 2) * .4, .15 + (i // 8) * .30), (.48, .36, .28), 'salt', rgb('#EDE4DA', r.uniform(.85, 1)), (0, 0, r.uniform(-.06, .06)), .03, jit=.012, rnd=r)
+    block(61.3, 63.5, 81.2, 82.1)
+    for i in range(16): K.bag((52.2 + (i % 4) * .6, 85.7 + (i // 4 % 2) * .1, .10 + (i // 4) * .17), r.uniform(-.1, .1), rgb('#A89A7C', r.uniform(.8, 1.05)), i + 50, (.6, .4, .2))
+    block(51.9, 54.4, 85.4, 86.1); cbox((54.6, 78.6, .32), (2.4, .75, .08), 'metal', rgb('#4C4844'), ch=.01)
+    for v in (-.38, .38): cbox((54.6, 78.6 + v, .55), (2.4, .04, .5), 'metal', rgb('#5E4A3E'), ch=.01)
+    for u in (-1.2, 1.2): cbox((54.6 + u, 78.6, .5), (.04, .75, .62), 'metal', rgb('#5E4A3E'), ch=.01)
+    put('metal', [[(53.45, 78.25, .68), (55.75, 78.25, .68), (55.75, 78.95, .68)], [(53.45, 78.25, .68), (55.75, 78.95, .68), (53.45, 78.95, .68)]], rgb('#1C2426')); block(53.4, 55.8, 78.2, 79.0)
+    for i in range(4): tube([(52.5 + i * .12, 83.6, .02), (52.5 + i * .12 + .1, 84.3, 1.7)], .014, 'metal', rgb('#4A4440'), 6)
+    lamp((59.6, 84.0, 1.5), '#FFD9A8', 5, .2)
+    # the hidden workshop: shelves, an anvil on a stump, sheets of cut plate against the rock, chains, a blanket over the way in
+    shelf(79.0, 87.0 - 1.2, 0, 2.6, r); shelf(92.6, 84.0, 1.9, 2.2, r); tube([(86.6, 77.0, 0), (86.6, 77.0, .52)], .26, 'timber', rgb('#6A543A'), 14, small=False, caps=True); hull([(86.6 + sx * a, 77 + sy * b, z) for sx in (-1, 1) for sy in (-1, 1) for a, b, z in ((.16, .10, .52), (.10, .06, .62))], 'metal', rgb('#4A4643')); hull([(86.6 + a, 77 + sy * b, z) for sy in (-1, 1) for a, b, z in ((-.24, .075, .72), (-.24, .075, .84), (.18, .075, .84), (.18, .06, .70), (.42, .012, .82), (-.09, .05, .60), (.09, .05, .60))], 'metal', rgb('#6E6A66')); turned(86.6, 77.0, .6, .5, 0)
+    for i in range(7): x = 86.4 + i * .42; cbox((x, 87.0 - .9 - .05 * (i % 2), .75), (r.uniform(.7, 1.2), .03, r.uniform(1.2, 1.7)), 'metal', rgb(r.choice([OLIVE, '#6A5F4A', RUST[0], STEEL])), (.24, r.uniform(-.1, .1), 0), .005, jit=.02, rnd=r)
+    block(86.0, 89.6, 85.6, 86.6)
+    for x, y, L in ((81.0, 76.2, 2.6), (88.0, 80.6, 2.2), (86.0, 74.0, 3.0)):
+        for j in range(int(L / .07)): u = j * 1.57; tube([(x + .026 * math.cos(u), y + .026 * math.sin(u), 5.4 - j * .07), (x - .026 * math.cos(u), y - .026 * math.sin(u), 5.31 - j * .07)], .011, 'metal', rgb('#6E6A66'), 4)
+        tube([(x + .10 * math.sin(t) , y, 5.4 - L - .1 + .10 * math.cos(t)) for t in np.linspace(0, 4.4, 9)], .018, 'metal', rgb('#6E6A66'), 6)
+    g = np.linspace(-1.05, 1.05, 16); h = np.linspace(0, 1, 10); X, Z = np.meshgrid(g, h, indexing='ij'); grid(np.stack([75.6 + .10 * np.sin(X * 9) * (.3 + Z), 79 + .5 + X * .62 + .42 * Z * 0, 2.55 - Z * 2.2], -1), 'cloth', rgb('#59604B'), both=True); lamp((85.2, 84.2, 1.35), '#FFB870', 6, .15); lamp((90.6, 79.4, 1.6), '#FFB870', 8, .1); tube([(90.9, 79.4, .77), (90.9, 79.4, 1.02)], [.06, .05], 'glow', rgb('#FFC98A'), 10, caps=True)
+    # planks laid over the wet, along the main way
+    for i in range(20): cbox((21 + i * .55, 47.6, .03), (.5, 1.1 + r.uniform(-.1, .1), .045), 'wood', rgb('#5E4C36', r.uniform(.7, 1.1)), (0, 0, r.uniform(-.06, .06)), .008)
+
 _done = None
 def build():
     global _done
-    if _done is None: rock(); furnish(); s, _ = solids(); solid.extend(s); _done = ({k: v for k, v in sorted(parts.items())}, solid)
+    if _done is None: rock(); furnish(); dress(); s, _ = solids(); solid.extend(s); _done = ({k: v for k, v in sorted(parts.items())}, solid)
     return _done
 if __name__ == '__main__': P, S = build(); t = {}; [t.__setitem__(k[0], t.get(k[0], 0) + sum(len(q[0]) for q in v)) for k, v in P.items()]; print(t, sum(t.values()), 'triangles', len(S), 'solids', len(lamps), 'lamps')

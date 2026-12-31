@@ -1,0 +1,17 @@
+in plane True, big True, at (1728.00, 0.00, 698.00), lifts off at 162 knots, block none
+the plane: 76 shapes, 31402 triangles
+off the ground after 850 m, 167 knots, 19 s
+climbing: (1728.00, 141.52, 2679.19), 205 knots, crashed False 
+turning at -36 deg, 213 knots, legs False
+1455-eastgate: from 1490 m out at 4.2 deg, runway 1500 m, stall 109 knots
+  down at (1726.18, 0.00, 1089.27), 245 m past the mark, -1.8 m off the middle, 125 knots, sinking 0.9, nose 7.3
+PASS 1455-eastgate: stopped 469 m after touching, 895 of 1500 m used, 34 s, on Eastgate International
+1458-maple: from 1490 m out at 4.2 deg, runway 1700 m, stall 109 knots
+  down at (237.61, 0.00, 1560.00), 238 m past the mark, 0.0 m off the middle, 126 knots, sinking 0.9, nose 7.2
+PASS 1458-maple: stopped 471 m after touching, 909 of 1700 m used, 34 s, on Maple International
+1461-maple-night: from 1490 m out at 4.2 deg, runway 1700 m, stall 109 knots
+  down at (1062.68, 0.00, 1560.00), 237 m past the mark, 0.0 m off the middle, 126 knots, sinking 0.9, nose 7.2
+PASS 1461-maple-night: stopped 472 m after touching, 909 of 1700 m used, 34 s, on Maple International
+left standing True
+walked off: gone True, own plane back True
+done

@@ -150,12 +150,12 @@ namespace PocketPet
         IEnumerator IntoRodeo()
         {
             var door = Footing(Shore(-651.0f, 6765)); skyFoot = Spot(Shore(-648.6f, 6765), 0.5f, false); Goal("crown", "Go in through the big doors", skyFoot, "Cowtown Coliseum"); goalAt = skyFoot; pilot = Pilot.None; OnlySky("rodeo"); bool near = false;
-            while (true) { near = !InCar && FarFrom(door) < 2.6f; if (sky.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); do sky.BuildSome(); while (sky.Unfinished && clock.Elapsed.TotalMilliseconds < (near ? 30 : 3)); } if (near && !sky.Unfinished && !Hud.Busy) break; yield return null; } sky.Exit.Acts.Clear(); ClearWaypoint(false, true); StepOver(sky, 1.4f, 2.2f, 90); gunOut = false; yield return null;
+            while (true) { near = !InCar && FarFrom(door) < 2.6f; if (skyRoom.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); do skyRoom.BuildSome(); while (skyRoom.Unfinished && clock.Elapsed.TotalMilliseconds < (near ? 30 : 3)); } if (near && !skyRoom.Unfinished && !Hud.Busy) break; yield return null; } skyRoom.Exit.Acts.Clear(); ClearWaypoint(false, true); StepOver(skyRoom, 1.4f, 2.2f, 90); gunOut = false; yield return null;
         }
 
         IEnumerator EightRide()
         {
-            yield return IntoRodeo(); var w = sky; bool out_ = false, rode = false; w.Exit.Add(new Act { Name = "Back out to the street", Door = true, Minutes = 0, Blocked = s => !rode ? "They're all looking at you" : null, OnDone = l => out_ = true });
+            yield return IntoRodeo(); var w = skyRoom; bool out_ = false, rode = false; w.Exit.Add(new Act { Name = "Back out to the street", Door = true, Minutes = 0, Blocked = s => !rode ? "They're all looking at you" : null, OnDone = l => out_ = true });
             var b = Mine_(Beast.Spawn(w.transform, Beast.Kind.Bull, w.RodeoChute, 180, 4)); yield return BullRide(b, w.RodeoChute, 180, w.RodeoMiddle, 9.2f, 8, w.RodeoRail, w.SetChute); rode = true;
             Goal("crown", "Take a bow, then walk out"); pilot = Pilot.Room; pilotSpot = w.Exit.Stand; pilotUse = "down"; while (!out_) { if (!SkyFight) break; yield return null; } pilot = Pilot.None; LeaveSky(); yield return Hold_(1);
         }

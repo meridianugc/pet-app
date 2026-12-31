@@ -71,7 +71,7 @@ namespace PocketPet
             if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn)
             {
                 var c = InCar && MyCar != null ? MyCar.transform.position : YouAt;
-                FightMap.Tick(c, c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar && c.z > -5000 ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);
+                FightMap.Tick(c, InKarsaCity ? SandFeet.Ground(Flat(c)) : c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar && c.z > -5000 ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);
                 Bullets.Floor(FightMap.Ground);
             }
             else FightMap.Stop();

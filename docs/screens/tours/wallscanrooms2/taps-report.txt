@@ -28,9 +28,9 @@ PASS  tunnel station: 187 squares to walk on, 84 edges, 0 blocked with nothing t
 PASS  airport italy: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
 PASS  airport sweden: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
 PASS  airport norrland: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
-PASS  concourse 0: 3494 squares to walk on, 1628 edges, 0 blocked with nothing there
-PASS  concourse 1: 3467 squares to walk on, 1660 edges, 0 blocked with nothing there
-PASS  concourse 2: 3488 squares to walk on, 1630 edges, 0 blocked with nothing there
+PASS  concourse 0: 3480 squares to walk on, 1664 edges, 0 blocked with nothing there
+PASS  concourse 1: 3453 squares to walk on, 1696 edges, 0 blocked with nothing there
+PASS  concourse 2: 3474 squares to walk on, 1666 edges, 0 blocked with nothing there
 PASS  airbridge: 912 squares to walk on, 688 edges, 0 blocked with nothing there
 PASS  airtrain: 273 squares to walk on, 146 edges, 0 blocked with nothing there
 PASS  citytrain: 299 squares to walk on, 184 edges, 0 blocked with nothing there

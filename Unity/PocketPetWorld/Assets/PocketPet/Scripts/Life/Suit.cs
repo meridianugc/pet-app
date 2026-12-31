@@ -118,6 +118,15 @@ namespace PocketPet
             jets.Add(l); nozzles.Add(g.transform); jetSize.Add(size);
         }
 
+        /// One piece of it, for the arms in the lab to hold: a plate, or a whole wing with its blades. The shield and the lance come with what they're fixed to.
+        public Transform Piece(string name, List<Renderer> shapes)
+        {
+            if (!parts.TryGetValue(name, out var p)) return null; bool wing = name.StartsWith("Wing"); var t = wing ? p.T : p.T.Find(name + " shape");
+            if (t != null) shapes.AddRange(wing ? p.T.GetComponentsInChildren<MeshRenderer>(true) : t.GetComponentsInChildren<MeshRenderer>(true));
+            foreach (var (part, on) in new[] { ("Lance", "Chest"), ("Fan0", "ForeArmL"), ("Fan1", "ForeArmL"), ("Fan2", "ForeArmL"), ("Fan3", "ForeArmL"), ("Fan4", "ForeArmL") }) if (on == name && parts.TryGetValue(part, out var q)) shapes.AddRange(q.T.GetComponentsInChildren<MeshRenderer>(true));
+            return t;
+        }
+
         /// Nobody sees their own head from inside it.
         public void Inside(bool on) { inside = on; foreach (var r in headLook) r.shadowCastingMode = on ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On; }
         public void Slam() => slamAt = Time.time;

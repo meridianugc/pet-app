@@ -100,11 +100,15 @@ namespace PocketPet
             });
         }
 
-        readonly List<Renderer> yours = new List<Renderer>();
+        readonly List<Renderer> yours = new List<Renderer>(), held = new List<Renderer>();
+        /// The gun in your hands, which hangs beside you and not on you.
+        public static GameObject Gun;
+        /// What else goes about with you without being part of you (what hangs on the view, what's loose in the game's own hands), looked through only for whoever is this close.
+        public static readonly List<Transform> Carried = new List<Transform>();
         /// Leaves your own body out of the picture, or puts it back.
         void Yours(bool hide)
         {
-            if (hide) { yours.Clear(); if (Avatar.Player != null) Avatar.Player.GetComponentsInChildren(yours); yours.RemoveAll(r => r.forceRenderingOff); }
+            if (hide) { yours.Clear(); if (Avatar.Player != null) Avatar.Player.GetComponentsInChildren(yours); if (Gun != null) { Gun.GetComponentsInChildren(held); yours.AddRange(held); } foreach (var c in Carried) if (c != null && Avatar.Player != null) for (int i = 0; i < c.childCount; i++) { var k = c.GetChild(i); if (!k.gameObject.activeSelf || Gun != null && k == Gun.transform) continue; var d = k.position - Avatar.Player.position; if (d.x * d.x + d.z * d.z > 2.6f || Mathf.Abs(d.y) > 3 || k == Avatar.Player || Avatar.Player.IsChildOf(k)) continue; k.GetComponentsInChildren(held); yours.AddRange(held); } yours.RemoveAll(r => r.forceRenderingOff); }
             foreach (var r in yours) if (r != null) r.forceRenderingOff = hide;
         }
 

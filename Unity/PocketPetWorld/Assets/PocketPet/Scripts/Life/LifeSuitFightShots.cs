@@ -28,7 +28,7 @@ namespace PocketPet
             Look(300, 12, 13); yield return snap("2450-asleep", 1); Look(40, 28, 34); yield return snap("2451-its-sand", 0.5f); Check("you can't walk through it", !Town.Walkable(houndAt)); Check("and you can walk right beside it", Town.Walkable(houndAt + Quaternion.Euler(0, houndYaw, 0) * Vector3.right * 2.2f));
 
             // Into the suit, and over there.
-            FindSuitHome(); PutSuit(suitHome, suitHomeYaw); WearSuit(); Check("wearing it", suitOn); if (!suitOn) yield break; var hand = new SuitFlight.Hands { Yaw = suitYaw }; suitHands = () => hand;
+            Save.beachHomes[ManorHome] = 0; Lab.Yours = false; FindSuitHome(); PutSuit(suitHome, suitHomeYaw); WearSuit(); Check("wearing it", suitOn); if (!suitOn) yield break; var hand = new SuitFlight.Hands { Yaw = suitYaw }; suitHands = () => hand;
             void Put(Vector3 at, float yaw, float pitch = 0) { suitFly.Heat = 0.1f; suitFly.Stagger = 0; suitFly.Stand(at, yaw); hand = new SuitFlight.Hands { Yaw = yaw, Pitch = pitch }; suitYaw = suitCamYaw = yaw; suitTilt = pitch; suitCamHigh = at.y; suitCrack = 0; flyShake = 0; flyAir.Follow(at, Vector3.zero); }
             Vector3 By(float yaw, float far) { var p = houndAt + Quaternion.Euler(0, yaw, 0) * Vector3.forward * far; p.y = SandAt(p); return p; } void Face(Vector3 at) { var d = at - SuitChest; hand.Yaw = Yaw(d); hand.Pitch = Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg; }
             void Home() { HoundDrops(); hound.Air = false; houndAt = HoundSpot; houndAt.y = SandAt(houndAt); houndYaw = 180; hound.transform.SetPositionAndRotation(houndAt, Quaternion.Euler(0, 180, 0)); hound.Plant(); Freeze(); hound.Low = 0; }

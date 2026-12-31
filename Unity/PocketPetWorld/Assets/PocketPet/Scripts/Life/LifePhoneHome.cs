@@ -292,7 +292,7 @@ namespace PocketPet
 
         void OpenPhone()
         {
-            if (Locked && !(InPrison && Save.cellPhone)) { Toast("They took your phone. There's one on the wall"); return; }
+            if (Locked && !(InPrison && Save.cellPhone)) { Toast(InMine ? "They took your phone up on the road" : "They took your phone. There's one on the wall"); return; }
             var body = PhonePage(ClockText + "   " + DayName(Save.day), null);
             const float left = 490, gap = 16;
 

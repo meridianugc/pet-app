@@ -286,7 +286,7 @@ namespace PocketPet
         void SuitGivesOut()
         {
             if (hefted != null) { var h = hefted; hefted = null; h.V = Vector3.zero; h.Age = 0; thrown.Add(h); }
-            HoundRests(); suitHull = 8; Flames.Blast(suit.Middle, 0.8f, -60); PlayClip(AirSounds.Clip("suit_light"), 0.8f); suitFly.Stand(suitHome, suitHomeYaw); suitFly.Heat = 0.6f; suitYaw = suitCamYaw = suitHomeYaw; suitTilt = 0; suitCamHigh = suitHome.y; suitStunned = 0; strikeHeld = guardHeld = torchOn = false;
+            HoundRests(); suitHull = 8; Flames.Blast(suit.Middle, 0.8f, -60); PlayClip(AirSounds.Clip("suit_light"), 0.8f); suitFly.Stand(SuitDock, SuitDockYaw); suitFly.Heat = 0.6f; suitYaw = suitCamYaw = SuitDockYaw; suitTilt = 0; suitCamHigh = SuitDock.y; if (suitDown) Lab.Put(Lab.Level.Below, SuitDock); suitStunned = 0; strikeHeld = guardHeld = torchOn = false;
             suitDeck = new SuitDeck(); suit.CutTrails(); homeDark = 1; Hud.Say("It got you home. Stand here and it mends.", Hud.Gold, 4);
         }
 
@@ -299,8 +299,8 @@ namespace PocketPet
         {
             suitFly.Weak = SuitStage >= 3 ? 0.68f : 1; suit.Damage = SuitStage; if (SuitStage >= 4) suitCrack = Mathf.Max(suitCrack, 0.75f);
             if (SuitStage >= 2 && (suitSmoke -= dt) < 0) { suitSmoke = SuitStage >= 3 ? 0.12f : 0.3f; if (UnityEngine.Random.value < 0.3f) Bullets.Burst(suit.Wound, Vector3.up, suitFly.Vel * 0.1f + Vector3.down, Bullets.Kind.Metal, 0.4f); SuitSmoke(suit.Wound); }
-            // The court mends it: a few seconds of standing still.
-            if (suitHull < 100 && suitFly.Now == SuitFlight.Way.Stand && Flat(suitFly.Pos - suitHome).sqrMagnitude < 14 * 14) { int was = SuitStage; suitHull = Mathf.Min(100, suitHull + dt * 16); if ((mendTold -= dt) < 0) { mendTold = 0.35f; Sfx("shop_wrench", 0.3f); Bullets.Burst(suit.Wound, Vector3.up, Vector3.down, Bullets.Kind.Metal, 0.5f); } if (SuitStage < was) { PlayClip(AirSounds.Clip("under_latch"), 0.6f); Haptics.Hit(0.4f); } if (suitHull >= 100) Hud.Say("Good as new.", Hud.Mint, 2); }
+            // Home mends it: a few seconds of standing still.
+            if (suitHull < 100 && suitFly.Now == SuitFlight.Way.Stand && (suitDown ? Lab.Down : Flat(suitFly.Pos - suitHome).sqrMagnitude < 14 * 14)) { int was = SuitStage; suitHull = Mathf.Min(100, suitHull + dt * 16); if ((mendTold -= dt) < 0) { mendTold = 0.35f; Sfx("shop_wrench", 0.3f); Bullets.Burst(suit.Wound, Vector3.up, Vector3.down, Bullets.Kind.Metal, 0.5f); } if (SuitStage < was) { PlayClip(AirSounds.Clip("under_latch"), 0.6f); Haptics.Hit(0.4f); } if (suitHull >= 100) Hud.Say("Good as new.", Hud.Mint, 2); }
             if (homeDark > 0 || darkArt != null && darkArt.color.a > 0)
             {
                 if (darkArt == null) { darkArt = Ui.Panel("Home dark", Hud.Safe.parent, Color.black, false); Ui.Stretch(darkArt.rectTransform); darkArt.raycastTarget = false; }

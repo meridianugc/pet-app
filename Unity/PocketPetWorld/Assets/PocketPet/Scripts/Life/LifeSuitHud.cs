@@ -72,7 +72,7 @@ namespace PocketPet
             Paint(suitUpImg, suitUpHeld); Paint(suitDownImg, suitDownHeld); Paint(suitFireImg, suitAiming); On(suitDownImg.gameObject, f.Aloft); On(suitDoor.gameObject, SuitDoorOk());
             for (int i = 0; i < suitPips.Length; i++) { var c = i < Mathf.FloorToInt(splinters + 0.001f) ? Hud.Gold : new Color(1, 1, 1, 0.16f); if (suitPips[i].color != c) suitPips[i].color = c; }
 
-            var next = suitWay == 1 ? NextRaft() : null; bool dog = suitWay == 2; var goal = dog ? hound != null ? houndAt : HoundSpot : next != null ? next.At : suitHome; var pic = Icons.Get(dog ? "hound" : next != null ? "aim" : "home"); if (suitGoArt.sprite != pic) suitGoArt.sprite = pic; var to = Flat(goal - f.Pos);
+            var next = suitWay == 1 ? NextRaft() : null; bool dog = suitWay == 2; var goal = dog ? hound != null ? houndAt : HoundSpot : next != null ? next.At : suitDown ? Lab.Mouth : suitHome; var pic = Icons.Get(dog ? "hound" : next != null ? "aim" : "home"); if (suitGoArt.sprite != pic) suitGoArt.sprite = pic; var to = Flat(goal - f.Pos);
             suitArrow.localRotation = Quaternion.Slerp(suitArrow.localRotation, Quaternion.Euler(0, 0, -Mathf.DeltaAngle(suitYaw, Quaternion.LookRotation(to.sqrMagnitude > 1 ? to : Vector3.forward).eulerAngles.y)), 1 - Mathf.Exp(-dt * 8));
 
             FightHud();

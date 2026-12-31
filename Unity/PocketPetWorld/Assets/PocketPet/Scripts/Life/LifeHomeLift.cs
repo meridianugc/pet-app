@@ -124,7 +124,7 @@ namespace PocketPet
             {
                 Save.underHome = ""; LeaveShopFor(b.LiftCab);
                 Basement.Riding = true; Basement.Here = b; v.Wake(true); You.Place(b.LiftCab, b.LiftOut); v.Hold = 0;
-                float y0 = up ? -b.Deep - 1.8f : CabCut; ParkingGarage.FootY = b.Origin.y + y0; var lp = v.Cab.localPosition; lp.y = y0; v.Cab.localPosition = lp;
+                float y0 = up ? -b.Deep - 1.8f : CabCut; ParkingGarage.FootY = b.Origin.y + y0; v.CabTo(y0);
                 Rig.ShoulderFrom(b.LiftOut); Rig.Snap(); Hud.SetGameUi(true); RideLabel(true, label, up);
                 yield return BasementCab(v, y0, -b.Deep, 2.2f, false);
                 Sfx("ui_confirmation_002", 0.35f); RideLabel(false, 0, false); Hud.SetGameUi(false);
@@ -164,6 +164,6 @@ namespace PocketPet
         }
 
         /// The cab waits at the garage again.
-        void CabHome(BasementView v) { var lp = v.Cab.localPosition; lp.y = -v.B.Deep; v.Cab.localPosition = lp; v.Hold = null; }
+        void CabHome(BasementView v) { v.CabTo(-v.B.Deep); v.Hold = null; }
     }
 }

@@ -7,9 +7,9 @@ namespace PocketPet
     /// beach towels, looking out over the rails of the pier. A few bodies that turn up wherever you are, never while you look.
     public partial class Life
     {
-        class Sitter { public Avatar Look; public Vector3 At; public bool Out, Fled; public float Since; }
+        class Rester { public Avatar Look; public Vector3 At; public bool Out, Fled; public float Since; }
         const int WestSitters = 18;
-        readonly List<Sitter> sitters = new List<Sitter>(); readonly List<Town.Seat> restSeats = new List<Town.Seat>(); static List<Town.Seat> pierStands; float sitterNext, seatsNext;
+        readonly List<Rester> resters = new List<Rester>(); readonly List<Town.Seat> restSeats = new List<Town.Seat>(); static List<Town.Seat> pierStands; float sitterNext, seatsNext;
 
         /// Along the pier's rails, looking at the sea.
         static List<Town.Seat> PierStands()
@@ -30,24 +30,24 @@ namespace PocketPet
 
         void WestSittersTick(bool there, Vector3 me)
         {
-            if (!there) { if (sitters.Count > 0) { foreach (var p in sitters) if (p.Look != null) Destroy(p.Look.gameObject); sitters.Clear(); } return; }
+            if (!there) { if (resters.Count > 0) { foreach (var p in resters) if (p.Look != null) Destroy(p.Look.gameObject); resters.Clear(); } return; }
             float dt = Time.deltaTime; sitterNext -= dt; seatsNext -= dt; if (dt <= 0) return;
             if (seatsNext <= 0) { seatsNext = 1.5f; restSeats.Clear(); Town.SeatsNear(me, 75, restSeats); foreach (var s in pierStands ??= PierStands()) if (Flat(s.At - me).sqrMagnitude < 75 * 75) restSeats.Add(s); }
-            foreach (var p in sitters)
+            foreach (var p in resters)
             {
                 if (p.Look == null) { p.Out = false; continue; } if (!p.Out) continue; float far = Flat(p.Look.transform.position - me).magnitude;
                 if (!p.Fled && (p.Look.Limp || Scared.On(p.Look))) { p.Fled = true; if (!p.Look.Limp) { p.Look.Body.localRotation = Quaternion.identity; var t = p.Look.transform; t.position = new Vector3(t.position.x, Abroad.Level(t.position.x, t.position.z, t.position.y + 0.5f), t.position.z); } }
                 if (far > 92 || p.Fled && !p.Look.Limp && far > 45 && !InSight(p.Look.transform.position)) { p.Out = false; if (!p.Look.Limp) p.Look.gameObject.SetActive(false); else { Destroy(p.Look.gameObject); p.Look = null; } }
             }
             if (sitterNext > 0 || restSeats.Count == 0) return; sitterNext = 0.25f;
-            Sitter free = null; foreach (var p in sitters) if (!p.Out) { free = p; break; } if (free == null && sitters.Count >= WestSitters) return;
+            Rester free = null; foreach (var p in resters) if (!p.Out) { free = p; break; } if (free == null && resters.Count >= WestSitters) return;
             for (int tries = 0; tries < 10; tries++)
             {
                 var s = restSeats[Random.Range(0, restSeats.Count)]; float far = Flat(s.At - me).magnitude; if (Mathf.Abs(s.At.y - me.y) > 6 || far < 9 || !Shooting && far < 60 && InSight(s.At)) continue;
                 // The same seats are the taken ones for the hour, so nobody blinks out of a chair and into the next.
                 int spot = Mathf.RoundToInt(s.At.x * 7) * 73 ^ Mathf.RoundToInt(s.At.z * 7) * 151 ^ Mathf.FloorToInt(Save.minute / 60) * 17; if ((spot & 1023) / 1023f > SeatsTaken(s.How)) continue;
-                bool taken = false; foreach (var p in sitters) if (p.Out && (p.At - s.At).sqrMagnitude < 0.36f) taken = true; if (taken) continue;
-                if (free == null) { free = new Sitter(); sitters.Add(free); }
+                bool taken = false; foreach (var p in resters) if (p.Out && (p.At - s.At).sqrMagnitude < 0.36f) taken = true; if (taken) continue;
+                if (free == null) { free = new Rester(); resters.Add(free); }
                 if (free.Look == null) free.Look = Avatar.Spawn(transform, Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)].model, Random.Range(0, 6), Random.Range(0, 8), Random.Range(0, 12), Random.Range(0, 8), "Sitting out");
                 var a = free.Look; a.gameObject.SetActive(true); free.At = s.At; free.Out = true; free.Fled = false; a.transform.SetPositionAndRotation(s.At + Vector3.up * (s.How == Town.Rest.Chair ? Sim.SitLift : s.How == Town.Rest.Towel ? 0.12f : 0), Quaternion.Euler(0, s.Yaw, 0));
                 a.Body.localRotation = s.How == Town.Rest.Towel ? Quaternion.Euler(-90, 0, 0) : Quaternion.identity; if (s.How == Town.Rest.Chair) a.Freeze("sitdown"); else a.Play("idle", false, true); return;

@@ -60,15 +60,21 @@ namespace PocketPet
             truckJolt = Mathf.MoveTowards(truckJolt, 0, Time.deltaTime * 1.6f); c.position = truckCam + Random.insideUnitSphere * truckJolt * 0.22f; c.rotation = Quaternion.LookRotation(look - c.position); Rig.Cam.fieldOfView = Mathf.Lerp(Rig.Cam.fieldOfView, 58 + Mathf.Abs(truck.Speed) * 0.7f, quick); Rig.Focus = truck.Pos; Rig.Yaw = truck.Yaw;
         }
 
+        /// At the wheel: the stick drives, the engine follows, and what's soft enough gets out of the way.
+        void RideTruck(float dt)
+        {
+            var v = Hud.Busy ? Vector2.zero : Hud.Stick.Value; float was = truck.Speed, go = Mathf.Clamp(v.y * 1.4f, -1, 1), turn = Mathf.Clamp(v.x * 1.4f, -1, 1); if (truckFlat) { go *= 0.45f; turn = Mathf.Clamp(turn + 0.22f, -1, 1); truckJolt = Mathf.Max(truckJolt, Mathf.Abs(truck.Speed) * 0.05f); }
+            MoveRig(truck, go, turn, dt); TruckWheels(turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
+            You.transform.position = truck.Pos + Vector3.up * 0.1f; if (truckSound != null) { float q = Mathf.Abs(truck.Speed) / 11; truckSound.pitch = Mathf.Lerp(truckSound.pitch, 0.62f + q * 0.75f + Mathf.Abs(go) * 0.12f, dt * 4); truckSound.volume = 0.22f + q * 0.2f; }
+            Ram(); TruckView(1 - Mathf.Exp(-dt * 4.2f));
+        }
+
         void DriveTick(float dt)
         {
             float x = truck.Pos.x - karsa.O.x, z = truck.Pos.z - karsa.O.z; LooseCarsTick(dt); if (LakeSince > 1.5f || lakeStep > 0) lakeClock += dt;
             if (lakeRide)
             {
-                var v = Hud.Busy ? Vector2.zero : Hud.Stick.Value; float was = truck.Speed, go = Mathf.Clamp(v.y * 1.4f, -1, 1), turn = Mathf.Clamp(v.x * 1.4f, -1, 1); if (truckFlat) { go *= 0.45f; turn = Mathf.Clamp(turn + 0.22f, -1, 1); truckJolt = Mathf.Max(truckJolt, Mathf.Abs(truck.Speed) * 0.05f); }
-                MoveRig(truck, go, turn, dt); TruckWheels(turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
-                You.transform.position = truck.Pos + Vector3.up * 0.1f; if (truckSound != null) { float q = Mathf.Abs(truck.Speed) / 11; truckSound.pitch = Mathf.Lerp(truckSound.pitch, 0.62f + q * 0.75f + Mathf.Abs(go) * 0.12f, dt * 4); truckSound.volume = 0.22f + q * 0.2f; }
-                Ram(); TruckView(1 - Mathf.Exp(-dt * 4.2f));
+                RideTruck(dt);
             }
             switch (lakeStep)
             {
