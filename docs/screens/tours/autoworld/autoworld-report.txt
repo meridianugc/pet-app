@@ -1,80 +1,81 @@
-before: 2.235 GB, vehicles 128
-lobby up: 2.276 GB, out 9
-ok    lobby: draws 3374, triangles 2017k, 0 pieces of town not drawn
-ok    FORD from the door: draws 1293, triangles 1132k, 20394 pieces of town not drawn
-ok    FORD at a stand: draws 918, triangles 877k, 26061 pieces of town not drawn
-ok    FORD looking out: draws 2161, triangles 1782k, 41283 pieces of town not drawn
-FORD: 2.267 GB, out 22, showing 5 of 5
-ok    BRONCO from the door: draws 992, triangles 1196k, 19214 pieces of town not drawn
-ok    BRONCO at a stand: draws 1589, triangles 1162k, 28473 pieces of town not drawn
-ok    BRONCO looking out: draws 1840, triangles 1361k, 41328 pieces of town not drawn
-BRONCO: 2.244 GB, out 22, showing 5 of 5
-ok    JEEP from the door: draws 1314, triangles 1109k, 31224 pieces of town not drawn
-ok    JEEP at a stand: draws 1150, triangles 1011k, 31819 pieces of town not drawn
+before: 2.229 GB, vehicles 128
+lobby up: 2.268 GB, out 9
+ok    lobby: draws 3375, triangles 2019k, 0 pieces of town not drawn
+ok    FORD from the door: draws 1297, triangles 1103k, 20394 pieces of town not drawn
+ok    FORD at a stand: draws 1018, triangles 897k, 26061 pieces of town not drawn
+ok    FORD looking out: draws 2161, triangles 1782k, 41271 pieces of town not drawn
+FORD: 2.319 GB, out 22, showing 5 of 5
+ok    BRONCO from the door: draws 992, triangles 1196k, 19215 pieces of town not drawn
+ok    BRONCO at a stand: draws 1466, triangles 1108k, 28460 pieces of town not drawn
+ok    BRONCO looking out: draws 1834, triangles 1366k, 41318 pieces of town not drawn
+BRONCO: 2.284 GB, out 22, showing 5 of 5
+ok    JEEP from the door: draws 1304, triangles 1051k, 31212 pieces of town not drawn
+ok    JEEP at a stand: draws 1116, triangles 975k, 31819 pieces of town not drawn
 ok    JEEP looking out: draws 1558, triangles 1518k, 38516 pieces of town not drawn
-JEEP: 2.244 GB, out 22, showing 8 of 8
-ok    MOPAR from the door: draws 897, triangles 1076k, 32854 pieces of town not drawn
-ok    MOPAR at a stand: draws 1672, triangles 1262k, 35694 pieces of town not drawn
-ok    MOPAR looking out: draws 1601, triangles 1226k, 37459 pieces of town not drawn
-MOPAR: 2.235 GB, out 22, showing 7 of 7
-ok    CHEVROLET from the door: draws 1145, triangles 981k, 35710 pieces of town not drawn
-ok    CHEVROLET at a stand: draws 1360, triangles 1010k, 35321 pieces of town not drawn
-ok    CHEVROLET looking out: draws 1574, triangles 1523k, 36832 pieces of town not drawn
-CHEVROLET: 2.243 GB, out 22, showing 7 of 7
-ok    GMC  +  CADILLAC from the door: draws 842, triangles 1026k, 36374 pieces of town not drawn
-ok    GMC  +  CADILLAC at a stand: draws 1914, triangles 1372k, 37104 pieces of town not drawn
-ok    GMC  +  CADILLAC looking out: draws 1535, triangles 1160k, 38751 pieces of town not drawn
-GMC  +  CADILLAC: 2.258 GB, out 22, showing 8 of 8
-ok    LAND CRUISER from the door: draws 1117, triangles 917k, 37806 pieces of town not drawn
-ok    LAND CRUISER at a stand: draws 1320, triangles 992k, 37183 pieces of town not drawn
-ok    LAND CRUISER looking out: draws 1558, triangles 1581k, 36531 pieces of town not drawn
-LAND CRUISER: 2.247 GB, out 22, showing 5 of 5
-ok    TOYOTA from the door: draws 915, triangles 1059k, 37771 pieces of town not drawn
-ok    TOYOTA at a stand: draws 1837, triangles 1234k, 37866 pieces of town not drawn
-ok    TOYOTA looking out: draws 1542, triangles 1207k, 39095 pieces of town not drawn
-TOYOTA: 2.267 GB, out 22, showing 7 of 7
-ok    LEXUS from the door: draws 1083, triangles 920k, 39011 pieces of town not drawn
-ok    LEXUS at a stand: draws 1507, triangles 1033k, 38354 pieces of town not drawn
-ok    LEXUS looking out: draws 1597, triangles 1531k, 37168 pieces of town not drawn
-LEXUS: 2.258 GB, out 22, showing 6 of 6
-ok    MERCEDES  +  LAND ROVER from the door: draws 829, triangles 1025k, 38944 pieces of town not drawn
-ok    MERCEDES  +  LAND ROVER at a stand: draws 1799, triangles 1352k, 38443 pieces of town not drawn
-ok    MERCEDES  +  LAND ROVER looking out: draws 1462, triangles 1118k, 39258 pieces of town not drawn
-MERCEDES  +  LAND ROVER: 2.238 GB, out 22, showing 8 of 8
-ok    ELECTRIC  +  LUXURY from the door: draws 1087, triangles 978k, 39539 pieces of town not drawn
-ok    ELECTRIC  +  LUXURY at a stand: draws 1433, triangles 991k, 39322 pieces of town not drawn
-ok    ELECTRIC  +  LUXURY looking out: draws 1466, triangles 1436k, 37877 pieces of town not drawn
-ELECTRIC  +  LUXURY: 2.251 GB, out 22, showing 8 of 8
-ok    WILD CARDS from the door: draws 913, triangles 1073k, 39610 pieces of town not drawn
-ok    WILD CARDS at a stand: draws 1675, triangles 1210k, 39109 pieces of town not drawn
-ok    WILD CARDS looking out: draws 1466, triangles 1144k, 39422 pieces of town not drawn
-WILD CARDS: 2.263 GB, out 22, showing 8 of 8
-ok    HONDA  +  NISSAN from the door: draws 995, triangles 843k, 39903 pieces of town not drawn
-ok    HONDA  +  NISSAN at a stand: draws 1513, triangles 993k, 39804 pieces of town not drawn
-ok    HONDA  +  NISSAN looking out: draws 1366, triangles 1336k, 38569 pieces of town not drawn
-HONDA  +  NISSAN: 2.258 GB, out 22, showing 8 of 8
-ok    JAPAN  +  KOREA from the door: draws 874, triangles 1015k, 39987 pieces of town not drawn
-ok    JAPAN  +  KOREA at a stand: draws 1732, triangles 1344k, 39688 pieces of town not drawn
-ok    JAPAN  +  KOREA looking out: draws 1263, triangles 1023k, 39653 pieces of town not drawn
-JAPAN  +  KOREA: 2.246 GB, out 22, showing 6 of 6
-ok    BMW  +  AUDI  +  VW from the door: draws 985, triangles 858k, 40429 pieces of town not drawn
-ok    BMW  +  AUDI  +  VW at a stand: draws 1427, triangles 961k, 40226 pieces of town not drawn
-ok    BMW  +  AUDI  +  VW looking out: draws 1136, triangles 1183k, 39481 pieces of town not drawn
-BMW  +  AUDI  +  VW: 2.237 GB, out 22, showing 8 of 8
-ok    PORSCHE  +  ALFA from the door: draws 944, triangles 1030k, 40686 pieces of town not drawn
-ok    PORSCHE  +  ALFA at a stand: draws 1594, triangles 1197k, 40374 pieces of town not drawn
-ok    PORSCHE  +  ALFA looking out: draws 1270, triangles 1015k, 40006 pieces of town not drawn
-PORSCHE  +  ALFA: 2.238 GB, out 22, showing 8 of 8
-ok    EXOTICS from the door: draws 844, triangles 804k, 41111 pieces of town not drawn
-ok    EXOTICS at a stand: draws 1533, triangles 991k, 40748 pieces of town not drawn
-ok    EXOTICS looking out: draws 976, triangles 1074k, 40004 pieces of town not drawn
-EXOTICS: 2.213 GB, out 22, showing 8 of 8
-ok    BRITAIN from the door: draws 866, triangles 1024k, 41187 pieces of town not drawn
-ok    BRITAIN at a stand: draws 1762, triangles 1381k, 40787 pieces of town not drawn
-ok    BRITAIN looking out: draws 998, triangles 926k, 40391 pieces of town not drawn
-BRITAIN: 2.236 GB, out 22, showing 8 of 8
-ok    concourse: draws 2464, triangles 1698k, 10880 pieces of town not drawn
-ok    concourse from the back: draws 3405, triangles 1915k, 41204 pieces of town not drawn
+JEEP: 2.241 GB, out 22, showing 8 of 8
+ok    MOPAR from the door: draws 897, triangles 1076k, 32856 pieces of town not drawn
+ok    MOPAR at a stand: draws 1562, triangles 1212k, 35695 pieces of town not drawn
+ok    MOPAR looking out: draws 1604, triangles 1222k, 37460 pieces of town not drawn
+MOPAR: 2.242 GB, out 22, showing 7 of 7
+ok    CHEVROLET from the door: draws 1149, triangles 997k, 35703 pieces of town not drawn
+ok    CHEVROLET at a stand: draws 1368, triangles 1010k, 35313 pieces of town not drawn
+ok    CHEVROLET looking out: draws 1570, triangles 1523k, 36824 pieces of town not drawn
+CHEVROLET: 2.249 GB, out 22, showing 7 of 7
+ok    GMC  +  CADILLAC from the door: draws 842, triangles 1026k, 36366 pieces of town not drawn
+ok    GMC  +  CADILLAC at a stand: draws 1852, triangles 1362k, 37096 pieces of town not drawn
+ok    GMC  +  CADILLAC looking out: draws 1535, triangles 1163k, 38743 pieces of town not drawn
+GMC  +  CADILLAC: 2.250 GB, out 22, showing 8 of 8
+ok    LAND CRUISER from the door: draws 1094, triangles 925k, 37806 pieces of town not drawn
+ok    LAND CRUISER at a stand: draws 1344, triangles 993k, 37183 pieces of town not drawn
+ok    LAND CRUISER looking out: draws 1545, triangles 1571k, 36531 pieces of town not drawn
+LAND CRUISER: 2.260 GB, out 22, showing 5 of 5
+ok    TOYOTA from the door: draws 915, triangles 1059k, 37778 pieces of town not drawn
+ok    TOYOTA at a stand: draws 1839, triangles 1252k, 37873 pieces of town not drawn
+ok    TOYOTA looking out: draws 1542, triangles 1205k, 39095 pieces of town not drawn
+TOYOTA: 2.230 GB, out 22, showing 7 of 7
+ok    LEXUS from the door: draws 1078, triangles 916k, 39009 pieces of town not drawn
+ok    LEXUS at a stand: draws 1517, triangles 1042k, 38358 pieces of town not drawn
+ok    LEXUS looking out: draws 1586, triangles 1533k, 37164 pieces of town not drawn
+LEXUS: 2.271 GB, out 22, showing 6 of 6
+ok    MERCEDES  +  LAND ROVER from the door: draws 814, triangles 1021k, 38943 pieces of town not drawn
+ok    MERCEDES  +  LAND ROVER at a stand: draws 2006, triangles 1428k, 38443 pieces of town not drawn
+ok    MERCEDES  +  LAND ROVER looking out: draws 1462, triangles 1120k, 39258 pieces of town not drawn
+MERCEDES  +  LAND ROVER: 2.254 GB, out 22, showing 8 of 8
+ok    ELECTRIC  +  LUXURY from the door: draws 929, triangles 881k, 39538 pieces of town not drawn
+ok    ELECTRIC  +  LUXURY at a stand: draws 1449, triangles 996k, 39326 pieces of town not drawn
+ok    ELECTRIC  +  LUXURY looking out: draws 1468, triangles 1442k, 37880 pieces of town not drawn
+ELECTRIC  +  LUXURY: 2.259 GB, out 22, showing 8 of 8
+ok    WILD CARDS from the door: draws 913, triangles 1073k, 39609 pieces of town not drawn
+ok    WILD CARDS at a stand: draws 1805, triangles 1244k, 39107 pieces of town not drawn
+ok    WILD CARDS looking out: draws 1466, triangles 1139k, 39425 pieces of town not drawn
+WILD CARDS: 2.255 GB, out 22, showing 8 of 8
+ok    HONDA  +  NISSAN from the door: draws 993, triangles 843k, 39908 pieces of town not drawn
+ok    HONDA  +  NISSAN at a stand: draws 1505, triangles 989k, 39801 pieces of town not drawn
+ok    HONDA  +  NISSAN looking out: draws 1343, triangles 1338k, 38577 pieces of town not drawn
+HONDA  +  NISSAN: 2.250 GB, out 22, showing 8 of 8
+ok    JAPAN  +  KOREA from the door: draws 874, triangles 1015k, 39986 pieces of town not drawn
+ok    JAPAN  +  KOREA at a stand: draws 1877, triangles 1399k, 39679 pieces of town not drawn
+ok    JAPAN  +  KOREA looking out: draws 1263, triangles 1023k, 39657 pieces of town not drawn
+JAPAN  +  KOREA: 2.231 GB, out 22, showing 6 of 6
+ok    BMW  +  AUDI  +  VW from the door: draws 985, triangles 849k, 40429 pieces of town not drawn
+ok    BMW  +  AUDI  +  VW at a stand: draws 1504, triangles 968k, 40226 pieces of town not drawn
+ok    BMW  +  AUDI  +  VW looking out: draws 1139, triangles 1182k, 39485 pieces of town not drawn
+BMW  +  AUDI  +  VW: 2.223 GB, out 22, showing 8 of 8
+ok    PORSCHE  +  ALFA from the door: draws 967, triangles 1051k, 40694 pieces of town not drawn
+ok    PORSCHE  +  ALFA at a stand: draws 1782, triangles 1238k, 40374 pieces of town not drawn
+ok    PORSCHE  +  ALFA looking out: draws 1259, triangles 1010k, 40003 pieces of town not drawn
+PORSCHE  +  ALFA: 2.229 GB, out 22, showing 8 of 8
+ok    EXOTICS from the door: draws 833, triangles 801k, 41099 pieces of town not drawn
+ok    EXOTICS at a stand: draws 1528, triangles 992k, 40755 pieces of town not drawn
+ok    EXOTICS looking out: draws 979, triangles 1073k, 40008 pieces of town not drawn
+EXOTICS: 2.212 GB, out 22, showing 8 of 8
+ok    BRITAIN from the door: draws 850, triangles 1025k, 41183 pieces of town not drawn
+ok    BRITAIN at a stand: draws 2001, triangles 1407k, 40787 pieces of town not drawn
+ok    BRITAIN looking out: draws 987, triangles 921k, 40394 pieces of town not drawn
+BRITAIN: 2.237 GB, out 22, showing 8 of 8
+ok    concourse: draws 2480, triangles 1720k, 10880 pieces of town not drawn
+ok    concourse from the back: draws 3406, triangles 1915k, 41229 pieces of town not drawn
+walk: hiding the town takes 0.00 ms, slow frames 0.02, slowest 6.38 (frame 2064 of 2160)
 test drive in Ford F-150 Raptor R at (-186.50, 0.00, 62.00)
 back: testing False
 kitted Ford F-150 Raptor R: 1,061 hp  ·  932 lb-ft, 132 mph, seats 4
@@ -85,5 +86,5 @@ kitted Jeep Willys MB 1943: 108 hp  ·  186 lb-ft, 82 mph, seats 3
 kitted Nissan GT-R Nismo: 907 hp  ·  718 lb-ft, 231 mph, seats 3
 kitted Mini Cooper S 1964: 136 hp  ·  139 lb-ft, 119 mph, seats 3
 kitted Koenigsegg Jesko: 2,091 hp  ·  1,432 lb-ft, 329 mph, seats 1
-home again: 2.477 GB, out 1
+home again: 2.465 GB, out 1
 done
