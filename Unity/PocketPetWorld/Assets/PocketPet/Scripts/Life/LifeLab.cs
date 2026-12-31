@@ -32,7 +32,7 @@ namespace PocketPet
         {
             Lab.Yours = Save.beachHomes[ManorHome] > 0 || WingsOpen; if (Suit.Sprayed == null) SprayOn(); if (Suit.Fitted == null) Suit.Fitted = PartsOn; SprayLook(); PartsLook(); LabPeople(); var eye = Rig.Cam.transform.position; var me = suitOn ? suitFly.Pos : MePos; float far = Flat((suitOn ? me : eye) - Manor.At(4, -75)).magnitude;
             bool flying = suitOn && suitFly.Aloft; float near = flying ? 420 : 190;
-            if (labRoom == null && far < near) labRoom = LabRoom.Put(transform); else if (labRoom != null && far > near + 110 && !Lab.Down) LabGone();
+            if (labRoom == null && (far < near || LabAhead)) labRoom = LabRoom.Put(transform); else if (labRoom != null && far > near + 110 && !Lab.Down && !LabAhead) LabGone();
             if (!suitOn) { if (InPlane || InCar || Inside) Lab.Put(Lab.Level.Up, me); else if (labDoes != LabDoes.Dress && labDoes != LabDoes.Undress) Lab.Follow(me); }
             bool cave = Lab.Down && !suitOn; if (cave != labCave) { labCave = cave; if (cave) CameraRig.Cave = Lab.Fit; else if (CameraRig.Cave == Lab.Fit) CameraRig.Cave = null; }
             if (labRoom == null) { labDoes = LabDoes.Nothing; return; }

@@ -28,6 +28,15 @@ namespace PocketPet
             new TunnelStop { Key = "pine", Name = "Pinecrest", Icon = "snow-capped-mountain", Hex = "#4F6FA8", Sub = "Main Street in the mountains", X = -1270, Z = 300 },
         };
 
+        /// The suit lab has a platform of its own, for whoever may go down there: from any home with a tunnel stop.
+        static readonly TunnelStop LabStop = new TunnelStop { Key = "lab", Name = "The suit lab", Icon = "shield", Hex = "#B8622B", Sub = "Under the cliff", X = -146, Z = -725 };
+        bool LabAhead => stopNow == LabStop && ShopIn != null && ShopIn == station;
+        IEnumerator LabUp()
+        {
+            if (garageRide) yield break; for (float t = 0; (labRoom == null || !labRoom.Ready) && t < 8; t += Time.unscaledDeltaTime) yield return null; if (!LabAhead || garageRide) yield break;
+            var p = Manor.At(4, -74.5f); p.y = 0; ExitVault(p); You.Place(p, 0); Lab.Put(Lab.Level.Below, p); Rig.Yaw = 0; Rig.Snap(); NameStop(StopOf(Under));
+        }
+
         TunnelStop stopNow; Thing kioskHere; GameObject kioskGo; string kioskKey = ""; readonly List<Rect> kioskSolids = new List<Rect>();
         readonly Dictionary<string, (Vector3 at, float yaw)?> kioskSites = new Dictionary<string, (Vector3, float)?>();
         bool tunnelWanted; float kioskLook;
@@ -73,6 +82,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = s.Name, Icon = s.Icon, Sub = here ? "You're here" : sub, Enabled = ok && !here, Current = here, Tint = Shapes.Hex(s.Hex), Pick = () => StartCoroutine(RidePod(s)) });
             }
             foreach (var h in Homes) if (OwnsHome(h) == 1 && h.Land == land) Add(StopOf(h), HasUp(h, UpTunnel) ? "Straight into the vault and up into the house" : "No stop here yet: add one in Home upgrades", HasUp(h, UpTunnel));
+            if (land == "" && Lab.Yours) Add(LabStop, "Straight up into the lab under the cliff", true);
             if (land == "") foreach (var s in MapStops) Add(s, s.Sub, KioskSite(s) != null);
             Hud.OpenDial("Where to?", items, new RadialDial.Options { Icon = "railway-track", Confirm = false });
         }
@@ -148,7 +158,7 @@ namespace PocketPet
             CrossTo(w, step, 180, true);
             if (mochi) { Mochi.GoInside(w.Grid, step + new Vector3(1.0f, 0, -0.6f)); MochiAway = false; }
             StartCoroutine(Glide(0.8f, k => { if (station == w && !garageRide) w.PodDoors(1 - k); }));
-            Toast(to.Name + ". " + (to.Home != null ? "The door to your vault is on the right, the stairs up to the house on the left." : "The stairs on the left go up to the street."));
+            Toast(to.Name + ". " + (to.Home != null ? "The door to your vault is on the right, the stairs up to the house on the left." : to == LabStop ? "The stairs on the left go up into the lab." : "The stairs on the left go up to the street."));
         }
 
         /// Up the stairs: into the house at a home, out of the little station at a stop on the map.
@@ -156,6 +166,7 @@ namespace PocketPet
         {
             var s = stopNow;
             if (s == null || s.Home != null) { SurfaceHome(false); return; }
+            if (s == LabStop) { StartCoroutine(LabUp()); return; }
             var site = KioskSite(s); if (site == null) { SurfaceHome(false); return; }
             RaiseKiosk(s);
             StepOutside(kioskHere.Stand, kioskHere.Face + 180);

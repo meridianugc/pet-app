@@ -89,6 +89,8 @@ namespace PocketPet
                 yield return Still("empty-stands"); suitDown = false; SuitAway(); var sky = new Vector3(-190, 60, -760); suitHome = sky; suitHomeYaw = 200; PutSuit(sky, 200); WearSuit(); yield return Go(0.3f);
                 if (suitOn) { SuitView(false); suitFly.Throw(sky, Quaternion.Euler(0, 200, 0) * Vector3.forward * 60); suitYaw = suitCamYaw = 200; yield return Go(0.5f); yield return Still("all-four-flying"); suitFly.Throw(sky, Vector3.zero); yield return Go(0.5f); yield return Still("all-four-hover"); SuitView(true); yield return Go(0.4f); yield return Still("racks-from-inside"); LeaveSuitNow(sky, 200); }
                 Save.suits.fitted.Clear(); SuitTuned(); suitMade = false; SuitAway();
+                // From the platform of any home's tunnel, up into the lab.
+                You.Place(new Vector3(-80, 0, -40), 0); Lab.Put(Lab.Level.Up, You.transform.position); yield return Go(1); FinishStation(); NameStop(LabStop); CrossTo(station, station.PodStand, 180, true); yield return Go(0.5f); Check("the lab is a stop", Lab.Yours && LabAhead); TunnelUp(); float up = Time.realtimeSinceStartup; while (ShopIn != null && Time.realtimeSinceStartup - up < 60) yield return null; yield return Go(1); Check("up into the lab", Lab.At == Lab.Level.Below && ShopIn == null, Lab.At + " " + MePos); yield return Still("from-the-tunnel");
             }
             Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
         }
