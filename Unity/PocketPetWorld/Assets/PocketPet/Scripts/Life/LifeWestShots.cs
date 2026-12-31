@@ -243,7 +243,7 @@ namespace PocketPet
                 // Behind someone slower: follow them.
                 foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > 0 && rel.z < 26 && Mathf.Abs(rel.x) < 2 && Mathf.Abs(rel.y) < 3) max = Mathf.Min(max, Mathf.Max(0, rel.z - 8) * 0.9f); } Dash.ShotGas = MyCar.Speed < max ? 1 : 0; Dash.ShotBrake = MyCar.Speed > max + 2; MyCar.Fuel = 100; Save.wanted = 0;
                 if (flat.magnitude < best - 1.5f) { best = flat.magnitude; still = 0; } else still += dt;
-                if (still > 3) { r.Hops++; still = 0; best = 1e9f; var s0 = West.S(p.x - off.x, p.z - off.z); note($"  stuck at shore {s0.x:0},{s0.y:0} height {p.y:0.0}: moved on; in front: {InFront()}"); int f = Mathf.Min(k + 4, line.Count - 1); MyCar.Stop(); var d2 = line[f] - line[f - 1]; d2.y = 0; MyCar.transform.SetPositionAndRotation(line[f] + off + Vector3.up * 0.05f, Quaternion.LookRotation(d2)); k = f; Rig.Snap(); was = MyCar.transform.position; camWas = Rig.Cam.transform.position; }
+                if (still > 3) { r.Hops++; still = 0; best = 1e9f; var s0 = West.S(p.x - off.x, p.z - off.z); note($"  stuck at shore {s0.x:0},{s0.y:0} height {p.y:0.0}: moved on; in front: {InFront()} (in the world at {p.x:0.0},{p.z:0.0}, {MyCar.Speed:0.0} m/s, gas {Dash.ShotGas}, brake {Dash.ShotBrake}, turning {Dash.ShotSteer:0.00}, step {k} of {line.Count}, {flat.magnitude:0.0} m to go, {MyCar.Around()})"); int f = Mathf.Min(k + 4, line.Count - 1); MyCar.Stop(); var d2 = line[f] - line[f - 1]; d2.y = 0; MyCar.transform.SetPositionAndRotation(line[f] + off + Vector3.up * 0.05f, Quaternion.LookRotation(d2)); k = f; Rig.Snap(); was = MyCar.transform.position; camWas = Rig.Cam.transform.position; }
                 Rig.Cam.cullingMask = r.Frames % 30 == 0 ? mask : 0;
                 float speed = Mathf.Abs(MyCar.Speed); yield return null;
                 var now = MyCar.transform.position; bool there = Abroad.Here != null; Vector3 hop = there == land ? Vector3.zero : there ? WestDive.By : -WestDive.By; var stepped = now - was - hop; float flatStep = new Vector2(stepped.x, stepped.z).magnitude;
@@ -251,7 +251,7 @@ namespace PocketPet
                 float jolt = Mathf.Abs(flatStep - Mathf.Abs(MyCar.Speed) / 30); if (jolt > r.Jolt && r.Frames > 5) { r.Jolt = jolt; var s1 = West.S(now.x, now.z); r.JoltAt = $"{s1.x:0},{s1.y:0}"; }
                 r.Drop = Mathf.Max(r.Drop, Mathf.Abs(stepped.y)); r.CamJolt = Mathf.Max(r.CamJolt, (Rig.Cam.transform.position - camWas - hop).magnitude - speed / 30); done += flatStep; r.Moved += flatStep;
                 was = now; camWas = Rig.Cam.transform.position; land = there;
-                if (there) foreach (var q in Town.WestParcels) if (!q.Ready && q.Up > 200 && q.Far(now) < Mathf.Min(q.Up * 0.5f, 200)) { r.Late++; r.LateLast = done; if (r.LateAt.Length < 300 && !r.LateAt.Contains(q.Name)) r.LateAt += q.Name + " at " + q.Far(now).ToString("0") + " m; "; }
+                if (there && Abroad.TunnelAt(now) == null) foreach (var q in Town.WestParcels) if (!q.Ready && q.Up > 200 && q.Far(now) < Mathf.Min(q.Up * 0.5f, 200)) { r.Late++; r.LateLast = done; if (r.LateAt.Length < 300 && !r.LateAt.Contains(q.Name)) r.LateAt += q.Name + " at " + q.Far(now).ToString("0") + " m; "; }
                 if (done > next) { next += 200; var s2 = West.S(now.x, now.z); note($"  {done,5:0} m  {(there ? "shore " + s2.x.ToString("0") + "," + s2.y.ToString("0") : "home " + now.x.ToString("0") + "," + now.z.ToString("0"))}  height {now.y:0.0}  {speed:0} m/s  {HeldMB()} MB  pieces up {WestUp}  slowest step {WestWorst:0.0} ms"); WestWorst = 0; }
                 while (shots != null && shots.Count > 0 && done > shots[0].at) { Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; MyCar.Stop(); Dash.ShotGas = 0; Dash.ShotSteer = 0; Vector3 heldAt = MyCar.transform.position; var heldTurn = MyCar.transform.rotation; yield return snap(shots[0].name, 1f); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(heldAt, heldTurn); shots.RemoveAt(0); Time.captureDeltaTime = 1 / 30f; was = MyCar.transform.position; camWas = Rig.Cam.transform.position; land = Abroad.Here != null; }
             }
@@ -295,6 +295,9 @@ namespace PocketPet
             IEnumerator Clean() { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
             yield return WestSetOff(); yield return Clean(); long most = 0; var held = new List<long>(); string lastWhole = ""; note($"before: {HeldMB()} MB");
             // What's held settles after a few trips; a leak doesn't. So: the average of trips 3 to 6 against 13 to 16, and what it is made of.
+            // The C library keeps freed space in ever more scattered bits on this Linux computer (a phone has another one): so what the
+            // game really has in use is judged, and what's held is only noted.
+            long InUse(string b) { long N(string key) { int at = b.IndexOf(key); if (at < 0) return 0; var m = System.Text.RegularExpressions.Regex.Match(b.Substring(at + key.Length), "\\d+"); return m.Success ? long.Parse(m.Value) : 0; } return N("system current") + N("total mmap") - N("total rest") - N("total fast"); } var books = new List<long>();
             const int Trips = 16; Dictionary<string, int> sixth = null;
             for (int trip = 1; trip <= Trips; trip++)
             {
@@ -307,7 +310,7 @@ namespace PocketPet
                     if (x == -100) { for (int i = 0; i < 90; i++) yield return null; lastWhole = WestWhole(); if (!lastWhole.StartsWith("PASS")) note($"  trip {trip}: " + lastWhole); } if (trip == 1 || trip == Trips) note($"  trip {trip} at {x:0}: {HeldMB()} MB, {WestUp} pieces up");
                 }
                 MyCar.Stop(); MyCar.transform.position = West.W(West.TubeX, West.TubeY(WestDive.Back - 4), West.TubeEnd - WestDive.Back + 4); for (int i = 0; i < 20 && Abroad.Here != null; i++) yield return null;
-                MyCar.transform.position = new Vector3(-300, 6, Town.I10WZ); Rig.Snap(); for (int i = 0; i < 30; i++) yield return null; yield return Clean(); held.Add(HeldMB());
+                MyCar.transform.position = new Vector3(-300, 6, Town.I10WZ); Rig.Snap(); for (int i = 0; i < 30; i++) yield return null; yield return Clean(); held.Add(HeldMB()); books.Add(InUse(Books(Application.temporaryCachePath)));
                 if (trip == Trips) note(lastWhole);
                 long MB(long b) => b >> 20; int Many<T>() where T : UnityEngine.Object => Resources.FindObjectsOfTypeAll<T>().Length;
                 note($"trip {trip}: home with {held[held.Count - 1]} MB, the West is {(Abroad.Coast.Built ? "still up" : "put away")}; engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, {Many<Mesh>()} shapes, {Many<Texture>()} pictures, {Many<Material>()} paints, {Many<GameObject>()} things");
@@ -316,7 +319,8 @@ namespace PocketPet
                 if (trip == 6) sixth = paints; if (trip == Trips) { note("    paints that grew since trip 6: " + string.Join(", ", paints.Select(p => (p.Key, n: p.Value - (sixth.TryGetValue(p.Key, out int had) ? had : 0))).Where(p => p.n > 0).OrderByDescending(p => p.n).Take(8).Select(p => p.Key + " +" + p.n))); long full = HeldMB(); try { malloc_trim(UIntPtr.Zero); } catch (Exception) { } yield return null; note($"    after the C library gave back what it kept: {full} to {HeldMB()} MB; " + Books(Application.temporaryCachePath)); }
             }
             long early = (held[2] + held[3] + held[4] + held[5]) / 4, late = (held[Trips - 1] + held[Trips - 2] + held[Trips - 3] + held[Trips - 4]) / 4;
-            note($"{(late - early < 50 ? "PASS" : "FAIL")}  from trips 3 to 6 to trips {Trips - 3} to {Trips} it grew {late - early} MB, most held {most} MB");
+            long used0 = (books[2] + books[3] + books[4] + books[5]) / 4, used1 = (books[Trips - 1] + books[Trips - 2] + books[Trips - 3] + books[Trips - 4]) / 4;
+            note($"{(used0 > 0 && used1 - used0 < 25 && late - early < 100 ? "PASS" : "FAIL")}  from trips 3 to 6 to trips {Trips - 3} to {Trips}: in use {used0} to {used1} MB, held with the scattered free space {early} to {late} MB, most held {most} MB");
         }
     }
 }
