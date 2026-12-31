@@ -49,12 +49,14 @@ namespace PocketPet
                     Walk(def.At() + new Vector3(3, 0, -4), def.At()); storyTest = false; jobLook = 0; yield return Wait(1.6f); hirers.TryGetValue(m, out var h); Check("somebody's hiring", h != null && h.Body != null); if (h?.Body != null) { Walk(h.Body.transform.position + new Vector3(2.4f, 0, -1.6f), h.Body.transform.position); yield return Wait(0.4f); yield return Still(tag + "hiring"); } OfferOdd(m, null); yield return Wait(0.6f); yield return Still(tag + "offer"); Hud.CloseModal(); storyTest = true; StartMission(m, true); yield return null;
                 }
                 else { storyRun.Push(Ring(m)); yield return Wait(1.5f); Check("the phone rings", call != null); answer = 1; yield return Wait(1); yield return Still(tag + "call"); }
-                float began = Time.time, stepAt = Time.time, moveAt = 0, shootAt = 0, lineAt = 0, dialAt = 0, pilotAt = 0, along = 0, seenAt = 0, stuckAt = 0; int step = -1, fails = 0, shots = 0, tries = 0; string seen = "", chipWas = ""; var had = new HashSet<string>(); var was = Pilot.None; List<Vector3> way = null; bool moved = false; Vector3 from = default, sentTo = backAt;
+                float began = Time.time, stepAt = Time.time, moveAt = 0, shootAt = 0, lineAt = 0, dialAt = 0, pilotAt = 0, along = 0, seenAt = 0, stuckAt = 0, picAt = Time.realtimeSinceStartup; int step = -1, fails = 0, shots = 0, tries = 0; string seen = "", chipWas = ""; var had = new HashSet<string>(); var was = Pilot.None; List<Vector3> way = null; bool moved = false; Vector3 from = default, sentTo = backAt;
                 while (storyRun.Count > 0)
                 {
                     // One picture of everything new on the screen, once it has settled.
                     string now = sceneOn ? "s" + (subName.text == "" ? "scene " + Tale.step + " " + Mathf.RoundToInt(eyeFov) : subName.text) : StoryOn ? "g" + chipText.text : call != null ? "" : " medals"; if (now != seen) { seen = now; seenAt = Time.time; }
-                    if (now.Length > 1 && Time.time - seenAt > 0.8f && !had.Contains(now) && shots < 17) { had.Add(now); shots++; yield return Still(tag + Slug(now.Substring(1))); }
+                    if (now.Length > 1 && Time.time - seenAt > 0.8f && !had.Contains(now) && shots < 17) { had.Add(now); shots++; picAt = Time.realtimeSinceStartup; yield return Still(tag + Slug(now.Substring(1))); }
+                    // A long drive on a slow machine: a picture every five minutes, or the tour is taken for stuck and stopped.
+                    if (Time.realtimeSinceStartup - picAt > 300) { picAt = Time.realtimeSinceStartup; yield return Still(tag + "still-going-" + Slug(chipText.text)); }
                     if (!StoryOn) { if (!sceneOn && call != null && Time.time - lineAt > 1.4f) { skip = true; lineAt = Time.time; } yield return null; if (Time.time - began > 1500) break; continue; }
                     if (Tale.step != step) { if (step >= 0) Note("      part " + (step + 1) + " done in " + (Time.time - stepAt).ToString("0") + " s"); step = Tale.step; stepAt = Time.time; }
                     if (pilot != was || chipText.text != chipWas) { if (pilot != was) { pilotAt = Time.time; way = null; tries = 0; moved = false; } was = pilot; chipWas = chipText.text; stuckAt = Time.time; }
