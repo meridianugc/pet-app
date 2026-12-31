@@ -81,6 +81,12 @@ namespace PocketPet
             if (up && Save.First("tower")) Toast("Top of Maple Tower. Every jet down there is real traffic.");
         }
 
+        /// Straight to the top without the ride: you were up there all along, in the controller's chair.
+        void BackInCab()
+        {
+            MakeTowerCab(); if (towerCab.Unfinished) towerCab.FinishBuilding(); TopOfTower();
+        }
+
         void MakeTowerCab()
         {
             if (towerCab == null)

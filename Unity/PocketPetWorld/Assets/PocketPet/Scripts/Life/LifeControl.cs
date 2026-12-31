@@ -228,7 +228,7 @@ namespace PocketPet
         {
             var s = shift; if (s == null) return; TalkSend("W|off"); shift = null; AtcHud(false); foreach (var x in s.Ships) if (x.T != null) FreePlane(x.T); foreach (var g in s.Things) if (g != null) FreePlane(g.transform); foreach (var g in s.Hidden) if (g != null) g.SetActive(true); if (s.Hiss != null) Destroy(s.Hiss); airRunBusy &= s.East ? ~1 : ~2; if (!s.East) AirTraffic.Hold = false; else fieldNextTraffic = Time.time + 20; PocketPet.Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); pineViewLock = s.Pine;
             Rig.Cam.farClipPlane = s.Far; Rig.Cam.nearClipPlane = s.Near; Rig.Cam.fieldOfView = s.FovWas; RenderSettings.fogStartDistance = s.Fog0; RenderSettings.fogEndDistance = s.Fog1; if (!stand) return; garageRide = false; Hud.SetFight(false); You.gameObject.SetActive(true); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform;
-            if (!s.East) { EnterCab(); return; } var foot = AtcSit; You.Place(foot, 100); ParkingGarage.FootY = TowerHigh + 0.45f; Rig.Focus = You.transform.position; Rig.Yaw = 100; Rig.Pitch = 8; Rig.Distance = 4; Rig.ShoulderFrom(100); Rig.Snap();
+            if (!s.East) { BackInCab(); return; } var foot = AtcSit; You.Place(foot, 100); ParkingGarage.FootY = TowerHigh + 0.45f; Rig.Focus = You.transform.position; Rig.Yaw = 100; Rig.Pitch = 8; Rig.Distance = 4; Rig.ShoulderFrom(100); Rig.Snap();
         }
     }
 }

@@ -41,6 +41,9 @@ namespace PocketPet
             if (any) items.Add(new Item { B = b, R = r });
         }
 
+        /// Lets go of what's been taken down.
+        public void Forget() { Finish(); items.RemoveAll(it => System.Array.TrueForAll(it.R, r => r == null)); last = new Vector3(1e6f, 0, 0); }
+
         static readonly System.Comparison<(float d, int i)> ByDistance = (a, b) => a.d.CompareTo(b.d);
 
         public void Walls(List<(Rect foot, float top)> roofs)
