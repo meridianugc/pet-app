@@ -103,13 +103,16 @@ namespace PocketPet
             {
                 if (glass == null) glass = Lit(Shapes.Hex("#1B242B"), 0.95f, 0.1f); if (paint[p] == null) paint[p] = Lit(Shapes.Hex(Paints[p]), 0.82f, 0.4f);
                 Wear(r, kind, paint[p], glass, Rest(p));
+                // Its shadow is thrown by the lighter shape, a finger inside the body so it never lies on the paint: a sixth of the work, and one draw instead of three.
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var under = new GameObject("Shade"); under.layer = go.layer; under.transform.SetParent(go.transform, false); under.transform.localScale = new Vector3(0.97f, 0.98f, 0.985f); under.AddComponent<MeshFilter>().sharedMesh = Shape(kind + "-parkfar");
+                var dark = under.AddComponent<MeshRenderer>(); dark.sharedMaterial = Rest(p); dark.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
             else { r.sharedMaterial = Rest(p); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
         }
 
         GameObject New(Spot s, bool near)
         {
-            var go = new GameObject(s.Kind + (near ? "" : " far")); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(s.At, s.Turn); Dress(go, s.Kind, s.Paint, near); if (!s.Big) go.layer = Reach.Lamp; return go;
+            var go = new GameObject(s.Kind + (near ? "" : " far")); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(s.At, s.Turn); Dress(go, s.Kind, s.Paint, near); if (!s.Big) { go.layer = Reach.Lamp; if (near) go.transform.GetChild(0).gameObject.layer = Reach.Lamp; } return go;
         }
 
         class Dot { public Vector3[] V, N; public Vector2[] U; public int[] T; }
