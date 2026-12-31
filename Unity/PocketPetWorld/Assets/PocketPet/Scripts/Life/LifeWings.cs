@@ -147,7 +147,8 @@ namespace PocketPet
         /// Out through the tunnel, if you're in the lab.
         IEnumerator Outside()
         {
-            if (!Lab.Down && !LabBusy) yield break; Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null; while (!WingLost && !(suitOn && !Lab.Down && !LabBusy && suitFly.Aloft)) yield return null;
+            if (!Lab.Down && !LabBusy) yield break; Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null;
+            while (!WingLost && !(suitOn && !Lab.Down && !LabBusy && suitFly.Aloft)) { if (!suitOn && !LabBusy) { yield return Suited(); if (!WingLost) Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null; } yield return null; }
         }
 
         /// Someone in your arms, against the chest plate.
