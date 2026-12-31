@@ -198,10 +198,12 @@ namespace PocketPet
                 var to = Flat(close - me); float d = to.magnitude;
                 var mid = Flat(box.center - me);
                 float off = mid.magnitude < 0.3f ? 0 : Vector3.Angle(look, mid);
+                // A long counter counts wherever you walk up to it, not only at its middle.
+                var ahead = Flat(box.ClosestPoint(me + Vector3.up + look * (d + 0.6f)) - me); if (ahead.magnitude > 0.3f) off = Mathf.Min(off, Vector3.Angle(look, ahead));
                 if (off > 80 && d > 0.7f) continue;
                 float score = d + off / 55;
                 // Its spot is round a corner, or in the next room.
-                if (!t.Dynamic && !You.SeesSpot(t.Stand)) score += 1.3f;
+                if (!t.Dynamic && !You.SeesSpot(t.Stand)) score += WallTo(t.Stand) ? 1.3f : 0.4f;
                 if (t == Mochi.Spot) score += 0.6f;      // follows you about, so what you walked up to comes first
                 if (t == reachNow) score -= 0.35f;       // no flickering between two things side by side
                 if (score > 3.1f) continue;

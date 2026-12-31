@@ -24,6 +24,7 @@ namespace PocketPet
                 var c = new Vector3[4];
                 foreach (var g in Hud.Canvas.GetComponentsInChildren<Image>())
                 {
+                    if (g.GetComponentInParent<Mask>() != null || g.GetComponentInParent<RectMask2D>() != null) continue;      // the map
                     var k = g.color; if (k.a < 0.6f || k.r < 0.85f || k.g < 0.85f || k.b < 0.85f || g.canvasRenderer.GetAlpha() < 0.1f) continue;
                     g.rectTransform.GetWorldCorners(c); float w = (c[2].x - c[0].x) / Hud.Canvas.scaleFactor, h = (c[2].y - c[0].y) / Hud.Canvas.scaleFactor;
                     if (w > 120 && h > 34 && (c[0].y + c[2].y) / 2 < Screen.height * 0.5f && !white.Contains(g.name)) white += g.transform.parent.name + "/" + g.name + " " + w.ToString("0") + "x" + h.ToString("0") + "; ";
@@ -85,10 +86,10 @@ namespace PocketPet
 
             // ---------- Checking in at the airport ----------
             You.ResetAll(); EnterTerminal(airHome, airHome.Entry, 0); yield return Frames(30); var there = Abroad.Lands[0].Id; if (there == Save.abroad) there = Abroad.Lands[1].Id;
-            for (int go = 1; go <= 2; go++)
+            for (int go = 1; go <= 4; go++)
             {
                 var hall = airIn ?? airHome; var desk = hall.Desks.Count > 0 ? hall.Desks[0] : hall.CheckIn; Save.ticketFrom = Save.abroad; Save.ticketTo = there; Save.checkedIn = false;
-                var back = desk.Stand - Quaternion.Euler(0, desk.Face, 0) * Vector3.forward * 1.2f; yield return Stand(back, desk.Face); Note("INFO  at the desk: " + offer?.Say); if (go == 1) yield return Still("3904-at-the-desk");
+                var back = desk.Stand - Quaternion.Euler(0, desk.Face, 0) * Vector3.forward * 1.2f + Quaternion.Euler(0, desk.Face, 0) * Vector3.right * (go == 3 ? 5 : go == 4 ? -5 : 0); yield return Stand(back, desk.Face); Note("INFO  at the desk: " + offer?.Say + ", sees its spot " + You.SeesSpot(desk.Stand) + ", wall " + WallTo(desk.Stand) + ", can touch " + InMyReach(desk) + ", " + reach.Count + " in reach, busy " + Hud.Busy + ", at " + You.transform.position.ToString("0.0") + " spot " + desk.Stand.ToString("0.0")); if (go == 1) yield return Still("3904-at-the-desk");
                 yield return TapMain(); yield return Until(() => Save.checkedIn, 150); Check("checking in, try " + go + ": right away", Save.checkedIn && took <= 12, took + " frames"); yield return Frames(4); if (go == 1) yield return Still("3905-checked-in"); Hud.CloseModal(); Hud.CloseMenu(); yield return Frames(6);
             }
             var counter = airHome.Desks.Count > 0 ? airHome.Desks[0] : airHome.CheckIn; yield return Stand(counter.Stand, counter.Face); You.Use(counter, counter.Get("Buy a ticket")); yield return Until(() => Hud.Busy, 60); Check("buying a ticket opens at once", took <= 6, took + " frames"); yield return Still("3906-tickets"); Hud.CloseModal(); Hud.CloseMenu();
