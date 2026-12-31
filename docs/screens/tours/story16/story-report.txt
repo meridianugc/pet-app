@@ -1,3 +1,24 @@
 PASS  the story wants to go on  (ready True, free True)
 ---- 33. Who Talks
 PASS  the phone rings  ()
+      part 1 done in 163 s
+      part 2 done in 24 s
+      picked 1
+PASS  Who Talks can be played through  (medals 15, 0 sent back, 215 s, 11 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 34. No Such Plane
+PASS  the phone rings  ()
+PASS  you can stand at the hatch  ((8417.0, 18.0, -10430.0))
+PASS  you can stand at the ladder  ((1526.5, 0.0, 4218.4))
+      part 1 done in 14 s
+      sent back (1) in part 2, "Throttle down. Put her on the dry lake"
+FAIL  back at the checkpoint  (hp 100, 143 m off)
+FAIL  part 2 can be finished  (goal "Throttle down. Put her on the dry lake", pilot Fly, 0 left, 801 m away, car False, scene False, busy False)
+      part 2 done in 0 s
+PASS  No Such Plane can be played through  (medals 15, 0 sent back, 378 s, 17 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+2 FAILED
