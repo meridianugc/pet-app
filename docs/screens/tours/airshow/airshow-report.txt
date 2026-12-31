@@ -21,17 +21,17 @@ PASS the Mustang is yours
 PASS the crowd saw it
 PASS in the Pitts, smoke on
   4.3 s Roll +75
-  19.0 s Four-point roll +180
-  22.7 s Inverted pass +120
+  18.9 s Four-point roll +180
+  22.6 s Inverted pass +120
   30.3 s Immelmann +90
-  40.3 s Hammerhead +110
+  40.2 s Hammerhead +110
 PASS 5 kinds of trick, 575 points, 6.4
 PASS best so far 6.4
 PASS p51 stands at (1640.00, 0.00, 1781.00)
 PASS pitts stands at (1640.00, 0.00, 1800.00)
 PASS extra stands at (1640.00, 0.00, 1819.00)
 PASS geebee stands at (980.00, 0.00, 1658.30)
-PASS packed up, $276,800 at the gate
+PASS packed up, $300,380 at the gate
 PASS nothing left in the way: 0 before, 0 after
 PASS just the two of you
 PASS the money changed hands: 50000
