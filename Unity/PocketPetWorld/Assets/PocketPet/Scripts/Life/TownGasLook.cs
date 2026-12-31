@@ -129,7 +129,7 @@ namespace PocketPet
             if (!away) { CarOnly.Add(foot); carSolids.Add(foot); }
             var inner = World2(sx - w + t, sx + w - t, sz, sz + deep - t); if (!away) Rooms.Add((inner, GasCeil));
             Roofs.Add((foot, 4.3f)); Map.Add((foot, MapBlock, 3));
-            foreach (var b in GasParked(s)) { var r = World2(b.x - 1, b.x + 1, b.y - 2.3f, b.y + 2.3f); Solids.Add(r); if (!away) carSolids.Add(r); }
+            int stands = 0; foreach (var b in GasParked(s)) { var r = World2(b.x - 1, b.x + 1, b.y - 2.3f, b.y + 2.3f); Solids.Add(r); if (!away) carSolids.Add(r); BayCar(g.TransformPoint(V(b.x, 0.03f, b.y)), yaw + stands % 2 * 180, s.Seed * 3 + ++stands); }
             var pad = World2(plan.Pad.xMin, plan.Pad.xMax, plan.Pad.yMin, plan.Pad.yMax);
             if (plan != GasLayout.Truck) { Map.Add((pad, MapLot, 2)); Pins.Add((pad.center, Shapes.Hex("#FFD166"), "Pump & Go")); }
 
@@ -553,11 +553,6 @@ namespace PocketPet
             Letters(g, air.P(0, 1.62f, -0.225f), "AIR", Color.white, 0.5f, 0.2f);
             // Planting at the foot of the sign.
             for (int i = 0; i < 6; i++) { float z = p.Sign.y - 1.3f + i * 0.52f; foreach (int e in new[] { -1, 1 }) Shrub(new Pen(k, p.Sign.x + e * 0.62f, z), 0, 0, 0.2f, l.Leaf.Substring(1), l.Snow ? null : l.Flower, i + s.Seed, 0.2f); yield return null; }
-            int n = 0; foreach (var at in GasParked(s)) 
-            {
-                var car = new Kit { Chart = true }; BayCar(car, V(at.x, 0.03f, at.y), n % 2 * 180, s.Seed * 3 + n + 1); n++; yield return null;
-                for (var c1 = car.BuildSteps(g, "Parked", true, true); c1.MoveNext();) yield return null;
-            }
             // Car chargers at the edge of the lot.
             if (l.Charge && p != GasLayout.Truck)
                 for (int i = 0; i < 2; i++)

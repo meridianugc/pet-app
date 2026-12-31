@@ -43,15 +43,15 @@ namespace PocketPet
             plowLaneUp = Lane(Mtn.Pass.P, 1, 4.3f);
             var rev = (Vector2[])Mtn.Pass.P.Clone(); Array.Reverse(rev);
             plowLaneDown = Lane(rev, 0, 4.3f);
-            var spec = new Car.Model { Brand = "Pinecrest", Name = "Snowplow", Kit = "truck", TopSpeed = 12, Paint = "#F28C28" };
-            plow = Car.Spawn(transform, spec, new Vector3(-700, 0, 400), 270, "truck", 2.4f);
+            var spec = new Car.Model { Brand = "Pinecrest", Name = "Snowplow", Kit = "bl-hauler", TopSpeed = 12, Paint = "#F28C28" };
+            plow = Car.Spawn(transform, spec, new Vector3(-700, 0, 400), 270, "bl-hauler", 2.4f);
             plow.Ai = true;
             var t = plow.transform;
             var blade = Shapes.Box(t, new Vector3(0, 0.55f, plow.Length / 2 + 0.6f), new Vector3(3.4f, 1.0f, 0.25f), Shapes.Mat(Shapes.Hex("#F2C230"), 0.4f), "Plow blade");
             blade.transform.localRotation = Quaternion.Euler(0, 18, 0);
             plowBeacons = new Renderer[2];
             for (int i = 0; i < 2; i++)
-                plowBeacons[i] = Shapes.Ball(t, new Vector3(i == 0 ? -0.6f : 0.6f, 3.0f, 0.2f), 0.28f, Shapes.Glow(Shapes.Hex("#FFB020")), "Plow beacon").GetComponent<Renderer>();
+                plowBeacons[i] = Shapes.Ball(t, new Vector3(i == 0 ? -0.5f : 0.5f, 2.12f, 0.1f), 0.28f, Shapes.Glow(Shapes.Hex("#FFB020")), "Plow beacon").GetComponent<Renderer>();
             plowS = 260;
 
             // The diner and the general store on Main Street.

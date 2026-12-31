@@ -15,16 +15,15 @@ namespace PocketPet
         /// Fills about half the spaces of these runs. A car faces the way the lane beside it goes.
         IEnumerator CurbCarSteps(CurbRun[] runs, float y, int seed, System.Func<float, float, bool> free = null)
         {
-            var k = new Kit { Chart = true }; int n = seed; foreach (var r in runs)
+            int n = seed; foreach (var r in runs)
             {
                 float yaw = r.AlongX ? r.Out > 0 ? 90 : 270 : r.Out > 0 ? 180 : 0;
                 float c = r.Curb + r.Out * 1.1f; for (float a = r.From + CurbSpace / 2; a <= r.To - CurbSpace / 2; a += CurbSpace)
                 {
                     n++; if ((n * 7 + seed) % 11 >= 6) continue; float x = r.AlongX ? a : c, z = r.AlongX ? c : a; if (free != null && !free(x, z)) continue;
-                    BayCar(k, V(x, y + 0.04f, z), yaw, n * 3 + seed); Solids.Add(r.AlongX ? new Rect(x - 2.15f, z - 0.85f, 4.3f, 1.7f) : new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f)); if (n % 5 == 4) yield return null;
+                    BayCar(V(x, y + 0.04f, z), yaw, n * 3 + seed); Solids.Add(r.AlongX ? new Rect(x - 2.15f, z - 0.85f, 4.3f, 1.7f) : new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f)); if (n % 5 == 4) yield return null;
                 }
             }
-            var steps = k.BuildSteps(root, "Parked cars", true, true); while (steps.MoveNext()) yield return null;
         }
 
         /// A parking lot with palms between its bays, and somebody's car in every third one.
@@ -34,7 +33,7 @@ namespace PocketPet
             foreach (int e in r.height > 15 ? new[] { -1, 1 } : new[] { 1 }) for (int i = 0; i < bays; i++)
             {
                 if (i % 8 == 4 || (i * 7 + seed + e * 3 + 3) % 10 > 2) continue; float x = x0 + i * 2.8f + 1.4f, z = r.center.y + e * (r.height / 2 - 3.1f); if (r.x < -4400 && Mathf.Abs(x + 4356) < 1.5f) continue;      // the way through to the Country Mart's court stays open
-                BayCar(k, V(x, 0.04f, z), e > 0 ? 0 : 180, seed + i * 5 + e); Solids.Add(new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f));
+                BayCar(V(x, 0.04f, z), e > 0 ? 0 : 180, seed + i * 5 + e); Solids.Add(new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f));
             }
         }
 

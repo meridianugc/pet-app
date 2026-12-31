@@ -32,7 +32,7 @@ namespace PocketPet
 
         /// Made-up brands, plus a few real cars Trenton asked for (private TestFlight app).
         /// Real cars carry the factory's own figures; made-up ones borrow those of the car they look like.
-        public static readonly Model[] Lineup =
+        public static readonly Model[] Lineup = WithBrands(new[]
         {
             new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Width = 2.01f, Grip = 0.9f, Drag = 0.94f, Drift = 0.85f, Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E", Hp = 130, Torque = 140, Weight = 3100, TopMph = 112, Sixty = 10.2f, Drive = "fwd" },
             new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Width = 1.95f, Grip = 1.04f, Drag = 0.96f, Drift = 0.95f, Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A", Hp = 228, Torque = 258, Weight = 3130, TopMph = 150, Sixty = 6.0f, Drive = "fwd" },
@@ -79,7 +79,7 @@ namespace PocketPet
             new Model { Brand = "Lamborghini", Name = "Countach LP5000 QV", Kit = "bl-countach", Drag = 1.02f, Drift = 0.92f, Price = 780000, TopSpeed = 41f, Accel = 13.8f, Grip = 1.12f, Paint = "#F1F0EC", Width = 2.15f, Engine = "v12", Hp = 449, Torque = 369, Weight = 3285, TopMph = 183, Sixty = 4.9f, Drive = "rwd" },
             new Model { Brand = "Lamborghini", Name = "Aventador SVJ", Kit = "bl-svj", Drag = 1.08f, Drift = 0.94f, Price = 620000, TopSpeed = 44f, Accel = 16.2f, Grip = 1.3f, Paint = "#7DBE1E", Width = 2.22f, Engine = "v12", Hp = 759, Torque = 531, Weight = 3860, TopMph = 217, Sixty = 2.6f, Drive = "awd" },
             new Model { Brand = "Bugatti", Name = "Chiron", Kit = "bl-chiron", Drag = 1.2f, Drift = 0.86f, Price = 3300000, TopSpeed = 47f, Accel = 17.6f, Grip = 1.26f, Paint = "#1E5FD0", Width = 2.16f, Engine = "w16", Hp = 1479, Torque = 1180, Weight = 4400, TopMph = 261, Sixty = 2.4f, Drive = "awd", CdA = 0.78f },
-        };
+        });
 
         public Model Spec;
         public bool Player;
@@ -109,9 +109,13 @@ namespace PocketPet
         public static readonly List<Car> All = new List<Car>();
         public static readonly List<Rect> Solids = new List<Rect>();   // building footprints to bump into
 
+        /// Working vehicles are wider than a car, mirrors and all.
+        static float Wide(string kit) => kit == "van" || kit == "bl-van" ? 2.45f : kit == "delivery" || kit == "bl-delivery" ? 2.6f : kit == "bl-tractor" ? 2.75f : 0;
+
         public static Car Spawn(Transform parent, Model spec, Vector3 at, float yaw, string kit = null, float width = 2.1f)
         {
             if (spec.Width > 0 && kit == null && width == 2.1f) width = spec.Width;
+            width = Mathf.Max(width, Wide(kit ?? spec.Kit));
             var go = new GameObject(spec.Full);
             go.transform.SetParent(parent, false);
             go.transform.position = at;

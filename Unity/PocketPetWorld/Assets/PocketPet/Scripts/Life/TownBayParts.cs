@@ -174,67 +174,10 @@ namespace PocketPet
 
         // ---------- Things that stand about ----------
 
-        static readonly string[] CarPaints = { "#B9BEC4", "#1F2226", "#E9E8E4", "#8E1F24", "#23426B", "#5C6369", "#2F4A3C", "#C9A45C", "#7A2E1C", "#3B6E8F" };
+        static readonly string[] CarPaints = { "#B9BEC4", "#1F2226", "#E9E8E4", "#8E1F24", "#23426B", "#5C6369", "#2F4A3C", "#C9A45C", "#E0702B", "#3B6E8F" };
 
-        /// A parked car: shaped body, glass, wheels, lights. type 0 sedan, 1 hatch, 2 suv, 3 pickup.
-        static void BayCar(Kit k, Vector3 at, float yaw, int seed, int type = -1)
-        {
-            if (type < 0) type = seed % 7 == 5 ? 3 : seed % 3;
-            var body = Pt(CarPaints[(seed * 7 + 3) % CarPaints.Length], 0.7f); var dark = Pt("#14161A", 0.4f); var glass = Pt("#20292F", 0.85f); var tire = Pt("#17181A", 0.15f); var rim = Pt("#AEB4BA", 0.6f); var trim = Pt("#2A2D31", 0.3f);
-            var turn = Quaternion.Euler(0, yaw, 0); Vector3 P(float x, float y, float z) => at + turn * V(x, y, z);
-            float up = type >= 2 ? 0.16f : 0, len = type == 1 ? 2.0f : type == 3 ? 2.6f : 2.25f, wide = type >= 2 ? 0.95f : 0.89f;
-            // Cross sections from the nose back: place, half width, underside, waist, top.
-            (float z, float w, float lo, float mid, float top)[] c =
-            {
-                (len, 0.62f, 0.36f, 0.5f, 0.6f), (len - 0.12f, 0.82f, 0.26f, 0.54f, 0.7f), (len - 0.55f, 0.95f, 0.22f, 0.6f, 0.8f), (len * 0.42f, 1, 0.22f, 0.64f, 0.93f),
-                (0, 1, 0.22f, 0.66f, 0.95f), (-len * 0.5f, 1, 0.22f, 0.68f, 0.97f), (-len + 0.35f, 0.97f, 0.24f, 0.68f, 0.98f), (-len + 0.06f, 0.88f, 0.3f, 0.66f, 0.93f), (-len, 0.8f, 0.4f, 0.62f, 0.84f),
-            };
-            Vector3[] Ring((float z, float w, float lo, float mid, float top) s)
-            {
-                float w = s.w * wide; return new[] { P(-w * 0.86f, s.lo + up, s.z), P(-w, s.mid + up * 0.8f, s.z), P(-w * 0.95f, s.top - 0.05f + up, s.z), P(-w * 0.84f, s.top + up, s.z), P(w * 0.84f, s.top + up, s.z), P(w * 0.95f, s.top - 0.05f + up, s.z), P(w, s.mid + up * 0.8f, s.z), P(w * 0.86f, s.lo + up, s.z) };
-            }
-            void Q(Material m, Vector3 a, Vector3 b, Vector3 d, Vector3 e) => k.Quad(m, a, b, d, e, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            for (int i = 0; i + 1 < c.Length; i++)
-            {
-                var a = Ring(c[i]); var b = Ring(c[i + 1]);
-                for (int j = 0; j < 7; j++) Q(body, b[j], a[j], a[j + 1], b[j + 1]);
-            }
-            var n0 = Ring(c[0]); var n1 = Ring(c[c.Length - 1]);
-            for (int j = 0; j < 3; j++) { Q(j == 0 ? trim : body, n0[7 - j], n0[6 - j], n0[j + 1], n0[j]); Q(j == 0 ? trim : body, n1[j], n1[j + 1], n1[6 - j], n1[7 - j]); }
-            // The cabin: raked glass all round under a painted roof.
-            float y0 = 0.94f + up, y1 = (type == 2 ? 1.62f : 1.42f) + up * 0.6f, f0 = len * 0.42f, r0 = type == 0 ? -len * 0.62f : type == 3 ? -0.55f : -len + 0.12f, f1 = f0 - 0.75f, r1 = type == 0 ? r0 + 0.6f : type == 3 ? r0 + 0.12f : r0 + 0.28f, wb = wide * 0.86f, wt = wide * 0.68f;
-            Vector3 A(int s, float x, float y, float z) => P(s * x, y, z);
-            Q(glass, A(1, wb, y0, f0), A(1, wt, y1, f1), A(-1, wt, y1, f1), A(-1, wb, y0, f0)); Q(glass, A(-1, wb, y0, r0), A(-1, wt, y1, r1), A(1, wt, y1, r1), A(1, wb, y0, r0));
-            Q(glass, A(-1, wb, y0, f0), A(-1, wt, y1, f1), A(-1, wt, y1, r1), A(-1, wb, y0, r0)); Q(glass, A(1, wb, y0, r0), A(1, wt, y1, r1), A(1, wt, y1, f1), A(1, wb, y0, f0));
-            Q(body, A(-1, wt, y1, r1), A(-1, wt, y1, f1), A(-1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f), A(-1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f)); Q(body, A(1, wt, y1, f1), A(1, wt, y1, r1), A(1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f), A(1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f));
-            Q(body, A(-1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f), A(-1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f), A(1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f), A(1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f));
-            // A round face across the car, seen from side s.
-            void Face(Material m, float x, float y, float z, float r, int sides, int s)
-            {
-                for (int i = 0; i < sides; i++)
-                {
-                    float a = i * Mathf.PI * 2 / sides, b = (i + 1) * Mathf.PI * 2 / sides; Vector2 ua = V2(a), ub = V2(b); var p0 = P(x, y + ua.y * r, z + ua.x * r); var p1 = P(x, y + ub.y * r, z + ub.x * r);
-                    if (s > 0) k.Tri(m, P(x, y, z), p1, p0, Vector2.zero, ub, ua); else k.Tri(m, P(x, y, z), p0, p1, Vector2.zero, ua, ub);
-                }
-                static Vector2 V2(float a) => new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            }
-            foreach (int s in new[] { -1, 1 })
-            {
-                foreach (var (za, ya, zb, yb) in new[] { (f0, y0, f1, y1), (r0, y0, r1, y1), ((f0 + r0) / 2 - 0.1f, y0, (f1 + r1) / 2, y1) }) k.Tube(body, A(s, wb, ya, za), A(s, wt, yb, zb), 0.035f, 5, false);
-                k.Box(body, P(s * (wb + 0.14f), y0 + 0.08f, f0 - 0.42f), V(0.2f, 0.13f, 0.1f), turn, Vector2.one, true, true);
-                foreach (float z in new[] { len * 0.62f, -len * 0.6f })
-                {
-                    float x = s * (wide - 0.02f), r = 0.33f + up * 0.35f; Face(dark, x + s * 0.012f, r, z, r + 0.07f, 16, s);
-                    // Only what shows: the tread, and the outer face of everything on the wheel.
-                    k.Tube(tire, P(x - s * 0.2f, r, z), P(x + s * 0.03f, r, z), r, 16, false); Face(tire, x + s * 0.03f, r, z, r, 16, s); k.Tube(rim, P(x + s * 0.03f, r, z), P(x + s * 0.045f, r, z), r * 0.66f, 12, false); Face(rim, x + s * 0.045f, r, z, r * 0.66f, 12, s); Face(dark, x + s * 0.05f, r, z, r * 0.2f, 8, s);
-                    for (int q = 0; q < 5; q++) { float an = q * Mathf.PI * 0.4f; float sn = Mathf.Sin(an), cs = Mathf.Cos(an), h = 0.022f, a = r * 0.3f, b = r * 0.6f, o = x + s * 0.054f; Vector3 S(float d, float e) => P(o, r + sn * d + cs * e, z + cs * d - sn * e); if (s > 0) Q(dark, S(a, h), S(b, h), S(b, -h), S(a, -h)); else Q(dark, S(a, -h), S(b, -h), S(b, h), S(a, h)); }
-                }
-                k.Box(Pt("#EDF2F5", 0.8f), P(s * wide * 0.66f, 0.62f + up, len - 0.1f), V(0.34f, 0.12f, 0.14f), turn * Quaternion.Euler(0, s * 14, 0), Vector2.one, true, true); k.Box(Pt("#A81D1D", 0.7f), P(s * wide * 0.7f, 0.74f + up, -len + 0.02f), V(0.32f, 0.13f, 0.08f), turn, Vector2.one, true, true);
-                k.Box(dark, P(s * wide * 0.985f, 0.80f + up, 0.05f), V(0.03f, 0.03f, 0.18f), turn, Vector2.one);
-            }
-            k.Box(dark, P(0, 0.46f + up, len - 0.015f), V(0.9f, 0.14f, 0.05f), turn, Vector2.one, true, true); k.Box(Pt("#E9E9E2"), P(0, 0.56f + up, -len - 0.01f), V(0.36f, 0.12f, 0.02f), turn, Vector2.one, true, true);
-            if (type == 3) { k.Box(dark, P(0, 0.99f + up, -len * 0.62f), V(wide * 1.5f, 0.02f, len * 0.66f), turn, Vector2.one); foreach (int s in new[] { -1, 1 }) k.Box(body, P(s * wide * 0.82f, 1.05f + up, -len * 0.62f), V(0.1f, 0.16f, len * 0.7f), turn, Vector2.one); k.Box(body, P(0, 1.05f + up, -len + 0.08f), V(wide * 1.7f, 0.16f, 0.08f), turn, Vector2.one); }
-        }
+        /// A parked car (ParkedCars.cs).
+        static void BayCar(Vector3 at, float yaw, int seed) => ParkedCars.Put(ParkedCars.Any(seed), at, yaw, CarPaints[(seed * 7 + 3) % CarPaints.Length]);
 
         static void BayWheel(Kit k, Vector3 at, Vector3 axle, float r, float thick, string rim = "#C6CACD")
         {
@@ -244,21 +187,13 @@ namespace PocketPet
         /// A lorry backed in: box trailer with a tractor on the end that points along yaw.
         static void BaySemi(Kit k, Vector3 at, float yaw, string paint, bool cab = true)
         {
+            if (cab) { ParkedCars.Put("bl-semi", at + Quaternion.Euler(0, yaw, 0) * V(0, 0, 9.8f), yaw, paint); return; }
             var t = Quaternion.Euler(0, yaw, 0); Vector3 P(float x, float y, float z) => at + t * V(x, y, z); var white = Surf.Get("corrugated", "#DDE0E2", 1.5f); var col = Pt(paint, 0.65f); var dark = Pt("#1C1E21", 0.4f); var steel = Pt("#8D9399", 0.6f);
             void B(Material m, float x, float y, float z, float sx, float sy, float sz) => k.Box(m, P(x, y, z), V(sx, sy, sz), t, Vector2.one * 0.5f, true, true);
             B(white, 0, 2.55f, 4.6f, 2.5f, 2.7f, 9.0f); B(col, 0, 2.55f, 4.6f, 2.53f, 0.7f, 9.02f); B(steel, 0, 1.12f, 4.6f, 2.4f, 0.18f, 9.0f);
             foreach (int s in new[] { -1, 1 }) { B(steel, s * 1.2f, 3.88f, 4.6f, 0.12f, 0.08f, 9.04f); B(steel, s * 0.6f, 2.5f, 0.08f, 0.05f, 2.5f, 0.05f); B(dark, s * 1.0f, 0.62f, 7.4f, 0.1f, 0.9f, 0.1f); for (int i = 0; i < 6; i++) B(Pt("#E2581E", 0.5f), s * 1.262f, 1.28f, 0.8f + i * 1.5f, 0.01f, 0.06f, 0.5f); }
             B(dark, 0, 0.6f, 0.2f, 2.2f, 0.12f, 0.1f);
             foreach (float z in new[] { 1.5f, 2.6f }) foreach (int s in new[] { -1, 1 }) BayWheel(k, P(s * 1.0f, 0.5f, z), t * Vector3.right, 0.5f, 0.45f);
-            if (!cab) return;
-            B(dark, 0, 0.75f, 10.4f, 1.0f, 0.25f, 5.4f); B(col, 0, 1.95f, 11.0f, 2.3f, 2.3f, 1.7f); B(col, 0, 1.35f, 12.6f, 1.9f, 1.15f, 1.7f); B(Pt("#1E272D", 0.85f), 0, 2.45f, 11.87f, 2.1f, 0.85f, 0.04f);
-            k.Quad(col, P(-1.15f, 3.1f, 11.85f), P(-1.1f, 3.8f, 10.3f), P(1.1f, 3.8f, 10.3f), P(1.15f, 3.1f, 11.85f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            B(col, 0, 3.4f, 10.25f, 2.2f, 0.8f, 0.1f); B(steel, 0, 1.3f, 13.46f, 1.1f, 0.95f, 0.06f); for (int i = 0; i < 6; i++) B(dark, 0, 0.95f + i * 0.14f, 13.5f, 1.0f, 0.05f, 0.03f); B(steel, 0, 0.62f, 13.5f, 2.3f, 0.36f, 0.24f);
-            foreach (int s in new[] { -1, 1 })
-            {
-                B(Pt("#1E272D", 0.85f), s * 1.16f, 2.45f, 11.15f, 0.03f, 0.75f, 1.0f); B(Pt("#EDF2F5", 0.8f), s * 0.8f, 1.2f, 13.47f, 0.32f, 0.26f, 0.08f); k.Cyl(steel, P(s * 1.22f, 0.9f, 10.2f), 0.09f, 3.3f, 8); k.Tube(steel, P(s * 1.05f, 0.75f, 10.6f), P(s * 1.05f, 0.75f, 11.8f), 0.33f, 12);
-                B(dark, s * 1.42f, 2.4f, 11.9f, 0.2f, 0.6f, 0.1f); foreach (float z in new[] { 8.3f, 9.4f, 12.7f }) BayWheel(k, P(s * 1.0f, 0.5f, z), t * Vector3.right, 0.5f, z > 12 ? 0.3f : 0.45f);
-            }
         }
 
         static void BayForklift(Kit k, Vector3 at, float yaw, string load = null)
@@ -400,12 +335,11 @@ namespace PocketPet
                     var c = V(s < 0 ? r.xMin + 0.9f : r.xMax - 0.9f, 0, r.yMin + 2.6f); k.Box(curb, c + V(0, 0.1f, 0), V(1.5f, 0.2f, 4.4f)); k.Box(Pt("#4A3A2C"), c + V(0, 0.2f, 0), V(1.2f, 0.04f, 4.1f)); for (int i = 0; i < 3; i++) BayShrub(k, c + V(0, 0.2f, -1.4f + i * 1.4f), 0.5f, seed + i + s);
                 }
             });
-            // The cars are spread over a few turns so no frame has to make them all.
             for (int q = 0; q < rows.Count; q++)
             {
                 var (z, yaw) = rows[q]; int sd = seed * 13 + q * 7;
                 { int n = 0; for (float x = r.xMin + 3.6f; x < r.xMax - 3; x += 2.8f, n++) if ((sd + n * 29) % 100 < full * 100) Solids.Add(new Rect(x - 0.85f, z - 2.1f, 1.7f, 4.2f)); }
-                f.Details.Add(k => { int n = 0; for (float x = r.xMin + 3.6f; x < r.xMax - 3; x += 2.8f, n++) { int h = (sd + n * 29) % 100; if (h < full * 100) BayCar(k, V(x, 0.03f, z), yaw + (h % 4 == 0 ? 180 : 0) + (h % 5 - 2) * 0.6f, sd + n); } });
+                { int n = 0; for (float x = r.xMin + 3.6f; x < r.xMax - 3; x += 2.8f, n++) { int h = (sd + n * 29) % 100; if (h < full * 100) BayCar(V(x, 0.03f, z), yaw + (h % 4 == 0 ? 180 : 0) + (h % 5 - 2) * 0.6f, sd + n); } }
             }
         }
     }

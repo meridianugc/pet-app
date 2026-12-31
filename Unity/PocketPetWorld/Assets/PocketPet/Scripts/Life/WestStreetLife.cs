@@ -160,7 +160,7 @@ namespace PocketPet
         /// The cars parked round one block, facing the way the lane beside them goes.
         IEnumerator WestCurbCarSteps(int i, int row)
         {
-            var k = new Kit { Chart = true }; float x0 = West.StreetX(i + 1) + 10, x1 = West.StreetX(i) - 10; var (z0, z1) = WestRowZ[row]; bool mall = i == 0, strip = i >= 1 && i <= 3; int n = 0;
+            float x0 = West.StreetX(i + 1) + 10, x1 = West.StreetX(i) - 10; var (z0, z1) = WestRowZ[row]; bool mall = i == 0, strip = i >= 1 && i <= 3; int n = 0;
             float south = new[] { 72f, 144, 220, 299, 376 }[row], north = new[] { 132f, 208, 285, 364, 0 }[row]; bool s = row != 2 || !(strip || mall), t = row < 4 && !(row == 1 && (strip || mall));
             for (float x = x0 + 12.5f; x < x1 - 11; x += 6.2f)
             {
@@ -169,9 +169,8 @@ namespace PocketPet
             // The cross streets, clear of the corners.
             float lo = West.StreetX(i + 1) + (i + 1 == 4 || i + 1 == 2 ? 7 : 6), hi = West.StreetX(i) - (i == 4 || i == 2 ? 7 : 6); float a = Mathf.Max(z0, south) + 11, b = Mathf.Min(z1, row < 4 ? north : 397) - 9;
             for (float z = a; z < b; z += 6.2f) { n++; if (Pick(n + 5) && i < 7) Car(lo - 1.1f, z, 0); if (Pick(n + 23) && i >= 0) Car(hi + 1.1f, z, 180); if (n % 5 == 4) yield return null; }
-            var steps = k.BuildSteps(root, "Parked cars", true, true); while (steps.MoveNext()) yield return null;
             bool Pick(int q) => (q * 7 + i * 5 + row * 11 + 40) % 11 < 6;
-            void Car(float x, float z, float yaw) { BayCar(k, V(x, 0.04f, z), yaw, n * 3 + i * 7 + row + 60); bool along = yaw == 90 || yaw == 270; Solids.Add(along ? new Rect(x - 2.15f, z - 0.85f, 4.3f, 1.7f) : new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f)); }
+            void Car(float x, float z, float yaw) { BayCar(V(x, 0.04f, z), yaw, n * 3 + i * 7 + row + 60); bool along = yaw == 90 || yaw == 270; Solids.Add(along ? new Rect(x - 2.15f, z - 0.85f, 4.3f, 1.7f) : new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f)); }
         }
 
         /// The road itself, worn: manhole lids, tar in the cracks, squares where someone dug, oil where cars wait.
