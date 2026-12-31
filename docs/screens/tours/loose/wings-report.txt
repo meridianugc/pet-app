@@ -1,49 +1,103 @@
 PASS every picture is there
 PASS the lab is yours once you're out of the mine
   the highest edge: (36.0, 27.9, 333.5) toward (0.0, 0.0, 1.0)
----- mission 15, Loose in the city, at 0 s, 2.27 GB
+---- mission 15, Loose in the city, at 0 s, 2.45 GB
   0 s: Get into the suit. You can call it from your phone
-    picture 2850 get-into-the-suit-you-can-call-it-: draws 2322, triangles 1448k
+    picture 2850 get-into-the-suit-you-can-call-it-: draws 4636, triangles 2254k
   11 s: Something is loose in Maple City
-    picture 2851 something-is-loose-in-maple-city: draws 5772, triangles 3698k
+    picture 2851 something-is-loose-in-maple-city: draws 5838, triangles 3571k
   19 s: Keep it off them
-    picture 2852 keep-it-off-them: draws 1867, triangles 1659k
-    picture 2853 the-hound: draws 6330, triangles 4517k
+    picture 2852 keep-it-off-them: draws 2247, triangles 1954k
+    picture 2853 the-hound: draws 8054, triangles 4399k
   26 s: Stop it
-    picture 2854 stop-it: draws 6776, triangles 4675k
-    picture 2855 the-hound: draws 6454, triangles 4367k
+    picture 2854 stop-it: draws 8668, triangles 4855k
+    picture 2855 the-hound: draws 5625, triangles 3451k
   42 s: Look at what's left of it
-    picture 2856 look-at-what-s-left-of-it: draws 6733, triangles 4512k
-    picture 2857 choice: draws 7967, triangles 4391k
+    picture 2856 look-at-what-s-left-of-it: draws 6379, triangles 4827k
+    picture 2857 choice: draws 6162, triangles 4652k
 PASS Loose in the city finished: next 16, 58 s
-PASS   the Hound gets about and keeps out of the walls: 83 m, 0 frames in a wall
+PASS   the Hound gets about and keeps out of the walls: 89 m, 0 frames in a wall
 PASS   everything's put away after it
-    picture 2858 after-15: draws 304, triangles 353k
----- mission 16, Lights out, at 58 s, 2.60 GB
+    picture 2858 after-15: draws 5864, triangles 4505k
+---- mission 16, Lights out, at 58 s, 2.61 GB
   0 s: Ines is at the bench, down in the lab
-    picture 2859 ines-is-at-the-bench-down-in-the-l: draws 323, triangles 416k
-PASS Ines is down there
-    picture 2860 ines: draws 536, triangles 1124k
-FAIL "Ines is at the bench, down in the lab" can be done: suit False at (-146.0, 0.0, -744.6), goal (-146.00, 0.00, -743.00), Stand, Up
-FAIL Lights out finished: next 16, 110 s
+    picture 2859 ines-is-at-the-bench-down-in-the-l: draws 5882, triangles 4508k
+  7 s: Step out of the suit
+    picture 2860 step-out-of-the-suit: draws 1605, triangles 1746k
+    picture 2861 the-arms: draws 1339, triangles 1617k
+  18 s: Talk to Ines
+    picture 2862 talk-to-ines: draws 2200, triangles 1933k
+  40 s: Smoke the plates black
+    picture 2863 smoke-the-plates-black: draws 298, triangles 907k
+    picture 2864 smoke: draws 300, triangles 907k
+  46 s: Shut the cell in its box
+    picture 2865 shut-the-cell-in-its-box: draws 2707, triangles 2365k
+    picture 2866 shut: draws 2707, triangles 2365k
+  51 s: Line the wing with felt
+    picture 2867 line-the-wing-with-felt: draws 2719, triangles 2385k
+    picture 2868 lay: draws 2719, triangles 2385k
+  59 s: Wait for dark
+    picture 2869 wait-for-dark: draws 2750, triangles 2385k
+  62 s: Take Blackout out of its case, or call it
+    picture 2870 take-blackout-out-of-its-case-or-c: draws 2998, triangles 2523k
+    picture 2871 two-suits: draws 2998, triangles 2523k
+  86 s: Hold the arrow. The suit knows the tunnel
+    picture 2872 hold-the-arrow-the-suit-knows-the-: draws 4131, triangles 3246k
+  91 s: Climb to six hundred feet
+    picture 2873 climb-to-six-hundred-feet: draws 2553, triangles 1976k
+  97 s: Tap the moon. Jets out, and glide
+    picture 2874 tap-the-moon-jets-out-and-glide: draws 239, triangles 32k
+    picture 2875 jets-out: draws 233, triangles 32k
+  105 s: Glide onto the roof of the Aurora tower
+    picture 2876 glide-onto-the-roof-of-the-aurora-: draws 238, triangles 39k
+    picture 2877 over-the-cameras: draws 4592, triangles 3659k
+  111 s: Keep still. Ines is reading their mail
+    picture 2878 keep-still-ines-is-reading-their-m: draws 4376, triangles 3845k
+    picture 2879 cabinet-helmet: draws 4665, triangles 3962k
+  118 s: Off the edge, without a sound
+    picture 2880 off-the-edge-without-a-sound: draws 4374, triangles 3831k
+PASS Lights out finished: next 17, 132 s
 PASS   everything's put away after it
-    picture 2861 after-16: draws 518, triangles 1124k
----- mission 17, Three boxes, at 168 s, 2.56 GB
-  0 s: Wait for dark
-    picture 2862 wait-for-dark: draws 310, triangles 350k
-  4 s: Take Blackout out of its case, or call it
-    picture 2863 take-blackout-out-of-its-case-or-c: draws 406, triangles 549k
-FAIL "Take Blackout out of its case, or call it" can be done: suit False at (711.3, 0.0, 3697.6), goal (-150.11, 3.30, -705.72), Stand, Up
-FAIL Three boxes finished: next 17, 114 s
+    picture 2881 after-16: draws 4557, triangles 2645k
+---- mission 17, Three boxes, at 190 s, 2.79 GB
+  1 s: Find the truck, under the Aurora tower
+    picture 2882 find-the-truck-under-the-aurora-to: draws 4599, triangles 2696k
+  23 s: Follow it. Jets out when you're close
+    picture 2883 follow-it-jets-out-when-you-re-clo: draws 3362, triangles 1792k
+  24 s: Listen
+    picture 2884 listen: draws 1602, triangles 1410k
+  33 s: Follow it to the end
+    picture 2885 follow-it-to-the-end: draws 2718, triangles 2281k
+    picture 2886 over-the-truck: draws 2001, triangles 1658k
+    picture 2887 over-the-truck-helmet: draws 2210, triangles 1758k
+    picture 2888 the-lamp: draws 1807, triangles 1675k
+    picture 2889 choice: draws 3905, triangles 2777k
+PASS Three boxes finished: next 18, 125 s
 PASS   everything's put away after it
-    picture 2864 after-17: draws 407, triangles 542k
----- mission 18, Berth four, at 282 s, 2.49 GB
-FAIL "" can be done: suit False at (711.3, 0.0, 3697.6), goal , Stand, Up
-FAIL Berth four finished: next 18, 0 s
-FAIL   the Hound gets about and keeps out of the walls: 0 m, 0 frames in a wall
+    picture 2890 after-17: draws 3943, triangles 2820k
+---- mission 18, Berth four, at 314 s, 2.75 GB
+  6 s: Watch the boxes
+    picture 2891 watch-the-boxes: draws 3978, triangles 2829k
+  7 s: Stop it
+    picture 2892 stop-it: draws 4000, triangles 2847k
+    picture 2893 the-hound: draws 5942, triangles 3736k
+    picture 2894 the-hound: draws 6672, triangles 3929k
+  25 s: The second box
+    picture 2895 the-second-box: draws 8364, triangles 4730k
+    picture 2896 the-hound: draws 8377, triangles 4665k
+    picture 2897 the-hound: draws 8369, triangles 4677k
+  43 s: The last box
+    picture 2898 the-last-box: draws 8507, triangles 4754k
+    picture 2899 the-hound: draws 5092, triangles 3292k
+    picture 2900 the-hound: draws 5194, triangles 3319k
+  60 s: There's a voice coming out of it
+    picture 2901 there-s-a-voice-coming-out-of-it: draws 5625, triangles 3547k
+    picture 2902 choice: draws 1472, triangles 1379k
+PASS Berth four finished: next 19, 80 s
+PASS   the Hound gets about and keeps out of the walls: 140 m, 0 frames in a wall
 PASS   everything's put away after it
-    picture 2865 after-18: draws 405, triangles 542k
+    picture 2903 after-18: draws 1314, triangles 1274k
 PASS won them without losing one: 0 lost
-memory 2.27 GB before, 2.70 at most, 2.49 now
+memory 2.45 GB before, 2.81 at most, 2.70 now
 PASS no errors
-7 FAILED
+ALL PASSED
