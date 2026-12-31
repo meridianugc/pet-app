@@ -294,7 +294,7 @@ namespace PocketPet
             try { PerfLog.At("RunLockTick"); RunLockTick(); } catch (Exception e) { Broke("RunLockTick", e); }
             try
             {
-                if (Hud.Walking && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !Sniping && !garageRide && !onCoaster && !LabBusy)
+                if (Hud.Walking && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && !Sniping && !garageRide && !onCoaster && !LabBusy)
                 {
                     var v = Hud.Stick.Value;
                     if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
@@ -347,7 +347,7 @@ namespace PocketPet
             CeoNewDay();
             IronwoodNewDay();
             CompanyNewDay();
-            LoveNewDay();
+            LoveNewDay(); StudioNewDay();
         }
 
         // ---------- Day and night ----------
@@ -917,7 +917,7 @@ namespace PocketPet
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("autoworld")) { yield return AutoWorldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "nightmeet" || OnlyShots == "nightrace") { yield return NightShots((n, w) => Snap(n, w), folder, OnlyShots == "nightrace"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "nightmeet" || OnlyShots == "nightrace" || OnlyShots == "westrace") { yield return NightShots((n, w) => Snap(n, w), folder, OnlyShots != "nightmeet"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "radio") { yield return RadioShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "bikes" || OnlyShots == "bikeshop") { yield return BikeShots((n, w) => Snap(n, w), folder, OnlyShots == "bikeshop"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "score") { yield return ScoreShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -1006,7 +1006,7 @@ namespace PocketPet
             if (OnlyShots == "wounds" || OnlyShots == "carblood") { yield return WoundShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "stealth" || OnlyShots == "drag") { yield return StealthShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "tactics") { yield return TacticsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots.StartsWith("story")) { yield return StoryShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots.StartsWith("story")) { yield return OnlyShots.Length < 7 && OnlyShots[OnlyShots.Length - 1] < (char)52 ? StoryShots((n, w) => Snap(n, w), folder) : StoryWestShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "prison" || OnlyShots == "eyesprison") { yield return PrisonShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "breakin" || OnlyShots == "eyesbreakin") { yield return BreakInShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "robbery" || OnlyShots == "eyesrobbery") { yield return RobberyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

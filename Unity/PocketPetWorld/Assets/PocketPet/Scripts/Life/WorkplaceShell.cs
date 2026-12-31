@@ -45,6 +45,10 @@ namespace PocketPet
                 case "medical": return new Town.RoomLook { Floor = "terrazzo", FloorHex = "#DDE3DF", Wall = "plaster", WallHex = "#EEF3EF", Dado = "paint", DadoHex = "#8FBDB5", DadoH = 1.05f, Trim = "#F4F6F3", Frame = "#EDF0EE", Ceil = "grid", CeilHex = "#F4F5F2", Lamp = "panel", Glow = "#F6FAFF", Light = "#EEF5FF", Decor = Furnish("#C9A882", "#5FA39B", "#2F8C84", "#EDEFEB", "#4E8F92", "#9AA1A6", false, 2, "#E8ECEA", "#3FA8A0", "#4F86C6", "#F0C35A", "#FFFFFF") };
                 case "police": return new Town.RoomLook { Floor = "terrazzo", FloorHex = "#B4B8BC", Wall = "plaster", WallHex = "#DCE0E2", Dado = "panel", DadoHex = "#26385A", DadoH = 1.15f, Trim = "#E9ECEE", Frame = "#1B2A4A", Ceil = "grid", CeilHex = "#EDEEEB", Lamp = "panel", Glow = "#F2F6FF", Light = "#E6EFFF", Decor = Furnish("#7A5A40", "#26385A", "#2D5BA8", "#C9C6BE", "#2E3A52", "#25272B", false, 1) };
                 case "gala": return new Town.RoomLook { Floor = "marble", FloorHex = "#E6DECE", Wall = "weave", WallHex = "#B9995E", Dado = "panel", DadoHex = "#E9E0CC", DadoH = 1.05f, Trim = "#D8B866", Frame = "#3A2A1A", Ceil = "plaster", CeilHex = "#F4ECDA", H = 5.4f, Lamp = "none", Glow = "#FFE6BE", Light = "#FFE0B0", View = null, Shop = false, Decor = Furnish("#5C3E2A", "#7E1C26", "#7E1C26", "#EADFC8", "#5B2430", "#C99B3F", false, 1) };
+                case "skyvault": return SkyLook.Look;
+                case "siteten": return TenLook;
+                case "rodeo": return RodeoLook;
+                case "lodge": return LodgeLook;
                 case "evidence": return new Town.RoomLook { Floor = "concrete", FloorHex = "#9EA2A4", Wall = "brick", WallHex = "#C2C6C7", Dado = "paint", DadoHex = "#2C4470", DadoH = 1.1f, Trim = "#5A6068", Frame = "#2B3036", Ceil = "grid", CeilHex = "#E4E6E4", H = 3.3f, Lamp = "panel", Glow = "#F2F6FF", Light = "#E6EFFF", View = null, Shop = false, Decor = Furnish("#7A5A40", "#26385A", "#2D5BA8", "#C9C6BE", "#2E3A52", "#25272B", false, 1) };
                 case "pharmacy": return new Town.RoomLook { Floor = "tile", FloorHex = "#DDE3DE", Wall = "plaster", WallHex = "#EEF3EE", Dado = "panel", DadoHex = "#F3F4EF", Trim = "#F4F5F0", Frame = "#1F5A3E", Ceil = "grid", CeilHex = "#F4F5F2", Lamp = "panel", Glow = "#F8FBFF", Light = "#F0F6FF", Decor = Furnish("#B08A62", "#1F6E4A", "#2FA36B", "#EFEDE6", "#3C8060", "#8D949A", false, 2, "#E8574A", "#4FA3FF", "#FFD166", "#3DDC97", "#FFFFFF") };
                 case "guns": return new Town.RoomLook { Floor = "planks", FloorHex = "#6E4C33", Wall = "plaster", WallHex = "#C9B898", Back = "boards", BackHex = "#7A5638", Dado = "boards", DadoHex = "#4A3324", DadoH = 1.15f, Trim = "#3B2A1E", Frame = "#241D18", Ceil = "beams", CeilHex = "#DCCDB0", Lamp = "dome", LampHex = "#33402F", Decor = Furnish("#5C4030", "#4A3324", "#C2622D", "#6B4A33", "#7A3B2A", "#22201E", false, 0, "#5B6B3A", "#C2622D", "#3B4034", "#B89B62") };
@@ -113,7 +117,7 @@ namespace PocketPet
                 // Shop windows across the front.
                 int n = Mathf.Max(1, Mathf.RoundToInt(W / 5.6f)); float pitch = W / n;
                 if (look.FrontAt == null) { look.FrontAt = new float[n]; for (int i = 0; i < n; i++) look.FrontAt[i] = pitch * (i + 0.5f); }
-                Row(1, look.FrontAt, Mathf.Min(4.3f, pitch - 1.1f), Mathf.Max(0.62f, 0), 3.0f);
+                Row(1, look.FrontAt, Mathf.Min(4.3f, pitch - 1.1f), Mathf.Max(0.62f, 0), 3.0f); if (Id == "skyvault") Row(3, look.RightAt, 3.6f, 0.62f, 3.0f);
             }
             else if (look.View != null)
             {
@@ -214,7 +218,7 @@ namespace PocketPet
         void WallThings(Town.RoomLook look, bool staff)
         {
             // Rooms with something of their own on a side wall don't get prints there too.
-            if (Id == "evidence" || Id == "gala" || Id == "hold") return;
+            if (Id == "evidence" || Id == "gala" || Id == "hold" || Id == "skyvault" || Id == "siteten" || Id == "rodeo" || Id == "lodge") return;
             string r = Id == "biz" ? NextBizRoom : null;
             look.BareRight = r == "office" || r == "studio" || r == "gym" || r == "arena" || r == "track" || r == "spa" || r != null && r.StartsWith("row"); look.BareLeft = r == "arena" || r == "taproom" || r != null && r.StartsWith("row") && r != "rowdrycleaners";
             Town.Fit.Wares(root, O, W, D, look, staff, Mathf.Abs((Id + BizId).GetHashCode()) % 50);
