@@ -112,7 +112,7 @@ namespace PocketPet
 
         void OpenBuildScreen()
         {
-            buildPeek = false; SetSpeed(0); Hud.SetGameUi(true); Hud.ShowCorner(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.IgnoreFinger = -99; Rig.Cam.nearClipPlane = 0.3f; Rig.Cam.fieldOfView = 42;
+            buildPeek = false; if (link == null) SetSpeed(0); Hud.SetGameUi(true); Hud.ShowCorner(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.IgnoreFinger = -99; Rig.Cam.nearClipPlane = 0.3f; Rig.Cam.fieldOfView = 42;
             if (!buildCamSet) { buildCamSet = true; buildYaw = buildLot.Yaw + 25; buildPitch = 56; buildFar = 44; buildFocus = buildLot.Root.TransformPoint(new Vector3(0, 0, buildLot.NZ * 0.25f)); }
             MakeBuildUi(); ShowLevels(); BuildCamera();
         }
