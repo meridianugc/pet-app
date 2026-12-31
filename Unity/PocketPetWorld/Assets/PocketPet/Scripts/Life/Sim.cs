@@ -539,13 +539,22 @@ namespace PocketPet
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(next + dir * 0.25f);
             bool inGrid = !InTown(next) && Rooftops.On == null;
-            // Up a gangway at a naval pier, about the ship and back: her own decks count, the pier's grid where she ends.
-            if (inGrid && Rooftops.On == null && (Vessel.Here != null || Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine))
+            // About a ship: only her own decks, stairs and walls count, and the ground's rules where a gangway ends. Her
+            // walls already keep your body clear, so a short look ahead does: stairs and doors aboard are narrow.
+            if (Vessel.Here != null && Rooftops.On == null)
             {
-                bool Go(Vector3 to3) { var w = Vessel.Walk(transform.position, to3); return w == Vessel.Step.Ashore ? Grid.Walkable(HouseGrid.ToCell(to3)) : w == Vessel.Step.Fine; }
-                if (Go(next + dir * 0.25f)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
-                if (Go(transform.position + ox * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) on += ox; if (Go(transform.position + oz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) on += oz; return on;
+                const float Ahead = 0.1f; var at = transform.position;
+                bool Go(Vector3 to3)
+                {
+                    var d = to3 - at; d.y = 0; int n = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / 0.08f));
+                    for (int i = 1; i <= n; i++) { var p = at + d * ((float)i / n); var w = Vessel.Walk(at, p); if (w == Vessel.Step.No || w == Vessel.Step.Ashore && !(InTown(p) ? Town.I == null || Town.I.StepOk(at, p) : Grid.Walkable(HouseGrid.ToCell(p)))) return false; }
+                    return true;
+                }
+                if (Go(next + dir * Ahead)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
+                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; return on;
             }
+            // Onto a gangway from a naval pier.
+            if (inGrid && Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine) return step;
             if (!inGrid && Town.I != null)
             {
                 if (ClearTo(next + dir * 0.25f)) return step;

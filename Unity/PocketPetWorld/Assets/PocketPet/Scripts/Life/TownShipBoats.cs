@@ -125,7 +125,7 @@ namespace PocketPet
                 if (L > 20)
                 {
                     float dz = -L * 0.35f, lz = -L / 2 + 1.7f; y.Put("homeRug", 0, YMain + 0.012f, dz, 0, 2.8f, 0.02f, 2.8f, false); y.Put("tableRound", 0, YMain, dz, 0, 1.2f, 0.75f, 1.2f); y.Put("parasol", 0, YMain + 0.02f, dz, 0, 2.5f, 2.5f, 2.5f, false); for (int i = 0; i < 4; i++) { float a = i * 90; var o = Quaternion.Euler(0, a, 0) * Vector3.forward * 0.95f; y.Put("chairCushion", o.x, YMain, dz + o.z, a, 0.48f, 0.9f, 0.48f, false); }
-                    foreach (int s in new[] { -1, 1 }) { y.Put("sunLounger", s * 1.15f, YMain, lz, 180, 0.7f, 0.75f, 1.9f); y.Put("pottedPlant", s * (sx - 0.35f), YMain, zs - 0.4f, 0, 0.45f, 0.9f, 0.45f); } y.Put("sideTable", 0, YMain, lz + 0.3f, 0, 0.45f, 0.5f, 0.45f); yield return null;
+                    foreach (int s in new[] { -1, 1 }) { y.Put("sunLounger", s * 1.15f, YMain, lz, 180, 0.7f, 0.75f, 1.9f); if (s == e) y.Put("pottedPlant", s * (sx - 0.35f), YMain, zs - 0.4f, 0, 0.45f, 0.9f, 0.45f); } y.Put("sideTable", 0, YMain, lz + 0.3f, 0, 0.45f, 0.5f, 0.45f); yield return null;
                     var sun = y.Use("lounger", "Sun lounger", V(e * 1.15f, YMain + 0.4f, lz), V(0.8f, 0.8f, 1.9f), V(e * 1.15f, YMain, lz + 1.3f), 180, YMain + 0.42f, V(e * 1.15f, 0, lz), 0); sun.Add(new Act { Name = "Lie in the sun", Minutes = 40, Pose = Pose.Lie, Main = Need.Fun, Gain = 60, Also = new[] { (Need.Energy, 40f) }, Line = "Factor fifty and no plans." }); yield return null;
                 }
             }
