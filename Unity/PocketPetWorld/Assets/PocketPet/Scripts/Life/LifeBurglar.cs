@@ -93,7 +93,7 @@ namespace PocketPet
             if (now > doorLooked + 0.2f || now < doorLooked)
             {
                 doorLooked = now; Local door = null, look = null; float bd = 1.9f * 1.9f, bl = 32 * 32; var cam = Rig.Cam.transform;
-                if (street && !InCar || street && MyCar != null && Mathf.Abs(MyCar.Speed) < 0.5f) foreach (var l in Locals.All)
+                if (street && !InCar || street && MyCar != null && Mathf.Abs(MyCar.Speed) < 0.5f) foreach (var l in DoorFolk())
                 {
                     if (l.Home == null || l.Home.Trade == "lobby") continue; var to = l.Home.Door - me; to.y = 0; float d = to.sqrMagnitude; if (d > bl) continue;
                     if (!InCar && d < bd) { bd = d; door = l; } float off = Vector3.Angle(cam.forward, l.Home.Door + Vector3.up * 1.4f - cam.position); if (off < (d < 100 ? 26 : 13)) { bl = d; look = l; }

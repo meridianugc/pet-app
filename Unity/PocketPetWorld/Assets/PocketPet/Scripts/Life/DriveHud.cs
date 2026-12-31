@@ -99,9 +99,9 @@ namespace PocketPet
         }
 
         /// On two wheels the drift pedal lifts the front instead, and a small dial shows how far up it is.
-        public void Bike(bool on)
+        public void Bike(bool on, string lift = "WHEELIE")
         {
-            if (!Racing) { driftLabel.text = on ? "WHEELIE" : "DRIFT"; driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "up" : "swap"); }
+            if (!Racing) { driftLabel.text = on ? lift : "DRIFT"; driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "up" : "swap"); }
             if (!on) Balance(0, 0, 0);
         }
 
