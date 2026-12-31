@@ -26,6 +26,8 @@ namespace PocketPet
             ["vindros"] = new[] { ("deck", V3(2.6f, 3.25f, -3), V3(0, 4, -20)), ("reception", V3(0, 3.25f, -18.4f), V3(0, 4.2f, -23)), ("cabin", V3(-1.5f, 0.55f, -14.9f), V3(-3, 1.2f, -16.6f)), ("mess", V3(0, 0.55f, 6), V3(0, 1.6f, -6)), ("washroom", V3(1.5f, 0.55f, 7.6f), V3(3, 1.4f, 10)), ("wheel", V3(2.2f, 3.25f, -25.6f), V3(0, 4.2f, -26.2f)) },
         };
 
+        /// Tests: show as much from below deck as from the street.
+        static bool CabinFull;
         IEnumerator ShipShots(Func<string, float, IEnumerator> snap, string folder)
         {
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
@@ -66,11 +68,18 @@ namespace PocketPet
             }
             Vector3 Flat(Vector3 p) { p.y = 0; return p; }
 
+            // A heavy view: how much of it is this ship, how much all the ships, and how much the wider look ashore from below deck.
+            IEnumerator Heavy(Vessel v)
+            {
+                if (draws.LastValue < 4000) yield break; IEnumerator Three() { for (int i = 0; i < 3; i++) yield return null; }
+                string line = "      heavy: "; CabinFull = true; yield return Three(); line += $"full look {draws.LastValue}, {tris.LastValue}; "; CabinFull = false; var hid = PocketPet.Town.ShipsHide(v); yield return Three(); line += $"without this ship {draws.LastValue}, {tris.LastValue}; "; var rest = PocketPet.Town.ShipsHide(null); yield return Three(); line += $"without any ship {draws.LastValue}, {tris.LastValue}"; foreach (var r in hid.Concat(rest)) if (r != null) r.enabled = true; yield return Three(); Note(line);
+            }
+
             IEnumerator Visit(string id, Vessel v)
             {
                 if (v == null) { Check(id + " is there", false); yield break; } if (v.Gates.Count == 0) { Check(id + " has a gangway", false); yield break; }
                 var g = v.Gates[0]; float side = Mathf.Sign(g.center.x), out0 = side > 0 ? g.xMax : -g.xMin; bool inboard = id == "vesper"; float yaw0 = inboard ? v.Yaw : v.Yaw - side * 90; var start = Flat(inboard ? v.World(g.center.x, 0, g.yMin - 0.7f) : v.World(side * (out0 + 0.9f), 0, g.center.y)); var foot = v.Local(start); Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); Vessel.Here = null; ParkingGarage.FootY = 0; You.Place(start, yaw0); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw0); Rig.ShoulderPitch = 6; Rig.Snap(); yield return Play(0.8f); for (int i = 0; i < 400 && PocketPet.Town.ShipsBusy; i++) yield return null;
-                bool Free(Vector3 p) => You.Grid != null && You.Grid.Walkable(HouseGrid.ToCell(p)) || Town.Walkable(p); Check(v.Name + ": you can stand at the foot of the gangway", Free(start), $"{start.x:0.0},{start.z:0.0}"); yield return snap($"{1700 + pic++}-{id}-quay", 1.2f); Note($"INFO  {v.Name} from the quay: draws {draws.LastValue}, triangles {tris.LastValue}");
+                bool Free(Vector3 p) => You.Grid != null && You.Grid.Walkable(HouseGrid.ToCell(p)) || Town.Walkable(p); Check(v.Name + ": you can stand at the foot of the gangway", Free(start), $"{start.x:0.0},{start.z:0.0}"); yield return snap($"{1700 + pic++}-{id}-quay", 1.2f); Note($"INFO  {v.Name} from the quay: draws {draws.LastValue}, triangles {tris.LastValue}"); yield return Heavy(v);
                 // Up the gangway: straight at it, then on by the rule.
                 var up = new List<Vector2>(); for (float t = 0; t <= 3.4f; t += 0.15f) up.Add(inboard ? new Vector2(g.center.x, g.yMin - 0.7f + t) : new Vector2(side * (out0 + 0.9f - t), g.center.y)); yield return Follow(v, up, v.Name + " gangway", () => Vessel.Here == v); Check(v.Name + ": aboard", Vessel.Here == v); if (Vessel.Here != v) yield break;
                 var list = new List<(string name, Vector3 feet, Vector3 look)>(); string kind = id.StartsWith("ferry") ? "ferry" : id.StartsWith("patrol") ? "patrol" : id; if (shipStopsToSee.TryGetValue(kind, out var known)) list.AddRange(known);
@@ -80,7 +89,7 @@ namespace PocketPet
                     if (Vessel.Here != v) { Check(v.Name + ": still aboard before " + name, false); yield break; } float tall = known != null ? 0.5f : 1.0f; var way = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => (p - new Vector2(feet.x, feet.z)).magnitude < 0.35f && Mathf.Abs(y - feet.y) < tall);
                     if (way == null) { Check(v.Name + " " + name + ": a way there", false); continue; } yield return Follow(v, way, v.Name + " " + name); var at = v.Local(Me()); bool ok = Vessel.Here == v && (at - new Vector2(feet.x, feet.z)).magnitude < 0.8f; Check(v.Name + " " + name, ok, $"at {at.x:0.0},{Feet() - v.Origin.y:0.0},{at.y:0.0}");
                     for (int i = 0; i < 400 && PocketPet.Town.ShipsBusy; i++) yield return null; var eye = Me() + Vector3.up * (Feet() + 1.65f); var to = v.World(look.x, look.y, look.z) - eye; float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg; Rig.Yaw = yaw; Rig.ShoulderPitch = pitch; Rig.Snap(); yield return Play(0.6f); Rig.Yaw = yaw; Rig.ShoulderPitch = pitch; Rig.Snap(); yield return null; float eyeY = Rig.Cam.transform.position.y - Feet(); if (CameraRig.FirstPerson && Mathf.Abs(eyeY - 1.65f) > 0.35f) Check(v.Name + " " + name + ": eyes at standing height", false, eyeY.ToString("0.00"));
-                    yield return snap($"{1700 + pic++}-{id}-{name}", 1.2f); Note($"INFO  {name}: draws {draws.LastValue}, triangles {tris.LastValue}, {PerfLog.UsedGb:0.00} GB");
+                    yield return snap($"{1700 + pic++}-{id}-{name}", 1.2f); Note($"INFO  {name}: draws {draws.LastValue}, triangles {tris.LastValue}, {PerfLog.UsedGb:0.00} GB"); yield return Heavy(v);
                 }
                 // And off again.
                 var off = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => g.Contains(p) && Mathf.Abs(y + v.Origin.y - v.Shore) < 0.45f); if (off == null) { Check(v.Name + ": a way off", false); yield break; } yield return Follow(v, off, v.Name + " off"); var last = new List<Vector2>(); var here = v.Local(Me()); if (inboard) for (float z = here.y; z > g.yMin - 1; z -= 0.15f) last.Add(new Vector2(here.x, z)); else for (float x = Mathf.Abs(here.x); x < out0 + 1.2f; x += 0.15f) last.Add(new Vector2(side * x, here.y)); yield return Follow(v, last, v.Name + " down the gangway", () => Vessel.Here == null); Check(v.Name + ": back on the quay", Vessel.Here == null, $"height {Feet():0.00}"); Note("INFO  longest step putting things up: " + PocketPet.Town.ShipLongest());
@@ -103,7 +112,7 @@ namespace PocketPet
                 Abroad.Land land = null; foreach (var (where, id) in new[] { ("sweden", "ferry0"), ("sweden", "ferry3"), ("sweden", "vindros"), ("italy", "aurelia0"), ("italy", "aurelia1") })
                 {
                     if (land == null || land.Id != where) { if (land != null) { land.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(land); yield return null; } land = Abroad.Lands.Find(l => l.Id == where); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; }
-                    var v = Find(id); if (v != null) { var at = Flat(v.World(0, 0, 0)); Abroad.Stream(at); PocketPet.Town.EuroRush = true; for (int i = 0; i < 400; i++) { PocketPet.Town.EuroTick(land, at, false); if (!PocketPet.Town.EuroBusy) break; if (i % 4 == 3) yield return null; } PocketPet.Town.EuroRush = false; } yield return Visit(id, v);
+                    var v = Find(id); if (v != null) { var at = Flat(v.World(0, 0, 0)); Abroad.Stream(at); PocketPet.Town.EuroRush = true; for (int i = 0; i < 400; i++) { PocketPet.Town.EuroTick(land, at, false); if (!PocketPet.Town.EuroBusy) break; if (i % 4 == 3) yield return null; } PocketPet.Town.EuroRush = false; } if (v != null) Abroad.Feet = v.Shore; yield return Visit(id, v);
                 }
             }
             Hud.Stick.ShotThumb = null; Time.captureDeltaTime = 0; Application.logMessageReceived -= hook; Note(bad == 0 ? "ALL PASSED" : bad + " FAILED");

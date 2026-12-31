@@ -24,6 +24,8 @@ namespace PocketPet
         public static bool Corners = true;
         /// Brings the smaller picture up to the screen's size in one step instead of three (the "Up" step of OnePass.shader).
         public static bool OneUp = true;
+        /// Where the test tours keep the two pictures the last check of it compared (null: nowhere).
+        public static string Keep;
         static bool upWorks;                // Check saw it draw the right picture here
         /// What Check found, for perf.txt.
         public static string Found = "not checked yet";
@@ -237,9 +239,9 @@ namespace PocketPet
                 if (best != Way.Apart && pipe != null)
                 {
                     if (scale >= 1) pipe.renderScale = 0.75f;
-                    before = Shot(best, small, read); upWorks = true;
+                    before = Shot(best, small, read); upWorks = true; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-three-steps.png", read.EncodeToPNG());
                     // A little room: it keeps edges in its own way.
-                    var (mean, share) = Off(Shot(best, small, read), before); upWorks = mean < 4 && share < 6;
+                    var (mean, share) = Off(Shot(best, small, read), before); upWorks = mean < 4 && share < 6; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-one-step.png", read.EncodeToPNG());
                     said += $", up in one step {(upWorks ? "matches" : "DIFFERS")} ({mean:0.0} of 255, {share:0.0}% of dots far off)";
                 }
             }

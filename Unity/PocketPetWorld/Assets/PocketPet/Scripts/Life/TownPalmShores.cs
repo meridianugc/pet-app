@@ -106,7 +106,7 @@ namespace PocketPet
             var harbor = Rect.MinMaxRect(HarborWest, SandEdge + 4, RiverW, -680); Look.Ground(root, harbor, OceanY, water, "Harbor water"); Look.Ground(root, harbor, OceanY - 3, deep, "Harbor bed");
             Map.Add((Rect.MinMaxRect(World.xMin, World.yMin, World.xMax, SandEdge), MapWater, 4));
             // Foam where the waves break.
-            ShoreFoam(CliffEast, RiverW);
+            ShoreFoam(CliffEast, HarborWest - 1);      // the harbor lies still behind its breakwater
             // You can't walk or drive into the sea (the pier and the docks are the way out).
             // Main Beach is open for swimming out to the buoy line (Town.SwimOut); cars stay out.
             // The end of Sunset Pier is open to walk around (rides, fishing).

@@ -1,4 +1,5 @@
 ships
 shipsnavy
 shipsaway
-wallscan
+streetcost
+memory

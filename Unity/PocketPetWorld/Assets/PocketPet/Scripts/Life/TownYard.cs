@@ -263,6 +263,17 @@ namespace PocketPet
             var s = MoorBoat(body, "yours" + kind, name, body.position, body.eulerAngles.y, kind, len, hull, seed, e, shore); s.G.localPosition = Vector3.zero; s.G.localRotation = Quaternion.identity; s.Follows = true; s.Own = own; return s.V;
         }
 
+        /// One step of a job whose steps can be jobs of their own (a sheet of shapes going up is one). False when it's all done.
+        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf;
+        static bool Deeper(IEnumerator job)
+        {
+            if (shipOf != job) { shipWithin.Clear(); shipOf = job; }
+            while (shipWithin.Count > 0) { var top = shipWithin.Peek(); if (!top.MoveNext()) { shipWithin.Pop(); continue; } if (top.Current is IEnumerator sub) { shipWithin.Push(sub); continue; } return true; }
+            if (!job.MoveNext()) { shipOf = null; return false; }
+            if (job.Current is IEnumerator within) shipWithin.Push(within);
+            return true;
+        }
+
         /// Once a frame, at home and abroad.
         public static void ShipLod(Vector3 cam)
         {
@@ -271,7 +282,7 @@ namespace PocketPet
             if (shipSteps != null)
             {
                 float far = shipMaking.V.Far(cam); bool now = (jumped || shipJump) && far < 24, more = true; float until = Time.realtimeSinceStartup + (far < 12 ? 0.008f : 0.003f); if (now) shipJump = true;
-                while (more && (now || Time.realtimeSinceStartup < until)) { float t = Time.realtimeSinceStartup; more = shipSteps.MoveNext(); t = Time.realtimeSinceStartup - t; if (t > shipLongest.took) shipLongest = (t, (shipRoom ? "rooms" : "deck things") + " of " + shipMaking.V.Name); }
+                while (more && (now || Time.realtimeSinceStartup < until)) { float t = Time.realtimeSinceStartup; more = Deeper(shipSteps); t = Time.realtimeSinceStartup - t; if (t > shipLongest.took) shipLongest = (t, (shipRoom ? "rooms" : "deck things") + " of " + shipMaking.V.Name); }
                 if (!more) { Reach.Sort(shipHolder); if (shipRoom) shipMaking.RoomUp = true; else shipMaking.NearUp = true; shipSteps = null; }
             }
             ShipStop next = null; float best = 1e9f; bool room = false;
@@ -308,5 +319,7 @@ namespace PocketPet
         static bool dryOn, shipJump;
         /// For the tours: is everything near the camera up?
         public static bool ShipsBusy => shipSteps != null;
+        /// For the tours: stop drawing one ship (or all of them, for null). Gives back what it switched off.
+        public static List<Renderer> ShipsHide(Vessel one) { var off = new List<Renderer>(); foreach (var s in shipStops) if (s.G != null && (one == null || s.V == one)) foreach (var r in s.G.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; off.Add(r); } return off; }
     }
 }
