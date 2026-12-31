@@ -39,7 +39,7 @@ namespace PocketPet
             bool night = Save.minute < 6 * 60 || Save.minute > 19.5f * 60;
             foreach (var d in awayDrivers)
             {
-                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > AwayRound(me) + 40) { if (awayNext <= 0 && PutOnRoad(d, me)) awayNext = 0.25f; continue; }
+                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > AwayRound(me) + 40) { if (awayNext <= 0 && PutOnRoad(d, me)) { awayNext = 0.25f; if (d.Car != null) d.Car.Forget(); } continue; }
                 DriveAway(d, dt, me, night);
             }
             if (awayDrivers.Count < Mathf.Min(AwayCars, awayNear.Count) && awayNext <= 0)

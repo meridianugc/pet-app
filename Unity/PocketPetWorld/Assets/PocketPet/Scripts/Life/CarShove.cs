@@ -131,6 +131,9 @@ namespace PocketPet
             return (In(b, a.transform.position) + In(a, b.transform.position)) / 2;
         }
 
+        /// Taken off its spot and put down somewhere else: nothing happened to it.
+        public void Forget() { Loose = Upset = false; daze = lostFor = backing = 0; knock = Vector3.zero; spin = 0; }
+
         /// The driver, once it has stopped: a moment to get over it, then back to 'spot', heading 'dir'.
         /// True when it's there.
         public bool SteerBack(Vector3 spot, Vector3 dir, float dt)

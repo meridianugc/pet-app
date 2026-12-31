@@ -37,7 +37,7 @@ namespace PocketPet
             int road = 0; foreach (var r in free ? West.FreeRoads : West.Roads)
             {
                 if (!which(r)) continue;
-                foreach (bool back in free ? new[] { false } : new[] { false, true })
+                foreach (bool back in free || West.FreeRoads.Contains(r) ? new[] { false } : new[] { false, true })      // one side of a freeway goes one way only
                 {
                     float from = 4, to = Mathf.Min(r.Len, r.Stop) - 9; if (r == West.Pch) { from = West.TubeEnd - West.PortalZ + 30; for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 16) { to = r.L[i]; break; } }
                     var line = new List<Vector3>(); float lane = free ? 0 : r.Half * 0.5f; for (float s = from; s < to; s += 4) { var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); line.Add(West.W(p + new Vector3(d.z, 0, -d.x) * (back ? -lane : lane))); }
