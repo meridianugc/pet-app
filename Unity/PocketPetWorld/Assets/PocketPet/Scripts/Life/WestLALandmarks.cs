@@ -189,8 +189,12 @@ namespace PocketPet
             Sign(V(r.xMax - 6, 1.2f, cz + 8), 90, "WESTWOOD UNIVERSITY", "#2F5A8C", 7, 0.8f, root); k.Block(brick, V(r.xMax - 6.3f, 0, cz + 8), V(0.5f, 1.9f, 8)); Solids.Add(new Rect(r.xMax - 6.55f, cz + 4, 0.5f, 8)); WestFountain(k, V(cx - 72, 0, cz)); WestFountain(k, V(cx + 72, 0, cz)); yield return null;
             for (float x = r.xMin + 10; x < r.xMax - 4; x += 15) { int i = (int)(x * 0.3f); foreach (int e in new[] { -1, 1 }) { if (Mathf.Abs(x - cx) < 32) continue; StreetTree(V(x, 0, cz + e * (11 + Mathf.Abs(i) % 3 * 2)), i + e); if (i % 2 == 0) GlobeLamp(k, V(x + 6, 0, cz + e * 3.6f), 4); } if (((int)x & 1) == 0) yield return null; }
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (float x = r.xMin + 16; x < r.xMax - 6; x += 24) { foreach (int e in new[] { -1, 1 }) Bench(p, x, cz + e * 3.3f, e > 0 ? 180 : 0); Bin(d, V(x + 1.8f, 0, cz + 3.4f)); Bike(d, V(x + 5, 0.03f, cz - 3.4f), 90, x > cx ? "#2F5A8C" : "#D9B24A"); } });
+            LawnLife(k, fronts, Rect.MinMaxRect(r.xMin + 4, r.yMin + 26, r.xMax - 10, r.yMax - 26), 0.03f, (x, z, q) => { if (Mathf.Abs(z - cz) < 4.2f + q || Mathf.Abs(Mathf.Repeat(x - r.xMin - 34 + 36, 72) - 36) < 2.6f + q) return false; foreach (var s in Solids) if (x > s.xMin - q && x < s.xMax + q && z > s.yMin - q && z < s.yMax + q) return false; foreach (var s in West.PlotSeen(West.Cells.Find(o => o.Name == "Westwood campus")).Shells) if (x > s.Foot.xMin - q && x < s.Foot.xMax + q && z > s.Foot.yMin - q && z < s.Foot.yMax + q) return false; return true; }, 83); yield return null;
             var done = Done(k, lit, fronts, "Campus"); while (done.MoveNext()) yield return null;
         }
+
+        /// Where hole h starts and where its flag stands.
+        static (Vector3 tee, Vector3 flag) GolfHole(Rect r, int h) { var a = V(r.xMin + 60 + h * 76, 0, h % 2 == 0 ? r.yMin + 34 : r.yMax - 34); return (a, V(a.x - 8 + h * 29 % 48, 0, h % 2 == 0 ? r.yMax - 40 : r.yMin + 40)); }
 
         IEnumerator LaGolfSteps(Rect r)
         {
@@ -198,7 +202,7 @@ namespace PocketPet
             for (int h = 0; h < 7; h++)
             {
                 // A tee, a fairway of overlapping rounds, a green with its flag and a bunker or two.
-                Vector3 a = V(r.xMin + 60 + h * 76, 0, h % 2 == 0 ? r.yMin + 34 : r.yMax - 34), b = V(a.x + R(-8, 40), 0, h % 2 == 0 ? r.yMax - 40 : r.yMin + 40); for (int i = 0; i <= 16; i++) { var c = Vector3.Lerp(a, b, i / 16f) + V(Mathf.Sin(i * 0.4f) * 7, 0, 0); if (Free(c.x, c.z, 15)) k.Disc(fair, c + Vector3.up * (0.014f + i * 0.0006f), 13, 26); }
+                var (a, b) = GolfHole(r, h); for (int i = 0; i <= 16; i++) { var c = Vector3.Lerp(a, b, i / 16f) + V(Mathf.Sin(i * 0.4f) * 7, 0, 0); if (Free(c.x, c.z, 15)) k.Disc(fair, c + Vector3.up * (0.014f + i * 0.0006f), 13, 26); }
                 if (!Free(b.x, b.z, 14)) continue; k.Disc(green, b + Vector3.up * 0.032f, 9.5f, 30); k.Cyl(white, b, 0.03f, 2.3f, 6); Sheet(k, Pt("#C8202F", 0.3f), b + V(0, 1.75f, 0), b + V(0, 1.75f, 0.75f), b + V(0, 2.1f, 0.6f), b + V(0, 2.28f, 0)); foreach (int e in new[] { -1, 1 }) { var s = b + V(e * 13, 0.03f, R(-6, 6)); if (Free(s.x, s.z, 6)) { k.Disc(sand, s, 4.4f, 20); k.Disc(sand, s + V(1, 0.004f, 3.4f), 3, 18); } } yield return null;
             }
             for (int i = 0; i < 90; i++) { float x = R(r.xMin + 4, r.xMax - 4), z = R(r.yMin + 4, r.yMax - 4); if (!Free(x, z, 3.5f)) continue; bool lane = false; for (int h = 0; h < 7; h++) if (Mathf.Abs(x - (r.xMin + 76 + h * 76)) < 24) lane = true; if (lane && z > r.yMin + 14 && z < r.yMax - 14) continue; if (i % 4 == 0) Palm(V(x, 0, z), 11 + i % 5); else StreetTree(V(x, 0, z), i); if (i % 8 == 7) yield return null; }
