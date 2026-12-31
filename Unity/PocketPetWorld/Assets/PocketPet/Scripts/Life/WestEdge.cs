@@ -90,6 +90,7 @@ namespace PocketPet
             }
             foreach (var h in West.Homes)
             {
+                if (WestEstate.CourtAt(h.At) is WestEstate.House own) { PutCourt(own, h.At, h.Gap, 11.4f); n += 2; continue; }
                 var home = h; var turn = Quaternion.Euler(0, h.Turn, 0); Vector3 a = h.At + turn * V(-11.5f, 0, -27), b = h.At + turn * V(11.5f, 0, h.Gap);
                 var p = Put((h.Canyon ? "Canyon home " : h.City ? "LA home " : h.Village ? "Village home " : "Palisades home ") + n++, Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z), h.Canyon ? 420 : h.Village ? 320 : 760, h.At.y, t => t.WestHillHouse(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn; if (h.City) LaTwin(p, h.At.x, h.At.z); else if (h.Village) VillageTwin(p, h);
                 // Its garden is made of small things: they're there well before you could make them out.

@@ -153,7 +153,7 @@ namespace PocketPet
                 list.Add(new AwayPlace { Name = name, Cat = cat, At = at, Go = go, Face = face, Mine = mine, Pic = pic, Color = Shapes.Hex(c) });
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
-            if (l.Id == "west") { foreach (var h in Homes) if (h.Kind == "west" && OwnsHome(h) > 0 && HomeDoor(h, out var door, out float into)) Add(h.Name, "Home", door, door, into, true, "house-with-garden"); foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
+            if (l.Id == "west") { foreach (var h in Homes) if (h.Kind == "west" && (h.K > 0 || OwnsHome(h) > 0) && HomeDoor(h, out var door, out float into)) Add(h.Name, "Home", door, door, into, OwnsHome(h) > 0, OwnsHome(h) > 0 ? "house-with-garden" : "house"); foreach (var w in WestEstate.Fronts) { bool ours = E.Get(w.Id) != null; Add(Ceo.Def(w.Id).Name, ours ? "Home" : "Shops", w.Door, w.Stand, w.Face, ours); } foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
             bool italy = l.Id == "italy", sweden = l.Id == "sweden";
             var doors = italy ? Aurelia.Doors : sweden ? Norrhamn.Doors : Norrland.Doors;
             // Homes and businesses: yours first.

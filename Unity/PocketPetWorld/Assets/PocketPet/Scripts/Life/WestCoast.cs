@@ -102,7 +102,7 @@ namespace PocketPet
         /// Lists every piece of the mile. Costs nothing: they're made when you come near.
         public IEnumerator PlanWestSteps()
         {
-            WestParcels.Clear(); MoreUnits[8] = WestShops; foreach (var s in WestShops) s.Ajar = true;
+            WestParcels.Clear(); MoreUnits[8] = WestShops; MoreUnits[WestEstate.Table] = WestEstateUnits(); foreach (var s in WestShops) s.Ajar = true;
             foreach (var r in West.Roads)
                 for (float s = 0; s < r.Len - 0.5f; s += 120)
                 {
@@ -121,6 +121,7 @@ namespace PocketPet
             Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Pier end", -13, West.PierTip, 16, -262, 240, West.PierY, t => t.PierEndSteps()).Hi = 60; PlanPierFun(); PlanWestShore(); Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
             // Houses on the sand, four to a piece.
             for (int i = 0; i < WestHomes; i += 4) { int n = i; float a = HomeX(Mathf.Min(i + 3, WestHomes - 1)), b = HomeX(i), hz = HomeZ(i); Put("Beach houses " + n, a - 10, hz - 45, b + 10, hz - 16, 820, 0, t => t.WestHomeSteps(n)).Hi = 1e5f; }
+            foreach (var h in WestEstate.Homes) if (h.Look == "beach") PutCourt(h, h.Court, 1, 9.6f);
             yield return null; PlanWestEdge(); yield return null;
             // The beach, sixty metres at a time, and what grows on the bluffs.
             for (int i = -18; i < 104; i++) { int n = i; float x1 = -60 * i, x0 = x1 - 60; if (x1 > West.DumeX0 - 30 && x0 < West.DumeX1 + 30) continue; float c = West.C(x0 + 30); Put("Beach " + n, x0, c - 125, x1, c - 46, 330, 0, t => t.WestBeachSteps(n)); }
@@ -265,7 +266,7 @@ namespace PocketPet
             for (int i = from; i < Mathf.Min(from + 4, WestHomes); i++)
             {
                 float x = HomeX(i); if (Mathf.Abs(x + 300) < 12) { for (int j = 0; j < 14; j++) k.Box(Sf("timber", "#A8906F"), V(x + 5, 0.05f, -20 - j * 2), V(2.4f, 0.06f, 1.8f)); continue; }
-                float hz = HomeZ(i); WestHouse(ShoreLot(i), "beach", V(x, 0, hz - 17), 0); yield return null;
+                float hz = HomeZ(i); if (WestEstate.CourtAt(V(x, 0, hz - 17)) != null) continue; WestHouse(ShoreLot(i), "beach", V(x, 0, hz - 17), 0); yield return null;
                 k.Box(Sf("slabs", "#D8D2C6"), V(x, 0.05f, hz - 16), V(18.6f, 0.08f, 2.1f));
             }
             var steps = k.BuildSteps(root, "Aprons", false, true); while (steps.MoveNext()) yield return null;

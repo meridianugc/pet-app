@@ -261,6 +261,7 @@ namespace PocketPet
                 {
                     float x = spots[j];
                     int unit = named != null && i == main && j < named.Length ? named[j] : fronts.Pick != null ? fronts.Pick[(seed * 5 + i * 7 + j * 11) % fronts.Pick.Length] : (seed * 5 + i * 7 + j * 11) % CityPick;
+                    if (fronts.Frame != null) unit = WestEstate.UnitAt(fronts.Frame.At + Quaternion.Euler(0, fronts.Frame.Yaw, 0) * (e.P(x + ShopWide / 2, 0, 0) + fronts.Shift), unit);
                     bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
                     string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : ShopOf(unit).Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);
