@@ -199,8 +199,10 @@ namespace PocketPet
         /// Over the finish first, through every gate. The others keep near you, a little better or worse than you by turns.
         IEnumerator RaceTo(Vector3[] gates, string start, (string name, string kit, string paint)[] rivals, string lost = "You lost the race", float top = 30)
         {
+            // Every gate stands over the road, also when the place it's named after lies back from it.
+            EnsureRoadGraph(); gates = Array.ConvertAll(gates, g => { if (CurbNear(g, out var mid, out _) < 0) return g; mid.y = g.y; return Footing(mid); });
             pilot = Pilot.None; var line = Curb(gates[0]); Goal("racing-car", "Drive to the start", line.at, start); while (!InCar || FarFrom(line.at) > 11 || Mathf.Abs(MyCar.Speed) > 14) { if (!InCar && FarFrom(line.at) < 30) GoalText("Bring a car to the line"); yield return null; }
-            float yaw = line.yaw; { var way = RoadRoute(line.at, gates[1], null, Quaternion.Euler(0, yaw, 0) * Vector3.forward); if (way.Count > 1 && Vector3.Dot(Flat(way[Mathf.Min(2, way.Count - 1)] - line.at), Quaternion.Euler(0, yaw, 0) * Vector3.forward) < 0) yaw += 180; }
+            float yaw = line.yaw; { var way = RoadRoute(line.at, gates[1], null, Quaternion.Euler(0, yaw, 0) * Vector3.forward); if (way.Count > 1 && Vector3.Dot(Flat(way[Mathf.Min(2, way.Count - 1)] - line.at), Quaternion.Euler(0, yaw, 0) * Vector3.forward) < 0) { yaw += 180; if (CurbNear(line.at, out var mid, out _) >= 0) { mid.y = line.at.y; line.at = Footing(line.at + Flat(mid - line.at) * 2); } } }      // the other way: you line up on that side of the road
             var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; Mark(line.at, yaw, true); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(line.at, Quaternion.Euler(0, yaw, 0)); var run = new List<(Wheel w, int gate, string name)>();
             for (int i = 0; i < rivals.Length; i++) { var at = Footing(line.at - Right(f) * (3.1f * (i % 2 == 0 ? 1 : 0)) - f * (i / 2 * 7 + (i % 2 == 1 ? 7 : 0))); var car = StoryCar(rivals[i].kit, rivals[i].paint, at, yaw); car.Running = true; car.SetLights(true); run.Add((null, 1, rivals[i].name)); wheels.Add(new Wheel { Car = car }); }
             var cars = wheels.ConvertAll(x => x.Car); wheels.Clear(); ClearWaypoint(false, true); Goal("racing-car", "Wait for it");
