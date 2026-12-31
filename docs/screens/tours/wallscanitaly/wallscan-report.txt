@@ -1,7 +1,7 @@
 italy: reading the shapes; fences 13393 m, walls cut to their outline: 52
-italy: 1602268 shapes, 1929960k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+italy: 1602137 shapes, 1929860k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 166 s
+  rules known after 167 s
   edges tried: 666273 on foot, 665392 by car
 PASS  italy, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 689 pieces over 300 m2
