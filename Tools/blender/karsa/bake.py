@@ -1,5 +1,5 @@
 """Lights Karsa once, for good, and writes it for the game: python3 bake.py <out folder> <tiles folder> [quick] [camp]
-("camp" does Dry Lake, camp.py, instead of the street)
+("camp" does Dry Lake, camp.py, instead of the street; "houses" the houses the whole city is made of, houses.py)
 
 Walls, floors and ground get their light in one picture (map.png: colour = light from the sky and off other walls, alpha =
 how much of the sun arrives). Everything else carries the same four numbers at its corners. The game adds the sun itself,
@@ -11,7 +11,7 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = __import__('camp') if 'camp' in sys.argv else geo; build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else 2048; DENS = .5 if quick else 1
 SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = np.array([1, .72, .45]) * 3.4; AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
@@ -92,7 +92,7 @@ for i, (m, e, lo, hi, d) in enumerate(L):
         B = np.stack([1 - u - v, v, u], 1)[s]; PX.append(((Y[s] - .5).astype(int) + y) * SIZE + (X[s] - .5).astype(int) + x); PP.append(B @ T[t]); n = B @ N[t]; PN.append(n / np.linalg.norm(n, axis=1)[:, None])
 PX, PP, PN = map(np.concatenate, (PX, PP, PN)); _, u = np.unique(PX, return_index=True); PX, PP, PN = PX[u], PP[u], PN[u]; print('dots', len(PX), flush=True)
 # corners of the rest: a touch in from the corner, so a wall doesn't blacken it
-vi = np.flatnonzero(~isMap); VT = T[vi]; mid = VT.mean(1, keepdims=True); d = mid - VT; l = np.linalg.norm(d, axis=2, keepdims=True); VP = VT + d * np.minimum(.4, .06 / np.maximum(l, 1e-6)); VN = N[vi] * .6 + FN[vi][:, None] * .4; VN /= np.linalg.norm(VN, axis=2)[..., None]
+vi = np.flatnonzero(~isMap & (np.array([q[1] for q in keys])[K] != 255)); VT = T[vi]; mid = VT.mean(1, keepdims=True); d = mid - VT; l = np.linalg.norm(d, axis=2, keepdims=True); VP = VT + d * np.minimum(.4, .06 / np.maximum(l, 1e-6)); VN = N[vi] * .6 + FN[vi][:, None] * .4; VN /= np.linalg.norm(VN, axis=2)[..., None]
 row = np.concatenate([np.round(VT.reshape(-1, 3) * 500), np.round(N[vi].reshape(-1, 3) * 20)], 1).astype(np.int32); _, first, back = np.unique(row, axis=0, return_index=True, return_inverse=True); back = back.ravel(); VP, VN = VP.reshape(-1, 3)[first], VN.reshape(-1, 3)[first]; print('corners', len(VP), flush=True)
 
 def run(P_, N_, bounce):
@@ -117,8 +117,9 @@ L4 = np.concatenate([enc(np.clip(VA / AMAX, 0, 1)), VS[:, None]], 1)[back].resha
 
 # ---------- for the game: x = MX - x, y = z, z = 24 - y (the street runs along +z) ----------
 pos = np.stack([MX - T[..., 0], T[..., 2], 24 - T[..., 1]], 2); nor = np.stack([-N[..., 0], N[..., 2], -N[..., 1]], 2); blob = b''; V_ = I_ = 0
-for i, key in enumerate(keys):
-    m = np.flatnonzero(K == i); p = pos[m].reshape(-1, 3); c = (p.max(0) + p.min(0)) / 2; s = np.maximum((p.max(0) - p.min(0)) / 2, .01); mp = key[2] == 'map'
+shown = [i for i, q in enumerate(keys) if q[1] != 255]          # 255: only there to throw shade
+for i in shown:
+    key = keys[i]; m = np.flatnonzero(K == i); p = pos[m].reshape(-1, 3); c = (p.max(0) + p.min(0)) / 2; s = np.maximum((p.max(0) - p.min(0)) / 2, .01); mp = key[2] == 'map'
     rec = np.zeros(len(p), dtype=[('p', '<i2', 4), ('n', 'i1', 4), ('c', 'u1', 4), ('l', 'u1', 4)])
     rec['p'][:, :3] = np.round((p - c) / s * 32767); rec['n'][:, :3] = np.round(nor[m].reshape(-1, 3) * 127); rec['n'][:, 3] = np.repeat(AX[m], 3) * 60; rec['c'][:, :3] = np.round(C[m].reshape(-1, 3) * 255); rec['c'][:, 3] = 255
     if mp: rec['l'] = np.round(UV[m].reshape(-1, 2).clip(0, 1) * 65535).astype('<u2').view('u1').reshape(-1, 4)
@@ -128,5 +129,6 @@ for i, key in enumerate(keys):
     ix = ix[:, ::-1] if np.einsum('i,i', np.cross(pos[m[0], 1] - pos[m[0], 0], pos[m[0], 2] - pos[m[0], 0]), nor[m[0]].mean(0)) < 0 else ix
     wide = len(v) > 65535; blob += struct.pack('<BBBB6fII', MATS.index(key[0]), key[1], ('map', 'big', 'small').index(key[2]), wide, *c, *s, len(v), ix.size) + v.tobytes() + ix.astype('<u4' if wide else '<u2').tobytes(); blob += b'\0' * (-len(blob) % 4); V_ += len(v); I_ += len(ix)
 sq = [(MX - b, MX - a, 24 - d, 24 - c) for a, b, c, d in solid]
-blob = struct.pack('<4sIII', b'KRS1', len(keys), len(sq), 0) + blob + np.array(sq, '<f4').tobytes(); open(out + '/mesh.bytes', 'wb').write(blob); print('written', len(blob) // 1024, 'KB', V_, 'corners', I_, 'triangles')
+blob = struct.pack('<4sIII', b'KRS1', len(shown), len(sq), 0) + blob + np.array(sq, '<f4').tobytes(); open(out + '/mesh.bytes', 'wb').write(blob); print('written', len(blob) // 1024, 'KB', V_, 'corners', I_, 'triangles')
 np.savez('/tmp/karsa_prev.npz', T=T.astype('f'), N=N.astype('f'), AX=AX, C=C.astype('f'), K=K, UV=UV.astype('f'), light=light.astype('f'), keys=np.array(['|'.join(map(str, k)) for k in keys]))
+if hasattr(place, 'write'): place.write(out)

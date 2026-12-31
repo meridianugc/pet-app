@@ -48,6 +48,21 @@ namespace PocketPet
                 for (int x = Mathf.FloorToInt(r.xMin - 0.5f); x <= Mathf.FloorToInt(r.xMax + 0.5f); x++) for (int z = Mathf.FloorToInt(r.yMin - 0.5f); z <= Mathf.FloorToInt(r.yMax + 0.5f); z++)
                     { var c = new Vector2Int(x, z); if (!edgesAt.TryGetValue(c, out var l)) edgesAt[c] = l = new List<Rect>(); l.Add(r); }
         }
+        /// The way from one tile to the next is shut where one of these lies across it, however thin it is.
+        public void ShutAcross(IEnumerable<Rect> rects, float room)
+        {
+            foreach (var r in rects)
+            {
+                float x0 = r.xMin - room, x1 = r.xMax + room, z0 = r.yMin - room, z1 = r.yMax + room;
+                for (int x = Mathf.CeilToInt(x0 - 1.5f); x + 0.5f <= x1; x++) for (int z = Mathf.CeilToInt(z0 - 1.5f); z + 0.5f <= z1; z++)
+                {
+                    float cx = x + 0.5f, cz = z + 0.5f; var c = new Vector2Int(x, z);
+                    if (cz >= z0 && cx + 1 >= x0) SetWall(c, new Vector2Int(x + 1, z), true);
+                    if (cx >= x0 && cz + 1 >= z0) SetWall(c, new Vector2Int(x, z + 1), true);
+                }
+            }
+        }
+
         /// Room for somebody this wide to stand here.
         public bool Stand(Vector3 p, float room = 0)
         {
@@ -101,6 +116,7 @@ namespace PocketPet
         public List<Vector2Int> FindPath(Vector2Int start, Vector2Int goal)
         {
             if (!Walkable(goal)) goal = NearestWalkable(goal, start);
+            if (Width * Depth > 40000) return FindFar(start, goal);
             var open = new List<Vector2Int> { start };
             var came = new Dictionary<Vector2Int, Vector2Int>();
             var g = new Dictionary<Vector2Int, float> { [start] = 0 };
@@ -129,6 +145,35 @@ namespace PocketPet
                 }
             }
             return new List<Vector2Int> { start };
+        }
+
+        // The same search for a whole city: every tile's numbers in plain arrays, and the best one kept on top of a heap.
+        float[] farG; int[] farFrom, farSeen; int farTurn; readonly List<(float f, int c)> heap = new List<(float, int)>();
+        List<Vector2Int> FindFar(Vector2Int start, Vector2Int goal)
+        {
+            int n = Width * Depth; if (farG == null) { farG = new float[n]; farFrom = new int[n]; farSeen = new int[n]; }
+            int Of(Vector2Int c) => (c.y - MinZ) * Width + c.x - MinX; Vector2Int At(int i) => new Vector2Int(i % Width + MinX, i / Width + MinZ);
+            if (!InBounds(start)) return new List<Vector2Int> { start };
+            farTurn += 2; heap.Clear(); int s = Of(start), g = InBounds(goal) ? Of(goal) : -1; farG[s] = 0; farFrom[s] = -1; farSeen[s] = farTurn; Push(Heuristic(start, goal), s);
+            for (int guard = 0; heap.Count > 0 && guard < 60000; guard++)
+            {
+                int c = Pop(); if (farSeen[c] == farTurn + 1) continue; farSeen[c] = farTurn + 1; var at = At(c);
+                if (c == g) { var path = new List<Vector2Int>(); for (int i = c; i >= 0; i = farFrom[i]) path.Add(At(i)); path.Reverse(); return path; }
+                foreach (var step in Steps)
+                {
+                    if (!CanStep(at, step)) continue; var next = at + step; int i = Of(next); if (farSeen[i] == farTurn + 1) continue;
+                    float cost = farG[c] + (step.x != 0 && step.y != 0 ? 1.414f : 1); if (farSeen[i] == farTurn && cost >= farG[i]) continue;
+                    farSeen[i] = farTurn; farG[i] = cost; farFrom[i] = c; Push(cost + Heuristic(next, goal), i);
+                }
+            }
+            return new List<Vector2Int> { start };
+        }
+        void Push(float f, int c) { heap.Add((f, c)); int i = heap.Count - 1; while (i > 0 && heap[(i - 1) / 2].f > heap[i].f) { int p = (i - 1) / 2; (heap[p], heap[i]) = (heap[i], heap[p]); i = p; } }
+        int Pop()
+        {
+            int top = heap[0].c, last = heap.Count - 1; heap[0] = heap[last]; heap.RemoveAt(last);
+            for (int i = 0; ;) { int a = i * 2 + 1; if (a >= last) break; if (a + 1 < last && heap[a + 1].f < heap[a].f) a++; if (heap[i].f <= heap[a].f) break; (heap[a], heap[i]) = (heap[i], heap[a]); i = a; }
+            return top;
         }
 
         public Vector2Int NearestWalkable(Vector2Int target, Vector2Int towards)
