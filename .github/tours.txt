@@ -1,2 +1,3 @@
-callrideswest
-# call rides across the whole West
+wallscanwest6
+westmem
+# falls walls, memory over the whole West
