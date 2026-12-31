@@ -341,7 +341,7 @@ def hesco(x, y, w, d, h, seed=1):
     u, v = np.meshgrid(np.linspace(-1, 1, 9), np.linspace(-1, 1, 5), indexing='ij'); z = h - .04 + .13 * (1 - np.maximum(np.abs(u), np.abs(v)) ** 3) + .05 * noise2(u * 4 + 5, v * 4 + 5, seed); grid(np.stack([x + u * w / 2 * .97, y + v * d / 2 * .92, z], 2), 'dirt', rgb('#8B7A5C')); solid.append((x - w / 2, x + w / 2, y - d / 2, y + d / 2))
 
 def drum(x, y, col, lie=None, seed=1):
-    pr = [(0, .02), (.27, 0), (.29, .02), (.285, .28), (.30, .30), (.285, .32), (.285, .57), (.30, .59), (.285, .61), (.29, .86), (.27, .88), (0, .86)]; a = np.linspace(0, 2 * math.pi, 17); P = np.array([[(q * math.cos(t), q * math.sin(t), z) for t in a] for q, z in pr]); R = rot(0, math.pi / 2, lie) if lie is not None else np.eye(3); P = (P - (0, 0, .44 if lie is not None else 0)) @ R.T + (x, y, .29 if lie is not None else 0); grid(P, 'metal', rgb(col)); solid.append((x - .3, x + .3, y - .3, y + .3))
+    pr = [(0, .02), (.27, 0), (.29, .02), (.285, .28), (.30, .30), (.285, .32), (.285, .57), (.30, .59), (.285, .61), (.29, .86), (.27, .88), (0, .86)]; a = np.linspace(0, 2 * math.pi, 17); P = np.array([[(q * math.cos(t), q * math.sin(t), z) for t in a[::-1]] for q, z in pr]); R = rot(0, math.pi / 2, lie) if lie is not None else np.eye(3); P = (P - (0, 0, .44 if lie is not None else 0)) @ R.T + (x, y, .29 if lie is not None else 0); grid(P, 'metal', rgb(col)); solid.append((x - .3, x + .3, y - .3, y + .3))
 
 def tyre(x, y, z, r=(0, 0, 0)):
     a = np.linspace(0, 2 * math.pi, 19); b = np.linspace(0, 2 * math.pi, 9); u, v = np.meshgrid(a, b, indexing='ij'); R = rot(*r); P = np.stack([(.26 + .10 * np.cos(v)) * np.cos(u), (.26 + .10 * np.cos(v)) * np.sin(u), .11 * np.sin(v)], 2); grid(P @ R.T + (x, y, z), 'metal', rgb('#1E1D1B'))

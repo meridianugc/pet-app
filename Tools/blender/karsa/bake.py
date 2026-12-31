@@ -11,11 +11,12 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else 2048; DENS = .5 if quick else 1
 SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = np.array([1, .72, .45]) * 3.4; AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
 AIM = dict(plaster=.46, concrete=.33, brick=.13, road=.15, dirt=.21, metal=.26, wood=.20, cloth=.42)      # how light each surface ends up on average, over tile and tint
+AIM.update(getattr(place, 'AIM', {}))
 lum = lambda c: c @ np.array([.2126, .7152, .0722])
 
 parts, solid = build(); keys = sorted(parts); T = []; N = []; AX = []; C = []; K = []
@@ -26,7 +27,7 @@ T, N, AX, C, K = map(np.concatenate, (T, N, AX, C, K)); C = np.clip(C, 0, 1); is
 tiles = sys.argv[2]; area = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1); looks = []
 for i, name in enumerate(MATS):
     f = f'{tiles}/{name}_c.png'; tile = lin(np.asarray(Image.open(f).convert('RGB').resize((256, 256), Image.BOX)) / 255.).reshape(-1, 3).mean(0) if os.path.exists(f) else np.ones(3)
-    m = mats == i; gain = (lum(tile) / tile) ** (.45 if name == 'road' else .8); gain = gain * AIM[name] / lum((ALB[m] * area[m, None]).sum(0) / area[m].sum() * tile * gain); ALB[m] = np.clip(ALB[m] * tile * gain, 0, .85); looks.append(f'{name} {geo.TILE[name]} ' + ' '.join('%.3f' % q for q in gain))      # most of the tile's own cast comes off: the tint has the colour
+    m = mats == i; gain = (lum(tile) / tile) ** (.45 if name == 'road' else .8); gain = gain * AIM.get(name, .3) / lum((ALB[m] * area[m, None]).sum(0) / area[m].sum() * tile * gain); ALB[m] = np.clip(ALB[m] * tile * gain, 0, .85); looks.append(f'{name} {geo.TILE[name]} ' + ' '.join('%.3f' % q for q in gain))      # most of the tile's own cast comes off: the tint has the colour
 os.makedirs(out, exist_ok=True); looks = [getattr(place, 'look', lambda l: l)(l) for l in looks]; open(out + '/looks.txt', 'w').write('\n'.join(looks) + '\n'); print(looks)
 print('triangles', len(T), 'mapped', isMap.sum(), flush=True)
 
@@ -55,7 +56,7 @@ def trace(job):
 
 # ---------- where each flat piece goes in the picture ----------
 def charts():
-    idx = np.flatnonzero(isMap); f = FN[idx]; hf = np.isin(np.array([keys[k][0] for k in K[idx]]), ['road', 'dirt']); ax = np.where(hf, 2, AX[idx]); sg = np.sign(np.take_along_axis(f, ax[:, None], 1)[:, 0])
+    idx = np.flatnonzero(isMap); f = FN[idx]; hf = np.isin(np.array([keys[k][0] for k in K[idx]]), ['road', 'dirt', 'rock']); ax = np.where(hf, 2, AX[idx]); sg = np.sign(np.take_along_axis(f, ax[:, None], 1)[:, 0])
     off = np.where(hf, 0, np.round((T[idx].mean(1) * f).sum(1) * 50)); key = np.stack([K[idx], ax, sg, off, *(np.round(f * 40).T * ~hf)], 1); _, grp = np.unique(key, axis=0, return_inverse=True); L = []
     for g in range(grp.max() + 1):
         t = idx[grp == g]; a = ax[grp == g][0]; e = [(1, 2), (0, 2), (0, 1)][a]; P = T[t][:, :, e]

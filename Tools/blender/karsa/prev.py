@@ -1,8 +1,8 @@
 "The street the way the game's shader draws it: python3 prev.py <baked> <tiles> out.png x y z tx ty tz [w h]"
 import sys, math, os, numpy as np, bpy
 from mathutils import Vector as V
-from geo import TILE
-bk, tl, out = sys.argv[1:4]; a = [float(q) for q in sys.argv[4:10]]; w, h = (int(q) for q in (sys.argv[10:12] or (1200, 560))); D = np.load('/tmp/karsa_prev.npz'); T, N, AX, C, K, UV, LT, keys = (D[k] for k in ('T', 'N', 'AX', 'C', 'K', 'UV', 'light', 'keys')); FOG = (.62, .50, .37); G = {l.split()[0]: tuple(map(float, l.split()[2:5])) for l in open(bk + '/looks.txt')}
+from geo import TILE; TILE.setdefault('rock', 7.0)
+bk, tl, out = sys.argv[1:4]; a = [float(q) for q in sys.argv[4:10]]; w, h = (int(q) for q in (sys.argv[10:12] or (1200, 560))); D = np.load('/tmp/karsa_prev.npz'); T, N, AX, C, K, UV, LT, keys = (D[k] for k in ('T', 'N', 'AX', 'C', 'K', 'UV', 'light', 'keys')); FOG = (.62, .50, .37); G = {l.split()[0]: tuple(map(float, l.split()[2:5])) for l in open(bk + '/looks.txt') if l.strip()}
 bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 8; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .55
 W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.80, .70, .56, 1)
 SUN = V((-.62, -.55, .36)).normalized(); lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92)
