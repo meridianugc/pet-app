@@ -73,10 +73,11 @@ namespace PocketPet
         }
 
         /// Steps inside steps, one at a time.
+        public static IEnumerator StepTop;      // the routine that ran last (tests)
         static IEnumerator InTurn(IEnumerator e)
         {
             var stack = new Stack<IEnumerator>(); stack.Push(e);
-            while (stack.Count > 0) { var top = stack.Peek(); if (!top.MoveNext()) { stack.Pop(); continue; } if (top.Current is IEnumerator inner) stack.Push(inner); else yield return null; }
+            while (stack.Count > 0) { var top = StepTop = stack.Peek(); if (!top.MoveNext()) { stack.Pop(); continue; } if (top.Current is IEnumerator inner) stack.Push(inner); else yield return null; }
         }
 
         public void ParcelDown(Parcel s)

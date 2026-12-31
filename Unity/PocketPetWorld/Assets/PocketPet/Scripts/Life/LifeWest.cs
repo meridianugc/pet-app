@@ -73,7 +73,7 @@ namespace PocketPet
             while (next != null && westClock.Elapsed.TotalMilliseconds < budget)
             {
                 double was = westClock.Elapsed.TotalMilliseconds; string name = next.Name; if (Town.ParcelStep(next)) { Settle(next); next = null; }
-                float took = (float)(westClock.Elapsed.TotalMilliseconds - was); name = System.Text.RegularExpressions.Regex.Replace(name, "[0-9]+", "").Trim(); if (Shooting) SlowStep(name, took);
+                float took = (float)(westClock.Elapsed.TotalMilliseconds - was); if (Shooting) SlowStep(System.Text.RegularExpressions.Regex.Replace(name, "[0-9]+", "").Trim(), took);
             }
         }
 
