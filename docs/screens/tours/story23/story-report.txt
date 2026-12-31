@@ -5,9 +5,11 @@ PASS  the phone rings  ()
       part 1 done in 13 s
       sent back (1) in part 2, "They followed her here. Deal with them"
 PASS  back at the checkpoint  (hp 100, 0 m off)
-      part 2 done in 15 s
-      part 3 done in 5 s
-PASS  Twelve Below can be played through  (medals 14, 1 sent back, 52 s, 14 pictures)
+      part 2 done in 14 s
+      1048 m of road to the courthouse
+FAIL  they come after you  (139 m behind, at 13.0)
+      part 3 done in 41 s
+PASS  Twelve Below can be played through  (medals 14, 1 sent back, 87 s, 13 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 ---- 48. Ski Patrol
 PASS  the phone rings  ()
@@ -20,28 +22,5 @@ PASS  nothing of yours is touched  ($600 and $48000)
 PASS  a finished one can be played again  ()
 PASS  and put down again  ()
 PASS  no leftovers  ()
-ERROR  Error: [PocketPet] Glitch in AirportTick: IndexOutOfRangeException: Index was outside the bounds of the array.
-System.IndexOutOfRangeException: Index was outside the bounds of the array.
-  at PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) [0x0011a] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Town+<MtCourtSteps>d__2821.MoveNext () [0x005f8] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Town+<InTurn>d__1734.MoveNext () [0x00041] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Town.ParcelStep (PocketPet.Town+Parcel s) [0x000c0] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.WestParcelsTick (UnityEngine.Vector3 at, System.Boolean there, System.Single budget) [0x0013b] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.WestDrive (UnityEngine.Vector3 me) [0x0022a] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.AirportTick () [0x000bd] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.Update () [0x00bb2] in <d881db3aba5446818dc73d07bfb4d717>:0 
-
-ERROR  Error: [PocketPet] Glitch in HustleTick: NullReferenceException: Object reference not set to an instance of an object
-System.NullReferenceException: Object reference not set to an instance of an object
-  at PocketPet.Town.TakeIn (PocketPet.Town+CityFronts f) [0x000ba] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Town.FrontsLod (UnityEngine.Vector3 cam) [0x0012e] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Town.StreetLod (UnityEngine.Vector3 cam) [0x0002d] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Town.CityLod (UnityEngine.Vector3 cam) [0x00028] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.FlatsTick (System.Boolean night) [0x000bf] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.NightTick (System.Single minutes) [0x000b0] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.GigsTick (System.Single minutes) [0x00014] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.HustleTick (System.Single minutes) [0x0000d] in <d881db3aba5446818dc73d07bfb4d717>:0 
-  at PocketPet.Life.Update () [0x0032a] in <d881db3aba5446818dc73d07bfb4d717>:0 
-
-FAIL  no errors  (2)
+PASS  no errors  (0)
 1 FAILED
