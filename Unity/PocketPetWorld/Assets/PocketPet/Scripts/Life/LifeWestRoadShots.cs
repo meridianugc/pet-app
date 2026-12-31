@@ -112,6 +112,15 @@ namespace PocketPet
         /// On or beside one of the roads into and between the mountain towns?
         static bool NearPass(float x, float z) { if (Mathf.Abs(x + 4150) < 14 && z < 4240 || Mathf.Abs(z - 7300) < 14 && x > -2300) return true; foreach (var r in West.MtPass) if (r.Box.xMin - 16 < x && x < r.Box.xMax + 16 && r.Box.yMin - 16 < z && z < r.Box.yMax + 16 && r.Off(x, z, out _, out _) < West.MtRim + 3) return true; return false; }
 
+        /// Test tour "westclosed": only the coast's outer limit, with every piece's walls standing.
+        IEnumerator WestClosedTour(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
+            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; int done = 0;
+            foreach (var p in Town.WestParcels) { if (ParcelRegion(p) != 0 || p.Name.StartsWith("LA far")) continue; if (++done % 150 == 0) yield return snap($"1795-pieces-{done / 150:00}", 1); if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); Town.ParcelDown(p); }
+            WestClosed(land, note); yield return snap("1796-checked", 1);
+        }
+
         /// Walks everywhere you can walk, from the pier's gate on, and sees whether that ever leads out of the finished mile.
         void WestClosed(Abroad.Land land, Action<string> note, int region = 0)
         {

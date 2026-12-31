@@ -155,6 +155,8 @@ namespace PocketPet
         {
             var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(112, 36, 176, 93)); fronts.Pick = WestPick;
             CityBuilding(k, fronts, new Rect(112, 36, 28, 14), 9, 3, 2 | 4 | 8, 0, 611); yield return null; for (int j = 0; j < 4; j++) { CityBuilding(k, fronts, new Rect(112 + j * 16, 78.5f, 16, 14), new[] { 8, 11, 9, 10 }[j], new[] { 4, 2, 3, 2 }[j], 1 | (j == 0 ? 4 : 0) | (j == 3 ? 8 : 0), (j == 0 ? 0 : 4) | (j == 3 ? 0 : 8), 620 + j * 7); yield return null; }
+            // The four stand wall to wall: one solid through all of them, so no hair's breadth is left between two.
+            Solids.Add(Rect.MinMaxRect(113, 80, 175, 91.5f));
             for (float x = 114; x < 160; x += 15) { if (x < 140) Palm(V(x, 0, 53.2f), 10); Palm(V(x, 0, 74.8f), 11); GlobeLamp(k, V(x + 7, 0, 74.8f), 4.6f); }
             var close = CloseFrontsSteps(fronts, k, lit, "Ocean Park"); while (close.MoveNext()) yield return null;
         }

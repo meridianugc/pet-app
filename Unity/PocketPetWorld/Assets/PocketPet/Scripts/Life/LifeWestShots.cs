@@ -101,6 +101,7 @@ namespace PocketPet
             else if (OnlyShots == "westdesertroads") yield return DesertRoadTour(snap, Note);
             else if (OnlyShots == "westtexasroads") yield return TexasRoadTour(snap, Note);
             else if (OnlyShots == "westmountainroads") yield return MountainRoadTour(snap, Note);
+            else if (OnlyShots == "westclosed") yield return WestClosedTour(snap, Note);
             else if (OnlyShots == "westprone") yield return WestProne(snap, Note);
             else if (OnlyShots == "westroadside") yield return RoadsideWest(snap, Note);
             else if (OnlyShots.StartsWith("westgas")) yield return WestGasTour(snap, Note);
