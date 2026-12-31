@@ -1,135 +1,70 @@
-land and horizon: 19.5 s, 2095 MB held
-1780-where-the-grass-was: draws 2954, triangles 1746231, 2260 MB held, 511 pieces up (35.8 s)
-1781-the-corner-back: draws 5508, triangles 2470296, 2232 MB held, 541 pieces up (1.0 s)
-     LA far - / LA far: 915 shapes, 915 draws, 94k triangles
-      / Far block: 525 shapes, 468 draws, -34k triangles
-      / The West's land: 29 shapes, 427 draws, 397k triangles
-      / Scrub: 330 shapes, 332 draws, 41k triangles
-     LA far / LA far: 326 shapes, 269 draws, -18k triangles
-      / Far Venice: 228 shapes, 171 draws, -48k triangles
-      / Post: 127 shapes, 150 draws, -6k triangles
-      / : 120 shapes, 120 draws, 2k triangles
-     City shops / Wall parts: 111 shapes, 128 draws, 146k triangles
-      / Grown: 109 shapes, 111 draws, 12k triangles
-      / Garden: 87 shapes, 107 draws, 6k triangles
-      / Beach houses: 27 shapes, 82 draws, -12k triangles
-      / Canyon shops: 66 shapes, 66 draws, -7k triangles
-     LA far - / LA ground: 65 shapes, 65 draws, 15k triangles
-     every tree by itself: 374 more draws, -256k more triangles
-1782-olas-homes: draws 3236, triangles 1978164, 2207 MB held, 558 pieces up (0.3 s)
-1783-olas-middle: draws 2884, triangles 1619455, 2235 MB held, 552 pieces up (2.5 s)
-1784-olas-end: draws 1937, triangles 959132, 2183 MB held, 437 pieces up (3.8 s)
-1785-canyon-mouth: draws 4818, triangles 2320157, 2192 MB held, 517 pieces up (23.4 s)
-     LA far - / LA far: 1232 shapes, 1232 draws, 141k triangles
-      / The West's land: 69 shapes, 1092 draws, 768k triangles
-     LA far / LA far: 325 shapes, 387 draws, 85k triangles
-      / Scrub: 278 shapes, 286 draws, 37k triangles
-     City shops / Wall parts: 117 shapes, 197 draws, 122k triangles
-      / Block: 109 shapes, 171 draws, 111k triangles
-      / Grown: 105 shapes, 174 draws, 88k triangles
-     LA far - / LA ground: 93 shapes, 93 draws, 31k triangles
-      / : 85 shapes, 147 draws, 65k triangles
-      / Post: 82 shapes, 82 draws, 10k triangles
-      / Garden: 71 shapes, 73 draws, 9k triangles
-     LA freeway I- / Freeway: 65 shapes, 65 draws, 20k triangles
-      / Far block: 62 shapes, 62 draws, 2k triangles
-      / Coast -: 46 shapes, 119 draws, 304k triangles
-     every tree by itself: 167 more draws, -73k more triangles
-1786-canyon-homes: draws 4895, triangles 2536003, 2148 MB held, 547 pieces up (3.8 s)
-     LA far - / LA far: 1146 shapes, 1187 draws, 153k triangles
-      / The West's land: 51 shapes, 733 draws, 619k triangles
-     LA far / LA far: 367 shapes, 367 draws, 42k triangles
-      / Scrub: 134 shapes, 192 draws, 63k triangles
-     City shops / Wall parts: 124 shapes, 136 draws, 121k triangles
-      / Block: 121 shapes, 133 draws, 81k triangles
-      / Far block: 107 shapes, 160 draws, 51k triangles
-      / : 102 shapes, 114 draws, 31k triangles
-     LA freeway I- / Freeway: 90 shapes, 102 draws, 36k triangles
-     LA far - / LA ground: 84 shapes, 96 draws, 38k triangles
-      / Post: 66 shapes, 86 draws, 17k triangles
-      / Garden: 65 shapes, 142 draws, 72k triangles
-     LA freeway ramp / Ramp: 60 shapes, 84 draws, 24k triangles
-      / Grown: 56 shapes, 87 draws, 42k triangles
-     every tree by itself: 142 more draws, -36k more triangles
-1787-canyon-gate: draws 3773, triangles 1915876, 2211 MB held, 618 pieces up (14.5 s)
-1788-ocean-into-canyon: draws 3045, triangles 1713865, 2199 MB held, 566 pieces up (4.2 s)
-1789-sunset-gate: draws 4374, triangles 1871354, 2282 MB held, 583 pieces up (8.0 s)
-      / Far block: 493 shapes, 493 draws, 20k triangles
-      / The West's land: 30 shapes, 451 draws, 414k triangles
-     LA far - / LA far: 402 shapes, 458 draws, 99k triangles
-      / Scrub: 280 shapes, 282 draws, 35k triangles
-     LA far / LA far: 277 shapes, 277 draws, 34k triangles
-      / Far Venice: 228 shapes, 228 draws, 6k triangles
-      / : 140 shapes, 140 draws, 32k triangles
-      / Block: 123 shapes, 179 draws, 113k triangles
-      / Post: 102 shapes, 166 draws, 68k triangles
-      / Grown: 98 shapes, 109 draws, 43k triangles
-     City shops / Wall parts: 83 shapes, 110 draws, 87k triangles
-      / Garden: 74 shapes, 76 draws, 8k triangles
-      / Beach houses: 23 shapes, 126 draws, 57k triangles
-      / Canyon shops: 62 shapes, 118 draws, 63k triangles
-     every tree by itself: 231 more draws, -54k more triangles
-1790-chautauqua-climb: draws 2644, triangles 1192212, 2241 MB held, 577 pieces up (3.2 s)
-1791-town-wall: draws 6480, triangles 4461300, 2510 MB held, 560 pieces up (49.2 s)
-     LA far - / LA far: 1176 shapes, 1176 draws, 120k triangles
-      / The West's land: 68 shapes, 1027 draws, 734k triangles
-     LA block / Wall parts: 569 shapes, 666 draws, 229k triangles
-     LA far / LA far: 409 shapes, 415 draws, 47k triangles
-     LA block / LA block: 284 shapes, 250 draws, 966k triangles
-     LA block / Front: 264 shapes, 265 draws, 31k triangles
-     LA block / Post: 194 shapes, 270 draws, 29k triangles
-     City shops / Wall parts: 188 shapes, 233 draws, 101k triangles
-     LA freeway ramp / Ramp: 140 shapes, 107 draws, -11k triangles
-      / I-: 136 shapes, 103 draws, 26k triangles
-     LA freeway I- / Freeway: 130 shapes, 97 draws, 11k triangles
-      / : 100 shapes, 67 draws, -1k triangles
-     LA far - / LA ground: 90 shapes, 57 draws, 1k triangles
-      / Ramp: 51 shapes, 18 draws, -6k triangles
-     every tree by itself: 763 more draws, -317k more triangles
-1792-palisades-above: draws 2801, triangles 1425279, 2275 MB held, 457 pieces up (13.9 s)
-1793-canyon-above: draws 5195, triangles 2867264, 2313 MB held, 496 pieces up (5.6 s)
-     LA far - / LA far: 1262 shapes, 1262 draws, 163k triangles
-      / The West's land: 71 shapes, 1053 draws, 710k triangles
-      / Scrub: 284 shapes, 269 draws, 26k triangles
-     City shops / Wall parts: 231 shapes, 253 draws, 107k triangles
-     LA far / LA far: 189 shapes, 151 draws, 12k triangles
-      / Post: 135 shapes, 123 draws, 10k triangles
-      / Block: 118 shapes, 90 draws, 160k triangles
-      / Grown: 114 shapes, 109 draws, 36k triangles
-      / Far village: 108 shapes, 146 draws, 14k triangles
-     LA far - / LA ground: 99 shapes, 137 draws, 43k triangles
-     City shops / Front: 85 shapes, 123 draws, 20k triangles
-      / : 79 shapes, 117 draws, 28k triangles
-      / Garden: 73 shapes, 113 draws, 25k triangles
-      / Canyon shops: 62 shapes, 104 draws, 37k triangles
-     every tree by itself: 313 more draws, -548k more triangles
-1794-garden-close: draws 5602, triangles 3366523, 2329 MB held, 563 pieces up (2.3 s)
-     LA far - / LA far: 1184 shapes, 1246 draws, 239k triangles
-      / The West's land: 72 shapes, 1062 draws, 727k triangles
-      / Post: 245 shapes, 258 draws, 36k triangles
-      / Village block: 202 shapes, 206 draws, 301k triangles
-     LA far / LA far: 187 shapes, 145 draws, -13k triangles
-      / Garden: 169 shapes, 185 draws, 42k triangles
-      / Scrub: 140 shapes, 172 draws, 40k triangles
-     City shops / Wall parts: 122 shapes, 198 draws, 198k triangles
-      / Village home: 38 shapes, 274 draws, 70k triangles
-     LA far - / LA ground: 93 shapes, 99 draws, 34k triangles
-      / Grown: 82 shapes, 88 draws, 29k triangles
-      / barn-hill: 3 shapes, 172 draws, 76k triangles
-      / cottage-hill: 2 shapes, 118 draws, 62k triangles
-      / mid-hill: 2 shapes, 192 draws, 115k triangles
-     every tree by itself: 247 more draws, -276k more triangles
-1795-olas-dusk: draws 4057, triangles 2819395, 2317 MB held, 563 pieces up (2.1 s)
-1796-south-fence: draws 1654, triangles 1090540, 2371 MB held, 394 pieces up (26.8 s)
+land and horizon: 16.4 s, 2148 MB held
+1780-where-the-grass-was: draws 2615, triangles 1567787, 2225 MB held, 453 pieces up (33.2 s)
+1781-the-corner-back: draws 3444, triangles 2093914, 2291 MB held, 483 pieces up (0.8 s)
+1782-olas-homes: draws 2797, triangles 1685396, 2243 MB held, 499 pieces up (0.1 s)
+1783-olas-middle: draws 2533, triangles 1415144, 2241 MB held, 487 pieces up (2.2 s)
+1784-olas-end: draws 1566, triangles 902676, 2182 MB held, 356 pieces up (3.2 s)
+1785-canyon-mouth: draws 2932, triangles 1836676, 2206 MB held, 465 pieces up (22.0 s)
+1786-canyon-homes: draws 2979, triangles 2049806, 2205 MB held, 495 pieces up (3.5 s)
+1787-canyon-gate: draws 1970, triangles 1414113, 2237 MB held, 568 pieces up (12.8 s)
+1788-ocean-into-canyon: draws 2675, triangles 1438850, 2225 MB held, 520 pieces up (3.5 s)
+1789-sunset-gate: draws 3083, triangles 1964217, 2265 MB held, 525 pieces up (7.1 s)
+1790-chautauqua-climb: draws 2329, triangles 1058623, 2210 MB held, 522 pieces up (2.4 s)
+1791-town-wall: draws 4289, triangles 3700652, 2603 MB held, 526 pieces up (44.9 s)
+      / The West's land: 61 shapes, 731 draws, 516k triangles
+     LA block / Wall parts: 321 shapes, 372 draws, 386k triangles
+     LA block / LA block: 273 shapes, 160 draws, 873k triangles
+     LA block / Front: 264 shapes, 219 draws, -5k triangles
+     LA block / Post: 192 shapes, 262 draws, 25k triangles
+     LA freeway ramp / Ramp: 140 shapes, 134 draws, 20k triangles
+      / I-: 136 shapes, 130 draws, 52k triangles
+     LA freeway I- / Freeway: 130 shapes, -77 draws, -104k triangles
+     LA far - / LA far: 115 shapes, 109 draws, 23k triangles
+     City shops / Wall parts: 113 shapes, 120 draws, 181k triangles
+      / : 100 shapes, 85 draws, 19k triangles
+     LA far wide - / LA far: 85 shapes, 70 draws, 81k triangles
+      / Ramp: 51 shapes, 42 draws, 16k triangles
+     LA block / Room: 51 shapes, -65 draws, 39k triangles
+     every tree by itself: 812 more draws, 145k more triangles
+     all the trees together: 83 draws, 271k triangles
+1792-palisades-above: draws 2177, triangles 1025517, 2322 MB held, 402 pieces up (12.4 s)
+1793-canyon-above: draws 3425, triangles 2029706, 2377 MB held, 446 pieces up (4.9 s)
+1794-garden-close: draws 3826, triangles 2721060, 2394 MB held, 502 pieces up (2.0 s)
+1795-olas-dusk: draws 3713, triangles 2615088, 2327 MB held, 501 pieces up (1.7 s)
+1796-south-fence: draws 1253, triangles 911152, 2320 MB held, 357 pieces up (24.6 s)
 
-PASS  walls with nothing to see: 0 of 9683
-PASS  walls that stick out past what you see: 0 (8130 shapes could only be checked by their size)
+FAIL  walls with nothing to see: 24 of 9774
+PASS  walls that stick out past what you see: 0 (6411 shapes could only be checked by their size)
+  NOTHING THERE  Gas Santa Monica Pier at shore -115,-35, 0.7 by 3.2 m
+  NOTHING THERE  Gas Santa Monica Pier at shore -110,-35, 0.8 by 3.1 m
+  NOTHING THERE  Gas Santa Monica Pier at shore -113,-35, 0.8 by 3.1 m
+  NOTHING THERE  Gas Santa Monica Pier at shore -119,-35, 2.0 by 4.6 m
+  NOTHING THERE  Gas Will Rogers Beach at shore -944,-37, 0.7 by 3.2 m
+  NOTHING THERE  Gas Will Rogers Beach at shore -939,-38, 0.8 by 3.1 m
+  NOTHING THERE  Gas Will Rogers Beach at shore -942,-38, 0.8 by 3.1 m
+  NOTHING THERE  Gas Will Rogers Beach at shore -951,-38, 2.0 by 4.6 m
+  NOTHING THERE  Gas Will Rogers Beach at shore -934,-38, 2.0 by 4.6 m
+  NOTHING THERE  Gas Venice at shore 886,165, 0.7 by 3.2 m
+  NOTHING THERE  Gas Venice at shore 881,165, 0.8 by 3.1 m
+  NOTHING THERE  Gas Venice at shore 883,165, 0.8 by 3.1 m
+  NOTHING THERE  Gas Pacific Palisades at shore -1383,321, 0.7 by 3.2 m
+  NOTHING THERE  Gas Pacific Palisades at shore -1378,320, 0.8 by 3.1 m
+  NOTHING THERE  Gas Pacific Palisades at shore -1381,320, 0.8 by 3.1 m
+  NOTHING THERE  Gas Las Flores at shore -3777,-678, 0.7 by 3.2 m
+  NOTHING THERE  Gas Las Flores at shore -3782,-677, 0.8 by 3.1 m
+  NOTHING THERE  Gas Las Flores at shore -3780,-677, 0.8 by 3.1 m
+  NOTHING THERE  Gas Zuma Beach at shore -5702,-740, 0.7 by 3.2 m
+  NOTHING THERE  Gas Zuma Beach at shore -5697,-741, 0.8 by 3.1 m
+  NOTHING THERE  Gas Zuma Beach at shore -5699,-741, 0.8 by 3.1 m
+  NOTHING THERE  Gas Zuma Beach at shore -5709,-741, 2.0 by 4.6 m
+  NOTHING THERE  Gas Zuma Beach at shore -5692,-741, 2.0 by 4.6 m
+  NOTHING THERE  Pier end at shore 8,-297, 1.0 by 2.7 m
 PASS  Pacific Coast Hwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
 PASS  California Incline: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.10 m off the road at most at -497,54
 PASS  West Channel Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Chautauqua Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.21 m off the road at most at -1093,98
 PASS  Via De Las Olas: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
-PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 85 m of parked cars, ground 0.04 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 76 m of parked cars, ground 0.04 m off the road at most 
 PASS  Ocean Ave: 0 blocked spots on the road, 0 on the sidewalks, 322 m of parked cars, ground 0.10 m off the road at most at -494,57
 PASS  2nd St: 0 blocked spots on the road, 0 on the sidewalks, 384 m of parked cars, ground 0.00 m off the road at most 
 PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, 146 m of parked cars, ground 0.00 m off the road at most 
@@ -147,7 +82,7 @@ PASS  Idaho Ave: 0 blocked spots on the road, 0 on the sidewalks, 49 m of parked
 PASS  Neilson Way: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.09 m off the road at most 
 PASS  Pacific Ave: 0 blocked spots on the road, 0 on the sidewalks, 165 m of parked cars, ground 0.00 m off the road at most 
 PASS  Speedway: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
-PASS  Abbot Kinney Blvd: 0 blocked spots on the road, 0 on the sidewalks, 163 m of parked cars, ground 0.00 m off the road at most 
+PASS  Abbot Kinney Blvd: 0 blocked spots on the road, 0 on the sidewalks, 155 m of parked cars, ground 0.00 m off the road at most 
 PASS  Rose Ave: 0 blocked spots on the road, 0 on the sidewalks, 16 m of parked cars, ground 0.00 m off the road at most 
 PASS  Brooks Ave: 0 blocked spots on the road, 0 on the sidewalks, 16 m of parked cars, ground 0.00 m off the road at most 
 PASS  Westminster Ave: 0 blocked spots on the road, 0 on the sidewalks, 20 m of parked cars, ground 0.00 m off the road at most 
@@ -170,3 +105,95 @@ PASS  John Tyler Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of par
 PASS  Birdview Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.08 m off the road at most 
 FAIL  the mile is closed all round: 1.09 sq km to walk on, 352 ways out 190.5,249.0 190.5,247.5 190.5,246.0 190.5,244.5 190.5,243.0 190.5,241.5 190.5,240.0 190.5,238.5 190.5,237.0 190.5,235.5
 INFO  1120 front doors out west
+PASS  you can walk up to every front door tried: 0 not
+PASS  in and out of a house: inside True, 1.9 m from the door afterwards
+PASS  drive Pacific Coast Hwy: 6582 m in 379 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Pacific Coast Hwy back: 6597 m in 360 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Incline: 259 m in 24 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Incline back: 262 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive West Channel Rd: 357 m in 40 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive West Channel Rd back: 357 m in 30 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Chautauqua Blvd: 232 m in 21 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Chautauqua Blvd back: 224 m in 20 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De Las Olas: 614 m in 51 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De Las Olas back: 620 m in 52 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd: 919 m in 77 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd back: 930 m in 76 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ocean Ave: 982 m in 81 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ocean Ave back: 988 m in 81 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 2nd St: 869 m in 72 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 2nd St back: 869 m in 71 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 3rd St: 369 m in 32 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 3rd St back: 369 m in 32 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 3rd St: 77 m in 9 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 3rd St back: 77 m in 8 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 4th St: 869 m in 71 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 4th St back: 869 m in 71 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 5th St: 869 m in 72 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 5th St back: 869 m in 71 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Colorado Ave: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Colorado Ave back: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Broadway: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Broadway back: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd back: 405 m in 36 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Arizona Ave: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Arizona Ave back: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Wilshire Blvd: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Wilshire Blvd back: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Ave: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Ave back: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Washington Ave: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Washington Ave back: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Idaho Ave: 405 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Idaho Ave back: 405 m in 34 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Neilson Way: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Neilson Way back: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Pacific Ave: 557 m in 47 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Pacific Ave back: 557 m in 47 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Speedway: 553 m in 46 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Speedway back: 553 m in 46 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Abbot Kinney Blvd: 397 m in 34 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Abbot Kinney Blvd back: 397 m in 34 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Rose Ave: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Rose Ave back: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Brooks Ave: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Brooks Ave back: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Westminster Ave: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Westminster Ave back: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Windward Ave: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Windward Ave back: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Venice Blvd: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Venice Blvd back: 125 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Dell Ave: 153 m in 14 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Dell Ave back: 153 m in 15 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Monument St: 165 m in 16 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Monument St back: 165 m in 15 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Swarthmore Ave: 257 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Swarthmore Ave back: 257 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De La Paz: 277 m in 24 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De La Paz back: 277 m in 24 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Haverford Ave: 297 m in 26 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Haverford Ave back: 297 m in 26 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Temescal Canyon Rd: 165 m in 16 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Temescal Canyon Rd back: 165 m in 15 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Antioch St: 309 m in 27 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Antioch St back: 309 m in 27 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Albright St: 413 m in 36 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Albright St back: 413 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Topanga Canyon Blvd: 353 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Topanga Canyon Blvd back: 353 m in 30 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Cross Creek Rd: 193 m in 18 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Cross Creek Rd back: 193 m in 18 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Webb Way: 193 m in 18 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Webb Way back: 193 m in 18 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Civic Center Way: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Civic Center Way back: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Malibu Canyon Rd: 352 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Malibu Canyon Rd back: 354 m in 30 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive John Tyler Dr: 387 m in 34 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive John Tyler Dr back: 387 m in 33 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Birdview Ave: 542 m in 46 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Birdview Ave back: 532 m in 45 s, stuck 0, bumps 0, 7 m short of the end
+PASS  0 of 6715 shapes missing 
+no errors
