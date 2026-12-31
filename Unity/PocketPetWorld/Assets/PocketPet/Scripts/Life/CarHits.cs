@@ -85,6 +85,7 @@ namespace PocketPet
         /// Moves the car, minding walls, rails and other cars.
         void Travel(Vector3 next, float dt)
         {
+            if (Bank(dt)) return;
             // The highways' center barriers: the side of the car stays clear of them, turned nose included.
             if (Town.I != null && !Spec.Boat)
             {

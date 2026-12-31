@@ -11,6 +11,7 @@ extern "C" void PocketPetShareSmallShapes(int share);
 extern "C" void PocketPetTidyShapes(void);
 extern "C" void PocketPetShapeGoes(int points, int indexes);
 extern "C" long long PocketPetSmallShapes(int what);
+extern "C" int PocketPetHeldList(int kind, int most, char *into, int length);
 
 struct One { id<MTLBuffer> b; uint8_t mark; };
 static std::atomic<int> bad{0};
@@ -132,7 +133,9 @@ int main()
         long long none = PocketPetSmallShapes(14); id<MTLTexture> t = [d newTextureWithDescriptor:[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:512 height:512 mipmapped:NO]];
         uint8_t some[70000]; memset(some, 3, sizeof some); id<MTLBuffer> full = [d newBufferWithBytes:some length:sizeof some options:MTLResourceStorageModeShared];
         printf("SHAPES a picture counts %.2f MB, a filled buffer %lld bytes\n", (PocketPetSmallShapes(14) - none) / 1048576.0, PocketPetSmallShapes(10));
-        counts &= PocketPetSmallShapes(14) - none >= 1 << 20 && ((uint8_t *)full.contents)[69999] == 3; [t release]; [full release]; counts &= PocketPetSmallShapes(14) == none;
+        char list[400]; PocketPetHeldList(2, 5, list, sizeof list); printf("SHAPES pictures held: %s\n", list); counts &= strstr(list, "1 of 512x512 f70: 1") != NULL;
+        PocketPetHeldList(0, 5, list, sizeof list); printf("SHAPES buffers held: %s\n", list); counts &= strstr(list, "up to 128 KB") != NULL;
+        counts &= PocketPetSmallShapes(14) - none >= 1 << 20 && ((uint8_t *)full.contents)[69999] == 3; [t release]; [full release]; counts &= PocketPetSmallShapes(14) == none; PocketPetHeldList(2, 5, list, sizeof list); counts &= strstr(list, "512x512") == NULL;
         printf("SHAPES counting them %s\n", counts ? "works" : "is off");
         bool good = counts && alone > 0 && together > 0 && together < 1.65 && drains && PocketPetSmallShapes(0) == 0;
         printf("SHAPES %s\n", good ? "ALL GOOD" : "FAILED");
