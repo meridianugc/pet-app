@@ -11,7 +11,7 @@ namespace PocketPet
     {
         const int Turns = 720;
         const float Near = 55, Slack = 5;      // slack: how far you may move before the next look
-        struct Item { public Bounds B; public Renderer[] R; public bool Hidden; public object Of; }
+        struct Item { public Bounds B; public Renderer[] R; public byte Hidden; public UnityEngine.Rendering.ShadowCastingMode[] Casts; public object Of; }
         struct Wall { public Rect Foot; public float Top, Far; }
         readonly List<Item> items = new List<Item>();
         readonly List<Wall> walls = new List<Wall>();
@@ -38,7 +38,21 @@ namespace PocketPet
                     if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
                 }
             }
-            if (any) { items.Add(new Item { B = b, R = r, Of = of }); stale = true; }
+            if (any) { var casts = new UnityEngine.Rendering.ShadowCastingMode[r.Length]; for (int i = 0; i < r.Length; i++) casts[i] = r[i].shadowCastingMode; items.Add(new Item { B = b, R = r, Casts = casts, Of = of }); stale = true; }
+        }
+
+        /// Hidden pieces near enough to throw a shadow into the street still throw it: a tall building's shade reaches past the one in front.
+        public bool KeepShade;
+
+        /// 0 drawn, 1 not drawn at all, 2 only its shadow.
+        static void Show(Item it, byte how)
+        {
+            for (int i = 0; i < it.R.Length; i++)
+            {
+                var r = it.R[i]; if (r == null) continue; var cast = it.Casts[i]; bool off = how == 1 || how == 2 && cast == UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (r.forceRenderingOff != off) r.forceRenderingOff = off;
+                var want = how == 2 && !off ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : cast; if (r.shadowCastingMode != want) r.shadowCastingMode = want;
+            }
         }
 
         bool stale;     // something was added or taken away since the last look
@@ -47,7 +61,7 @@ namespace PocketPet
         public void Drop(object of)
         {
             Finish();
-            for (int i = items.Count - 1; i >= 0; i--) if (ReferenceEquals(items[i].Of, of)) { if (items[i].Hidden) foreach (var r in items[i].R) if (r != null) r.forceRenderingOff = false; items.RemoveAt(i); stale = true; }
+            for (int i = items.Count - 1; i >= 0; i--) if (ReferenceEquals(items[i].Of, of)) { if (items[i].Hidden != 0) Show(items[i], 0); items.RemoveAt(i); stale = true; }
         }
 
         static readonly System.Comparison<(float d, int i)> ByDistance = (a, b) => a.d.CompareTo(b.d);
@@ -84,7 +98,7 @@ namespace PocketPet
         // The answer is good for Slack meters around the eye it was made for. If the camera gets further than
         // that before the answer is in (a cut, or a very fast plane), it's worked out on the spot instead.
         const float Step = 1.5f, Reuse = 4.5f;
-        bool[] hide = new bool[0];
+        byte[] hide = new byte[0];
         Task work;
         Vector3 asked = new Vector3(1e6f, 0, 0);
 
@@ -93,7 +107,7 @@ namespace PocketPet
             if (Off)
             {
                 if (work != null) { work.Wait(); work = null; }
-                if (Hidden > 0) for (int i = 0; i < items.Count; i++) { var it = items[i]; if (!it.Hidden) continue; it.Hidden = false; items[i] = it; foreach (var r in it.R) if (r != null) r.forceRenderingOff = false; }
+                if (Hidden > 0) for (int i = 0; i < items.Count; i++) { var it = items[i]; if (it.Hidden == 0) continue; it.Hidden = 0; items[i] = it; Show(it, 0); }
                 Hidden = 0; last = new Vector3(1e6f, 0, 0); return;
             }
             if (work != null && work.IsCompleted) Finish();
@@ -105,7 +119,7 @@ namespace PocketPet
                 if (!force && !stale && (eye - last).sqrMagnitude < Step * Step) return;
             }
             stale = false;
-            if (hide.Length < items.Count) hide = new bool[items.Count + 256];
+            if (hide.Length < items.Count) hide = new byte[items.Count + 256];
             asked = eye;
             if (force || (eye - last).sqrMagnitude > Reuse * Reuse) { Judge(eye); Apply(); return; }
             work = Task.Run(() => Judge(eye));
@@ -125,11 +139,11 @@ namespace PocketPet
             last = asked; Hidden = 0;
             for (int i = 0; i < items.Count; i++)
             {
-                if (hide[i]) Hidden++;
+                if (hide[i] != 0) Hidden++;
                 var it = items[i];
                 if (hide[i] == it.Hidden) continue;
                 it.Hidden = hide[i]; items[i] = it;
-                foreach (var r in it.R) if (r != null) r.forceRenderingOff = it.Hidden;
+                Show(it, it.Hidden);
             }
         }
 
@@ -148,7 +162,7 @@ namespace PocketPet
             }
             for (int i = 0; i < items.Count; i++)
             {
-                var b = items[i].B; hide[i] = false;
+                var b = items[i].B; hide[i] = 0;
                 float d = Gap(new Rect(b.min.x, b.min.z, b.size.x, b.size.z), eye.x, eye.z);
                 if (d > Near && eye.y < 60) order.Add((d, i));      // anything closer is always drawn
             }
@@ -164,7 +178,7 @@ namespace PocketPet
                 half += Slack / d;
                 int a = Mathf.FloorToInt((mid - half) / (2 * Mathf.PI) * Turns), z = Mathf.CeilToInt((mid + half) / (2 * Mathf.PI) * Turns);
                 for (int t = a; t <= z; t++) if (rise[(t % Turns + Turns) % Turns] < up) { under = false; break; }
-                hide[i] = under;
+                hide[i] = (byte)(!under ? 0 : KeepShade && d < 130 + Mathf.Min(B.size.y, 80) ? 2 : 1);
             }
         }
 

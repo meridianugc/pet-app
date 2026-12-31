@@ -370,7 +370,7 @@ namespace PocketPet
         public Renderer WestDaylight;
 
         /// What the buildings of a street hide isn't drawn: the same as in the city at home, a whole piece of land at a time.
-        public readonly Horizon WestSight = new Horizon();
+        public readonly Horizon WestSight = new Horizon { KeepShade = true };
         readonly Dictionary<Parcel, int> westSeen = new Dictionary<Parcel, int>(); readonly List<(Rect foot, float top)> westWalls = new List<(Rect, float)>(); readonly List<Parcel> westGone = new List<Parcel>();
 
         /// What a piece is made of right now: shops are put out and taken in while it stands.

@@ -153,8 +153,10 @@ namespace PocketPet
                 var rt = RenderTexture.GetTemporary(480, 270, 24); var was = Rig.Cam.targetTexture; Rig.Cam.targetTexture = rt; Rig.Cam.Render(); Rig.Cam.targetTexture = was;
                 var on = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(480, 270, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0, 0, 480, 270), 0, 0); RenderTexture.active = on; RenderTexture.ReleaseTemporary(rt); var c = t.GetPixels32(); Destroy(t); return c;
             }
-            var eye = Rig.Cam.transform.position; Town.WestSight.Look(eye, true); int hid = Town.WestSight.Hidden; var a = Shot(); Horizon.Off = true; Town.WestSight.Look(eye); var b = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true);
-            int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b) > 60) { off++; x += i % 480; y += i / 480; }
+            // Whole, hidden, whole again: only dots that are the same in both whole ones count, the rest is moving leaves, people and glare.
+            var eye = Rig.Cam.transform.position; int Far(Color32 p, Color32 q) => Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b);
+            Horizon.Off = true; Town.WestSight.Look(eye); Shot(); var b = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true); int hid = Town.WestSight.Hidden; var a = Shot(); Horizon.Off = true; Town.WestSight.Look(eye); var c = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true);
+            int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Far(b[i], c[i]) < 15 && Far(a[i], b[i]) > 45 && Far(a[i], c[i]) > 45) { off++; x += i % 480; y += i / 480; }
             return $"     {(off < 40 ? "PASS" : "FAIL")}  hidden behind buildings: {hid} of {Town.WestSight.Count} pieces, {off} of {a.Length} dots differ{(off > 0 ? $", around {x / off / 4.8f:0}% across, {y / off / 2.7f:0}% up" : "")}";
         }
 
