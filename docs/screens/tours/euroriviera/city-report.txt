@@ -1,9 +1,8 @@
-Nice built in 81.6 s, longest frame 657 ms, 2.06 GB used, 697 MB reserved
-    can't stand at spot Casino de Monte-Carlo 1030.0,-122.0
-    28 of 29 doors, counters and map spots can be reached
+Nice built in 71.5 s, longest frame 1519 ms, 2.12 GB used, 711 MB reserved
+    29 of 29 doors, counters and map spots can be reached
     spot Palais princier: 540,-296
     spot Port Hercule: 760,-206
-    spot Casino de Monte-Carlo: 1030,-122
+    spot Casino de Monte-Carlo: 1030,-109
     spot Ligne de départ: 704,-159
     spot Le tunnel: 1094,-385
     spot Promenade des Anglais: -560,-398
@@ -17,13 +16,13 @@ Nice built in 81.6 s, longest frame 657 ms, 2.06 GB used, 697 MB reserved
     spot Nice Airport: -1750,-312
 ok    five cars on the grid after 3 s
 ok    in a team car
-ok    three laps of 1469 m in 166 s, top 142 km/h, 0 s stuck, place 1
+ok    three laps of 1469 m in 161 s, top 168 km/h, 0 s stuck, place 1
 ok    paid $40000
 ok    the team has its car back and you're on foot
 ok    from the square to the casino's cards
 ok    from the square to the casino's wheel
-FAIL  from the square to the casino's slots
+ok    from the square to the casino's slots
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.40 GB used, 794 MB reserved at the end, worst street step 1018 ms
-FAILED: 1
+2.51 GB used, 794 MB reserved at the end, worst street step 964 ms
+PASS
