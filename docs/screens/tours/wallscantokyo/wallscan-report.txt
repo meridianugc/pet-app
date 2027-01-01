@@ -1,8 +1,8 @@
 tokyo: reading the shapes; fences 7224 m, walls cut to their outline: 0
-tokyo: 49579 shapes, 41650k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+tokyo: 49308 shapes, 41841k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 30 s
-  edges tried: 120249 on foot, 120249 by car
+  edges tried: 121389 on foot, 121389 by car
 PASS  tokyo, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 51 pieces over 300 m2
     7497 m2, x -13056..-13006 z -16000..-15841, one spot (-13055, -15999)
@@ -55,7 +55,7 @@ PASS  tokyo, on foot: 0 spots, about 0 m, where nothing you can see stops you
     2347 m2, x -14332..-14264 z -16062..-16027, one spot (-14332, -16061)
     1955 m2, x -13999..-13934 z -16060..-16029, one spot (-13998, -16059)
     1847 m2, x -14216..-14158 z -16061..-16028, one spot (-14215, -16060)
-    1835 m2, x -14214..-14160 z -15894..-15858, one spot (-14214, -15894)
+    1829 m2, x -14214..-14160 z -15894..-15858, one spot (-14214, -15894)
 PASS  tokyo, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 51 pieces over 300 m2
     7497 m2, x -13056..-13006 z -16000..-15841, one spot (-13055, -15999)
@@ -108,7 +108,7 @@ PASS  tokyo, by car: 0 spots, about 0 m, where nothing you can see stops you
     2347 m2, x -14332..-14264 z -16062..-16027, one spot (-14332, -16061)
     1955 m2, x -13999..-13934 z -16060..-16029, one spot (-13998, -16059)
     1847 m2, x -14216..-14158 z -16061..-16028, one spot (-14215, -16060)
-    1835 m2, x -14214..-14160 z -15894..-15858, one spot (-14214, -15894)
+    1829 m2, x -14214..-14160 z -15894..-15858, one spot (-14214, -15894)
 PASS  tokyo, rails and center barriers: 0 stretches you can't see
 ALL PASS
 done
