@@ -167,7 +167,7 @@ namespace PocketPet
                     else foreach (var s in c.Cars) Show(s, 0);
                     continue;
                 }
-                bool near = up && d <= Joined; foreach (var s in c.Cars) Show(s, !near ? 0 : Vector3.Distance(me, s.At) / zoom < close + (s.Shows == 2 ? Mathf.Min(Slack, close * 0.12f) : 0) ? 2 : 1);
+                bool near = up && d <= Joined; var sight = near && Abroad.Here == Abroad.Coast && Abroad.Coast != null && Town.I != null ? Town.I.WestSight : null; foreach (var s in c.Cars) Show(s, !near || sight != null && sight.Behind(s.At, s.Big ? 7 : 3, s.At.y + (s.Big ? 4.5f : 2.4f)) ? 0 : Vector3.Distance(me, s.At) / zoom < close + (s.Shows == 2 ? Mathf.Min(Slack, close * 0.12f) : 0) ? 2 : 1);
                 if (c.On) { c.All.SetActive(false); c.On = false; } if (!near && c.All != null && d > end + 200) Part(c);
             }
             if (gone) { spots.RemoveAll(s => s.Kind == null); foreach (var c in cells) if (c.Gone) find.Remove((c.Owner, c.Key)); cells.RemoveAll(c => c.Gone); }
