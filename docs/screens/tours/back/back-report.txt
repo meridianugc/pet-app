@@ -1,0 +1,268 @@
+PASS every picture is there
+PASS a place in the snow for the plane: (-1772, 136, 572), 150
+---- mission 19, The cold pass, at 0 s, 2.39 GB
+  0 s: Ines is at the bench, down in the lab
+    picture 3500 ines-is-at-the-bench-down-in-the-l: draws 4600, triangles 1995k
+  5 s: Talk to Ines
+    picture 3501 talk-to-ines: draws 6395, triangles 3276k
+  9 s: Ring the cell with copper fins
+    picture 3502 ring-the-cell-with-copper-fins: draws 1198, triangles 1459k
+    picture 3503 fit: draws 560, triangles 1081k
+  16 s: Line the hood
+    picture 3504 line-the-hood: draws 557, triangles 1085k
+    picture 3505 lay: draws 557, triangles 1086k
+  20 s: Put spikes in the boots
+    picture 3506 put-spikes-in-the-boots: draws 559, triangles 1083k
+    picture 3507 drive: draws 560, triangles 1083k
+    at 25 s: "Put spikes in the boots" for 5 s, lab Nothing Below, pinned False, Stand at (0, 0, 0), heat 0.0, busy False, dial False, hull 100
+    at 25 s: "Put spikes in the boots" for 6 s, lab Nothing Below, pinned False, Stand at (0, 0, 0), heat 0.0, busy False, dial False, hull 100
+  27 s: Take Frostline out of its case, or call it
+    picture 3508 take-frostline-out-of-its-case-or-: draws 2635, triangles 2110k
+    at 50 s: "Take Frostline out of its case, or call it" for 0 s, lab Dress Below, pinned False, Stand at (0, 0, 0), heat 0.0, busy False, dial False, hull 100
+    at 50 s: "Take Frostline out of its case, or call it" for 0 s, lab Dress Below, pinned False, Stand at (0, 0, 0), heat 0.0, busy False, dial False, hull 100
+  53 s: Hold the arrow. The suit knows the tunnel
+    picture 3509 hold-the-arrow-the-suit-knows-the-: draws 3177, triangles 2137k
+  55 s: A red light, high up in the snow
+    picture 3510 a-red-light-high-up-in-the-snow: draws 2274, triangles 1821k
+    picture 3511 coming-in: draws 423, triangles 193k
+    picture 3512 coming-in-helmet: draws 266, triangles 172k
+    at 75 s: "A red light, high up in the snow" for 20 s, lab Nothing Up, pinned False, Cruise at (-1739, 242, 657), heat 0.0, busy False, dial False, hull 76
+    at 75 s: "A red light, high up in the snow" for 20 s, lab Nothing Up, pinned False, Cruise at (-1739, 243, 657), heat 0.0, busy False, dial False, hull 76
+  88 s: Set down beside the hull
+    picture 3513 set-down-beside-the-hull: draws 2059, triangles 1384k
+    picture 3514 coming-in: draws 2054, triangles 1380k
+    picture 3515 coming-in-helmet: draws 969, triangles 983k
+    at 100 s: "Set down beside the hull" for 12 s, lab Nothing Up, pinned False, Stand at (-1776, 136, 573), heat 0.0, busy False, dial False, hull 68
+  101 s: Hold the fist and burn the hold open
+    picture 3516 hold-the-fist-and-burn-the-hold-op: draws 930, triangles 540k
+    picture 3517 burning-the-hold: draws 931, triangles 540k
+    picture 3518 burning-the-hold-helmet: draws 823, triangles 531k
+  117 s: Stop it
+    picture 3519 stop-it: draws 967, triangles 560k
+    picture 3520 the-hound: draws 445, triangles 261k
+    picture 3521 the-hound-helmet: draws 271, triangles 223k
+    picture 3522 the-hound: draws 371, triangles 274k
+    picture 3523 the-hound-helmet: draws 221, triangles 252k
+    at 125 s: "Stop it" for 8 s, lab Nothing Up, pinned False, Stand at (-1776, 136, 573), heat 0.0, busy False, dial False, hull 47
+  138 s: The other one
+    picture 3524 the-other-one: draws 1391, triangles 1405k
+    picture 3525 the-hound: draws 7030, triangles 4052k
+    picture 3526 the-hound-helmet: draws 7037, triangles 4045k
+    picture 3527 the-hound: draws 7083, triangles 4467k
+    picture 3528 the-hound-helmet: draws 6789, triangles 4316k
+    at 150 s: "The other one" for 12 s, lab Nothing Up, pinned False, Stand at (-1774, 134, 589), heat 0.0, busy False, dial False, hull 58
+PASS The cold pass finished: next 20, 167 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, trucks 0, foes 0
+    picture 3529 after-19: draws 6944, triangles 3893k
+---- mission 20, Heavy lifting, at 169 s, 2.36 GB
+  0 s: Ines is at the bench, down in the lab
+    picture 3530 ines-is-at-the-bench-down-in-the-l: draws 6965, triangles 3895k
+  5 s: Talk to Ines
+    picture 3531 talk-to-ines: draws 4117, triangles 2661k
+  9 s: Hang the arms on it
+    picture 3532 hang-the-arms-on-it: draws 4191, triangles 2679k
+    picture 3533 bolt: draws 564, triangles 1087k
+  16 s: Three cells instead of one
+    picture 3534 three-cells-instead-of-one: draws 551, triangles 1084k
+    picture 3535 pour: draws 553, triangles 1083k
+  20 s: Load the boxes on its shoulders
+    picture 3536 load-the-boxes-on-its-shoulders: draws 555, triangles 1082k
+    picture 3537 load: draws 554, triangles 1082k
+    at 25 s: "Load the boxes on its shoulders" for 5 s, lab Nothing Below, pinned False, Stand at (-1774, 134, 590), heat 0.0, busy False, dial False, hull 100
+  27 s: Take Anvil out of its case, or call it
+    picture 3538 take-anvil-out-of-its-case-or-call: draws 2595, triangles 2083k
+    at 50 s: "Take Anvil out of its case, or call it" for 0 s, lab Dress Below, pinned False, Stand at (-1774, 134, 590), heat 0.0, busy False, dial False, hull 100
+  58 s: Hold the arrow. One long jump
+    picture 3539 hold-the-arrow-one-long-jump: draws 6732, triangles 3854k
+    picture 3540 the-jump: draws 7450, triangles 4469k
+    picture 3541 the-jump-helmet: draws 7330, triangles 4318k
+  67 s: Four trucks, no drivers
+    picture 3542 four-trucks-no-drivers: draws 7524, triangles 4613k
+    picture 3543 the-trucks: draws 7432, triangles 4688k
+    picture 3544 the-trucks-helmet: draws 7278, triangles 4632k
+    at 75 s: "Four trucks, no drivers" for 8 s, lab Nothing Up, pinned False, Stand at (-359, 7, -261), heat 0.0, busy False, dial False, hull 48
+    at 75 s: "Four trucks, no drivers" for 8 s, lab Nothing Up, pinned False, Stand at (-359, 7, -261), heat 0.0, busy False, dial False, hull 48
+    picture 3545 holding-a-truck: draws 1959, triangles 1454k
+    picture 3546 holding-a-truck-helmet: draws 1948, triangles 1531k
+  the suit gives out here, on purpose
+  lost it at 81 s
+  81 s: Once more, from the start
+    picture 3547 once-more-from-the-start: draws 1081, triangles 1207k
+    at 100 s: "Four trucks, no drivers" for 2 s, lab Nothing Up, pinned False, Stand at (-358, 7, -261), heat 0.0, busy False, dial False, hull 35
+    at 100 s: "Four trucks, no drivers" for 2 s, lab Nothing Up, pinned False, Stand at (-358, 7, -261), heat 0.0, busy False, dial False, hull 35
+    at 125 s: "Four trucks, no drivers" for 27 s, lab Nothing Up, pinned False, Stand at (-358, 7, -260), heat 0.0, busy False, dial False, hull 35
+    at 125 s: "Four trucks, no drivers" for 27 s, lab Nothing Up, pinned False, Stand at (-358, 7, -260), heat 0.0, busy False, dial False, hull 35
+    at 150 s: "Four trucks, no drivers" for 52 s, lab Nothing Up, pinned False, Stand at (-355, 7, -262), heat 0.0, busy False, dial False, hull 35
+    at 150 s: "Four trucks, no drivers" for 52 s, lab Nothing Up, pinned False, Stand at (-355, 7, -262), heat 0.0, busy False, dial False, hull 35
+    at 175 s: "Four trucks, no drivers" for 77 s, lab Nothing Up, pinned False, Stand at (-356, 7, -265), heat 0.0, busy False, dial False, hull 35
+    at 175 s: "Four trucks, no drivers" for 77 s, lab Nothing Up, pinned False, Stand at (-356, 7, -265), heat 0.0, busy False, dial False, hull 35
+  helped with a truck
+  193 s: Ines is at the store, under the dune
+    picture 3548 ines-is-at-the-store-under-the-dun: draws 2443, triangles 1889k
+    at 200 s: "Ines is at the store, under the dune" for 7 s, lab Nothing Up, pinned False, Stand at (-378, 1, -277), heat 0.0, busy False, dial False, hull 85
+    at 200 s: "Ines is at the store, under the dune" for 7 s, lab Nothing Up, pinned False, Stand at (-379, 1, -277), heat 0.0, busy False, dial False, hull 85
+  210 s: Get under the door
+    picture 3549 get-under-the-door: draws 1429, triangles 1103k
+  212 s: Hold the arrow and lift. Let go to cool down
+    picture 3550 hold-the-arrow-and-lift-let-go-to-: draws 1211, triangles 730k
+    picture 3551 lifting: draws 1235, triangles 745k
+    picture 3552 lifting-helmet: draws 1088, triangles 707k
+  217 s: Keep it up while she's inside
+    picture 3553 keep-it-up-while-she-s-inside: draws 1260, triangles 781k
+    picture 3554 lifting: draws 1260, triangles 781k
+    picture 3555 lifting-helmet: draws 1095, triangles 713k
+    at 225 s: "Keep it up while she's inside" for 9 s, lab Nothing Up, pinned True, Stand at (-420, 8, -301), heat 0.0, busy False, dial False, hull 85
+    at 225 s: "Keep it up while she's inside" for 9 s, lab Nothing Up, pinned True, Stand at (-420, 8, -301), heat 0.0, busy False, dial False, hull 85
+PASS Heavy lifting finished: next 21, 243 s
+FAIL   without help: 1 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, trucks 0, foes 0
+    picture 3556 after-20: draws 1220, triangles 755k
+---- mission 21, Nine levels down, at 415 s, 2.38 GB
+  7 s: Green. Walk off the back (saltflat, 0 falls)
+    picture 3557 green-walk-off-the-back: draws 323, triangles 100k
+    picture 3558 green-light: draws 323, triangles 100k
+    picture 3559 green-light-helmet: draws 241, triangles 79k
+  12 s: Steer for the mouth of the mine (saltflat, 0 falls)
+    picture 3560 steer-for-the-mouth-of-the-mine: draws 322, triangles 81k
+    picture 3561 falling: draws 319, triangles 80k
+    picture 3562 falling-helmet: draws 112, triangles 28k
+    picture 3563 nearly-down: draws 317, triangles 81k
+    picture 3564 nearly-down-helmet: draws 133, triangles 36k
+  23 s: Clear the salt (saltflat, 0 falls)
+    picture 3565 clear-the-salt: draws 429, triangles 245k
+    at 25 s: "Clear the salt" for 2 s, lab Nothing Up, pinned False, Stand at (4830, 0, 4627), heat 0.0, busy False, dial False, hull 100
+    at 25 s: "Clear the salt" for 2 s, lab Nothing Up, pinned False, Stand at (4830, 0, 4627), heat 0.0, busy False, dial False, hull 99
+    picture 3566 fight-saltflat: draws 383, triangles 287k
+    picture 3567 fight-saltflat-helmet: draws 184, triangles 169k
+  39 s: Stop it (saltflat, 0 falls)
+    picture 3568 stop-it: draws 514, triangles 242k
+    picture 3569 the-hound: draws 471, triangles 215k
+    picture 3570 the-hound-helmet: draws 347, triangles 193k
+    picture 3571 the-hound: draws 448, triangles 200k
+    picture 3572 the-hound-helmet: draws 268, triangles 147k
+    at 50 s: "Stop it" for 11 s, lab Nothing Up, pinned False, Stand at (4838, 0, 4657), heat 0.0, busy False, dial False, hull 91
+    at 50 s: "Stop it" for 11 s, lab Nothing Up, pinned False, Stand at (4838, 0, 4657), heat 0.0, busy False, dial False, hull 91
+  50 s: Into the mine (saltflat, 0 falls)
+    picture 3573 into-the-mine: draws 387, triangles 177k
+  65 s: Get your hands under it (climb, 0 falls)
+    picture 3574 get-your-hands-under-it: draws 305, triangles 222k
+  69 s: Hold the arrow and lift. Let go to cool down (climb, 0 falls)
+    picture 3575 hold-the-arrow-and-lift-let-go-to-: draws 370, triangles 222k
+    picture 3576 lifting: draws 372, triangles 222k
+    picture 3577 lifting-helmet: draws 169, triangles 139k
+    picture 3578 choice: draws 381, triangles 224k
+  79 s: Through the gate to level 2 (climb, 0 falls)
+    picture 3579 through-the-gate-to-level-2: draws 252, triangles 317k
+    picture 3580 fight-climb: draws 420, triangles 410k
+    picture 3581 fight-climb-helmet: draws 244, triangles 370k
+  stood still at (78.9, 14.2, 111.2) in "Through the gate to level 2", put forward
+    picture 3582 at-the-gate: draws 210, triangles 159k
+  99 s: Through the gate to level 3 (climb, 0 falls)
+    picture 3583 through-the-gate-to-level-3: draws 587, triangles 620k
+    picture 3584 at-the-gate: draws 639, triangles 329k
+  115 s: Through the gate to level 4 (climb, 0 falls)
+    picture 3585 through-the-gate-to-level-4: draws 736, triangles 605k
+    picture 3586 at-the-gate: draws 334, triangles 119k
+  129 s: Through the gate to level 5 (climb, 0 falls)
+    picture 3587 through-the-gate-to-level-5: draws 477, triangles 393k
+    picture 3588 fight-climb: draws 490, triangles 621k
+    picture 3589 fight-climb-helmet: draws 235, triangles 268k
+  stood still at (23.5, 8.9, 89.1) in "Through the gate to level 5", put forward
+    picture 3590 at-the-gate: draws 367, triangles 206k
+  144 s: Through the gate to level 6 (climb, 0 falls)
+    picture 3591 through-the-gate-to-level-6: draws 427, triangles 387k
+    picture 3592 at-the-gate: draws 463, triangles 342k
+  158 s: Through the gate to level 7 (climb, 0 falls)
+    picture 3593 through-the-gate-to-level-7: draws 598, triangles 627k
+    picture 3594 at-the-gate: draws 306, triangles 107k
+  173 s: Through the gate to level 8 (climb, 0 falls)
+    picture 3595 through-the-gate-to-level-8: draws 369, triangles 295k
+    picture 3596 at-the-gate: draws 354, triangles 179k
+  191 s: Down the cage shaft to the bottom (climb, 0 falls)
+    picture 3597 down-the-cage-shaft-to-the-bottom: draws 394, triangles 336k
+    picture 3598 fight-climb: draws 525, triangles 437k
+    picture 3599 fight-climb-helmet: draws 340, triangles 429k
+  206 s: Nobody left to give orders (mine, 0 falls)
+  234 s: Find Old Pike (mine, 1 falls)
+  287 s: Break the chain.  1 of 6 (mine, 1 falls)
+  329 s: Break the chain.  2 of 6 (mine, 1 falls)
+  339 s: Break the chain.  3 of 6 (mine, 1 falls)
+  347 s: Break the chain.  4 of 6 (mine, 1 falls)
+  358 s: Break the chain.  5 of 6 (mine, 1 falls)
+  369 s: Break the chain.  6 of 6 (mine, 1 falls)
+  407 s: Everybody to the cage shaft (mine, 1 falls)
+  458 s: Lead them up.  Level 8 (climb, 1 falls)
+  470 s: Keep them off the column (climb, 1 falls)
+  485 s: Lead them up.  Level 6 (climb, 1 falls)
+  516 s: Lead them up.  Level 4 (climb, 1 falls)
+  stood still at (30.0, 8.9, 88.5) in "Lead them up.  Level 4", put forward
+  stood still at (34.4, 8.9, 88.9) in "Lead them up.  Level 4", put forward
+  547 s: Lead them up.  Level 2 (climb, 1 falls)
+  571 s: Stay with them (saltflat, 1 falls)
+  580 s: Keep it off them (saltflat, 1 falls)
+  599 s: The other one (saltflat, 1 falls)
+    at 600 s: "The other one" for 1 s, lab Nothing Up, pinned False, Stand at (4831, 0, 4678), heat 0.0, busy False, dial False, hull 100
+  617 s: The border (saltflat, 1 falls)
+    at 625 s: "The border" for 8 s, lab Nothing Up, pinned False, Stand at (4830, 0, 4703), heat 0.0, busy False, dial False, hull 64
+    at 650 s: "The border" for 33 s, lab Nothing Up, pinned False, Stand at (4826, 0, 4781), heat 0.0, busy False, dial False, hull 64
+PASS Nine levels down finished: next 23, 661 s
+PASS   without help: 0 lost, 1 falls, 4 times helped along
+  205 people out, mine still there
+PASS   everything's put away after it: mine False, trucks 0, foes 0
+---- mission 22, Everybody out, at 1078 s, 2.30 GB
+  0 s: Get into a suit that flies
+    at 25 s: "Get into a suit that flies" for 1 s, lab Nothing Up, pinned False, Stand at (4810, 0, 4070), heat 0.1, busy False, dial False, hull 100
+    at 25 s: "Get into a suit that flies" for 1 s, lab Nothing Up, pinned False, Stand at (4810, 0, 4070), heat 0.1, busy False, dial False, hull 100
+  31 s: Break the chain.  1 of 6 (mine, 0 falls)
+  41 s: Break the chain.  2 of 6 (mine, 0 falls)
+    at 50 s: "Break the chain.  2 of 6" for 9 s, lab Nothing Up, pinned False, Stand at (4867, 0, 4068), heat 0.0, busy False, dial False, hull 100
+    at 50 s: "Break the chain.  2 of 6" for 9 s, lab Nothing Up, pinned False, Stand at (4867, 0, 4068), heat 0.0, busy False, dial False, hull 100
+  52 s: Break the chain.  3 of 6 (mine, 0 falls)
+  59 s: Break the chain.  4 of 6 (mine, 0 falls)
+  71 s: Break the chain.  5 of 6 (mine, 0 falls)
+    at 75 s: "Break the chain.  5 of 6" for 4 s, lab Nothing Up, pinned False, Stand at (4873, 0, 4074), heat 0.0, busy False, dial False, hull 96
+    at 75 s: "Break the chain.  5 of 6" for 4 s, lab Nothing Up, pinned False, Stand at (4873, 0, 4074), heat 0.0, busy False, dial False, hull 96
+  82 s: Break the chain.  6 of 6 (mine, 0 falls)
+    at 100 s: "Break the chain.  6 of 6" for 18 s, lab Nothing Up, pinned False, Stand at (4891, 0, 4047), heat 0.0, busy False, dial False, hull 88
+    at 100 s: "Break the chain.  6 of 6" for 18 s, lab Nothing Up, pinned False, Stand at (4891, 0, 4047), heat 0.0, busy False, dial False, hull 88
+  119 s: Everybody to the cage shaft (mine, 0 falls)
+    at 125 s: "Everybody to the cage shaft" for 6 s, lab Nothing Up, pinned False, Stand at (4836, 0, 4043), heat 0.0, busy False, dial False, hull 88
+    at 125 s: "Everybody to the cage shaft" for 6 s, lab Nothing Up, pinned False, Stand at (4836, 0, 4043), heat 0.0, busy False, dial False, hull 88
+    at 150 s: "Everybody to the cage shaft" for 31 s, lab Nothing Up, pinned False, Stand at (4877, 0, 4064), heat 0.0, busy False, dial False, hull 88
+    at 150 s: "Everybody to the cage shaft" for 31 s, lab Nothing Up, pinned False, Stand at (4877, 0, 4064), heat 0.0, busy False, dial False, hull 88
+  169 s: Lead them up.  Level 8 (climb, 0 falls)
+    at 175 s: "Lead them up.  Level 8" for 6 s, lab Nothing Up, pinned False, Stand at (4830, 0, 4436), heat 0.0, busy False, dial False, hull 100
+    at 175 s: "Lead them up.  Level 8" for 6 s, lab Nothing Up, pinned False, Stand at (4830, 0, 4436), heat 0.0, busy False, dial False, hull 100
+  181 s: Keep them off the column (climb, 0 falls)
+  197 s: Lead them up.  Level 6 (climb, 0 falls)
+    at 200 s: "Lead them up.  Level 6" for 3 s, lab Nothing Up, pinned False, Stand at (4897, 3, 4451), heat 0.0, busy False, dial False, hull 65
+    at 200 s: "Lead them up.  Level 6" for 3 s, lab Nothing Up, pinned False, Stand at (4897, 3, 4451), heat 0.0, busy False, dial False, hull 65
+    at 225 s: "Keep them off the column" for 12 s, lab Nothing Up, pinned False, Stand at (4828, 7, 4482), heat 0.0, busy False, dial False, hull 75
+    at 225 s: "Keep them off the column" for 12 s, lab Nothing Up, pinned False, Stand at (4828, 7, 4482), heat 0.0, busy False, dial False, hull 75
+  227 s: Lead them up.  Level 4 (climb, 0 falls)
+  stood still at (30.0, 8.9, 88.5) in "Lead them up.  Level 4", put forward
+  stood still at (34.4, 8.9, 88.9) in "Lead them up.  Level 4", put forward
+    at 250 s: "Keep them off the column" for 4 s, lab Nothing Up, pinned False, Stand at (4853, 11, 4509), heat 0.0, busy False, dial False, hull 86
+    at 250 s: "Keep them off the column" for 4 s, lab Nothing Up, pinned False, Stand at (4853, 11, 4509), heat 0.0, busy False, dial False, hull 86
+  260 s: Lead them up.  Level 2 (climb, 0 falls)
+    at 275 s: "Keep them off the column" for 7 s, lab Nothing Up, pinned False, Stand at (4886, 14, 4532), heat 0.0, busy False, dial False, hull 67
+    at 275 s: "Keep them off the column" for 7 s, lab Nothing Up, pinned False, Stand at (4886, 14, 4532), heat 0.0, busy False, dial False, hull 67
+  stood still at (79.2, 14.2, 111.4) in "Keep them off the column", put forward
+  291 s: Stay with them (saltflat, 0 falls)
+  300 s: Keep it off them (saltflat, 0 falls)
+  319 s: The other one (saltflat, 0 falls)
+    at 325 s: "The other one" for 7 s, lab Nothing Up, pinned False, Stand at (4831, 0, 4676), heat 0.0, busy False, dial False, hull 76
+    at 325 s: "The other one" for 7 s, lab Nothing Up, pinned False, Stand at (4831, 0, 4676), heat 0.0, busy False, dial False, hull 76
+  337 s: The border (saltflat, 0 falls)
+    at 350 s: "The border" for 13 s, lab Nothing Up, pinned False, Stand at (4830, 0, 4727), heat 0.0, busy False, dial False, hull 44
+    at 350 s: "The border" for 13 s, lab Nothing Up, pinned False, Stand at (4830, 0, 4727), heat 0.0, busy False, dial False, hull 44
+    at 375 s: "" for 0 s, lab Nothing Up, pinned False, Stand at (4826, 0, 4784), heat 0.0, busy False, dial False, hull 44
+    at 375 s: "" for 0 s, lab Nothing Up, pinned False, Stand at (4826, 0, 4784), heat 0.0, busy False, dial False, hull 44
+PASS Everybody out, the quick way finished: next 23, 381 s
+PASS   without help: 0 lost, 0 falls, 3 times helped along
+  204 people out, mine still there
+PASS   everything's put away after it: mine False, trucks 0, foes 0
+memory 2.39 GB before, 2.55 at most, 2.32 now
+PASS no errors
+1 FAILED

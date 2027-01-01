@@ -390,6 +390,7 @@ namespace PocketPet
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
         public StorySave story = new StorySave(); public int[] oddDay = new int[8], oddBest = new int[8];   // jobs west of the tunnel: the day each last paid in full (LifeOddJobs.cs)
         public MineSave mine = new MineSave();
+        public SuitSave suits = new SuitSave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
         public List<BuiltHome> builtHomes = new List<BuiltHome>();   // homes you built yourself (LifeBuildHome.cs)

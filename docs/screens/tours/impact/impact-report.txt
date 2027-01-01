@@ -1,14 +1,14 @@
-PASS  a heavy hit up close knocks them down  (head down to 0.25 m, pushed 10.3 m)
-PASS  and they get up again  (3.0 s)
-PASS  SWAT stays standing after the same hit  (head at 1.49 m)
+PASS  a heavy hit up close knocks them down  (head down to 0.24 m, pushed 11.7 m)
+PASS  and they get up again  (2.7 s)
+PASS  SWAT stays standing after the same hit  (head at 1.50 m)
 PASS  a leg shot at a run trips them  (running 2.9 m/s, head down to 0.40 m)
 PASS  street: near misses put them on the ground  (fright up to 1.28, head down to 0.42 m, hit 0)
-PASS  swat: near misses don't  (fright up to 0.76, head down to 1.22 m, hit 0)
-PASS  shot on the ground, they stay there  (head up to 0.36 m)
+PASS  swat: near misses don't  (fright up to 0.76, head down to 1.24 m, hit 0)
+PASS  shot on the ground, they stay there  (head up to 0.39 m)
 PASS  each gun kicks its own way  (0.0 0.0 0.0 0.1 0.3 0.5 0.7 0.5 0.1 -0.3 -0.7 -0.9 )
 PASS  the first shot is the clean one  (True, then False)
 PASS  a burst climbs  (2.5 degrees)
 PASS  and the view settles back  (0.01 up, 0.00 aside left)
-FIGHT 1 knocked down, 0 tripped, 2 went flat, 0 of 5 still up after 8 s
+FIGHT 1 knocked down, 0 tripped, 2 went flat, 2 of 5 still up after 20 s
 PASS  no errors  (none)
 ALL PASS

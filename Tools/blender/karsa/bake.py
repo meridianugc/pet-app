@@ -11,9 +11,9 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay', 'front', 'road', 'saltflat') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+place = next((__import__('ice' if q == 'icetop' else q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay', 'front', 'road', 'saltflat', 'icetop', 'ice', 'aloft') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else getattr(place, 'SIZE', 2048); DENS = .5 if quick else 1
-SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = getattr(place, 'SUNC', np.array([1, .72, .45]) * 3.4); AMAX = 3.2      # AMAX: what white means in the picture
+SUN = getattr(place, 'SUN', np.array([-.62, -.55, .36])); SUN = SUN / np.linalg.norm(SUN); SUNC = getattr(place, 'SUNC', np.array([1, .72, .45]) * 3.4); AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
 AIM = dict(plaster=.46, concrete=.33, brick=.13, road=.15, dirt=.21, metal=.26, wood=.20, cloth=.42)      # how light each surface ends up on average, over tile and tint
 AIM.update(getattr(place, 'AIM', {}))
@@ -50,7 +50,12 @@ def trace(job):
         h = scene.run(o.astype('f'), d, query='INTERSECT', output=True); pid = h['primID']; miss = pid < 0; amb[miss] += sky(d[miss])
         if bounce is not None:
             i = np.flatnonzero(~miss); t = pid[i] % len(T); back = (FN[t] * d[i]).sum(1) > 0; amb[i] += bounce[t] * (~back)[:, None] 
-    amb /= RAYS; w = n @ SUN; sun = np.zeros(m); f = np.flatnonzero(w > -.35); S = 4 if quick else 12
+    amb /= RAYS
+    for at, col, reach in getattr(place, 'LAMPS', ()):      # what hangs, stands and burns there: each lights what it can see
+        q = at - p; far = np.linalg.norm(q, axis=1); q /= far[:, None] + 1e-6; face = (n * q).sum(1); i = np.flatnonzero((far < reach) & (face > -.1))
+        if len(i) == 0: continue
+        see = np.ones(len(i)); hid = scene.run(o[i].astype('f'), q[i].astype('f'), query='INTERSECT', output=True); see = (hid['primID'] < 0) | (hid['tfar'] > far[i] - .55); amb[i] += col * (see * np.clip(face[i] * .85 + .15, 0, 1) * (1 - (far[i] / reach) ** 2) ** 2 / (1.2 + far[i] ** 2))[:, None]
+    w = n @ SUN; sun = np.zeros(m); f = np.flatnonzero(w > -.35); S = 4 if quick else 12
     sx, sy = basis(SUN[None])
     for r in range(S): a = g.random(len(f)) * 2 * math.pi; q = np.sqrt(g.random(len(f))) * .012; d = SUN + sx * (np.cos(a) * q)[:, None] + sy * (np.sin(a) * q)[:, None]; sun[f] += scene.run((p[f] + n[f] * .02).astype('f'), d.astype('f'), query='OCCLUDED') < 0
     return amb.astype('f'), (sun / S).astype('f')
@@ -116,6 +121,7 @@ i, j = ndimage.distance_transform_edt(~have, return_distances=False, return_indi
 soft = ndimage.gaussian_filter(img, (.6, .6, 0)); img[..., :3] = np.where(have[..., None], soft[..., :3], img[..., :3])
 os.makedirs(out, exist_ok=True); px = np.concatenate([enc(np.clip(img[..., :3] / AMAX, 0, 1)), np.clip(img[..., 3:], 0, 1)], 2); Image.fromarray((px[::-1] * 255 + .5).astype('u1'), 'RGBA').save(out + '/map.png')
 L4 = np.concatenate([enc(np.clip(VA / AMAX, 0, 1)), VS[:, None]], 1)[back].reshape(-1, 3, 4); light = np.zeros((len(T), 3, 4)); light[vi] = L4
+if hasattr(place, 'GLOW'): light[mats == MATS.index('glow'), :, :3] = enc(np.array(place.GLOW / AMAX)); light[mats == MATS.index('glow'), :, 3] = 0
 
 # ---------- for the game: x = MX - x, y = z, z = 24 - y (the street runs along +z) ----------
 pos = np.stack([MX - T[..., 0], T[..., 2], 24 - T[..., 1]], 2); nor = np.stack([-N[..., 0], N[..., 2], -N[..., 1]], 2); blob = b''; V_ = I_ = 0

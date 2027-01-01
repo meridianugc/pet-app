@@ -14,7 +14,7 @@ namespace PocketPet
         public Func<Vector3, float> Floor = p => 0;
         public Vector3 Vel, Eye, Gun;       // how it's moving; what it looks at and what the turret points at
         public float Heat, Low, Rest, Jaw, Dead;  // the furnace; crouching 0 to 1; lying on its belly 0 to 1; mouth open 0 to 1; 1 = lying on its side
-        public bool Air, Dark;              // off the ground in a leap; switched off, lamps out
+        public bool Air, Dark, Paddle;              // off the ground in a leap; switched off, lamps out
 
         class Leg { public Transform Up, Lo, Ft; public Vector3 Hip, Ankle, UpDir, LoDir, Foot, From, To; public float L1, L2, Swing = -1; public bool Front; public int Pair; }
         readonly List<Leg> legs = new List<Leg>(); readonly Dictionary<string, Transform> parts = new Dictionary<string, Transform>(); readonly Dictionary<string, Vector3> spots = new Dictionary<string, Vector3>();
@@ -137,6 +137,7 @@ namespace PocketPet
         {
             var hip = frame.TransformPoint(l.Hip); var foot = l.Foot + Vector3.up * Ankle;
             if (Air || fall > 0) { var tuck = frame.TransformPoint(l.Hip + new Vector3(l.Hip.x * 0.15f, Air ? -1.25f : -1.55f, Air ? (l.Front ? 0.75f : -0.95f) : (l.Front ? 0.5f : -0.55f))); foot = Vector3.Lerp(foot, tuck, Air ? 1 : fall); if (Air) l.Foot = foot - Vector3.up * Ankle; }
+            if (Paddle && Air) { float w = Time.time * (3.2f + Vel.magnitude * 0.35f) + (l.Pair * Mathf.PI) + (l.Front ? 0 : 0.7f); foot += frame.TransformVector(new Vector3(0, Mathf.Max(0, Mathf.Sin(w)) * 0.35f, Mathf.Cos(w) * 0.6f)); l.Foot = foot - Vector3.up * Ankle; }
             var d = foot - hip; float far = Mathf.Clamp(d.magnitude, 0.6f, (l.L1 + l.L2) * 0.992f); var way = d.sqrMagnitude > 1e-5f ? d.normalized : Vector3.down; var bend = Vector3.ProjectOnPlane(frame.forward * (l.Front ? -1 : 1), way).normalized;
             float cos = Mathf.Clamp((l.L1 * l.L1 + far * far - l.L2 * l.L2) / (2 * l.L1 * far), -1, 1), sin = Mathf.Sqrt(1 - cos * cos); var knee = hip + (way * cos + bend * sin) * l.L1; var hint = frame.right;
             l.Up.rotation = Quaternion.LookRotation(knee - hip, Vector3.Cross(knee - hip, hint)) * Quaternion.Inverse(Quaternion.LookRotation(l.UpDir, Vector3.Cross(l.UpDir, Vector3.right)));
