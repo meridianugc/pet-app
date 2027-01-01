@@ -1,7 +1,7 @@
 PASS the map file is there
 PASS it has streets, buildings and places (573 names, 16637 strips, 100 places)
 PASS the map opens at home on home
-PASS the whole land opens from home (446 ms)
+PASS the whole land opens from home (257 ms)
 PASS nothing of it is out of the picture at the widest
 PASS Santa Monica comes up with one tap (43 places in view)
 PASS Malibu comes up with one tap (26 places in view)
@@ -21,7 +21,7 @@ PASS it zooms to the street (3.9 points a metre)
 PASS directions from home lead to the I-10 tunnel (The freeway tunnel, then Breckenridge)
 PASS once through, they lead to the place itself (Breckenridge)
 PASS the map opens on you in the West
-PASS a route is drawn all the way (780 points)
+PASS a route is drawn all the way (638 points)
 PASS the file has Santa Monica Pier in the right place
 PASS the file has Pacific Wheel in the right place
 PASS the file has Venice Boardwalk in the right place
