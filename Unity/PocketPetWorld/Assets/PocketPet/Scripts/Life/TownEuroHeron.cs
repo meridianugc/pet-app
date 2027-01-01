@@ -15,7 +15,7 @@ namespace PocketPet
         public static bool TrainCab(int kind) => kind is 0 or 3 or 6;
         public static bool TrainBar(int kind) => kind is 2 or 5;
 
-        static readonly string[] HeronCloth = { "#77736A", "#1E2F66", "#14503C", "#5E1526" }, HeronRug = { "#6A665E", "#16204A", "#0F3A2C", "#481020" };
+        static readonly string[] HeronCloth = { "#77736A", "#34498F", "#1F6E54", "#84203A" }, HeronRug = { "#6A665E", "#27346B", "#195243", "#64182E" };
 
         const float BunkLong = 4.02f;
         static float Bunk(int i) => -10.05f + i * BunkLong;

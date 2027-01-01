@@ -26,7 +26,7 @@ namespace PocketPet
         };
 
         /// The people you know look after you: nobody opens your bags in their country and the conductor nods you through.
-        bool Knows(string land) { string n = Nation(land); return n != "" && Save.knows.Contains(n); }
+        bool Knows(string land) { string n = Nation(land); return n != "" && (Save.midnight >= 2 || Save.knows.Contains(n)); }
 
         /// The free seat that looks straight at yours.
         int EuroAcross()
@@ -44,7 +44,7 @@ namespace PocketPet
             if (!EuroAboard) { EuroOddGone(); euroOddIn = 14; return; }
             if (o == null)
             {
-                if (!rolling || euroSeat < 0 || ScoreOn || (euroOddIn -= dt) > 0) return; int seat = EuroAcross(); if (seat < 0) { euroOddIn = 4; return; } EuroOddComes(seat); return;
+                if (!rolling || euroSeat < 0 || ScoreOn || TripLove != null || MateOnMyTrain || MidnightOn || MidnightDue || (euroOddIn -= dt) > 0) return; int seat = EuroAcross(); if (seat < 0) { euroOddIn = 4; return; } EuroOddComes(seat); return;
             }
             if (o.A == null || o.Train != euroTrain) { EuroOddGone(); euroOddIn = 45; return; }
             var t = euroCars[o.Train, o.Car].T;

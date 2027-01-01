@@ -1,0 +1,627 @@
+at home: ALL 2321 MB, script space 324 MB, game 486 MB, set aside 645 MB, listed 709 MB, shapes 23911 = 607 MB, pictures 409 = 87 MB, surfaces 6314 = 14 MB, sounds 110 = 0 MB, moves 187 = 0 MB
+IN MEMORY, 2.27 GB, engine 486 of 645 MB, scripts 120 of 324 MB, graphics 0 MB, town shapes 381 of 575 MB
+  canvases 35 = 63 MB: _MainLightShadowmapTexture_#x#_Shado 2048x2048 depth 8.0, Shadows by turns_#x#_Shadowmap 2048x2048 depth 8.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 900x1040 x2 7.1, _CameraDepthAttachment_#x#_D#_SFloat 900x1040 depth 4.5, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, _CameraDepthTexture_#x#_R#_SFloat_Te 900x1040 3.6, _CameraTargetAttachment_#x#_R#G#B#A# 900x1040 3.6, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 656x302 0.8, Corners softened_#x#_R#G#B#A#_UNorm_ 656x302 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8
+  pictures 365 = 210 MB: no name (kept twice) x64 19.6, AvenirNext-Bold (kept twice) x3 17.0, no name x7 14.1, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, skin_male 2.7, skin_female_dark 2.7, paint 2.7, skin_female 2.7, skin_male_dark 2.7, sand_n x2 1.7, marble_n x2 1.7, rock_n x2 1.7, siding_n x2 1.7, shingle_n x2 1.7, stucco_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, concrete_n 1.3, dirt_n 1.3, female_elegantsuit#_n 1.3
+  shapes 23911 = 669 MB: kit mesh x17917 394.1, Body (kept twice) x31 57.1, Person_LOD# x36 33.1, Near x26 26.2, no name x1998 25.0, Street paint x648 17.6, fitting mesh x742 16.6, Snow on the pines (kept twice) x265 10.7, Pines (kept twice) x265 10.7, Glass (kept twice) x31 8.5, RoundedBox x820 7.1, Grove # # x21 6.7, ShibaInu (coat) 5.7, Rocks 4.4, Wheel_FL (kept twice) x30 3.3, Wheel_RR (kept twice) x30 3.3, Wheel_FR (kept twice) x30 3.3, Wheel_RL (kept twice) x30 3.3, Interior (kept twice) x30 3.1, RoundedBox (kept twice) x47 1.9, Cabin (kept twice) 1.9, HeadLamps (kept twice) x30 1.9, ShibaInu (rounded) 1.7, Hill x97 1.5; 23911 hold something, 1212 MB if each takes whole 16 KB pages
+  sounds held open 110 = 8 MB: load_# x83 6.8, start x3 0.7, skid 0.6
+  things 80514, drawn 55787, solid 707, surfaces 6314, scripts 6017; counted in 72 ms
+---- lap 1
+to south: 717 m
+      0 s  Maple Lane             (17,0,-4)  ALL 2103 MB, town shapes 381 MB (0 late), game 486 MB, set aside 645, scripts 124, listed 721 MB, shapes 23911 = 619 MB, pictures 409 = 87 MB, surfaces 6314 = 14 MB, sounds 110 = 0 MB, moves 187 = 0 MB, objects 80514
+     10 s  Auto Row               (115,0,-22)  ALL 2318 MB, town shapes 378 MB (0 late), game 498 MB, set aside 651, scripts 133, listed 757 MB, shapes 24808 = 656 MB, pictures 404 = 85 MB, surfaces 6524 = 15 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 83594
+     20 s  Auto Row               (153,0,-112)  ALL 2334 MB, town shapes 379 MB (0 late), game 503 MB, set aside 651, scripts 139, listed 769 MB, shapes 25129 = 669 MB, pictures 404 = 85 MB, surfaces 6547 = 15 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 86228
+     30 s  Route 9                (171,0,-211)  ALL 2365 MB, town shapes 377 MB (0 late), game 506 MB, set aside 651, scripts 145, listed 761 MB, shapes 24802 = 661 MB, pictures 404 = 85 MB, surfaces 6555 = 15 MB, sounds 138 = 0 MB, moves 187 = 0 MB, objects 85979
+     40 s  Route 9                (169,6,-302)  ALL 2403 MB, town shapes 377 MB (0 late), game 501 MB, set aside 683, scripts 146, listed 746 MB, shapes 24407 = 646 MB, pictures 404 = 85 MB, surfaces 6555 = 15 MB, sounds 138 = 0 MB, moves 187 = 0 MB, objects 85503
+     50 s  Loop 1                 (217,5,-391)  ALL 2390 MB, town shapes 363 MB (0 late), game 503 MB, set aside 683, scripts 146, listed 745 MB, shapes 24251 = 644 MB, pictures 404 = 85 MB, surfaces 6715 = 15 MB, sounds 138 = 0 MB, moves 187 = 0 MB, objects 86242
+  arrived, 1 hops, 29 MB more than when we set off
+       34.2 MB    795 more  shape  kit mesh
+       24.0 MB      0 more  picture  Shadows by turns_#x#_Shadowmap
+        3.0 MB      0 more  picture  Grass map
+        0.8 MB    306 more  surface  Lit
+        0.3 MB      1 more  shape  Side ladder
+        0.3 MB      1 more  shape  ShibaInu
+  most copies:
+      795 more    34.2 MB  shape  kit mesh
+      306 more     0.8 MB  surface  Lit
+       76 more     0.2 MB  surface  Surf weave
+       20 more     0.0 MB  surface  Surf timber
+       18 more     0.0 MB  surface  Surf plaster
+       16 more     0.0 MB  sound  pipe
+       13 more     0.0 MB  surface  Surf leather
+       11 more     0.0 MB  surface  Glow
+        7 more     0.0 MB  surface  Surf marble
+        6 more     0.0 MB  surface  Surf concrete
+to middle: 378 m
+     59 s  Palm Freeway           (300,0,-428)  ALL 2407 MB, town shapes 344 MB (0 late), game 508 MB, set aside 687, scripts 147, listed 750 MB, shapes 24473 = 649 MB, pictures 404 = 85 MB, surfaces 6820 = 15 MB, sounds 138 = 0 MB, moves 192 = 0 MB, objects 89728
+     69 s  Loop 1                 (251,5,-391)  ALL 2398 MB, town shapes 356 MB (0 late), game 511 MB, set aside 719, scripts 155, listed 772 MB, shapes 25139 = 671 MB, pictures 404 = 85 MB, surfaces 6837 = 15 MB, sounds 139 = 0 MB, moves 192 = 0 MB, objects 90607
+     79 s  Loop 1                 (168,0,-384)  ALL 2425 MB, town shapes 363 MB (0 late), game 510 MB, set aside 719, scripts 137, listed 779 MB, shapes 25316 = 678 MB, pictures 404 = 85 MB, surfaces 6838 = 15 MB, sounds 139 = 0 MB, moves 219 = 0 MB, objects 90566
+     89 s  Route 9                (171,4,-310)  ALL 2407 MB, town shapes 369 MB (0 late), game 512 MB, set aside 719, scripts 138, listed 777 MB, shapes 25082 = 676 MB, pictures 404 = 85 MB, surfaces 6838 = 15 MB, sounds 139 = 0 MB, moves 219 = 0 MB, objects 88819
+  arrived, 3 hops, 26 MB more than when we set off
+       24.9 MB    582 more  shape  kit mesh
+        1.0 MB     31 more  shape  
+        0.4 MB     12 more  shape  Pine trunks
+        0.4 MB     20 more  shape  Side ladder
+        0.3 MB     15 more  shape  Street paint
+        0.3 MB     34 more  shape  RoundedBox
+  most copies:
+      582 more    24.9 MB  shape  kit mesh
+       34 more     0.3 MB  shape  RoundedBox
+       31 more     1.0 MB  shape  
+       20 more     0.4 MB  shape  Side ladder
+       15 more     0.3 MB  shape  Street paint
+       12 more     0.4 MB  shape  Pine trunks
+       11 more     0.0 MB  surface  Lit
+to north: 520 m
+     97 s  Route 9                (172,0,-189)  ALL 2443 MB, town shapes 370 MB (0 late), game 514 MB, set aside 719, scripts 145, listed 776 MB, shapes 25151 = 675 MB, pictures 404 = 85 MB, surfaces 6838 = 15 MB, sounds 139 = 0 MB, moves 219 = 0 MB, objects 89338
+    107 s  Route 9                (169,0,-122)  ALL 2438 MB, town shapes 415 MB (0 late), game 513 MB, set aside 719, scripts 150, listed 823 MB, shapes 26171 = 722 MB, pictures 404 = 85 MB, surfaces 6865 = 16 MB, sounds 139 = 0 MB, moves 219 = 0 MB, objects 89136
+    117 s  Route 9                (171,0,-36)  ALL 2446 MB, town shapes 394 MB (0 late), game 512 MB, set aside 719, scripts 147, listed 807 MB, shapes 25895 = 706 MB, pictures 404 = 85 MB, surfaces 6866 = 16 MB, sounds 139 = 0 MB, moves 219 = 0 MB, objects 89680
+    127 s  Loop 1                 (198,0,72)  ALL 2493 MB, town shapes 389 MB (0 late), game 513 MB, set aside 719, scripts 158, listed 791 MB, shapes 25523 = 690 MB, pictures 404 = 85 MB, surfaces 6878 = 16 MB, sounds 139 = 0 MB, moves 219 = 0 MB, objects 88950
+    137 s  The Stack              (200,0,145)  ALL 2478 MB, town shapes 391 MB (0 late), game 511 MB, set aside 735, scripts 144, listed 801 MB, shapes 25688 = 700 MB, pictures 404 = 85 MB, surfaces 6907 = 16 MB, sounds 140 = 0 MB, moves 219 = 0 MB, objects 90406
+  arrived, 3 hops, 19 MB more than when we set off
+       13.4 MB    328 more  shape  kit mesh
+        2.7 MB      4 more  shape  Parked cars
+        0.9 MB     96 more  shape  RoundedBox
+        0.6 MB     15 more  shape  fitting mesh
+        0.5 MB     33 more  shape  
+        0.4 MB     24 more  shape  Street paint
+        0.4 MB    138 more  surface  Lit
+  most copies:
+      328 more    13.4 MB  shape  kit mesh
+      138 more     0.4 MB  surface  Lit
+       96 more     0.9 MB  shape  RoundedBox
+       33 more     0.5 MB  shape  
+       24 more     0.4 MB  shape  Street paint
+       19 more     0.0 MB  surface  Surf painted
+       17 more     0.0 MB  surface  Glow
+       15 more     0.6 MB  shape  fitting mesh
+       10 more     0.1 MB  shape  Pines
+        6 more     0.1 MB  shape  Snow on the pines
+        6 more     0.0 MB  surface  Real male_casualsuit#
+        6 more     0.0 MB  surface  Surf weave
+to west corner: 683 m
+    145 s  The Stack              (200,0,291)  ALL 2465 MB, town shapes 373 MB (0 late), game 517 MB, set aside 735, scripts 144, listed 796 MB, shapes 25650 = 694 MB, pictures 406 = 85 MB, surfaces 7107 = 16 MB, sounds 141 = 0 MB, moves 219 = 0 MB, objects 93196
+    155 s  SR 75                  (63,0,290)  ALL 2436 MB, town shapes 378 MB (0 late), game 517 MB, set aside 735, scripts 129, listed 801 MB, shapes 25863 = 700 MB, pictures 406 = 85 MB, surfaces 7125 = 16 MB, sounds 141 = 0 MB, moves 231 = 0 MB, objects 92995
+    165 s  The Stack              (-152,0,297)  ALL 2410 MB, town shapes 337 MB (0 late), game 523 MB, set aside 735, scripts 140, listed 763 MB, shapes 25069 = 661 MB, pictures 406 = 85 MB, surfaces 7238 = 16 MB, sounds 198 = 0 MB, moves 231 = 0 MB, objects 92174
+    175 s  The Stack              (-150,0,356)  ALL 2442 MB, town shapes 332 MB (0 late), game 526 MB, set aside 735, scripts 144, listed 781 MB, shapes 25086 = 679 MB, pictures 406 = 85 MB, surfaces 7427 = 17 MB, sounds 198 = 0 MB, moves 231 = 0 MB, objects 92582
+    185 s  Pinecrest Pass         (-231,0,400)  ALL 2466 MB, town shapes 327 MB (0 late), game 571 MB, set aside 775, scripts 140, listed 820 MB, shapes 25454 = 716 MB, pictures 406 = 85 MB, surfaces 8044 = 19 MB, sounds 198 = 0 MB, moves 231 = 0 MB, objects 93701
+  arrived, 0 hops, -6 MB more than when we set off
+       30.5 MB     28 more  shape  Body
+        4.4 MB     24 more  shape  Glass
+        2.4 MB     11 more  shape  Opt_bars_#
+        2.2 MB     16 more  shape  WF_#
+        2.2 MB     16 more  shape  WR_#
+        2.1 MB      8 more  shape  DF_#
+        1.7 MB     24 more  shape  Wheel_FR
+        1.7 MB     24 more  shape  Wheel_RL
+        1.7 MB     24 more  shape  Wheel_RR
+        1.7 MB     24 more  shape  Wheel_FL
+        1.7 MB     71 more  shape  
+        1.3 MB     16 more  shape  Opt_exhaust_#
+        1.2 MB      8 more  shape  DR_#
+        1.2 MB     12 more  shape  Opt_seat_#
+        1.0 MB      4 more  shape  Fork
+        1.0 MB     35 more  shape  fitting mesh
+        0.8 MB      4 more  shape  Wheel_R
+        0.8 MB      4 more  shape  Wheel_F
+        0.7 MB     23 more  shape  HeadLamps
+        0.7 MB      4 more  shape  Opt_turbo_#
+        0.6 MB     24 more  shape  Interior
+        0.5 MB     28 more  shape  BrakeLights
+        0.5 MB      4 more  shape  Shocks
+        0.4 MB      7 more  shape  Opt_body_#
+        0.4 MB      9 more  shape  Opt_intake_#
+  most copies:
+      119 more     0.3 MB  surface  Lit
+       71 more     1.7 MB  shape  
+       66 more     0.2 MB  surface  Paint
+       54 more     0.0 MB  sound  load_#
+       53 more     0.1 MB  surface  Stripe
+       41 more     0.1 MB  surface  SeatAccent
+       35 more     1.0 MB  shape  fitting mesh
+       35 more     0.0 MB  sound  pipe
+       33 more     0.1 MB  surface  Disc
+       33 more     0.1 MB  surface  Tire
+       33 more     0.1 MB  surface  TailLens
+       33 more     0.1 MB  surface  Chrome
+lap 1 done: ALL 2467 MB, game 576 MB, listed 790 MB, shapes 24787 = 685 MB, pictures 406 = 85 MB, surfaces 8054 = 19 MB, sounds 247 = 0 MB, moves 231 = 0 MB
+IN MEMORY, 2.41 GB, engine 576 of 775 MB, scripts 129 of 170 MB, graphics 0 MB, town shapes 298 of 575 MB
+  canvases 30 = 63 MB: Shadows by turns_#x#_Shadowmap 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, Grass map 512x512 depth 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 656x302 0.8, Corners softened_#x#_R#G#B#A#_UNorm_ 656x302 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8
+  pictures 368 = 210 MB: no name (kept twice) x64 19.6, AvenirNext-Bold (kept twice) x3 17.0, no name x7 14.1, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, skin_female_dark 2.7, skin_female 2.7, skin_male 2.7, paint 2.7, skin_male_dark 2.7, stucco_n x2 1.7, rock_n x2 1.7, siding_n x2 1.7, marble_n x2 1.7, shingle_n x2 1.7, sand_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, lashes 1.3, hair_bob# 1.3, hair_long# 1.3
+  shapes 24787 = 762 MB: kit mesh x18301 396.5, Body (kept twice) x55 101.1, Person_LOD# x36 33.1, Near x26 26.2, no name x2060 26.0, fitting mesh x765 17.0, Glass (kept twice) x55 16.3, Street paint x558 15.1, Pines (kept twice) x265 10.7, Snow on the pines (kept twice) x265 10.7, Grove # # x21 6.7, RoundedBox x770 6.6, Wheel_FL (kept twice) x54 6.2, Wheel_FR (kept twice) x54 6.2, Wheel_RL (kept twice) x54 6.2, Wheel_RR (kept twice) x54 6.2, ShibaInu (coat) 5.7, Rocks 4.4, Body x4 4.3, Interior (kept twice) x54 4.2, Parked cars x6 3.2, HeadLamps (kept twice) x49 3.0, Opt_bars_# x11 2.1, RoundedBox (kept twice) x47 1.9; 24787 hold something, 1298 MB if each takes whole 16 KB pages
+  sounds held open 247 = 22 MB: load_# x137 11.2, pipe x51 4.2, takeoff 2.8, start x6 1.3, skid 0.6
+  things 93426, drawn 61051, solid 813, surfaces 8054, scripts 8588; counted in 52 ms
+more than at the start of the lap:
+       30.5 MB     28 more  shape  Body
+       24.0 MB      0 more  picture  Shadows by turns_#x#_Shadowmap
+        5.5 MB     10 more  shape  Pines
+        5.4 MB      5 more  shape  Snow on the pines
+        4.4 MB     24 more  shape  Glass
+        3.0 MB      0 more  picture  Grass map
+        2.7 MB      1 more  shape  Parked cars
+        2.4 MB     11 more  shape  Opt_bars_#
+        2.3 MB    384 more  shape  kit mesh
+        2.2 MB     16 more  shape  WF_#
+        2.2 MB     16 more  shape  WR_#
+        2.1 MB      8 more  shape  DF_#
+        1.7 MB     24 more  shape  Wheel_FR
+        1.7 MB     24 more  shape  Wheel_RL
+        1.7 MB     24 more  shape  Wheel_RR
+        1.7 MB     24 more  shape  Wheel_FL
+        1.6 MB    574 more  surface  Lit
+        1.3 MB     16 more  shape  Opt_exhaust_#
+        1.2 MB      8 more  shape  DR_#
+        1.2 MB     12 more  shape  Opt_seat_#
+        1.0 MB      4 more  shape  Fork
+        1.0 MB     62 more  shape  
+        0.8 MB      4 more  shape  Wheel_R
+        0.8 MB      4 more  shape  Wheel_F
+        0.7 MB     23 more  shape  HeadLamps
+  most copies:
+      574 more     1.6 MB  surface  Lit
+      384 more     2.3 MB  shape  kit mesh
+       86 more     0.2 MB  surface  Surf weave
+       66 more     0.2 MB  surface  Paint
+       62 more     1.0 MB  shape  
+       54 more     0.0 MB  sound  load_#
+       53 more     0.1 MB  surface  Stripe
+       51 more     0.0 MB  sound  pipe
+       41 more     0.1 MB  surface  SeatAccent
+       33 more     0.1 MB  surface  Disc
+       33 more     0.1 MB  surface  Tire
+       33 more     0.1 MB  surface  TailLens
+things:
+  most copies:
+     1979 more     0.0 MB  thing  PocketPetWorld/Town/Street life (#, -#)/City lamps
+     1906 more     0.0 MB  thing  PocketPetWorld/Town/City shop patterns/City shop #
+     1755 more     0.0 MB  thing  PocketPetWorld/Hud/Safe/Map corner
+      972 more     0.0 MB  thing  PocketPetWorld/Workplace greathall/Traveler/Body
+      920 more     0.0 MB  thing  PocketPetWorld/Town/Street life (#, #)/Street tree
+      885 more     0.0 MB  thing  PocketPetWorld/Town/Street life (#, -#)/Street tree
+      823 more     0.0 MB  thing  PocketPetWorld/Town/Street life (#, #)/City lamps
+      324 more     0.0 MB  thing  PocketPetWorld/Workplace greathall/Agent/Body
+      324 more     0.0 MB  thing  PocketPetWorld/Workplace greathall/Passenger/Body
+      251 more     0.0 MB  thing  PocketPetWorld/Town/Street life (-#, -#)/City lamps
+      189 more     0.0 MB  thing  PocketPetWorld/Workplace greathall/Officer/Body
+      124 more     0.0 MB  thing  PocketPetWorld/Town/Pump & Go station/Inside
+---- lap 2
+to south: 1557 m
+    194 s  Redline Dragway        (-337,0,424)  ALL 2440 MB, town shapes 298 MB (0 late), game 576 MB, set aside 775, scripts 136, listed 790 MB, shapes 24787 = 685 MB, pictures 406 = 85 MB, surfaces 8054 = 19 MB, sounds 247 = 0 MB, moves 231 = 0 MB, objects 93426
+    204 s  Pinecrest Pass         (-269,0,400)  ALL 2451 MB, town shapes 317 MB (0 late), game 573 MB, set aside 775, scripts 139, listed 802 MB, shapes 25011 = 698 MB, pictures 406 = 85 MB, surfaces 8054 = 19 MB, sounds 247 = 0 MB, moves 231 = 0 MB, objects 90822
+    214 s  The Stack              (-151,0,382)  ALL 2460 MB, town shapes 325 MB (0 late), game 574 MB, set aside 775, scripts 134, listed 811 MB, shapes 25179 = 706 MB, pictures 406 = 85 MB, surfaces 8054 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 91034
+    224 s  The Stack              (-105,0,290)  ALL 2491 MB, town shapes 331 MB (0 late), game 578 MB, set aside 775, scripts 141, listed 818 MB, shapes 25408 = 713 MB, pictures 406 = 85 MB, surfaces 8054 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 90602
+    234 s  The Stack              (139,0,290)  ALL 2591 MB, town shapes 381 MB (0 late), game 577 MB, set aside 775, scripts 161, listed 867 MB, shapes 26346 = 763 MB, pictures 406 = 85 MB, surfaces 8059 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 92139
+    244 s  The Stack              (200,0,220)  ALL 2605 MB, town shapes 380 MB (0 late), game 581 MB, set aside 775, scripts 152, listed 874 MB, shapes 26483 = 770 MB, pictures 406 = 85 MB, surfaces 8059 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 95253
+    255 s  Loop 1                 (200,0,75)  ALL 2608 MB, town shapes 391 MB (0 late), game 579 MB, set aside 775, scripts 150, listed 882 MB, shapes 26520 = 778 MB, pictures 406 = 85 MB, surfaces 8059 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 94120
+    265 s  Route 9                (169,0,30)  ALL 2598 MB, town shapes 389 MB (0 late), game 580 MB, set aside 791, scripts 159, listed 882 MB, shapes 26542 = 777 MB, pictures 406 = 85 MB, surfaces 8065 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 94078
+    275 s  Route 9                (168,0,-125)  ALL 2675 MB, town shapes 391 MB (0 late), game 584 MB, set aside 791, scripts 168, listed 897 MB, shapes 27106 = 792 MB, pictures 406 = 85 MB, surfaces 8076 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 95408
+    285 s  Route 9                (171,0,-211)  ALL 2680 MB, town shapes 386 MB (0 late), game 580 MB, set aside 791, scripts 136, listed 884 MB, shapes 26673 = 779 MB, pictures 406 = 85 MB, surfaces 8076 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 92578
+    295 s  Route 9                (169,6,-301)  ALL 2644 MB, town shapes 377 MB (0 late), game 578 MB, set aside 791, scripts 136, listed 869 MB, shapes 26321 = 765 MB, pictures 406 = 85 MB, surfaces 8082 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 92110
+    305 s  Loop 1                 (216,5,-391)  ALL 2615 MB, town shapes 363 MB (0 late), game 577 MB, set aside 791, scripts 148, listed 859 MB, shapes 26008 = 755 MB, pictures 406 = 85 MB, surfaces 8088 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 91678
+  arrived, 4 hops, 53 MB more than when we set off
+       58.2 MB   1034 more  shape  kit mesh
+        2.2 MB     75 more  shape  Street paint
+        0.5 MB      8 more  shape  Side ladder
+        0.2 MB     22 more  shape  RoundedBox
+  most copies:
+     1034 more    58.2 MB  shape  kit mesh
+       75 more     2.2 MB  shape  Street paint
+       22 more     0.2 MB  shape  RoundedBox
+        8 more     0.5 MB  shape  Side ladder
+to middle: 378 m
+    314 s  Palm Freeway           (300,0,-428)  ALL 2611 MB, town shapes 344 MB (0 late), game 580 MB, set aside 791, scripts 132, listed 843 MB, shapes 25726 = 739 MB, pictures 406 = 85 MB, surfaces 8088 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 93626
+    324 s  Loop 1                 (238,6,-391)  ALL 2629 MB, town shapes 363 MB (0 late), game 581 MB, set aside 791, scripts 142, listed 871 MB, shapes 26411 = 767 MB, pictures 406 = 85 MB, surfaces 8091 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 94634
+    334 s  Route 9                (171,0,-361)  ALL 2634 MB, town shapes 352 MB (0 late), game 579 MB, set aside 791, scripts 142, listed 859 MB, shapes 26111 = 755 MB, pictures 406 = 85 MB, surfaces 8096 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 93802
+    344 s  Route 9                (169,6,-285)  ALL 2633 MB, town shapes 367 MB (0 late), game 581 MB, set aside 791, scripts 152, listed 866 MB, shapes 26198 = 762 MB, pictures 406 = 85 MB, surfaces 8096 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 92527
+    354 s  Route 9                (171,0,-201)  ALL 2688 MB, town shapes 389 MB (0 late), game 582 MB, set aside 791, scripts 152, listed 882 MB, shapes 26590 = 777 MB, pictures 406 = 85 MB, surfaces 8096 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 92489
+  arrived, 3 hops, 25 MB more than when we set off
+       22.9 MB    392 more  shape  kit mesh
+        0.9 MB     30 more  shape  
+        0.8 MB     31 more  shape  Side ladder
+        0.6 MB     66 more  shape  RoundedBox
+        0.3 MB      9 more  shape  Pine trunks
+        0.3 MB     15 more  shape  Street paint
+  most copies:
+      392 more    22.9 MB  shape  kit mesh
+       66 more     0.6 MB  shape  RoundedBox
+       31 more     0.8 MB  shape  Side ladder
+       30 more     0.9 MB  shape  
+       15 more     0.3 MB  shape  Street paint
+        9 more     0.3 MB  shape  Pine trunks
+to north: 520 m
+    355 s  Route 9                (172,0,-188)  ALL 2681 MB, town shapes 375 MB (0 late), game 582 MB, set aside 791, scripts 125, listed 869 MB, shapes 26253 = 764 MB, pictures 406 = 85 MB, surfaces 8096 = 19 MB, sounds 249 = 0 MB, moves 231 = 0 MB, objects 92536
+    365 s  Route 9                (169,0,-122)  ALL 2676 MB, town shapes 417 MB (0 late), game 584 MB, set aside 791, scripts 135, listed 912 MB, shapes 27214 = 808 MB, pictures 406 = 85 MB, surfaces 8097 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 92307
+    375 s  Route 9                (171,0,-36)  ALL 2701 MB, town shapes 395 MB (0 late), game 583 MB, set aside 791, scripts 133, listed 895 MB, shapes 26947 = 791 MB, pictures 406 = 85 MB, surfaces 8097 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 92795
+    385 s  Route 9                (169,0,45)  ALL 2654 MB, town shapes 394 MB (0 late), game 583 MB, set aside 791, scripts 133, listed 887 MB, shapes 26762 = 782 MB, pictures 406 = 85 MB, surfaces 8097 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 92063
+    395 s  The Stack              (200,0,135)  ALL 2656 MB, town shapes 394 MB (0 late), game 580 MB, set aside 791, scripts 137, listed 878 MB, shapes 26498 = 774 MB, pictures 406 = 85 MB, surfaces 8102 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 92161
+  arrived, 3 hops, -6 MB more than when we set off
+        2.7 MB      4 more  shape  Parked cars
+        0.6 MB     15 more  shape  fitting mesh
+        0.5 MB     33 more  shape  
+        0.4 MB     24 more  shape  Street paint
+  most copies:
+       33 more     0.5 MB  shape  
+       24 more     0.4 MB  shape  Street paint
+       15 more     0.6 MB  shape  fitting mesh
+       10 more     0.1 MB  shape  Pines
+        8 more     0.2 MB  shape  Pine trunks
+        8 more     0.0 MB  surface  Material.# (Instance)
+        6 more     0.1 MB  shape  Snow on the pines
+to west corner: 683 m
+    403 s  The Stack              (200,0,291)  ALL 2615 MB, town shapes 372 MB (0 late), game 586 MB, set aside 791, scripts 142, listed 862 MB, shapes 26182 = 757 MB, pictures 406 = 85 MB, surfaces 8112 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 94704
+    413 s  SR 75                  (63,0,290)  ALL 2591 MB, town shapes 378 MB (0 late), game 585 MB, set aside 791, scripts 144, listed 867 MB, shapes 26406 = 762 MB, pictures 406 = 85 MB, surfaces 8118 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 94356
+    423 s  The Stack              (-141,0,290)  ALL 2587 MB, town shapes 343 MB (0 late), game 583 MB, set aside 791, scripts 153, listed 834 MB, shapes 25763 = 730 MB, pictures 406 = 85 MB, surfaces 8118 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 92980
+    433 s  Pinecrest Pass         (-151,0,398)  ALL 2626 MB, town shapes 335 MB (0 late), game 586 MB, set aside 791, scripts 147, listed 827 MB, shapes 25587 = 722 MB, pictures 406 = 85 MB, surfaces 8118 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 93752
+    443 s  Pinecrest Pass         (-285,0,400)  ALL 2622 MB, town shapes 324 MB (0 late), game 584 MB, set aside 791, scripts 157, listed 813 MB, shapes 25395 = 709 MB, pictures 406 = 85 MB, surfaces 8118 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 93484
+  arrived, 0 hops, -71 MB more than when we set off
+        1.7 MB     71 more  shape  
+        1.0 MB     35 more  shape  fitting mesh
+        0.2 MB      9 more  shape  lamp pattern
+  most copies:
+       71 more     1.7 MB  shape  
+       35 more     1.0 MB  shape  fitting mesh
+        9 more     0.2 MB  shape  lamp pattern
+        7 more     0.1 MB  shape  Pine trunks
+        6 more     0.1 MB  shape  Pines
+lap 2 done: ALL 2527 MB, game 583 MB, listed 790 MB, shapes 24811 = 686 MB, pictures 406 = 85 MB, surfaces 8118 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB
+IN MEMORY, 2.47 GB, engine 583 of 791 MB, scripts 122 of 174 MB, graphics 0 MB, town shapes 298 of 575 MB
+  canvases 30 = 63 MB: Shadows by turns_#x#_Shadowmap 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, Grass map 512x512 depth 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 656x302 0.8, Corners softened_#x#_R#G#B#A#_UNorm_ 656x302 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8
+  pictures 368 = 210 MB: no name (kept twice) x64 19.6, AvenirNext-Bold (kept twice) x3 17.0, no name x7 14.1, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, skin_female_dark 2.7, skin_female 2.7, skin_male 2.7, paint 2.7, skin_male_dark 2.7, stucco_n x2 1.7, rock_n x2 1.7, siding_n x2 1.7, marble_n x2 1.7, shingle_n x2 1.7, sand_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, lashes 1.3, hair_bob# 1.3, hair_long# 1.3
+  shapes 24811 = 762 MB: kit mesh x18301 396.5, Body (kept twice) x55 101.1, Person_LOD# x36 33.1, Near x26 26.2, no name x2084 26.0, fitting mesh x765 17.0, Glass (kept twice) x55 16.3, Street paint x558 15.1, Pines (kept twice) x265 10.7, Snow on the pines (kept twice) x265 10.7, Grove # # x21 6.7, RoundedBox x770 6.6, Wheel_FL (kept twice) x54 6.2, Wheel_FR (kept twice) x54 6.2, Wheel_RL (kept twice) x54 6.2, Wheel_RR (kept twice) x54 6.2, ShibaInu (coat) 5.7, Rocks 4.4, Body x4 4.3, Interior (kept twice) x54 4.2, Parked cars x6 3.2, HeadLamps (kept twice) x49 3.0, Opt_bars_# x11 2.1, RoundedBox (kept twice) x47 1.9; 24811 hold something, 1299 MB if each takes whole 16 KB pages
+  sounds held open 249 = 23 MB: load_# x137 11.2, pipe x51 4.2, takeoff 2.8, start x6 1.3, horn_# x5 0.8, skid 0.6
+  things 93513, drawn 61056, solid 815, surfaces 8118, scripts 8593; counted in 53 ms
+more than at the start of the lap:
+  most copies:
+       24 more     0.0 MB  shape  
+       16 more     0.0 MB  surface  Material.# (Instance)
+       10 more     0.0 MB  surface  Glow
+things:
+  most copies:
+       30 more     0.0 MB  thing  PocketPetWorld/Traffic/Dolores Tran/Body
+       27 more     0.0 MB  thing  PocketPetWorld/Traffic/Felix Hale/Body
+        6 more     0.0 MB  thing  PocketPetWorld/Traffic/Passer-by/Shopping bag #D#A#C
+        6 more     0.0 MB  thing  PocketPetWorld/Traffic/Passer-by/Shopping bag ##E#B#
+---- lap 3
+to south: 1557 m
+    448 s  Redline Dragway        (-337,0,424)  ALL 2492 MB, town shapes 298 MB (0 late), game 583 MB, set aside 791, scripts 127, listed 790 MB, shapes 24811 = 686 MB, pictures 406 = 85 MB, surfaces 8118 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 93513
+    458 s  Pinecrest Pass         (-269,0,400)  ALL 2524 MB, town shapes 317 MB (0 late), game 579 MB, set aside 791, scripts 133, listed 802 MB, shapes 25034 = 698 MB, pictures 406 = 85 MB, surfaces 8118 = 19 MB, sounds 249 = 0 MB, moves 258 = 0 MB, objects 90910
+    468 s  The Stack              (-144,0,389)  ALL 2554 MB, town shapes 325 MB (0 late), game 586 MB, set aside 791, scripts 133, listed 811 MB, shapes 25205 = 707 MB, pictures 406 = 85 MB, surfaces 8122 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 91152
+    478 s  The Stack              (-133,0,289)  ALL 2569 MB, town shapes 328 MB (0 late), game 590 MB, set aside 791, scripts 137, listed 815 MB, shapes 25347 = 711 MB, pictures 406 = 85 MB, surfaces 8123 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 90734
+    489 s  SR 75                  (50,0,290)  ALL 2617 MB, town shapes 367 MB (0 late), game 587 MB, set aside 791, scripts 142, listed 852 MB, shapes 26027 = 748 MB, pictures 406 = 85 MB, surfaces 8123 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 90409
+    499 s  I-30                   (200,0,253)  ALL 2657 MB, town shapes 377 MB (0 late), game 593 MB, set aside 791, scripts 133, listed 871 MB, shapes 26474 = 767 MB, pictures 406 = 85 MB, surfaces 8133 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 95462
+    509 s  Loop 1                 (189,0,68)  ALL 2674 MB, town shapes 387 MB (0 late), game 592 MB, set aside 793, scripts 135, listed 880 MB, shapes 26524 = 776 MB, pictures 406 = 85 MB, surfaces 8139 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 94355
+    519 s  Route 9                (170,0,-11)  ALL 2650 MB, town shapes 376 MB (0 late), game 593 MB, set aside 793, scripts 147, listed 871 MB, shapes 26486 = 767 MB, pictures 406 = 85 MB, surfaces 8144 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 94583
+    529 s  Route 9                (171,0,-101)  ALL 2708 MB, town shapes 395 MB (0 late), game 592 MB, set aside 793, scripts 147, listed 895 MB, shapes 26946 = 790 MB, pictures 406 = 85 MB, surfaces 8149 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92750
+    539 s  Route 9                (169,0,-165)  ALL 2697 MB, town shapes 379 MB (0 late), game 591 MB, set aside 809, scripts 131, listed 880 MB, shapes 26569 = 775 MB, pictures 406 = 85 MB, surfaces 8155 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92886
+    549 s  Route 9                (169,1,-243)  ALL 2714 MB, town shapes 406 MB (0 late), game 591 MB, set aside 809, scripts 132, listed 900 MB, shapes 26930 = 795 MB, pictures 406 = 85 MB, surfaces 8155 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92148
+    559 s  Route 9                (168,0,-380)  ALL 2662 MB, town shapes 373 MB (0 late), game 588 MB, set aside 793, scripts 137, listed 863 MB, shapes 26138 = 758 MB, pictures 406 = 85 MB, surfaces 8161 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 91284
+    569 s  Loop 1                 (296,0,-391)  ALL 2660 MB, town shapes 365 MB (0 late), game 591 MB, set aside 793, scripts 154, listed 864 MB, shapes 26230 = 760 MB, pictures 406 = 85 MB, surfaces 8167 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93049
+  arrived, 5 hops, 53 MB more than when we set off
+       58.4 MB   1049 more  shape  kit mesh
+        2.2 MB     75 more  shape  Street paint
+        0.5 MB      8 more  shape  Side ladder
+        0.2 MB     23 more  shape  RoundedBox
+  most copies:
+     1049 more    58.4 MB  shape  kit mesh
+       75 more     2.2 MB  shape  Street paint
+       36 more     0.0 MB  sound  pipe
+       23 more     0.2 MB  shape  RoundedBox
+       12 more     0.0 MB  surface  Material.# (Instance)
+        8 more     0.5 MB  shape  Side ladder
+        7 more     0.0 MB  surface  Glow
+to middle: 378 m
+    573 s  Palm Freeway           (300,0,-428)  ALL 2643 MB, town shapes 344 MB (0 late), game 591 MB, set aside 793, scripts 135, listed 844 MB, shapes 25765 = 739 MB, pictures 406 = 85 MB, surfaces 8167 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93780
+    583 s  Loop 1                 (246,6,-391)  ALL 2635 MB, town shapes 359 MB (0 late), game 592 MB, set aside 793, scripts 134, listed 868 MB, shapes 26352 = 763 MB, pictures 406 = 85 MB, surfaces 8167 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 94729
+    593 s  Route 9                (169,0,-361)  ALL 2659 MB, town shapes 351 MB (0 late), game 590 MB, set aside 793, scripts 134, listed 859 MB, shapes 26125 = 754 MB, pictures 406 = 85 MB, surfaces 8173 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93884
+    603 s  Route 9                (171,0,-232)  ALL 2676 MB, town shapes 387 MB (0 late), game 618 MB, set aside 817, scripts 144, listed 874 MB, shapes 26402 = 769 MB, pictures 406 = 85 MB, surfaces 8179 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92023
+  arrived, 2 hops, 20 MB more than when we set off
+       18.7 MB    348 more  shape  kit mesh
+        1.0 MB     31 more  shape  
+        0.4 MB     12 more  shape  Pine trunks
+        0.4 MB     20 more  shape  Side ladder
+        0.3 MB     36 more  shape  RoundedBox
+        0.3 MB     15 more  shape  Street paint
+  most copies:
+      348 more    18.7 MB  shape  kit mesh
+       36 more     0.3 MB  shape  RoundedBox
+       31 more     1.0 MB  shape  
+       20 more     0.4 MB  shape  Side ladder
+       15 more     0.3 MB  shape  Street paint
+       12 more     0.4 MB  shape  Pine trunks
+to north: 521 m
+    606 s  Route 9                (172,0,-189)  ALL 2707 MB, town shapes 371 MB (0 late), game 616 MB, set aside 817, scripts 123, listed 864 MB, shapes 26211 = 760 MB, pictures 406 = 85 MB, surfaces 8179 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92675
+    616 s  Route 9                (169,0,-122)  ALL 2708 MB, town shapes 420 MB (0 late), game 617 MB, set aside 817, scripts 133, listed 915 MB, shapes 27324 = 811 MB, pictures 406 = 85 MB, surfaces 8179 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92403
+    626 s  Route 9                (171,0,-36)  ALL 2728 MB, town shapes 396 MB (0 late), game 616 MB, set aside 817, scripts 131, listed 896 MB, shapes 26988 = 791 MB, pictures 406 = 85 MB, surfaces 8184 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92899
+    636 s  Loop 1                 (199,0,72)  ALL 2676 MB, town shapes 390 MB (0 late), game 616 MB, set aside 817, scripts 132, listed 878 MB, shapes 26588 = 773 MB, pictures 406 = 85 MB, surfaces 8184 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92055
+    646 s  I-30                   (200,0,258)  ALL 2710 MB, town shapes 397 MB (0 late), game 615 MB, set aside 817, scripts 146, listed 884 MB, shapes 26567 = 779 MB, pictures 406 = 85 MB, surfaces 8190 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92809
+  arrived, 2 hops, -3 MB more than when we set off
+        2.7 MB      4 more  shape  Parked cars
+        0.6 MB     15 more  shape  fitting mesh
+        0.5 MB     33 more  shape  
+        0.4 MB     24 more  shape  Street paint
+  most copies:
+       33 more     0.5 MB  shape  
+       24 more     0.4 MB  shape  Street paint
+       15 more     0.6 MB  shape  fitting mesh
+       10 more     0.1 MB  shape  Pines
+        7 more     0.0 MB  shape  RoundedBox
+        6 more     0.1 MB  shape  Snow on the pines
+to west corner: 683 m
+    649 s  The Stack              (200,0,291)  ALL 2631 MB, town shapes 371 MB (0 late), game 617 MB, set aside 833, scripts 135, listed 861 MB, shapes 26204 = 756 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 95001
+    659 s  SR 75                  (64,0,290)  ALL 2646 MB, town shapes 378 MB (0 late), game 616 MB, set aside 833, scripts 138, listed 867 MB, shapes 26450 = 763 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 94377
+    669 s  The Stack              (-152,0,297)  ALL 2617 MB, town shapes 337 MB (0 late), game 614 MB, set aside 833, scripts 148, listed 829 MB, shapes 25667 = 724 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92999
+    679 s  The Stack              (-150,0,369)  ALL 2614 MB, town shapes 333 MB (0 late), game 616 MB, set aside 833, scripts 149, listed 825 MB, shapes 25564 = 720 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93352
+    689 s  Pinecrest Pass         (-256,0,400)  ALL 2615 MB, town shapes 326 MB (0 late), game 615 MB, set aside 833, scripts 154, listed 819 MB, shapes 25491 = 715 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93853
+  arrived, 0 hops, -68 MB more than when we set off
+        1.7 MB     71 more  shape  
+        1.0 MB     35 more  shape  fitting mesh
+        0.2 MB      9 more  shape  lamp pattern
+  most copies:
+       71 more     1.7 MB  shape  
+       35 more     1.0 MB  shape  fitting mesh
+        9 more     0.2 MB  shape  lamp pattern
+        7 more     0.1 MB  shape  Pine trunks
+        6 more     0.1 MB  shape  Pines
+lap 3 done: ALL 2639 MB, game 614 MB, listed 792 MB, shapes 24879 = 687 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB
+IN MEMORY, 2.58 GB, engine 614 of 835 MB, scripts 131 of 163 MB, graphics 0 MB, town shapes 300 of 575 MB
+  canvases 30 = 63 MB: Shadows by turns_#x#_Shadowmap 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, Grass map 512x512 depth 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 656x302 0.8, Corners softened_#x#_R#G#B#A#_UNorm_ 656x302 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8
+  pictures 368 = 210 MB: no name (kept twice) x64 19.6, AvenirNext-Bold (kept twice) x3 17.0, no name x7 14.1, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, skin_female_dark 2.7, skin_female 2.7, skin_male 2.7, paint 2.7, skin_male_dark 2.7, stucco_n x2 1.7, rock_n x2 1.7, siding_n x2 1.7, marble_n x2 1.7, shingle_n x2 1.7, sand_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, lashes 1.3, hair_bob# 1.3, hair_long# 1.3
+  shapes 24879 = 764 MB: kit mesh x18344 398.4, Body (kept twice) x55 101.1, Person_LOD# x36 33.1, Near x26 26.2, no name x2108 26.0, fitting mesh x765 17.0, Glass (kept twice) x55 16.3, Street paint x559 15.1, Pines (kept twice) x265 10.7, Snow on the pines (kept twice) x265 10.7, Grove # # x21 6.7, RoundedBox x770 6.6, Wheel_FL (kept twice) x54 6.2, Wheel_FR (kept twice) x54 6.2, Wheel_RL (kept twice) x54 6.2, Wheel_RR (kept twice) x54 6.2, ShibaInu (coat) 5.7, Rocks 4.4, Body x4 4.3, Interior (kept twice) x54 4.2, Parked cars x6 3.2, HeadLamps (kept twice) x49 3.0, Opt_bars_# x11 2.1, RoundedBox (kept twice) x47 1.9; 24879 hold something, 1302 MB if each takes whole 16 KB pages
+  sounds held open 285 = 26 MB: load_# x137 11.2, pipe x87 7.1, takeoff 2.8, start x6 1.3, horn_# x5 0.8, skid 0.6
+  things 93532, drawn 61067, solid 815, surfaces 8195, scripts 8596; counted in 65 ms
+more than at the start of the lap:
+        1.8 MB     43 more  shape  kit mesh
+  most copies:
+       43 more     1.8 MB  shape  kit mesh
+       36 more     0.0 MB  sound  pipe
+       24 more     0.0 MB  shape  
+       16 more     0.0 MB  surface  Material.# (Instance)
+       12 more     0.0 MB  surface  Glow
+        7 more     0.0 MB  surface  Eyes_Black (Instance)
+        7 more     0.0 MB  surface  Eyes_Pupil (Instance)
+        7 more     0.0 MB  surface  Eyes_White (Instance)
+        7 more     0.0 MB  surface  Black (Instance)
+        7 more     0.0 MB  surface  Main_Light (Instance)
+        7 more     0.0 MB  surface  Main (Instance)
+things:
+  most copies:
+---- lap 4
+to south: 1557 m
+    696 s  Redline Dragway        (-337,0,424)  ALL 2587 MB, town shapes 300 MB (0 late), game 613 MB, set aside 835, scripts 135, listed 792 MB, shapes 24879 = 687 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93532
+    706 s  Pinecrest Pass         (-269,0,400)  ALL 2616 MB, town shapes 317 MB (0 late), game 611 MB, set aside 835, scripts 139, listed 803 MB, shapes 25073 = 698 MB, pictures 406 = 85 MB, surfaces 8195 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 90928
+    716 s  The Stack              (-149,0,382)  ALL 2635 MB, town shapes 326 MB (0 late), game 611 MB, set aside 835, scripts 141, listed 812 MB, shapes 25260 = 707 MB, pictures 406 = 85 MB, surfaces 8197 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 91166
+    726 s  The Stack              (-106,0,290)  ALL 2659 MB, town shapes 331 MB (0 late), game 615 MB, set aside 835, scripts 138, listed 818 MB, shapes 25473 = 714 MB, pictures 406 = 85 MB, surfaces 8197 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 90703
+    736 s  The Stack              (138,0,290)  ALL 2689 MB, town shapes 381 MB (0 late), game 614 MB, set aside 835, scripts 137, listed 869 MB, shapes 26437 = 764 MB, pictures 406 = 85 MB, surfaces 8202 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92296
+    746 s  The Stack              (200,0,186)  ALL 2700 MB, town shapes 387 MB (0 late), game 619 MB, set aside 835, scripts 156, listed 882 MB, shapes 26672 = 777 MB, pictures 406 = 85 MB, surfaces 8202 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 95413
+    756 s  Route 9                (168,0,55)  ALL 2691 MB, town shapes 385 MB (0 late), game 618 MB, set aside 835, scripts 135, listed 882 MB, shapes 26655 = 777 MB, pictures 406 = 85 MB, surfaces 8207 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 94886
+    766 s  Route 9                (169,0,-99)  ALL 2666 MB, town shapes 394 MB (0 late), game 623 MB, set aside 835, scripts 139, listed 900 MB, shapes 27209 = 795 MB, pictures 406 = 85 MB, surfaces 8207 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 95360
+    777 s  Route 9                (169,0,-211)  ALL 2725 MB, town shapes 368 MB (0 late), game 618 MB, set aside 835, scripts 140, listed 867 MB, shapes 26324 = 762 MB, pictures 406 = 85 MB, surfaces 8213 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92666
+    787 s  Route 9                (171,2,-325)  ALL 2698 MB, town shapes 380 MB (0 late), game 616 MB, set aside 835, scripts 141, listed 871 MB, shapes 26416 = 766 MB, pictures 406 = 85 MB, surfaces 8213 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 91906
+    797 s  Loop 1                 (193,1,-392)  ALL 2714 MB, town shapes 360 MB (0 late), game 615 MB, set aside 835, scripts 144, listed 858 MB, shapes 26029 = 753 MB, pictures 406 = 85 MB, surfaces 8218 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 91832
+    807 s  Palm Freeway           (301,0,-423)  ALL 2715 MB, town shapes 357 MB (0 late), game 617 MB, set aside 835, scripts 142, listed 855 MB, shapes 26024 = 751 MB, pictures 406 = 85 MB, surfaces 8218 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92959
+  arrived, 3 hops, 52 MB more than when we set off
+       57.2 MB   1027 more  shape  kit mesh
+        2.2 MB     74 more  shape  Street paint
+        0.5 MB      8 more  shape  Side ladder
+        0.2 MB     22 more  shape  RoundedBox
+  most copies:
+     1027 more    57.2 MB  shape  kit mesh
+       74 more     2.2 MB  shape  Street paint
+       22 more     0.2 MB  shape  RoundedBox
+        8 more     0.5 MB  shape  Side ladder
+        8 more     0.0 MB  surface  Material.# (Instance)
+        7 more     0.0 MB  surface  Glow
+to middle: 378 m
+    807 s  Palm Freeway           (300,0,-428)  ALL 2720 MB, town shapes 344 MB (0 late), game 617 MB, set aside 835, scripts 127, listed 845 MB, shapes 25809 = 740 MB, pictures 406 = 85 MB, surfaces 8218 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93797
+    817 s  Loop 1                 (264,3,-391)  ALL 2688 MB, town shapes 354 MB (0 late), game 618 MB, set aside 835, scripts 139, listed 863 MB, shapes 26225 = 759 MB, pictures 406 = 85 MB, surfaces 8218 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 94806
+    827 s  Loop 1                 (171,0,-388)  ALL 2688 MB, town shapes 365 MB (0 late), game 618 MB, set aside 835, scripts 142, listed 873 MB, shapes 26511 = 769 MB, pictures 406 = 85 MB, surfaces 8218 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 93911
+    837 s  Route 9                (171,0,-336)  ALL 2722 MB, town shapes 353 MB (0 late), game 620 MB, set aside 835, scripts 135, listed 862 MB, shapes 26231 = 758 MB, pictures 406 = 85 MB, surfaces 8224 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 94047
+    847 s  Route 9                (171,0,-219)  ALL 2745 MB, town shapes 385 MB (0 late), game 617 MB, set aside 835, scripts 146, listed 875 MB, shapes 26504 = 771 MB, pictures 406 = 85 MB, surfaces 8230 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92291
+  arrived, 5 hops, 19 MB more than when we set off
+       18.0 MB    349 more  shape  kit mesh
+        1.0 MB     34 more  shape  
+        0.5 MB     22 more  shape  Side ladder
+        0.4 MB     40 more  shape  RoundedBox
+        0.3 MB      9 more  shape  Pine trunks
+        0.3 MB     15 more  shape  Street paint
+  most copies:
+      349 more    18.0 MB  shape  kit mesh
+       40 more     0.4 MB  shape  RoundedBox
+       34 more     1.0 MB  shape  
+       22 more     0.5 MB  shape  Side ladder
+       15 more     0.3 MB  shape  Street paint
+        9 more     0.3 MB  shape  Pine trunks
+to north: 520 m
+    850 s  Route 9                (172,0,-189)  ALL 2745 MB, town shapes 370 MB (0 late), game 618 MB, set aside 835, scripts 126, listed 864 MB, shapes 26262 = 760 MB, pictures 406 = 85 MB, surfaces 8230 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92689
+    860 s  Route 9                (169,0,-122)  ALL 2740 MB, town shapes 418 MB (0 late), game 619 MB, set aside 835, scripts 128, listed 914 MB, shapes 27328 = 810 MB, pictures 406 = 85 MB, surfaces 8230 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92407
+    870 s  Route 9                (171,0,-36)  ALL 2766 MB, town shapes 396 MB (0 late), game 618 MB, set aside 835, scripts 136, listed 897 MB, shapes 27038 = 792 MB, pictures 406 = 85 MB, surfaces 8230 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92844
+    880 s  Loop 1                 (199,0,72)  ALL 2729 MB, town shapes 389 MB (0 late), game 618 MB, set aside 835, scripts 137, listed 878 MB, shapes 26623 = 773 MB, pictures 406 = 85 MB, surfaces 8230 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92071
+    890 s  I-30                   (200,0,257)  ALL 2723 MB, town shapes 397 MB (0 late), game 618 MB, set aside 835, scripts 142, listed 885 MB, shapes 26602 = 780 MB, pictures 406 = 85 MB, surfaces 8236 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92888
+  arrived, 2 hops, -3 MB more than when we set off
+        2.7 MB      4 more  shape  Parked cars
+        0.6 MB     38 more  shape  Street paint
+        0.6 MB     15 more  shape  fitting mesh
+        0.4 MB     30 more  shape  
+  most copies:
+       38 more     0.6 MB  shape  Street paint
+       30 more     0.4 MB  shape  
+       15 more     0.6 MB  shape  fitting mesh
+       10 more     0.1 MB  shape  Pines
+        8 more     0.2 MB  shape  Pine trunks
+        6 more     0.1 MB  shape  Snow on the pines
+to west corner: 685 m
+    893 s  The Stack              (201,0,292)  ALL 2665 MB, town shapes 371 MB (0 late), game 620 MB, set aside 835, scripts 141, listed 861 MB, shapes 26248 = 757 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 95009
+    903 s  The Stack              (50,0,290)  ALL 2711 MB, town shapes 378 MB (0 late), game 617 MB, set aside 835, scripts 133, listed 863 MB, shapes 26368 = 758 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 285 = 0 MB, moves 258 = 0 MB, objects 92779
+    913 s  The Stack              (-152,0,302)  ALL 2727 MB, town shapes 336 MB (0 late), game 623 MB, set aside 835, scripts 162, listed 828 MB, shapes 25685 = 723 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93142
+    923 s  Pinecrest Pass         (-188,0,400)  ALL 2700 MB, town shapes 332 MB (0 late), game 625 MB, set aside 835, scripts 121, listed 824 MB, shapes 25576 = 719 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93787
+    933 s  Pinecrest Pass         (-341,0,405)  ALL 2701 MB, town shapes 310 MB (0 late), game 623 MB, set aside 835, scripts 130, listed 803 MB, shapes 25145 = 698 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93548
+  arrived, 0 hops, -70 MB more than when we set off
+        1.7 MB     71 more  shape  
+        1.0 MB     35 more  shape  fitting mesh
+        0.2 MB      9 more  shape  lamp pattern
+  most copies:
+       71 more     1.7 MB  shape  
+       40 more     0.0 MB  sound  pipe
+       35 more     1.0 MB  shape  fitting mesh
+        9 more     0.2 MB  shape  lamp pattern
+        7 more     0.1 MB  shape  Pine trunks
+        6 more     0.1 MB  shape  Pines
+lap 4 done: ALL 2715 MB, game 623 MB, listed 791 MB, shapes 24878 = 686 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB
+IN MEMORY, 2.65 GB, engine 623 of 835 MB, scripts 136 of 176 MB, graphics 0 MB, town shapes 298 of 575 MB
+  canvases 30 = 63 MB: Shadows by turns_#x#_Shadowmap 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, Grass map 512x512 depth 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 656x302 0.8, Corners softened_#x#_R#G#B#A#_UNorm_ 656x302 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8
+  pictures 368 = 210 MB: no name (kept twice) x64 19.6, AvenirNext-Bold (kept twice) x3 17.0, no name x7 14.1, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, skin_female_dark 2.7, skin_female 2.7, skin_male 2.7, paint 2.7, skin_male_dark 2.7, stucco_n x2 1.7, rock_n x2 1.7, siding_n x2 1.7, marble_n x2 1.7, shingle_n x2 1.7, sand_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, lashes 1.3, hair_bob# 1.3, hair_long# 1.3
+  shapes 24878 = 763 MB: kit mesh x18321 397.0, Body (kept twice) x55 101.1, Person_LOD# x36 33.1, Near x26 26.2, no name x2132 26.0, fitting mesh x765 17.0, Glass (kept twice) x55 16.3, Street paint x557 15.1, Pines (kept twice) x265 10.7, Snow on the pines (kept twice) x265 10.7, Grove # # x21 6.7, RoundedBox x770 6.6, Wheel_FL (kept twice) x54 6.2, Wheel_FR (kept twice) x54 6.2, Wheel_RL (kept twice) x54 6.2, Wheel_RR (kept twice) x54 6.2, ShibaInu (coat) 5.7, Rocks 4.4, Body x4 4.3, Interior (kept twice) x54 4.2, Parked cars x6 3.2, HeadLamps (kept twice) x49 3.0, Opt_bars_# x11 2.1, RoundedBox (kept twice) x47 1.9; 24878 hold something, 1301 MB if each takes whole 16 KB pages
+  sounds held open 325 = 29 MB: load_# x137 11.2, pipe x127 10.4, takeoff 2.8, start x6 1.3, horn_# x5 0.8, skid 0.6
+  things 93548, drawn 61077, solid 815, surfaces 8241, scripts 8598; counted in 102 ms
+more than at the start of the lap:
+  most copies:
+       40 more     0.0 MB  sound  pipe
+       24 more     0.0 MB  shape  
+       12 more     0.0 MB  surface  Glow
+        8 more     0.0 MB  surface  Material.# (Instance)
+things:
+  most copies:
+---- lap 5
+to south: 1558 m
+    935 s  Redline Dragway        (-337,0,425)  ALL 2686 MB, town shapes 298 MB (0 late), game 622 MB, set aside 835, scripts 140, listed 791 MB, shapes 24878 = 686 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93548
+    945 s  Pinecrest Pass         (-269,0,400)  ALL 2671 MB, town shapes 317 MB (0 late), game 620 MB, set aside 835, scripts 142, listed 803 MB, shapes 25108 = 698 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 90945
+    955 s  The Stack              (-148,0,382)  ALL 2644 MB, town shapes 326 MB (0 late), game 620 MB, set aside 835, scripts 134, listed 812 MB, shapes 25285 = 707 MB, pictures 406 = 85 MB, surfaces 8241 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 91156
+    965 s  The Stack              (-127,0,289)  ALL 2677 MB, town shapes 328 MB (0 late), game 624 MB, set aside 835, scripts 149, listed 816 MB, shapes 25422 = 711 MB, pictures 406 = 85 MB, surfaces 8243 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 90703
+    975 s  The Stack              (101,0,290)  ALL 2711 MB, town shapes 374 MB (0 late), game 622 MB, set aside 835, scripts 143, listed 861 MB, shapes 26293 = 756 MB, pictures 406 = 85 MB, surfaces 8243 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 91547
+    985 s  The Stack              (200,0,216)  ALL 2712 MB, town shapes 382 MB (0 late), game 628 MB, set aside 835, scripts 130, listed 877 MB, shapes 26638 = 772 MB, pictures 406 = 85 MB, surfaces 8254 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 95492
+    995 s  Loop 1                 (187,0,68)  ALL 2736 MB, town shapes 387 MB (0 late), game 626 MB, set aside 835, scripts 141, listed 881 MB, shapes 26595 = 776 MB, pictures 406 = 85 MB, surfaces 8260 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 94376
+   1005 s  Route 9                (169,0,-18)  ALL 2730 MB, town shapes 373 MB (0 late), game 627 MB, set aside 835, scripts 143, listed 872 MB, shapes 26590 = 767 MB, pictures 406 = 85 MB, surfaces 8265 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 94852
+   1015 s  Route 9                (172,0,-129)  ALL 2779 MB, town shapes 392 MB (0 late), game 626 MB, set aside 851, scripts 145, listed 893 MB, shapes 27023 = 788 MB, pictures 406 = 85 MB, surfaces 8265 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92851
+   1025 s  Route 9                (169,0,-211)  ALL 2750 MB, town shapes 381 MB (0 late), game 625 MB, set aside 851, scripts 130, listed 880 MB, shapes 26631 = 775 MB, pictures 406 = 85 MB, surfaces 8271 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92675
+   1035 s  Route 9                (171,5,-307)  ALL 2771 MB, town shapes 378 MB (0 late), game 623 MB, set aside 851, scripts 127, listed 871 MB, shapes 26450 = 766 MB, pictures 406 = 85 MB, surfaces 8276 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92211
+   1045 s  Loop 1                 (224,6,-391)  ALL 2736 MB, town shapes 364 MB (0 late), game 622 MB, set aside 851, scripts 140, listed 861 MB, shapes 26122 = 756 MB, pictures 406 = 85 MB, surfaces 8276 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 91651
+  arrived, 4 hops, 54 MB more than when we set off
+       58.7 MB   1048 more  shape  kit mesh
+        2.2 MB     76 more  shape  Street paint
+        0.5 MB      8 more  shape  Side ladder
+        0.2 MB     23 more  shape  RoundedBox
+  most copies:
+     1048 more    58.7 MB  shape  kit mesh
+       76 more     2.2 MB  shape  Street paint
+       23 more     0.2 MB  shape  RoundedBox
+        8 more     0.5 MB  shape  Side ladder
+        8 more     0.0 MB  surface  Material.# (Instance)
+        7 more     0.0 MB  surface  Glow
+to middle: 378 m
+   1054 s  Palm Freeway           (300,0,-428)  ALL 2726 MB, town shapes 344 MB (0 late), game 625 MB, set aside 851, scripts 126, listed 845 MB, shapes 25832 = 740 MB, pictures 406 = 85 MB, surfaces 8282 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93789
+   1064 s  Loop 1                 (238,6,-391)  ALL 2733 MB, town shapes 362 MB (0 late), game 626 MB, set aside 867, scripts 138, listed 871 MB, shapes 26504 = 766 MB, pictures 406 = 85 MB, surfaces 8282 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 94799
+   1074 s  Route 9                (170,0,-360)  ALL 2735 MB, town shapes 352 MB (0 late), game 624 MB, set aside 867, scripts 139, listed 860 MB, shapes 26208 = 755 MB, pictures 406 = 85 MB, surfaces 8292 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93974
+   1084 s  Route 9                (171,0,-234)  ALL 2777 MB, town shapes 387 MB (0 late), game 628 MB, set aside 867, scripts 147, listed 875 MB, shapes 26463 = 770 MB, pictures 406 = 85 MB, surfaces 8292 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 91943
+  arrived, 2 hops, 17 MB more than when we set off
+       15.8 MB    291 more  shape  kit mesh
+        1.0 MB     31 more  shape  
+        0.6 MB     27 more  shape  Side ladder
+        0.3 MB      9 more  shape  Pine trunks
+        0.3 MB     15 more  shape  Street paint
+        0.3 MB     30 more  shape  RoundedBox
+  most copies:
+      291 more    15.8 MB  shape  kit mesh
+       31 more     1.0 MB  shape  
+       30 more     0.3 MB  shape  RoundedBox
+       27 more     0.6 MB  shape  Side ladder
+       15 more     0.3 MB  shape  Street paint
+        9 more     0.3 MB  shape  Pine trunks
+        8 more     0.0 MB  surface  Material.# (Instance)
+to north: 518 m
+   1090 s  Route 9                (171,0,-188)  ALL 2719 MB, town shapes 368 MB (0 late), game 625 MB, set aside 867, scripts 130, listed 862 MB, shapes 26219 = 757 MB, pictures 406 = 85 MB, surfaces 8298 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92704
+   1100 s  Route 9                (169,0,-121)  ALL 2728 MB, town shapes 414 MB (0 late), game 627 MB, set aside 867, scripts 133, listed 911 MB, shapes 27319 = 806 MB, pictures 406 = 85 MB, surfaces 8298 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92468
+   1110 s  Route 9                (171,0,-34)  ALL 2744 MB, town shapes 394 MB (0 late), game 625 MB, set aside 867, scripts 131, listed 896 MB, shapes 27039 = 791 MB, pictures 406 = 85 MB, surfaces 8305 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92999
+   1120 s  Loop 1                 (199,0,72)  ALL 2717 MB, town shapes 389 MB (0 late), game 626 MB, set aside 867, scripts 132, listed 879 MB, shapes 26665 = 774 MB, pictures 406 = 85 MB, surfaces 8311 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92231
+   1130 s  I-30                   (200,0,260)  ALL 2686 MB, town shapes 397 MB (0 late), game 625 MB, set aside 867, scripts 140, listed 884 MB, shapes 26626 = 779 MB, pictures 406 = 85 MB, surfaces 8311 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 92440
+  arrived, 2 hops, 0 MB more than when we set off
+        2.7 MB      4 more  shape  Parked cars
+        0.6 MB     15 more  shape  fitting mesh
+        0.5 MB     33 more  shape  
+        0.4 MB     24 more  shape  Street paint
+  most copies:
+       33 more     0.5 MB  shape  
+       24 more     0.4 MB  shape  Street paint
+       15 more     0.6 MB  shape  fitting mesh
+       13 more     0.1 MB  shape  RoundedBox
+       10 more     0.1 MB  shape  Pines
+        8 more     0.2 MB  shape  Pine trunks
+        6 more     0.1 MB  shape  Snow on the pines
+to west corner: 683 m
+   1133 s  The Stack              (200,0,291)  ALL 2723 MB, town shapes 371 MB (0 late), game 627 MB, set aside 867, scripts 141, listed 862 MB, shapes 26290 = 757 MB, pictures 406 = 85 MB, surfaces 8316 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 94758
+   1143 s  SR 75                  (64,0,290)  ALL 2684 MB, town shapes 377 MB (0 late), game 626 MB, set aside 867, scripts 134, listed 868 MB, shapes 26514 = 763 MB, pictures 406 = 85 MB, surfaces 8322 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 94483
+   1153 s  The Stack              (-152,0,297)  ALL 2676 MB, town shapes 337 MB (0 late), game 624 MB, set aside 867, scripts 143, listed 829 MB, shapes 25742 = 724 MB, pictures 406 = 85 MB, surfaces 8322 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93105
+   1163 s  The Stack              (-150,0,393)  ALL 2711 MB, town shapes 335 MB (0 late), game 626 MB, set aside 867, scripts 151, listed 828 MB, shapes 25700 = 723 MB, pictures 406 = 85 MB, surfaces 8322 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93878
+   1173 s  Pinecrest Pass         (-283,0,400)  ALL 2733 MB, town shapes 325 MB (0 late), game 624 MB, set aside 867, scripts 152, listed 814 MB, shapes 25513 = 710 MB, pictures 406 = 85 MB, surfaces 8322 = 19 MB, sounds 325 = 0 MB, moves 258 = 0 MB, objects 93593
+  arrived, 1 hops, -69 MB more than when we set off
+        1.7 MB     71 more  shape  
+        1.0 MB     35 more  shape  fitting mesh
+        0.2 MB      9 more  shape  lamp pattern
+  most copies:
+       71 more     1.7 MB  shape  
+       36 more     0.0 MB  sound  pipe
+       35 more     1.0 MB  shape  fitting mesh
+        9 more     0.2 MB  shape  lamp pattern
+        7 more     0.1 MB  shape  Pine trunks
+        6 more     0.1 MB  shape  Pines
+lap 5 done: ALL 2685 MB, game 630 MB, listed 792 MB, shapes 24942 = 687 MB, pictures 406 = 85 MB, surfaces 8322 = 19 MB, sounds 362 = 0 MB, moves 258 = 0 MB
+IN MEMORY, 2.62 GB, engine 630 of 867 MB, scripts 125 of 174 MB, graphics 0 MB, town shapes 299 of 575 MB
+  canvases 30 = 63 MB: Shadows by turns_#x#_Shadowmap 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, Grass map 512x512 depth 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 656x302 0.8, Corners softened_#x#_R#G#B#A#_UNorm_ 656x302 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8
+  pictures 368 = 210 MB: no name (kept twice) x64 19.6, AvenirNext-Bold (kept twice) x3 17.0, no name x7 14.1, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, skin_female_dark 2.7, skin_female 2.7, skin_male 2.7, paint 2.7, skin_male_dark 2.7, stucco_n x2 1.7, rock_n x2 1.7, siding_n x2 1.7, marble_n x2 1.7, shingle_n x2 1.7, sand_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, lashes 1.3, hair_bob# 1.3, hair_long# 1.3
+  shapes 24942 = 764 MB: kit mesh x18360 398.3, Body (kept twice) x55 101.1, Person_LOD# x36 33.1, Near x26 26.2, no name x2156 26.0, fitting mesh x765 17.0, Glass (kept twice) x55 16.3, Street paint x558 15.1, Pines (kept twice) x265 10.7, Snow on the pines (kept twice) x265 10.7, Grove # # x21 6.7, RoundedBox x770 6.6, Wheel_FL (kept twice) x54 6.2, Wheel_FR (kept twice) x54 6.2, Wheel_RL (kept twice) x54 6.2, Wheel_RR (kept twice) x54 6.2, ShibaInu (coat) 5.7, Rocks 4.4, Body x4 4.3, Interior (kept twice) x54 4.2, Parked cars x6 3.2, HeadLamps (kept twice) x49 3.0, Opt_bars_# x11 2.1, RoundedBox (kept twice) x47 1.9; 24942 hold something, 1304 MB if each takes whole 16 KB pages
+  sounds held open 362 = 32 MB: pipe x163 13.6, load_# x137 11.2, takeoff 2.8, start x6 1.3, horn_# x5 0.8, skid 0.6
+  things 93642, drawn 61095, solid 818, surfaces 8322, scripts 8610; counted in 75 ms
+more than at the start of the lap:
+        1.4 MB     39 more  shape  kit mesh
+  most copies:
+       39 more     1.4 MB  shape  kit mesh
+       36 more     0.0 MB  sound  pipe
+       24 more     0.0 MB  shape  
+       16 more     0.0 MB  surface  Material.# (Instance)
+       12 more     0.0 MB  surface  Glow
+        8 more     0.0 MB  surface  Eyes_Black (Instance)
+        8 more     0.0 MB  surface  Eyes_Pupil (Instance)
+        8 more     0.0 MB  surface  Eyes_White (Instance)
+        8 more     0.0 MB  surface  Black (Instance)
+        8 more     0.0 MB  surface  Main_Light (Instance)
+        8 more     0.0 MB  surface  Main (Instance)
+things:
+  most copies:
+       27 more     0.0 MB  thing  PocketPetWorld/Traffic/Joy Reyes/Body
+       27 more     0.0 MB  thing  PocketPetWorld/Traffic/Pavel Sorensen/Body
+       27 more     0.0 MB  thing  PocketPetWorld/Traffic/Anouk Lindqvist/Body
+most held: 915 MB, on the way to north at (168.82, 0.00, -122.03)
+town shapes: 299 of 575 MB held at the end, 0 fetched too late
+after a clean-up: ALL 2629 MB, listed 764 MB (was 792), shapes 24604 = 662 MB, pictures 406 = 85 MB, surfaces 7176 = 16 MB, sounds 361 = 0 MB, moves 241 = 0 MB, game 619 MB
+thrown out by the clean-up:
+        5.0 MB      4 more  shape  Body
+        2.4 MB     11 more  shape  Opt_bars_#
+        2.2 MB     16 more  shape  WF_#
+        2.2 MB     16 more  shape  WR_#
+        2.1 MB      8 more  shape  DF_#
+        1.8 MB     82 more  shape  kit mesh
+        1.3 MB     16 more  shape  Opt_exhaust_#
+        1.2 MB      8 more  shape  DR_#
+        1.2 MB     12 more  shape  Opt_seat_#
+        1.0 MB      4 more  shape  Fork
+        0.8 MB      4 more  shape  Wheel_R
+        0.8 MB      4 more  shape  Wheel_F
+        0.7 MB      4 more  shape  Opt_turbo_#
+        0.5 MB      4 more  shape  Shocks
+        0.4 MB      7 more  shape  Opt_body_#
+        0.4 MB      9 more  shape  Opt_intake_#
+        0.3 MB      8 more  shape  Opt_brakes_#
+        0.3 MB      1 more  shape  ShibaInu
+        0.3 MB      1 more  shape  Cube
+        0.2 MB      4 more  shape  Opt_nitro_#
+  most copies:
+       96 more     0.0 MB  shape  
+       82 more     1.8 MB  shape  kit mesh
+       60 more     0.2 MB  surface  Material.# (Instance)
+       37 more     0.1 MB  surface  Stripe
+       37 more     0.1 MB  surface  Paint
+       37 more     0.1 MB  surface  Disc
+       37 more     0.1 MB  surface  Tire
+       37 more     0.1 MB  surface  TailLens
+       37 more     0.1 MB  surface  Chrome
+       37 more     0.1 MB  surface  HeadBezel
+       37 more     0.1 MB  surface  Trim
+       37 more     0.1 MB  surface  Rim
