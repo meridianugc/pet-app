@@ -30,13 +30,13 @@ namespace PocketPet
                 bool green = g.Key.Item1 == lawn || g.Key.Item1 == grass; float y = g.Key.Item2 / 500f;
                 foreach (var r in l)
                 {
-                    if (r.width < 22 || r.height < 22) continue; var over = new List<(Rect, float)>(); int lines = 0; foreach (var (m, q, h) in all) if (h > y + 0.003f && h < y + 2 && q.Overlaps(r)) { if (q.width < 1.3f || q.height < 1.3f) lines++; else over.Add((q, h)); }
+                    if (r.width < 22 || r.height < 22 || !green && y < 0.005f) continue; /* the ground under all the streets isn't a square */ var over = new List<(Rect, float)>(); int lines = 0; foreach (var (m, q, h) in all) if (h > y + 0.003f && h < y + 2 && q.Overlaps(r)) { if (q.width < 1.3f || q.height < 1.3f) lines++; else over.Add((q, h)); }
                     Plain(r.xMin, r.yMin, r.xMax, r.yMax, g.Key.Item1, y, green, green || lines > 4 ? null : EuroTex.Dark.Contains(g.Key.Item1) ? EuroTex.Stone("#CFC4AE", 1.1f) : EuroTex.Stone("#857A6B", 1.1f)); yards[yards.Count - 1].Over = over; yards[yards.Count - 1].Auto = true;
                 }
             }
         }
         /// What it counts for when the things are shared out. The gardens behind the houses get by with little.
-        static int Cells(Plaza q) => q.Court ? 3 : Mathf.Min(300, q.Nx * q.Nz);
+        int Cells(Plaza q) => q.Court ? 2 : q.Auto && q.Green && !City.Contains(q.R.center) ? Mathf.Min(24, q.Nx * q.Nz) : Mathf.Min(300, q.Nx * q.Nz);
         /// In a hall: walls nearly all the way round.
         bool Indoors(float x, float z, float reach = 17) { int shut = 0; for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4 + 0.2f; for (float d = 1; d < reach; d += 1) if (L.Hit(new Vector2(L.W(0, 0, 0).x + x + Mathf.Cos(a) * d, L.W(0, 0, 0).z + z + Mathf.Sin(a) * d))) { shut++; break; } } return shut > 5; }
         protected virtual IEnumerator Dress() { yards.Clear(); Squares(); if (AutoYards) FindSquares(); return yards.Count > 0 ? DressYards() : Nothing(); }
@@ -56,7 +56,7 @@ namespace PocketPet
         }
 
         protected class Plaza { public Rect R; public Material M; public float Y; public bool Green, Stone; public Material Inlay; public float Px, Pz; public int Nx, Nz; public bool Auto, Court; public List<(Rect r, float y)> Over; }
-        protected readonly List<Plaza> yards = new List<Plaza>(); readonly List<(Rect r, float top)> dressed = new List<(Rect, float)>(); readonly List<Vector3> put = new List<Vector3>(); protected readonly List<Vector3> quiet = new List<Vector3>();
+        protected readonly List<Plaza> yards = new List<Plaza>(); readonly List<(Rect r, float top)> dressed = new List<(Rect, float)>(); readonly List<Vector3> put = new List<Vector3>(); protected readonly List<Vector3> quiet = new List<Vector3>(); readonly List<(Vector2 a, Vector2 b)> rails = new List<(Vector2, Vector2)>();
         /// How many things there may be on all the squares of one city together.
         protected virtual int Things => 340;
         /// Squares that have to stay empty: where a parade comes by, or something lands.
@@ -82,6 +82,7 @@ namespace PocketPet
             if (NearWay(x, z, r + 2.5f)) return false; var p = P(x, z); foreach (var (_, at, yaw) in L.Spots) { var d = p - at; d.y = 0; float far = d.magnitude; if (far > 20) continue; if (far < 4 + r) return false; var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; float ahead = Vector3.Dot(d, f); if (ahead > 0 && ahead < 11 && Mathf.Abs(Vector3.Dot(d, new Vector3(f.z, 0, -f.x))) < 1.3f + r) return false; }
             foreach (var d in Doors.Values) if (Flat2(d.Stand - p) < 4.5f + r) return false; foreach (var (_, d, _) in Counters) if (Flat2(d.Stand - p) < 4 + r) return false; foreach (var q in quiet) if (Flat2(q - p) < 2.6f + r) return false;
             foreach (var q in Parties) if (Grown(q.Walls, r + 1).Contains(new Vector2(p.x, p.z)) || Mathf.Abs(p.x - q.Mid.x) < q.W + 4 + r && Mathf.Abs(p.z - q.Mid.z) < q.D + 5 + r) return false; foreach (var c in Clear) if (Grown(c, r).Contains(new Vector2(x, z))) return false;
+            foreach (var (a, b) in rails) { var ab = b - a; var at = new Vector2(x, z); float t = Mathf.Clamp01(Vector2.Dot(at - a, ab) / Mathf.Max(0.01f, ab.sqrMagnitude)); if ((at - a - ab * t).magnitude < 3.4f + r) return false; }
             foreach (var (a, b) in Strolls) { var ab = b - a; ab.y = 0; var ap = p - a; ap.y = 0; float t = Mathf.Clamp01(Vector3.Dot(ap, ab) / Mathf.Max(0.01f, ab.sqrMagnitude)); if ((ap - ab * t).magnitude < 1.4f + r) return false; }
             foreach (var d in Rooftops.Decks) if (d.Y > Y + 1.8f && Grown(d.Area, r + 0.5f).Contains(new Vector2(p.x, p.z))) return false; foreach (var q in put) if (new Vector2(q.x - x, q.z - z).magnitude < q.y + r + 2.2f) return false; return true;
         }
@@ -97,7 +98,7 @@ namespace PocketPet
             int cellsLeft = 0; foreach (var q in yards) { if (q.Auto && q.Green) q.Court = Indoors(q.R.center.x, q.R.center.y, Mathf.Max(q.R.width, q.R.height) * 0.75f); cellsLeft += Cells(q); }
             foreach (int i in order)
             {
-                var q = yards[i]; int cellsHere = Cells(q), share = q.Auto ? Mathf.Max(3, Mathf.CeilToInt(left * 1.25f * cellsHere / Mathf.Max(1, cellsLeft))) : Mathf.Max(6, left * 2 / Mathf.Max(1, squares--)), here = 0, seed = (int)(YardHash(q.R.x + L.W(0, 0, 0).x, q.R.y) * 997); var cells = new List<(float rank, int a, int b)>(); for (int a = 0; a < q.Nx; a++) for (int b = 0; b < q.Nz; b++) { bool rim = a == 0 || b == 0 || a == q.Nx - 1 || b == q.Nz - 1; cells.Add((YardHash(a + seed, b * 1.7f) - (rim ? 0.25f : 0), a, b)); } cells.Sort((u, v) => u.rank.CompareTo(v.rank));
+                var q = yards[i]; int cellsHere = Cells(q), share = q.Auto ? q.Court ? 1 : Mathf.Clamp(Mathf.CeilToInt(left * 1.25f * cellsHere / Mathf.Max(1, cellsLeft)), 3, 8 + cellsHere / 3) : Mathf.Max(6, left * 2 / Mathf.Max(1, squares--)), here = 0, seed = (int)(YardHash(q.R.x + L.W(0, 0, 0).x, q.R.y) * 997); var cells = new List<(float rank, int a, int b)>(); for (int a = 0; a < q.Nx; a++) for (int b = 0; b < q.Nz; b++) { bool rim = a == 0 || b == 0 || a == q.Nx - 1 || b == q.Nz - 1; cells.Add((YardHash(a + seed, b * 1.7f) - (rim ? 0.25f : 0), a, b)); } cells.Sort((u, v) => u.rank.CompareTo(v.rank));
                 foreach (var (_, a, b) in cells)
                 {
                     if (left <= 0 || here >= share) break; bool rim = a == 0 || b == 0 || a == q.Nx - 1 || b == q.Nz - 1; float x = q.R.xMin + 2.5f + (a + 0.5f) * q.Px, z = q.R.yMin + 2.5f + (b + 0.5f) * q.Pz, yaw = a == 0 ? 90 : a == q.Nx - 1 ? 270 : b == 0 ? 0 : b == q.Nz - 1 ? 180 : ((a + b) & 3) * 90; int n = a * 3 + b * 5 + seed; float roll = YardHash(n * 0.37f, seed + 0.4f); if (!rim && roll > 0.84f) continue;
@@ -105,9 +106,9 @@ namespace PocketPet
                     float r = Wide(what); if (!Free(i, x, z, r, rim ? 1.5f : 2.3f)) { if (r < 1.3f) continue; what = q.Green ? 8 : 1; r = Wide(what); if (!Free(i, x, z, r, 1.5f)) continue; folks = false; }
                     put.Add(new Vector3(x, r, z)); Put(what, x, q.Y, z, yaw, n); if (folks) people -= what == 10 ? 4 : 2; left--; here++; if (left % 24 == 0) yield return null;
                 }
-                cellsLeft -= cellsHere;
+                cellsLeft -= cellsHere; if (AutoYards) Debug.Log($"square {q.R.xMin:0},{q.R.yMin:0} to {q.R.xMax:0},{q.R.yMax:0} at {q.Y:0.000}{(q.Court ? " court" : q.Green ? " lawn" : "")} {q.Nx * q.Nz} cells, share {share}, got {here}");
             }
-            foreach (var (r, _) in dressed) L.Solid(r); if (AutoYards && yards.Count < 40) foreach (var q in yards) Debug.Log($"square {q.R.xMin:0},{q.R.yMin:0} to {q.R.xMax:0},{q.R.yMax:0} at {q.Y:0.000}{(q.Green ? " lawn" : "")}"); Debug.Log("[PocketPet] " + Name + ": " + put.Count + " things on " + yards.Count + " squares"); yield return null;
+            foreach (var (r, _) in dressed) L.Solid(r); Debug.Log("[PocketPet] " + Name + ": " + put.Count + " things on " + yards.Count + " squares"); yield return null;
         }
         static float Wide(int what) => what switch { 0 => 2.1f, 1 => 1.3f, 2 => 1.5f, 3 => 1.7f, 4 => 0.8f, 5 => 1.8f, 6 => 1.3f, 7 => 1.6f, 8 => 1.7f, 9 => 0.7f, 10 => 1.9f, 11 => 1.2f, 12 => 1.6f, 13 => 1.7f, 14 => 2.4f, 15 => 1.6f, 16 => 1, 20 => 3.4f, 21 => 1.4f, 22 => 3, 23 => 2.2f, 24 => 1.8f, 25 => 2.2f, 26 => 1.4f, _ => 1.5f };
 

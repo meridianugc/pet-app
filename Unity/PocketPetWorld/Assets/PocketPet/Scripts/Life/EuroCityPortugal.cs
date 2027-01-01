@@ -67,7 +67,7 @@ namespace PocketPet
             K((x0 + x1) / 2, (z0 + z1) / 2).Ground(lioz, L.R(x0, z0, x1, z1), y, 0.6f); for (float z = z0 + each * 0.7f; z < z1 - each * 0.6f; z += each) for (float x = x0; x < x1 - 0.05f; x += 1.6f) { float e = Mathf.Min(x1, x + 1.6f); float S(float q) => z + Mathf.Sin(q * 0.62f) * 1.25f; var k = K((x + e) / 2, z); k.Face(pretaP, P(x, y + 0.014f, S(x) - 0.85f), P(x, y + 0.014f, S(x) + 0.85f), P(e, y + 0.014f, S(e) + 0.85f), P(e, y + 0.014f, S(e) - 0.85f), Vector2.one * 0.6f); }
         }
         /// A green cast-iron kiosk with a pointed hat: coffee, ginjinha, gossip.
-        protected override void YardKiosk(float x, float z, float yaw, string hex, string name) => Quiosque(x, z, yaw, hex, name);
+        protected override void YardKiosk(float x, float z, float yaw, string hex, string name) { if (telha == null) base.YardKiosk(x, z, yaw, hex, name); else Quiosque(x, z, yaw, hex, name); }
         protected void Quiosque(float x, float z, float yaw, string hex, string name)
         {
             var k = K(x, z); var m = M(hex, 0.5f); k.Cyl(m, P(x, 0, z), 1.5f, 1.05f, 8, false); k.Cyl(lioz, P(x, 1.05f, z), 1.72f, 0.07f, 8); for (int i = 0; i < 8; i++) { float a = (i + 0.5f) * Mathf.PI / 4; k.Tube(m, P(x + Mathf.Cos(a) * 1.42f, 1.1f, z + Mathf.Sin(a) * 1.42f), P(x + Mathf.Cos(a) * 1.42f, 2.7f, z + Mathf.Sin(a) * 1.42f), 0.05f, 5); } k.Cyl(warm, P(x, 1.12f, z), 0.7f, 1.5f, 8); Eave(k, m, P(x, 2.7f, z), 1.4f, 2.3f, 8, 0.3f); k.Cyl(m, P(x, 2.7f, z), 2.3f, 0.5f, 8, true, 0.5f, 1.2f); k.Cyl(m, P(x, 3.2f, z), 1.2f, 1.4f, 8, true, 0.5f, 0.1f); Ball(k, gilt, P(x, 4.7f, z), 0.13f, 8, 4); SolidPoly(x, z, 1.6f, 8, 0); var s = At(x, z, yaw); On(s, 0, 2.95f, -2.1f, name, "#F6E8C8", 2.4f, 0.34f);
