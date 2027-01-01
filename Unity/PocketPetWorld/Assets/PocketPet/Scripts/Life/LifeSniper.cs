@@ -1131,6 +1131,7 @@ namespace PocketPet
         void TakeContract()
         {
             if (contract != null) return;
+            if (trainLane == null && Save.dealOn && Time.time >= contractCool && TrainContract(Eye)) return;      // somebody on the next train (LifeEuroJobs.cs)
             if (!Save.dealOn) { Toast("Vic doesn't know you yet. Get his number in the Hustles app.", true); return; }
             if (Time.time < contractCool) { Toast("Vic: \"Give it a minute. I'll text you the next one.\""); return; }
             var eye = Eye;
@@ -1138,7 +1139,7 @@ namespace PocketPet
             var far = lanes.FindAll(l => ((l.a + l.b) / 2 - eye).magnitude > 45);
             if (far.Count == 0) far = lanes;
             if (far.Count == 0) { Toast("Vic: \"Nobody worth it out there right now. Try again soon.\""); return; }
-            var lane = far[Random.Range(0, far.Count)];
+            var lane = trainLane ?? far[Random.Range(0, far.Count)];
 
             // Who they are.
             var body = Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)];
@@ -1173,6 +1174,7 @@ namespace PocketPet
             contractPay = Mathf.RoundToInt((10000 + dist * 20) / 500f) * 500;
             contractUntil = Time.time + 240;
             Sfx("ui_confirmation_002", 0.5f);
+            if (trainLane != null) { w.S = trainLaneA ? 0 : w.Len; w.Dir = trainLaneA ? 1 : -1; w.Speed = Mathf.Clamp(w.Len / 80, 0.7f, 1.5f); contractPay = contractPay * 8 / 5; contractUntil = Time.time + 90; ZoneStart(); Toast("Vic: \"Doors are open. That's " + hitName + ", and a few who look the part. Ninety seconds.\""); return; }
             ZoneStart();
             Toast("Vic: \"" + hitName + ". Somewhere around " + lane.street + ", I marked the area in red. Photo's on your screen. You've got four minutes.\"");
         }
@@ -1251,7 +1253,7 @@ namespace PocketPet
 
         void ContractTick()
         {
-            ZoneTick();
+            ZoneTick(); TrainMarkTick();
             if (contract == null) return;
             if (contract.Body == null || contract.State == 5) { ContractFailed("They slipped away."); return; }
             if (Time.time > contractUntil) ContractFailed("Too slow. The client walked.");

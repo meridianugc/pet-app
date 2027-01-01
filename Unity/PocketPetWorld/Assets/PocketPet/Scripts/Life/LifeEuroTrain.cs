@@ -36,7 +36,7 @@ namespace PocketPet
             if (euroStand == null && !line.Open) euroStand = EuroStandUp(land, line);
             if (!EuroReady && !line.Open) { var clock = System.Diagnostics.Stopwatch.StartNew(); while (!EuroReady && clock.Elapsed.TotalMilliseconds < 3) { if (euroSteps != null) { if (!euroSteps.MoveNext()) euroSteps = null; } else if (!euroStand.Steps.MoveNext()) euroStand.Steps = null; } if (!EuroReady) return; }
             float dt = Time.deltaTime; euroTime += dt; EuroBeyondTick(line); EuroTripTick(dt); line = euroLine; if (line == null) return; if (skipFlight && euroCab != null) EuroCabOut(); if (EuroAboard && skipFlight && euroTrip == null && euroDo[euroTrain].Stop < 0) EuroSkip(line);
-            EuroCabTick(line, dt); HeronTick(line, dt);
+            EuroCabTick(line, dt); HeronTick(line, dt); TrainRunTick(dt);
             EuroMove(line, dt); if (!EuroAboard) EuroOutside(line); else EuroRide(line, dt);
             EuroGateTick(line, dt); EuroSounds(line); EuroFolkTick(line, dt); EuroOddTick(line, dt); EuroBoardTick(line); EuroButtons(line, dt); EuroCabLook(line);
         }
@@ -201,7 +201,7 @@ namespace PocketPet
             int left = Mathf.Max(1, Mathf.CeilToInt(euroLeft)); string text = euroTrip != null && euroTrip.Skip ? "Next stop   ·   " + to : to + "   ·   " + (left >= 60 ? left / 60 + " h " : "") + (left % 60) + " min   ·   " + Mathf.RoundToInt(d.V * 4.2f) + " km/h"; text = EuroCabText() ?? text; if (text != euroSign) { euroSign = text; ShowFlightUi(true, text); }
         }
 
-        void EuroStamp(string city) { EuroTubeTick(city); Haptics.Hit(0.2f); Save.Write(); }
+        void EuroStamp(string city) { EuroTubeTick(city); TrainPayDay(city); Haptics.Hit(0.2f); Save.Write(); }
 
         /// Straight to the platform at the other end; the clock goes on by what was left of the trip.
         void EuroSkip(EuroRail line)
@@ -256,7 +256,7 @@ namespace PocketPet
             var car = euroCars[euroTrain, euroCar]; EuroFolk near = null; float best = 2.1f * 2.1f; foreach (var f in euroFolk) { if (f.A == null || f.Train != euroTrain || f.Bar) continue; float d = (f.A.transform.position - me).sqrMagnitude; if (d < best) { best = d; near = f; } }
             if (euroCab != null) { if (!euroCab.Easing) JobButton("man-standing", EuroCabOut, 0); return; }
             if (EuroAtCab(line)) { JobButton("locomotive", EuroCabIn, 0, Hud.Gold); return; }
-            if (EuroOddButton()) return; if (HeronButton(line)) return;
+            if (TrainJobButton()) return; if (EuroOddButton()) return; if (HeronButton(line)) return;
             if (Town.TrainBar(car.Kind) && euroSeat < 0 && Mathf.Abs(euroLocal.z) < 3.5f && euroLocal.x < 0.75f)
             {
                 if (Time.time < euroBarAt) return; bool hungry = Save.needs[(int)Need.Hunger] < 70; int cost = hungry ? 7 : 3;

@@ -323,7 +323,7 @@ namespace PocketPet
 
         void ScreenBags(Workplace w)
         {
-            int stash = Stock();
+            int stash = Stock(); TradeXray();
             if (stash > 0 && Knows(Save.abroad)) Toast("They see your name and wave your bag past the x-ray.");
             else if (stash > 0 && UnityEngine.Random.value < 0.4f)
             {

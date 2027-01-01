@@ -51,7 +51,7 @@ namespace PocketPet
             var log = new System.Text.StringBuilder(); int bad = 0, shot = 1450; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "cross-report.txt"), log.ToString()); } void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "FAIL  ") + what); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; Save.minute = 11 * 60; Save.money = Mathf.Max(Save.money, 5000); Save.wanted = 0; var land = LandOf(EuroNet.Of(start).Land); Rig.Cam.enabled = false; yield return BuildLand(land, null); Rig.Cam.enabled = true; Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); Hud.Root.gameObject.SetActive(true);
             You.Place(land.Line.Stops[0].Front, land.Line.Stops[0].FrontYaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Snap(); Abroad.Stream(You.transform.position, true); yield return Until2(() => EuroReady, 120); Check("trains stand", EuroReady); Note($"{PerfLog.UsedGb:0.00} GB used in {start}");
-            string at = start; bool first = true;
+            string at = start; bool first = true, copSeen = false; copForce = 1; TradeBag[8] = 3;      // caviar without papers, and border police on every train
             foreach (var to in stops)
             {
                 var line = Abroad.Here?.Line; int stop = line == null ? -1 : EuroStopOf(line, at); if (stop < 0) { Check("there are rails in " + at, false); yield break; }
@@ -65,6 +65,7 @@ namespace PocketPet
                 while (euroTrip != null && time < 1200)
                 {
                     float dt = Time.unscaledDeltaTime; time += dt; if (dt > worst) { worst = dt; worstAt = time; } if (dt > 0.05f) over++; sum += dt; frames++;
+                    if (!copSeen && borderCop != null && Mathf.Abs(copZ - euroLocal.z) < 4) { copSeen = true; Rig.Yaw = Quaternion.LookRotation(borderCop.transform.position - You.transform.position).eulerAngles.y; Rig.Snap(); yield return snap("2814-border-police", 0.1f); HideDial(); yield return null; yield return snap("2815-hide-it", 0.3f); Hud.CloseModal(); if (Hud.Dial != null) Destroy(Hud.Dial.gameObject); HideIn(0); }
                     if (euroTrip.Gone > next * 64 && !euroTrip.Way.Dark(euroTrip.Gone) && pictures < 6) { float gone = euroTrip.Gone; Rig.Yaw = side.eulerAngles.y + (pictures % 2 == 0 ? 66 : -66) * (euroLocal.x > 0 ? 1 : -1); Rig.Pitch = 2; Rig.Snap(); pictures++; next = gone / 64 + 5.5f; var trip = euroTrip; yield return snap(shot++ + "-" + at.ToLower() + "-" + to.ToLower() + "-" + pictures, 0.1f); if (pictures == 3 && euroTrip == trip) { var eye = new Vector3(-60, 34, EuroCross.MidZ - 90); var mode = Rig.Mode; Rig.Mode = CameraRig.View.Scope; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(new Vector3(30, 0, EuroCross.MidZ + 20) - eye)); yield return snap(shot++ + "-" + at.ToLower() + "-" + to.ToLower() + "-outside", 0.1f); Rig.Mode = mode; Rig.Snap(); } yield return null; }
                     yield return null;
                 }
@@ -73,7 +74,7 @@ namespace PocketPet
                 yield return Until2(() => euroOpen[track] > 0.9f, 10); EuroStand(); yield return null; int c = euroCar, door = EuroSide(line, track, c, s); euroLocal = new Vector3(door * 1.1f, EuroRail.FloorY, Town.TrainDoorZ); euroLast = You.transform.position = euroCars[track, c].T.TransformPoint(euroLocal); var leave = Flat(euroCars[track, c].T.TransformDirection(new Vector3(door, 0, 0))); float walked = 0; while (EuroAboard && walked < 3) { walked += 0.06f; You.transform.position += leave.normalized * 0.06f; yield return null; }
                 Check("stepped off in " + to, !EuroAboard && Town.Walkable(You.transform.position)); CameraRig.ThirdPerson = true; Rig.Yaw = Mathf.Atan2(leave.x, leave.z) * Mathf.Rad2Deg; Rig.Snap(); yield return snap(shot++ + "-off-in-" + to.ToLower(), 1f); at = to; first = false;
             }
-            Note($"{PerfLog.UsedGb:0.00} GB used, {Abroad.MemMB} MB reserved at the end"); Note(bad == 0 ? "PASS" : "FAILED: " + bad);
+            Check("border police came down the aisle", copSeen); copForce = -1; Note($"{PerfLog.UsedGb:0.00} GB used, {Abroad.MemMB} MB reserved at the end"); Note(bad == 0 ? "PASS" : "FAILED: " + bad);
         }
     }
 }
