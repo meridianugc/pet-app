@@ -1,0 +1,192 @@
+2207 MB held to begin with
+PASS  homes in the list
+PASS  every home has its garage court: 19 courts
+longest court step 4.7 ms (Garage court 12 step 14)
+FAIL  walls with nothing to see: 2 of 33
+FAIL  walls that stick out past what you see: 1 (6 shapes could only be checked by their size)
+  NOTHING THERE  Garage court 3 at shore -3672,-731, 0.9 by 6.9 m
+  NOTHING THERE  Garage court 2 at shore -1309,133, 0.9 by 6.9 m
+  STICKS OUT 9.6 m  Garage court 2 at shore -1297,133, 0.9 by 12.8 m
+FAIL  walls with nothing to see: 18 of 219
+FAIL  walls that stick out past what you see: 8 (18 shapes could only be checked by their size)
+  NOTHING THERE  Garage court 4 at shore -733,1702, 0.9 by 6.9 m
+  NOTHING THERE  Garage court 4 at shore -721,1702, 0.9 by 12.8 m
+  STICKS OUT 1000014000.0 m  Garage court 4 at shore -730,1716, 9.1 by 5.5 m
+  NOTHING THERE  Garage court 6 at shore -1138,2897, 0.9 by 6.9 m
+  NOTHING THERE  Garage court 6 at shore -1150,2897, 0.9 by 12.8 m
+  NOTHING THERE  Garage court 6 at shore -1141,2884, 9.1 by 5.5 m
+  NOTHING THERE  Garage court 1 at shore -721,463, 6.9 by 0.9 m
+  STICKS OUT 1000014000.0 m  Garage court 1 at shore -721,475, 12.8 by 0.9 m
+  NOTHING THERE  Garage court 1 at shore -735,466, 5.5 by 9.1 m
+  NOTHING THERE  Garage court 5 at shore -1074,1222, 6.9 by 0.9 m
+  NOTHING THERE  Garage court 5 at shore -1088,1226, 5.5 by 9.1 m
+  NOTHING THERE  Garage court 14 at shore -1696,1454, 6.9 by 0.9 m
+  STICKS OUT 1000013000.0 m  Garage court 14 at shore -1696,1442, 12.8 by 0.9 m
+  NOTHING THERE  Garage court 14 at shore -1683,1451, 5.5 by 9.1 m
+  NOTHING THERE  Garage court 15 at shore -2254,1350, 6.9 by 0.9 m
+  STICKS OUT 9.6 m  Garage court 15 at shore -2254,1338, 12.8 by 0.9 m
+  NOTHING THERE  Garage court 16 at shore -1843,2490, 6.9 by 0.9 m
+  STICKS OUT 1000013000.0 m  Garage court 16 at shore -1843,2502, 12.8 by 0.9 m
+  NOTHING THERE  Garage court 16 at shore -1830,2491, 5.5 by 9.1 m
+  NOTHING THERE  Garage court 17 at shore -1843,3010, 6.9 by 0.9 m
+  STICKS OUT 9.6 m  Garage court 17 at shore -1843,3022, 12.8 by 0.9 m
+  NOTHING THERE  Garage court 19 at shore -2524,2780, 6.9 by 0.9 m
+  STICKS OUT 1000012000.0 m  Garage court 19 at shore -2524,2768, 12.8 by 0.9 m
+  NOTHING THERE  Garage court 19 at shore -2511,2777, 5.5 by 9.1 m
+  NOTHING THERE  Garage court 18 at shore -2689,2230, 6.9 by 0.9 m
+  STICKS OUT 10.1 m  Garage court 18 at shore -2689,2242, 12.8 by 0.9 m
+FAIL  walls with nothing to see: 3 of 46
+PASS  walls that stick out past what you see: 0 (0 shapes could only be checked by their size)
+  NOTHING THERE  Garage court 7 at shore -3294,1438, 0.9 by 6.9 m
+  NOTHING THERE  Garage court 7 at shore -3282,1438, 0.9 by 12.8 m
+  NOTHING THERE  Garage court 8 at shore -5285,1803, 0.9 by 6.9 m
+FAIL  walls with nothing to see: 3 of 69
+FAIL  walls that stick out past what you see: 3 (18 shapes could only be checked by their size)
+  NOTHING THERE  Garage court 9 at shore -735,6538, 0.9 by 6.9 m
+  STICKS OUT 10.1 m  Garage court 9 at shore -723,6538, 0.9 by 12.8 m
+  NOTHING THERE  Garage court 11 at shore 142,9226, 6.9 by 0.9 m
+  STICKS OUT 9.1 m  Garage court 11 at shore 142,9238, 12.8 by 0.9 m
+  NOTHING THERE  Garage court 10 at shore -773,8716, 6.9 by 0.9 m
+  STICKS OUT 10.1 m  Garage court 10 at shore -773,8704, 12.8 by 0.9 m
+FAIL  walls with nothing to see: 2 of 44
+FAIL  walls that stick out past what you see: 1 (0 shapes could only be checked by their size)
+  NOTHING THERE  Garage court 13 at shore -4139,8115, 2.5 by 2.5 m
+  STICKS OUT 2.0 m  Garage court 12 at shore -5186,5591, 6.9 by 0.9 m
+  NOTHING THERE  Garage court 12 at shore -5200,5592, 2.5 by 2.5 m
+place-west1-left: draws 2051, triangles 839140, 2300 MB held
+place-west1-right: draws 970, triangles 458130, 2159 MB held
+place-west1-front: draws 1399, triangles 649326, 2105 MB held
+PASS  west1 nobody lives there
+PASS  west1 not without the money
+FAIL  west1 its front door is there
+PASS  west1 you can stand at the door
+PASS  west1 bought: $500
+FAIL  west1 garage stands: none
+1-01-b-court: draws 1825, triangles 733754, 2110 MB held
+1-01-c-garden: draws 1771, triangles 688014, 2096 MB held
+PASS  west1 way through the court is open
+PASS  west1 rooms: 28 things
+PASS  west1 down is open
+PASS  west1 to the vault
+FAIL  west1 back up the stairs
+PASS  west1 to the hideout
+PASS  west1 out at its own door: 0.0 m from it
+PASS  west1 can't walk in on the guests
+place-west2-left: draws 2688, triangles 1212813, 2370 MB held
+place-west2-right: draws 2439, triangles 1150527, 2317 MB held
+place-west2-front: draws 2584, triangles 1204313, 2286 MB held
+PASS  west2 nobody lives there
+PASS  west2 not without the money
+FAIL  west2 its front door is there
+PASS  west2 you can stand at the door
+PASS  west2 bought: $500
+FAIL  west2 garage stands: none
+1-02-b-court: draws 2892, triangles 1312131, 2268 MB held
+1-02-c-garden: draws 2812, triangles 1288808, 2253 MB held
+PASS  west2 way through the court is open
+PASS  west2 rooms: 28 things
+PASS  west2 down is open
+PASS  west2 to the vault
+FAIL  west2 back up the stairs
+PASS  west2 to the hideout
+PASS  west2 out at its own door: 0.0 m from it
+PASS  west2 can't walk in on the guests
+place-west3-left: draws 892, triangles 682181, 2287 MB held
+place-west3-right: draws 947, triangles 689131, 2230 MB held
+place-west3-front: draws 823, triangles 693072, 2207 MB held
+PASS  west3 nobody lives there
+PASS  west3 not without the money
+FAIL  west3 its front door is there
+PASS  west3 you can stand at the door
+PASS  west3 bought: $500
+FAIL  west3 garage stands: none
+1-03-b-court: draws 1205, triangles 947478, 2206 MB held
+1-03-c-garden: draws 969, triangles 759022, 2206 MB held
+PASS  west3 way through the court is open
+PASS  west3 rooms: 28 things
+PASS  west3 down is open
+PASS  west3 to the vault
+FAIL  west3 back up the stairs
+PASS  west3 to the hideout
+PASS  west3 out at its own door: 0.0 m from it
+PASS  west3 can't walk in on the guests
+place-west4-left: draws 1827, triangles 1060931, 2437 MB held
+place-west4-right: draws 1988, triangles 1193297, 2364 MB held
+place-west4-front: draws 2044, triangles 1223582, 2302 MB held
+PASS  west4 nobody lives there
+PASS  west4 not without the money
+FAIL  west4 its front door is there
+PASS  west4 you can stand at the door
+PASS  west4 bought: $500
+FAIL  west4 garage stands: none
+1-04-b-court: draws 2381, triangles 1368306, 2348 MB held
+1-04-c-garden: draws 2235, triangles 1258585, 2328 MB held
+PASS  west4 way through the court is open
+PASS  west4 rooms: 28 things
+PASS  west4 down is open
+PASS  west4 to the vault
+FAIL  west4 back up the stairs
+PASS  west4 to the hideout
+PASS  west4 out at its own door: 0.0 m from it
+PASS  west4 can't walk in on the guests
+place-west5-left: draws 489, triangles 305618, 2542 MB held
+place-west5-right: draws 866, triangles 477814, 2479 MB held
+place-west5-front: draws 485, triangles 290248, 2474 MB held
+PASS  west5 nobody lives there
+PASS  west5 not without the money
+FAIL  west5 its front door is there
+PASS  west5 you can stand at the door
+PASS  west5 bought: $500
+FAIL  west5 garage stands: none
+1-05-b-court: draws 641, triangles 353886, 2473 MB held
+1-05-c-garden: draws 488, triangles 268361, 2473 MB held
+PASS  west5 way through the court is open
+PASS  west5 rooms: 28 things
+PASS  west5 down is open
+PASS  west5 to the vault
+FAIL  west5 back up the stairs
+PASS  west5 to the hideout
+PASS  west5 out at its own door: 0.0 m from it
+PASS  west5 can't walk in on the guests
+place-west6-left: draws 2151, triangles 1142239, 2513 MB held
+place-west6-right: draws 2460, triangles 1268830, 2452 MB held
+place-west6-front: draws 2543, triangles 1362563, 2434 MB held
+PASS  west6 nobody lives there
+PASS  west6 not without the money
+FAIL  west6 its front door is there
+PASS  west6 you can stand at the door
+PASS  west6 bought: $500
+FAIL  west6 garage stands: none
+1-06-b-court: draws 2468, triangles 1331960, 2402 MB held
+1-06-c-garden: draws 2384, triangles 1329693, 2380 MB held
+PASS  west6 way through the court is open
+PASS  west6 rooms: 28 things
+PASS  west6 down is open
+PASS  west6 to the vault
+FAIL  west6 back up the stairs
+PASS  west6 to the hideout
+PASS  west6 out at its own door: 0.0 m from it
+PASS  west6 can't walk in on the guests
+place-west7-left: draws 1177, triangles 588071, 2497 MB held
+place-west7-right: draws 1787, triangles 886143, 2477 MB held
+place-west7-front: draws 1605, triangles 841611, 2437 MB held
+PASS  west7 nobody lives there
+PASS  west7 not without the money
+FAIL  west7 its front door is there
+PASS  west7 you can stand at the door
+PASS  west7 bought: $500
+FAIL  west7 garage stands: none
+1-07-b-court: draws 1243, triangles 669350, 2423 MB held
+1-07-c-garden: draws 1270, triangles 697779, 2407 MB held
+PASS  west7 way through the court is open
+PASS  west7 rooms: 28 things
+PASS  west7 down is open
+PASS  west7 to the vault
+FAIL  west7 back up the stairs
+PASS  west7 to the hideout
+PASS  west7 out at its own door: 0.0 m from it
+PASS  west7 can't walk in on the guests
+PASS  rent comes in the morning: $141010
+with dirty cash: not bought (dealing off: True), dirty left 475010
+2544 MB held at the end
+no errors
