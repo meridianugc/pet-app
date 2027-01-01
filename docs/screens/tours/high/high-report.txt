@@ -1,0 +1,28 @@
+PASS  the bong is out beside the couch
+INFO  couch seat (3.00, 0.00, 0.62), table (3.43, 0.00, 1.24)
+PASS  it can be reached
+INFO  the big button says: Smoke the bong
+PASS  one press, no list  (Smoke the bong)
+PASS  nothing lies over the button
+PASS  it starts
+FAIL  the hands reach what they hold all through  (23.9 cm short at worst, at 3.6 s)
+PASS  it ends by itself
+PASS  high now  (0.82)
+PASS  everything is back on the table
+PASS  the view is yours again
+PASS  stopped half way: it's all put back
+PASS  and you're no higher
+PASS  own eyes before
+PASS  seen from outside while smoking
+PASS  still from outside just after
+PASS  own eyes again after
+PASS  the hand drinks
+PASS  one drink shows  (0.42)
+INFO  sober: leans 0 degrees, 0 stumbles in 9 s standing (moved 0.0 m), 0.0 m off a straight line in 7 s
+PASS  sober: straight and steady
+INFO  one: leans 12 degrees, 2 stumbles in 9 s standing (moved 0.1 m), 2.5 m off a straight line in 7 s
+INFO  two: leans 15 degrees, 2 stumbles in 9 s standing (moved 0.0 m), 1.2 m off a straight line in 7 s
+INFO  four: leans 11 degrees, 2 stumbles in 9 s standing (moved 0.1 m), 3.1 m off a straight line in 7 s
+PASS  four drinks: you can't walk straight
+PASS  it all wears off
+1 FAILED
