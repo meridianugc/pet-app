@@ -1,10 +1,9 @@
 zurich: reading the shapes; fences 8496 m, walls cut to their outline: 0
 zurich: 48776 shapes, 49759k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 27 s
+  rules known after 34 s
   edges tried: 108806 on foot, 108806 by car
-FAIL  zurich, on foot: 1 spots, about 1 m, where nothing you can see stops you
-  1.0 m at (-7394.3, -20559.3), x -7395..-7394 z -20560..-20559, by box [-7400.0,-22400.0 6.0x2272.0]
+PASS  zurich, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 42 pieces over 300 m2
     9295 m2, x -6693..-6603 z -20976..-20872, one spot (-6693, -20975)
     8339 m2, x -6819..-6739 z -20976..-20872, one spot (-6818, -20976)
@@ -48,8 +47,7 @@ FAIL  zurich, on foot: 1 spots, about 1 m, where nothing you can see stops you
     3310 m2, x -6271..-6211 z -20732..-20677, one spot (-6271, -20731)
     3104 m2, x -6048..-5984 z -20824..-20775, one spot (-6047, -20824)
     2997 m2, x -6270..-6212 z -20825..-20774, one spot (-6270, -20825)
-FAIL  zurich, by car: 1 spots, about 1 m, where nothing you can see stops you
-  1.0 m at (-7394.3, -20559.3), x -7395..-7394 z -20560..-20559, by box [-7400.0,-22400.0 6.0x2272.0]
+PASS  zurich, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 42 pieces over 300 m2
     9295 m2, x -6693..-6603 z -20976..-20872, one spot (-6693, -20975)
     8339 m2, x -6819..-6739 z -20976..-20872, one spot (-6818, -20976)
@@ -94,7 +92,5 @@ FAIL  zurich, by car: 1 spots, about 1 m, where nothing you can see stops you
     3104 m2, x -6048..-5984 z -20824..-20775, one spot (-6047, -20824)
     2997 m2, x -6270..-6212 z -20825..-20774, one spot (-6270, -20825)
 PASS  zurich, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
