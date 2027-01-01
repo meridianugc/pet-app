@@ -71,7 +71,7 @@ namespace PocketPet
             if (gone == Vector3.zero) Check("somewhere to slip away to", false, "none");
             else
             {
-                searches = blindShots = 0; nadeNext = pushNext = Time.time + 999; firedAt = -99; Stand(gone, 90); gunOut = true; crouched = true; float t0 = Time.time, foundAt = -1; int fooled = 0, asked = 0;
+                searches = blindShots = 0; nadeNext = pushNext = Time.time + 999; firedAt = -99; Stand(gone, 90); gunOut = true; crouched = true; foreach (var f in foes) { f.KnownAt = Time.time - 1; f.Known = old; } float t0 = Time.time, foundAt = -1; int fooled = 0, asked = 0;
                 while (Time.time - t0 < 45 && foundAt < 0) { Hold(); firedAt = -99; crouched = true; yield return null; float t = Time.time - t0; if (t > 1.5f && t < 4) foreach (var f in foes) if (f.Active) { asked++; if (Flat(f.Known - old).magnitude < 5) fooled++; } if (t > 6) foreach (var f in foes) if (f.Active && f.Saw) foundAt = t; if (t > 9 && t < 9.1f) yield return Still("3360-looking-for-you"); }
                 Check("they don't know you moved", asked > 0 && fooled > asked * 0.6f, fooled + " of " + asked); Check("they shoot at where you were", blindShots > 0, blindShots + " shots"); Check("then they come looking", searches > 0, searches + " of them"); Note("INFO  found you after " + (foundAt < 0 ? "more than 45" : foundAt.ToString("0")) + " s");
             }
@@ -80,14 +80,14 @@ namespace PocketPet
             // ---------- The West: a street in Los Angeles, a slope in Breckenridge ----------
             var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
             Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
-            foreach (var (name, x, z, picture) in new[] { ("los-angeles", -1189.5f, 2120f, 3365), ("breckenridge", -4170f, 8009f, 3370) })
+            foreach (var (name, x, z, picture) in new[] { ("los-angeles", -1189.5f, 2120f, 3365), ("breckenridge", -4170f, 8009f, 3370), ("ski-slope", -4196f, 7690f, 3375) })
             {
                 var at = West.W(x, 0, z); at.y = Abroad.Level(at.x, at.z, 400); Abroad.Feet = at.y; for (int k = 0; k < 60 && !WalkableHere(at); k++) { at = West.W(x + k % 8 - 4, 0, z + k / 8 * 2); at.y = Abroad.Level(at.x, at.z, 400); }
                 Stand(at, 0); yield return Play(4); gunOut = true; yield return Play(1); var best = Vector3.forward; float room = -1;
                 for (int a = 0; a < 360; a += 30) { var w = Quaternion.Euler(0, a, 0) * Vector3.forward; int free = 0; for (float m = 4; m < 36; m += 2) { var q = at + w * m; q.y = PocketPet.Town.GroundY(q.x, q.z, at.y); if (!WalkableHere(q)) break; free++; } if (free > room) { room = free; best = w; } }
                 Stand(at, Quaternion.LookRotation(best).eulerAngles.y); gunOut = true; yield return Play(1); Team(at + best * Mathf.Min(24, room * 2), best, 5, name == "breckenridge" ? Manner.Street : Manner.Jacks);
                 float low = 999, high = -999; foreach (var f in foes) { low = Mathf.Min(low, f.Pos.y); high = Mathf.Max(high, f.Pos.y); } Note("INFO  " + name + ": you stand at " + YouAt.y.ToString("0.0") + " m, they at " + low.ToString("0.0") + " to " + high.ToString("0.0") + ", open for " + room * 2 + " m, map boxes " + FightMap.Count);
-                yield return Fight(name, picture, 24, 0); float off = 0; foreach (var f in foes) if (f.Active) off = Mathf.Max(off, Mathf.Abs(EyeOf(f.Pos).y - f.Pos.y - 1.55f)); Check(name + ": they look and shoot from their own height", off < 0.3f, off.ToString("0.00") + " m off"); ClearFoes(); yield return Play(0.5f);
+                yield return Fight(name, picture, 24, 0); if (name != "ski-slope") { var near = new List<FightMap.Face>(); FightMap.Faces(YouAt, 20, near); Check(name + ": there are things to hide behind", near.Count > 4, near.Count + " sides"); } float off = 0; foreach (var f in foes) if (f.Active) off = Mathf.Max(off, Mathf.Abs(EyeOf(f.Pos).y - f.Pos.y - 1.55f)); Check(name + ": they look and shoot from their own height", off < 0.3f, off.ToString("0.00") + " m off"); ClearFoes(); yield return Play(0.5f);
             }
 
             Application.logMessageReceived -= hook; foreach (var e in errors) Note("ERROR " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL PASS" : bad + " FAILED");

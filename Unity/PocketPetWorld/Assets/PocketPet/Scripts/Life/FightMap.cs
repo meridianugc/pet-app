@@ -92,10 +92,23 @@ namespace PocketPet
         static void Build(Vector3 me, float groundY, bool town)
         {
             On = true; version++; step = 1; low = null; Measured = 0;
-            center = probe = new Vector3(Mathf.Round(me.x), 0, Mathf.Round(me.z)); ground = groundY; nextProbe = 0; hills = !town && Exact == null && me.z < -5000;
+            center = probe = new Vector3(Mathf.Round(me.x), 0, Mathf.Round(me.z)); ground = groundY; nextProbe = 0; hills = Exact == null && me.z < -5000;
             boxes.Clear(); windows.Clear();
             var area = new Rect(center.x - 60, center.z - 60, 120, 120);
-            if (town && Town.I != null)
+            var land = town && hills ? Abroad.At(new Vector2(me.x, me.z)) : null;
+            if (land != null)
+            {
+                // Another country or the West: its own walls, each on its own piece of ground. Some only stand between two heights.
+                for (int i = 0; i < land.Solids.Count; i++)
+                {
+                    var r = land.Solids[i]; if (!r.Overlaps(area)) continue;
+                    float at = Town.GroundY(r.center.x, r.center.y, ground), side = Mathf.Min(r.width, r.height), top = side < 0.8f ? 3.2f : Tall;
+                    if (i < land.Tall.Count && land.Tall[i].y < 1e5f) { if (land.Tall[i].y < at + 0.3f || land.Tall[i].x > at + 2) continue; top = land.Tall[i].y - at; }
+                    boxes.Add(new Box { R = r, Top = tops.TryGetValue(r, out float seen) ? seen : top, Base = at - ground, Post = Mathf.Max(r.width, r.height) < 0.8f });
+                }
+                foreach (var w in Town.I.Windows) if (w.Shop != null && area.Contains(new Vector2(w.Shop.position.x, w.Shop.position.z))) windows.Add(w);
+            }
+            else if (town && Town.I != null)
             {
                 foreach (var r in Town.I.Solids)
                 {
