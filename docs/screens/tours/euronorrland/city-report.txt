@@ -1,0 +1,25 @@
+Norrland built, 2.21 GB used
+    10 of 10 doors, counters and map spots can be reached
+ok    three cars in front of the tents after 1 s
+ok    The ice podium can be reached
+ok    A hole in the ice can be reached
+ok    Spiked tires can be reached
+ok    Våfflor can be reached
+ok    The fire in the lavvu can be reached
+ok    Race control can be reached
+ok    on the start line, 8 notes
+    310 m: right 4
+    415 m: right 3 long
+    525 m: right 5
+    1241 m: crest
+    1811 m: crest
+    1918 m: right 4
+    2148 m: right 4
+    2300 m: right 4
+ok    the stage in 1:14.099, gold at 1:22.308, medal 3, paid $6000
+ok    the notes came up
+ok    driven back to the tents
+ok    5 on the ice after 3 s
+ok    the race: 179 s, 0 s stuck, place 1, 27 degrees sideways
+ok    grip on the lake 0.34 bare, 0.62 with spikes
+ALL PASS
