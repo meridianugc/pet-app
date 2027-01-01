@@ -21,14 +21,14 @@ namespace PocketPet
         void WestRideFrame(WestRide r, float run)
         {
             r.Run = run; r.Place(run); var car = r.Cars[0]; var seat = car.TransformPoint(r.Seat); SitHere(seat, car.rotation); Abroad.Feet = seat.y; float fast = r.Speed(run), air = run > r.Top ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(9, 15, fast)) : 0;
-            if (You.Hands != null) You.Hands.At = car.TransformPoint(r.Seat + new Vector3(0, Mathf.Lerp(0.3f, 1.25f, air), Mathf.Lerp(0.62f, 0.4f, air))); var cam = Rig.Cam; Vector3 eye, look, head;
-            if (r.Swing > 0) { eye = car.TransformPoint(r.Seat + new Vector3(0, 0.78f, 0.2f)); look = eye + car.forward * 10 + Vector3.down * 1.6f; head = Vector3.Slerp(Vector3.up, car.up, 0.6f); } else if (r.Tower > 0) { eye = car.TransformPoint(r.Seat + new Vector3(0, 0.78f, 0.28f)); look = eye + car.forward * 10 + Vector3.down * 3.2f; head = Vector3.up; } else { r.Rail.Eye(run, out eye, out look, out head, -0.5f, r.Eye); eye = r.Root.TransformPoint(eye); look = r.Root.TransformPoint(look); head = r.Root.TransformDirection(head); }
+            if (You.Hands != null) You.Hands.At = car.TransformPoint(r.Seat + new Vector3(0, Mathf.Lerp(0.3f, 0.98f, air), Mathf.Lerp(0.62f, 0.72f, air))); var cam = Rig.Cam; Vector3 eye, look, head;
+            if (r.Swing > 0) { eye = car.TransformPoint(r.Seat + new Vector3(0, 0.78f, 0.2f)); look = eye + car.forward * 10 + Vector3.down * 1.6f; head = Vector3.Slerp(Vector3.up, car.up, 0.6f); } else if (r.Tower > 0) { eye = car.TransformPoint(r.Seat + new Vector3(0, 0.78f, 0.28f)); look = eye + car.forward * 10 + Vector3.down * 3.2f; head = Vector3.up; } else { r.Rail.Eye(run, out eye, out look, out head, -r.Ahead, r.Eye); eye = r.Root.TransformPoint(eye); look = r.Root.TransformPoint(look); head = r.Root.TransformDirection(head); }
             cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye, head)); cam.fieldOfView = 66 + Mathf.InverseLerp(5, 26, fast) * 12; Rig.Focus = car.position;
         }
 
         IEnumerator WestRideGo(WestRide r)
         {
-            if (palmBusy || r.Root == null || r.Cars.Count == 0) yield break; BeginPalmGame(); Spend(r.Price, r.Name); Sfx("jingle_money", 0.4f); westRiding = r; r.Ridden = true; You.Drive(Vector3.zero); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; float near = Rig.Cam.nearClipPlane; Rig.Cam.nearClipPlane = 0.1f; float run = 0, end = r.Length; bool over = false;
+            if (palmBusy || r.Root == null || r.Cars.Count == 0) yield break; BeginPalmGame(); Spend(r.Price, r.Name); Sfx("jingle_money", 0.4f); westRiding = r; r.Ridden = true; You.Drive(Vector3.zero); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; float near = Rig.Cam.nearClipPlane; Rig.Cam.nearClipPlane = 0.25f; float run = 0, end = r.Length; bool over = false;
             if (You.Hands != null) You.Hands.Set(PocketPet.Gesture.Kind.Rail, r.Cars[0].position + Vector3.up, false);
             while (run < end - 0.1f && r.Root != null)
             {

@@ -7,7 +7,7 @@ namespace PocketPet
     /// A ride out West that runs by itself with other people on it, and takes you along when you walk in at its gate (LifeWestRides.cs).
     public class WestRide
     {
-        public string Name; public int Price = 12; public RailCurve Rail; public Transform Root; public Vector3 Gate, Exit, Seat = new Vector3(-0.31f, 0.78f, 0.3f); public float Gap = 2.8f, Eye = 1.62f; public List<Transform> Cars = new List<Transform>(); public bool Ridden, Wet; public float Run;
+        public string Name; public int Price = 12; public RailCurve Rail; public Transform Root; public Vector3 Gate, Exit, Seat = new Vector3(-0.31f, 0.78f, 0.3f); public float Gap = 2.8f, Eye = 1.62f, Ahead = 0.2f; public List<Transform> Cars = new List<Transform>(); public bool Ridden, Wet; public float Run;
         /// A drop tower has no rails: how high its ring goes.
         public float Tower; public Vector3 Foot; public const float Low = 1.3f, Brake = 16, Fall = 8.8f, UpTime = 14, Hold = 3.2f;
         /// A swing ride: how long it turns, its foot in Foot, its turning crown, and every chair in Cars.

@@ -34,7 +34,7 @@ namespace PocketPet
                 Vector3 gate = RideSpot(ride, ride.Gate), exit = RideSpot(ride, ride.Exit); Abroad.Feet = Abroad.Level(exit.x, exit.z, exit.y); if (!Town.Walkable(new Vector3(exit.x, 0, exit.z))) note($"FAIL  {name}: you step off into something");
                 // On foot over every open square from where you step off, until the gate and the way in have both been reached.
                 const float cell = 0.4f; var seen = new HashSet<(int, int)>(); var line = new Queue<(int, int, float)>(); line.Enqueue((0, 0, Abroad.Feet)); seen.Add((0, 0)); var start = West.W(from.x, T, from.y); bool toGate = false, toStreet = name == "PACIFIC PLUNGE"; float nearest = 999; int looked = 0;
-                while (line.Count > 0 && !(toGate && toStreet) && looked < 600000)
+                while (line.Count > 0 && !(toGate && toStreet) && looked < 1400000)
                 {
                     var (cx, cz, h) = line.Dequeue(); looked++; if (looked % 4000 == 0) yield return null; var p = new Vector3(exit.x + cx * cell, 0, exit.z + cz * cell); float g = new Vector2(p.x - gate.x, p.z - gate.z).magnitude; if (g < 0.8f) toGate = true; nearest = Mathf.Min(nearest, new Vector2(p.x - start.x, p.z - start.z).magnitude); if (nearest < 3) toStreet = true;
                     foreach (var (ox, oz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) { var n = (cx + ox, cz + oz); if (seen.Contains(n)) continue; var q = new Vector3(p.x + ox * cell, 0, p.z + oz * cell); Abroad.Feet = h; if (!Town.Walkable(q) || !Abroad.StepsTo(p, q, h)) continue; seen.Add(n); line.Enqueue((n.Item1, n.Item2, Abroad.Level(q.x, q.z, h))); }
