@@ -10,13 +10,14 @@ namespace PocketPet
     [DefaultExecutionOrder(60)]
     public class Gesture : MonoBehaviour
     {
-        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim, Film, Watch, Tie, Wave, HoldLeft, HoldRight, Push, Strum, Cup, Clap, Preach }
+        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim, Film, Watch, Tie, Wave, HoldLeft, HoldRight, Push, Strum, Cup, Clap, Preach, Drink }
 
         public Kind Now { get; private set; }
         /// Where the hands go (a keyboard, a counter, a door, the other person's hand). Null = in front of you.
         public Vector3? At;
         /// One-shot button press, layered over anything else.
         Vector3? pressAt; float pressT = -1;
+        Transform glass; float drinkT = -1;
 
         Transform hips, torso, head, neck, uaL, uaR, laL, laR, fistL, fistR;
         bool found; Avatar who;
@@ -84,9 +85,9 @@ namespace PocketPet
             if (Now == Kind.None && k <= 0.001f && pressT < 0) { if (propL != null || propR != null) DropProps(); return; }
             if (!found || torso == null || fistR == null) { Find(); if (!found) return; }
             float dt = Time.deltaTime;
-            if (Now != Kind.None) { if (shown != Now) { k = Mathf.Min(k, 0.3f); shown = Now; Props(); } k = Mathf.Min(1, k + dt * 3.2f); }
+            if (Now != Kind.None) { if (shown != Now) { k = Mathf.Min(k, 0.3f); shown = Now; drinkT = -1; Props(); } k = Mathf.Min(1, k + dt * 3.2f); }
             else if (propL != null || propR != null) DropProps();
-            else { k = Mathf.Max(0, k - dt * 3.5f); if (k <= 0.001f) { if (shown == Kind.Film && who != null) { who.Grip(0, 0); who.Grip(1, 0); } shown = Kind.None; } }
+            else { k = Mathf.Max(0, k - dt * 3.5f); if (k <= 0.001f) { if (shown == Kind.Drink && who != null) { who.Gape = 0; who.Grip(1, 0); } if (shown == Kind.Film && who != null) { who.Grip(0, 0); who.Grip(1, 0); } shown = Kind.None; } }
             float w = Mathf.SmoothStep(0, 1, k);
             var up = transform.up; var fwd = transform.forward; var right = transform.right;
             var chest = torso.position;
@@ -321,6 +322,21 @@ namespace PocketPet
                         var mouth = (head != null ? head.position : chest + up * 0.3f) + fwd * 0.12f - up * 0.06f;
                         Reach(uaR, laR, fistR, Vector3.Lerp(low, mouth, lift), chest + right * 0.5f - up * 0.6f, w);
                         Look(-6 + lift * 16, 0, w);
+                        break;
+                    }
+                    case Kind.Drink:
+                    {
+                        // Up to the lips, head back while it goes down, and a breath after.
+                        drinkT = drinkT < 0 ? 0 : drinkT + dt; float d = drinkT % 3.6f;
+                        float lift = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.15f, 0.85f, d)) - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.6f, 3.3f, d)), tip = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.8f, 1.3f, d)) - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.35f, 2.7f, d));
+                        who ??= GetComponent<Avatar>(); var was = head != null ? head.rotation : Quaternion.identity; Look(-5 * (1 - lift) + 20 * tip, 0, w);
+                        var on = head != null ? head.rotation * Quaternion.Inverse(was) * transform.rotation : transform.rotation; var lips = (head != null ? head.position : chest + up * 0.3f) + on * new Vector3(0, 0.022f, 0.118f);
+                        if (glass == null || glass.parent != fistR) { glass = null; foreach (Transform x in fistR) if (x.name.StartsWith("Prop ")) glass = x; }
+                        float tall = glass != null ? BarGlass.Tall(glass) : 0.1f, over = Mathf.Lerp(4, 52, lift * 0.25f + tip * 0.75f); var turn = transform.rotation * Quaternion.Euler(-over, 0, 0);
+                        var middle = Vector3.Lerp(chest + fwd * 0.30f - up * 0.20f + right * 0.12f, lips - turn * Vector3.up * (tall * 0.5f) + fwd * 0.012f, lift);
+                        Reach(uaR, laR, fistR, middle + right * 0.066f - fwd * 0.066f - up * 0.008f, chest + right * 0.55f - up * 0.55f, w);
+                        if (who != null && who.Real) { who.TurnHand(fistR, turn * new Vector3(-1, 0, 0.3f), turn * new Vector3(-0.32f, 0.05f, 1), w); who.Grip(1, w * 0.78f); who.Gape = Mathf.Max(who.Gape, 0.3f * tip); }
+                        if (glass != null) { glass.rotation = Quaternion.Slerp(glass.rotation, turn, w); glass.position = fistR.position + Vector3.Lerp(Vector3.zero, -right * 0.066f + fwd * 0.066f + up * 0.008f, w) - glass.rotation * (Vector3.up * (tall * 0.5f) + BarGlass.Foot(glass)); BarGlass.Level(glass, 1 - Mathf.Clamp01(drinkT / 2.6f)); }
                         break;
                     }
                     case Kind.Pour:

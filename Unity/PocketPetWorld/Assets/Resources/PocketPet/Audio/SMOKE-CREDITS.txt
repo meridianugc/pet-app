@@ -1,0 +1,4 @@
+Real recordings from freesound.org, all Creative Commons 0 (public domain). Cut by Tools/audio/smoke.py.
+bong_light, bong_rip: "Bong hit.wav" by happy_boozer, https://freesound.org/people/happy_boozer/sounds/411527/
+smoke_out: "smoke inhale and exhale.wav" by TshepangNcwane_200253, https://freesound.org/people/TshepangNcwane_200253/sounds/594630/
+smoke_cough: "Smoker cough" by riippumattog, https://freesound.org/people/riippumattog/sounds/788869/
