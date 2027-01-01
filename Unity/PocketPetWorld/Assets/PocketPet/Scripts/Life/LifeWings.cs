@@ -129,7 +129,7 @@ namespace PocketPet
             float from = Time.time;
             while (true)
             {
-                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? RingRun() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : m == 14 ? FourLegs() : m == 15 ? LooseInTown() : m == 16 ? LightsOut() : m == 17 ? ThreeBoxes() : m == 18 ? BerthFour() : m == 19 ? ColdPass() : m == 20 ? HeavyLifting() : m == 21 ? NineDown() : m == 22 ? EverybodyOut() : m == 23 ? HollowComes() : m == 24 ? ElevenMistakes() : m == 25 ? ByHand() : m == 26 ? Undertow() : m == 27 ? TheHalvard() : m == 28 ? TeoAgain() : m == 29 ? AnInvitation() : m == 30 ? SixOfThem() : m == 31 ? TheBuyers() : m == 32 ? TheDepot() : m == 33 ? TheDaybreak() : m == 34 ? AboveTheWeather() : m == 35 ? TheSale() : TheMorning(); if (!WingLost) break;
+                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? FlyTheRings() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : m == 14 ? FourLegs() : m == 15 ? LooseInTown() : m == 16 ? LightsOut() : m == 17 ? ThreeBoxes() : m == 18 ? BerthFour() : m == 19 ? ColdPass() : m == 20 ? HeavyLifting() : m == 21 ? NineDown() : m == 22 ? EverybodyOut() : m == 23 ? HollowComes() : m == 24 ? ElevenMistakes() : m == 25 ? ByHand() : m == 26 ? Undertow() : m == 27 ? TheHalvard() : m == 28 ? TeoAgain() : m == 29 ? AnInvitation() : m == 30 ? SixOfThem() : m == 31 ? TheBuyers() : m == 32 ? TheDepot() : m == 33 ? TheDaybreak() : m == 34 ? AboveTheWeather() : m == 35 ? TheSale() : TheMorning(); if (!WingLost) break;
                 string why = wingLost; wingLost = null; workOn = false; goalAt = null; Goal("clapper-board", "Once more, from the start"); yield return Tell(Ines, why); yield return PitWait(1);
             }
             // From the bottom of the mine there's nowhere to go but on.
@@ -252,9 +252,9 @@ namespace PocketPet
         // ---------- 9. Rings over the water ----------
 
         static readonly Vector3[] RingWay = { new Vector3(-250, 22, -760), new Vector3(-330, 40, -850), new Vector3(-370, 70, -960), new Vector3(-330, 46, -1070), new Vector3(-240, 16, -1130), new Vector3(-140, 12, -1150), new Vector3(-50, 34, -1120), new Vector3(0, 80, -1050), new Vector3(-60, 120, -970), new Vector3(-150, 84, -930), new Vector3(-215, 36, -870), new Vector3(-235, 14, -790) };
-        const float RingWide = 8.5f, RingTime = 62;
+        const float RingWide = 8.5f, WingRingTime = 62;
 
-        IEnumerator RingRun()
+        IEnumerator FlyTheRings()
         {
             yield return Suited(); yield return Outside(); yield return WSay(Ines, "I've hung twelve salt lamps over the water. Fly through them. In order, please, I'm not a monster."); var rings = new List<Transform>(); GameObject made = null; var glow = new Material(Shapes.Glow(Shapes.Hex("#FF9A3C"))); var next = new Material(Shapes.Glow(Shapes.Hex("#FFF1C9"))); var done = new Material(Shapes.Glow(Shapes.Hex("#3C6B5A")));
             for (int i = 0; i < RingWay.Length; i++)
@@ -269,7 +269,7 @@ namespace PocketPet
                 var at = RingWay[i]; at.y = Mathf.Max(at.y, FlyFloor(at) + RingWide + 3); var to = RingWay[(i + 1) % RingWay.Length] - RingWay[Mathf.Max(0, i - 1)]; made.transform.SetPositionAndRotation(at, Quaternion.LookRotation(to)); rings.Add(made.transform);
             }
             void Light_(int i, Material m) { foreach (var r in rings[i].GetComponentsInChildren<MeshRenderer>()) { var l = r.sharedMaterials; for (int j = 0; j < l.Length; j++) if (l[j] == glow || l[j] == next || l[j] == done) l[j] = m; r.sharedMaterials = l; } }
-            float left = RingTime; bool going = false; Vector3 was = suitFly.Pos;
+            float left = WingRingTime; bool going = false; Vector3 was = suitFly.Pos;
             for (int i = 0; i < rings.Count && !WingLost;)
             {
                 Goal("bullseye", "Ring " + (i + 1) + " of " + rings.Count); goalAt = rings[i].position; Light_(i, next); bool through = false;
@@ -280,7 +280,7 @@ namespace PocketPet
                         // Which side of it you were on, which side you're on now, and how far from the middle you crossed.
                         Vector3 a = rings[i].InverseTransformPoint(was), b = rings[i].InverseTransformPoint(suitFly.Pos + Vector3.up); if (a.z * b.z <= 0 && (a - b).sqrMagnitude > 0.0001f) { var c = Vector3.Lerp(a, b, Mathf.Abs(a.z) / Mathf.Max(0.001f, Mathf.Abs(a.z) + Mathf.Abs(b.z))); through = new Vector2(c.x, c.y).magnitude < RingWide + 0.8f; } was = suitFly.Pos + Vector3.up;
                     }
-                    if (going) { left -= Time.deltaTime; GoalBar(left / RingTime, left < 12 ? Hud.Coral : Hud.Mint); if (left <= 0) wingLost = "Clock's out. The third one is where you lose it, go lower before it."; } yield return null;
+                    if (going) { left -= Time.deltaTime; GoalBar(left / WingRingTime, left < 12 ? Hud.Coral : Hud.Mint); if (left <= 0) wingLost = "Clock's out. The third one is where you lose it, go lower before it."; } yield return null;
                 }
                 if (WingLost) break; going = true; Light_(i, done); Sfx("jingle_skill", 0.15f); PlayClip(AirSounds.Clip("suit_light"), 0.4f); Haptics.Hit(0.4f); if (i == 4) Aside(Ines, "Lower. You're allowed to get your boots wet."); if (i == 8) Aside(Ines, "And over the top. Don't look at the view."); i++;
             }
