@@ -458,7 +458,7 @@ namespace PocketPet
             float dist = new Vector2((x0 + x1) / 2, (z0 + z1) / 2 - (south ? -700 : 300)).magnitude;
             int fMin = dist < 600 ? 5 : 4, fMax = dist < 600 ? 7 : 6;
             float d = R(12, 15);
-            if (!vacant) k.Ground(lawn, L.R(x0, z0, x1, z1), y0 + 0.01f, 0.1f);   // the courtyard
+            if (!vacant) foreach (var r in CityLots.Beside(L.R(x0, z0, x1, z1))) k.Ground(lawn, r, y0 + 0.01f, 0.1f);   // the courtyard
             Row(x0, x1, z0, z0 + d, true, fMin, fMax, vacant);
             Row(x0, x1, z1 - d, z1, true, fMin, fMax, vacant);
             if (z1 - z0 > 2 * d + 4)

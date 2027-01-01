@@ -138,6 +138,8 @@ namespace PocketPet
     {
         /// Keeps the houses, the benches and the parked cars off its plot, until Raise.
         public static void Clear(CarLot c) { var clear = c.Area; Town.SellPlot = (c.R(-c.Wide / 2, 0, c.Wide / 2, c.Deep), Rect.MinMaxRect(clear.xMin - 0.3f, clear.yMin - 0.5f, clear.xMax + 0.3f, clear.yMax + 0.5f), c.Yaw); }
+        /// A courtyard's lawn without the piece the dealership stands on: no grass right under its floor.
+        public static List<Rect> Beside(Rect sheet) => Town.SellPlot is (Rect plot, Rect _, float _) ? Basement.Without(new List<Rect> { sheet }, plot) : new List<Rect> { sheet };
         /// Block (i, j) of a city: the dealership in the middle of its south side, or null when this isn't the block.
         public static CarLot Take(Abroad.Land L, string land, int i, int j, Rect inner, bool curb = true)
         {

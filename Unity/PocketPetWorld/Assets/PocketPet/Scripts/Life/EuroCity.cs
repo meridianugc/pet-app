@@ -300,7 +300,7 @@ namespace PocketPet
             dice = new System.Random(i * 1009 + j * 9176 + Name.Length * 77); int seed = i * 101 + j * 13 + 7; x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk; bool sells = PlanLot(i, j, Rect.MinMaxRect(x0, z0, x1, z1));       // (CityDealer.cs)
             Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), 0.06f); Town.EuroWalk(L, block, Walk, 0, false, seed);
             var (low, high) = Floors(block.center.x, block.center.y); string look = LookAt(block.center.x, block.center.y); float d = Mathf.Min(R(12, 16), Mathf.Min(x1 - x0, z1 - z0) / 2);
-            K(block.center.x, block.center.y).Ground(lawn, L.R(x0, z0, x1, z1), 0.01f, 0.1f);
+            foreach (var r in CityLots.Beside(L.R(x0, z0, x1, z1))) K(block.center.x, block.center.y).Ground(lawn, r, 0.01f, 0.1f);
             float Chance(float wide) => wide > 13 ? 0.5f : 0.14f;
             void Row(float a, float b, float c, float e, bool alongX, float grand)
             {

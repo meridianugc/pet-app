@@ -88,7 +88,9 @@ namespace PocketPet
             // It stays among the cars of the world: you bump into it, and it's gone again when it is.
             var car = Car.Spawn(lotRoot, Car.Lineup[w.Index], w.At, 0); car.Running = false; car.Player = false; car.Stop(); car.enabled = false; car.transform.rotation = w.Turn; w.C = car; if (w.Inside) NoShadow(car);
             int index = w.Index; var nose = w.Turn * Vector3.forward; PriceCard(car, new Vector3(w.At.x, c.O.y + 0.03f, w.At.z), w.Turn, c.Who.Hex); if (w.Inside) NoShadow(car);
-            var t = car.gameObject.AddComponent<Thing>(); t.Id = "lot" + index; t.Title = car.Spec.Full; t.Stand = new Vector3(w.At.x, c.O.y, w.At.z) + nose * (car.Length / 2 + 0.8f); t.Face = w.Turn.eulerAngles.y + 180;
+            var t = car.gameObject.AddComponent<Thing>(); t.Id = "lot" + index; t.Title = car.Spec.Full; var spot = new Vector3(w.At.x, c.O.y, w.At.z); t.Stand = spot + nose * (car.Length / 2 + 0.8f); t.Face = w.Turn.eulerAngles.y + 180;
+            // A long truck has its nose at the glass: then you stand by a front corner or a door, wherever there's room.
+            if (!Town.Walkable(t.Stand)) foreach (var (side, on) in new[] { (1.75f, 1.6f), (-1.75f, 1.6f), (1.75f, 0f), (-1.75f, 0f), (1.75f, -1.8f), (-1.75f, -1.8f) }) { var at = spot + w.Turn * new Vector3(side, 0, on); if (!Town.Walkable(at)) continue; t.Stand = at; t.Face = Quaternion.LookRotation(w.Turn * new Vector3(-side, 0, 0)).eulerAngles.y; break; }
             t.Add(new Act { Name = "Look it over", Minutes = 0, Line = "Ooh, look at this one.", OnDone = l => l.OpenWorldCar(index) });
             t.Add(new Act { Name = "Test drive", Minutes = 0, Line = "Mind if I take it for a spin?", Blocked = s => testing ? "Already test driving" : null, OnDone = l => l.StartTestDrive(index) });
             t.Add(new Act { Name = "Make a deal", Minutes = 0, Line = "Let's talk numbers.", Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : null, OnDone = l => { l.legendWant = null; l.OpenDeal(index); } });

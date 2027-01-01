@@ -351,7 +351,7 @@ namespace PocketPet
             float dist = new Vector2((x0 + x1) / 2 + 150, (z0 + z1) / 2 - 100).magnitude;
             int fMin = dist < 700 ? 4 : 3, fMax = dist < 700 ? 6 : 5;
             float d = R(13, 17);
-            k.Ground(lawn, L.R(x0, z0, x1, z1), 0.01f, 0.1f);   // courtyard gardens
+            foreach (var r in CityLots.Beside(L.R(x0, z0, x1, z1))) k.Ground(lawn, r, 0.01f, 0.1f);   // courtyard gardens
             // South and north rows run the whole width; the sides fill in between. The grand ones stand on the avenues.
             float Grand(float line) => StreetW(line) > 15 ? 0.5f : dist < 500 ? 0.22f : 0.1f;
             Row(x0, x1, z0, z0 + d, true, Grand(zs[j]), fMin, fMax);
