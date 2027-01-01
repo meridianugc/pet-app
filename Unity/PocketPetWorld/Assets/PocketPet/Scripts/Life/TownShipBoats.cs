@@ -10,10 +10,10 @@ namespace PocketPet
         /// Half the width of a boat of this kind.
         public static float BoatBeam(int kind, float len) => kind == 0 ? Mathf.Clamp(len * 0.155f, 1.45f, 2.0f) : kind == 1 ? Mathf.Clamp(len * 0.17f, 1.9f, 3.1f) : kind == 2 ? Mathf.Clamp(len * 0.15f, 1.35f, 1.8f) : 1.2f;
 
-        static ShipStop MoorBoat(Transform parent, string id, string name, Vector3 at, float yaw, int kind, float len, string paint, int seed, int e, float shore)
+        static ShipStop MoorBoat(Transform parent, string id, string name, Vector3 at, float yaw, int kind, float len, string paint, int seed, int e, float shore, float astern = -1, bool over = false)
         {
             var v = new Vessel(id, name, at, yaw, shore); int look = seed & 1023; float b = BoatBeam(kind, len), edge = b + 0.55f;
-            var s = Moor(parent, v, y => BoatShell(y, kind, len, b, paint, look, e, edge, true), y => BoatDeck(y, kind, len, b, look, e), y => kind == 0 ? SailRooms(y, len, b, look) : kind == 1 ? YachtRooms(y, len, b, look, e) : OpenRooms(y, kind, len, b, look), kind < 2 ? 18 : 14);
+            var s = Moor(parent, v, y => { BoatShell(y, kind, len, b, paint, look, e, edge, astern < 0); if (astern >= 0) PlankAstern(y, kind == 0 ? 0 : -e * (HullAt(-len / 2, len, b, 0.9f) - 0.55f), -len / 2, kind == 0 ? 0.55f : 0.4f, kind == 0 ? SailDeck : YMain, astern, over); }, y => BoatDeck(y, kind, len, b, look, e), y => kind == 0 ? SailRooms(y, len, b, look) : kind == 1 ? YachtRooms(y, len, b, look, e) : OpenRooms(y, kind, len, b, look), kind < 2 ? 18 : 14);
             s.NearAt = 48; return s;
         }
 

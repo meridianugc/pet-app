@@ -119,7 +119,7 @@ namespace PocketPet
                 foreach (var (x, z, y) in new[] { (-486f, -120f, 270f), (-492, -160, 270), (-480, -200, 90), (-496, -90, 250) }) Someone(x, 0.03f, z, y); for (int i = 0; i < 4; i++) Cat(-470 - i * 5, 0.03f, -100 + i * 9, i * 80, i); Stroll(-494, -220, -494, -70); Stroll(-486, -80, -486, -196); Trees(Town.EuroPlant.Pine, 7, -444.6f, -78, -444.6f, -70);
             }
             finally { Raise = 0; }
-            yield return null; foreach (var (z, h) in new[] { (-60f, "#2B6FB4"), (-76, "#F2C230"), (-188, "#C8462E"), (-204, "#F4F1E8") }) Smack(-510, Low, z, 4 + z % 7, h, "#F4F6F7"); { var k = K(-512, -224); Town.EuroYacht(k, P(-514, Low, -224), 90, false); Town.EuroRowboat(k, P(-508.4f, Low, -170), 8, "#F4F1E8"); }
+            yield return null; foreach (var (z, h) in new[] { (-60f, "#2B6FB4"), (-76, "#F2C230"), (-188, "#C8462E"), (-204, "#F4F1E8") }) Smack(-510, Low, z, 4 + z % 7, h, "#F4F6F7"); { var k = K(-512, -224); Yacht(-514, Low, -224, 90, true); Town.EuroRowboat(k, P(-508.4f, Low, -170), 8, "#F4F1E8"); }
             // The way up: six hundred steps and the donkeys use them too.
             Steps("Donkey steps", 1.9f, cobble, 6, -398.6f, 0, -52, -407, 0, -52, -407, -7.7f, -96, -415, -7.7f, -96, -415, -15.4f, -52, -423, -15.4f, -52, -423, -23.1f, -96, -431, -23.1f, -96, -431, -30.8f, -52, -439, -30.8f, -52, -439, -38.6f, -96, -447, -38.6f, -96, -447, Quay, -48, -452, Quay, -48);
             yield return null;

@@ -273,7 +273,7 @@ namespace PocketPet
         /// The Ark Wilhelmina, moored across from the Westerkerk, and the gangway to her door.
         Aurelia.DoorSpot Boat()
         {
-            const float z = 12, edge = -PA; Houseboat(edge - 4.2f, Low, z, 0, "#1F3A5E", "#F0E9DA", 7); var k = K(edge + 1, z); Pier("Woonark", P(edge + 0.5f, 0.02f, z), P(edge - 1.4f, 0.02f, z), 0.8f); B(k, wood, edge - 1.4f, edge + 0.6f, -0.1f, 0.03f, z - 0.8f, z + 0.8f); foreach (int e in new[] { -1, 1 }) { k.Tube(steel, P(edge + 0.6f, 1, z + e * 0.8f), P(edge - 1.4f, 1, z + e * 0.8f), 0.03f, 6); foreach (float x in new[] { edge + 0.6f, edge - 1.4f }) k.Cyl(steel, P(x, 0, z + e * 0.8f), 0.03f, 1, 6); k.Cyl(iron, P(edge + 1, 0, z + e * 1.6f), 0.05f, 3, 8); } B(k, M("#1F3A5E"), edge + 0.95f, edge + 1.03f, 2.5f, 3, z - 1.8f, z + 1.8f); Letters(P(edge + 1.06f, 2.75f, z), 90, "ARK WILHELMINA", "#F6EBD2", 3.2f, 0.3f);
+            const float z = 12, edge = -PA; HouseboatOut(edge - 4.2f, Low, z, 0, "#1F3A5E", "#F0E9DA", 7); var k = K(edge + 1, z); Pier("Woonark", P(edge + 0.5f, 0.02f, z), P(edge - 1.4f, 0.02f, z), 0.8f); B(k, wood, edge - 1.4f, edge + 0.6f, -0.1f, 0.03f, z - 0.8f, z + 0.8f); foreach (int e in new[] { -1, 1 }) { k.Tube(steel, P(edge + 0.6f, 1, z + e * 0.8f), P(edge - 1.4f, 1, z + e * 0.8f), 0.03f, 6); foreach (float x in new[] { edge + 0.6f, edge - 1.4f }) k.Cyl(steel, P(x, 0, z + e * 0.8f), 0.03f, 1, 6); k.Cyl(iron, P(edge + 1, 0, z + e * 1.6f), 0.05f, 3, 8); } B(k, M("#1F3A5E"), edge + 0.95f, edge + 1.03f, 2.5f, 3, z - 1.8f, z + 1.8f); Letters(P(edge + 1.06f, 2.75f, z), 90, "ARK WILHELMINA", "#F6EBD2", 3.2f, 0.3f);
             return new Aurelia.DoorSpot { Door = P(edge + 0.4f, z), Stand = P(edge + 1.7f, z), Face = -90, Ok = true };
         }
     }

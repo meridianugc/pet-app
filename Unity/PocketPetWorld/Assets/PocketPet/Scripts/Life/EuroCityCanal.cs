@@ -77,16 +77,15 @@ namespace PocketPet
         }
 
         /// Somebody's home on the water: a long hull with a cabin on it, plants and chairs on the roof. yaw 0 lies north and south.
-        protected void Houseboat(float x, float level, float z, float yaw, string hull, string cabin, int seed)
+        protected void Houseboat(float x, float level, float z, float yaw, string hull, string cabin, int seed) { if (AutoYards) homeboats.Add((x, level, z, yaw, hull, cabin, seed)); else HouseboatOut(x, level, z, yaw, hull, cabin, seed); }
+        protected void HouseboatOut(float x, float level, float z, float yaw, string hull, string cabin, int seed) => Town.EuroThing(L, P(x, level, z), 12, 5, (k, at) => HouseboatDraw(k, at, yaw, hull, cabin, seed));
+        void HouseboatDraw(Kit k, Vector3 at, float yaw, string hull, string cabin, int seed)
         {
-            Town.EuroThing(L, P(x, level, z), 12, 5, (k, at) =>
-            {
                 var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float a, float b, float c) => at + q * new Vector3(a, b, c); void Bx(Material m, float a, float b, float c, float sx, float sy, float sz) => k.Box(m, A(a, b, c), new Vector3(sx, sy, sz), q, Vector2.one * 0.5f, true, true); var h = M(hull, 0.35f); var w = seed % 3 == 0 ? PocketPet.Look.Wood(cabin) : M(cabin, 0.25f); var deck = PocketPet.Look.Wood("#9A7E5A");
                 if (seed % 2 == 0) { Town.EuroHull(k, at - Vector3.up * 0.2f, q, h, deck, 20, 4.8f, 1.3f, 0.7f, 0.2f, 0.45f); Bx(M("#E9E4D8"), 0, 1.02f, 0, 4.86f, 0.12f, 13); } else { Bx(M("#8E8B84", 0.1f), 0, 0.35f, 0, 5, 1.3f, 17); Bx(deck, 0, 1.03f, 0, 5.1f, 0.08f, 17.2f); }
                 Bx(w, 0, 2.1f, -0.6f, 3.9f, 2.1f, 12); Bx(seed % 4 == 1 ? lawn : dark, 0, 3.2f, -0.6f, 4.3f, 0.14f, 12.5f); foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 5; i++) { float c = -5.3f + i * 2.35f; Bx(white, e * 1.96f, 2.2f, c, 0.08f, 1.24f, 1.6f); Bx(Paned, e * 1.99f, 2.2f, c, 0.08f, 1.04f, 1.4f); if ((i + seed) % 3 == 0) { Bx(wood, e * 2.12f, 1.5f, c, 0.24f, 0.2f, 1.4f); for (int f = 0; f < 5; f++) k.Dome(M(new[] { "#E05A7A", "#F2C230", "#F4F0E6" }[(f + seed) % 3], 0.1f), A(e * 2.14f, 1.6f, c - 0.5f + f * 0.25f), 0.12f, 0.17f, 6, 2); } }
                 Bx(M(seed % 2 == 0 ? "#8E2F2A" : "#1F4E3C", 0.3f), 0, 1.95f, 5.42f, 0.95f, 1.8f, 0.08f); for (int i = 0; i < 4; i++) { k.Cyl(M(i % 2 == 0 ? "#B8643E" : "#3F6E8C", 0.2f), A(-1.4f + i * 0.9f, 1.06f, 6.6f), 0.2f, 0.36f, 8, true, 0.5f, 0.26f); k.Dome(M("#4F8A3E", 0.1f), A(-1.4f + i * 0.9f, 1.4f, 6.6f), 0.32f, 0.5f, 7, 3); } k.Cyl(iron, A(1.2f, 3.26f, -4.6f), 0.11f, 0.8f, 7); k.Cyl(iron, A(1.2f, 4.05f, -4.6f), 0.2f, 0.08f, 7);
                 if (seed % 3 == 1) for (int i = 0; i < 2; i++) { Bx(M("#E8E2D4"), -0.5f + i, 3.55f, 2, 0.6f, 0.08f, 1.5f); Bx(M(i == 0 ? "#E0702A" : "#2F6CA8"), -0.5f + i, 3.75f, 1.3f, 0.6f, 0.5f, 0.08f); } else for (int i = 0; i < 3; i++) Bx(M("#22324E", 0.8f), 0, 3.42f, -3 + i * 1.8f, 2.6f, 0.06f, 1.5f);
-            });
         }
 
         /// The long low boat with a glass roof that shows visitors round.
