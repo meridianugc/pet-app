@@ -83,19 +83,20 @@ namespace PocketPet
             Put("Pier stairs north", -30, -43, -10.5f, -36, 320, 0, t => t.PierStairSteps(0)); Put("Pier stairs south", 10.5f, -43, 30, -36, 320, 0, t => t.PierStairSteps(1)); Put("Pier stairs wheel", 10.5f, -119, 16, -97, 320, 0, t => t.PierStairSteps(2));
         }
 
-        IEnumerator PierStairSteps(int n)
+        /// Wooden flights and landings through the points p, with rails, posts and boarded sides where they come down to the ground.
+        IEnumerator FlightSteps(Kit k, Vector3[] p, float H, int from)
         {
-            var k = new Kit { Chart = true }; var p = West.PierStairs[n]; const float H = West.PierStairHalf, Shut = 2.1f; var plank = Sf("planks", "#8C7A64", 0.8f); var beam = Sf("timber", "#6E5A45"); var pile = Sf("timber", "#5E4C3B"); var cap = Sf("timber", "#B79A72"); var white = Pt("#F1EDE2", 0.3f); float edge = West.PierHalf;
+            const float Shut = 2.1f; var plank = Sf("planks", "#8C7A64", 0.8f); var beam = Sf("timber", "#6E5A45"); var pile = Sf("timber", "#5E4C3B"); var cap = Sf("timber", "#B79A72"); var white = Pt("#F1EDE2", 0.3f);
             // A rail on posts from a to b, three bars and a cap, like the pier's own.
             void Rail(Vector3 a, Vector3 b)
             {
                 var d = b - a; float len = d.magnitude; if (len < 0.3f) return; var rot = Quaternion.LookRotation(d); int m = Mathf.Max(1, Mathf.RoundToInt(len / 1.6f)); for (int j = 0; j <= m; j++) k.Box(white, Vector3.Lerp(a, b, j / (float)m) + V(0, 0.55f, 0), V(0.11f, 1.14f, 0.11f));
                 k.Box(cap, (a + b) / 2 + V(0, 1.14f, 0), V(0.2f, 0.07f, len + 0.1f), rot, Vector2.one / 2, true, true); foreach (float h in new[] { 0.35f, 0.62f, 0.89f }) k.Box(white, (a + b) / 2 + V(0, h, 0), V(0.045f, 0.08f, len), rot, Vector2.one / 2, true, true);
             }
-            void Posts(Vector3 c, Vector3 side) { foreach (int e in new[] { -1, 1 }) { var q = c + side * (e * (H - 0.2f)); float foot = West.Ground(q.x, q.z) - 0.6f; k.Tube(pile, V(q.x, foot, q.z), V(q.x, c.y - 0.1f, q.z), 0.16f, 8, false, 0.14f); } var x = side * (H - 0.2f); k.Tube(beam, c - x + V(0, -0.35f, 0), c + x + V(0, -0.35f, 0), 0.1f, 6); if (c.y > 3) k.Tube(beam, c - x - V(0, 0.5f, 0), c + x - V(0, c.y * 0.75f, 0), 0.06f, 5, false); }
+            void Posts(Vector3 c, Vector3 side) { foreach (int e in new[] { -1, 1 }) { var q = c + side * (e * (H - 0.2f)); float foot = West.Ground(q.x, q.z) - 0.6f; k.Tube(pile, V(q.x, foot, q.z), V(q.x, c.y - 0.1f, q.z), 0.16f, 8, false, 0.14f); } var x = side * (H - 0.2f); k.Tube(beam, c - x + V(0, -0.35f, 0), c + x + V(0, -0.35f, 0), 0.1f, 6); float up = c.y - West.Ground(c.x, c.z); if (up > 3) k.Tube(beam, c - x - V(0, 0.5f, 0), c + x - V(0, up * 0.75f, 0), 0.06f, 5, false); }
             for (int i = 0; i + 1 < p.Length; i++)
             {
-                Vector3 a = p[i], b = p[i + 1]; if (i == 0) { if (n == 2) a = V(a.x, a.y, West.StairTurn.yMin); else a.x = Mathf.Sign(a.x) * edge; if ((b - a).sqrMagnitude < 0.01f) continue; }
+                Vector3 a = p[i], b = p[i + 1]; if (i < from) continue; float low = Mathf.Min(West.Ground(b.x, b.z), b.y);
                 var d = b - a; float len = d.magnitude; var flat = V(d.x, 0, d.z).normalized; var side = V(flat.z, 0, -flat.x); var rot = Quaternion.LookRotation(d); float yaw = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
                 if (Mathf.Abs(d.y) < 0.05f) { k.Box(plank, (a + b) / 2 - V(0, 0.05f, 0), V(H * 2, 0.14f, len), yaw, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) k.Box(beam, (a + b) / 2 + side * (e * (H - 0.1f)) - V(0, 0.27f, 0), V(0.16f, 0.32f, len), yaw, 0.5f, true, true); Posts(i == 0 ? b - flat * 0.25f : a + flat * 0.25f, side); if (i > 0) Posts(b - flat * 0.25f, side); }
                 else
@@ -105,17 +106,31 @@ namespace PocketPet
                 }
                 yield return null; foreach (int e in new[] { -1, 1 }) Rail(a + side * (e * (H - 0.06f)), b + side * (e * (H - 0.06f)));
                 // Near the ground the sides are boarded up and the rail stops you from both sides; higher up you walk under it.
-                if (d.y < -0.05f && b.y < Shut)
+                if (d.y < -0.05f && b.y - low < Shut)
                 {
-                    var c = Vector3.Lerp(a, b, Mathf.Clamp01((a.y - Shut) / (a.y - b.y))); foreach (int e in new[] { -1, 1 })
+                    var c = Vector3.Lerp(a, b, Mathf.Clamp01((a.y - low - Shut) / (a.y - b.y))); foreach (int e in new[] { -1, 1 })
                     {
                         var o = side * (e * (H - 0.05f)); Vector3 c0 = V(c.x, West.Ground(c.x, c.z) - 0.1f, c.z) + o, b0 = V(b.x, c0.y, b.z) + o; k.Tri(white, c0, c + o, b0, Vector2.zero, Vector2.up, Vector2.right); k.Tri(white, b0, c + o, c0, Vector2.right, Vector2.up, Vector2.zero);
                         Solids.Add(Rect.MinMaxRect(Mathf.Min(c.x, b.x) + o.x - 0.08f, Mathf.Min(c.z, b.z) + o.z - 0.08f, Mathf.Max(c.x, b.x) + o.x + 0.08f, Mathf.Max(c.z, b.z) + o.z + 0.08f));
                     }
-                    var back = Vector3.Lerp(a, b, Mathf.Clamp01((a.y - 1.45f) / (a.y - b.y))); k.Box(white, V(back.x, back.y / 2 - 0.1f, back.z), V(H * 2 - 0.1f, back.y, 0.08f), yaw, 0.5f, true, true);
+                    var back = Vector3.Lerp(a, b, Mathf.Clamp01((a.y - low - 1.45f) / (a.y - b.y))); k.Box(white, V(back.x, (back.y + low) / 2 - 0.1f, back.z), V(H * 2 - 0.1f, back.y - low, 0.08f), yaw, 0.5f, true, true);
                 }
                 yield return null;
             }
+        }
+
+        IEnumerator PierStairSteps(int n)
+        {
+            var k = new Kit { Chart = true }; var p = West.PierStairs[n]; const float H = West.PierStairHalf; var plank = Sf("planks", "#8C7A64", 0.8f); var beam = Sf("timber", "#6E5A45"); var pile = Sf("timber", "#5E4C3B"); var cap = Sf("timber", "#B79A72"); var white = Pt("#F1EDE2", 0.3f); float edge = West.PierHalf;
+            // A rail on posts from a to b, three bars and a cap, like the pier's own.
+            void Rail(Vector3 a, Vector3 b)
+            {
+                var d = b - a; float len = d.magnitude; if (len < 0.3f) return; var rot = Quaternion.LookRotation(d); int m = Mathf.Max(1, Mathf.RoundToInt(len / 1.6f)); for (int j = 0; j <= m; j++) k.Box(white, Vector3.Lerp(a, b, j / (float)m) + V(0, 0.55f, 0), V(0.11f, 1.14f, 0.11f));
+                k.Box(cap, (a + b) / 2 + V(0, 1.14f, 0), V(0.2f, 0.07f, len + 0.1f), rot, Vector2.one / 2, true, true); foreach (float h in new[] { 0.35f, 0.62f, 0.89f }) k.Box(white, (a + b) / 2 + V(0, h, 0), V(0.045f, 0.08f, len), rot, Vector2.one / 2, true, true);
+            }
+            void Posts(Vector3 c, Vector3 side) { foreach (int e in new[] { -1, 1 }) { var q = c + side * (e * (H - 0.2f)); float foot = West.Ground(q.x, q.z) - 0.6f; k.Tube(pile, V(q.x, foot, q.z), V(q.x, c.y - 0.1f, q.z), 0.16f, 8, false, 0.14f); } var x = side * (H - 0.2f); k.Tube(beam, c - x + V(0, -0.35f, 0), c + x + V(0, -0.35f, 0), 0.1f, 6); float up = c.y - West.Ground(c.x, c.z); if (up > 3) k.Tube(beam, c - x - V(0, 0.5f, 0), c + x - V(0, up * 0.75f, 0), 0.06f, 5, false); }
+            // From the pier's edge on: the first level bit starts there.
+            { var q = (Vector3[])p.Clone(); if (n == 2) q[0] = V(q[0].x, q[0].y, West.StairTurn.yMin); else q[0].x = Mathf.Sign(q[0].x) * edge; var fly = FlightSteps(k, q, H, (q[1] - q[0]).sqrMagnitude < 0.01f ? 1 : 0); while (fly.MoveNext()) yield return null; }
             if (n == 2)
             {
                 // The square outside the rail where you turn.

@@ -17,7 +17,7 @@ namespace PocketPet
             {
             var r = hill.R; float H = r.Half, Cut = hill.Cut; var lat = new List<float>(); foreach (float q in new[] { 5f, H + 0.45f, H + 0.55f, 12.3f, 15, 16.4f, 19, 23, 28, 34, 41, 48, 57, 67, 78, 92, 112 }) { if (q > Cut + 42) break; lat.Add(q); lat.Add(-q); } lat.Add(0); lat.Sort();
             // It overlaps the land at both ends by a car's length.
-            float from = 0, to = r.Len; for (int i = 0; i < r.P.Count; i++) { if (r.P[i].x > hill.X0 + 14) from = r.L[i]; if (r.P[i].x > hill.X1 - 14) to = r.L[i]; }
+            float from = 0, to = r.Len; for (int i = 0; i < r.P.Count; i++) { if (r.P[i].x > hill.X0 + 14) from = r.L[i]; if (r.P[i].x > hill.X1 - 14) to = r.L[i]; } if (hill.Z0 > -1e8f) for (int i = 0; i < r.P.Count; i++) { if (r.P[i].z < hill.Z0 - 14) from = r.L[i]; if (r.P[i].z < hill.Z1 + 14) to = r.L[i]; }
             const float Step = 5; int all = Mathf.CeilToInt((to - from) / Step);
             for (int part = 0; part < all; part += 40)
             {
@@ -26,7 +26,7 @@ namespace PocketPet
                 for (int i = 0; i < n; i++)
                 {
                     float s = Mathf.Clamp(to - (part + i) * Step, from, to); var c = r.At(s, out _); var d = r.Dir(s - 3) + r.Dir(s + 3); d.y = 0; d.Normalize(); var right = V(d.z, 0, -d.x);
-                    for (int j = 0; j < lat.Count; j++) { var q = c + right * lat[j]; float a = Mathf.Abs(lat[j]); q.y = a < H + 0.5f ? c.y - 0.35f : West.Ground(q.x, q.z) - (a > Cut + 10 ? (a - Cut - 8) * 0.09f : 0.02f); p[i, j] = q; if (Pace.Long) yield return null; }
+                    for (int j = 0; j < lat.Count; j++) { var q = c + right * lat[j]; float a = Mathf.Abs(lat[j]); float closer = a; foreach (var o in West.HillRoads) if (o != hill && o.R.Near(q.x, q.z, 60)) closer = Mathf.Min(closer, o.R.Off(q.x, q.z, out _, out _)); q.y = a < H + 0.5f && closer > a - 0.01f ? c.y - 0.35f : West.Ground(q.x, q.z) - (a > Cut + 10 ? (a - Cut - 8) * 0.09f : 0.02f) - Mathf.Clamp((a - closer) * 0.16f, 0, 4); p[i, j] = q; if (Pace.Long) yield return null; }
                 }
                 var skin = new LandSkin(); var lay = skin.AddSteps(p, (i, j, c, m) => { float a = Mathf.Abs((lat[j] + lat[j + 1]) / 2); return a < H + 0.5f ? WestRoad : a < 15 ? WestShoulder : m.y < 0.86f ? WestCliff : m.y < 0.93f ? WestScree : c.x < -2640 ? WestDesertSand : WestDry; }); while (lay.MoveNext()) yield return null; lay = skin.BuildSteps(holder, r.Name + " land " + part, true); while (lay.MoveNext()) yield return null; yield return null;
             }

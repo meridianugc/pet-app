@@ -21,16 +21,17 @@ namespace PocketPet
 
         /// A road over the hills with land of its own made to fit it: from where to where along the coast, how wide the valley it lies in,
         /// how far to each side the land is cut to its shape.
-        public class HillRoad { public Road R; public float X0, X1, Wide, Cut; public bool Has(float x) => x <= X0 && x >= X1; }
+        public class HillRoad { public Road R; public float X0, X1, Wide, Cut, Z0 = -1e9f, Z1 = 1e9f; public bool Has(float x, float z) => x <= X0 && x >= X1 && z >= Z0 && z <= Z1; }
         public static readonly List<HillRoad> HillRoads = new List<HillRoad>();
         public static Road Newhall, Cahuenga, SunlandRoad, VerdugoRoad;
         static void Hill(Road r, float x0, float x1, float wide, float cut) { r.City = r.Country = true; HillRoads.Add(new HillRoad { R = r, X0 = x0, X1 = x1, Wide = wide, Cut = cut }); }
 
         /// Metres to the middle of the nearest road over the hills; far away anywhere none of them runs.
-        public static float PassSide(float x, float z) { float best = 1e3f; foreach (var h in HillRoads) if (h.Has(x) && h.R.Near(x, z, 130)) best = Mathf.Min(best, h.R.Off(x, z, out _, out _)); return best; }
+        public static float PassSide(float x, float z) { float best = 1e3f; foreach (var h in HillRoads) if (h.Has(x, z) && h.R.Near(x, z, 130)) best = Mathf.Min(best, h.R.Off(x, z, out _, out _)); return best; }
         public static bool ByHill(float x, float z, float pad) { foreach (var h in HillRoads) if (h.R.Near(x, z, pad) && h.R.Off(x, z, out _, out _) < pad) return true; return false; }
         /// Is this land made by the road that runs here?
-        public static bool PassCut(float x, float z) { foreach (var h in HillRoads) if (h.Has(x) && h.R.Near(x, z, h.Cut) && h.R.Off(x, z, out _, out _) < h.Cut) return true; return false; }
+        /// (planted: only where nothing grows, in the cuts of the big passes.)
+        public static bool PassCut(float x, float z, bool planted = false) { foreach (var h in HillRoads) if ((!planted || h.Wide > 0) && h.Has(x, z) && h.R.Near(x, z, h.Cut) && h.R.Off(x, z, out _, out _) < h.Cut) return true; return false; }
 
         /// The Valley lies level between its mountains; they rise steeply right behind its last gardens.
         static float VaGround(float x, float z, float h)
@@ -137,10 +138,10 @@ namespace PocketPet
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float S = -1666, M = -1812, N = -2284, W = 677.5f, C = 2062.5f, E = 3492.5f, F0 = -2491, F1 = -2719, A = 1627.5f, B = 3362.5f, Big = PassHalf + 4, Small = 11;
             // Round the Valley's floor, open where the roads leave it, then round the shelf under the mountains.
-            add(Rim.Wall, null, V(S, W), V(N, W)); add(Rim.Fence, null, V(S, W), V(S, FourOhFiveZ - Big)); add(Rim.Fence, null, V(S, FourOhFiveZ + Big), V(S, CahuengaZ - 12)); add(Rim.Wall, null, V(S, C), V(M, C), V(M, E), V(N, E));
+            add(Rim.Wall, null, V(S, W), V(N, W)); Gapped(add, S, W, FourOhFiveZ - Big, (810, Mulholland.Half)); Gapped(add, S, FourOhFiveZ + Big, CahuengaZ - 12, (1270, Glen.Half), (1660, Coldwater.Half), (1790, Laurel.Half)); add(Rim.Wall, null, V(S, C), V(M, C), V(M, E), V(N, E));
             add(Rim.Fence, null, V(N, W), V(N, FourOhFiveZ - Big)); add(Rim.Fence, null, V(N, FourOhFiveZ + Big), V(N, SunlandZ - Small)); add(Rim.Fence, null, V(N, SunlandZ + Small), V(N, VerdugoZ - Small)); add(Rim.Fence, null, V(N, VerdugoZ + Small), V(N, E));
             add(Rim.Fence, null, V(F0, SunlandZ - Small), V(F0, A), V(F1, A), V(F1, B), V(F0, B), V(F0, VerdugoZ + Small)); add(Rim.Fence, null, V(F0, VerdugoZ - Small), V(F0, SunlandZ + Small));
-            HillFence(add, Pass, LaHills, FourOhFiveZ, S, FourOhFiveZ); HillFence(add, Cahuenga, LaTop, 2360, S, CahuengaZ); HillFence(add, SunlandRoad, N, SunlandZ, F0, SunlandZ); HillFence(add, VerdugoRoad, N, VerdugoZ, F0, VerdugoZ); HillFence(add, Newhall, N, FourOhFiveZ, DzX1, HighwayZ);
+            PlanHillRims(add); HillFence(add, SunlandRoad, N, SunlandZ, F0, SunlandZ); HillFence(add, VerdugoRoad, N, VerdugoZ, F0, VerdugoZ); HillFence(add, Newhall, N, FourOhFiveZ, DzX1, HighwayZ);
         }
 
         static void ValleyDistricts(System.Action<string, float, float, float, float> D)

@@ -18,7 +18,7 @@ namespace PocketPet
             return new[]
             {
                 Along("1780-where-the-grass-was", c, c.Len - 26, 2.5f, 60, 13, 2.6f), Along("1781-the-corner-back", b, 62, -2.5f, -60, 13, 2.6f), Along("1782-olas-homes", b, 95, 6, 30), Along("1783-olas-middle", b, 260, -6, 40), Along("1784-olas-end", b, b.Len - 60, 2.5f, 50, 13, 2.6f),
-                Along("1785-canyon-mouth", k, 70, 6, 50), Along("1786-canyon-homes", k, 175, -6, 45), Along("1787-canyon-gate", k, k.Stop - 26, 2.5f, 40, 13, 2.2f), Along("1788-ocean-into-canyon", o, 838, 6, 60), Along("1789-sunset-gate", u, u.Stop - 34, 3, 40, 13, 2.4f),
+                Along("1785-canyon-mouth", k, 70, 6, 50), Along("1786-canyon-homes", k, 175, -6, 45), Along("1787-canyon-gate", k, k.Len - 26, 2.5f, 40, 13, 2.2f), Along("1788-ocean-into-canyon", o, 838, 6, 60), Along("1789-sunset-gate", u, u.Len - 34, 3, 40, 13, 2.4f),
                 Along("1790-chautauqua-climb", c, 90, 6, 50), ("1791-town-wall", 13, false, new Vector3(-197, 1.7f, 368), new Vector3(-201, 2, West.InlandEnd), 70), ("1792-palisades-above", 13, true, new Vector3(-1040, 105, -60), new Vector3(-1230, 30, 90), 62), ("1793-canyon-above", 13, true, new Vector3(-800, 90, 10), new Vector3(-890, 6, 230), 62),
                 ("1794-garden-close", 13, false, new Vector3(-1236, 1.7f, West.TopRoad(-1236)), new Vector3(-1240, 1.5f, West.TopRoad(-1240) + 14), 70), Along("1795-olas-dusk", b, 180, 6, 40, 19.4f), ("1796-south-fence", 13, false, new Vector3(150, 1.7f, 6), new Vector3(200, 2, 30), 70),
             };
@@ -87,11 +87,12 @@ namespace PocketPet
         }
 
         /// Every lane and both sidewalks of every road, a metre at a time.
-        void WestLanes(Abroad.Land land, Action<string> note, int region = 0)
+        void WestLanes(Abroad.Land land, Action<string> note, int region = 0) => WestLanes(land, note, r => West.Region(r) == region);
+        void WestLanes(Abroad.Land land, Action<string> note, Func<West.Road, bool> which)
         {
             foreach (var r in West.Roads)
             {
-                if (West.Region(r) != region) continue;
+                if (!which(r)) continue;
                 float to = Mathf.Min(r.Len, r.Stop) - 3, from = r == West.Pch ? 6 : 0, off = 0; int bad = 0, side = 0; string where = "", offAt = ""; if (r == West.Pch) for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 13) { to = r.L[i]; break; }
                 // Cars stand along the curbs of the streets with shops: that lane is counted by itself. A freeway's middle line is its barrier.
                 bool deck = West.Freeways.Exists(f => f.Mid == r); if (deck) continue; int parked = 0;

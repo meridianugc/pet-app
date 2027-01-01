@@ -9,7 +9,7 @@ namespace PocketPet
     {
         void PlanRoadLife()
         {
-            foreach (var r in new[] { West.Incline, West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Neilson, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward })
+            foreach (var r in new[] { West.Incline, West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Neilson, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Entrada, West.SunsetOn, West.Mulholland, West.Laurel, West.Coldwater, West.Glen })
             {
                 if (r == null) continue; for (float s = 0; s < r.Len - 5; s += 70) { var road = r; float a = s, b = Mathf.Min(s + 70, r.Len); var m = r.At((a + b) / 2, out _); Put("Verge " + r.Name, m.x - 40, m.z - 40, m.x + 40, m.z + 40, 230, 0, t => t.VergeSteps(road, a, b)); }
             }
@@ -23,7 +23,7 @@ namespace PocketPet
             var mid = r.At((s0 + s1) / 2, out _); var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(mid.x - 40, mid.z - 40, mid.x + 40, mid.z + 40)); var rng = new System.Random((int)(s0 * 3 + r.Len * 7)); float R() => (float)rng.NextDouble(); float edge = r.Half + r.Walk;
             bool Open(float x, float z, float pad)
             {
-                if (West.RoadAt(x, z, pad) != null || West.InVillage(x, z, 1) || West.AtMouth(x, z, 3) || West.InLA(x, z, 2) || West.AtGas(x, z, 2) || West.StreetAt(x, z, pad) || x > -796 && x < 1062 && z > 60 && z < West.InlandEnd + 6 && r != West.Neilson || x < -2100 && West.PadAt(x, z - West.C(x)) > 0.1f) return false;
+                if (West.RoadAt(x, z, pad) != null || West.InVillage(x, z, 1) || West.AtMouth(x, z, 3) || West.InLA(x, z, 2) || West.AtGas(x, z, 2) || West.StreetAt(x, z, pad) || West.AtShelf(x, z, 1) || West.AtLongStairs(x, z, 2) || x > -796 && x < 1062 && z > 60 && z < West.InlandEnd + 6 && r != West.Neilson || x < -2100 && West.PadAt(x, z - West.C(x)) > 0.1f) return false;
                 foreach (var h in West.Homes) { var l = Quaternion.Euler(0, -h.Turn, 0) * (V(x, 0, z) - h.At); if (Mathf.Abs(l.x) < 12.5f && l.z > -29 && l.z < h.Gap + 3) return false; } float y = West.Ground(x, z); return y > 0.3f && Mathf.Abs(West.Ground(x + 0.6f, z) - y) < 0.75f && Mathf.Abs(West.Ground(x, z + 0.6f) - y) < 0.75f;
             }
             Vector3 Beside(float s, float lat, out Vector3 dir) { var p = r.At(s, out _); dir = r.Dir(s); dir.y = 0; dir.Normalize(); var q = p + V(dir.z, 0, -dir.x) * lat; q.y = West.Ground(q.x, q.z); return q; }
@@ -34,7 +34,7 @@ namespace PocketPet
                 yield return null;
             }
             // Wires on wooden poles along the longer roads, a bend sign where it turns.
-            if (r == West.Sunset || r == West.Topanga || r == West.MalibuCanyon || r == West.Canyon)
+            if (r == West.Sunset || r == West.Topanga || r == West.Mulholland || r == West.Laurel || r == West.SunsetOn || r == West.MalibuCanyon || r == West.Canyon)
             {
                 const float U = 38, High = 9; var wood = Sf("timber", "#6E5540"); var wire = Pt("#1B1D1F", 0.2f); bool At(int j, out Vector3 at, out Quaternion q) { float s = j * U + 14; at = Vector3.zero; q = Quaternion.identity; if (s > r.Len - 8) return false; at = Beside(s, edge + 1.3f, out var dir); q = Quaternion.LookRotation(dir); return Open(at.x, at.z, 0.8f); }
                 for (int j = Mathf.Max(0, Mathf.CeilToInt((s0 - 14) / U)); j * U + 14 < s1; j++)
