@@ -32,18 +32,16 @@ namespace PocketPet
         {
             on = true; steps.Clear(); jobs.Clear(); gcWas = GC.CollectionCount(0);
             before = PocketPetSinceStart(); engine = UnityEngine.Time.realtimeSinceStartupAsDouble;
-            Room(); cleaned = GC.CollectionCount(0); from = Now;
+            cleaned = GC.CollectionCount(0); from = Now;
             // (Cleaning script memory by hand while building saved 1 second in 34 and left the game 400 MB bigger. Don't.)
         }
 
-        /// Script memory grows a little at a time, and each time it's full it's gone through from end to end first: 450 times in a
-        /// launch, most of them in the first few steps. It ends up near 190 MB anyway, so take a good part of that right away.
-        static void Room()
-        {
-            if (PerfLog.OlderPhone) return;
-            var hold = new byte[12][]; for (int i = 0; i < hold.Length; i++) hold[i] = new byte[8 << 20];
-            GC.KeepAlive(hold); hold = null; GC.Collect();
-        }
+        // (Taking 96 MB of script memory at once at the start was tried Jan 1: 254 cleanings in "roads" instead of 75, and 8 MB bigger. Don't.)
+        /// Script memory handed out since "was" (Held before the work), unless it was cleaned in between. For finding who asks for so much.
+        static readonly bool counts = UnityEngine.Application.platform == UnityEngine.RuntimePlatform.LinuxPlayer;
+        public static long Held => on && counts ? GC.GetTotalMemory(false) : 0;
+        static readonly Dictionary<string, (long bytes, int n)> grew = new Dictionary<string, (long, int)>();
+        public static void Grew(string what, long was) { if (!on || !counts) return; long d = GC.GetTotalMemory(false) - was; if (d < 0) return; grew.TryGetValue(what, out var g); grew[what] = (g.bytes + d, g.n + 1); }
 
         /// Everything since the last call was this step.
         public static void Did(string what) { if (!on) return; int gc = GC.CollectionCount(0); steps.Add((what, Since(from), gc - gcWas)); gcWas = gc; PocketPetLoadingStep(); from = Now; }
@@ -55,7 +53,7 @@ namespace PocketPet
         public static void Job(string what, long t) { if (!on) return; jobs.TryGetValue(what, out var j); jobs[what] = (j.ms + Since(t), j.n + 1); }
 
         /// Every step and its milliseconds, for a test computer's log.
-        public static string All => "Launch steps: " + string.Join(", ", steps.Select(s => $"{s.what} {s.ms:0}{(s.gc > 0 ? " (" + s.gc + ")" : "")}"));
+        public static string All => "Launch steps: " + string.Join(", ", steps.Select(s => $"{s.what} {s.ms:0}{(s.gc > 0 ? " (" + s.gc + ")" : "")}")) + ". Script memory asked for: " + string.Join(", ", grew.Select(g => $"{g.Key} {g.Value.bytes >> 10} KB in {g.Value.n}"));
 
         /// The first picture is up. most: how many of the slowest steps to name.
         public static string End(int most)
