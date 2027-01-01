@@ -1,10 +1,9 @@
 west8: reading the shapes; fences 0 m, walls cut to their outline: 0
-west8: 80652 shapes, 96758k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west8: 80374 shapes, 96556k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 152 s
+  rules known after 184 s
   edges tried: 292637 on foot, 291822 by car
-FAIL  west8, on foot: 1 spots, about 9 m, where nothing you can see stops you
-  8.5 m at (7535.3, -13238.3), x 7535..7536 z -13243..-13234, by box [7534.8,-13244.8 17.2x12.1]; only its far-off shape stands there
+PASS  west8, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 16 pieces over 300 m2
     1252086 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
     260644 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
@@ -22,8 +21,7 @@ FAIL  west8, on foot: 1 spots, about 9 m, where nothing you can see stops you
     3463 m2, x 7120..7194 z -13490..-13443, one spot (7120, -13490)
     463 m2, x 7213..7246 z -12287..-12265, one spot (7214, -12287)
     438 m2, x 7156..7179 z -12219..-12186, one spot (7159, -12218)
-FAIL  west8, by car: 1 spots, about 9 m, where nothing you can see stops you
-  8.5 m at (7535.3, -13238.3), x 7535..7536 z -13243..-13234, by box [7534.8,-13244.8 17.2x12.1]; only its far-off shape stands there
+PASS  west8, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 16 pieces over 300 m2
     1252086 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
     260644 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
@@ -42,7 +40,5 @@ FAIL  west8, by car: 1 spots, about 9 m, where nothing you can see stops you
     463 m2, x 7213..7246 z -12287..-12265, one spot (7214, -12287)
     438 m2, x 7156..7179 z -12219..-12186, one spot (7159, -12218)
 PASS  west8, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
