@@ -42,7 +42,8 @@ namespace PocketPet
                 // Nothing towers right over the castle or the alp, and their rocks fall away in front.
                 foreach (var (r, y) in Seats) { float d = Off(r, x, z); h = Mathf.Clamp(h, y - d * 0.95f, y + 6 + d * 0.72f); } return h; }
             if (z < 200 && Mathf.Abs(x) < 1110) return 9 + 9 * n;
-            h = 4 + 5 * n; h = Mathf.Max(h, (92 + 26 * n) * Soft(860, 1190, z) * Soft(120, 330, Mathf.Abs(x - 160))); h = Mathf.Max(h, (56 + 20 * n) * Soft(1070, 1200, Mathf.Abs(x)));
+            h = 4 + 5 * n; h = Mathf.Max(h, (92 + 26 * n) * Soft(860, 1190, z) * Soft(120, 330, Mathf.Abs(x - 160))); h = Mathf.Max(h, (56 + 20 * n) * Soft(1070, 1200, Mathf.Abs(x))); if (z < -340) h *= Soft(-510, -340, z);      // the side hills run out before the forest floor, not in a cliff
+
             float calm = Soft(8, 90, Off(City, x, z)); foreach (var r in Lake) calm = Mathf.Min(calm, Soft(6, 64, Off(r, x, z))); return h * calm;
         }
         protected override Material Cover(float x, float z, float slope) => slope > 1.25f ? rock : z < -900 && slope > 0.72f ? scree : z < -560 || z < 180 && Mathf.Abs(x) < 1090 ? floor : grass;

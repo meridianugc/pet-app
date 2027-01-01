@@ -165,7 +165,7 @@ namespace PocketPet
             if (AirAt != null) { yield return Guarded(Airport(AirAt.Value)); yield return Abroad.FlushKits(L, kits, Name); }
             yield return Guarded(Sights()); yield return Abroad.FlushKits(L, kits, Name);
             yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });
-            Spots(); yield return null; yield return Guarded(Dress()); Kit.Laid = null; ClearStrolls(); People(); yield return null;
+            Spots(); yield return null; yield return Guarded(Dress()); Kit.Laid = null; L.Standing = null; ClearStrolls(); People(); yield return null;
             Town.FenceLand(L, K, 0); yield return null;
             yield return Abroad.FlushKits(L, kits, Name);
             yield return AbroadFar.Build(L, (x, z) => { if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, WaterY(x, z)); return (City.Contains(new Vector2(x, z)) ? cobble : FarGround(x, z), Height(x, z)); }, woods.Count == 0 ? null : (System.Action<System.Func<float, float, Kit>>)FarTrees, Belted);

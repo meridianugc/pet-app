@@ -1,4 +1,4 @@
-Helsinki built in 204.6 s, longest frame 2798 ms, 2.34 GB used, 745 MB reserved
+Helsinki built in 138.1 s, longest frame 1895 ms, 2.32 GB used, 679 MB reserved
     can't stand at door biz-loyly -250.6,-492.0
     42 of 43 doors, counters and map spots can be reached
     spot Helsinki Cathedral: -7,-230
@@ -50,13 +50,13 @@ ok    Vappu in the market square: nobody has grown (1.63 m to the head)
 ok    Midnight sun on the sauna deck is open at 23.5
 ok    Midnight sun on the sauna deck: 24 people after 23 s, 3 lights
 ok    Midnight sun on the sauna deck: you move to the beat
-ok    Midnight sun on the sauna deck: nobody has grown (1.64 m to the head)
+ok    Midnight sun on the sauna deck: nobody has grown (1.63 m to the head)
 ok    Tavastia, in the tunnel at Suomenlinna is open at 23.5
 ok    Tavastia, in the tunnel at Suomenlinna: 20 people after 20 s, 3 lights
 ok    Tavastia, in the tunnel at Suomenlinna: you move to the beat
-ok    Tavastia, in the tunnel at Suomenlinna: nobody has grown (1.62 m to the head)
+ok    Tavastia, in the tunnel at Suomenlinna: nobody has grown (1.63 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.40 GB used, 837 MB reserved at the end, worst street step 1378 ms
+2.26 GB used, 748 MB reserved at the end, worst street step 974 ms
 PASS

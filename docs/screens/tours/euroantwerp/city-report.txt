@@ -1,4 +1,4 @@
-Antwerp built in 48.6 s, longest frame 1899 ms, 2.06 GB used, 696 MB reserved
+Antwerp built in 36.9 s, longest frame 1467 ms, 2.10 GB used, 662 MB reserved
     19 of 19 doors, counters and map spots can be reached
     spot Grote Markt: 24,-26
     spot Onze-Lieve-Vrouwekathedraal: -109,-40
@@ -12,5 +12,5 @@ Antwerp built in 48.6 s, longest frame 1899 ms, 2.06 GB used, 696 MB reserved
     spot Antwerpen-Centraal: 0,212
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.32 GB used, 801 MB reserved at the end, worst street step 982 ms
+2.38 GB used, 762 MB reserved at the end, worst street step 957 ms
 PASS

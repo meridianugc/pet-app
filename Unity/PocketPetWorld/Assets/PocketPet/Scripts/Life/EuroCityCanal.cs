@@ -105,6 +105,7 @@ namespace PocketPet
         /// Upright bicycles against the rail, black mostly, some with a crate in front. The row runs along yaw (0 = north).
         protected void Bicycles(float x, float z, float yaw, int many, int seed)
         {
+            L.Standing?.Add(G(x, z));
             Town.EuroThing(L, P(x, z), 4, 1.2f, null, (k, at) =>
             {
                 for (int i = 0; i < many; i++)

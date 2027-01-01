@@ -1,4 +1,4 @@
-Belgrade built in 147.9 s, longest frame 2195 ms, 2.33 GB used, 697 MB reserved
+Belgrade built in 155.0 s, longest frame 2021 ms, 2.31 GB used, 678 MB reserved
     53 of 53 doors, counters and map spots can be reached
     spot Temple of Saint Sava: 38,-210
     spot Nikola Tesla Museum: 150,-206
@@ -63,17 +63,21 @@ ok    you came down somewhere you can stand ((-5660.00, 0.00, -31813.67), feet 9
 ok    Lasta is open at 23.5
 ok    Lasta: 38 people after 38 s, 3 lights
 ok    Lasta: you move to the beat
-ok    Lasta: nobody has grown (1.63 m to the head)
+ok    Lasta: nobody has grown (1.64 m to the head)
 ok    Plavi šlep is open at 23.5
-ok    Plavi šlep: 38 people after 37 s, 3 lights
+ok    Plavi šlep: 38 people after 38 s, 3 lights
 ok    Plavi šlep: you move to the beat
-ok    Plavi šlep: nobody has grown (1.63 m to the head)
+ok    Plavi šlep: nobody has grown (1.62 m to the head)
 ok    Sava noć is open at 23.5
 ok    Sava noć: 38 people after 38 s, 3 lights
 ok    Sava noć: you move to the beat
-ok    Sava noć: nobody has grown (1.65 m to the head)
+ok    Sava noć: nobody has grown (1.64 m to the head)
 ok    Three Brothers, Skadarlija is open at 23.5
 ok    Three Brothers, Skadarlija: 26 people after 26 s, 3 lights
 ok    Three Brothers, Skadarlija: you move to the beat
-ok    Three Brothers, Skadarlija: nobody has grown (1.62 m to the head)
+ok    Three Brothers, Skadarlija: nobody has grown (1.63 m to the head)
 ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.42 GB used, 798 MB reserved at the end, worst street step 2054 ms
+PASS
