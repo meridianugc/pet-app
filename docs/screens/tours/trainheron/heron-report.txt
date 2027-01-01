@@ -1,0 +1,52 @@
+ok    the country has its railway
+ok    the trader has a place in Rome
+ok    and stands at the cart
+ok    you can stand in front of it
+ok    oil is cheap here and dear in Norway
+ok    bought five
+ok    sold in Norway for more: $2967 against $1125
+ok    the wheel's up
+ok    customs takes what has no papers
+ok    the trains stand
+ok    she's on track 2 in Rome
+ok    the other train is the usual one
+2.58 GB with her
+ok    aboard
+ok    you can walk her from end to end
+ok    into sleeping room 1
+ok    into sleeping room 2
+ok    into sleeping room 3
+ok    into sleeping room 4
+ok    into sleeping room 5
+ok    no guests in a wreck
+ok    the color wheel's up
+ok    The Salon done up, still standing in it
+ok    and paid for
+ok    Sleeper One done up, still standing in it
+ok    and paid for
+ok    The Dining Car done up, still standing in it
+ok    and paid for
+ok    Sleeper Two done up, still standing in it
+ok    and paid for
+ok    Your Own Car done up, still standing in it
+ok    and paid for
+2.48 GB with all five done, 204 shapes
+FAIL  guests in every finished car: 7
+ok    2800-salon: aboard
+ok    2801-salon-piano: aboard
+ok    2802-sleeper-corridor: aboard
+ok    2803-sleeping-room: aboard
+ok    2804-dining: aboard
+ok    2805-bordeaux-room: aboard
+ok    2806-own-bed: aboard
+ok    2807-own-lounge: aboard
+ok    2808-map-table: aboard
+ok    the route wheel's up
+ok    your bed's free
+ok    lying in it
+ok    woke up in Venice
+ok    slept well
+ok    the guests paid $74,000
+ok    up again
+2.36 GB used at the end
+FAILED: 1
