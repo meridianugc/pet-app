@@ -35,13 +35,13 @@ namespace PocketPet
         {
             if (by != null) who.React("throw", 0.8f, 1.5f);
             var from = LeftHand(who).position; if (from.y < who.transform.position.y + 0.8f) from = who.transform.position + Vector3.up * 1.6f + who.transform.forward * 0.4f;
-            float ground = FightMap.On ? FightMap.Ground : who.transform.position.y; to.y = Mathf.Max(ground, to.y);
+            float ground = FightMap.On ? FightMap.GroundAt(to) : who.transform.position.y; to.y = Mathf.Max(ground, to.y);
             Thrown.Throw(kind, from, to, ground, (at, n) => Lands(kind, at, by));
         }
 
         void Lands(Thrown.Kind kind, Vector3 at, Foe by)
         {
-            float ground = FightMap.On ? FightMap.Ground : You.transform.position.y;
+            float ground = FightMap.On ? FightMap.GroundAt(at) : You.transform.position.y;
             if (kind == Thrown.Kind.Flash) { FlashAt(at); return; }
             if (kind == Thrown.Kind.Frag) { Blow(at, 8.5f, 150, by == null, 1); return; }
             Sfx("glass_break", 0.8f * Mathf.Clamp01(1.05f - Flat(at - MePos).magnitude / 45)); at.y = ground;
@@ -63,7 +63,7 @@ namespace PocketPet
 
         void Blow(Vector3 at, float reach, float dmg, bool mine, float size)
         {
-            float ground = FightMap.On ? FightMap.Ground : 0; at.y = Mathf.Max(at.y, ground + 0.15f);
+            float ground = FightMap.On ? FightMap.GroundAt(at) : 0; at.y = Mathf.Max(at.y, ground + 0.15f);
             Flames.Blast(at, size, ground); float near = Flat(at - MePos).magnitude;
             Sfx("blast", Mathf.Clamp01(1.15f - near / 130)); if (size > 1.2f) Sfx("blast_b", Mathf.Clamp01(1.1f - near / 130));
             Deafen(near, size); if (near < 60) { Jar(Mathf.Lerp(16, 2, near / 60) * size); Haptics.Hit(Mathf.Clamp01(1.2f - near / 40)); }

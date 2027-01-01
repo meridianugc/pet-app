@@ -8,7 +8,7 @@ namespace PocketPet
     /// it first, then shoot from behind their car doors and call for help. SWAT comes slowly, together, behind a shield.
     public partial class Life
     {
-        enum Manner { Street, Owls, Jacks, Cop, Swat }
+        enum Manner { Street, Owls, Jacks, Cop, Swat, Squad }
 
         partial class Foe
         {
@@ -42,7 +42,7 @@ namespace PocketPet
         }
 
         /// How far off their aim is on top of everything else.
-        float StyleErr(Foe f) => (f.Style == Manner.Street ? 1.5f : f.Style == Manner.Jacks ? -0.35f : f.Style == Manner.Swat ? -0.5f : 0) + (Time.time < f.PinUntil ? 1.3f : 0) + (f.Shield != null ? 1 : 0);
+        float StyleErr(Foe f) => (f.Style == Manner.Street ? 1.5f : f.Style == Manner.Jacks ? -0.35f : f.Style == Manner.Swat ? -0.5f : f.Style == Manner.Squad ? 1.1f : 0) + (Time.time < f.PinUntil ? 1.3f : 0) + (f.Shield != null ? 1 : 0);
 
         /// How long until the next shot, and how long the burst.
         void StyleFire(Foe f, Arms.Gun gun)
@@ -75,7 +75,7 @@ namespace PocketPet
                 if (f.Active && !f.Calm && f.Style == Manner.Street && f.Team == 0 && f.Saw && Random.value < 0.05f) Shout(f, WildLines, 5);
             }
 
-            PairUp(Manner.Owls); PairUp(Manner.Jacks);
+            PairUp(Manner.Owls); PairUp(Manner.Jacks); PairUp(Manner.Squad); Direct();
 
             if (cops > 0) PoliceTalk(cops, copsDown);
             if (swat > 0) SwatThinks();
@@ -106,7 +106,7 @@ namespace PocketPet
             var way = Flat(pin.Pos - me).normalized; float far = 0;
             foreach (var f in foes)
             {
-                if (f == pin || f.Style != style || !f.Active || f.Calm || f.Held_ || f.LegHurt >= 0 || f.Rush || !FightMap.Inside(f.Pos)) continue;
+                if (f == pin || f.Back || f.Posted || f.Style != style || !f.Active || f.Calm || f.Held_ || f.LegHurt >= 0 || f.Rush || !FightMap.Inside(f.Pos)) continue;
                 float side = Vector3.Angle(way, Flat(f.Pos - me)); if (side >= far) { far = side; runner = f; }      // whoever is already the furthest round
             }
             if (runner == null || !RoundTheSide(runner, me, way)) { nextPair = now + 1.5f; return; }
