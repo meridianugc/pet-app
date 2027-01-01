@@ -51,7 +51,16 @@ namespace PocketPet
     public partial class Town
     {
         static Material hillGlass; static Material HillGlass => hillGlass != null ? hillGlass : hillGlass = SeeThrough(new Color(0.26f, 0.36f, 0.43f, 0.45f));
-        static void HillHousePaints() { HillHouses.Paint = (h, g) => Pt(h, g); HillHouses.Skin = (q, h) => Sf(q, h) ?? Pt(h, 0.15f); HillHouses.Clear = () => HillGlass; HillHouses.Pool = () => WestPool; HillHouses.Glow = () => Shapes.Glow(Shapes.Hex("#FFE0A0")); }
+        static void HillHousePaints() { HillHouses.Paint = (h, g) => Pt(h, g); HillHouses.Skin = (q, h) => Sf(q, h) ?? Pt(h, 0.15f); HillHouses.Clear = () => HillGlass; HillHouses.Pool = () => WestPool; HillHouses.Glow = () => Shapes.Glow(Shapes.Hex("#FFE0A0")); HillHouses.Warm = () => HillWarm; HillHouses.Dusk = new Kit(); }
+        /// Lamplight on a window after dark: it adds to what you see through the glass.
+        static Material hillWarm; static Material HillWarm
+        {
+            get
+            {
+                if (hillWarm != null) return hillWarm; var m = hillWarm = new Material(Shapes.Glow(Color.white)) { name = "Hill window light", renderQueue = 3001 }; Shapes.SetColor(m, new Color(0.5f, 0.33f, 0.13f, 1)); m.SetOverrideTag("RenderType", "Transparent");
+                foreach (var (key, v) in new[] { ("_Surface", 1f), ("_SrcBlend", 1), ("_DstBlend", 1), ("_ZWrite", 0) }) if (m.HasProperty(key)) m.SetFloat(key, v); return m;
+            }
+        }
         /// A home on level ground in the hills: one of the five, unless it's one you can buy, which keeps the house it was sold with.
         static bool Hillside(West.Home h) => h.Hill && WestEstate.ForSale(h.At) == null && WestEstate.CourtAt(h.At) == null;
         public static int HillKindOf(West.Home h) => Hillside(h) ? HillKind(h.N) : -1;
@@ -61,7 +70,7 @@ namespace PocketPet
 
         IEnumerator HillHouseSteps(West.Home h)
         {
-            int n = h.N, kind = HillKind(n); float m = HillFlip(n); HillHousePaints(); var k = new Kit { Chart = true }; var lit = new Kit(); HillHouses.Build(k, lit, kind, n, m, (x, z) => 0, 0); yield return null;
+            int n = h.N, kind = HillKind(n); float m = HillFlip(n); HillHousePaints(); var k = new Kit { Chart = true }; var lit = new Kit(); HillHouses.Build(k, lit, kind, n, m, (x, z) => 0, 0); var dusk = HillHouses.Dusk; HillHouses.Dusk = null; yield return null;
             void Stop(float x0, float x1, float z0, float z1, float top) { var r = Rect.MinMaxRect(Mathf.Min(m * x0, m * x1), z0, Mathf.Max(m * x0, m * x1), z1); Solids.Add(r); if (top > 2) { Roofs.Add((r, top)); Map.Add((r, Shapes.Hex("#EFE9DD"), 3)); } } void Thin(float x0, float z0, float x1, float z1) => Stop(Mathf.Min(x0, x1) - 0.05f, Mathf.Max(x0, x1) + 0.05f, Mathf.Min(z0, z1) - 0.05f, Mathf.Max(z0, z1) + 0.05f, 0);
             switch (kind)
             {
@@ -71,7 +80,7 @@ namespace PocketPet
                 case 3: Stop(-9.5f, 9.5f, -12.5f, -0.6f, 6.6f); Thin(1.2f, -18.5f, 9.9f, -18.5f); Thin(9.9f, -18.5f, 9.9f, -12.6f); break;
                 default: Stop(-10.1f, 10.1f, -14.65f, -0.4f, 4.5f); Thin(-9.9f, -17.3f, 9.9f, -17.3f); foreach (int e in new[] { -1, 1 }) Thin(e * 9.9f, -17.3f, e * 9.9f, -14.6f); break;
             }
-            lit.Build(root, "House lights", false, true); var up = Steps(k, root, "Hill house"); while (up.MoveNext()) yield return null;
+            lit.Build(root, "House lights", false, true); LitAfterDark(dusk, root, "Windows after dark"); var up = Steps(k, root, "Hill house"); while (up.MoveNext()) yield return null;
         }
 
         /// What stands between such a house and the street: a garden wall of its own with a hedge behind, a steel gate slid open on the drive, a way in for people.
@@ -113,13 +122,13 @@ namespace PocketPet
         IEnumerator HungHomeSteps(West.HungHome h)
         {
             HillHousePaints(); float m = (h.N + h.N / 3) % 2 == 0 ? 1 : -1; var k = new Kit { Chart = true }; var lit = new Kit(); int seed = h.N * 7 + h.Kind; float G(float x, float z) { var q = h.Out(x, z); return West.Ground(q.x, q.y) - h.At.y; }
-            HillHouses.Build(k, lit, h.Kind, seed, m, G, h.Lift); yield return null;
+            HillHouses.Build(k, lit, h.Kind, seed, m, G, h.Lift); var dusk = HillHouses.Dusk; HillHouses.Dusk = null; yield return null;
             // From the gate to the front: paving over the edge of the slope, as far out as the fence bends.
             var pave = Sf("slabs", seed % 2 == 0 ? "#D8D2C6" : "#CFC6B4"); var skirt = Sf("concrete", "#BDB7AB"); var line = new List<Vector2>(); for (float t = -15; t <= 15; t += 1) { var q = West.FenceOf(h.R, h.S + t, h.E); line.Add(h.In(q.x, q.y)); } if (line[0].x > line[line.Count - 1].x) line.Reverse();
             float F(float x) { for (int i = 0; i + 1 < line.Count; i++) if (line[i].x <= x && x <= line[i + 1].x) return Mathf.Lerp(line[i].y, line[i + 1].y, (x - line[i].x) / Mathf.Max(line[i + 1].x - line[i].x, 1e-3f)); return h.Reach; }
             for (int i = 0; i < 10; i++) { float a = -10.4f + i * 2.08f, b = a + 2.08f, fa = F(a), fb = F(b), ga = G(a, fa) + 0.03f, gb = G(b, fb) + 0.03f; k.Quad(pave, V(a, 0.03f, -0.5f), V(a, ga, fa), V(b, gb, fb), V(b, 0.03f, -0.5f), new Vector2(a, 0) / 2, new Vector2(a, fa) / 2, new Vector2(b, fb) / 2, new Vector2(b, 0) / 2); }
             foreach (float x in new[] { -10.4f, 10.4f }) { float f = F(x), low = Mathf.Min(G(x, -0.5f), G(x, f)) - 0.4f; k.Box(skirt, V(x, (low + 0.05f) / 2, (f - 0.5f) / 2), V(0.25f, Mathf.Max(0.2f, 0.05f - low), f + 0.5f)); k.Block(LeafMat("4C7D3A"), V(x + Mathf.Sign(x) * 0.5f, low, (f - 0.5f) / 2), V(0.8f, 1.5f - low, f + 0.3f)); }
-            yield return null; lit.Build(root, "House lights", false, true); var up = Steps(k, root, "Hung house"); while (up.MoveNext()) yield return null;
+            yield return null; lit.Build(root, "House lights", false, true); LitAfterDark(dusk, root, "Windows after dark"); var up = Steps(k, root, "Hung house"); while (up.MoveNext()) yield return null;
         }
 
         /// The stretch of fence in front of one of them is its own wall, with its gate: same line, same thing that stops you.
