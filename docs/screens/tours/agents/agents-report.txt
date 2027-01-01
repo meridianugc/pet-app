@@ -20,3 +20,77 @@ ok    Real estate: three people want the job
       without staff, stays: Hotel Cocoon (Capsule hotel), Ashinoyu Hot Spring Inn (Hot spring inn on the lake road), Grand Hotel (The old hotel on Karl Johan, clock and all), Hansa Hotel (Brick hotel at the end of the wooden wharf), Caldera Caves (Twenty-five cave suites with pools over the drop), Kulmhotel Gornergrat (The highest hotel in the Alps)
       without staff, money: The Trading Floor (Your own seat on Wall Street)
 ok    every business abroad and the studio has a sector
+ok    each of them has its picture and its place: 
+ok    owns every business: 55 of 55
+      28 days with nobody in charge: $22,900,637 in the bank, $960,285 on the last day, 2.72 stars, mood 58, 110 decisions waiting
+      28 days with agents: $45,064,297 in the bank, $2,660,423 on the last day before their pay of $113,808, 4.00 stars, mood 92
+      food: Malik Price, level 7, 112 decisions, 59 hired, made you $5,925,593, $13,085 set aside
+      stays: Hana Reed, level 6, 63 decisions, 56 hired, made you $15,706,446, $265,341 set aside
+      fun: Nia Novak, level 6, 89 decisions, 53 hired, made you $14,285,825, $32 set aside
+      shops: Omar Price, level 7, 98 decisions, 37 hired, made you $5,368,943, $47,292 set aside
+      wheels: Wes Grant, level 6, 113 decisions, 39 hired, made you $8,162,191, $796 set aside
+      money: Mei Ortiz, level 6, 73 decisions, 26 hired, made you $3,171,550, $26,454 set aside
+      weakest: Gelateria del Ponte +$4,002, 4 staff, 3.8 stars
+      weakest: Fikabaren Kanel +$5,688, 4 staff, 3.8 stars
+      weakest: Bloom & Co. +$5,869, 3 staff, 3.9 stars
+      weakest: Ride and Roll +$6,782, 6 staff, 4.2 stars
+      weakest: Slice Society Pizza +$7,344, 6 staff, 4.2 stars
+      weakest: Paws & Claws +$7,540, 4 staff, 4.5 stars
+ok    no decision ever waited for you
+ok    the money never ran out
+ok    agents are worth their pay by the last day
+ok    the staff is happier with an agent
+ok    no agent sold or lost a business
+ok    nobody works for less than they ask
+ok    their level and skills stay in range
+ok    agents survive saving and loading
+ok    a save from before agents opens
+ok    with $2,500 left they keep $2,000 for you: $2,500
+      10 decisions waiting
+ok    tap "Agents"
+ok    the Agents page opens
+ok    tap "Sector food"
+ok    a sector with nobody goes to the three candidates
+ok    tap "Hire 1"
+ok    hired in one tap
+ok    food had 4 waiting, now 0
+ok    tap "Style 2"
+ok    grow fast
+ok    tap "Style 1"
+ok    grow steadily
+ok    tap "Who runs coffee"
+ok    you run one yourself
+ok    they leave yours alone
+ok    tap "Who runs coffee"
+ok    handed back, and the decision is made
+ok    tap "Agent strip"
+ok    Take over
+ok    tap "Agent strip"
+ok    and back to them
+ok    tap "Agent strip"
+ok    nobody yet: straight to the candidates
+ok    the 21 people looking for work all have their own first name
+ok    tap "Hire all"
+ok    all seven sectors have somebody
+ok    nothing is waiting any more: 0
+ok    tap "Sector food"
+ok    a business you buy next goes straight to the sector's agent
+ok    tap "Agents"
+ok    six sectors need somebody, without one business at home
+ok    tap "Hire all"
+ok    all six hired
+ok    the food agent built a level abroad from the money set aside
+ok    the studio made a picture
+ok    and doesn't start a second one the same week
+      "The House Upstairs" cost $4,600,000 and made $7,567,000
+ok    the tickets came in
+ok    the agent's made grew
+      300 agent pictures: each dollar brings back 1.65
+ok    agents' pictures pay off on the whole
+ok    tap "Le Coq Écarlate"
+ok    a place abroad opens its own page
+ok    tap "Let go"
+ok    one tap doesn't let anyone go
+ok    tap "Let go"
+ok    two do
+done
