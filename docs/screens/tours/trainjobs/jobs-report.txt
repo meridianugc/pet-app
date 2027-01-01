@@ -10,8 +10,11 @@ ok    the strongbox is there
 ok    open, drilling only when it's loud (31 s, heard 0.00)
 ok    in Florence
 ok    the stranger pays
-2.15 GB in Florence
+2.17 GB in Florence
 a roof 88 m from the station, 14 m up
-free True, feet True, no You need a sniper rifle (Maple Outfitters, or Vic), on a roof True, deck 13.9 mapped, open False, me (-233.40, 13.86, -12366.89), a nest False
-FAIL  lying on the roof
-FAILED: 1
+ok    lying on the roof
+ok    somebody's on the next train
+ok    stepped off
+ok    ninety seconds
+2.12 GB used at the end
+PASS
