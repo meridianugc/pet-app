@@ -1,6 +1,6 @@
 westreunion
 westinside
 wallscanwest5
-wallscanwest4
 wallscanwest3
-# [alongside] Texas insides
+wallscanwest8
+# [alongside] Texas insides and edges
