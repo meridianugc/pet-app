@@ -1,148 +1,92 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
 
 namespace PocketPet
 {
-    /// Test drives for hitting things: how cars get shoved, whether drivers find their lane again,
-    /// how much longer it takes to stop in the wet, and tire marks. Writes impact-report.txt.
+    /// Test tour "impact" (pictures 3380-3395, film.mjpg): a heavy hit knocks somebody down and they get up again, a leg shot at
+    /// a run trips them, near misses send street crews to the ground but not SWAT. Report: impact-report.txt.
     public partial class Life
     {
-        IEnumerator ImpactShots(System.Func<string, float, IEnumerator> snap, string folder)
+        IEnumerator ImpactShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            var log = new StringBuilder();
+            var log = new StringBuilder(); int bad = 0;
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "impact-report.txt"), log.ToString()); }
-            Hud.CloseModal(); You.ResetAll();
-            Save.minute = 14 * 60; Save.money = 60000; Save.day = 9;
-            if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
-            Rig.Bounds = Town.CamBounds;
-            You.Place(MyCar.DriverDoor, 0);
-            yield return null;
-            EnterCar();
-            var was = MyCar.Spec; MyCar.Spec = Car.Lineup[13]; MyCar.Fuel = 100;
-            Traffic.Paused = true;
-            Dash.ShotGas = 0; Dash.ShotSteer = 0;
-            float bump = 0; int bumps = 0;
-            System.Action<float> onBump = v => { bumps++; bump = Mathf.Max(bump, v); };
-            MyCar.Bumped += onBump;
-            float x = Town.StripX + Town.StripLane, z0 = Town.StripBoxZ + 20;
-            var near = Car.Solids.FindAll(r => Mathf.Abs(r.center.x - x) < 120 && r.yMax > z0 - 60 && r.yMin < z0 + 200);
-            Car.Solids.RemoveAll(r => near.Contains(r));
-            int mask = Rig.Cam.cullingMask;
-
-            // Your car at 'speed' into another at 'at', facing 'yaw', rolling at 'its'.
-            IEnumerator Hit(string name, string kit, Vector3 at, float yaw, float its, float speed, float gas = 0, string shot = null)
+            void Check(string what, bool ok, string more) { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + "  (" + more + ")"); }
+            var errors = new List<string>();
+            Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception || type == LogType.Error) if (errors.Count < 30) errors.Add(type + ": " + msg + "\n" + stack); };
+            Application.logMessageReceived += hook;
+            void Hold() { if (gunOut) lastShotAt = Time.time; Save.wanted = 0; Save.hp = 100; copClock = cruiserClock = 99; }
+            IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }
+            string film = Path.Combine(folder, "film.mjpg"); var rt = new RenderTexture(960, 440, 24) { antiAliasing = PictureLooks }; var tex = new Texture2D(960, 440, TextureFormat.RGB24, false);
+            void Frame()
             {
-                Rig.Cam.cullingMask = 0; Time.captureDeltaTime = 1 / 60f;
-                var o = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = "#D9443A" }, new Vector3(x, 0, z0) + at, yaw, kit);
-                o.Ai = o.Shovable = true;
-                MyCar.transform.SetPositionAndRotation(new Vector3(x, 0, z0), Quaternion.identity); MyCar.Stop(); MyCar.Launch(speed); Rig.Snap();
-                Dash.ShotGas = gas; bump = 0; bumps = 0;
-                float t = 0, after = -1, mine = -1, most = 0, hitAt = -1, stop = -1; Vector3 from = o.transform.position; float yaw0 = yaw, spun = 0, lastYaw = yaw;
-                while (t < 7)
+                var was = Rig.Cam.targetTexture; Rig.Cam.targetTexture = rt; Rig.Cam.Render(); Rig.Cam.targetTexture = was;
+                var keep = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 960, 440), 0, 0); tex.Apply(); RenderTexture.active = keep;
+                using var s = new FileStream(film, FileMode.Append); var b = tex.EncodeToJPG(88); s.Write(b, 0, b.Length);
+            }
+            IEnumerator Play(float secs, bool filmed = false) { float end = Time.time + secs; while (Time.time < end) { Hold(); yield return null; if (filmed) Frame(); } }
+
+            Time.captureDeltaTime = 1 / 20f; Hud.CloseModal(); Hud.CloseMenu(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1);
+            int rifle = GunKey("ak47"); Save.day = 10; Save.minute = 15 * 60; Save.dealOn = true; Save.permit = true; Save.guns = new List<int> { 0, rifle }; Save.gun = rifle; Save.ammo = new[] { 900, 900, 300, 900 };
+            CameraRig.ThirdPerson = true; Rig.Bounds = Town.CamBounds; AimHelp = 0;
+            var street = new Vector3(-26, 0, -62); You.Place(street, 90); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap(); gunOut = true; yield return Play(3);
+
+            Foe One(float away, Manner style, float side = 0) { var f = SpawnFoe(0, street + new Vector3(away, 0, side), rifle, 400, false); f.Style = style; f.Story = true; f.Engaged = Time.time; f.NextShot = Time.time + 3; f.Body.transform.rotation = Quaternion.Euler(0, -90, 0); return f; }
+            void Blow(Foe f, BodyParts.Part part, float dmg, float power) { var b = BodyParts.Of(f.Body); var at = part == BodyParts.Part.Leg ? f.Pos + Vector3.up * 0.5f : b.Chest; lastShotFrom = YouAt + Vector3.up * 1.4f; lastShotPower = power; hitSide = 1; HitFoe(f, dmg, at, part); }
+            float HeadUp(Foe f) => BodyParts.Of(f.Body).Head.y - f.Pos.y;
+            // Watches one of them from the side: how low the head gets, and when they're standing again.
+            IEnumerator Watch(Foe f, string name, float picture, float secs, Action<float, float, Vector3> tell)
+            {
+                float low = 9, upAt = -1, start = Time.time; var from = f.Pos; bool shot = false; Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = 45; Rig.Cam.transform.position = f.Pos + new Vector3(-1, 1.5f, -4.2f); Rig.Cam.transform.LookAt(f.Pos + Vector3.up * 0.7f);
+                while (Time.time - start < secs && f.Active)
                 {
-                    if (hitAt < 0 && !o.Upset) o.Drive(o.transform.position + o.transform.forward * its * Time.deltaTime, o.transform.rotation, its, false);
-                    yield return null; t += Time.deltaTime;
-                    if (o.Upset && hitAt < 0) { hitAt = t; from = o.transform.position; }
-                    if (hitAt < 0) continue;
-                    if (t > hitAt + 0.12f && after < 0) { after = o.Vel.magnitude; mine = MyCar.Speed; }
-                    most = Mathf.Max(most, o.Vel.magnitude);
-                    float y = o.transform.eulerAngles.y; spun += Mathf.DeltaAngle(lastYaw, y); lastYaw = y;
-                    if (!o.Loose && stop < 0) stop = t - hitAt;
-                    if (shot != null && t > hitAt + 0.35f)
-                    {
-                        Rig.Cam.cullingMask = mask; Dash.ShotGas = 0;
-                        yield return snap(shot, 0.1f); Time.captureDeltaTime = 1 / 60f; shot = null; Rig.Cam.cullingMask = 0;
-                    }
+                    Hold(); yield return null; Frame(); float t = Time.time - start, h = HeadUp(f); if (h < low) low = h; if (low < 0.7f && upAt < 0 && h > 1.3f) upAt = t;
+                    if (!shot && t > picture) { shot = true; yield return Still(name); }
                 }
-                Time.captureDeltaTime = 0; Rig.Cam.cullingMask = mask;
-                var moved = o.transform.position - from; moved.y = 0;
-                Note(name + ": you " + speed + " -> " + mine.ToString("0.0") + " m/s, it " + its + " -> " + after.ToString("0.0") + " (most " + most.ToString("0.0") + "), pushed " + moved.magnitude.ToString("0.0") + " m, turned " + spun.ToString("0") + ", stopped after " + stop.ToString("0.0") + " s, bumps " + bumps + " (hardest " + bump.ToString("0.0") + "), ends y " + o.transform.position.y.ToString("0.00"));
-                Destroy(o.gameObject);
-                yield return null;
+                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; tell(low, upAt, f.Body != null ? f.Pos - from : Vector3.zero);
             }
-            yield return Hit("rear end, parked wagon", "bl-wagon", new Vector3(0, 0, 25), 0, 0, 20, 0, "940-rear-end");
-            yield return Hit("rear end, off to one side", "bl-wagon", new Vector3(1.1f, 0, 25), 0, 0, 20);
-            yield return Hit("side of a wagon, square", "bl-wagon", new Vector3(0, 0, 25), 90, 0, 20);
-            yield return Hit("side of a wagon, on its tail", "bl-wagon", new Vector3(1.6f, 0, 25), 90, 0, 20, 0, "941-spun");
-            yield return Hit("head on, both 15", "bl-wagon", new Vector3(0, 0, 45), 180, 15, 15);
-            yield return Hit("delivery truck", "delivery", new Vector3(0, 0, 25), 0, 0, 20);
-            yield return Hit("highway, 35 into 20", "bl-suv", new Vector3(0, 0, 15), 0, 20, 35);
-            yield return Hit("a nudge at 3", "bl-hatch", new Vector3(0, 0, 8), 0, 0, 3);
-            yield return Hit("pushing with the gas on", "bl-hatch", new Vector3(0, 0, 8), 0, 0, 3, 1);
-            var wall = new Rect(x - 12, z0 + 34, 24, 0.8f); Car.Solids.Add(wall);
-            yield return Hit("into a wall behind it", "bl-wagon", new Vector3(0, 0, 25), 0, 0, 25);
-            Car.Solids.Remove(wall);
 
-            // Wet and dry: stopping from 25 m/s, and how tight a turn at 20.
-            foreach (float wet in new[] { 0f, 1f })
+            var a = One(7, Manner.Street); yield return Play(0.6f); int was = knocks; Blow(a, BodyParts.Part.Chest, 60, 2);
+            yield return Watch(a, "3380-knocked-down", 1.1f, 6, (low, up, went) => { Check("a heavy hit up close knocks them down", knocks == was + 1 && low < 0.6f, "head down to " + low.ToString("0.00") + " m, pushed " + went.magnitude.ToString("0.0") + " m"); Check("and they get up again", up > 0 && up < 5, up.ToString("0.0") + " s"); });
+            ClearFoes(); yield return Play(0.3f);
+
+            var swat = One(7, Manner.Swat); yield return Play(0.6f); was = knocks; Blow(swat, BodyParts.Part.Chest, 60, 2); yield return Play(0.5f); Check("SWAT stays standing after the same hit", knocks == was && HeadUp(swat) > 1, "head at " + HeadUp(swat).ToString("0.00") + " m"); ClearFoes(); yield return Play(0.3f);
+
+            // Running, and shot in the leg.
+            var r = One(24, Manner.Street); float t0 = Time.time; while (Time.time - t0 < 6 && r.Body.Going.magnitude < 2.7f) { Hold(); r.HasHide = false; r.Dash = true; r.StrafeFlip = Time.time + 1; r.NextFloor = 0; yield return null; }
+            was = trips; float pace = r.Body.Going.magnitude; Blow(r, BodyParts.Part.Leg, 20, 1); yield return Watch(r, "3382-tripped", 0.7f, 5, (low, up, went) => Check("a leg shot at a run trips them", trips == was + 1 && low < 0.7f, "running " + pace.ToString("0.0") + " m/s, head down to " + low.ToString("0.00") + " m")); ClearFoes(); yield return Play(0.3f);
+
+            // Real bullets past their ears, in the open.
+            foreach (var (style, name, falls) in new[] { (Manner.Street, "street", true), (Manner.Swat, "swat", false) })
             {
-                PocketPet.Surf.Wet = wet; Rig.Cam.cullingMask = 0; Time.captureDeltaTime = 1 / 60f;
-                MyCar.transform.SetPositionAndRotation(new Vector3(x, 0, z0), Quaternion.identity); MyCar.Stop(); MyCar.Launch(25);
-                Dash.ShotGas = 0; Dash.ShotBrake = true; float t = 0;
-                while (MyCar.Speed > 0.5f && t < 9) { yield return null; t += Time.deltaTime; }
-                float stop = MyCar.transform.position.z - z0; Dash.ShotBrake = false;
-                MyCar.transform.SetPositionAndRotation(new Vector3(x, 0, z0), Quaternion.identity); MyCar.Stop(); MyCar.Launch(20);
-                Dash.ShotSteer = -1; Dash.ShotGas = 1; t = 0; float turned = 0, dist = 0, last = 0; var p0 = MyCar.transform.position;
-                while (t < 2)
+                var f = One(16, style); yield return Play(0.5f); was = dives; float most = 0, low = 9; int none = -1; var gun = Arms.Guns[rifle]; bool shot = false; float begun = Time.time, next = 0;
+                while (Time.time - begun < 4)
                 {
-                    yield return null; t += Time.deltaTime;
-                    float y = MyCar.transform.eulerAngles.y; if (t > 0.5f) { turned += Mathf.Abs(Mathf.DeltaAngle(last, y)); dist += (MyCar.transform.position - p0).magnitude; }
-                    last = y; p0 = MyCar.transform.position;
+                    Hold(); f.HasHide = f.Rush = false; f.Think = Time.time + 1;
+                    if (Time.time > next) { next = Time.time + 0.14f; var from = YouAt + Vector3.up * 1.4f; var past = f.Pos + Vector3.up * (HeadUp(f) * 0.6f) + Vector3.Cross(Vector3.up, Flat(f.Pos - from).normalized) * 0.75f; struck.Clear(); Fly(from, (past - from).normalized, gun, 10, null, null, null, false, ref none); }
+                    yield return null; Frame(); most = Mathf.Max(most, f.Fright); low = Mathf.Min(low, HeadUp(f)); if (!shot && f.Floor == 2) { shot = true; yield return Still("3384-flat-" + name); }
                 }
-                Dash.ShotSteer = 0; Dash.ShotGas = 0; Time.captureDeltaTime = 0; Rig.Cam.cullingMask = mask;
-                Note((wet > 0 ? "wet" : "dry") + ": stops from 25 m/s in " + stop.ToString("0.0") + " m, turns in " + (dist / Mathf.Max(turned * Mathf.Deg2Rad, 0.01f)).ToString("0") + " m at 20 m/s");
+                Check(name + (falls ? ": near misses put them on the ground" : ": near misses don't"), dives > was == falls, "fright up to " + most.ToString("0.00") + ", head down to " + low.ToString("0.00") + " m, hit " + struck.Count); ClearFoes(); yield return Play(0.3f);
             }
-            PocketPet.Surf.Wet = 0;
 
-            // Marks: a hard stop out of a turn, seen from the side.
-            MyCar.transform.SetPositionAndRotation(new Vector3(420, PocketPet.Town.GroundY(420, Town.RingS - 7, 99), Town.RingS - 7), Quaternion.Euler(0, 90, 0)); MyCar.Stop(); MyCar.Launch(28); Rig.Snap();
-            Time.captureDeltaTime = 1 / 30f; Dash.ShotSteer = -0.2f; Dash.ShotBrake = true;
-            for (float t = 0; t < 2.4f; t += Time.deltaTime) yield return null;
-            Dash.ShotSteer = 0; Dash.ShotBrake = false; Time.captureDeltaTime = 0; MyCar.Stop();
-            Rig.Yaw = 150; Rig.LookPitch = 24;
-            yield return snap("942-tire-marks", 0.1f);
-            Car.Solids.AddRange(near);
+            // Killed while lying there: no standing up first.
+            var k = One(7, Manner.Street); yield return Play(0.5f); Blow(k, BodyParts.Part.Chest, 60, 2); yield return Play(1.2f); k.Hp = 1; Blow(k, BodyParts.Part.Head, 50, 1); float top = 0; for (float t = 0; t < 1.5f; t += Time.deltaTime) { Hold(); yield return null; Frame(); if (k.Body != null) top = Mathf.Max(top, HeadUp(k)); }
+            Check("shot on the ground, they stay there", k.Down && top < 0.9f, "head up to " + top.ToString("0.00") + " m"); ClearFoes();
 
-            // Real traffic: hit a driver in the street and on the highway, get out of the way, and watch them carry on.
-            foreach (bool highway in new[] { false, true, false, true })
+            // And a fight, to see it all together.
+            for (int i = 0; i < 5; i++) One(13 + i * 2.5f, Manner.Street, (i % 2 * 2 - 1) * 2); knocks = trips = dives = 0; Rig.ShoulderFrom(90); Rig.Snap(); float from0 = Time.time, shoot = 0;
+            while (Time.time - from0 < 20 && foes.Exists(f => f.Active))
             {
-                Traffic.Paused = false; Time.captureDeltaTime = 1 / 30f; Rig.Cam.cullingMask = 0;
-                Car c = null;
-                for (float t = 0; t < 60 && c == null; t += Time.deltaTime) { yield return null; c = Traffic.TestCar(highway); }
-                if (c == null) { Note("no " + (highway ? "highway" : "street") + " car to hit"); continue; }
-                var f = c.transform.forward; bool side = c.GetInstanceID() % 2 == 0; float speed = c.Speed + 14;
-                MyCar.transform.SetPositionAndRotation(c.transform.position - f * 14 + c.transform.right * 0.7f, c.transform.rotation); MyCar.Stop(); MyCar.Launch(speed); Rig.Snap();
-                Dash.ShotGas = 0; float wait = 0;
-                while (!c.Upset && wait < 4) { yield return null; wait += Time.deltaTime; }
-                var hitAt = c.transform.position; float loose = 0, back = 0, far = 0;
-                bool did = c.Upset;
-                for (float t = 0; t < 0.5f; t += Time.deltaTime) yield return null;
-                Rig.Cam.cullingMask = mask;
-                yield return snap(highway ? "944-highway-hit" : "943-street-hit", 0.1f);
-                Rig.Cam.cullingMask = 0; Time.captureDeltaTime = 1 / 30f;
-                MyCar.Stop(); MyCar.transform.position = new Vector3(x, 0, z0);
-                while (c.Upset && back < 60) { yield return null; back += Time.deltaTime; if (c.Loose) loose += Time.deltaTime; far = Mathf.Max(far, Traffic.OffLane(c)); }
-                float off = Traffic.OffLane(c); var p1 = c.transform.position;
-                for (float t = 0; t < 4; t += Time.deltaTime) yield return null;
-                Note((highway ? "highway" : "street") + " car hit at " + speed.ToString("0") + ": hit " + did + ", slid " + loose.ToString("0.0") + " s, knocked " + far.ToString("0.0") + " m off its lane, back after " + back.ToString("0.0") + " s (" + off.ToString("0.00") + " m off), then drove " + (c.transform.position - p1).magnitude.ToString("0") + " m in 4 s, y " + c.transform.position.y.ToString("0.0") + " from " + hitAt);
+                Hold(); var goal = foes.Find(f => f.Active); if (goal != null && Time.time > shoot) { shoot = Time.time + 0.3f; var from = YouAt + Vector3.up * 1.4f; int none = -1; struck.Clear(); lastShotFrom = from; lastShotPower = GorePower(Arms.Guns[rifle]); Fly(from, Stray((BodyParts.Of(goal.Body).Chest - from).normalized, 2.2f), Arms.Guns[rifle], Arms.Guns[rifle].Damage, null, null, null, true, ref none); foreach (var s in new List<KeyValuePair<Foe, (float dmg, Vector3 at, BodyParts.Part part, int side)>>(struck)) { if (!foes.Contains(s.Key)) continue; HitFoe(s.Key, s.Value.dmg, s.Value.at, s.Value.part); } }
+                yield return null; Frame();
             }
-            // Cut in front of one: does it brake for you?
-            {
-                Car c = null;
-                for (float t = 0; t < 60 && c == null; t += Time.deltaTime) { yield return null; c = Traffic.TestCar(false); }
-                if (c != null)
-                {
-                    float v0 = c.Speed, low = 99; bump = 0;
-                    var f = c.transform.forward; var r = c.transform.right;
-                    MyCar.transform.SetPositionAndRotation(c.transform.position + f * 16 - r * 12, Quaternion.LookRotation(r)); MyCar.Stop(); MyCar.Launch(9);
-                    for (float t = 0; t < 1.6f; t += Time.deltaTime) { yield return null; low = Mathf.Min(low, c.Speed); }
-                    Note("crossing in front: it went from " + v0.ToString("0.0") + " to " + low.ToString("0.0") + " m/s, hit " + bump.ToString("0.0"));
-                }
-            }
-            Time.captureDeltaTime = 0; Rig.Cam.cullingMask = mask;
-            Dash.ShotGas = -1; MyCar.Stop(); MyCar.Bumped -= onBump; MyCar.Spec = was;
+            Note("FIGHT " + knocks + " knocked down, " + trips + " tripped, " + dives + " went flat, " + foes.FindAll(f => f.Active).Count + " of 5 still up after " + (Time.time - from0).ToString("0") + " s");
+            Check("no errors", errors.Count == 0, errors.Count == 0 ? "none" : string.Join("\n", errors));
+            Application.logMessageReceived -= hook; Time.captureDeltaTime = 0; ClearFoes(); Note(bad == 0 ? "ALL PASS" : bad + " FAILED");
         }
     }
 }
