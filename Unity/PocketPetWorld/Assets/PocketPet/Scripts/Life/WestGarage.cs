@@ -60,6 +60,8 @@ namespace PocketPet
             { "bluff", (7.6f, new[] { (1.0f, 5.9f, 2.15f) }) }, { "seaglass", (8.0f, new[] { (0.8f, 6.0f, 2.2f) }) }, { "sunset", (8.2f, new[] { (0.7f, 6.3f, 2.2f) }) }, { "overlook", (8.2f, new[] { (0.8f, 6.2f, 2.2f) }) },
             { "casa", (8.4f, new[] { (0.8f, 3.5f, 2.15f), (3.9f, 6.6f, 2.15f) }) }, { "barn", (7.8f, new[] { (0.8f, 6.0f, 2.2f) }) }, { "mid", (8.6f, new[] { (0.8f, 6.2f, 2.2f) }) }, { "cottage", (6.9f, new[] { (0.8f, 5.2f, 2.15f) }) }, { "pacific", (8.8f, new[] { (0.8f, 6.6f, 2.25f) }) },
         };
+        /// The simple shape of a house for sale starts behind its garage: it may still stand while you're in there, until all its neighbors are up.
+        static bool FarSetBack(West.Home h) => WestEstate.ForSale(h.At) != null && !West.InMountains(h.At.x, h.At.z); const float FarBehind = FrontGarage.Deep + 0.5f;
         /// On which side of a house for sale its garage is (1 or -1; 0 for any other house), and how wide its forecourt has to be there to drive in.
         static (int side, float wide) Forecourt(West.Home h) { if (WestEstate.ForSale(h.At) == null || West.InMountains(h.At.x, h.At.z)) return (0, 6.4f); var lot = HillLot(h.N); var (w, doors) = HouseDoors[lot.Model]; return (lot.Flip ? -1 : 1, Mathf.Max(6.4f, w - doors[0].a + 0.3f)); }
 
@@ -78,7 +80,7 @@ namespace PocketPet
                 var pivot = new GameObject("Garage door").transform; pivot.SetParent(h.transform, false); pivot.localPosition = V(0, top, 0); panel.SetParent(pivot, true); foreach (var r in panel.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 var bay = new FrontGarage.Bay { Door = pivot, X0 = Mathf.Min(X(a), X(b)), X1 = Mathf.Max(X(a), X(b)), Top = top, Shut = R(X(a), X(b), at.z - 0.2f, at.z) }; parcel.Firm.Add(bay.Shut); g.Bays.Add(bay);
                 // Its inside: a flat panel, so no daylight comes through between the boards.
-                var k = new Kit(); k.Box(Pt("#D5CFC2", 0.3f), V(w - (a + b) / 2, -top / 2, -0.18f), V(b - a - 0.06f, top - 0.04f, 0.015f), 0, 0.5f, true, true); foreach (float y in new[] { 0.25f, 0.5f, 0.75f }) k.Box(Pt("#A9A395", 0.3f), V(w - (a + b) / 2, -top * y, -0.19f), V(b - a - 0.06f, 0.02f, 0.012f), 0, 0.5f, true, true); bay.Back = k.Build(pivot, "Inside of the door", false, true); bay.Back.SetActive(false);
+                var k = new Kit(); k.Box(Pt("#D5CFC2", 0.3f), V(w - (a + b) / 2, -top / 2, -0.215f), V(b - a - 0.06f, top - 0.04f, 0.015f), 0, 0.5f, true, true); foreach (float y in new[] { 0.25f, 0.5f, 0.75f }) k.Box(Pt("#A9A395", 0.3f), V(w - (a + b) / 2, -top * y, -0.225f), V(b - a - 0.06f, 0.02f, 0.012f), 0, 0.5f, true, true); bay.Back = k.Build(pivot, "Inside of the door", false, true); bay.Back.SetActive(false);
             }
             // The bench and the shelves along the back wall.
             parcel.Firm.Add(R(X(u0), X(u1), back, back + 0.62f)); parcel.Firm.Add(R(X(u1 - 0.72f), X(u1), back, back + 1.37f)); return g;
