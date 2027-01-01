@@ -1,4 +1,4 @@
-Vienna built in 103.7 s, longest frame 2075 ms, 2.26 GB used, 713 MB reserved
+Vienna built in 73.1 s, longest frame 1589 ms, 2.31 GB used, 678 MB reserved
     39 of 39 doors, counters and map spots can be reached
     spot Stephansdom: -72,-50
     spot Graben: -140,-57
@@ -26,7 +26,7 @@ Vienna built in 103.7 s, longest frame 2075 ms, 2.26 GB used, 713 MB reserved
     spot Wien Hauptbahnhof: -248,212
     spot Vienna Airport: 50,-1012
 ok    the wheel is there
-ok    once round the wheel in 88 s, 60 m up, never more than 0.00 m off its floor
+ok    once round the wheel in 88 s, 60 m up, never more than 0.01 m off its floor
 ok    the house is full, 15 on stage
 ok    sitting in the stalls for $180
 ok    the curtain's up
@@ -41,8 +41,9 @@ ok    the seats are back
 ok    Druckkammer is open at 23.5
 ok    Druckkammer: 22 people after 21 s, 3 lights
 ok    Druckkammer: you move to the beat
+ok    Druckkammer: nobody has grown (1.63 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.43 GB used, 811 MB reserved at the end, worst street step 1015 ms
+2.36 GB used, 748 MB reserved at the end, worst street step 1010 ms
 PASS
