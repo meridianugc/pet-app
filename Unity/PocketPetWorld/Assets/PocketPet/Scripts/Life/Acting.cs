@@ -28,7 +28,7 @@ namespace PocketPet
         public static Acting Start(Avatar a, Doing what, float seconds, Transform about, Vector3 from = default)
         {
             if (a == null || a.Limp || a.TryGetComponent<Scared>(out _) || Taken.On(a)) return null;
-            if (!a.TryGetComponent<Acting>(out var s))
+            a.Rouse(); if (!a.TryGetComponent<Acting>(out var s))
             {
                 s = a.gameObject.AddComponent<Acting>(); s.look = a; s.home = a.transform.position; s.turned = a.transform.rotation;
                 s.lift = Abroad.Here != null ? Mathf.Clamp(s.home.y - Abroad.Level(s.home.x, s.home.z, s.home.y + 0.4f), 0, 0.3f) : 0;
