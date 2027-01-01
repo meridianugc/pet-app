@@ -14,7 +14,7 @@ namespace PocketPet
         readonly Dictionary<(int, int), ScrubSquare> scrubLand = new Dictionary<(int, int), ScrubSquare>(); ScrubSquare scrubNow; (int, int) scrubKey; int scrubTurn;
         static Mesh[,] scrubMesh; static Material[][] scrubMat; readonly List<Matrix4x4>[,] scrubLot = new List<Matrix4x4>[ScrubKinds, 3]; static readonly Plane[] scrubSides = new Plane[6];
         /// For the tests: none of it.
-        public static bool ScrubOff;
+        public static bool ScrubOff, ScrubRush;
 
         // Creosote, sage, straw, rabbitbrush; then chamise, white sage, toyon; last the tufts and stones between them.
         static readonly string[][] ScrubHue = { new[] { "#7B8048", "#8D9156", "#676C3A" }, new[] { "#A3A890", "#B3B7A0", "#8D937C" }, new[] { "#D2BD84", "#C2AB70", "#DECB98" }, new[] { "#A59C50", "#B8AC5C", "#8A8446" }, new[] { "#5F7040", "#6F804A", "#4E5E35" }, new[] { "#8E9B78", "#9EAA88", "#7C8868" }, new[] { "#4C6237", "#5B7342", "#3F532E" }, new[] { "#CDB87E", "#B59A78", "#C0AA6C" } };
@@ -85,7 +85,7 @@ namespace PocketPet
         void ScrubTick(Vector3 eye)
         {
             var cam = Camera.main; if (ScrubOff || cam == null || !cam.isActiveAndEnabled || !SystemInfo.supportsInstancing) return; var me = West.S(eye.x, eye.z); if (me.y > West.TxFrom + ScrubReach || eye.y > 700) return; ScrubShapes();
-            int mx = Mathf.FloorToInt(me.x / ScrubCell), mz = Mathf.FloorToInt(me.y / ScrubCell), wide = Mathf.CeilToInt(ScrubReach / ScrubCell); var clock = System.Diagnostics.Stopwatch.StartNew(); double most = 1.2;
+            int mx = Mathf.FloorToInt(me.x / ScrubCell), mz = Mathf.FloorToInt(me.y / ScrubCell), wide = Mathf.CeilToInt(ScrubReach / ScrubCell); var clock = System.Diagnostics.Stopwatch.StartNew(); double most = ScrubRush ? 300 : 1.2; ScrubRush = false;
             while (clock.Elapsed.TotalMilliseconds < most)
             {
                 if (scrubNow == null)

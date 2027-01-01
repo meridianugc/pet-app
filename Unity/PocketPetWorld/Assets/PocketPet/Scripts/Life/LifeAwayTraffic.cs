@@ -80,6 +80,7 @@ namespace PocketPet
             float left = -d.Along; for (int i = 0; i + 1 < d.Line.Count; i++) left += (d.Line[i + 1] - d.Line[i]).magnitude;
             for (int guard = 0; left < 90 && guard < 40; guard++)
             {
+                if (d.Edge < 0 || d.Edge >= rEdges.Count || d.Node < 0 || d.Node >= rNodes.Count) return;      // the roads were planned anew under it
                 var e = rEdges[d.Edge]; var n = rNodes[d.Node]; var from = rNodes[e.A == d.Node ? e.B : e.A].P; var d0 = (n.P - from).normalized; float lane0 = AwayLane(e, d);
                 // Mostly straight on, never back the way it came unless the road ends.
                 int next = -1; float best = -1;

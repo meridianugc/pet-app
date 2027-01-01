@@ -140,6 +140,7 @@ namespace PocketPet
             }
             else
             {
+                PocketPet.Town.WestHideOff = true;
                 foreach (var id in OnlyShots == "wallscanabroad" ? new[] { "italy", "sweden", "norrland" } : new[] { OnlyShots.Substring(8) })
                 {
                     // The West is a map of its own size, so it's scanned a part at a time.

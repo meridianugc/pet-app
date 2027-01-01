@@ -410,8 +410,11 @@ namespace PocketPet
         /// What a piece is made of right now: shops are put out and taken in while it stands.
         static int MadeOf(Parcel p) { int n = p.Root.GetInstanceID(); foreach (CityFronts f in p.Fronts) n = n * 31 + (f.Ready ? f.Made + 1 : 0); return n; }
 
+        /// For the wall scan: everything stays drawn, or what stands behind a building reads as nothing at all.
+        public static bool WestHideOff;
         void WestHideTick(Vector3 eye)
         {
+            if (WestHideOff) return;
             Grove.Hid ??= (p, wide, top) => Abroad.Here != null && Abroad.Here == Abroad.Coast && I != null && I.WestSight.Behind(p, wide, top);
             bool walls = false; westGone.Clear(); foreach (var p in westSeen.Keys) if (!p.Ready || p.Root == null) westGone.Add(p);
             foreach (var p in westGone) { WestSight.Drop(p); westSeen.Remove(p); walls = true; }

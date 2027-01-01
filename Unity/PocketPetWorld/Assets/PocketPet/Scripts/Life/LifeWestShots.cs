@@ -179,7 +179,7 @@ namespace PocketPet
                 Vector3 eye = S(v.eye), target = S(v.target); Save.minute = v.hour * 60;
                 var back = eye - (target - eye).normalized * 3; back.y = Abroad.Level(back.x, back.z, eye.y); Abroad.Feet = back.y; You.Place(back, 0);
                 Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = target; Rig.Cam.fieldOfView = v.fov; Rig.Cam.nearClipPlane = 0.5f;
-                Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
+                Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye)); PocketPet.Town.ScrubRush = true;
                 yield return null; began = Time.realtimeSinceStartup; WestRush(eye); Town.FrontsNow(eye); float took = Time.realtimeSinceStartup - began;
                 // The shops' own windows and rooms come a bit at a time.
                 for (int i = 0; i < 40; i++) yield return null;
