@@ -5,10 +5,11 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Horses and cattle with real shapes: round muscle under one smooth coat, drawn as a few long soft surfaces instead of pipes.
-    /// Nose along +z, hooves on the ground. Town.Horse, the longhorns and the animals you ride (Beast) all use these.
+    /// Nose along +z, hooves on the ground. Town.Horse and the longhorns use these; the ones you ride are in Beast.cs.
     public static class Livestock
     {
-        public static Func<string, float, Material> Paint = (hex, gloss) => Shapes.Mat(Shapes.Hex(hex), gloss);
+        /// Hair hardly shines: with more, a flank mirrors the sidewalk and a black mane the sky.
+        public static Func<string, float, Material> Paint = (hex, gloss) => Shapes.Mat(Shapes.Hex(hex), gloss < 0.4f ? 0.04f : gloss < 0.6f ? 0.2f : gloss * 0.7f);
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
         /// One ring of a limb: its middle, half its width, half its height, all in the animal's own meters.
         public struct Ring { public Vector3 At; public float W, H; public Ring(float y, float z, float w, float h, float x = 0) { At = new Vector3(x, y, z); W = w; H = h; } }
