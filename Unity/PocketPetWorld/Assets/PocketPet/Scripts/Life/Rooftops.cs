@@ -17,6 +17,10 @@ namespace PocketPet
             /// Not filed by hand: what's under you is looked up in RoofMap, and Y goes up and down with it.
             public bool Mapped;
 
+            /// Its edges are right as they are, and whoever filed it asks whether you're still on it: a ferry, a lift, a
+            /// wheel, the roofs of the cities abroad. Never swapped for what's seen from above, or you'd be off the ferry at sea.
+            public bool Kept;
+
             public bool Open(Vector3 p)
             {
                 if (Mapped) return RoofMap.Open(p, Y);
@@ -35,10 +39,14 @@ namespace PocketPet
             public float Yaw;                   // the way you face on it
             public Deck Low, High;              // what it stands on (null: the ground), and what it leads to
             public bool Stairs;
+            /// A wide stair that starts by itself when you walk toward it.
+            public bool Walk;
             public bool End;                    // nothing at the top: you hold on up there and come down again
             public bool Dip;                    // down a quay to the water: you get on at the top and hold on at the bottom
             public bool Finds;                  // up the side of a building: the roof at the top is found when you get there (RoofMap)
             public string Into;                 // a pool's: it gets you into the pool with this name instead
+            /// One flight of a long stair: you go straight on into the next one, up or down. Only the first and last are in Climbs.
+            public Climb Next, Prev;
             GameObject owner; bool owned;
             /// What it's part of, for one in a room that comes and goes.
             public GameObject Owner { set { owner = value; owned = true; } }
@@ -65,6 +73,20 @@ namespace PocketPet
             return Mathf.Abs(y - on.Y) < 1.6f;
         }
 
+        /// Between two flights: a level nobody ever stands on.
+        static readonly Deck nowhere = new Deck { Y = -9999 };
+        /// A long stair through these points, from low (null: the ground) to high. You walk into either end and keep going.
+        public static void Flights(List<Vector3> way, Deck low, Deck high, GameObject owner)
+        {
+            Climb last = null, first = null;
+            for (int i = 0; i + 1 < way.Count; i++)
+            {
+                var d = way[i + 1] - way[i]; d.y = 0; var c = new Climb { A = way[i], B = way[i + 1], Foot = way[i], Land = way[i + 1], Yaw = Quaternion.LookRotation(d).eulerAngles.y, Stairs = true, Walk = true, Low = nowhere, High = nowhere, Owner = owner, Prev = last };
+                if (last != null) last.Next = c; else { first = c; c.Low = low; } last = c;
+            }
+            last.High = high; Add(first); if (last != first) Add(last);
+        }
+
         /// Put a ladder in the game. A place that's built again replaces its old one.
         public static void Add(Climb c)
         {
@@ -77,7 +99,7 @@ namespace PocketPet
 
         public static Deck Add(Rect area, float y, float wall)
         {
-            var d = new Deck { Area = area, Y = y, Wall = wall };
+            var d = new Deck { Area = area, Y = y, Wall = wall, Kept = area.xMax < -90000 };
             Decks.Add(d);
             return d;
         }

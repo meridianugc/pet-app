@@ -171,7 +171,7 @@ namespace PocketPet
             }
         }
 
-        static void TrashCan(Kit k, Vector3 at)
+        public static void TrashCan(Kit k, Vector3 at)
         {
             var green = Pt("#24453A", 0.4f);
             for (int i = 0; i < 18; i++) { float a = i * Mathf.PI / 9; k.Box(green, at + V(Mathf.Cos(a) * 0.245f, 0.48f, Mathf.Sin(a) * 0.245f), V(0.014f, 0.8f, 0.05f), -i * 20); }

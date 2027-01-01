@@ -1,0 +1,74 @@
+Budapest built in 100.2 s, longest frame 1736 ms, 2.29 GB used, 717 MB reserved
+    50 of 50 doors, counters and map spots can be reached
+    spot Lánchíd: -211,-73
+    spot Szabadság híd: -211,-337
+    spot Országház: -112,169
+    spot Szent István-bazilika: -30,0
+    spot Nagy Vásárcsarnok: -161,-327
+    spot Vörösmarty tér: -160,-150
+    spot Gresham-palota: -180,-10
+    spot Óriáskerék: -81,-30
+    spot Dohány utcai zsinagóga: -14,-200
+    spot Romkocsma Krumpli: 24,-200
+    spot Szabadulószoba 13: 64,-200
+    spot Operaház: 24,-76
+    spot Gellért fürdő: -396,-270
+    spot Rózsa Fürdő: -434,-158
+    spot Batthyány tér: -372,110
+    spot Budavári Sikló: -496,-36
+    spot Budavári Palota: -599,-109
+    spot Mátyás-templom: -676,88
+    spot Halászbástya: -600,71
+    spot Citadella: -650,-412
+    spot Szabadság-szobor: -620,-408
+    spot Szent Gellért: -548,-242
+    spot Erzsébet-kilátó: -800,456
+    spot Margitsziget: -284,448
+    spot Hősök tere: 344,-73
+    spot Vajdahunyad vára: 544,-218
+    spot Széchenyi fürdő: 530,-48
+    spot Memento Park: -774,-672
+    spot Puszta csárda: 700,-470
+    spot Budapest-Keleti: 160,132
+    spot Budapest Airport: 50,-1012
+ok    four places to sit in the water
+ok    pool seat 0 can be reached
+ok    pool seat 1 can be reached
+ok    pool seat 2 can be reached
+ok    pool seat 3 can be reached
+ok    pool seat 4 can be reached
+ok    pool seat 5 can be reached
+ok    sitting in the hot water
+ok    it gets you clean
+ok    up again
+ok    the escape room starts
+ok    the first door is shut
+ok    room 1 solved
+ok    door 1 is open
+ok    room 2 solved
+ok    door 2 is open
+ok    room 3 solved
+ok    door 3 is open
+ok    out, with a time
+ok    and it shuts behind you
+ok    the fountain plays
+ok    two guards by the crown
+ok    Béla is in the water
+ok    a crate to fetch
+ok    the crate can be reached
+ok    the bar can be reached
+ok    running shakes them
+ok    Krumpli Kert is open at 23.5
+ok    Krumpli Kert: 20 people after 14 s, 3 lights
+ok    Krumpli Kert: you move to the beat
+ok    Sparty is open at 23.5
+ok    Sparty: 26 people after 26 s, 3 lights
+ok    Sparty: you move to the beat
+ok    Margitszigeti Szabadtér is open at 23.5
+ok    Margitszigeti Szabadtér: 16 people after 16 s, 3 lights
+ok    Margitszigeti Szabadtér: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.30 GB used, 794 MB reserved at the end, worst street step 1071 ms
+PASS

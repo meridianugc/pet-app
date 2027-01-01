@@ -56,7 +56,7 @@ namespace PocketPet
             Shooting = File.Exists(Path.Combine(Application.persistentDataPath, "shots.flag"));
             // The flag file can name one tour, so a test build never has to be changed back before TestFlight.
             if (Shooting) { var tour = File.ReadAllText(Path.Combine(Application.persistentDataPath, "shots.flag")).Trim(); if (tour != "") OnlyShots = tour; }
-            CameraRig.Touring = Shooting && !(OnlyShots ?? "").StartsWith("eyes");
+            CameraRig.Touring = Shooting && !(OnlyShots ?? "").StartsWith("eyes") && !(OnlyShots ?? "").StartsWith("train");
             if (OnlyShots == "walls" || (OnlyShots ?? "").StartsWith("wallscan")) MeshDiet.Off = true;   // the wall audit reads meshes back
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.playOnAwake = false;
@@ -256,7 +256,7 @@ namespace PocketPet
             try { PerfLog.At("HatchTick"); HatchTick(); } catch (Exception e) { Broke("HatchTick", e); }
             try { PerfLog.At("ParkTick"); ParkTick(); } catch (Exception e) { Broke("ParkTick", e); }
             try { PerfLog.At("ShowerTick"); ShowerTick(); } catch (Exception e) { Broke("ShowerTick", e); }
-            try { PerfLog.At("ClubTick"); ClubTick(); } catch (Exception e) { Broke("ClubTick", e); }
+            try { PerfLog.At("ClubTick"); ClubTick(); PartyTick(); } catch (Exception e) { Broke("ClubTick", e); }
             try { PerfLog.At("DunesTick"); DunesTick(); } catch (Exception e) { Broke("DunesTick", e); }
             try { PerfLog.At("NightRaceTick"); NightRaceTick(); } catch (Exception e) { Broke("NightRaceTick", e); }
             try { PerfLog.At("StripTick"); StripTick(); } catch (Exception e) { Broke("StripTick", e); }
@@ -1074,7 +1074,7 @@ namespace PocketPet
             if (OnlyShots == "veteran") { yield return VeteranShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "theaters") { yield return TheaterShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "jets") { yield return JetShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "ships" || OnlyShots == "shipsnavy" || OnlyShots == "shipsaway" || OnlyShots == "buildhome") { yield return ShipShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "ships" || OnlyShots == "shipsnavy" || OnlyShots == "shipsaway" || OnlyShots == "shipscity" || OnlyShots == "buildhome") { yield return ShipShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "navy") { yield return NavyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "heli") { yield return HeliShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "armor") { yield return ArmorShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -1101,6 +1101,12 @@ namespace PocketPet
             if (OnlyShots == "raid") { yield return RaidShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "detail" || OnlyShots == "mainstreet" || OnlyShots == "city" || OnlyShots == "hoods" || OnlyShots.StartsWith("baycity") || OnlyShots == "nature" || PalmTour) { yield return DetailShots((n, w) => Snap(n, w), folder, OnlyShots == "detail"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "awaysweden" || OnlyShots == "awayitaly") { yield return AwayTripShots((n, w) => Snap(n, w), folder, OnlyShots.Substring(4)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "train") { yield return EuroTrainShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "euronorrland") { yield return RallyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots.StartsWith("euro") && EuroCity.Of(OnlyShots.Substring(4)) is EuroCity city) { yield return EuroCityShots((n, w) => Snap(n, w), folder, city); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "trainjapan") { yield return EuroCrossShots((n, w) => Snap(n, w), folder, "Tokyo", "Hakone", "Tokyo"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "trainwest") { yield return EuroCrossShots((n, w) => Snap(n, w), folder, "London", "Paris", "Nice", "Chamonix", "Paris", "London"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "traincross" || OnlyShots == "trainnorth") { yield return OnlyShots == "traincross" ? EuroCrossShots((n, w) => Snap(n, w), folder, "Rome", "Florence", "Milan", "Naples", "Venice", "Naples", "Rome") : EuroCrossShots((n, w) => Snap(n, w), folder, "Stockholm", "Copenhagen", "Malmö", "Gothenburg", "Stockholm", "Kiruna", "Stockholm"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("parked")) { yield return ParkedShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("italy") || OnlyShots.StartsWith("sweden")) { yield return AbroadShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "guns") { yield return GunShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

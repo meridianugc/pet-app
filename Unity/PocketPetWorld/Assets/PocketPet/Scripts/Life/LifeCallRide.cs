@@ -381,7 +381,7 @@ namespace PocketPet
         }
 
         /// 1 where people drive on the right, -1 on the left. When the rail cities come in: => AwaySide (LifeAwayTraffic.cs).
-        static int CurbSide => 1;
+        static int CurbSide => AwaySide;
         const float Reach0 = 90;          // meters of road it covers to get to you
         int NodeAt(REdge e, Vector3 p) => (rNodes[e.A].P - p).sqrMagnitude < (rNodes[e.B].P - p).sqrMagnitude ? e.A : e.B;
 
@@ -472,7 +472,7 @@ namespace PocketPet
         /// You called your own car: the rental stays where you parked it, and they fetch it once you're gone.
         void LeaveRental()
         {
-            if (!renting || InCar) return;
+            if (!renting || InCar) return; LapEnd(); TougeEnd();
             if (oldRental != null) Destroy(oldRental.gameObject);
             oldRental = rental; rental = null; renting = false;
             MyCar = rentHome; rentHome = null;

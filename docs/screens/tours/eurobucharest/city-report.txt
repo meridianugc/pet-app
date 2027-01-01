@@ -1,0 +1,81 @@
+Bucharest built in 121.3 s, longest frame 2698 ms, 2.41 GB used, 681 MB reserved
+    48 of 48 doors, counters and map spots can be reached
+    spot Union Square fountains: -144,-108
+    spot Caru' cu Bere: -52,-68
+    spot Stavropoleos Church: -52,-33
+    spot Manuc's Inn: -50,12
+    spot Bookshop with the white balconies: -60,-58
+    spot Old Princely Court: -60,18
+    spot Romanian Athenaeum: 42,96
+    spot Royal Palace: -20,116
+    spot Revolution Square: -20,214
+    spot Cișmigiu gardens: 160,-110
+    spot CEC Palace: 160,-92
+    spot Hotel Intercontinental: 28,-97
+    spot National Theatre: 66,-10
+    spot Patriarchal Cathedral: 42,-288
+    spot Obor market: 266,-110
+    spot Palace of the Parliament: -436,-146
+    spot Fountain boulevard: -262,-138
+    spot Arch of Triumph: -9,420
+    spot Village Museum: -246,374
+    spot Herăstrău lake: -66,572
+    spot Press House: -9,680
+    spot Therme: 462,100
+    spot The blocks of Drumul Taberei: -794,-100
+    spot Primăverii villas: 40,550
+    spot Bran Castle: 500,-356
+    spot Transfăgărășan road: 400,-18
+    spot Bâlea Lake: 944,-398
+    spot Bran village: 330,-238
+    spot București Nord: 160,132
+    spot Bucharest: 50,-1012
+ok    at the gate (50.0)
+ok    the porter's awake
+ok    the door's shut behind you
+ok    he comes while you look away (5.1 m)
+ok    and stops when you look
+ok    room by candle 7
+ok    room by candle 2
+ok    room by candle 1
+ok    room by candle 3
+ok    room by candle 4
+ok    room by candle 5
+ok    room by candle 6
+ok    all seven lit
+ok    the slide tower has a deck
+ok    off you go
+ok    down in 30.1 s
+ok    the red one's there
+ok    you're in it
+ok    the clock runs
+ok    up at the lake in 1:25.9
+ok    the boat's there
+ok    aboard
+ok    ashore on the island
+ok    the fountains dance
+ok    2677-off-the-palace has a deck
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand ((-26890.97, 50.00, -34742.00), feet 0.0)
+ok    2678-off-the-hotel has a deck
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand ((-26371.30, 4.66, -34710.14), feet 0.0)
+ok    2679-off-the-press-house has a deck
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand ((-26407.50, 24.05, -33892.53), feet 0.0)
+ok    Lipscani, the corner is open at 23.5
+ok    Lipscani, the corner: 30 people after 30 s, 3 lights
+ok    Lipscani, the corner: you move to the beat
+ok    Lipscani, the corner: nobody has grown (1.64 m to the head)
+ok    Island of Roses is open at 23.5
+ok    Island of Roses: 36 people after 36 s, 3 lights
+ok    Island of Roses: you move to the beat
+ok    Island of Roses: nobody has grown (1.64 m to the head)
+ok    Night under the palms is open at 23.5
+ok    Night under the palms: 40 people after 40 s, 3 lights
+ok    Night under the palms: you move to the beat
+ok    Night under the palms: nobody has grown (1.63 m to the head)
+ok    the party stays behind

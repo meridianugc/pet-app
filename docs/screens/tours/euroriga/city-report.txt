@@ -1,0 +1,22 @@
+Riga built in 70.4 s, longest frame 2687 ms, 2.30 GB used, 729 MB reserved
+    17 of 17 doors, counters and map spots can be reached
+    spot St Peter's Church: -110,20
+    spot Freedom Monument: 132,-68
+    spot Central Market: -236,-330
+    spot National Library: -546,-24
+    spot Radio tower on the island: -700,-356
+    spot Three Brothers: -240,-186
+    spot Vanšu Bridge: -330,-90
+    spot House of the Blackheads: 10,-58
+    spot Rīgas Centrālā stacija: -240,-20
+    spot Riga: 50,-1012
+ok    House of the Blackheads: you can stand there (0.0)
+ok    Midsummer is open at 23.5
+ok    Midsummer: 30 people after 30 s, 3 lights
+ok    Midsummer: you move to the beat
+ok    Midsummer: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.25 GB used, 805 MB reserved at the end, worst street step 1029 ms
+PASS

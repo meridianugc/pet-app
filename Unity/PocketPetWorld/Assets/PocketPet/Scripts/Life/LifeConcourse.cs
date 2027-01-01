@@ -184,7 +184,7 @@ namespace PocketPet
             Act Eat(string name, int cost, int gain, string line = null) => new Act { Name = name + " · $" + cost, Minutes = 12, Cost = cost, Main = Need.Hunger, Gain = gain, Prop = "plate", Line = line };
             Act Buy(string name, int cost, int gain, string done) => new Act { Name = name + " · $" + cost, Minutes = 4, Cost = cost, Main = Need.Fun, Gain = gain, Anim = "pickup", Loop = false, Done = done };
             // Abroad they cook and stock their own things.
-            bool italy = w.Air != null && w.Air.Code == "AUR", sweden = w.Air != null && w.Air.Code == "NRH";
+            bool italy = w.Air != null && w.Air.Code == "FCO", sweden = w.Air != null && w.Air.Code == "ARN";
             foreach (var (kind, t) in w.Shops)
                 switch (italy ? kind + "-italy" : sweden ? kind + "-sweden" : kind)
                 {

@@ -251,7 +251,7 @@ namespace PocketPet
         }
 
         /// A horse built from tubes, nose along +z. Grazing ones have their head down.
-        static void Horse(Kit n, Vector3 at, float yaw, string hex, bool grazing, int seed)
+        public static void Horse(Kit n, Vector3 at, float yaw, string hex, bool grazing, int seed)
         {
             var q = Quaternion.Euler(0, yaw, 0); Vector3 P(float x, float y, float z) => at + q * new Vector3(x, y, z);
             var coat = Shapes.Mat(Shapes.Hex(hex), 0.35f); var mane = Shapes.Mat(Shapes.Hex(seed % 4 == 3 ? "#DCD6CC" : "#1B1512"), 0.3f); var hoof = Shapes.Mat(Shapes.Hex("#2A2420"), 0.3f);

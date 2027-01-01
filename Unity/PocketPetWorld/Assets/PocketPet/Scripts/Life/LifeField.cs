@@ -666,7 +666,7 @@ namespace PocketPet
             if (st.TryGetValue("seat", out var seat))
                 seat.Add(new Act { Name = "Sit and watch the planes", Minutes = 40, Main = Need.Fun, Gain = 40, Pose = Pose.Sit, Line = "Is that one ours?" });
             if (st.TryGetValue("board", out var board))
-                board.Add(new Act { Name = "Read the departures", Minutes = 1, Anim = "idle", OnDone = l => l.Toast(l.AirOn && l.AirBoard() is string live ? live : t >= 3 ? "EA 112 Aurelia  ·  boarding   |   MA 408 Pinecrest  ·  on time   |   NV 77 Norrhamn  ·  delayed   |   EA 230 Palm Shores  ·  on time" : "EG 14 Pinecrest  ·  on time   |   EG 22 Palm Shores  ·  boarding") });
+                board.Add(new Act { Name = "Read the departures", Minutes = 1, Anim = "idle", OnDone = l => l.Toast(l.AirOn && l.AirBoard() is string live ? live : t >= 3 ? "EA 112 Rome  ·  boarding   |   MA 408 Pinecrest  ·  on time   |   NV 77 Stockholm  ·  delayed   |   EA 230 Palm Shores  ·  on time" : "EG 14 Pinecrest  ·  on time   |   EG 22 Palm Shores  ·  boarding") });
         }
 
         void FieldCards(RectTransform body)

@@ -1,0 +1,30 @@
+Tokyo built in 112.3 s, longest frame 2711 ms, 2.19 GB used, 696 MB reserved
+    31 of 31 doors, counters and map spots can be reached
+    spot Shibuya crossing: -133,-52
+    spot Kabukicho gate: -78,57
+    spot The little bars: -78,98
+    spot Capsule tower: -140,60
+    spot Imperial Palace: -344,-198
+    spot Ueno Park: -360,68
+    spot Tokyo Tower: -36,-272
+    spot Ginza: 34,-120
+    spot Akihabara: 345,-120
+    spot The lantern gate: 290,60
+    spot The old temple: 290,172
+    spot Sumo hall: 410,60
+    spot Shinjuku towers: -240,262
+    spot City Hall: -298,344
+    spot The great shrine: -690,-33
+    spot Fish market: 566,37
+    spot Rainbow Bridge: 720,-70
+    spot Odaiba giant: 952,-100
+    spot 東京 Tokyo Station: 160,212
+    spot Tokyo Haneda: 50,-1012
+ok    the big screens show something
+ok    the tower's lift is there
+ok    tower lift up to 88 m in 17 s
+ok    tower lift down to 0 m in 17 s
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.22 GB used, 796 MB reserved at the end, worst street step 991 ms
+PASS

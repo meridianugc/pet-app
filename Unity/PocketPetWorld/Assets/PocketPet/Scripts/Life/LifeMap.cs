@@ -128,6 +128,7 @@ namespace PocketPet
             RouteTick(waypoint != null && InCar && !away);
             if (!away) lastOutside = MePos;
             if (waypoint == null) return;
+            if (EuroAboard) { navPill.gameObject.SetActive(false); return; }      // the train's own banner says where you are
             if (away)
             {
                 navPill.gameObject.SetActive(false);

@@ -1,0 +1,22 @@
+Sofia built in 111.8 s, longest frame 2678 ms, 2.27 GB used, 729 MB reserved
+    17 of 17 doors, counters and map spots can be reached
+    spot Alexander Nevsky Cathedral: 10,-72
+    spot National Theatre: 132,-72
+    spot Rotunda and the baths: -110,26
+    spot The Largo: 10,-178
+    spot National Palace of Culture: -240,-286
+    spot Vitosha summit: 692,-54
+    spot Boyana Church: 384,-196
+    spot The mineral springs: -150,30
+    spot Tsentralna gara Sofia: -240,-20
+    spot Sofia: 50,-1012
+ok    The mineral springs: you can stand there (0.0)
+ok    Rose festival is open at 23.5
+ok    Rose festival: 30 people after 30 s, 3 lights
+ok    Rose festival: you move to the beat
+ok    Rose festival: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.30 GB used, 791 MB reserved at the end, worst street step 1509 ms
+PASS

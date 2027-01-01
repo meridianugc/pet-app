@@ -22,8 +22,8 @@ namespace PocketPet
         ScorePlan GalaPlan() => new ScorePlan
         {
             Land = "italy", Place = "The Fontana gala", Job = "the gala job", From = "The bartender",
-            Tip = "You own a good suit? The Fontanas open their palazzo in Aurelia every winter evening, black tie, and hang La Sognatrice where everybody can see her. One gilded gate. One captain with one key. And take somebody you love. Nobody looks twice at two people in love.",
-            CaseHint = "Case it first. Fly to Aurelia and go in after seven: the palazzo, La Sognatrice, Captain Moretti, the fuse box and the Contessa.", TalkTold = "a painting",
+            Tip = "You own a good suit? The Fontanas open their palazzo in Rome every winter evening, black tie, and hang La Sognatrice where everybody can see her. One gilded gate. One captain with one key. And take somebody you love. Nobody looks twice at two people in love.",
+            CaseHint = "Case it first. Fly to Rome and go in after seven: the palazzo, La Sognatrice, Captain Moretti, the fuse box and the Contessa.", TalkTold = "a painting",
             Shots = new[] { "The palazzo", "La Sognatrice", "Captain Moretti", "The fuse box", "The Contessa" }, Gear = new[] { 12000, 16000, 24000 }, WayName = new[] { "Masquerade", "Lights out", "The swap" }, WayArt = new[] { "joker", "light-bulb", "artist-palette" },
             GearWhat = new[] { "two gold Venetian masks, a canvas knife and two poster tubes", "insulated gloves, a canvas knife and evening clothes for two", "evening clothes for two and four very good forgeries" },
             With = new[] { ScoreHand.Job.Muscle, ScoreHand.Job.Hacker, ScoreHand.Job.Face }, When = new[] { "after eight in the evening", "after eight in the evening", "after eight in the evening" },

@@ -1,0 +1,67 @@
+Dubrovnik built in 159.1 s, longest frame 2180 ms, 2.16 GB used, 682 MB reserved
+    41 of 41 doors, counters and map spots can be reached
+    spot Stradun: -100,100
+    spot Luža square: -100,-128
+    spot Sponza Palace: -96,-135
+    spot St. Blaise: -122,-146
+    spot The Rector's Palace: -142,-168
+    spot The cathedral: -168,-166
+    spot Gundulić square: -112,-56
+    spot The Jesuit steps: -167,-56
+    spot The Franciscan monastery: -96,172
+    spot Onofrio's fountain: -110,180
+    spot The Pile gate: -100,244
+    spot The city walls: -244,100
+    spot Minčeta tower: 72,210
+    spot Buža bar: -238,-12
+    spot St. John's fort: -240,-228
+    spot The old harbor: -140,-228
+    spot Revelin: -20,-264
+    spot Lovrijenac: -212,328
+    spot Banje beach: -150,-500
+    spot The cable car: 118,44
+    spot Srđ: 566,40
+    spot Lokrum: -546,-290
+    spot Lopud: -770,480
+    spot Gruž harbor: -60,540
+    spot The bridge: 20,540
+    spot Dubrovnik: 50,-1012
+ok    the cable car's there
+ok    you walk in
+ok    out at the top (150)
+ok    off you go
+ok    down in 42.8 s, never nearer than 1.5 m to the hill
+ok    on your feet
+ok    the boat's there
+ok    aboard
+ok    ashore on Lokrum
+ok    a sailboat's waiting
+ok    she's yours
+ok    she sails, 10.9 m/s
+ok    tied up at Lopud
+ok    The old harbor: room to tie up
+ok    Lokrum: room to tie up
+ok    Lopud: room to tie up
+ok    Daksa: room to tie up
+ok    the director's here
+ok    action
+ok    cut! 8 of 10
+ok    every pigeon in Dalmatia
+ok    the bronze men
+ok    all the way round the walls, 11 of 17
+ok    on the edge at Buža (6.1)
+ok    you jumped
+ok    in clean, 53, and out on the rocks (2.0)
+ok    Revelin is open at 23.5
+ok    Revelin: 56 people after 56 s, 3 lights
+ok    Revelin: you move to the beat
+ok    Revelin: nobody has grown (1.64 m to the head)
+ok    Banje Beach Club is open at 23.5
+ok    Banje Beach Club: 26 people after 26 s, 3 lights
+ok    Banje Beach Club: you move to the beat
+ok    Banje Beach Club: nobody has grown (1.63 m to the head)
+ok    Luža square is open at 23.5
+ok    Luža square: 24 people after 24 s, 3 lights
+ok    Luža square: you move to the beat
+ok    Luža square: nobody has grown (1.63 m to the head)
+ok    the party stays behind

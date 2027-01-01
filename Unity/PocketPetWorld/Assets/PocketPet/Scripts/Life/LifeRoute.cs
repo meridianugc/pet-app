@@ -76,8 +76,8 @@ namespace PocketPet
                 }
             for (int i = 0; i < l.Ways.Count; i++)
             {
-                var w = l.Ways[i]; if (w.High) continue; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width };
-                for (int m = 0; m < w.P.Count; m++) if (!c.Exists(x => Mathf.Abs(x.s - w.S[m]) < 0.5f)) c.Add((w.S[m], NodeAt(w.P[m])));
+                var w = l.Ways[i]; if (w.High) continue; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width, Fast = w.Fast, Track = w.Track }; int seam = -1;
+                for (int m = 0; m < w.P.Count; m++) if (!c.Exists(x => Mathf.Abs(x.s - w.S[m]) < 0.5f)) { int id = m == w.P.Count - 1 && seam >= 0 ? seam : NodeAt(w.P[m]); if (m == 0 && w.P.Count > 3 && (w.P[0] - w.P[w.P.Count - 1]).sqrMagnitude < 1) seam = id; c.Add((w.S[m], id)); }      // a ring closes on itself
                 c.Sort((x, y) => x.s.CompareTo(y.s));
                 for (int m = 0; m + 1 < c.Count; m++)
                 {
@@ -501,7 +501,7 @@ namespace PocketPet
             {
                 var d = pts[i + 1] - pts[i]; d.y = 0;
                 dir[i] = d.sqrMagnitude > 1e-4f ? d.normalized : Vector3.forward;
-                off[i] = d.magnitude > 2 ? LaneOffset(pts[i], pts[i + 1]) : 0;
+                off[i] = d.magnitude > 2 ? LaneOffset(pts[i], pts[i + 1]) * AwaySide : 0;
             }
             // From where you are across to the middle of the road isn't a leg to drive in a lane.
             if (n > 2 && Mathf.Abs(Vector3.Dot(dir[0], dir[1])) < 0.2f && (pts[1] - pts[0]).magnitude < 14) off[0] = 0;

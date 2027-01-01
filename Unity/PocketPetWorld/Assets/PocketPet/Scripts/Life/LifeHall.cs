@@ -144,11 +144,14 @@ namespace PocketPet
                 int left = at - now;
                 list.Add(new BoardFlight { Minute = at % 1440, City = cities[pick], Code = codes[pick] + " " + (110 + slot * 37 % 800), Gate = "ABC"[slot % 3] + ((slot * 7) % 8 + 1).ToString(), Status = left < 0 ? "DEPARTED" : left < 12 ? "LAST CALL" : left < 45 ? "BOARDING" : slot % 6 == 0 ? "DELAYED" : "ON TIME" });
             }
-            foreach (var dest in new[] { "", "italy", "sweden" })
+            int seat = 0; var goes = Nations.FlightsFrom(Save.abroad);
+            // The board has room for eight of yours: the one you hold a ticket for, then a few that change through the day.
+            if (goes.Count > 8) { int turn = now / 30 + Save.day * 3; goes = goes.FindAll(d => { int i = goes.IndexOf(d); return d == "" || d == Save.ticketTo && Save.ticketFrom == Save.abroad || (i + turn) % goes.Count < 7; }); }
+            foreach (var dest in goes)
             {
-                if (dest == Save.abroad || dest == "sweden" && !SwedenOpen) continue;
+                seat++;
                 bool mine = Save.ticketTo == dest && Save.ticketFrom == Save.abroad && Save.ticketClass >= 0;
-                list.Add(new BoardFlight { Dest = dest, Mine = mine, Minute = (now / 30 * 30 + 60) % 1440, City = (dest == "" ? "MAPLE CITY" : CityOf(dest).ToUpper()), Code = mine ? FlightCode : (dest == "italy" ? "AU 204" : dest == "sweden" ? "NV 318" : "MA 101"), Gate = mine && Save.checkedIn ? MyGate : Save.abroad == "" ? "" : "A", Status = mine ? (Save.checkedIn ? "BOARDING" : "CHECK IN") : "$" + Fare(Save.abroad, dest, 0) });
+                list.Add(new BoardFlight { Dest = dest, Mine = mine, Minute = (now / 30 * 30 + 45 + seat * 15) % 1440, City = (dest == "" ? "MAPLE CITY" : CityOf(dest).ToUpper()), Code = mine ? FlightCode : dest == "" ? "MA 101" : Nations.In(dest).Fly + " " + (204 + (Nations.Ports.FindIndex(p => p.Land == dest) * 114) % 700), Gate = mine && Save.checkedIn ? MyGate : Save.abroad == "" ? "" : "A", Status = mine ? (Save.checkedIn ? "BOARDING" : "CHECK IN") : "$" + Fare(Save.abroad, dest, 0) });
             }
             list.Sort((a, b) => (b.Dest != null).CompareTo(a.Dest != null));      // yours to pick come first
             return list;

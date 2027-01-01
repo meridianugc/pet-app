@@ -1,0 +1,3 @@
+hejnal.ogg   A bugle call in the manner of the one from St Mary's tower in Krakow (traditional), put together for the game from single notes of a real recorded trumpet
+Notes: tonejs-instruments by Nicholaus P. Brosowsky (trumpet), https://www.npmjs.com/package/tonejs-instrument-trumpet-wav
+License: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Changes: cut, retuned by two half steps where needed, joined, a little echo added, mono.
