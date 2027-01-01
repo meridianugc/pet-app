@@ -1,13 +1,9 @@
-andorra: reading the shapes; fences 7900 m, walls cut to their outline: 0
-andorra: 74007 shapes, 74620k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+andorra: reading the shapes; fences 7952 m, walls cut to their outline: 0
+andorra: 74426 shapes, 74971k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 20 s
+  rules known after 16 s
   edges tried: 71957 on foot, 71957 by car
-FAIL  andorra, on foot: 4 spots, about 141 m, where nothing you can see stops you
-  38.0 m at (-17427.8, -45144.3), x -17447..-17409 z -45145..-45144, by box [-17442.0,-45144.6 40.0x0.6]
-  38.0 m at (-17427.8, -45119.8), x -17447..-17409 z -45120..-45120, by box [-17442.0,-45120.1 40.0x0.6]
-  32.5 m at (-19376.8, -45144.3), x -19393..-19361 z -45145..-45144, by box [-19400.0,-45144.6 40.0x0.6]; only its far-off shape stands there
-  32.5 m at (-19376.8, -45119.8), x -19393..-19361 z -45120..-45120, by box [-19400.0,-45120.1 40.0x0.6]; only its far-off shape stands there
+PASS  andorra, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 20 pieces over 300 m2
     5566 m2, x -18685..-18595 z -44965..-44903, one spot (-18685, -44965)
     4927 m2, x -18551..-18470 z -44965..-44904, one spot (-18550, -44964)
@@ -29,11 +25,7 @@ FAIL  andorra, on foot: 4 spots, about 141 m, where nothing you can see stops yo
     3442 m2, x -18304..-18232 z -44664..-44616, one spot (-18304, -44664)
     3323 m2, x -18426..-18355 z -44758..-44711, one spot (-18425, -44757)
     3041 m2, x -18186..-18121 z -44664..-44617, one spot (-18185, -44663)
-FAIL  andorra, by car: 4 spots, about 137 m, where nothing you can see stops you
-  37.0 m at (-17427.3, -45144.3), x -17446..-17409 z -45145..-45144, by box [-17442.0,-45144.6 40.0x0.6]
-  37.0 m at (-17427.3, -45119.8), x -17446..-17409 z -45120..-45120, by box [-17442.0,-45120.1 40.0x0.6]
-  31.5 m at (-19377.3, -45144.3), x -19393..-19362 z -45145..-45144, by box [-19400.0,-45144.6 40.0x0.6]; only its far-off shape stands there
-  31.5 m at (-19377.3, -45119.8), x -19393..-19362 z -45120..-45120, by box [-19400.0,-45120.1 40.0x0.6]; only its far-off shape stands there
+PASS  andorra, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 20 pieces over 300 m2
     5566 m2, x -18685..-18595 z -44965..-44903, one spot (-18685, -44965)
     4927 m2, x -18551..-18470 z -44965..-44904, one spot (-18550, -44964)
@@ -56,13 +48,5 @@ FAIL  andorra, by car: 4 spots, about 137 m, where nothing you can see stops you
     3323 m2, x -18426..-18355 z -44758..-44711, one spot (-18425, -44757)
     3041 m2, x -18186..-18121 z -44664..-44617, one spot (-18185, -44663)
 PASS  andorra, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: car spot 1
-  picture 2105: car spot 2
-  picture 2106: car spot 3
-  picture 2107: car spot 4
-8 FAILED
+ALL PASS
 done
