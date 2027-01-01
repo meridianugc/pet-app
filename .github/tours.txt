@@ -1,14 +1,4 @@
-wallscannorrland
-wallscanvesuvius
-agents
-boss
 eurotirana
-euromoscow
-wallscanmoscow
-wallscanmodena
-wallscanvegas
-eurovesuvius
 eurocancun
-euroistanbul
-eurosantorini
-shipscity
+eurovesuvius
+agents
