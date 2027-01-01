@@ -77,6 +77,8 @@ namespace PocketPet
         /// What the road leaves you: 1 dry, less in the wet, a lot less on snow. Off-road tires cope better.
         float RoadGrip()
         {
+            if (Norrland.IceAt(transform.position)) return Studs ? 0.62f : Spec.OffRoad ? 0.42f : 0.34f;
+            if (Norrland.SnowAt(transform.position)) return Studs ? 0.86f : Spec.OffRoad ? 0.8f : 0.6f;
             if (Mtn.Snowy(transform.position)) return Spec.OffRoad ? 0.8f : 0.55f;
             if (Dunes.OnSand(transform.position)) return Spec.OffRoad ? 0.92f : 0.6f;
             float deep = Season.DeepAt(transform.position);
@@ -98,6 +100,9 @@ namespace PocketPet
             float v2 = Mathf.Max(Speed * Speed, 1);
             return Mathf.Min(1, Mathf.Atan(1.15f * hold * wheelbase / v2) * Mathf.Rad2Deg / Mathf.Max(FullLock, 1)) * angle;
         }
+
+        /// Spikes in the tires: the difference between driving on a lake and visiting it.
+        public bool Studs; public float TireGrip => RoadGrip();
 
         float FullLock;
 

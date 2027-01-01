@@ -1,11 +1,9 @@
-minsk: reading the shapes; fences 7820 m, walls cut to their outline: 0
-minsk: 76770 shapes, 82302k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+minsk: reading the shapes; fences 7872 m, walls cut to their outline: 0
+minsk: 76612 shapes, 82119k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 15 s
+  rules known after 14 s
   edges tried: 73413 on foot, 73413 by car
-FAIL  minsk, on foot: 2 spots, about 21 m, where nothing you can see stops you
-  13.0 m at (-9415.3, -45119.8), x -9422..-9409 z -45120..-45120, by box [-9442.0,-45120.1 40.0x0.6]; only its far-off shape stands there
-  8.0 m at (-9412.8, -45184.3), x -9417..-9409 z -45185..-45184, by box [-9442.0,-45184.6 40.0x0.6]; only its far-off shape stands there
+PASS  minsk, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 17 pieces over 300 m2
     4974 m2, x -10683..-10597 z -44963..-44905, one spot (-10683, -44963)
     4963 m2, x -10308..-10229 z -44966..-44903, one spot (-10307, -44965)
@@ -24,9 +22,7 @@ FAIL  minsk, on foot: 2 spots, about 21 m, where nothing you can see stops you
     3505 m2, x -10188..-10119 z -44666..-44615, one spot (-10187, -44665)
     3301 m2, x -10186..-10121 z -44856..-44805, one spot (-10185, -44855)
     3269 m2, x -10187..-10120 z -44759..-44710, one spot (-10186, -44758)
-FAIL  minsk, by car: 2 spots, about 17 m, where nothing you can see stops you
-  11.0 m at (-9414.3, -45119.8), x -9420..-9409 z -45120..-45120, by box [-9442.0,-45120.1 40.0x0.6]
-  5.5 m at (-9411.8, -45184.3), x -9415..-9409 z -45185..-45184, by box [-9442.0,-45184.6 40.0x0.6]
+PASS  minsk, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 17 pieces over 300 m2
     4974 m2, x -10683..-10597 z -44963..-44905, one spot (-10683, -44963)
     4963 m2, x -10308..-10229 z -44966..-44903, one spot (-10307, -44965)
@@ -46,9 +42,5 @@ FAIL  minsk, by car: 2 spots, about 17 m, where nothing you can see stops you
     3301 m2, x -10186..-10121 z -44856..-44805, one spot (-10185, -44855)
     3269 m2, x -10187..-10120 z -44759..-44710, one spot (-10186, -44758)
 PASS  minsk, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done

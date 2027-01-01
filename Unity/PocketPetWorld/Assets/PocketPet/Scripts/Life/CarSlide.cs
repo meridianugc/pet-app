@@ -80,11 +80,11 @@ namespace PocketPet
 
         void Rubber()
         {
-            bool on = (AiSlip != 0 || Park && !OffTrack) && Mathf.Abs(Slip) > 12 && Mathf.Abs(Speed) > 4;
+            bool on = (AiSlip != 0 || Park && !OffTrack) && Mathf.Abs(Slip) > 12 && Mathf.Abs(Speed) > 4 && !Norrland.SnowAt(transform.position);
             // Out on the road: sliding, standing on the brakes, or knocked sideways. Not on sand, snow or soaked roads.
             if (!on && (Weighty || Loose))
                 on = (Loose ? Mathf.Abs(Vector3.Dot(knock, transform.right)) > 2 : HardBraking || Spin > 0.45f || Mathf.Abs(Slip) > 10 && Mathf.Abs(Speed) > 5)
-                    && !Airborne && Surf.Wet < 0.5f && !Dunes.OnSand(transform.position) && !Mtn.Snowy(transform.position) && Season.DeepAt(transform.position) < 0.15f;
+                    && !Airborne && Surf.Wet < 0.5f && !Dunes.OnSand(transform.position) && !Mtn.Snowy(transform.position) && !Norrland.SnowAt(transform.position) && Season.DeepAt(transform.position) < 0.15f;
             if (rubberL == null)
             {
                 if (!on) return;

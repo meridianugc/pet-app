@@ -18,7 +18,7 @@ namespace PocketPet
                 Put("stays", "capsule onsen grand hansa caldera kulm");
                 Put("fun", "moulin guides ghosts techno kiez platja kapital ventas tablao caseta somni llimona fado sauna loyly vuoristorata lagoon geysir revelin splav bran therme hamam sydney cancun vegas rio sofia ljubljana bratislava luxembourg vilnius sanmarino broadway beachclub furdo filming film ring");
                 Put("shops", "bottega valmori ljus parfum tailor diamond watch livraria hali moscow minsk andorra nicosia pristina skopje sarajevo gold neon kocka sklo");
-                Put("wheels", "cykler azur fiaker vinge ferries catamaran regata vapur valletta supercars etaxi");
+                Put("wheels", "cykler azur fiaker vinge ferries catamaran regata vapur valletta supercars etaxi valente");
                 Put("money", "exchange");
             }
             return AbroadSector.TryGetValue(b.Key, out var s) ? s : Sectors.OfWords(b.What);
