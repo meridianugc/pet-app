@@ -7,7 +7,7 @@ namespace PocketPet
     /// and up in the Palisades. There are never more than these few; whoever falls far behind turns up on another walk ahead.
     public partial class Life
     {
-        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving; public float Y; }
+        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving; public float Y, Blocked; }
 
         class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
 
@@ -44,8 +44,8 @@ namespace PocketPet
             promenades ??= WestWalks(); float dt = Mathf.Min(Time.deltaTime, 0.1f); passerNext -= dt; if (dt <= 0) return;
             if (passers.Count < WestCrowd && passerNext <= 0 && WestSpot(me, out int walk, out float s))
             {
-                passerNext = 0.35f; int i = passers.Count; var body = Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)].model;
-                var a = Avatar.Spawn(transform, body, Random.Range(0, 6), Random.Range(0, 8), Random.Range(0, 12), Random.Range(0, 8), "Passer-by"); var p = new Passer { Look = a }; Set(p, walk, s); passers.Add(p);
+                passerNext = 0.35f; var body = Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)].model; var old = OldFace(me);
+                var a = old != null ? Avatar.Spawn(transform, old.model, old.skin, old.hair, old.top, old.bottom, "Passer-by") : Avatar.Spawn(transform, body, Random.Range(0, 6), Random.Range(0, 8), Random.Range(0, 12), Random.Range(0, 8), "Passer-by"); var p = new Passer { Look = a }; Set(p, walk, s); Recall(a, old); passers.Add(p);
             }
             foreach (var p in passers)
             {
@@ -54,7 +54,7 @@ namespace PocketPet
                 if (p.Look.Limp) continue; if (Scared.On(p.Look)) { p.Moving = false; continue; }
                 if (p.Rest > 0) { p.Rest -= dt; if (p.Moving) { p.Moving = false; p.Look.Play("idle", false, true); } continue; }
                 // Wait for you instead of walking through you.
-                var ahead = Flat(me - pos); if (!InCar && ahead.magnitude < 1.1f && Vector3.Dot(ahead, p.Look.transform.forward) > 0) { p.Rest = 0.6f; continue; }
+                var ahead = Flat(me - pos); if (!InCar && ahead.magnitude < 1.1f && Vector3.Dot(ahead, p.Look.transform.forward) > 0) { p.Rest = 0.6f; if ((p.Blocked += 0.6f) > 1.7f) { p.Blocked = 0; Say(MindOf(p.Look), "Excuse me.", "Can I get by?", "You're in the way, you know."); if (MindOf(p.Look).Temper < 0.6f) { p.Back = !p.Back; } } continue; }
                 if (!p.Moving) { p.Moving = true; p.Look.Play("walk", false, true); }
                 p.S += (p.Back ? -1 : 1) * p.Pace * dt; float len = w.L[w.L.Count - 1]; if (p.S < 0 || p.S > len) { p.S = Mathf.Clamp(p.S, 0, len); p.Back = !p.Back; } else if (Random.value < 0.0006f) p.Rest = Random.Range(2f, 6f);
                 Stand(p, dt);

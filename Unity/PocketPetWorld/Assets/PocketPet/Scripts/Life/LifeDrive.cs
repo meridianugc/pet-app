@@ -102,6 +102,7 @@ namespace PocketPet
             Car.Crunch(car.transform.position, v);
             Haptics.Hit(v / 22);
             Rig.Knock(v);
+            if (car == MyCar && v > 7 && Abroad.Here != null) Stir(car.transform.position, 12 + v, Mathf.Clamp01(v / 30));
         }
 
         /// What the road tells your thumbs: rubbing along something, and tires at their limit.

@@ -21,7 +21,7 @@ namespace PocketPet
             foreach (var a in Avatar.Live)
             {
                 if (a == null) continue; var to = a.transform.position - me; if (to.x * to.x + to.z * to.z > 0.72f * 0.72f || Mathf.Abs(to.y) > 1) continue; to.y = 0;
-                if (Vector3.Dot(v.normalized, to.normalized) < 0.25f || !Fightable(a) || Scared.On(a)) continue; Bump(a, v); break;
+                if (Vector3.Dot(v.normalized, to.normalized) < 0.25f || !Fightable(a) || Scared.On(a) && !Acting.On(a)) continue; Bump(a, v); break;
             }
         }
 

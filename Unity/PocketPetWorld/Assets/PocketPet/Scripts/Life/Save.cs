@@ -378,6 +378,7 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
+        public List<FaceSaved> faces = new List<FaceSaved>();      // strangers out West who remember you (LifeMinds.cs)
         public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[14], nightRide = new int[14];   // street races (LifeNightRace.cs)
         public List<LostCar> nightLost = new List<LostCar>();
         public LoveSave love = new LoveSave();   // who you love, the wedding, living together and the kid (LifeLove.cs)
