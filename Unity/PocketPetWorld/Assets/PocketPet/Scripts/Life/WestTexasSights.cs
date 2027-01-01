@@ -30,7 +30,7 @@ namespace PocketPet
         {
             const float T = West.TownY; Rect P(string n) => West.TxPlace(n); Parcel At(string name, Rect r, float up, System.Func<Town, IEnumerator> make) => Put(name, r.xMin, r.yMin, r.xMax, r.yMax, up, T, make); Rect Q(float x0, float z0, float x1, float z1) => Rect.MinMaxRect(x0, z0, x1, z1);
             At("River bridge", Q(-14, West.BridgeZ0, 14, West.BridgeZ1), 700, t => t.RiverBridgeSteps()); At("Arch bridge", Q(-30, 7596, 30, 7804), 4200, t => t.ArchBridgeSteps()); At("Trinity bridge", Q(-1310, 7596, -1290, 7804), 700, t => t.TrinityLowSteps());
-            At("Reunion Tower", P("Reunion Tower"), 4600, t => t.TxReunionSteps(P("Reunion Tower"))); At("Lone Star Stadium", P("Lone Star Stadium"), 2600, t => t.TxStadiumSteps(P("Lone Star Stadium"))); At("Stockyards sign", Q(-652, 6708, -628, 6720), 600, t => t.TxStockSignSteps());
+            At("Reunion Tower", P("Reunion Tower"), 4600, t => t.TxReunionSteps(P("Reunion Tower"))).Hi = 8; { var ball = At("Reunion deck", P("Reunion Tower"), 170, t => t.TxBallSteps()); ball.Lo = West.BallFloor - 1; ball.Hi = West.BallFloor + 6; } At("Lone Star Stadium", P("Lone Star Stadium"), 2600, t => t.TxStadiumSteps(P("Lone Star Stadium"))); At("Stockyards sign", Q(-652, 6708, -628, 6720), 600, t => t.TxStockSignSteps());
             var fair = P("Fair Park"); At("State fair wheel", Q(-60, 9480, 20, 9530), 2400, t => t.TxFairWheelSteps(V(-20, 0, 9505))); At("Big cowboy", Q(-20, 9350, 20, 9390), 1100, t => t.TxCowboySteps(V(0, 0, 9372))); At("Fair midway", fair, 420, t => t.TxMidwaySteps(fair)); PlanTexasFair(); PlanTexasLife();
             var ranch = P("Lazy T Ranch"); At("Lazy T Ranch", ranch, 760, t => t.TxRanchSteps(ranch)); var field = P("Friday night field"); At("Friday night field", field, 900, t => t.TxFieldSteps(field)); var oil = P("Oil field"); for (int i = 0; i < 12; i++) { float x = oil.xMin + 70 + i % 4 * 130, z = oil.yMin + 90 + i / 4 * 210 + i % 2 * 46; int n = i; Put("Pump jack " + i, x - 9, z - 9, x + 9, z + 9, 700, T, t => t.PumpJackSteps(V(x, 0, z), n)); }
             At("Oil derrick", Q(oil.center.x - 14, oil.yMax - 62, oil.center.x + 14, oil.yMax - 34), 1500, t => t.DerrickSteps(V(oil.center.x, 0, oil.yMax - 48))); var past = P("Longhorn pasture"); At("Longhorn pasture", past, 420, t => t.TxPastureSteps(past)); var lake = P("Lake Worth"); At("Lake dock", Q(lake.xMax - 60, 5560, lake.xMax, 5640), 500, t => t.TxDockSteps(lake));
@@ -49,19 +49,6 @@ namespace PocketPet
         void Oaks(params Vector3[] at) { int i = 0; foreach (var p in at) StreetTree(p, (int)Mathf.Abs(p.x * 3 + p.z) + i++); }
 
         // ---------- Dallas ----------
-
-        /// The ball: 171 metres up on three round shafts and a core, a cage of steel triangles with a light at every joint.
-        IEnumerator TxReunionSteps(Rect r)
-        {
-            var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(r); var c = V(r.center.x, 0, r.center.y + 8); var conc = Sf("concrete", "#D5CFC2"); var steel = Pt("#C9CDD0", 0.65f); var glass = Pt("#38505C", 0.85f); k.Ground(Sf("slabs", "#CFC7B8"), r, 0.02f); const float Y = 146, R = 18;
-            k.Cyl(conc, c, 4.6f, Y - 6, 28, false); for (int i = 0; i < 3; i++) { float a = i * Mathf.PI * 2 / 3; var o = c + V(Mathf.Cos(a), 0, Mathf.Sin(a)) * 11; k.Cyl(conc, o, 2.7f, Y - 5, 22, false); foreach (float y in new[] { 28f, 62, 96, 126 }) k.Box(conc, (o + c) / 2 + Vector3.up * y, V(11, 1.4f, 1.6f), -a * Mathf.Rad2Deg, 0.5f, true, true); } yield return null;
-            k.Cyl(glass, c, 14, 5.2f, 40, false); k.Cyl(conc, c + Vector3.up * 5.2f, 15.2f, 1, 40); foreach (var (y, rad, h) in new[] { (Y - 9, 13.4f, 3.4f), (Y - 4.6f, 16, 3.6f), (Y, 16.4f, 3.6f) }) { k.Cyl(conc, c + Vector3.up * y, rad + 0.5f, 0.8f, 40); k.Cyl(glass, c + Vector3.up * (y + 0.8f), rad, h, 40); } k.Cyl(conc, c + Vector3.up * (Y + 4.4f), 14, 0.8f, 40); yield return null;
-            // The cage, open at the bottom.
-            const int U = 18, L = 9; Vector3 G(int i, int j) { float t = Mathf.Lerp(-0.98f, 1.5f, j / (float)L), a = (i + (j % 2) * 0.5f) * Mathf.PI * 2 / U; return c + V(Mathf.Cos(a) * Mathf.Cos(t) * R, Y + Mathf.Sin(t) * R, Mathf.Sin(a) * Mathf.Cos(t) * R); }
-            var glow = Shapes.Glow(Shapes.Hex("#FFF0C8")); for (int j = 0; j <= L; j++) { for (int i = 0; i < U; i++) { k.Tube(steel, G(i, j), G(i + 1, j), 0.13f, 5, false); if (j < L) { int s = j % 2; k.Tube(steel, G(i, j), G(i + s, j + 1), 0.13f, 5, false); k.Tube(steel, G(i, j), G(i + s - 1, j + 1), 0.13f, 5, false); } var q = G(i, j); lit.Box(glow, q + (q - c - Vector3.up * Y).normalized * 0.25f, V(0.55f, 0.55f, 0.55f), 0, 0.5f, true, true); } if (j % 2 == 1) yield return null; }
-            for (int i = -7; i < 7; i++) { float n = i * 2, m = n + 2, w = Mathf.Sqrt(196 - Mathf.Pow((n + m) / 2, 2)); Solids.Add(Rect.MinMaxRect(c.x - w, c.z + n, c.x + w, c.z + m)); } Sign(c + V(15.4f, 3.6f, 0), 90, "REUNION TOWER", "#2B4E6B", 9, 1.1f, root); for (int i = 0; i < 6; i++) { StreetTree(V(r.xMin + 6, 0, r.yMin + 12 + i * 18), i); GlobeLamp(k, V(r.xMax - 5, 0, r.yMin + 10 + i * 20), 4.4f); }
-            fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (int i = 0; i < 5; i++) { Bench(p, r.xMax - 7, r.yMin + 20 + i * 19, 270); Shrub(p, r.xMin + 9, r.yMin + 21 + i * 18, 0.6f, "4C7D3A", "#F2C23A", i); } }); var done = Done(k, lit, fronts, "Reunion Tower"); while (done.MoveNext()) yield return null;
-        }
 
         /// The tallest in Dallas: dark glass with cut corners, stepped in three times, every edge drawn in green light.
         IEnumerator TxEmeraldSteps(Rect r)

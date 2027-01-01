@@ -145,6 +145,7 @@ namespace PocketPet
         /// The bridges, and the water you can't walk into.
         static void PlanTexas(Abroad.Land l)
         {
+            PlanBall(l);
             l.Decks.Add(Deck("River bridge", BridgeSide, 0, new[] { new Vector3(0, TownY, BridgeZ0), new Vector3(0, TownY, BridgeZ1) })); foreach (int e in new[] { -1, 1 }) l.Solid(W(Rect.MinMaxRect(e * BridgeSide - 0.3f, BridgeZ0 + 1.5f, e * BridgeSide + 0.3f, BridgeZ1)), TownY - 1.2f, TownY + 30);
             foreach (var (x, half) in new[] { (0f, BridgeSide), (-1300, 9.4f) }) { l.Decks.Add(Deck("Trinity bridge", half, 0, new[] { new Vector3(x, TownY, 7596), new Vector3(x, TownY, 7804) })); foreach (int e in new[] { -1, 1 }) l.Solid(W(Rect.MinMaxRect(x + e * half - 0.3f, 7597, x + e * half + 0.3f, 7803)), TownY - 1.2f, TownY + 30); }
             foreach (var r in new[] { Rect.MinMaxRect(TxX0, 7668, TxX1, 7732) }) { l.Water.Add(W(r)); foreach (var (x, half) in new[] { (0f, BridgeSide), (-1300, 9.4f) }) l.Dry.Add(W(Rect.MinMaxRect(x - half, r.yMin, x + half, r.yMax))); }
