@@ -1,6 +1,6 @@
 PASS every picture is there
 PASS every sound is there
-PASS you're down there: 5.2 s
+PASS you're down there: 6.3 s
 PASS the first suit is there to build: 23 parts
 PASS nobody stands in a wall: 13 people
   hall: draws 336, triangles 466k
@@ -48,7 +48,7 @@ PASS a tap on the wreck cuts: 6 to 7
 PASS through your own eyes
   goal: Back to the workshop
   goal: A piston, hidden in the scrap cart on the far loop
-  caught with arm at (59, 0, 67)
+  caught with arm at (59, 0, 66)
   caught with arm at (92, 0, 33)
   caught with arm at (92, 0, 33)
   caught with arm at (92, 0, 33)
@@ -59,17 +59,17 @@ PASS through your own eyes
   goal: Carry the fire home
 ---- mission 4 done at 583 s
 PASS all three missions finished: at 4, 583 s of the game
-PASS walked it: 1410 m, caught 5
+PASS walked it: 1407 m, caught 5
 PASS never inside a wall: 0.1 s
 PASS the button shows where it should: 0.0 s
 PASS every piece is on the stand: Tips Legs Chest ArmL ArmR Head Lamp Back
   picks: fixer, out, plates
 PASS town put away in the mine: 1 MB of town shapes
-PASS town back when the curtain opens: 166 MB of town shapes
+PASS town back when the curtain opens: 128 MB of town shapes
 PASS home again: (2.6, 0.0, 2.2)
 PASS nothing at home moved on: 0.1 min, 0
 PASS you're as hungry as you were: 74 32 33 34 35 36 from 31 32 33 34 35 36
 PASS the light's back
-memory 0.54 GB in the mine, 0.58 GB after
+memory 0.51 GB in the mine, 0.56 GB after
 PASS no errors
 ALL PASSED
