@@ -25,7 +25,9 @@ namespace PocketPet
             // What the view from up here costs the phone: with the small things and the shadows let go at different distances.
             IEnumerator Weigh()
             {
-                Time.timeScale = 0; Rig.Cam.cullingMask = drawn; float small = HighSmall, shade = HighShade; foreach (var (a, b) in new[] { (1f, 1f), (1f, 0.6f), (0.7f, 1f), (0.7f, 0.6f), (0.5f, 0.4f) }) { HighSmall = a; HighShade = b; for (int i = 0; i < 8; i++) yield return null; Note($"    small things x{a:0.0}, shadows x{b:0.0}: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); if (a != b || a == 1) yield return snap(pic++ + $"-weigh-{a * 10:0}-{b * 10:0}", 0); }
+                // Turned to the east, level: the whole town lies there.
+                for (float t = 0; t < 1.5f; t += Time.deltaTime) { suitYaw = suitCamYaw = 88; suitTilt = -8; hand = new SuitFlight.Hands { Yaw = 88, Pitch = -8 }; yield return null; }
+                Time.timeScale = 0; Rig.Cam.cullingMask = drawn; Note($"    the view from {Rig.Cam.transform.position:0} toward {Rig.Cam.transform.eulerAngles:0}"); float small = HighSmall, shade = HighShade; foreach (var (a, b) in new[] { (1f, 1f), (1f, 0.6f), (0.7f, 1f), (0.7f, 0.6f), (0.5f, 0.4f) }) { HighSmall = a; HighShade = b; for (int i = 0; i < 8; i++) yield return null; Note($"    small things x{a:0.0}, shadows x{b:0.0}: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); if (a != b || a == 1) yield return snap(pic++ + $"-weigh-{a * 10:0}-{b * 10:0}", 0); }
                 HighSmall = small; HighShade = shade; var was = PocketPet.Lighting.Sun.shadows; PocketPet.Lighting.Sun.shadows = LightShadows.None; for (int i = 0; i < 8; i++) yield return null; Note($"    no shadows: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); PocketPet.Lighting.Sun.shadows = was;
                 var cam = Rig.Cam; var eye = cam.transform.position; var planes = GeometryUtility.CalculateFrustumPlanes(cam); var far = cam.layerCullDistances; var by = new Dictionary<string, (long t, int n, float from, float to)>();
                 foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
@@ -43,14 +45,14 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Bounds = Town.CamBounds; Rig.Snap(); Time.captureDeltaTime = 1 / 30f; yield return Go(1); Check("the lab is yours once you're out of the mine", Lab.Yours); float before = PerfLog.UsedGb, top = before;
 
             // Called from the street outside Maple Lane.
-            if (first > WingFirst) { Save.suits.next = first; Save.suits.built.Add(2); Save.suits.flown = true; }
+            if (first > WingFirst) { Save.suits.next = first; if (first > 13) Save.suits.built.Add(2); Save.suits.flown = true; }
             else { OpenSpot(You.transform.position, 6, 60, 2.5f, out var out_); You.Place(out_, 0); Rig.Snap(); yield return Go(1.5f); CallSuit(); Check("the suit comes when it's called", suitComing >= 0, suit == null ? "no suit" : ""); yield return Go(2.6f); yield return Still("on-its-way"); yield return Go(1.4f); yield return Still("coming-down"); yield return Go(4, () => suitThing != null); Check("and stands in front of you", suitThing != null && Flat(suit.transform.position - You.transform.position).magnitude < 16); yield return Still("landed"); SuitDial(); yield return Go(0.6f); yield return Still("suit-dial"); Hud.CloseModal(); }
 
             // The missions, one after the other, the way somebody would play them.
             HighEdge(out var edge, out var off); Note($"  the highest edge: {edge:0.0} toward {off:0.0}"); Blind(true); var hand = new SuitFlight.Hands(); suitHands = () => hand; var seen = new HashSet<string>(); string goal = ""; float goalSince = 0, sayAt = 0, dialAt = 0, began = Time.time; int lost = 0; float lastS = -1, stuckFor = 0;
             for (int m = first; m <= last; m++)
             {
-                float walked = 0; int shutIn = 0; Vector3 houndWas = default; StartWing(m); float from = Time.time; Note($"---- mission {m}, {WingOf(m).Name}, at {from - began:0} s, {PerfLog.UsedGb:0.00} GB"); bool walkedIn = false; float hounded = 0, airFor = 0, riseTill = 0; var airAt = Vector3.zero; Vector3? railAt = null; goal = ""; goalSince = Time.time;
+                float walked = 0, thrownAt = -9; int shutIn = 0; Vector3 houndWas = default; StartWing(m); float from = Time.time; Note($"---- mission {m}, {WingOf(m).Name}, at {from - began:0} s, {PerfLog.UsedGb:0.00} GB"); bool walkedIn = false; float hounded = 0, airFor = 0, riseTill = 0; var airAt = Vector3.zero; Vector3? railAt = null; goal = ""; goalSince = Time.time;
                 while (WingsOn && Time.time - from < 420)
                 {
                     yield return null; float now = Time.time; top = Mathf.Max(top, PerfLog.UsedGb); string g = chip != null && chip.gameObject.activeSelf ? chipText.text : ""; if (g.StartsWith("Get back into the suit")) g = "Get into the suit"; hand = new SuitFlight.Hands { Yaw = suitYaw, Pitch = suitTilt };
@@ -69,7 +71,7 @@ namespace PocketPet
                     }
 
                     // Flying: high over the town, then down onto it.
-                    var f = suitFly; if (g == "Step out of the suit" || goalAt != null && Lab.Down && !LabBusy && g.StartsWith("Ines ") || g.StartsWith("Take ")) { if (Lab.Down && !LabBusy && f.Now == SuitFlight.Way.Stand) LeaveSuit(); else if (!LabBusy) { f.Throw(Lab.Mouth + new Vector3(-90, 9, -5), Vector3.right * 38); suitYaw = 88; } continue; } if (LabBusy) { goalSince = now; continue; }
+                    var f = suitFly; if (g == "Step out of the suit" || goalAt != null && Lab.Down && !LabBusy && g.StartsWith("Ines ") || g.StartsWith("Take ")) { if (Lab.Down && !LabBusy && f.Now == SuitFlight.Way.Stand) LeaveSuit(); else if (!LabBusy && now > thrownAt + 6) { thrownAt = now; f.Throw(Lab.Mouth + new Vector3(-90, 9, -5), Vector3.right * 38); suitYaw = 88; } continue; } if (LabBusy) { goalSince = now; continue; }
                     if (g == "Hold the arrow to lift off") { hand.Up = true; continue; }
                     if (Lab.Down) { hand.Up = !g.StartsWith("Meet") && Mathf.Repeat(now, 1) < 0.5f; if (g.StartsWith("Ines ") || g.StartsWith("Meet")) LeaveSuit(); continue; }
                     if (g.StartsWith("Ines ") || g.StartsWith("Meet") || g == "Fly into the tunnel, or set down on the drive") { f.Throw(Lab.Mouth + new Vector3(-90, 9, -5), Vector3.right * 38); suitYaw = 88; hand = new SuitFlight.Hands { Yaw = 88, Rim = true, Stick = Vector2.up }; yield return Go(4, () => LabBusy); continue; }
