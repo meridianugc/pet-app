@@ -1,11 +1,13 @@
-PASS  TEXAS TITAN: on foot from the way off to the gate yes, to the street yes (235576 squares)
+PASS  TEXAS TITAN: on foot from the way off to the gate yes, to the street yes (235825 squares)
 PASS  TEXAS TITAN: 103 s, 1128 m, top speed 60 mph, stepped off 0.0 m from the exit, paid $12
 PASS  DESERT FANG: on foot from the way off to the gate yes, to the street yes (73759 squares)
 PASS  DESERT FANG: 54 s, 567 m, top speed 46 mph, stepped off 0.0 m from the exit, paid $12
-PASS  SPLASHWATER: on foot from the way off to the gate yes, to the street yes (258273 squares)
+PASS  SPLASHWATER: on foot from the way off to the gate yes, to the street yes (258475 squares)
 PASS  SPLASHWATER: 60 s, 264 m, top speed 32 mph, stepped off 0.0 m from the exit, paid $12
-PASS  DERRICK DROP: on foot from the way off to the gate yes, to the street yes (213479 squares)
+PASS  DERRICK DROP: on foot from the way off to the gate yes, to the street yes (214018 squares)
 PASS  DERRICK DROP: 23 s, 23 m, top speed 53 mph, stepped off 0.0 m from the exit, paid $12
+PASS  THE LASSO: on foot from the way off to the gate yes, to the street yes (287295 squares)
+PASS  THE LASSO: 46 s, 46 m, top speed 24 mph, stepped off 0.0 m from the exit, paid $12
 FAIL  TEXAS TORNADO: on foot from the way off to the gate yes, to the street no, 55 m short (600000 squares)
 PASS  TEXAS TORNADO: 74 s, 729 m, top speed 47 mph, stepped off 0.0 m from the exit, paid $12
 PASS  PACIFIC PLUNGE: on foot from the way off to the gate yes, to the street yes (246 squares)
