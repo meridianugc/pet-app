@@ -1,0 +1,73 @@
+PASS  west2 Casa Albright has its garage: 2 doors, 6.5 m wide, longest step 7.5 ms (step 1 of 17)
+02-a-shut: draws 1238, triangles 1001797
+PASS  west2 shut with nobody near: open 0.0
+PASS  west2 shut with nobody near: open 0.0
+PASS  west2 door 1 goes up as you walk up: open 1.0
+PASS  west2 door 1 nothing in the way for a car
+02-b-open: draws 1356, triangles 1059082
+PASS  west2 door 1 walked in: -6.3, -3.0
+PASS  west2 door 1 comes down after you: open 0.0
+PASS  west2 door 1 drove in: 0 bumps, at -6.3, -3.0
+PASS  west2 door 1 out of the car: -5.0, -3.0
+PASS  west2 door 1 shuts on the parked car: open 0.0
+02-g-car-in-it: draws 1305, triangles 1207180
+PASS  west2 door 1 backed out: 0 bumps, at -6.3, 7.2
+PASS  west2 door 2 goes up as you walk up: open 1.0
+PASS  west2 door 2 nothing in the way for a car
+02x-b-open: draws 1222, triangles 1054034
+PASS  west2 door 2 walked in: -3.2, -3.0
+PASS  west2 door 2 comes down after you: open 0.0
+PASS  west2 door 2 drove in: 0 bumps, at -3.2, -3.0
+PASS  west2 door 2 out of the car: -1.9, -3.0
+PASS  west2 door 2 shuts on the parked car: open 0.0
+02x-g-car-in-it: draws 1880, triangles 1664823
+PASS  west2 door 2 backed out: 0 bumps, at -3.2, 7.2
+PASS  west2 works once it's yours: open 1.0
+PASS  west2 stays shut while guests have it: open 0.0
+PASS  west4 Crescent Drive Estate has its garage: 1 doors, 6.2 m wide, longest step 2.0 ms (step 9 of 17)
+04-a-shut: draws 2217, triangles 1596679
+PASS  west4 shut with nobody near: open 0.0
+PASS  west4 goes up as you walk up: open 1.0
+PASS  west4 nothing in the way for a car
+04-b-open: draws 2123, triangles 1623670
+PASS  west4 walked in: 4.7, -3.0
+PASS  west4 comes down after you: open 0.0
+PASS  west4 drove in: 0 bumps, at 4.7, -3.1
+PASS  west4 out of the car: 6.0, -3.1
+PASS  west4 shuts on the parked car: open 0.0
+04-g-car-in-it: draws 1987, triangles 1918112
+PASS  west4 backed out: 0 bumps, at 4.7, 7.1
+PASS  west4 works once it's yours: open 1.0
+PASS  west4 stays shut while guests have it: open 0.0
+PASS  west8 Poppy Lane House has its garage: 1 doors, 5.8 m wide, longest step 1.9 ms (step 9 of 17)
+08-a-shut: draws 1974, triangles 1272739
+PASS  west8 shut with nobody near: open 0.0
+PASS  west8 goes up as you walk up: open 1.0
+PASS  west8 nothing in the way for a car
+08-b-open: draws 2670, triangles 1669268
+PASS  west8 walked in: 4.2, -3.0
+PASS  west8 comes down after you: open 0.0
+PASS  west8 drove in: 0 bumps, at 4.2, -3.0
+PASS  west8 out of the car: 5.4, -3.0
+PASS  west8 shuts on the parked car: open 0.0
+08-g-car-in-it: draws 2248, triangles 1744914
+PASS  west8 backed out: 0 bumps, at 4.2, 7.0
+PASS  west8 works once it's yours: open 1.0
+PASS  west8 stays shut while guests have it: open 0.0
+PASS  west18 Big Tujunga Ranch has its garage: 1 doors, 5.9 m wide, longest step 2.6 ms (step 9 of 17)
+18-a-shut: draws 1179, triangles 762750
+PASS  west18 shut with nobody near: open 0.0
+PASS  west18 goes up as you walk up: open 1.0
+PASS  west18 nothing in the way for a car
+18-b-open: draws 1486, triangles 1441251
+PASS  west18 walked in: 4.4, -3.0
+PASS  west18 comes down after you: open 0.0
+PASS  west18 drove in: 0 bumps, at 4.4, -3.0
+PASS  west18 out of the car: 5.7, -3.3
+PASS  west18 shuts on the parked car: open 0.0
+18-g-car-in-it: draws 1142, triangles 1043897
+PASS  west18 backed out: 0 bumps, at 4.4, 7.1
+PASS  west18 works once it's yours: open 1.0
+PASS  west18 stays shut while guests have it: open 0.0
+2204 MB held to begin with, 2343 at the end
+no errors

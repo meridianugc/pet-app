@@ -28,7 +28,7 @@ namespace PocketPet
 
         IEnumerator LongDriveShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            bool brief = OnlyShots != "longdrive"; int Laps = brief ? 1 : 2;
+            bool circles = OnlyShots == "circles", brief = OnlyShots != "longdrive" && !circles; int Laps = circles ? 5 : brief ? 1 : 2;
             if (OnlyShots == "driveall") { ShapeShelf.Everything = true; yield return new WaitForSecondsRealtime(30); }
             var log = new StringBuilder(); var errors = new Dictionary<string, int>();
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "longdrive-report.txt"), log.ToString()); }
@@ -91,6 +91,20 @@ namespace PocketPet
                 ("Maple City once more", new Vector3(620, 0, -106.5f)), ("Pinecrest", new Vector3(Mtn.East - 700, 0, -112)), ("home", new Vector3(20, 0, -16)),
             };
             if (brief) stops.RemoveRange(6, 3);
+            // Round and round the same blocks at home, as on the phone on Jan 1: 3.05 GB at a corner, and 3.13 two minutes later at the same one.
+            if (circles) { stops.Clear(); stops.AddRange(new[] { ("south", new Vector3(300, 0, -437)), ("middle", new Vector3(170, 0, -180)), ("north", new Vector3(200, 0, 300)), ("west corner", new Vector3(-330, 0, 430)) }); }
+            // Every thing there is, by where it hangs, to see what's put up and never taken down.
+            Dictionary<string, (int n, long size)> Things()
+            {
+                var all = new Dictionary<string, (int, long)>();
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    var a = t; var path = new List<string>(); for (; a != null; a = a.parent) path.Add(a.name); path.Reverse(); if (path.Count > 4) path.RemoveRange(4, path.Count - 4);
+                    string key = "thing  " + System.Text.RegularExpressions.Regex.Replace(string.Join("/", path), "[0-9]+", "#"); all.TryGetValue(key, out var n); all[key] = (n.Item1 + 1, 0);
+                }
+                return all;
+            }
+            var thingsWas = circles ? Things() : null;
             int mask = Rig.Cam.cullingMask; Time.captureDeltaTime = 1 / 30f;
             var lapWas = first; long peak = 0; string peakAt = ""; float drove = 0;
             for (int lap = 1; lap <= Laps; lap++)
@@ -139,14 +153,14 @@ namespace PocketPet
                     Rig.Cam.cullingMask = mask;
                     if (k < route.Count) { var end = route[route.Count - 1]; end.y = MyCar.transform.position.y; MyCar.transform.position = end; Rig.Snap(); Note("  ran out of time, moved there"); }
                     Time.captureDeltaTime = 0;
-                    yield return snap("70" + lap + "-" + name.ToLowerInvariant().Replace(' ', '-'), 1.5f);
+                    yield return snap((circles ? "27" + (90 + lap) + "x" : "70" + lap) + "-" + name.ToLowerInvariant().Replace(' ', '-'), 1.5f);
                     Time.captureDeltaTime = 1 / 30f;
                     var legNow = Census(out _, out long legEnd);
                     More($"  arrived, {hops} hops, {MB(legEnd - legTotal)} MB more than when we set off", legWas, legNow);
                 }
                 var now = Census(out var lapLine, out long lapTotal);
                 Note($"lap {lap} done: ALL {HeldMB()} MB, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, listed {MB(lapTotal)} MB{lapLine}"); Note(Inventory.Take());
-                More("more than at the start of the lap:", lapWas, now); lapWas = now;
+                More("more than at the start of the lap:", lapWas, now); lapWas = now; if (circles) { var things = Things(); More("things:", thingsWas, things); thingsWas = things; }
             }
             Time.captureDeltaTime = 0;
             Dash.ShotGas = -1;

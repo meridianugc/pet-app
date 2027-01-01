@@ -483,17 +483,18 @@ namespace PocketPet
 
         /// While the world is built: puts the objects up and leaves their shapes to the other cores (KitLater). False for the few
         /// that must go the plain way: giant ones, which are read afterwards, and ones cut into several shapes.
+        static string why;     // why the last one went the plain way, for the launch line
         bool Later(Transform root, bool shadows, bool release, bool one)
         {
-            if (!ShapeShelf.Taking || Pace.Aside || MeshDiet.Off || MeshPack.Keep || order.Count == 0) return false;
+            why = MeshPack.Keep ? "kits that stay open" : "kits after all"; if (!ShapeShelf.Taking || Pace.Aside || MeshDiet.Off || MeshPack.Keep || order.Count == 0) return false;
             int points = 0, corners = 0; bool any = false; Bounds all = default;
-            foreach (var m in order) { var p = parts[m]; if (p.V.Count > 60000 || p.V.Count > 0 && p.T.Count == 0) return false; if (one && p.V.Count > 0 && m.renderQueue <= 2500) { points += p.V.Count; corners += p.T.Count; } }
-            if (points > 65000 || release && corners > 3 * ShadeWhole) return false;
+            foreach (var m in order) { var p = parts[m]; if (p.V.Count > 60000 || p.V.Count > 0 && p.T.Count == 0) { why = "kits with a huge part"; return false; } if (one && p.V.Count > 0 && m.renderQueue <= 2500) { points += p.V.Count; corners += p.T.Count; } }
+            if (points > 65000 || release && corners > 3 * ShadeWhole) { why = points > 65000 ? "kits with a huge shade" : "kits with shade in squares"; return false; }
             later.Clear(); var shades = new List<Part>(); var held = new List<Part>(); KitLater.Piece shade = null; if (one && points > 0) later.Add(shade = new KitLater.Piece { Shade = true });
             foreach (var m in order)
             {
                 var p = parts[m]; if (p.V.Count == 0) continue; held.Add(p); var box = Around(p.V, p.T); bool shines = Shines(m), dark = m.renderQueue <= 2500, thin = dark && !shines;
-                if (!release && box.size.x > 139 && box.size.z > 139) { foreach (var q in later) if (q.Own) q.T.Clear(); return false; }
+                if (!release && box.size.x > 139 && box.size.z > 139) { foreach (var q in later) if (q.Own) q.T.Clear(); why = "giant kits"; return false; }
                 if (one && dark) { shades.Add(p); if (any) all.Encapsulate(box); else { all = box; any = true; } }
                 if (!release && !shines && Split(p))
                 {
@@ -502,7 +503,7 @@ namespace PocketPet
                 }
                 else later.Add(new KitLater.Piece { Part = p, T = p.T, Thin = thin, Box = box });
             }
-            if (shade != null) { shade.Box = all; if (!release && all.size.x > 139 && all.size.z > 139) return false; }
+            if (shade != null) { shade.Box = all; if (!release && all.size.x > 139 && all.size.z > 139) { why = "giant kits"; return false; } }
             if (KitLater.Check) { KitLater.Expect(shades, later); return false; }
             int at = 0; foreach (var p in later) p.Mesh = new Mesh { name = KitMesh, bounds = p.Box };
             if (shade != null) { var go = Dim(root, shade.Mesh); if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade; at = 1; }
@@ -854,7 +855,7 @@ namespace PocketPet
             parts.Clear(); order.Clear();
             foreach (var put in beside) put(parent);
             beside.Clear();
-            Launch.Job("filling kits (with packing)", began);
+            Launch.Job("filling kits (with packing)", began); if (ShapeShelf.Taking) Launch.Job(why ?? "kits", began);
         }
     }
 }

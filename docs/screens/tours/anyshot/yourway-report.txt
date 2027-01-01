@@ -1,0 +1,18 @@
+INFO  the bag is at (6416.00, 0.00, -14674.00), 3450 solids
+INFO  5 open lines to shoot along
+INFO  8 prone shots so far, 8 down
+MISS  prone, Barrett M82, 49 m, forehead, unnoticed: stopped by nothing
+INFO  16 prone shots so far, 15 down
+INFO  24 prone shots so far, 23 down
+FAIL  prone: every shot on them kills  (27 of 28)
+PASS  prone: a shot at the head counts as the head  (18 of 19)
+PASS  the others hear it  (2 of 2)
+PASS  standing and crouched: every gun hits what you aim at  (58 of 58, 11 guns)
+INFO  52 of 58 with the very first shot
+INFO  more than three shots: Remington 700 at 90 m took 4
+PASS  you hit them from behind your car  (19 of 62)
+PASS  you hit them from behind your car  (19 of 62)
+PASS  you get out on the side away from them  (4 of 4)
+PASS  and straight down behind the car  (safe side, covered; safe side, covered; safe side, covered; safe side, covered; )
+PASS  no errors  (0)
+1 FAILED
