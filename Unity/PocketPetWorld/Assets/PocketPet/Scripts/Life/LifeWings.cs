@@ -51,7 +51,7 @@ namespace PocketPet
             Engine9 = new Who { Id = "engine9", Name = "Engine 9", Model = "Casual_Male", Skin = 3, Hair = 0, Top = 1, Bottom = 1, Color = "#D9534F", Voice = 2, Pitch = 0.92f, Rate = 1.08f },
             Dispatch = new Who { Id = "dispatch", Name = "Dispatch", Model = "Suit_Female", Skin = 2, Hair = 1, Top = 1, Bottom = 1, Color = "#4F7CC7", Voice = 1, Pitch = 1, Rate = 1.08f };
 
-        readonly Stack<IEnumerator> wingRun = new Stack<IEnumerator>(); int wingOn; string wingLost; Transform wingRoot; float wingCallAt = 45; bool wingChip; Image wingMark; Avatar wingHeld; bool wingBelow, suitUpNow, suitPush, suitPinned, suitLifts;
+        readonly Stack<IEnumerator> wingRun = new Stack<IEnumerator>(); int wingOn; string wingLost; Transform wingRoot; float wingCallAt = 45; bool wingChip; Image wingMark; Avatar wingHeld; bool wingBelow, suitUpNow, suitLean, suitPush, suitPinned, suitLifts;
         public bool WingsOn => wingOn > 0;
         /// She got out with you, so there's somebody to build it.
         bool WingsOpen => MineOpen && (Pit.next >= PitMissions || Save.suits.next > WingFirst);

@@ -69,7 +69,7 @@ namespace PocketPet
         {
             if (fitDone) return; fitDone = true; string key = SuitIs + "|" + fitting.Id; Save.suits.fitted.Remove(key); if (fitOn) Save.suits.fitted.Add(key); if (!Shooting) Save.Write(); SuitTuned(); splinters = suitNow.Splinters; if (suit == null) return; suit.Fit(PartsOn(SuitIs));
             var at = suit.transform.position; float up = fitting.Id == "burners" ? 0.4f : fitting.Id == "cells" ? 0.75f : fitting.Id == "racks" ? 1.65f : 1.3f; var side = suit.transform.right; foreach (int s in new[] { -1, 1 }) Bullets.Burst(at + side * s * 0.26f + Vector3.up * up, side * s + Vector3.up * 0.4f, -side * s, Bullets.Kind.Metal, 0.8f);
-            Sfx("impactPlate_heavy_001", 0.6f); PlayClip(AirSounds.Clip("under_latch"), 0.6f); Haptics.Hit(0.6f); Hud.Say(fitOn ? fitting.Good + "." : fitting.Name + " back on their stand.", Hud.Gold, 2.4f);
+            Sfx("impactPlate_heavy_001", 0.6f); PlayClip(AirSounds.Clip("under_latch"), 0.6f); Haptics.Hit(0.6f); Hud.Say(fitOn ? fitting.Good + ", " + fitting.Bad + "." : fitting.Name + " back on their stand.", Hud.Gold, 2.4f);
         }
     }
 }

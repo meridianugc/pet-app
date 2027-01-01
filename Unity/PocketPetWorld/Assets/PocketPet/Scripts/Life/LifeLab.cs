@@ -117,7 +117,7 @@ namespace PocketPet
             for (int i = 0; i < SuitPart.All.Length; i++)
             {
                 var p = SuitPart.All[i]; var at = PartStandAt(i); var to = Flat(Manor.At(4, -69) - at).normalized; bool has = PartOn(SuitIs, p.Id); Spot("suitpart" + i, p.Name, at + Vector3.up * 0.1f, V3(1.1f, 2, 1.1f), LabFront(at, to))
-                    .Add(new Act { Name = has ? "Take them off the suit" : p.Good + ", " + p.Bad, Minutes = 0, OnDone = l => l.SwapPart(p) });
+                    .Add(new Act { Name = has ? "Take off" : "Fit them", Minutes = 0, OnDone = l => l.SwapPart(p) });
             }
             Spot("labcars", "The cars", Lab.Round(1), V3(4, 1.7f, 4), LabNear(Lab.Round(1) + Vector3.left * 4)).Add(new Act { Name = "Admire the collection", Minutes = 20, Main = Need.Fun, Gain = 25, Trains = Skill.Mechanic, Xp = 15, Anim = "idle", Line = "One for every kind of Sunday.", Blocked = mine });
         }

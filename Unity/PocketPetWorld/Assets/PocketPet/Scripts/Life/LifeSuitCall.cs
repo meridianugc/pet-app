@@ -19,7 +19,7 @@ namespace PocketPet
             for (float r = from; r <= to; r += 1.5f) for (int i = 0; i < 16; i++)
             {
                 float a = i * Mathf.PI / 8 + r; var p = near + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); bool ok = Town.Walkable(p); for (int k = 0; ok && k < 8; k++) ok = Town.Walkable(p + Quaternion.Euler(0, k * 45, 0) * Vector3.forward * room);
-                if (ok && p.z < Workplace.From && !Manor.Indoors(p)) { at = OnGround(p); return true; }
+                if (!ok || p.z >= Workplace.From || Manor.Indoors(p)) continue; at = OnGround(p); if (p.z > -5000 && PocketPet.Town.GroundY(p.x, p.z, 400) > at.y + 1.5f) continue; return true;      // under a hill, a bridge or a tunnel roof nobody can come down to it
             }
             at = OnGround(near); return false;
         }

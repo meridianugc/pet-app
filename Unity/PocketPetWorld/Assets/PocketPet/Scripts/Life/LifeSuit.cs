@@ -148,7 +148,7 @@ namespace PocketPet
             if (Hud.Stick.Locked && stick.y < 0.5f) stick = new Vector2(stick.x, 1);
             var h = suitHands != null ? suitHands() : new SuitFlight.Hands { Stick = stick, Rim = rim, Up = suitUpHeld, Down = suitDownHeld };
             if (suitHands != null) { suitYaw = h.Yaw; suitTilt = h.Pitch; }
-            suitUpNow = h.Up; suitPush = h.Stick.y > 0.35f || h.Up; if (Tunnels && !UnderSea || hefted != null || torchOn || guardHeld && !f.Aloft || suit.Hold) h.Rim = false;      // both hands full
+            suitUpNow = h.Up; suitLean = h.Stick.y > 0.1f && !h.Down; suitPush = h.Stick.y > 0.35f || h.Up; if (Tunnels && !UnderSea || hefted != null || torchOn || guardHeld && !f.Aloft || suit.Hold) h.Rim = false;      // both hands full
             if (suitPinned) { h.Stick = Vector2.zero; h.Rim = h.Up = h.Down = false; }      // braced against something: it goes where that goes
             // Flat out, the stick leans you into a turn as well.
             if (f.Now == SuitFlight.Way.Cruise) suitYaw += h.Stick.x * (Mathf.Abs(h.Stick.x) > 0.15f ? 62 : 0) * dt;
@@ -213,6 +213,8 @@ namespace PocketPet
             var n = new Vector3(hx ? -Mathf.Sign(to.x - was.x) : 0, hy ? -Mathf.Sign(to.y - was.y) : 0, hz ? -Mathf.Sign(to.z - was.z) : 0); if (n == Vector3.zero) n = -f.Vel; n.Normalize();
             var back = new Vector3(hx || !hz && !hy ? was.x : to.x, hy ? was.y : to.y, hz || !hx && !hy ? was.z : to.z); if (SuitSolid(back, ground, deck)) back = was;
             SuitKnock(f.Hit(back, n), back + Vector3.up * 1.3f - n * 0.6f);
+            // A ledge or a low wall round a roof: pushing on against it takes you up over it.
+            if (!InMine && !f.Heavy && !f.Locked && f.Now == SuitFlight.Way.Hover && suitLean && (hx || hz) && f.Speed < 15 && !SuitSolid(back + Vector3.up * 2.6f, ground, false) && !SuitSolid(back + Vector3.up * 2.6f - n * 0.9f, ground, false)) f.Vel.y = Mathf.Max(f.Vel.y, 5);
         }
 
         void SuitKnock(float hard, Vector3 at)

@@ -80,7 +80,7 @@ namespace PocketPet
             if (!cut && torchHeld != null) { Destroy(torchHeld); torchHeld = null; }
             if (torchHeld != null)
             {
-                bool hot = Time.time < torchLitAt + 0.5f; float n = Mathf.PerlinNoise(Time.time * 23, 0.4f); torchFlame.transform.localScale = new Vector3(1, 1, hot ? 0.95f + 0.4f * n : 0.32f + 0.1f * n); if (hot) torchGrip.Fired(dt * 1.2f); if (hot && !Rig.Eyes && cutting != null) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(Flat(cutting.T.position - You.transform.position)), dt * 8);
+                bool hot = Time.time < torchLitAt + 0.5f; float n = Mathf.PerlinNoise(Time.time * 23, 0.4f); torchFlame.transform.localRotation = Quaternion.Euler(Rig.Eyes ? -13 : 6, 0, 0); torchFlame.transform.localScale = new Vector3(1, 1, hot ? 0.95f + 0.4f * n : 0.32f + 0.1f * n); if (hot) torchGrip.Fired(dt * 1.2f); if (hot && !Rig.Eyes && cutting != null) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(Flat(cutting.T.position - You.transform.position)), dt * 8);
                 if (cutting != null) { var to = cutting.Tip - You.Head; torchGrip.Pitch = Mathf.Clamp(-Mathf.Atan2(to.y, Flat(to).magnitude) * Mathf.Rad2Deg, -30, 50); }
                 if (Time.time > torchShadeAt) { torchShadeAt = Time.time + 0.2f; LightUp(torchHeld.GetComponentsInChildren<Renderer>(true), You.transform.position); }
             }

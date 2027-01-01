@@ -29,7 +29,7 @@ namespace PocketPet
             var to = (workSee ?? workAt + Vector3.up * 0.95f) - You.Head; toolGrip.Pitch = Mathf.Clamp(-Mathf.Atan2(to.y, Flat(to).magnitude) * Mathf.Rad2Deg, -30, 50); float age = Time.time - toolHitAt; bool busy = age < 0.4f;
             // Every press is a blow, a turn or a burst.
             float k = busy ? Mathf.Sin(Mathf.Clamp01(age / 0.36f) * Mathf.PI) : 0; if (toolIs == "hammer") toolTurn.localRotation = Quaternion.Euler(Mathf.Lerp(-34, 26, k), 0, 0); else if (toolIs == "wrench") toolTurn.localRotation = Quaternion.Euler(0, 0, -20 + 70 * k); else if (toolIs == "drill") { toolTurn.Rotate(0, 0, busy ? 1900 * dt : 0, Space.Self); if (busy) toolGrip.Fired(dt); } else if (toolIs == "rod") toolTurn.localRotation = Quaternion.Euler(18 + 9 * Mathf.Sin(age * 9) * (busy ? 1 : 0), 12 * Mathf.Cos(age * 9) * (busy ? 1 : 0), 0);
-            if (toolFlame != null) { float n = Mathf.PerlinNoise(Time.time * 23, 0.7f); toolFlame.localScale = new Vector3(1, 1, busy ? 0.95f + 0.4f * n : 0.32f + 0.1f * n); }
+            if (toolFlame != null) { float n = Mathf.PerlinNoise(Time.time * 23, 0.7f); toolFlame.localScale = new Vector3(1, 1, busy ? 0.95f + 0.4f * n : 0.32f + 0.1f * n); toolFlame.localRotation = Quaternion.Euler(Rig.Eyes ? -13 : 6, 0, 0); }
             if (busy && !Rig.Eyes) { var way = Flat(to); if (way.sqrMagnitude > 0.04f) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(way), dt * 8); }
         }
 
