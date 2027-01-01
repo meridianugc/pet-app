@@ -20,7 +20,7 @@ PASS  and are gone once it's settled
 PASS  the Vipers wait by day on Maple Park
 PASS  and are gone once it's settled
 PASS  the West is kept
-PASS  on foot in Santa Monica  (0.0 m off, 0.00 m up or down, 17.4 s)
+PASS  on foot in Santa Monica  (0.0 m off, 0.00 m up or down, 8.1 s)
 PASS  the West is kept
-PASS  driving in Santa Monica  (0.0 m off, 0.00 m up or down, 17.1 s)
+PASS  driving in Santa Monica  (0.0 m off, 0.00 m up or down, 7.6 s)
 ALL PASS
