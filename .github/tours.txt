@@ -1,1 +1,2 @@
-outofsight
+westmem
+memory
