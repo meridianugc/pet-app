@@ -272,6 +272,8 @@ namespace PocketPet
             if (west)
             {
                 var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+                // Stand out west while the pieces go up, or the game takes you for someone at home and puts the West away.
+                { var first = Basement.Western[0]; Abroad.Feet = first.Origin.y; You.Place(first.World(4.5f, 0, -2), first.Yaw); yield return null; }
                 var clock = new System.Diagnostics.Stopwatch(); float worst = 0; string slow = ""; int ramps = 0; float before = HeldMB();
                 foreach (var p in Town.WestParcels) if (p.Ramp != null) { ramps++; bool up = false; int step = 0; while (!up) { clock.Restart(); up = Town.ParcelStep(p); float ms = (float)clock.Elapsed.TotalMilliseconds; step++; if (ms > worst) { worst = ms; slow = p.Name + " step " + step; } } Town.ParcelDown(p); yield return null; }
                 Note($"{ramps} garages, longest step {worst:0.0} ms ({slow}), memory {before} before and {HeldMB()} MB after putting up and taking down every one");
