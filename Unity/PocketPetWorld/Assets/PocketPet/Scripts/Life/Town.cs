@@ -153,8 +153,8 @@ namespace PocketPet
             foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = (Twin(n) ?? n).Index * 3.7f; }
             Launch.Did("road plan");
             Launch.Run(PlanOverpasses, PlanI10, PlanI35, PlanDiagonals, PlanBeltway, PlanI10West, I10WestBeltCuts, PlanUS287, PlanCargo);
-            Mtn.BuildAhead();
-            foreach (var r in Roads) DrawRoad(r);
+            Mtn.BuildAhead(); Launch.Did("mountains begun");
+            for (int i = 0; i < Roads.Count; i++) { DrawRoad(Roads[i]); if (i == 0) Launch.Did("first road"); }
             foreach (var n in Nodes) DrawCrossing(n);
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,

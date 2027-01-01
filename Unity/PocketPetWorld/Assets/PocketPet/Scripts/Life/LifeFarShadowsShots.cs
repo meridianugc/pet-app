@@ -43,7 +43,8 @@ namespace PocketPet
                             bool turnsWork = how != "turns" || (move == "quick-turn" || move == "jump" || kept >= steps / 2 - 2), ok = turnsWork && off < again + 0.4f; if (!ok) bad++;
                             report += $"{view} {move} {how}: {off:0.00} of 255 from full, {far * 100.0 / now.Length:0.00}% of dots over 8 off, a slice kept in {kept:0} of {steps + 1}, {ms:0} ms a picture{(how == "turns" ? ok ? " PASS" : " FAIL" : "")}\n";
                         }
-                        if (how != "full-again") yield return snap(shot + "-" + view + "-" + move + "-" + how, 1);
+                        // All three, so each way starts out just as rested as the one before.
+                        yield return snap(shot + "-" + view + "-" + move + "-" + how, 1);
                     }
                     shot++;
                 }
