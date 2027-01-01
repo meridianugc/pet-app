@@ -1,27 +1,27 @@
 PASS  nobody starts inside a crate  (0)
-FIGHT camp: 11% behind something, 4% on a knee, 54% moving, 31% standing still in the open; 2 used cover (up to 24 m off), 2 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 2.6
-PASS  camp: nobody just stands in the open  (31%)
+FIGHT camp: 18% behind something, 3% on a knee, 50% moving, 29% standing still in the open; 6 used cover (up to 24 m off), 3 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.02 ms, most 3.0
+PASS  camp: nobody just stands in the open  (29%)
 PASS  the camp's crates count as cover  (38 sides)
 PASS  and they're gone with the camp  (18 left)
-FIGHT far-street: 37% behind something, 2% on a knee, 57% moving, 4% standing still in the open; 6 used cover (up to 17 m off), 4 came round the side, 1 rushed, 1 grenades, 2 fell back; the plan took 0.01 ms, most 0.8
+FIGHT far-street: 40% behind something, 1% on a knee, 54% moving, 4% standing still in the open; 5 used cover (up to 16 m off), 3 came round the side, 1 rushed, 2 grenades, 1 fell back; the plan took 0.01 ms, most 1.3
 PASS  far-street: nobody just stands in the open  (4%)
-PASS  they don't know you moved  (222 of 222)
-PASS  they shoot at where you were  (18 shots)
-PASS  then they come looking  (6 of them)
-INFO  found you after 17 s
+PASS  they don't know you moved  (185 of 185)
+PASS  they shoot at where you were  (11 shots)
+PASS  then they come looking  (5 of them)
+INFO  found you after 20 s
 INFO  los-angeles: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 140
-FIGHT los-angeles: 65% behind something, 0% on a knee, 32% moving, 3% standing still in the open; 5 used cover (up to 23 m off), 2 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 1.1
-PASS  los-angeles: nobody just stands in the open  (3%)
+FIGHT los-angeles: 48% behind something, 0% on a knee, 45% moving, 6% standing still in the open; 5 used cover (up to 24 m off), 3 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 1.0
+PASS  los-angeles: nobody just stands in the open  (6%)
 PASS  los-angeles: there are things to hide behind  (40 sides)
 PASS  los-angeles: they look and shoot from their own height  (0.00 m off)
 INFO  breckenridge: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 68
-FIGHT breckenridge: 49% behind something, 0% on a knee, 50% moving, 1% standing still in the open; 4 used cover (up to 25 m off), 0 came round the side, 1 rushed, 0 grenades, 1 fell back; the plan took 0.01 ms, most 0.9
+FIGHT breckenridge: 48% behind something, 0% on a knee, 51% moving, 1% standing still in the open; 4 used cover (up to 25 m off), 0 came round the side, 1 rushed, 0 grenades, 1 fell back; the plan took 0.01 ms, most 1.2
 PASS  breckenridge: nobody just stands in the open  (1%)
 PASS  breckenridge: there are things to hide behind  (40 sides)
 PASS  breckenridge: they look and shoot from their own height  (0.00 m off)
 INFO  ski-slope: you stand at 21.3 m, they at 21.8 to 22.1, open for 32 m, map boxes 1
-FIGHT ski-slope: 0% behind something, 23% on a knee, 49% moving, 28% standing still in the open; 0 used cover (up to 0 m off), 3 came round the side, 1 rushed, 1 grenades, 2 fell back; the plan took 0.01 ms, most 0.9
-PASS  ski-slope: nobody just stands in the open  (28%)
+FIGHT ski-slope: 0% behind something, 22% on a knee, 51% moving, 27% standing still in the open; 0 used cover (up to 0 m off), 3 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 0.9
+PASS  ski-slope: nobody just stands in the open  (27%)
 PASS  ski-slope: they look and shoot from their own height  (0.00 m off)
 PASS  no errors  (0)
 ALL PASS
