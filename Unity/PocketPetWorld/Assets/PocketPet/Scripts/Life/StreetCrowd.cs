@@ -25,7 +25,7 @@ namespace PocketPet
             internal float Timer, Next, HandsOff, Side, Aside, Look; internal bool Asked, OnRoad, Bag, Held, Gone, Shaken; internal Vector3 Gaze; internal int Seat = -1;
             internal Passer Lead; internal readonly List<Passer> With = new List<Passer>(); internal float Beside;
             internal GameObject Pram; internal Pup Dog;
-            internal Transform Eye; internal float EyeFor, EyeUp, Rush, FleeFor; internal Vector3 Flee; internal Moment In;
+            internal Transform Eye; internal float EyeFor, EyeUp, Rush, FleeFor, FleeLate; internal Vector3 Flee; internal Moment In;
             public bool Bagged => Bag && Body != null && Body.Bag != null && Body.Bag.activeSelf;
         }
 
@@ -496,7 +496,7 @@ namespace PocketPet
             if (f.A == null) { p.Body = null; p.Gone = p.Who == null; return; }
             if (p.Now != Doing.Inside && Lent(f)) return;
             if (f.A.Limp || Scared.On(f.A)) { p.Shaken = true; p.P = f.A.transform.position; p.Yaw = f.A.transform.eulerAngles.y; f.Clip = null; if (p.Pram != null) p.Pram.SetActive(true); return; }
-            if (p.Shaken) { p.Shaken = false; p.P = f.A.transform.position; f.Clip = null; if (p.Now == Doing.Sit && p.Here != null) SitDown(p); else if (p.Now == Doing.Stop) p.Timer = 0; }
+            if (p.Shaken) { p.Shaken = false; p.FleeFor = p.FleeLate = 0; p.P = f.A.transform.position; f.Clip = null; if (p.Now == Doing.Sit && p.Here != null) SitDown(p); else if (p.Now == Doing.Stop) p.Timer = 0; }
             float far = Flat(p.P - eye);
             if (p.Who == null && (far > Lost || far > (minute < 5 * 60 ? 30 : 60) && p.Lead == null && p.In == null && strangers.Count > Wanted() + 3 && !InView(p.P, 200))) { Leave(p); return; }
 

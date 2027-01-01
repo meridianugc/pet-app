@@ -174,7 +174,7 @@ namespace PocketPet
             if (ShopIn == null && !AtWork && Save.underHome != "" && !liftBusy && !inRide && !garageRide && !(curtain != null && curtain.gameObject.activeSelf)) Save.underHome = "";
             HomeRoomTick(); SkyRoomTick();
             UndergroundTick();
-            HomeGaragesTick();
+            HomeGaragesTick(); FrontGaragesTick();
             TunnelTick();
         }
 

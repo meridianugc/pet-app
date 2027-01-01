@@ -82,7 +82,7 @@ namespace PocketPet
             MyCar.Fuel = Save.carFuel;
             MyCar.SetUpSound();
             MyCar.Running = false;
-            MyCar.Bumped += v => Crash(MyCar, v);
+            MyCar.Bumped += v => Crash(MyCar, v); MyCar.Nudged += (c, v) => { if (IsPolice(c)) HitPolice(c, MyCar.HitMine); };
             carThing = MyCar.gameObject.AddComponent<Thing>();
             carThing.Id = "car";
             carThing.Title = spec.Full;
@@ -99,9 +99,11 @@ namespace PocketPet
         void Crash(Car car, float v)
         {
             if (car.OnlyRubbed) return;       // that has its own sound and rumble
+            if (car == MyCar && IsPolice(car.BumpedInto)) HitPolice(car.BumpedInto, car.HitMine);
             Car.Crunch(car.transform.position, v);
             Haptics.Hit(v / 22);
             Rig.Knock(v);
+            if (car == MyCar && v > 7 && Abroad.Here != null) Stir(car.transform.position, 12 + v, Mathf.Clamp01(v / 30));
         }
 
         /// What the road tells your thumbs: rubbing along something, and tires at their limit.
@@ -261,7 +263,7 @@ namespace PocketPet
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
             if (CarBays.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
-            if (boating) door = BoatLanding();
+            if (boating) door = BoatLanding(); else if (CarBays.At(t.position) == null) door = SafeDoor(door);
             Abroad.Feet = t.position.y;
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.

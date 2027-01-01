@@ -44,6 +44,8 @@ namespace PocketPet
 
         bool Whole => head != null && torso != null && hips != null;
         public Vector3 Head => Whole ? head.position + (head.position - torso.position).normalized * 0.09f : transform.position + Vector3.up * 1.62f;
+        /// How far over the back is, in degrees: a few when standing or walking.
+        public float Tilt => Whole ? Vector3.Angle(head.position - hips.position, Vector3.up) : 0;
         public Vector3 Chest => Whole ? torso.position + (head.position - torso.position) * 0.3f : transform.position + Vector3.up * 1.25f;
 
         /// Which side the last limb hit was on (0 left, 1 right).

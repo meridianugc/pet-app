@@ -120,13 +120,16 @@ namespace PocketPet
                     if (town.Walkable(to) && town.Walkable((to + p.P) / 2)) { ok = true; break; }
                 }
             if (!ok) to = p.P + car.right * (side * 1.7f - off);
-            foreach (var w in p.With) if (w.FleeFor <= 0 && w.Body != null) { w.Flee = w.P + (to - p.P); w.FleeFor = 0.9f; }
-            p.Flee = to; p.FleeFor = 0.9f; p.Body.Hands.Clear(); p.Body.Pose.Crouch = 0; p.In?.Lost(p);
+            // Not everybody sees it coming, and some just stand there. Somebody with a stroller always looks out.
+            bool faces = Vector3.Dot(Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward, car.position - p.P) > 0; float late = p.Pram != null || p.With.Exists(w => w.Pram != null) ? 0 : Random.value < 0.18f ? 1.2f : faces ? Random.Range(0.05f, 0.75f) : Random.Range(0.25f, 1.05f);
+            foreach (var w in p.With) if (w.FleeFor <= 0 && w.Body != null) { w.Flee = w.P + (to - p.P); w.FleeFor = 0.9f; w.FleeLate = late; }
+            p.Flee = to; p.FleeFor = 0.9f; p.FleeLate = late; p.Body.Hands.Clear(); p.Body.Pose.Crouch = 0; p.In?.Lost(p);
             Watch(p, by.transform, 4, 0.8f); Dodged?.Invoke(p.Body.A, by);
         }
 
         void Leap(Passer p, float dt)
         {
+            if (p.FleeLate > 0) { p.FleeLate -= dt; Clip(p, "idle"); return; }
             p.FleeFor -= dt; var d = p.Flee - p.P; d.y = 0; float left = d.magnitude;
             if (left > 0.06f && p.FleeFor > 0) { Face(p, d, dt, 900); p.P += d / left * Mathf.Min(left, 5.4f * dt); Clip(p, "run"); return; }
             p.FleeFor = 0; p.Body.Clip = null; if (p.OnRoad) return;

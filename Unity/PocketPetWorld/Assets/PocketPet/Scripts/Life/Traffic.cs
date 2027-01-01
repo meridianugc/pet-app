@@ -360,6 +360,13 @@ namespace PocketPet
         /// How near a street from a to b comes to you.
         static float PastYou(Vector3 a, Vector3 b, Vector3 me) { a.y = b.y = me.y = 0; var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(me - a, ab) / Mathf.Max(ab.sqrMagnitude, 1)); return (a + ab * t - me).magnitude; }
 
+        /// This car isn't traffic any more (a police car that comes after you): it's back on the road later, far from you.
+        public bool Off(Car c)
+        {
+            var d = drivers.Find(x => x.Car == c); if (d == null || d.Bumped) return false;
+            d.Asleep = true; d.Speed = 0; c.gameObject.SetActive(false); return true;
+        }
+
         int napAt;
 
         /// Fewer cars out at night: one far off that nobody can see goes home, and comes back out in the morning.
