@@ -1,8 +1,8 @@
 modena: reading the shapes; fences 7744 m, walls cut to their outline: 0
-modena: 48409 shapes, 45590k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+modena: 15029 shapes, 14508k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 16 s
-  edges tried: 49963 on foot, 49963 by car
+  rules known after 23 s
+  edges tried: 50695 on foot, 50695 by car
 PASS  modena, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 15 pieces over 300 m2
     14489 m2, x -22295..-22185 z -51373..-50912, one spot (-22295, -51373)

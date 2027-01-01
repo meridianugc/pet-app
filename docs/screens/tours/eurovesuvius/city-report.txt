@@ -1,4 +1,4 @@
-Pompeii built in 75.8 s, longest frame 2249 ms, 2.41 GB used, 677 MB reserved
+Pompeii built in 56.8 s, longest frame 1925 ms, 2.38 GB used, 659 MB reserved
     19 of 19 doors, counters and map spots can be reached
     spot The rim of Vesuvius: -900,135
     spot The end of the road: -912,12
@@ -14,6 +14,10 @@ Pompeii built in 75.8 s, longest frame 2249 ms, 2.41 GB used, 677 MB reserved
     spot The wine cellar: -290,-144
     spot Pompei Scavi: 160,212
 ok    it's going off
-ok    stones on the rim hurt: 100 to 71
+FAIL  stones on the rim hurt: 100 to 100
 ok    and it stops
-FAIL  climbed the seats from 0.0 to 0.0
+ok    climbed the seats from 3.0 to 9.3, 18.5 m
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.16 GB used, 713 MB reserved at the end, worst street step 989 ms
+FAILED: 1
