@@ -261,12 +261,12 @@ namespace PocketPet
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
             haggleCar = -1;
-            if (lotNow != null) { carSpot = null; Save.carGarage = 0; spawnY = lotNow.O.y; }      // drive it over there; once you fly home it stands in your driveway
+            if (lotNow != null && Abroad.Here != null) { carSpot = null; Save.carGarage = 0; spawnY = lotNow.O.y; }      // drive it over there; once you fly home it stands in your driveway
             SpawnMyCar(true); spawnY = 0;   // the new car waits on the lot, ready to drive off
             RefreshFleet();
             Sfx("jingle_money", 0.7f);
             Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
-            Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in: $" + trade.ToString("N0") + "." : "") + (weekly > 0 ? " $" + weekly + " a week goes on your bills." : "") + (lotNow != null ? " Drive it here as long as you like. They ship it home for you when you leave." : ""));
+            Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in: $" + trade.ToString("N0") + "." : "") + (weekly > 0 ? " $" + weekly + " a week goes on your bills." : "") + (Abroad.Here != null && Abroad.Here != Abroad.Coast && lotNow != null ? " Drive it here as long as you like. They ship it home for you when you leave." : ""));
         }
 
         void CarsNewDay()

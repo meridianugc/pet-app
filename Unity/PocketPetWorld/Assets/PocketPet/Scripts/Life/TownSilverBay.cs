@@ -313,7 +313,9 @@ namespace PocketPet
             if (k % 3 == 0)
             {
                 TowersOn(inner, k + 47, 5, 1.1f);
-                var lot = OpenBay(inner); BayParking(lot, Rect.MinMaxRect(inner.xMin + 2, inner.yMin + 2, inner.xMax - 2, inner.center.y - 2), k); CloseFronts(lot, new Kit { Chart = true }, "Bay lot " + k);
+                // On Foundry Street the car dealership stands where the others have only parking.
+                float from = inner.xMin + 2; if (Mathf.Abs(inner.xMin - BayAves[2]) < 12 && inner.Contains(new Vector2(inner.center.x, (BayStreetZ[1] + BayStreetZ[2]) / 2))) { PutTownLot("Silver Bay", V(inner.xMin + 21, 0, inner.yMin), 0); from = inner.xMin + 43.5f; }
+                var lot = OpenBay(inner); BayParking(lot, Rect.MinMaxRect(from, inner.yMin + 2, inner.xMax - 2, inner.center.y - 2), k); CloseFronts(lot, new Kit { Chart = true }, "Bay lot " + k);
             }
             else if (k % 3 == 1) TowersOn(inner, k + 47, 0, 1.15f);
             else { BrickRow(near, far, inner, false, k); BrickRow(near, far, inner, true, k + 9); }

@@ -12,10 +12,10 @@ namespace PocketPet
     {
         public class Gas
         {
-            public string Name; public float X, Z, Y, Yaw, Walk; public bool Full; public int Look; public Cell In;   // Walk: from the lot to the edge of the asphalt
+            public string Name; public float X, Z, Y, Yaw, Walk; public bool Full; public int Look; public Cell In; public CityDealer Deal;   // Deal: a car dealership instead (WestDealers.cs). Walk: from the lot to the edge of the asphalt
             public Rect Pad, Front;                    // the lot; the lot with the sidewalk and the curb lane before it
             public Vector3 At(float x, float z) => new Vector3(X, Y, Z) + Quaternion.Euler(0, Yaw, 0) * new Vector3(x, 0, z);
-            public Vector2 Size => Full ? new Vector2(31, 23) : new Vector2(26, 15);
+            public Vector2 Size => Deal != null ? new Vector2(42, 33) : Full ? new Vector2(31, 23) : new Vector2(26, 15);
         }
         public static readonly List<Gas> GasSites = new List<Gas>();
         public static readonly List<string> GasMissed = new List<string>();
@@ -28,9 +28,9 @@ namespace PocketPet
             foreach (var g in GasSites) if (x > g.Front.xMin - pad && x < g.Front.xMax + pad && z > g.Front.yMin - pad && z < g.Front.yMax + pad) return true; return AtRamp(x, z, pad);
         }
 
-        static Gas GasAt(string name, float x, float z, float y, float yaw, bool full, int look, float walk, Cell cell = null)
+        static Gas GasAt(string name, float x, float z, float y, float yaw, bool full, int look, float walk, Cell cell = null, CityDealer deal = null)
         {
-            var g = new Gas { Name = name, X = x, Z = z, Y = y, Yaw = yaw, Full = full, Look = look, Walk = walk, In = cell }; bool turned = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f; float w = (turned ? g.Size.y : g.Size.x) / 2, d = (turned ? g.Size.x : g.Size.y) / 2; const float Lane = 2.6f;
+            var g = new Gas { Name = name, X = x, Z = z, Y = y, Yaw = yaw, Full = full, Look = look, Walk = walk, In = cell, Deal = deal }; bool turned = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f; float w = (turned ? g.Size.y : g.Size.x) / 2, d = (turned ? g.Size.x : g.Size.y) / 2; const float Lane = 2.6f;
             g.Pad = Rect.MinMaxRect(x - w, z - d, x + w, z + d); int q = Mathf.RoundToInt(yaw / 90) % 4;
             g.Front = Rect.MinMaxRect(g.Pad.xMin - (q == 1 ? walk + Lane : 0), g.Pad.yMin - (q == 0 ? walk + Lane : 0), g.Pad.xMax + (q == 3 ? walk + Lane : 0), g.Pad.yMax + (q == 2 ? walk + Lane : 0)); GasSites.Add(g); return g;
         }
@@ -50,31 +50,32 @@ namespace PocketPet
                 ("Steamboat Springs", -5000, 5400, LookPine), ("Breckenridge", -4170, 8100, LookPine), ("Van Nuys", -2120, 1600, LookBay), ("Burbank", -2120, 2640, LookCity), ("Sunland", -2665, 2240, LookMesa), ("Studio City", -1720, 1700, LookBeach),
             })
                 if (!FindGas(name, x, z, look)) GasMissed.Add(name);
+            PlanDeals();
         }
 
-        static bool FindGas(string name, float tx, float tz, int look)
+        static bool FindGas(string name, float tx, float tz, int look, CityDealer deal = null)
         {
             Cell best = null; float cost = 1e9f, bx = 0, bz = 0, yaw = 0, walk = 0; bool full = false;
             foreach (var c in Cells)
             {
                 if (c.Kind != Lot.Shops && c.Kind != Lot.Mid && c.Kind != Lot.Arts && c.Kind != Lot.Vic && !(c.Kind == Lot.Flats && c.Busy)) continue; var r = c.R; float away = (r.center - new Vector2(tx, tz)).magnitude; if (away > 420) continue;
                 bool used = false; foreach (var g in GasSites) used |= g.In == c; if (used) continue; var plot = MakePlot(c);
-                foreach (bool big in new[] { true, false }) for (int side = 0; side < 4; side++)
+                foreach (bool big in deal != null ? new[] { true } : new[] { true, false }) for (int side = 0; side < 4; side++)
                 {
-                    float w = side == 0 ? c.X0 : side == 1 ? c.X1 : side == 2 ? c.Z0 : c.Z1; bool bare = c.X0 + c.X1 + c.Z0 + c.Z1 <= 0; if (w < 2 && !bare) continue; bool alongZ = side < 2; float len = big ? 31 : 26, deep = big ? 23 : 15, a0 = alongZ ? r.yMin : r.xMin, a1 = alongZ ? r.yMax : r.xMax;
+                    float w = side == 0 ? c.X0 : side == 1 ? c.X1 : side == 2 ? c.Z0 : c.Z1; bool bare = c.X0 + c.X1 + c.Z0 + c.Z1 <= 0; if (w < 2 && !bare) continue; bool alongZ = side < 2; float len = deal != null ? 42 : big ? 31 : 26, deep = deal != null ? 33 : big ? 23 : 15, a0 = alongZ ? r.yMin : r.xMin, a1 = alongZ ? r.yMax : r.xMax;
                     if (a1 - a0 < len + 1 || (alongZ ? r.width : r.height) < deep + 14) continue; var starts = new List<float> { a0 + 0.2f, a1 - len - 0.2f, (a0 + a1 - len) / 2 }; foreach (var s in plot.Shells) { float e = alongZ ? s.Foot.yMin : s.Foot.xMin; if (e > a0 && e + len < a1) starts.Add(e + 0.2f); }
                     foreach (float s in starts)
                     {
                         var pad = side == 0 ? new Rect(r.xMin, s, deep, len) : side == 1 ? new Rect(r.xMax - deep, s, deep, len) : side == 2 ? new Rect(s, r.yMin, len, deep) : new Rect(s, r.yMax - deep, len, deep); var way = side == 0 ? Vector2.left : side == 1 ? Vector2.right : side == 2 ? Vector2.down : Vector2.up;
                         if (bare) for (w = 0; w < 6; w += 0.25f) { var e = pad.center + way * (deep / 2 + w); if (StreetAt(e.x, e.y, 0)) break; }      // no sidewalk out here: the lot ends at the shoulder
                         var road = pad.center + way * (deep / 2 + w + 3);
-                        if (!LaFree(Rect.MinMaxRect(pad.xMin - 2, pad.yMin - 2, pad.xMax + 2, pad.yMax + 2)) || LaOnSlope(pad) || !StreetAt(road.x, road.y, 0)) continue; int gone = 0; foreach (var q in plot.Shells) if (q.Foot.Overlaps(pad)) gone++;
+                        if (!LaFree(Rect.MinMaxRect(pad.xMin - 2, pad.yMin - 2, pad.xMax + 2, pad.yMax + 2)) || LaOnSlope(pad) || !StreetAt(road.x, road.y, 0) || deal != null && !DealFree(pad)) continue; int gone = 0; foreach (var q in plot.Shells) if (q.Foot.Overlaps(pad)) gone++;
                         float now = (pad.center - new Vector2(tx, tz)).magnitude + gone * 7 + (big ? 0 : 25) + (s < a0 + 1 || s > a1 - len - 1 ? 0 : 12); if (now >= cost) continue;
                         cost = now; best = c; bx = pad.center.x; bz = pad.center.y; yaw = side == 0 ? 90 : side == 1 ? 270 : side == 2 ? 0 : 180; walk = w; full = big;
                     }
                 }
             }
-            if (best == null) return false; GasAt(name, bx, bz, TownY, yaw, full, look, walk, best); return true;
+            if (best == null) return false; GasAt(name, bx, bz, TownY, yaw, full, look, walk, best, deal); return true;
         }
         static bool LaOnSlope(Rect r) => Mathf.Abs(Ground(r.xMin, r.yMin) - TownY) > 0.4f || Mathf.Abs(Ground(r.xMax, r.yMax) - TownY) > 0.4f;
 
@@ -108,7 +109,7 @@ namespace PocketPet
         {
             int n = 100; foreach (var site in West.GasSites)
             {
-                var g = site; int seed = n++; float m = g.Walk + 1; var p = Put("Gas " + g.Name, g.Pad.xMin - m, g.Pad.yMin - m, g.Pad.xMax + m, g.Pad.yMax + m, 440, g.Y, t => t.WestGasSteps(g, seed)); if (g.Y < 3) p.Hi = 1e5f;
+                var g = site; if (g.Deal != null) { float e = g.Walk + 1; var c = new CarLot(g.Deal, g.At(0, -g.Size.y / 2), g.Yaw, g.Size.x, g.Size.y) { Curb = false }; c.O.y = 0.012f; Put("Cars " + g.Name, g.Pad.xMin - e, g.Pad.yMin - e, g.Pad.xMax + e, g.Pad.yMax + e, 440, g.Y, t => t.LoneLotSteps(c, c.Who.Look, g.Walk, 0.036f)); continue; } int seed = n++; float m = g.Walk + 1; var p = Put("Gas " + g.Name, g.Pad.xMin - m, g.Pad.yMin - m, g.Pad.xMax + m, g.Pad.yMax + m, 440, g.Y, t => t.WestGasSteps(g, seed)); if (g.Y < 3) p.Hi = 1e5f;
             }
         }
 
@@ -130,6 +131,7 @@ namespace PocketPet
         /// From far off: the roof over the pumps and the shop, as plain shapes.
         static void FarGas(Kit k, West.Gas g, float y)
         {
+            if (g.Deal != null) { FarLot(k, new CarLot(g.Deal, g.At(0, -g.Size.y / 2), g.Yaw, g.Size.x, g.Size.y), g.Deal.Look, y); return; }
             var l = GasLooks[g.Look]; var p = g.Full ? GasLayout.Full : GasLayout.Compact; Vector3 O(Vector2 q, float h) { var v = g.At(q.x, q.y); v.y = y + h; return v; }
             k.Block(Pt(l.Band, 0.5f), O(p.Canopy, p.High + 0.3f), V(p.Size.x - 1, 0.5f, p.Size.y * 0.4f), g.Yaw); foreach (int e in new[] { -1, 1 }) k.Block(Pt(l.Post, 0.4f), O(p.Canopy + new Vector2(e * p.Gap / 2, 0), 0.4f), V(0.3f, p.High, 0.3f), g.Yaw);
             k.Block(Pt(l.WallHex, 0.2f), O(p.Shop + new Vector2(0, p.Hall.y / 2), 0), V(p.Hall.x * 2 - 0.8f, 3.6f, p.Hall.y - 0.8f), g.Yaw);
@@ -141,7 +143,8 @@ namespace PocketPet
         /// Every station out there on the phone's map, where a car can stop at the pumps.
         static void GasSpots(System.Action<string, float, float, float, float> spot)
         {
-            foreach (var g in West.GasSites) { var p = g.At(g.Full ? 0 : -5.4f, g.Full ? -5.2f : -1); spot("Pump & Go, " + g.Name, p.x, g.Y, p.z, g.Yaw); }
+            foreach (var c in West.Lots) { var s = West.S(c.O.x, c.O.z); var o = c.W(0, 0, -1.4f); var q = West.S(o.x, o.z); spot(c.Who.Name, q.x, c.O.y, q.y, c.Yaw - West.Yaw); }
+            foreach (var g in West.GasSites) { if (g.Deal != null) continue; var p = g.At(g.Full ? 0 : -5.4f, g.Full ? -5.2f : -1); spot("Pump & Go, " + g.Name, p.x, g.Y, p.z, g.Yaw); }
         }
     }
 }

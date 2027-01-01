@@ -38,7 +38,7 @@ namespace PocketPet
         /// kind of building. k takes what you see from afar; the furniture comes as you get close (CarLotInside).
         public static void CarLotShell(Kit k, CarLot c, string look, Action<Rect> solid, Action<Vector3, float, string, string, float, float> letters, Func<Vector3, Transform> at)
         {
-            var s = euroLooks.TryGetValue(look ?? "", out var l) ? l : euroLooks["noble"]; var wall = s.Paint(2); var trim = Pt(s.Trim, 0.3f); var foot = Surf.Get("ashlar", s.Foot ?? s.Trim, 1.4f);
+            var s = euroLooks.TryGetValue(look ?? "", out var l) ? l : euroLooks["noble"]; var own = look != null && lotStyles.TryGetValue(look, out var mine) ? mine : null; var wall = own != null ? own.Paint : s.Paint(2); var trim = Pt(own?.Trim ?? s.Trim, 0.3f); var foot = Surf.Get("ashlar", own?.Foot ?? s.Foot ?? s.Trim, 1.4f);
             var black = Pt("#17191D", 0.55f); var accent = Pt(c.Who.Hex, 0.5f); var neon = Shapes.Glow(Shapes.Hex(c.Who.Hex)); var lamp = Shapes.Glow(Shapes.Hex("#FFF4E2")); var steel = Surf.Get("brushed", "#A9AFB6"); var paint = Pt("#F1EFE8", 0.2f);
             float half = c.Wide / 2, F = c.Fore, D = c.Deep, H = CarLot.High, T = CarLot.Slab, door = CarLot.Door; var q = c.Q;
             void B(Material m, float u0, float u1, float y0, float y1, float v0, float v1) { if (u1 - u0 > 0.004f && y1 - y0 > 0.004f && v1 - v0 > 0.004f) k.Box(m, c.W((u0 + u1) / 2, (y0 + y1) / 2, (v0 + v1) / 2), new Vector3(u1 - u0, y1 - y0, v1 - v0), q, Vector2.one * 0.5f, true, true); }

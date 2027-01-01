@@ -607,6 +607,7 @@ namespace PocketPet
 
         void PineTown()
         {
+            PutTownLot("Pinecrest", V(ElkX - 4 - Sidewalk - 0.4f, 0, 370), 270);      // the car dealership on Elk Street
             float walk = PineMainW / 2 + Sidewalk + 0.3f;
             // Main Street: shops on both sides, west and east of Elk Street.
             ShopRow(LodgeX + 7.6f, PineMainZ + walk, 180, PineNorthWest);

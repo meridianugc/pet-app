@@ -31,7 +31,7 @@ namespace PocketPet
         void CityDealerTick()
         {
             var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; CarLot near = null; float best = LotGone;
-            var land = Abroad.Here; if (land != null && land.Built && land.Root != null && !Inside) foreach (var l in land.Dealers) { float d = Flat(me - l.Middle).magnitude; if (d < best) { best = d; near = l; } }
+            var land = Abroad.Here; var lots = land == null ? Town.TownLots : !land.Built || land.Root == null ? null : land == Abroad.Coast ? West.Lots : land.Dealers; if (lots != null && !Inside) foreach (var l in lots) { float d = Flat(me - l.Middle).magnitude; if (d < best) { best = d; near = l; } }
             if (near != lotNow) { if (near == null || best < LotNear) { LotClear(); lotNow = near; } else if (lotNow != null) LotClear(); }
             if (lotNow == null) return; var c = lotNow;
             if (lotRoot == null) LotOpen(c);
@@ -122,20 +122,31 @@ namespace PocketPet
             Application.LogCallback hook = (msg, trace, type) => { if (type == LogType.Error || type == LogType.Exception) Note("GLITCH " + type + ": " + msg + "\n" + trace); }; Application.logMessageReceived += hook;
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             Hud.CloseModal(); You.ResetAll(); Save.minute = 13 * 60; Save.money = 9000000; if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
-            for (int n = first; n < first + count && n < CityDealer.All.Length; n++)
+            // Where to go, and how to get there. "dealerswest" and "dealershome" are the ones you can drive to.
+            bool west = OnlyShots == "dealerswest", home = OnlyShots == "dealershome"; int stops = west || home ? 1 : Mathf.Min(count, CityDealer.All.Length - first); if (west) number = 3100; if (home) number = 3110;
+            for (int n = first; n < first + stops; n++)
             {
-                string id = CityDealer.All[n].Land; if (InCar) ExitCar(); LotClear(); var land = LandOf(id); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = id; land.Root.gameObject.SetActive(true); Abroad.UnloadAllBut(land); You.Place(land.Arrive, land.ArriveYaw); Abroad.Stream(land.Arrive, true); yield return null;
-                 if (land.Dealers.Count == 0) { Note("GLITCH " + id + ": no dealership"); continue; }
-                foreach (var c in land.Dealers)
+                string id; List<CarLot> lots; if (InCar) ExitCar(); LotClear();
+                if (home) { id = "home"; lots = Town.TownLots; if (lots.Count != CityDealer.Home.Length) Note("GLITCH only " + lots.Count + " at home"); }
+                else if (west) { id = "west"; var coast = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(coast)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = coast; Save.abroad = id; coast.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; lots = West.Lots; foreach (var m in West.GasMissed) Note("GLITCH no room for " + m); }
+                else
                 {
-                    string tag = (number++) + "-" + id; void Stand(float u, float v, float turn) { var p = c.W(u, 0, v); You.Place(p, c.Yaw + turn); var q = Quaternion.Euler(1, c.Yaw + turn, 0); Cam(p + Vector3.up * 1.65f + q * Vector3.forward * 0.5f, c.Yaw + turn, 1, 0.5f); }
-                    Stand(0, -6, 0); Abroad.Stream(c.O, true); yield return Until2(() => EuroReady, 60); float until = Time.realtimeSinceStartup + 90; while ((lotNow != c || lotCars.Count == 0 || lotCars.Exists(w => w.C == null)) && Time.realtimeSinceStartup < until) yield return null;
+                    id = CityDealer.All[n].Land; var land = LandOf(id); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = id; land.Root.gameObject.SetActive(true); Abroad.UnloadAllBut(land); You.Place(land.Arrive, land.ArriveYaw); Abroad.Stream(land.Arrive, true); yield return null; lots = land.Dealers;
+                }
+                if (lots.Count == 0) { Note("GLITCH " + id + ": no dealership"); continue; }
+                foreach (var c in lots)
+                {
+                    string tag = (number++) + "-" + (c.Who.Place ?? id).ToLowerInvariant().Replace(' ', '-'); Abroad.Feet = c.O.y; void Stand(float u, float v, float turn) { var p = c.W(u, 0, v); You.Place(p, c.Yaw + turn); var q = Quaternion.Euler(1, c.Yaw + turn, 0); Cam(p + Vector3.up * 1.65f + q * Vector3.forward * 0.5f, c.Yaw + turn, 1, 0.5f); }
+                    Stand(0, -6, 0); if (west) WestRush(c.Middle, 200); else if (!home) { Abroad.Stream(c.O, true); yield return Until2(() => EuroReady, 60); } float until = Time.realtimeSinceStartup + 90; while ((lotNow != c || lotCars.Count == 0 || lotCars.Exists(w => w.C == null)) && Time.realtimeSinceStartup < until) yield return null;
                     Note(id + ": " + c.Who.Name + ", " + lotCars.Count(w => w.C != null) + " of " + lotCars.Count + " cars out: " + string.Join(", ", lotCars.Where(w => w.C != null).Select(w => w.C.Spec.Name)) + (lotNow == c && lotCars.TrueForAll(w => w.C != null) ? " PASS" : " GLITCH"));
+                    string blocked = ""; for (float v = -1; v < c.Fore + 5; v += 0.25f) if (!Town.Walkable(c.W(0, 0, v))) blocked += " " + v; if (!Town.Walkable(c.DeskStand)) blocked += " desk"; foreach (var w in lotCars) { var t = w.C != null ? w.C.GetComponent<Thing>() : null; if (t != null && !Town.Walkable(t.Stand)) blocked += " " + w.C.Spec.Name + " at " + (Quaternion.Inverse(c.Q) * (t.Stand - c.O)); } Note("  on foot from the street to the desk and every car " + (blocked == "" ? "PASS" : "GLITCH, no way:" + blocked));
                     Cam(c.W(0, 3, 4), c.Yaw + 12, 8, 24); yield return snap(tag + "a-street", 2); Stand(-1.5f, c.Fore + 1.5f, 20); yield return snap(tag + "b-hall", 1.5f); Stand(c.Wide / 2 - 4, c.Deep - 4, 222); yield return snap(tag + "c-back", 1);
                     OpenLotWall(); yield return snap(tag + "d-wall", 1); Hud.CloseModal(); yield return null;
                     int index = c.Who.Models[0]; OpenWorldCar(index); until = Time.realtimeSinceStartup + 30; while (worldStage == null && Time.realtimeSinceStartup < until) yield return null; yield return snap(tag + "e-stand", 1); ShowWorldCar(worldNow + 1); Note("  next one: " + Car.Lineup[worldNow].Name + (worldNow != index && Array.IndexOf(c.Who.Models, worldNow) >= 0 ? " PASS" : " GLITCH")); until = Time.realtimeSinceStartup + 30; while ((worldStage == null || worldStage.Spec.Kit != Car.Lineup[worldNow].Kit) && Time.realtimeSinceStartup < until) yield return null; Hud.CloseModal(); yield return null;
                     int cash = Save.money; StartTestDrive(index); yield return snap(tag + "f-drive", 1.5f); bool drove = testing && InCar; ExitCar(); yield return null; Note("  test drive " + (drove && !testing && Save.money == cash ? "PASS" : "GLITCH") + ", you stand at " + (You.transform.position - c.O));
                     int had = Save.fleet.Count; BuyCarFor(index, Car.Lineup[index].Price, 0, 0); yield return null; bool there = Flat(MyCar.transform.position - c.Exit).magnitude < 3; Note("  bought " + MyCar.Spec.Name + (Save.car == index && there && Save.fleet.Count == had + 1 && Save.money < cash ? " PASS" : " GLITCH") + " at " + (MyCar.transform.position - c.O)); Cam(c.Exit + Vector3.up, c.Yaw + 30, 10, 9); yield return snap(tag + "g-yours", 1);
+                    // Off the lot and into the street, by itself.
+                    EnterCar(); yield return null; var start = MyCar.transform.position; Time.captureDeltaTime = 1 / 20f; Dash.ShotSteer = 0; Dash.ShotGas = 1; float most = 0; for (float t = 0; t < 8 && most < 10; t += Time.deltaTime) { yield return null; most = Mathf.Max(most, Flat(MyCar.transform.position - start).magnitude); } Dash.ShotGas = 0; Time.captureDeltaTime = 0; Note("  drove " + most.ToString("0.0") + " m off the lot " + (most >= 10 ? "PASS" : "GLITCH")); ExitCar(); yield return null;
                 }
             }
             Application.logMessageReceived -= hook; Note("done");

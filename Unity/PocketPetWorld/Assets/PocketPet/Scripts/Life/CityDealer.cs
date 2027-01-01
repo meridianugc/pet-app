@@ -10,6 +10,8 @@ namespace PocketPet
     public class CityDealer
     {
         public string Land, Name, Sub, Hex, Seller, Say, Cars; public int I = -1, J = -1; public bool Woman;
+        /// Out west and in your home towns (WestDealers.cs): which town, about where, how the building looks, and the short name on its tall sign.
+        public string Place, Look, Board; public float X, Z;
         int[] models;
         /// The numbers in Car.Lineup of what it sells, in order. A car the game doesn't have (yet) is left out.
         public int[] Models
@@ -22,6 +24,27 @@ namespace PocketPet
             }
         }
         public static CityDealer Of(string land) => System.Array.Find(All, d => d.Land == land);
+
+        /// The West: shore metres of where it'd like to stand; it takes the nearest block with room.
+        public static readonly CityDealer[] Western =
+        {
+            new CityDealer { Land = "west", Place = "Beverly Hills", X = -530, Z = 1700, Look = "exotic", Name = "BEVERLY HILLS EXOTICS", Board = "BEVERLY HILLS\nEXOTICS", Sub = "SUPERCARS", Hex = "#C9A24A", Seller = "Sloane", Woman = true, Say = "Valet's out back. The fast ones are up front.", Cars = "laferrari p1 918 huayra chiron svj 720s sf90 huracan urus f40 countach testarossa 930 ghost phantom continental" },
+            new CityDealer { Land = "west", Place = "Van Nuys", X = -2060, Z = 1400, Look = "valley", Name = "VAN NUYS AUTO ROW", Board = "AUTO ROW", Sub = "NEW & USED", Hex = "#2E6FD8", Seller = "Ray", Say = "It's a hundred and four out. The AC works in every one of these.", Cars = "model3 modely tacoma 4runner prius plaid cybertruck r1s g70 golfr fjcruiser mustang bronco2 wrangler4 ioniq5n civicr m3" },
+            new CityDealer { Land = "west", Place = "Little Tokyo", X = 150, Z = 3600, Look = "imports", Name = "LITTLE TOKYO IMPORTS", Board = "LITTLE TOKYO\nIMPORTS", Sub = "JDM", Hex = "#FF3E7F", Seller = "Kenji", Say = "Right-hand drive, left-hand drive. They all go sideways.", Cars = "r34 supra rx7 nsx s15 ae86 240z evo9 sti s2000 ek9 eclipse miata z23 gtr35 lfa integra" },
+            new CityDealer { Land = "west", Place = "Palmdale", X = -3620, Z = 1600, Look = "desert", Name = "HIGH DESERT OFF-ROAD", Board = "HIGH DESERT\nOFF-ROAD", Sub = "4X4", Hex = "#E0762B", Seller = "Dusty", Say = "If it isn't scratched, you're not using it right.", Cars = "broncoraptor wrangler4 cj7 fj40 raptorr gladiator bronco69 scout 4runner tacoma willys trx h1 xj" },
+            new CityDealer { Land = "west", Place = "Fort Worth", X = -300, Z = 6600, Look = "texas", Name = "COWTOWN TRUCKS", Board = "COWTOWN\nTRUCKS", Sub = "TRUCKS", Hex = "#B3262B", Seller = "Wade", Say = "Come on in, y'all. We got trucks, and we got bigger trucks.", Cars = "f250 raptorr trx f150 silverado sierra tundra powerwagon titan ranger colorado canyon c10 maverick hauler" },
+            new CityDealer { Land = "west", Place = "Dallas", X = -200, Z = 8300, Look = "texas", Name = "BIG D MOTORS", Board = "BIG D\nMOTORS", Sub = "TRUCKS & MUSCLE", Hex = "#1F4FA8", Seller = "Loretta", Woman = true, Say = "Everything's bigger here, sugar. Look at that hood.", Cars = "escalade f150 tahoe navigator demon charger22 camaro69 gt500 chevelle cuda silverado sequoia viper c8 ct5v hummerev" },
+            new CityDealer { Land = "west", Place = "Steamboat Springs", X = -5000, Z = 5550, Look = "lodge", Name = "YAMPA VALLEY 4X4", Board = "YAMPA\nVALLEY 4X4", Sub = "4X4", Hex = "#2D6CDF", Seller = "Hank", Say = "Snow tires are on all of them. Even the one in July.", Cars = "4runner defender110 sti landcruiser tacoma wrangler4 grandwagoneer gx460 v60 r1t bronco96 lc80 ridgeline quattro" },
+            new CityDealer { Land = "west", Place = "Breckenridge", X = -4170, Z = 8050, Look = "lodge", Name = "TEN MILE MOTORS", Board = "TEN MILE\nMOTORS", Sub = "MOUNTAIN CARS", Hex = "#3F7A5A", Seller = "June", Woman = true, Say = "Ten thousand feet. Turbos breathe easier up here than you do.", Cars = "r1s g63 rangerover grenadier sti gx550 wrangler4 bronco2 defender90 rs6 fj40 jimny taycan f150" },
+        };
+
+        /// The towns at home. Where each stands is up to its town: TownSilverBay.cs, TownPalmStrip.cs, TownPinecrest.cs.
+        public static readonly CityDealer[] Home =
+        {
+            new CityDealer { Land = "home", Place = "Silver Bay", Look = "bay", Name = "SILVER BAY IMPORTS", Board = "SILVER BAY\nIMPORTS", Sub = "NEW & PRE-OWNED", Hex = "#2F9DB8", Seller = "Marcus", Say = "Bridge traffic's terrible. Might as well sit in something nice.", Cars = "taycan m3g80 s580 golfr plaid ioniq5n rs6 amggtr g63 minijcw civicr integra g70 stinger k5 q60 model3" },
+            new CityDealer { Land = "home", Place = "Palm Shores", Look = "palm", Name = "PALM SHORES MOTORS", Board = "PALM SHORES\nMOTORS", Sub = "ROOF DOWN", Hex = "#FF5FA2", Seller = "Bianca", Woman = true, Say = "Top down, music up. That's the whole sales pitch.", Cars = "300sl miata mustang wrangler2 beetle bronco69 c8 spyder db5 stingray63 woody lc500 z23 abarth continental fj40" },
+            new CityDealer { Land = "home", Place = "Pinecrest", Look = "lodge", Name = "PINECREST 4X4", Board = "PINECREST\n4X4", Sub = "SNOW READY", Hex = "#3E7A5A", Seller = "Gus", Say = "Chains are in the trunk. You'll thank me on the pass.", Cars = "landcruiser sti wrangler4 4runner defender90 tacoma f250 bronco96 xj lc80 grenadier gx470 quattro sequoia" },
+        };
 
         public static readonly CityDealer[] All =
         {
