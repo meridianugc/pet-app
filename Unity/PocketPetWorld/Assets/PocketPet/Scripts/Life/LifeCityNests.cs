@@ -152,7 +152,7 @@ namespace PocketPet
                 foreach (var o in roofs)
                 {
                     if (o.foot == f) continue;
-                    float dx = Mathf.Max(o.foot.xMin - f.xMax, f.xMin - o.foot.xMax, 0), dz = Mathf.Max(o.foot.yMin - f.yMax, f.yMin - o.foot.yMax, 0);
+                    float dx = PocketPet.Num.Max(o.foot.xMin - f.xMax, f.xMin - o.foot.xMax, 0), dz = PocketPet.Num.Max(o.foot.yMin - f.yMax, f.yMin - o.foot.yMax, 0);
                     if (dx < 6 && dz < 6 && Mathf.Abs(o.top - r.top) < 2.5f) { hop = true; break; }
                 }
                 float score = -street - Mathf.Abs(high - 18) * 0.4f + (hop ? 12 : 0);

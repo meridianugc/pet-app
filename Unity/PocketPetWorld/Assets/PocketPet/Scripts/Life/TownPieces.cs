@@ -36,7 +36,7 @@ namespace PocketPet
                 var a = W(new Vector3(r.xMin, 0, r.yMin)); var b = W(new Vector3(r.xMax, 0, r.yMax));
                 return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z));
             }
-            public float Far(Vector3 p) { float dx = Mathf.Max(Box.xMin - p.x, p.x - Box.xMax, 0), dz = Mathf.Max(Box.yMin - p.z, p.z - Box.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+            public float Far(Vector3 p) { float dx = PocketPet.Num.Max(Box.xMin - p.x, p.x - Box.xMax, 0), dz = PocketPet.Num.Max(Box.yMin - p.z, p.z - Box.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
         }
 
         Parcel parcel;      // the one being made right now

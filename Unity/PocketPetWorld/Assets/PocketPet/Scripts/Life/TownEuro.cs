@@ -872,7 +872,7 @@ namespace PocketPet
             public void Add(EuroBlock b, GameObject a, GameObject _) { items.RemoveAll(i => i.R.Length > 0 && i.R[0] == null); items.Add(new Item { Of = b, B = b.Area, R = a.GetComponentsInChildren<MeshRenderer>(true) }); fresh = true; }
             public void Drop(EuroBlock b) { items.RemoveAll(i => i.Of == b); walls.RemoveAll(w => w.of == b); fresh = true; }
 
-            static float Gap(float x0, float z0, float x1, float z1, Vector3 p) { float dx = Mathf.Max(x0 - p.x, p.x - x1, 0), dz = Mathf.Max(z0 - p.z, p.z - z1, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+            static float Gap(float x0, float z0, float x1, float z1, Vector3 p) { float dx = PocketPet.Num.Max(x0 - p.x, p.x - x1, 0), dz = PocketPet.Num.Max(z0 - p.z, p.z - z1, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
             static void Span(float x0, float z0, float x1, float z1, Vector3 p, out float mid, out float half)
             {
                 mid = Mathf.Atan2((x0 + x1) / 2 - p.x, (z0 + z1) / 2 - p.z); half = 0;

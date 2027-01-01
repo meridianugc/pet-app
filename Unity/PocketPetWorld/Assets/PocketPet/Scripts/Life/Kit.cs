@@ -347,7 +347,7 @@ namespace PocketPet
             var left = new List<List<Vector3>> { new List<Vector3> { a, b, c } };
             foreach (var g in Basement.All)
             {
-                if (!g.Far || Mathf.Abs(a.y - g.Origin.y) > 1.5f || !g.Cut.Overlaps(Rect.MinMaxRect(Mathf.Min(a.x, b.x, c.x), Mathf.Min(a.z, b.z, c.z), Mathf.Max(a.x, b.x, c.x), Mathf.Max(a.z, b.z, c.z)))) continue;
+                if (!g.Far || Mathf.Abs(a.y - g.Origin.y) > 1.5f || !g.Cut.Overlaps(Rect.MinMaxRect(PocketPet.Num.Min(a.x, b.x, c.x), PocketPet.Num.Min(a.z, b.z, c.z), PocketPet.Num.Max(a.x, b.x, c.x), PocketPet.Num.Max(a.z, b.z, c.z)))) continue;
                 var cut = g.Cut; var next = new List<List<Vector3>>();
                 foreach (var whole in left)
                 {

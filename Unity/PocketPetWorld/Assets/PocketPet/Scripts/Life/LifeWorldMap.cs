@@ -95,15 +95,19 @@ namespace PocketPet
             d.rectTransform.pivot = Center; d.rectTransform.anchoredPosition = new Vector2(x, -y); d.rectTransform.localRotation = Quaternion.Euler(0, 0, 90 - (InCar && MyCar != null ? MyCar.transform.eulerAngles.y : You.transform.eulerAngles.y));
         }
 
-        void FileRoadLabels(LandMap m)
+        System.Collections.IEnumerator FileRoadLabels(LandMap m, RectTransform names)
         {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             foreach (var w in m.streets)
             {
-                var bg = Ui.Panel("Tag", mapOverlay, w.main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
+                if (clock.ElapsedMilliseconds >= 3) { yield return null; if (names == null) yield break; clock.Restart(); }
+                var bg = Ui.Panel("Tag", names, w.main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
                 var t = Ui.Label("Road", bg.transform, w.name, 14, Shapes.Hex(w.main ? "#5A4300" : "#4A5263"), true); t.horizontalOverflow = HorizontalWrapMode.Overflow; float tw = t.preferredWidth + 14;
                 Ui.Place(bg.rectTransform, Center, Center, Vector2.zero, new Vector2(tw, 22)); Ui.Stretch(t.rectTransform); bg.rectTransform.localRotation = Quaternion.Euler(0, 0, w.tilt);
+                bg.gameObject.SetActive(false);
                 mapRoads.Add((t, bg.rectTransform, new Vector2(w.x, w.z), Mathf.Abs(w.tilt) > 45, w.main, new Vector2(tw, 22)));
             }
+            if (mapPad != null) MapRefresh();
         }
 
         // ---------- What's on it ----------
@@ -293,7 +297,7 @@ namespace PocketPet
         {
             var c = PhotoCard(on, x, y, w, h, null, null, Shapes.Hex("#101A2E"), Save.abroad != "" && Save.abroad != "west", null); var home = EuroNet.On(Save.abroad); bool europe = home == null || EuroNet.InEurope(home) || EuroNet.From(home.City).Count == 0; var near = EuroNet.Places.FindAll(p => EuroNet.InEurope(p) == europe && EuroNet.From(p.City).Count > 0); Words(c, europe ? "Europe" : Nations.In(Save.abroad).Name, 24, 14, 300, 50, 32, Color.white);
             Vector2 lo = Vector2.one * 1e6f, hi = -lo; foreach (var p in near) { lo = Vector2.Min(lo, p.Map); hi = Vector2.Max(hi, p.Map); }
-            float per = Mathf.Max(0.3f, (hi.x - lo.x) / (w - 260), (hi.y - lo.y) / (h - 150)); var middle = (lo + hi) / 2; var at = new Vector2(w / 2 - 40, -h / 2 - 14); var bits = new List<MapArt.Bit>(); Vector2 Spot(Vector2 km) => at + (km - middle) / per;
+            float per = PocketPet.Num.Max(0.3f, (hi.x - lo.x) / (w - 260), (hi.y - lo.y) / (h - 150)); var middle = (lo + hi) / 2; var at = new Vector2(w / 2 - 40, -h / 2 - 14); var bits = new List<MapArt.Bit>(); Vector2 Spot(Vector2 km) => at + (km - middle) / per;
             // The way there by rail, if you're on a trip.
             var way = trip != null ? EuroNet.Way(Save.abroad, trip, out _) : null; if (way != null) way.Insert(0, Save.abroad);
             foreach (var hop in EuroNet.Runs)

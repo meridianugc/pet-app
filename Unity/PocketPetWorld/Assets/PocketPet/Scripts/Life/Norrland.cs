@@ -46,7 +46,7 @@ namespace PocketPet
         public static float Height(float x, float z)
         {
             float rail = RailGround(x, z); if (rail >= 0) return rail; if (Mathf.Abs(z - TrackZ) < 14 && x < 1100) return 0;
-            float dx = Mathf.Max(Valley.xMin - x, 0, x - Valley.xMax), dz = Mathf.Max(Valley.yMin - z, 0, z - Valley.yMax);
+            float dx = PocketPet.Num.Max(Valley.xMin - x, 0, x - Valley.xMax), dz = PocketPet.Num.Max(Valley.yMin - z, 0, z - Valley.yMax);
             float outside = Mathf.Sqrt(dx * dx + dz * dz), crest = Crest(x, z);
             float hills = 26 + 18 * Mathf.Sin(x / 230f) * Mathf.Cos(z / 190f) + 8 * Mathf.Sin(x / 77f + z / 93f);
             float north = 320 * S01((z - 700) / 700f) * (0.75f + 0.25f * Mathf.Sin(x / 380f));

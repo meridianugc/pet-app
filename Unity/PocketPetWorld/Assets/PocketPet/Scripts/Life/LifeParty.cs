@@ -59,7 +59,7 @@ namespace PocketPet
             return true;
         }
 
-        static float PartyFar(PartyPlace p, Vector3 me) { float dx = Mathf.Max(p.Walls.xMin - me.x, 0, me.x - p.Walls.xMax), dz = Mathf.Max(p.Walls.yMin - me.z, 0, me.z - p.Walls.yMax); return Mathf.Sqrt(dx * dx + dz * dz); }
+        static float PartyFar(PartyPlace p, Vector3 me) { float dx = PocketPet.Num.Max(p.Walls.xMin - me.x, 0, me.x - p.Walls.xMax), dz = PocketPet.Num.Max(p.Walls.yMin - me.z, 0, me.z - p.Walls.yMax); return Mathf.Sqrt(dx * dx + dz * dz); }
 
         void PartyGuest(PartyPlace q, int i)
         {

@@ -318,7 +318,7 @@ namespace PocketPet
                 mapDistricts.Add((t, at));
             }
             mapNames = Ui.Rect("Names", mapOverlay); Ui.Stretch(mapNames);
-            if (mapView == "") StartCoroutine(HomeRoadLabels(mapNames)); else BuildRoadLabels(); Took("street names");
+            StartCoroutine(mapView == "" ? HomeRoadLabels(mapNames) : LandHere != null && LandHere.Id == mapView ? AwayRoadLabels(LandHere, mapNames) : FileRoadLabels(LandMap.Of(mapView), mapNames)); Took("street names");
             mapRouteLayer = Ui.Rect("Route", mapOverlay);
             Ui.Stretch(mapRouteLayer);
             foreach (var p in mapPlaces) MakeMark(p);
@@ -440,11 +440,6 @@ namespace PocketPet
             name.StartsWith("I-35") ? (dark ? "#1E3F86" : "#3D7BE0") : name.StartsWith("I-25") ? (dark ? "#8A4A10" : "#F08A24") : name.StartsWith("I-45") ? (dark ? "#0E5A55" : "#1FA39A") : name.StartsWith("I-410") || name.StartsWith("Exit 75") ? (dark ? "#4A2A80" : "#8E5CE0") : (dark ? "#8E2A22" : "#E2513F");
 
         /// Street names abroad.
-        void BuildRoadLabels()
-        {
-            if (mapView != "") { if (LandHere != null && LandHere.Id == mapView) AwayRoadLabels(LandHere); else FileRoadLabels(LandMap.Of(mapView)); }
-        }
-
         /// Street names at home, a few a picture: they only show once you've zoomed in, so the map needn't wait for them.
         IEnumerator HomeRoadLabels(RectTransform names)
         {
