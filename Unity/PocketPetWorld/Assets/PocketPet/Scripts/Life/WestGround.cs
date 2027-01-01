@@ -54,26 +54,49 @@ namespace PocketPet
                         if (Pace.Long) yield return null; int I = Mathf.Clamp(i, 0, w - 2), J = Mathf.Clamp(j, 0, h - 2); Vector3 a = p[I, J], b = p[I, J + 1], c = p[I + 1, J + 1], d = p[I + 1, J], mid = (a + b + c + d) / 4;
                         if (i != I) mid += (d - a) * (i - I); if (j != J) mid += (b - a) * (j - J); on[i + 1, j + 1] = pick(I, J, mid, Vector3.Cross(c - a, d - b).normalized);
                     }
-                var under = Shade(p, on, w, h); while (under.MoveNext()) yield return null;
+                // Level ground with nothing else laid over it: a row of such squares is one long piece, which looks the same.
+                bool Flat(int k) => n[k].y > 0.99999f;
+                bool Even(int i, int j)
+                {
+                    int a = at + i * h + j, b = a + 1, c = a + h + 1, d = a + h; float y = v[a].y; if (!Flat(a) || !Flat(b) || !Flat(c) || !Flat(d) || Mathf.Abs(v[b].y - y) > 0.0005f || Mathf.Abs(v[c].y - y) > 0.0005f || Mathf.Abs(v[d].y - y) > 0.0005f || Mathf.Abs(v[a].x - v[b].x) > 0.0005f || Mathf.Abs(v[c].x - v[d].x) > 0.0005f) return false;
+                    var mine = on[i + 1, j + 1]; if (Over(mine, out _) == null) return true; for (int x = i; x <= i + 2; x++) for (int z = j; z <= j + 2; z++) { var o = on[x, z]; if (o != null && o != mine && Over(o, out _) != null) return false; } return true;
+                }
+                void Long(Material m, List<int> t, int a, int b, int step) { int c = b + step, d = a + step; t.Add(a); t.Add(b); t.Add(c); t.Add(a); t.Add(c); t.Add(d); if (Twin) Afar(m, a, b, c, d, false); }
+                var rest = Twin ? new bool[w, h] : null; var under = Shade(p, on, w, h); while (under.MoveNext()) yield return null;
                 for (int i = 0; i + 1 < w; i++)
                     for (int j = 0; j + 1 < h; j++)
                     {
                         if (Pace.Long) yield return null; Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; var m = on[i + 1, j + 1]; if (m == null) continue;
                         if (!parts.TryGetValue(m, out var t)) parts[m] = t = new List<int>();
-                        int k = at + i * h + j; bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
+                        int k = at + i * h + j; if (Even(i, j)) { int r = j + 1; while (r + 1 < h && on[i + 1, r + 1] == m && Even(i, r)) r++; Long(m, t, k, k + r - j, h); j = r - 1; continue; }
+                        bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
                         if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + h); t.Add(k + 1); t.Add(k + h + 1); t.Add(k + h); }
                         else { t.Add(k); t.Add(k + 1); t.Add(k + h + 1); t.Add(k); t.Add(k + h + 1); t.Add(k + h); }
-                        Blend(on, i, j, m, at, h, flip); if (Twin) Afar(m, k, h, flip);
+                        Blend(on, i, j, m, at, h, flip); if (rest != null) rest[i, j] = true;
+                    }
+                if (rest == null) yield break;
+                // The simple copy: four squares in a row, or two, are one wherever the land between them runs straight to within a few centimetres.
+                for (int j = 0; j + 1 < h; j++)
+                    for (int i = 0; i + 1 < w;)
+                    {
+                        if (Pace.Long) yield return null; if (!rest[i, j]) { i++; continue; } var m = on[i + 1, j + 1]; int run = 1;
+                        for (int want = 4; want > 1 && run == 1; want /= 2)
+                        {
+                            if (i % want != 0 || i + want >= w) continue; bool fits = true;
+                            for (int q = 1; q < want && fits; q++) { float f = q / (float)want; fits = rest[i + q, j] && on[i + q + 1, j + 1] == m && Mathf.Abs(Mathf.Lerp(p[i, j].y, p[i + want, j].y, f) - p[i + q, j].y) < 0.07f && Mathf.Abs(Mathf.Lerp(p[i, j + 1].y, p[i + want, j + 1].y, f) - p[i + q, j + 1].y) < 0.07f; }
+                            if (fits) run = want;
+                        }
+                        int k = at + i * h + j, e = k + run * h; Afar(m, k, k + 1, e + 1, e, Mathf.Abs(v[k].y - v[e + 1].y) > Mathf.Abs(v[k + 1].y - v[e].y)); i += run;
                     }
             }
 
             /// Also make the simple copy that stands in when you're far away: every ground in its average color, all in one go instead of a dozen.
             public bool Twin; Material ink; readonly List<Vector3> av = new List<Vector3>(), an = new List<Vector3>(); readonly List<Vector2> au = new List<Vector2>(); readonly List<int> aTri = new List<int>(); readonly Dictionary<(int, Material), int> aAt = new Dictionary<(int, Material), int>();
-            void Afar(Material m, int k, int h, bool flip)
+            void Afar(Material m, int ka, int kb, int kc, int kd, bool flip)
             {
                 if (!Kit.FarInk(m, out var shared, out var dot)) return; ink = ink != null ? ink : shared;
                 int P(int q) { if (aAt.TryGetValue((q, m), out int i)) return i; aAt[(q, m)] = i = av.Count; av.Add(v[q]); an.Add(n[q]); au.Add(dot); return i; }
-                int a = P(k), b = P(k + 1), c = P(k + h + 1), d = P(k + h); if (flip) { aTri.Add(a); aTri.Add(b); aTri.Add(d); aTri.Add(b); aTri.Add(c); aTri.Add(d); } else { aTri.Add(a); aTri.Add(b); aTri.Add(c); aTri.Add(a); aTri.Add(c); aTri.Add(d); }
+                int a = P(ka), b = P(kb), c = P(kc), d = P(kd); if (flip) { aTri.Add(a); aTri.Add(b); aTri.Add(d); aTri.Add(b); aTri.Add(c); aTri.Add(d); } else { aTri.Add(a); aTri.Add(b); aTri.Add(c); aTri.Add(a); aTri.Add(c); aTri.Add(d); }
             }
             public GameObject BuildAfar(Transform parent, string name)
             {
@@ -197,7 +220,12 @@ namespace PocketPet
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
             if (c.z > West.InlandEnd && West.InLA(x, c.z)) return c.z > 3804 && c.z < 3886 && x > -800 ? WestWalk : WestRoad;
-            if (d > 480) return steep > 0.14f ? WestScree : Mathf.PerlinNoise(x * 0.01f + 90, c.z * 0.01f + 90) > 0.56f ? WestSage : WestDry;
+            if (d > 480)
+            {
+                // Chaparral in dark drifts over the slopes, thicker in the draws; gold grass on the easy ground, bare earth where it's steepest.
+                float brush = Mathf.PerlinNoise(x * 0.011f + 90, c.z * 0.011f + 90) * 0.65f + Mathf.PerlinNoise(x * 0.037f + 20, c.z * 0.037f + 50) * 0.35f;
+                return steep > 0.14f ? brush > 0.47f || steep < 0.24f && brush > 0.4f ? WestSage : WestScree : brush > 0.53f ? WestSage : WestDry;
+            }
             if (steep > 0.13f) return c.y - West.Top(x) * 0.6f > 3 && steep < 0.2f ? WestDry : WestCliff;
             if (x > -790 && x < 330)
             {
@@ -239,7 +267,7 @@ namespace PocketPet
         {
             var s = West.S(cam.x, cam.z); float x = s.x, up = Mathf.Max(0, cam.y - West.TownY - 20);
             // Between the houses of downtown the street hides the land a few blocks on.
-            float far = s.y > 62 && s.y < West.InlandEnd && x > -1000 && x < 160 ? cam.y < West.TownY + 9 ? 110 : 190 : 300;
+            float far = s.y > 62 && s.y < West.InlandEnd && x > -1000 && x < 160 ? cam.y < West.TownY + 9 ? 110 : 190 : s.y >= West.InlandEnd && cam.y < West.TownY + 9 && West.InLA(x, s.y) ? 130 : 300;
             foreach (var (near, afar, a, b) in westAfar) { if (near == null || afar == null) continue; float d = Mathf.Max(0, Mathf.Max(a - x, x - b)) + up; bool on = near.activeSelf ? d < far : d < far - 30; if (near.activeSelf != on) { near.SetActive(on); afar.SetActive(!on); } }
         }
 
@@ -347,7 +375,7 @@ namespace PocketPet
             Vector3 lo = pts[0].p, hi = lo; foreach (var q in pts) { lo = Vector3.Min(lo, q.p); hi = Vector3.Max(hi, q.p); }
             foreach (var o in West.Roads)
             {
-                if (Pace.Long) yield return null; if (!o.Box.Overlaps(Rect.MinMaxRect(lo.x - o.Half - 3, lo.z - o.Half - 3, hi.x + o.Half + 3, hi.z + o.Half + 3)) && !(o.Box.width < 0.01f || o.Box.height < 0.01f)) continue; if (!Other(o) || r == West.Pch && (o == West.Incline || o == West.Neilson) || r == West.Neilson && (o == West.Pch || o == West.Ocean)) continue;
+                if (Pace.Long) yield return null; if (!o.Box.Overlaps(Rect.MinMaxRect(lo.x - o.Half - 3, lo.z - o.Half - 3, hi.x + o.Half + 3, hi.z + o.Half + 3)) && !(o.Box.width < 0.01f || o.Box.height < 0.01f)) continue; if (!Other(o) || West.Free(o) || r == West.Pch && (o == West.Incline || o == West.Neilson) || r == West.Neilson && (o == West.Pch || o == West.Ocean)) continue;
                 for (int i = 0; i < n; i++)
                 {
                     var a = pts[i]; var b = pts[i + 1]; if (!o.Near(a.p.x, a.p.z, o.Half + 2.3f) && !o.Near(b.p.x, b.p.z, o.Half + 2.3f)) continue; if (Pace.Long) yield return null; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;

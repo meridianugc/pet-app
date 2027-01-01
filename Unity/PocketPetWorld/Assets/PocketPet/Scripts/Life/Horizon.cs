@@ -82,6 +82,19 @@ namespace PocketPet
             return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
+        /// Is a small thing at p (r wide, its top at top) wholly behind one building, seen from where the last look was made and from some meters round it?
+        public bool Behind(Vector3 p, float r, float top)
+        {
+            if (Off || last.x > 1e5f) return false; float dx = p.x - last.x, dz = p.z - last.z, d = Mathf.Sqrt(dx * dx + dz * dz); if (d < 14) return false; float up = (top - last.y + 0.5f) / Mathf.Max(d - r - Slack, 1), at = Mathf.Atan2(dx, dz), wide = (r + 1) / d;
+            foreach (var w in walls)
+            {
+                // It has to stand wholly in front, and reach past the thing on both sides even from a few steps away.
+                float mx = w.Foot.center.x - last.x, mz = w.Foot.center.y - last.z; if (mx * dx + mz * dz < 0 || mx * mx + mz * mz > d * d) continue; float cx = Mathf.Max(Mathf.Abs(w.Foot.xMin - last.x), Mathf.Abs(w.Foot.xMax - last.x)), cz = Mathf.Max(Mathf.Abs(w.Foot.yMin - last.z), Mathf.Abs(w.Foot.yMax - last.z)), far = Mathf.Sqrt(cx * cx + cz * cz); if (far > d - r || (w.Top - last.y - 0.5f) / (far + Slack) < up) continue;
+                float gap = Gap(w.Foot, last.x, last.z); if (gap < 1) continue; Span(w.Foot, last.x, last.z, out float mid, out float half); float off = Mathf.Abs(at - mid); if (off > Mathf.PI) off = 2 * Mathf.PI - off; if (off + wide < half - Slack / Mathf.Max(gap, 2)) return true;
+            }
+            return false;
+        }
+
         /// The directions a footprint covers: middle and half width, in turns of the ring.
         static void Span(Rect r, float x, float z, out float mid, out float half)
         {

@@ -1,24 +1,16 @@
 west5: reading the shapes; fences 0 m, walls cut to their outline: 0
-west5: 511154 shapes, 442491k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west5: 481038 shapes, 451769k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 280 s
-  edges tried: 215052 on foot, 215052 by car
-FAIL  west5, on foot: 2 spots, about 73 m, where nothing you can see stops you
-  64.5 m at (15370.3, -14677.8), x 15347..15371 z -14687..-14669, by box [15345.2,-14686.5 25.4x17.4]
-  8.5 m at (15345.3, -14677.8), x 15345..15346 z -14682..-14674, by box [15345.2,-14686.5 25.4x17.4]
+  rules known after 285 s
+  edges tried: 215384 on foot, 215384 by car
+PASS  west5, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     369000 m2, x 14100..16360 z -15560..-12280, one spot (14100, -15560)
     33217 m2, x 16041..16136 z -14722..-14370, one spot (16041, -14721)
-FAIL  west5, by car: 2 spots, about 73 m, where nothing you can see stops you
-  64.5 m at (15370.3, -14677.8), x 15347..15371 z -14687..-14669, by box [15345.2,-14686.5 25.4x17.4]
-  8.5 m at (15345.3, -14677.8), x 15345..15346 z -14682..-14674, by box [15345.2,-14686.5 25.4x17.4]
+PASS  west5, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     369000 m2, x 14100..16360 z -15560..-12280, one spot (14100, -15560)
     33217 m2, x 16041..16136 z -14722..-14370, one spot (16041, -14721)
 PASS  west5, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done

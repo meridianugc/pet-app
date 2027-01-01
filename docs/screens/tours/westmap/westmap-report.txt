@@ -1,11 +1,11 @@
 PASS the map file is there
-PASS it has streets, buildings and places (573 names, 16637 strips, 100 places)
+PASS it has streets, buildings and places (559 names, 16257 strips, 120 places)
 PASS the map opens at home on home
-PASS the whole land opens from home (257 ms)
+PASS the whole land opens from home (476 ms)
 PASS nothing of it is out of the picture at the widest
-PASS Santa Monica comes up with one tap (43 places in view)
-PASS Malibu comes up with one tap (26 places in view)
-PASS Los Angeles comes up with one tap (28 places in view)
+PASS Santa Monica comes up with one tap (58 places in view)
+PASS Malibu comes up with one tap (43 places in view)
+PASS Los Angeles comes up with one tap (30 places in view)
 PASS Desert comes up with one tap (22 places in view)
 PASS Mountains comes up with one tap (16 places in view)
 PASS Texas comes up with one tap (23 places in view)
@@ -21,7 +21,7 @@ PASS it zooms to the street (3.9 points a metre)
 PASS directions from home lead to the I-10 tunnel (The freeway tunnel, then Breckenridge)
 PASS once through, they lead to the place itself (Breckenridge)
 PASS the map opens on you in the West
-PASS a route is drawn all the way (638 points)
+PASS a route is drawn all the way (641 points)
 PASS the file has Santa Monica Pier in the right place
 PASS the file has Pacific Wheel in the right place
 PASS the file has Venice Boardwalk in the right place
@@ -54,6 +54,22 @@ PASS the file has City Hall in the right place
 PASS the file has Grand Avenue Concert Hall in the right place
 PASS the file has Union Station in the right place
 PASS the file has Arts District in the right place
+PASS the file has Universe Studios in the right place
+PASS the file has Sherman Oaks Galleria in the right place
+PASS the file has Lake Balboa in the right place
+PASS the file has Van Nuys Airport in the right place
+PASS the file has Van Nuys City Hall in the right place
+PASS the file has NoHo Arts District in the right place
+PASS the file has Hollywood Burbank Airport in the right place
+PASS the file has Burbank Studios in the right place
+PASS the file has Burbank City Hall in the right place
+PASS the file has Big Bo's Double Decker in the right place
+PASS the file has Fountain Court in the right place
+PASS the file has Alexandria Theatre in the right place
+PASS the file has Sunland Park in the right place
+PASS the file has Little Lands Hall in the right place
+PASS the file has St. Luke's Church in the right place
+PASS the file has Montrose in the right place
 PASS the file has Blackbird Airpark in the right place
 PASS the file has Palmdale in the right place
 PASS the file has The BLVD, Lancaster in the right place
@@ -118,6 +134,10 @@ PASS the file has Pump & Go, Dallas in the right place
 PASS the file has Pump & Go, Deep Ellum in the right place
 PASS the file has Pump & Go, Steamboat Springs in the right place
 PASS the file has Pump & Go, Breckenridge in the right place
+PASS the file has Pump & Go, Van Nuys in the right place
+PASS the file has Pump & Go, Burbank in the right place
+PASS the file has Pump & Go, Sunland in the right place
+PASS the file has Pump & Go, Studio City in the right place
 PASS the file has Palisades Village in the right place
 PASS the file has Palisades Park in the right place
 PASS the file has Pacific Palisades in the right place

@@ -1,24 +1,24 @@
-land and horizon: 8.4 s, 2274 MB held
-2320-graveyard-gate: draws 719, triangles 431254, 2404 MB held, 252 pieces up (2.3 s)
-2321-between-the-planes: draws 1335, triangles 683582, 2247 MB held, 255 pieces up (0.1 s)
-2322-graveyard-above: draws 1283, triangles 569587, 2205 MB held, 276 pieces up (0.5 s)
-2323-poppies: draws 654, triangles 507006, 2226 MB held, 278 pieces up (3.0 s)
-2324-poppy-trail: draws 743, triangles 580016, 2200 MB held, 268 pieces up (0.2 s)
-2325-dry-lake: draws 517, triangles 419394, 2205 MB held, 232 pieces up (1.6 s)
-2326-lake-bed: draws 666, triangles 430284, 2190 MB held, 229 pieces up (0.2 s)
-2327-lake-above: draws 767, triangles 389333, 2199 MB held, 264 pieces up (0.8 s)
-2328-punchbowl-path: draws 835, triangles 664439, 2222 MB held, 225 pieces up (1.3 s)
-2329-punchbowl-inside: draws 712, triangles 1201044, 2221 MB held, 210 pieces up (0.4 s)
-2330-solar: draws 967, triangles 616175, 2211 MB held, 286 pieces up (1.2 s)
-2331-aqueduct: draws 1379, triangles 825732, 2213 MB held, 308 pieces up (1.2 s)
-2332-windmills: draws 814, triangles 575008, 2206 MB held, 254 pieces up (1.5 s)
-2333-water-tower: draws 1383, triangles 787219, 2294 MB held, 351 pieces up (2.9 s)
-2334-whole-valley: draws 1279, triangles 515582, 2279 MB held, 199 pieces up (0.6 s)
-2335-valley-from-north: draws 1368, triangles 755068, 2254 MB held, 155 pieces up (1.4 s)
-2336-dusk-joshuas: draws 1473, triangles 823708, 2285 MB held, 288 pieces up (2.0 s)
-2337-night-inn: draws 1262, triangles 696428, 2256 MB held, 298 pieces up (0.4 s)
-2338-dusk-airpark: draws 1194, triangles 713539, 2297 MB held, 333 pieces up (1.7 s)
-2339-back-over-pass: draws 742, triangles 1014120, 2271 MB held, 276 pieces up (1.0 s)
+land and horizon: 9.8 s, 2306 MB held
+2320-graveyard-gate: draws 728, triangles 598026, 2268 MB held, 256 pieces up (1.9 s)
+2321-between-the-planes: draws 1273, triangles 815829, 2126 MB held, 259 pieces up (0.1 s)
+2322-graveyard-above: draws 1273, triangles 732114, 2112 MB held, 280 pieces up (0.5 s)
+2323-poppies: draws 655, triangles 585439, 2170 MB held, 283 pieces up (1.9 s)
+2324-poppy-trail: draws 749, triangles 661206, 2136 MB held, 273 pieces up (0.2 s)
+2325-dry-lake: draws 514, triangles 499672, 2134 MB held, 237 pieces up (1.2 s)
+2326-lake-bed: draws 671, triangles 563382, 2121 MB held, 233 pieces up (0.2 s)
+2327-lake-above: draws 755, triangles 523030, 2139 MB held, 269 pieces up (0.6 s)
+2328-punchbowl-path: draws 870, triangles 841081, 2173 MB held, 263 pieces up (1.0 s)
+2329-punchbowl-inside: draws 724, triangles 1079179, 2189 MB held, 243 pieces up (0.3 s)
+2330-solar: draws 993, triangles 755219, 2180 MB held, 301 pieces up (0.8 s)
+2331-aqueduct: draws 1589, triangles 950103, 2184 MB held, 411 pieces up (1.5 s)
+2332-windmills: draws 941, triangles 752248, 2160 MB held, 259 pieces up (1.2 s)
+2333-water-tower: draws 1459, triangles 928352, 2258 MB held, 367 pieces up (2.1 s)
+2334-whole-valley: draws 1304, triangles 601886, 2275 MB held, 344 pieces up (1.1 s)
+2335-valley-from-north: draws 1423, triangles 780132, 2252 MB held, 155 pieces up (1.0 s)
+2336-dusk-joshuas: draws 1243, triangles 1006111, 2291 MB held, 293 pieces up (1.5 s)
+2337-night-inn: draws 1087, triangles 736114, 2284 MB held, 303 pieces up (0.3 s)
+2338-dusk-airpark: draws 1327, triangles 872504, 2302 MB held, 342 pieces up (1.1 s)
+2339-back-over-pass: draws 1123, triangles 972082, 2284 MB held, 359 pieces up (0.9 s)
 PASS  walk into the graveyard: 309 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk the poppy trail: 145 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk into the Punchbowl: 380 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -42,5 +42,5 @@ PASS  High Desert Feed: 15.1 square metres to walk in
 PASS  Mach 3 Hobbies: 15.8 square metres to walk in
 PASS  Poppy Fields Florist: 16.5 square metres to walk in
 PASS  El Farolito Grill: 5.7 square metres to walk in
-PASS  0 of 27522 shapes missing 
+PASS  0 of 28955 shapes missing 
 no errors

@@ -1,18 +1,18 @@
 west2: reading the shapes; fences 0 m, walls cut to their outline: 0
-west2: 2179849 shapes, 1617176k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west2: 2105051 shapes, 1815730k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 23 s
-  edges tried: 594776 on foot, 594776 by car
+  rules known after 22 s
+  edges tried: 651901 on foot, 651901 by car
 PASS  west2, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
-    376140 m2, x 6970..7612 z -13852..-13200, one spot (6970, -13851)
+    378538 m2, x 6970..7616 z -13852..-13200, one spot (6970, -13851)
+    294335 m2, x 7600..8849 z -13496..-13200, one spot (7600, -13495)
     5503 m2, x 9435..9529 z -15017..-14906, one spot (9484, -15016)
-    621 m2, x 8670..8699 z -14168..-14139, one spot (8685, -14167)
 PASS  west2, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
-    376140 m2, x 6970..7612 z -13852..-13200, one spot (6970, -13851)
+    378538 m2, x 6970..7616 z -13852..-13200, one spot (6970, -13851)
+    294335 m2, x 7600..8849 z -13496..-13200, one spot (7600, -13495)
     5503 m2, x 9435..9529 z -15017..-14906, one spot (9484, -15016)
-    621 m2, x 8670..8699 z -14168..-14139, one spot (8685, -14167)
 PASS  west2, rails and center barriers: 0 stretches you can't see
 ALL PASS
 done
