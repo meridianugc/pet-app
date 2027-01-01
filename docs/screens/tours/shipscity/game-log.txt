@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 616729520
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 99308016
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,175 +26,175 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.097 seconds
+52-- Loaded All Assemblies, in  0.082 seconds
 53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
-70:[PocketPet] Catalog has 805 models.
-71-SPOILT PIECE in Lumen Labs (Town), Chart 0.15: point 608 of 14208 is (NaN, NaN, NaN), the last good one (1171.89, 43.76, 166.90), paint (0.79, 0.20)
-72-SPOILT PIECE in Maple Trust Bank (Town), Chart 0.15: point 800 of 3328 is (NaN, NaN, NaN), the last good one (1260.08, 2.24, 160.78), paint (0.77, 0.20)
-73:[PocketPet] Northfield: 301 groves
-74-[nests] bay_fin on roof (x:1337.50, y:163.50, width:40.00, height:21.00) top 11.0 at (1357.50, 11.00, 164.90) yaw 180
-75-[nests] bay_old on roof (x:994.83, y:18.50, width:11.33, height:13.00) top 18.7 at (1000.50, 18.70, 30.10) yaw 0
-76-[nests] palm_strip on roof (x:685.75, y:-632.10, width:28.25, height:18.00) top 9.7 at (712.60, 9.65, -623.10) yaw 90
-77-[nests] palm_surf on roof (x:249.00, y:-632.30, width:10.40, height:11.00) top 7.1 at (254.20, 7.10, -630.90) yaw 180
-78-[nests] pine_main on roof (x:-1432.30, y:309.50, width:17.80, height:13.70) top 7.3 at (-1430.90, 7.30, 316.35) yaw 270
-79-[nests] flats on roof (x:181.20, y:-129.20, width:9.60, height:9.00) top 7.4 at (186.00, 7.40, -121.60) yaw 0
+70:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+71-Parameter name: index
+72-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+73-  at PocketPet.Kit.Speck (System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] t, System.Int32 i) [0x00018] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+74-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x00037] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+75-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+76-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <edae9e4ce5bb421c8cef4e294556b099>:0 
 --
-81:[PocketPet] Groves on open land: 303
-82:[PocketPet] Street paint: 17079 pieces into 722
-83:[PocketPet] Sorted by size: 21090 and 3823
-84:[PocketPet] Spare mesh copies freed: 195 meshes, 0 MB
-85:[PocketPet] Town shapes: 11683 shapes, 569 MB, can come and go; 1329k of 1922k kit triangles are fine; file 582 MB, 18860 written so far. Staying put, used for copies 12 MB, off: Elevator cab 1 MB, off: Winter Festival 0 MB, off: Elevator door 0 MB, off: Jet plate 0 MB, off: Halcyon shutter 0 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
-86:[PocketPet] 14:39:50 0 fps of 60, 0% uneven, slowest 0 ms, 2.14 GB used, 0.00 GB left (engine 482 of 639 MB, scripts 223 of 289 MB, graphics 0 MB, town shapes 569 of 569 MB), cool, look 0, home on foot (5, 0, 2)
-87-  processor, ms a frame (longest): physics 13.2 (13) | in scripts: ControlsTick 362.3 (362), MovesTick 332.7 (333), HustleTick 236.7 (237), near and far town 178.3 (178), main street rooms 96.6 (95), shop fronts 78.1 (78), CombatTick 64.5 (65), AirportTick 54.3 (54), DayLight 52.3 (52), FlyTick 42.6 (43), HomeLotTick 31.5 (32), ScoreTick 21.4 (21)
-88:[PocketPet] LAUNCH 45.6 s: 6.3 s before the game's code ran (engine 3.3), 39.3 s building the world, script memory cleaned 194 times. Shared jobs: filling kits (with packing) 14.8 s (4256), packing 2.8 s (26200), saving shapes 0.6 s (26200), mountain cuts 0.5 s (1), to the graphics chip 0.1 s (26200), waiting for the file 0.0 s (18860), waiting for mountain heights 0.0 s (1), waiting for mountain paint 0.0 s (1), waiting for groves 0.0 s (1). Slowest steps: CleanUpWorld 2.87 (cleaned 12), PalmShores 2.50 (cleaned 17), ShapeShelf.Open 2.48, SetUpCars 2.32, SilverBay 2.29 (cleaned 8), WorldEdge 2.22, StreetLife 2.12, PineTown 1.49 (cleaned 6), rest 1.49, first pictures 1.37, BeltwayDressing 1.37, MountainGround 1.26 (cleaned 5), road plan 1.11 (cleaned 15), FarPlaces 1.01 (cleaned 5)
-89:[PocketPet] Launch steps: your save 98, home, people and screens 935 (43), SetUpMochi 1, SetUpShower 6, SetUpOutside 0, SetUpPhone 1, road plan 1108 (15), PlanOverpasses 3, PlanI10 8 (1), PlanI35 14, PlanDiagonals 35, PlanBeltway 21 (1), PlanI10West 5, I10WestBeltCuts 2 (1), PlanUS287 3, PlanCargo 1, mountains begun 2, first road 11, roads 567 (2), Houses 199 (5), Shops 696 (9), Park 21 (1), GasStation 1, Dealer 4, Willow 168 (1), Highway 7, Flats 166 (1), LoopHighway 62 (1), City 758 (2), Skyline 663 (2), Overpasses 136 (5), boards and billboards 31 (1), StackDressing 6, WorldEdge 2217, HighwayExtras 0, DuneLand 27, CottageLand 48 (1), SilverBay 2286 (8), I10Dressing 240, I35Dressing 129, DiagonalDressing 419, BeltwayDressing 1372 (2), I-10 West road 114, I-10 West piers 471, I-10 West tunnel 11, I10WestDressing 17, US287Dressing 51, PalmShores 2500 (17), Pinecrest heights 1, MountainGround 1256 (5), mountain roads 128 (1), SnowShed 8, Lookouts 15, PassSigns 14, CrystalLake 140, PineTown 1491 (6), PinecrestMountain 259, PinecrestBiz 210 (1), Forest 236 (6), Pinecrest 0, Airport 658 (2), Northfield 327 (2), DragStrip 150, Legends 31, IronHorse 117 (1), DriftPark 117, F1Circuit 401, EastgateField 98, FarPlaces 1015 (5), HomeDriveways 13, Lamps 1, street things 843 (22), street names 8, StreetLife 2120, HomeLots 1, HideBehind 7, town, the rest 1, traffic 56, driving screen 198 (1), your car 36, SetUpTown 51, SetUpWork 183, SetUpHustles 193 (2), SetUpPeople 235 (2), SetUpCapybaras 40, SetUpCars 2320, SetUpGigs 198 (2), SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 390 (1), SetUpMoves 9, SetUpControls 10, SetUpWillow 2, SetUpGarage 83, SetUpGunRoom 97, SetUpSuperCar 13, RestoreOldCars 0, RefreshFleet 2, SetUpLiftRide 7, SetUpStreetSales 1, SetUpFlats 17, SetUpPolice 10, SetUpClub 18, SetUpLounge 1, SetUpCeo 13, SetUpDunes 23, SetUpPalm 56, SetUpPalmLife 44, SetUpPinecrest 28, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 198, SetUpSniper 302 (1), SetUpCooking 2, SetUpAirport 42, SetUpPhoneApps 0, SetUpStrip 34, SetUpSlide 6, SetUpCircuit 0, SetUpGarages 1, SetUpBasements 2, SetUpLegends 0, SetUpAutoWorld 2, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 42, SetUpFun 15, SetUpAuto 53, SetUpField 87, SetUpMotoShop 1, SetUpScores 0, SetUpCrowd 29, SetUpStory 2, SetUpHigh 1, CleanUpWorld 2868 (12), Wild 15, Bundle 258, Sort 194, MeshDiet 141, ShapeShelf.Open 2481 (1), rest 1490 (2), first pictures 1372. Script memory asked for: box object 1896 KB in 29384, box shape 6452 KB in 29383, box surface 1028 KB in 29384, sheet 1132 KB in 1416, road 2564 KB in 141, crossing 3408 KB in 352
-90-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-91-Unloading 4552 unused Assets to reduce memory usage. Loaded Objects now: 322356.
-92-Total: 157.226679 ms (FindLiveObjects: 25.618056 ms CreateObjectMapping: 2.946187 ms MarkObjects: 119.978703 ms  DeleteObjects: 8.683192 ms)
-93-
-94:[PocketPet] cleaning all script memory once: 65 ms, 116 MB held
-95:[PocketPet] DRAWN Together (1 looks a dot), checked in 9268 ms: Together matches (1.2 of 255, 0.3% of dots far off), up in one step DIFFERS (21.9 of 255, spots 5.5, 16.1% of dots far off)
-96:[PocketPet] Gun probe: works
-97:[PocketPet] 14:40:10 0 fps of 60, 0% uneven, slowest 0 ms, 2.37 GB used, 0.00 GB left (engine 485 of 639 MB, scripts 119 of 289 MB, graphics 0 MB, town shapes 566 of 569 MB), cool, look 0, home on foot (3, 0, 2)
-98-  processor, ms a frame (longest): drawing 3389.9 (8804), coroutines 3125.4 (9368), updates 505.9 (1375), loading 52.5 (158), late updates 23.1 (62), screen layout 6.1 (8), screen shapes 2.4 (4), physics 1.4 (3), movers 0.6 (1) | in scripts: HustleTick 20.5 (44), SlideTick 10.1 (28), your car 9.1 (8), gas stations 5.5 (10), switching town parts 5.4 (15), ShapeShelf 4.9 (12), shop fronts 4.9 (10), CombatTick 3.3 (9), DayLight 3.3 (7), sidewalks 3.0 (7), DoorsTick 2.3 (7), traffic 2.3 (5)
-99:[PocketPet] World built, holding 2.37 GB (engine 485 of 639 MB, scripts 119 of 289 MB, graphics 0 MB, town shapes 566 of 569 MB)
-100:[PocketPet] 14:40:25 2 fps of 60, 0% uneven, slowest 683 ms, game 589 ms, draw calls 752 ms, graphics chip 0 ms, 2.37 GB used, 0.00 GB left (engine 483 of 641 MB, scripts 119 of 289 MB, graphics 0 MB, town shapes 511 of 569 MB), cool, look 1, home on foot (3, 0, 2)
-101-  processor, ms a frame (longest): drawing 618.3 (1476), updates 8.5 (12), screen shapes 3.7 (8), physics 2.5 (6), screen layout 1.9 (4), late updates 1.3 (2), movers 0.6 (1), coroutines 0.2 (3), animation end 0.1 (0) | in scripts: your car 5.7 (2), traffic 1.2 (2), ShapeShelf 0.8 (1), people 0.3 (0), street lights 0.2 (0), people late 0.1 (0), capybaras 0.1 (0)
-102:[PocketPet] 14:40:40 2 fps of 60, 0% uneven, slowest 667 ms, game 54 ms, draw calls 374 ms, graphics chip 0 ms, 2.31 GB used, 0.00 GB left (engine 482 of 643 MB, scripts 119 of 289 MB, graphics 0 MB, town shapes 451 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-103-  processor, ms a frame (longest): drawing 579.6 (649), updates 12.1 (93), screen shapes 3.1 (4), physics 2.7 (5), screen layout 1.8 (5), late updates 1.2 (2), movers 0.6 (2), animation end 0.1 (0), coroutines 0.1 (3) | in scripts: your car 6.5 (4), traffic 1.2 (3), ShapeShelf 0.8 (1), people 0.2 (0), capybaras 0.2 (3), street lights 0.1 (0), people late 0.1 (0)
-104:[PocketPet] 14:40:56 2 fps of 60, 0% uneven, slowest 649 ms, game 50 ms, draw calls 372 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 480 of 643 MB, scripts 119 of 289 MB, graphics 0 MB, town shapes 421 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-105-  processor, ms a frame (longest): drawing 577.2 (630), updates 8.6 (15), screen shapes 3.7 (6), physics 2.3 (6), screen layout 1.8 (2), late updates 1.2 (2), movers 0.7 (1), animation end 0.2 (0), coroutines 0.1 (2) | in scripts: your car 5.8 (1), traffic 1.1 (1), ShapeShelf 0.8 (1), people 0.3 (0), street lights 0.1 (0), people late 0.1 (0), capybaras 0.1 (0)
-106:[PocketPet] 14:41:13 1 fps of 60, 0% uneven, slowest 644 ms, game 51 ms, draw calls 375 ms, graphics chip 0 ms, 2.19 GB used, 0.00 GB left (engine 489 of 643 MB, scripts 123 of 289 MB, graphics 0 MB, town shapes 388 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-107-  processor, ms a frame (longest): drawing 523.6 (624), updates 31.4 (584), screen shapes 3.8 (8), physics 2.2 (8), screen layout 2.0 (5), coroutines 1.6 (23), late updates 1.2 (2), movers 0.8 (2), animation end 0.2 (0) | in scripts: MovesTick 22.2 (556), your car 5.7 (3), WarmTick 2.1 (49), traffic 1.1 (1), HustleTick 1.1 (14), ShapeShelf 0.8 (1), SlideTick 0.6 (11), gas stations 0.4 (6), shop fronts 0.3 (4), people 0.3 (0), main street rooms 0.2 (4), DayLight 0.2 (3)
-108:[PocketPet] 14:41:28 2 fps of 60, 0% uneven, slowest 966 ms, game 103 ms, draw calls 429 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 489 of 643 MB, scripts 131 of 289 MB, graphics 0 MB, town shapes 366 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-109-  processor, ms a frame (longest): drawing 279.5 (1136), coroutines 117.9 (433), late updates 55.3 (875), updates 21.5 (81), screen shapes 2.0 (3), screen layout 2.0 (3), movers 0.6 (1), physics 0.4 (1), animation end 0.2 (0) | in scripts: gun shine 54.2 (873), HustleTick 11.1 (23), main street rooms 4.6 (18), shop fronts 3.9 (7), WarmTick 2.8 (22), your car 1.1 (1), gas stations 1.1 (6), traffic 1.0 (1), sidewalks 0.9 (1), DayLight 0.6 (2), ShapeShelf 0.6 (1), DoorsTick 0.4 (3)
-110-wall -69.0 1.8 243.0 -56.0 4.0 243.0 7 windows
-111-wall 69.0 1.8 243.0 56.0 4.0 243.0 7 windows
-112:[PocketPet] 14:41:43 2 fps of 60, 0% uneven, slowest 468 ms, game 42 ms, draw calls 420 ms, graphics chip 0 ms, 2.07 GB used, 0.00 GB left (engine 492 of 643 MB, scripts 157 of 177 MB, graphics 0 MB, town shapes 362 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-113-  processor, ms a frame (longest): drawing 375.2 (445), late updates 24.8 (420), coroutines 16.2 (115), updates 15.6 (42), screen shapes 2.1 (5), screen layout 2.0 (5), movers 0.7 (1), physics 0.5 (1), animation end 0.2 (0) | in scripts: gun shine 23.8 (419), HustleTick 10.7 (35), main street rooms 6.3 (31), shop fronts 3.1 (17), your car 1.0 (0), traffic 1.0 (1), sidewalks 0.9 (2), ShapeShelf 0.5 (1), DoorsTick 0.4 (2), near and far town 0.3 (0), people 0.2 (0), DayLight 0.2 (1)
-114-wall -43.5 1.8 -38.0 -43.5 4.0 -25.0 5 windows
-115-wall -43.5 1.8 64.0 -43.5 4.0 51.0 5 windows
-116-wall -69.0 1.8 27.0 -56.0 4.0 27.0 10 windows
-117-wall -69.0 1.8 -11.0 -56.0 4.0 -11.0 6 windows
-118-wall -18.0 1.8 -1.0 -31.0 4.0 -1.0 10 windows
+80:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+81-Parameter name: index)
+82:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+83-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+84-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+85-  at PocketPet.KitLater.Next () [0x00022] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+86:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+87:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+88:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+89:UnityEngine.Logger:LogException(Exception, Object)
+90:UnityEngine.Debug:LogException(Exception)
+91-PocketPet.KitLater:Next()
+92-PocketPet.KitLater:Start(List`1, List`1, List`1)
+93-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+94-PocketPet.<BuildSteps>d__91:MoveNext()
+95-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+96-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
 --
-148:[PocketPet] 14:41:58 2 fps of 60, 0% uneven, slowest 524 ms, game 73 ms, draw calls 421 ms, graphics chip 0 ms, 2.15 GB used, 0.00 GB left (engine 496 of 659 MB, scripts 147 of 216 MB, graphics 0 MB, town shapes 362 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-149-  processor, ms a frame (longest): drawing 337.2 (440), coroutines 49.2 (434), late updates 36.8 (418), updates 12.0 (23), screen shapes 2.0 (3), screen layout 1.9 (5), movers 0.9 (5), physics 0.5 (2), animation end 0.2 (0) | in scripts: gun shine 35.8 (417), HustleTick 6.5 (16), shop fronts 2.7 (8), main street rooms 2.5 (11), your car 1.1 (0), traffic 1.0 (1), sidewalks 1.0 (1), ShapeShelf 0.5 (1), DoorsTick 0.4 (3), near and far town 0.3 (0), people 0.2 (0), DayLight 0.2 (1)
-150-tour boat -173,16: tied up at -171.4,16.0 yaw 0 side -1 quay 0.0 gap 4.7 over the rail
-151-tour boat -155,186: tied up at -156.7,183.5 yaw 180 side -1 quay 0.0 gap 4.7 over the rail
-152-tour boat -155,305: tied up at -156.7,305.0 yaw 180 side -1 quay 0.0 gap 4.7 over the rail
-153-tour boat -173,373: tied up at -171.4,373.0 yaw 0 side -1 quay 0.0 gap 4.7 over the rail
-154-tour boat -259,-1: tied up at -260.7,-1.0 yaw 180 side -1 quay 0.0 gap 4.7 over the rail
+109:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+110-Parameter name: index
+111-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+112-  at PocketPet.Kit.Speck (System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] t, System.Int32 i) [0x00008] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+113-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x00037] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+114-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+115-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <edae9e4ce5bb421c8cef4e294556b099>:0 
 --
-347:[PocketPet] 14:42:13 2 fps of 60, 0% uneven, slowest 490 ms, game 85 ms, draw calls 420 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 503 of 659 MB, scripts 156 of 216 MB, graphics 0 MB, town shapes 362 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-348-  processor, ms a frame (longest): drawing 360.6 (447), coroutines 66.8 (1808), late updates 42.7 (475), updates 8.3 (14), screen shapes 2.1 (3), screen layout 2.0 (3), movers 0.6 (1), physics 0.5 (2), animation end 0.2 (0) | in scripts: gun shine 41.7 (474), HustleTick 3.3 (8), shop fronts 2.0 (6), your car 1.1 (0), traffic 1.0 (1), sidewalks 1.0 (1), ShapeShelf 0.5 (1), DoorsTick 0.5 (3), near and far town 0.3 (0), people 0.2 (0), DayLight 0.2 (0), HomesTick 0.2 (0)
-349-square -60,158 to 60,226 at 0.012 112 cells, share 45, got 45
-350-square -61,-37 to 61,63 at 0.012 180 cells, share 68, got 68
-351-square 200,448 to 480,600 at 0.000 lawn 612 cells, share 16, got 16
-352-square -480,448 to -200,600 at 0.000 lawn 612 cells, share 16, got 16
-353-square 480,-600 to 600,600 at 0.000 court 2086 cells, share 1, got 1
+119:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+120-Parameter name: index)
+121:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+122-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+123-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+124-  at PocketPet.KitLater.Next () [0x00022] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+125:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+126:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+127:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+128:UnityEngine.Logger:LogException(Exception, Object)
+129:UnityEngine.Debug:LogException(Exception)
+130-PocketPet.KitLater:Next()
+131-PocketPet.KitLater:Start(List`1, List`1, List`1)
+132-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+133-PocketPet.<BuildSteps>d__91:MoveNext()
+134-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+135-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
 --
-356:[PocketPet] Amsterdam: 275 things on 83 squares
-357-[ships] PASS  amsterdam: there are boats of the kind -home  (103 of them)
-358:[PocketPet] 14:42:29 2 fps of 60, 0% uneven, slowest 783 ms, game 41 ms, draw calls 424 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 514 of 679 MB, scripts 170 of 216 MB, graphics 0 MB, town shapes 347 of 569 MB), cool, look 2, amsterdam on foot (-18379, 0, -12918)
-359-  processor, ms a frame (longest): drawing 353.7 (482), late updates 63.9 (1046), updates 37.8 (754), coroutines 16.9 (352), physics 2.3 (60), screen shapes 2.1 (3), screen layout 2.1 (5), movers 0.8 (2), animation end 0.6 (8) | in scripts: gun shine 61.1 (1041), MovesTick 20.5 (652), HustleTick 7.3 (52), ships 5.1 (51), AirportTick 3.8 (37), your car 1.2 (0), sidewalks 1.1 (1), ShapeShelf 1.1 (12), traffic 1.0 (1), ScoreTick 0.9 (6), shop fronts 0.8 (5), DayLight 0.8 (8)
-360:[PocketPet] 14:42:44 1 fps of 60, 0% uneven, slowest 969 ms, game 91 ms, draw calls 610 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 520 of 679 MB, scripts 149 of 197 MB, graphics 0 MB, town shapes 264 of 569 MB), cool, look 2, amsterdam on foot (-18388, 0, -12925)
-361-  processor, ms a frame (longest): drawing 463.7 (895), updates 88.2 (701), coroutines 69.8 (543), late updates 27.6 (593), screen shapes 2.9 (8), screen layout 2.8 (9), movers 1.1 (4), animation end 0.4 (1), physics 0.4 (1) | in scripts: AirportTick 42.7 (139), MovesTick 28.4 (651), gun shine 25.7 (591), HustleTick 7.1 (26), ships 5.8 (25), ScoreTick 3.3 (12), your car 1.6 (3), traffic 1.5 (4), ShapeShelf 1.1 (7), people 1.0 (3), sidewalks 0.9 (1), DayLight 0.9 (2)
-362-[ships] PASS  DE ZWAAN: you can stand at the foot of the gangway  (-18388.0,-12925.0)
-363-[ships] PASS  DE ZWAAN: the ground there is level with the quay  (feet 0.00, quay 0.00)
-364:[PocketPet] 14:42:59 1 fps of 60, 0% uneven, slowest 772 ms, game 56 ms, draw calls 689 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 524 of 688 MB, scripts 166 of 199 MB, graphics 0 MB, town shapes 209 of 569 MB), cool, look 2, amsterdam on foot (-18388, 0, -12925)
-365-  processor, ms a frame (longest): drawing 500.6 (701), coroutines 130.1 (746), updates 73.2 (737), screen shapes 2.6 (6), screen layout 2.2 (6), movers 1.4 (5), late updates 1.4 (4), physics 0.8 (6), animation end 0.2 (0) | in scripts: MovesTick 34.2 (714), AirportTick 26.7 (80), DayLight 1.6 (5), HustleTick 1.4 (2), your car 1.4 (3), traffic 1.2 (4), sidewalks 1.0 (1), ShapeShelf 0.7 (1), DoorsTick 0.6 (3), people 0.6 (0), near and far town 0.3 (0), HomesTick 0.2 (0)
-366-[ships] INFO  DE ZWAAN from the quay: draws 1369, triangles 764896
-367-[ships] PASS  DE ZWAAN: aboard
-368:[PocketPet] 14:43:15 1 fps of 60, 0% uneven, slowest 809 ms, game 52 ms, draw calls 165 ms, graphics chip 0 ms, 2.07 GB used, 0.00 GB left (engine 523 of 690 MB, scripts 158 of 177 MB, graphics 0 MB, town shapes 38 of 569 MB), cool, look 2, amsterdam on foot (-18386, 0, -12925)
-369-  processor, ms a frame (longest): drawing 125.1 (750), updates 40.9 (758), coroutines 29.6 (770), screen layout 2.2 (6), physics 1.7 (5), late updates 1.2 (8), movers 0.8 (4), screen shapes 0.7 (6), animation end 0.1 (0) | in scripts: AirportTick 22.5 (167), MovesTick 10.9 (740), HustleTick 1.3 (2), your car 1.1 (3), sidewalks 1.1 (1), traffic 1.1 (4), DayLight 0.7 (5), ShapeShelf 0.7 (1), people 0.6 (3), DoorsTick 0.3 (4), CombatTick 0.2 (1), Needs 0.2 (4)
-370:[PocketPet] 14:43:30 1 fps of 60, 0% uneven, slowest 720 ms, game 35 ms, draw calls 662 ms, graphics chip 0 ms, 2.07 GB used, 0.00 GB left (engine 530 of 690 MB, scripts 143 of 185 MB, graphics 0 MB, town shapes 16 of 569 MB), cool, look 2, amsterdam on foot (-18386, 0, -12925)
-371-  processor, ms a frame (longest): drawing 650.4 (697), updates 22.1 (53), screen shapes 2.3 (3), screen layout 2.1 (5), late updates 1.1 (2), movers 1.1 (2), physics 0.6 (3), animation 0.2 (2), animation end 0.1 (0) | in scripts: AirportTick 17.4 (91), DayLight 1.4 (3), HustleTick 1.3 (2), your car 1.1 (0), traffic 1.1 (1), sidewalks 0.9 (1), DoorsTick 0.8 (4), ShapeShelf 0.7 (1), people 0.5 (0), near and far town 0.3 (0), HomesTick 0.2 (1), CombatTick 0.2 (0)
-372:[PocketPet] 14:43:46 1 fps of 60, 0% uneven, slowest 749 ms, game 46 ms, draw calls 450 ms, graphics chip 0 ms, 2.07 GB used, 0.00 GB left (engine 523 of 706 MB, scripts 175 of 185 MB, graphics 0 MB, town shapes 4 of 569 MB), cool, look 2, amsterdam on foot (-18386, 0, -12925)
-373-  processor, ms a frame (longest): drawing 448.7 (1225), updates 29.5 (103), coroutines 5.8 (180), screen layout 2.1 (5), screen shapes 1.5 (5), late updates 1.3 (10), movers 1.1 (4), physics 0.9 (4), animation end 0.1 (0) | in scripts: AirportTick 18.9 (92), HustleTick 1.2 (2), DayLight 1.2 (3), traffic 1.1 (4), your car 1.1 (0), sidewalks 0.9 (1), ShapeShelf 0.6 (1), people 0.6 (3), DoorsTick 0.5 (4), gun shine 0.3 (8), near and far town 0.2 (0), HomesTick 0.2 (1)
-374-[ships] PASS  DE ZWAAN bed-under-the-window  (at 0.5,0.3,-4.2)
-375:[PocketPet] 14:44:01 1 fps of 60, 0% uneven, slowest 897 ms, game 19 ms, draw calls 3 ms, graphics chip 0 ms, 2.04 GB used, 0.00 GB left (engine 529 of 706 MB, scripts 145 of 177 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18380, 0, -12914)
-376-  processor, ms a frame (longest): updates 11.6 (64), drawing 7.2 (883), screen layout 2.0 (3), physics 1.4 (5), late updates 1.0 (8), movers 0.7 (1), animation end 0.1 (0), animation 0.1 (0), screen shapes 0.1 (3) | in scripts: HustleTick 3.8 (49), sidewalks 3.7 (48), AirportTick 3.4 (57), your car 1.0 (0), traffic 0.9 (1), ShapeShelf 0.5 (1), people 0.4 (0), CombatTick 0.2 (0), DayLight 0.2 (2), DoorsTick 0.1 (4), people late 0.1 (0), strollers 0.1 (0)
-377:[PocketPet] 14:44:16 2 fps of 60, 0% uneven, slowest 701 ms, game 18 ms, draw calls 651 ms, graphics chip 0 ms, 2.05 GB used, 0.00 GB left (engine 529 of 706 MB, scripts 147 of 177 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18380, 0, -12914)
-378-  processor, ms a frame (longest): drawing 650.7 (683), updates 7.3 (9), screen shapes 2.3 (3), screen layout 2.0 (3), late updates 0.9 (1), movers 0.9 (1), physics 0.5 (2), animation end 0.1 (0), animation 0.1 (0) | in scripts: AirportTick 1.3 (1), your car 1.1 (0), traffic 1.0 (1), DoorsTick 0.6 (3), people 0.5 (0), HustleTick 0.5 (1), ShapeShelf 0.4 (1), DayLight 0.3 (1), near and far town 0.3 (0), CombatTick 0.2 (0), HomesTick 0.2 (0), people late 0.1 (0)
-379-[ships] INFO  bed-under-the-window: draws 381, triangles 414189, 2.04 GB
-380-[ships] PASS  DE ZWAAN sofa-by-the-stove  (at 0.3,0.3,0.8)
-381:[PocketPet] 14:44:31 2 fps of 60, 0% uneven, slowest 715 ms, game 18 ms, draw calls 74 ms, graphics chip 0 ms, 2.08 GB used, 0.00 GB left (engine 530 of 706 MB, scripts 137 of 168 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18379, 0, -12919)
-382-  processor, ms a frame (longest): drawing 76.3 (689), updates 6.4 (12), screen layout 2.2 (6), coroutines 1.0 (146), late updates 0.9 (8), movers 0.8 (2), physics 0.6 (6), screen shapes 0.3 (3), animation end 0.1 (0) | in scripts: AirportTick 1.3 (2), your car 1.0 (0), traffic 1.0 (1), people 0.5 (0), HustleTick 0.4 (4), ShapeShelf 0.4 (1), sidewalks 0.3 (4), CombatTick 0.2 (1), DoorsTick 0.2 (3), people late 0.1 (3), DayLight 0.1 (1), strollers 0.1 (0)
-383:[PocketPet] 14:44:47 2 fps of 60, 0% uneven, slowest 632 ms, game 18 ms, draw calls 571 ms, graphics chip 0 ms, 2.08 GB used, 0.00 GB left (engine 530 of 706 MB, scripts 139 of 168 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18379, 0, -12919)
-384-  processor, ms a frame (longest): drawing 574.6 (615), updates 8.0 (15), screen shapes 2.2 (3), screen layout 1.9 (2), late updates 0.9 (1), movers 0.9 (2), physics 0.5 (1), animation end 0.2 (0), animation 0.1 (0) | in scripts: HustleTick 1.2 (2), AirportTick 1.2 (1), your car 1.1 (0), traffic 1.0 (1), sidewalks 0.8 (2), DoorsTick 0.6 (3), people 0.5 (0), ShapeShelf 0.4 (1), near and far town 0.3 (0), DayLight 0.3 (1), CombatTick 0.2 (0), HomesTick 0.2 (0)
-385-[ships] INFO  sofa-by-the-stove: draws 1563, triangles 1106886, 2.08 GB
-386-[ships] PASS  DE ZWAAN kitchen  (at -0.6,0.3,-1.6)
-387:[PocketPet] 14:45:02 2 fps of 60, 0% uneven, slowest 839 ms, game 20 ms, draw calls 118 ms, graphics chip 0 ms, 2.04 GB used, 0.00 GB left (engine 529 of 706 MB, scripts 144 of 168 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18378, 0, -12916)
-388-  processor, ms a frame (longest): drawing 128.1 (823), updates 7.0 (15), screen layout 2.0 (3), late updates 0.8 (1), movers 0.8 (1), screen shapes 0.5 (3), physics 0.5 (5), coroutines 0.3 (31), animation end 0.1 (0) | in scripts: HustleTick 1.2 (6), AirportTick 1.2 (2), sidewalks 1.1 (6), your car 1.0 (0), traffic 0.9 (1), people 0.4 (0), ShapeShelf 0.4 (1), DoorsTick 0.2 (4), CombatTick 0.2 (0), DayLight 0.1 (1), people late 0.1 (0), strollers 0.1 (0)
-389-[ships] INFO  kitchen: draws 413, triangles 436056, 2.04 GB
-390:[PocketPet] 14:45:17 60 fps of 60, 0% uneven, slowest 634 ms, game 18 ms, draw calls 67 ms, graphics chip 0 ms, 2.02 GB used, 0.00 GB left (engine 529 of 706 MB, scripts 140 of 168 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18379, 0, -12922)
-391-  processor, ms a frame (longest): drawing 59.5 (616), updates 7.5 (24), screen layout 2.1 (3), coroutines 1.2 (219), late updates 0.9 (9), movers 0.8 (1), physics 0.6 (4), screen shapes 0.3 (3), animation end 0.1 (0) | in scripts: AirportTick 1.3 (2), HustleTick 1.2 (7), sidewalks 1.1 (7), your car 1.0 (0), traffic 0.9 (1), people 0.5 (0), ShapeShelf 0.4 (1), sidewalk people 0.3 (18), CombatTick 0.2 (0), DoorsTick 0.2 (5), DayLight 0.1 (1), people late 0.1 (0)
-392-[ships] PASS  DE ZWAAN: back on the quay  (height 0.00)
-393-[ships] INFO  longest step putting things up: 21.4 ms, rooms of DE ZWAAN
-394-[ships] INFO  steps over 15 ms: 21.4 rooms part 1
-395:[PocketPet] 14:45:33 1 fps of 60, 0% uneven, slowest 906 ms, game 21 ms, draw calls 14 ms, graphics chip 0 ms, 2.05 GB used, 0.00 GB left (engine 530 of 706 MB, scripts 169 of 187 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17668, 0, -12963)
-396-  processor, ms a frame (longest): drawing 15.1 (865), coroutines 11.7 (2628), updates 9.2 (590), late updates 2.3 (391), screen layout 2.1 (6), movers 0.7 (5), physics 0.5 (4), animation end 0.2 (4), screen shapes 0.1 (5) | in scripts: AirportTick 2.1 (89), MovesTick 1.8 (582), gun shine 1.3 (387), your car 1.0 (3), traffic 1.0 (2), HustleTick 0.6 (23), ships 0.5 (22), ShapeShelf 0.5 (11), people 0.4 (0), sidewalk people 0.2 (20), DayLight 0.2 (6), CombatTick 0.2 (3)
-397:[PocketPet] 14:45:48 2 fps of 60, 0% uneven, slowest 672 ms, game 58 ms, draw calls 574 ms, graphics chip 0 ms, 2.09 GB used, 0.00 GB left (engine 525 of 706 MB, scripts 164 of 184 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17661, 0, -12972)
-398-  processor, ms a frame (longest): drawing 434.2 (580), coroutines 85.6 (573), updates 61.8 (662), screen layout 2.8 (8), screen shapes 2.7 (6), movers 1.5 (8), late updates 1.4 (5), physics 0.7 (4), animation end 0.2 (1) | in scripts: AirportTick 27.0 (79), MovesTick 24.0 (621), your car 1.6 (3), DayLight 1.2 (2), traffic 1.2 (2), DoorsTick 0.9 (5), ShapeShelf 0.8 (4), HustleTick 0.6 (4), people 0.5 (0), near and far town 0.3 (0), ships 0.3 (4), CombatTick 0.2 (3)
-399-[ships] PASS  NOORDERLICHT: you can stand at the foot of the gangway  (-17661.0,-12972.0)
-400-[ships] PASS  NOORDERLICHT: the ground there is level with the quay  (feet 0.00, quay 0.00)
-401-[ships] INFO  NOORDERLICHT from the quay: draws 1364, triangles 734298
-402-[ships] PASS  NOORDERLICHT: aboard
-403:[PocketPet] 14:46:03 8 fps of 60, 0% uneven, slowest 620 ms, game 45 ms, draw calls 158 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 533 of 722 MB, scripts 153 of 189 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17661, 0, -12970)
-404-  processor, ms a frame (longest): drawing 128.4 (600), updates 41.3 (593), coroutines 14.7 (541), screen layout 2.2 (7), physics 1.5 (11), late updates 1.3 (8), movers 1.0 (6), screen shapes 0.8 (5), animation end 0.1 (0) | in scripts: AirportTick 20.5 (96), MovesTick 15.2 (579), your car 1.1 (3), traffic 1.1 (5), ShapeShelf 0.8 (4), DayLight 0.5 (3), people 0.4 (1), HustleTick 0.3 (3), DoorsTick 0.2 (4), CombatTick 0.2 (0), people late 0.1 (0), near and far town 0.1 (0)
-405:[PocketPet] 14:46:19 2 fps of 60, 0% uneven, slowest 610 ms, game 27 ms, draw calls 540 ms, graphics chip 0 ms, 2.15 GB used, 0.00 GB left (engine 532 of 722 MB, scripts 149 of 190 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17661, 0, -12970)
-406-  processor, ms a frame (longest): drawing 536.9 (594), updates 13.2 (74), screen shapes 2.4 (5), screen layout 2.0 (3), late updates 1.2 (2), movers 0.9 (1), physics 0.6 (3), animation end 0.1 (0), animation 0.1 (0) | in scripts: AirportTick 5.8 (68), your car 1.1 (0), traffic 1.0 (2), DayLight 1.0 (2), ShapeShelf 0.7 (1), DoorsTick 0.6 (4), people 0.5 (0), HustleTick 0.4 (1), near and far town 0.3 (0), HomesTick 0.2 (1), CombatTick 0.2 (0), people late 0.1 (0)
-407:[PocketPet] 14:46:34 60 fps of 60, 0% uneven, slowest 576 ms, game 13 ms, draw calls 33 ms, graphics chip 0 ms, 2.14 GB used, 0.00 GB left (engine 532 of 722 MB, scripts 159 of 191 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17663, 0, -12963)
-408-  processor, ms a frame (longest): drawing 30.8 (558), updates 6.4 (42), screen layout 2.0 (4), late updates 1.1 (8), movers 0.7 (2), coroutines 0.5 (155), physics 0.5 (4), screen shapes 0.2 (3), animation end 0.1 (0) | in scripts: AirportTick 1.7 (37), your car 1.0 (0), traffic 0.9 (2), ShapeShelf 0.7 (1), people 0.4 (0), HustleTick 0.2 (15), DayLight 0.2 (4), CombatTick 0.2 (0), DoorsTick 0.1 (4), people late 0.1 (0), ships 0.1 (15), strollers 0.1 (0)
-409-[ships] PASS  NOORDERLICHT bed-under-the-window  (at 0.5,0.3,-4.2)
-410:[PocketPet] 14:46:49 2 fps of 60, 0% uneven, slowest 692 ms, game 12 ms, draw calls 31 ms, graphics chip 0 ms, 2.12 GB used, 0.00 GB left (engine 533 of 722 MB, scripts 153 of 189 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17672, 0, -12964)
-411-  processor, ms a frame (longest): drawing 36.9 (676), updates 6.0 (20), screen layout 2.0 (3), late updates 1.2 (23), movers 0.7 (2), physics 0.4 (1), screen shapes 0.2 (3), animation end 0.1 (0), animation 0.1 (0) | in scripts: AirportTick 1.3 (10), your car 1.0 (0), traffic 0.9 (1), ShapeShelf 0.7 (1), people 0.4 (0), HustleTick 0.3 (14), ships 0.2 (14), CombatTick 0.2 (3), DoorsTick 0.1 (4), DayLight 0.1 (1), people late 0.1 (0), gun shine 0.1 (21)
-412-[ships] INFO  bed-under-the-window: draws 298, triangles 422251, 2.12 GB
-413:[PocketPet] 14:47:04 60 fps of 60, 0% uneven, slowest 608 ms, game 17 ms, draw calls 88 ms, graphics chip 0 ms, 2.12 GB used, 0.00 GB left (engine 532 of 722 MB, scripts 159 of 189 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17667, 0, -12963)
-414-  processor, ms a frame (longest): drawing 79.0 (592), updates 6.3 (13), screen layout 2.3 (5), late updates 0.9 (8), movers 0.8 (2), coroutines 0.6 (91), physics 0.5 (3), screen shapes 0.4 (3), animation end 0.1 (0) | in scripts: AirportTick 1.4 (2), your car 1.0 (0), traffic 1.0 (1), ShapeShelf 0.5 (1), people 0.4 (0), HustleTick 0.2 (1), DoorsTick 0.2 (4), CombatTick 0.2 (0), DayLight 0.2 (1), people late 0.1 (0), strollers 0.1 (0), ScoreTick 0.1 (0)
-415-[ships] PASS  NOORDERLICHT sofa-by-the-stove  (at 0.3,0.3,0.7)
-416:[PocketPet] 14:47:19 2 fps of 60, 0% uneven, slowest 586 ms, game 17 ms, draw calls 375 ms, graphics chip 0 ms, 2.15 GB used, 0.00 GB left (engine 533 of 722 MB, scripts 161 of 190 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17667, 0, -12963)
-417-  processor, ms a frame (longest): drawing 421.6 (566), updates 7.1 (13), screen layout 2.1 (3), screen shapes 2.1 (4), late updates 0.9 (1), movers 0.9 (1), physics 0.5 (1), animation end 0.1 (0), animation 0.1 (0) | in scripts: AirportTick 1.4 (4), your car 1.1 (0), traffic 1.0 (1), DoorsTick 0.5 (4), ShapeShelf 0.5 (1), people 0.4 (0), HustleTick 0.4 (1), DayLight 0.2 (1), near and far town 0.2 (0), CombatTick 0.2 (0), HomesTick 0.1 (0), people late 0.1 (0)
-418-[ships] INFO  sofa-by-the-stove: draws 1219, triangles 835578, 2.15 GB
-419-[ships] PASS  NOORDERLICHT kitchen  (at -0.6,0.3,-1.7)
-420:[PocketPet] 14:47:34 2 fps of 60, 0% uneven, slowest 630 ms, game 18 ms, draw calls 111 ms, graphics chip 0 ms, 2.13 GB used, 0.00 GB left (engine 533 of 722 MB, scripts 151 of 190 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17670, 0, -12962)
-421-  processor, ms a frame (longest): drawing 117.1 (615), updates 6.1 (11), screen layout 2.0 (3), late updates 0.8 (1), movers 0.8 (1), screen shapes 0.5 (3), physics 0.5 (4), coroutines 0.5 (50), animation end 0.1 (0) | in scripts: AirportTick 1.3 (4), your car 1.0 (0), traffic 1.0 (1), ShapeShelf 0.4 (1), people 0.4 (0), DoorsTick 0.2 (4), HustleTick 0.2 (0), DayLight 0.2 (1), CombatTick 0.1 (0), people late 0.1 (0), strollers 0.1 (0), near and far town 0.1 (0)
-422:[PocketPet] 14:47:49 1 fps of 60, 0% uneven, slowest 623 ms, game 17 ms, draw calls 571 ms, graphics chip 0 ms, 2.12 GB used, 0.00 GB left (engine 538 of 722 MB, scripts 152 of 190 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17670, 0, -12962)
-423-  processor, ms a frame (longest): drawing 572.7 (601), updates 7.6 (11), screen shapes 2.3 (4), screen layout 2.0 (3), late updates 0.9 (1), movers 0.9 (1), physics 0.6 (2), animation end 0.1 (0), animation 0.1 (0) | in scripts: AirportTick 1.3 (2), your car 1.1 (0), traffic 1.0 (1), DoorsTick 0.8 (4), ShapeShelf 0.4 (1), people 0.4 (0), HustleTick 0.4 (0), DayLight 0.3 (1), near and far town 0.3 (0), HomesTick 0.2 (0), CombatTick 0.2 (0), people late 0.1 (0)
-424-[ships] INFO  kitchen: draws 295, triangles 380050, 2.12 GB
-425-[ships] PASS  NOORDERLICHT sun-lounger  (at -1.3,3.1,-3.7)
-426:[PocketPet] 14:48:04 1 fps of 60, 0% uneven, slowest 733 ms, game 14 ms, draw calls 20 ms, graphics chip 0 ms, 2.09 GB used, 0.00 GB left (engine 533 of 722 MB, scripts 151 of 190 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17672, 0, -12962)
-427-  processor, ms a frame (longest): drawing 20.8 (712), updates 5.9 (12), screen layout 2.2 (3), late updates 0.9 (9), movers 0.7 (2), coroutines 0.6 (245), physics 0.4 (4), screen shapes 0.1 (3), animation end 0.1 (0) | in scripts: AirportTick 1.3 (2), your car 1.0 (0), traffic 1.0 (4), ShapeShelf 0.4 (1), people 0.4 (0), CombatTick 0.2 (3), HustleTick 0.2 (3), DayLight 0.1 (3), DoorsTick 0.1 (4), people late 0.1 (0), gun shine 0.1 (8), strollers 0.1 (0)
-428:[PocketPet] 14:48:19 1 fps of 60, 0% uneven, slowest 697 ms, game 18 ms, draw calls 638 ms, graphics chip 0 ms, 2.09 GB used, 0.00 GB left (engine 533 of 722 MB, scripts 152 of 190 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17672, 0, -12962)
-429-  processor, ms a frame (longest): drawing 640.3 (682), updates 7.8 (15), screen shapes 2.4 (3), screen layout 2.1 (3), late updates 0.9 (1), movers 0.8 (1), physics 0.5 (1), animation end 0.1 (0), animation 0.1 (0) | in scripts: AirportTick 1.3 (2), your car 1.2 (0), traffic 1.0 (1), DoorsTick 0.6 (4), ShapeShelf 0.5 (1), people 0.5 (0), HustleTick 0.4 (1), DayLight 0.3 (1), near and far town 0.3 (0), HomesTick 0.2 (0), CombatTick 0.2 (0), people late 0.1 (0)
-430-[ships] INFO  sun-lounger: draws 448, triangles 625937, 2.09 GB
-431:[PocketPet] 14:48:34 60 fps of 60, 0% uneven, slowest 740 ms, game 12 ms, draw calls 5 ms, graphics chip 0 ms, 2.07 GB used, 0.00 GB left (engine 532 of 722 MB, scripts 157 of 190 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-17661, 0, -12968)
-432-  processor, ms a frame (longest): updates 5.5 (10), drawing 2.3 (650), screen layout 1.9 (3), late updates 0.8 (8), movers 0.7 (2), coroutines 0.6 (449), physics 0.4 (4), animation end 0.1 (0), animation 0.1 (0) | in scripts: AirportTick 1.2 (2), your car 1.0 (0), traffic 0.9 (1), ShapeShelf 0.4 (1), people 0.3 (0), CombatTick 0.1 (0), HustleTick 0.1 (0), DayLight 0.1 (2), people late 0.1 (0), DoorsTick 0.1 (3), strollers 0.1 (0), ScoreTick 0.1 (0)
-433-[ships] PASS  NOORDERLICHT: back on the quay  (height 0.00)
-434-[ships] INFO  longest step putting things up: 1.5 ms, deck things of STILLE WATER
-435-[ships] PASS  amsterdam: there are boats of the kind -tour  (18 of them)
-436:[PocketPet] 14:48:50 1 fps of 60, 0% uneven, slowest 935 ms, game 94 ms, draw calls 22 ms, graphics chip 0 ms, 2.29 GB used, 0.00 GB left (engine 544 of 722 MB, scripts 144 of 192 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18180, 0, -12593)
-437-  processor, ms a frame (longest): coroutines 103.6 (3141), drawing 35.8 (821), updates 29.2 (949), screen layout 2.2 (9), late updates 1.4 (34), movers 0.8 (4), physics 0.5 (4), screen shapes 0.4 (6), animation end 0.2 (1) | in scripts: AirportTick 25.7 (939), your car 1.0 (0), traffic 1.0 (1), ShapeShelf 0.6 (11), people 0.4 (0), HustleTick 0.3 (9), DoorsTick 0.2 (4), ships 0.2 (9), DayLight 0.2 (2), CombatTick 0.2 (0), people late 0.1 (0), ScoreTick 0.1 (1)
-438:[PocketPet] 14:49:05 1 fps of 60, 0% uneven, slowest 991 ms, game 278 ms, draw calls 859 ms, graphics chip 0 ms, 2.17 GB used, 0.00 GB left (engine 536 of 722 MB, scripts 165 of 192 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18180, 0, -12593)
-439-  processor, ms a frame (longest): drawing 579.6 (882), coroutines 161.0 (954), updates 139.2 (885), screen shapes 2.5 (6), late updates 2.4 (12), screen layout 2.1 (8), movers 1.5 (5), animation end 0.8 (3), physics 0.7 (3) | in scripts: MovesTick 101.3 (871), AirportTick 21.4 (84), your car 1.2 (2), traffic 1.0 (1), DayLight 1.0 (2), people 1.0 (0), HustleTick 0.8 (7), ShapeShelf 0.8 (2), people late 0.7 (3), DoorsTick 0.7 (3), ships 0.4 (6), HomesTick 0.3 (0)
-440-[ships] PASS  OLD FAITHFUL: you can stand at the foot of the gangway  (-18180.0,-12592.5)
-441-[ships] PASS  OLD FAITHFUL: the ground there is level with the quay  (feet 0.00, quay 0.00)
-442:[PocketPet] 14:49:20 1 fps of 60, 0% uneven, slowest 994 ms, game 45 ms, draw calls 860 ms, graphics chip 0 ms, 2.25 GB used, 0.00 GB left (engine 540 of 722 MB, scripts 173 of 193 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18180, 0, -12593)
-443-  processor, ms a frame (longest): drawing 644.5 (902), coroutines 153.9 (952), updates 81.2 (879), screen shapes 2.7 (6), screen layout 2.5 (6), late updates 1.8 (5), movers 1.3 (2), physics 0.8 (5), animation end 0.5 (3) | in scripts: MovesTick 51.0 (865), AirportTick 23.0 (71), your car 1.1 (0), traffic 1.0 (1), DayLight 1.0 (2), ShapeShelf 0.9 (4), people 0.9 (0), DoorsTick 0.9 (4), HomesTick 0.5 (1), HustleTick 0.4 (0), people late 0.3 (0), near and far town 0.3 (0)
-444-[ships] INFO  OLD FAITHFUL from the quay: draws 2226, triangles 1252496
-445-[ships] PASS  OLD FAITHFUL: aboard
-446:[PocketPet] 14:49:36 1 fps of 60, 0% uneven, slowest 929 ms, game 48 ms, draw calls 174 ms, graphics chip 0 ms, 2.25 GB used, 0.00 GB left (engine 542 of 722 MB, scripts 170 of 188 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18178, 0, -12593)
-447-  processor, ms a frame (longest): drawing 164.7 (878), updates 36.9 (937), screen layout 2.0 (7), physics 1.6 (6), late updates 1.5 (8), coroutines 1.2 (9), movers 1.1 (3), screen shapes 0.6 (5), animation end 0.3 (1) | in scripts: AirportTick 16.6 (53), MovesTick 13.6 (907), your car 1.1 (0), traffic 1.0 (2), people 0.8 (0), ShapeShelf 0.7 (4), DayLight 0.5 (3), DoorsTick 0.3 (4), CombatTick 0.3 (3), people late 0.2 (0), strollers 0.2 (0), HustleTick 0.2 (0)
-448:[PocketPet] 14:49:51 1 fps of 60, 0% uneven, slowest 926 ms, game 40 ms, draw calls 828 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 543 of 722 MB, scripts 147 of 191 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18178, 0, -12593)
-449-  processor, ms a frame (longest): drawing 819.6 (898), updates 26.2 (68), screen shapes 2.5 (6), screen layout 2.4 (6), late updates 1.5 (2), movers 1.4 (4), physics 0.5 (1), animation end 0.4 (1), animation 0.2 (0) | in scripts: AirportTick 16.7 (54), DayLight 1.5 (3), traffic 1.3 (4), your car 1.1 (1), people 1.0 (0), DoorsTick 0.8 (4), ShapeShelf 0.7 (1), HomesTick 0.5 (1), HustleTick 0.4 (0), people late 0.3 (0), near and far town 0.3 (0), strollers 0.2 (0)
-450:[PocketPet] 14:50:06 1 fps of 60, 0% uneven, slowest 903 ms, game 37 ms, draw calls 836 ms, graphics chip 0 ms, 2.27 GB used, 0.00 GB left (engine 544 of 722 MB, scripts 152 of 191 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18178, 0, -12593)
-451-  processor, ms a frame (longest): drawing 822.6 (861), updates 23.9 (53), screen shapes 2.7 (6), screen layout 2.0 (3), late updates 1.6 (5), movers 1.5 (4), physics 0.5 (1), animation end 0.4 (0), animation 0.2 (0) | in scripts: AirportTick 14.9 (44), DayLight 1.4 (2), your car 1.1 (0), traffic 1.1 (2), people 1.0 (1), DoorsTick 0.9 (4), ShapeShelf 0.9 (4), HomesTick 0.4 (2), HustleTick 0.4 (0), near and far town 0.3 (0), people late 0.3 (0), strollers 0.2 (0)
-452-[ships] PASS  OLD FAITHFUL stern  (at 0.3,0.9,-7.6)
-453:[PocketPet] 14:50:22 1 fps of 60, 0% uneven, slowest 936 ms, game 14 ms, draw calls 33 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 545 of 722 MB, scripts 154 of 191 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18171, 0, -12592)
-454-  processor, ms a frame (longest): drawing 38.5 (1006), updates 7.3 (42), screen layout 2.0 (3), late updates 1.3 (9), movers 1.0 (3), physics 0.5 (5), coroutines 0.3 (68), animation end 0.2 (0), screen shapes 0.1 (3) | in scripts: AirportTick 1.9 (36), your car 1.0 (0), traffic 0.9 (4), people 0.8 (0), ShapeShelf 0.7 (1), strollers 0.2 (0), CombatTick 0.2 (0), people late 0.2 (0), DayLight 0.2 (2), DoorsTick 0.1 (4), HustleTick 0.1 (0), gun shine 0.1 (8)
-455:[PocketPet] 14:50:38 1 fps of 60, 0% uneven, slowest 924 ms, game 22 ms, draw calls 850 ms, graphics chip 0 ms, 2.27 GB used, 0.00 GB left (engine 545 of 722 MB, scripts 156 of 191 MB, graphics 0 MB, town shapes 3 of 569 MB), cool, look 2, amsterdam on foot (-18171, 0, -12592)
-456-  processor, ms a frame (longest): drawing 856.3 (909), updates 9.3 (13), screen shapes 2.4 (3), screen layout 2.1 (3), movers 1.2 (2), late updates 1.2 (2), physics 0.6 (3), animation end 0.3 (0), animation 0.2 (0) | in scripts: AirportTick 1.5 (2), your car 1.1 (0), people 1.0 (0), traffic 1.0 (1), DoorsTick 0.8 (4), ShapeShelf 0.4 (1), HustleTick 0.4 (0), DayLight 0.3 (1), HomesTick 0.3 (0), near and far town 0.3 (0), people late 0.3 (0), strollers 0.2 (0)
+148:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+149-Parameter name: index
+150-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+151-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+152-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x00024] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+153-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+154-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+--
+157:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+158-Parameter name: index)
+159:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+160-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+161-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+162-  at PocketPet.KitLater.Next () [0x00022] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+163:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+164:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+165:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+166:UnityEngine.Logger:LogException(Exception, Object)
+167:UnityEngine.Debug:LogException(Exception)
+168-PocketPet.KitLater:Next()
+169-PocketPet.KitLater:Start(List`1, List`1, List`1)
+170-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+171-PocketPet.<BuildSteps>d__91:MoveNext()
+172-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+173-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+186:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+187-Parameter name: index
+188-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+189-  at PocketPet.Kit.Speck (System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] t, System.Int32 i) [0x00008] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+190-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x00037] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+191-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+192-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+--
+196:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+197-Parameter name: index)
+198:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+199-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+200-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+201-  at PocketPet.KitLater.Next () [0x00022] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+202:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+203:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+204:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+205:UnityEngine.Logger:LogException(Exception, Object)
+206:UnityEngine.Debug:LogException(Exception)
+207-PocketPet.KitLater:Next()
+208-PocketPet.KitLater:Start(List`1, List`1, List`1)
+209-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+210-PocketPet.<BuildSteps>d__91:MoveNext()
+211-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+212-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+225:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+226-Parameter name: index
+227-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+228-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x000ff] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+229-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+230-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+231-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+--
+234:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+235-Parameter name: index)
+236:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+237-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+238-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+239-  at PocketPet.KitLater.Next () [0x00022] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+240:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+241:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+242:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+243:UnityEngine.Logger:LogException(Exception, Object)
+244:UnityEngine.Debug:LogException(Exception)
+245-PocketPet.KitLater:Next()
+246-PocketPet.KitLater:Start(List`1, List`1, List`1)
+247-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+248-PocketPet.<BuildSteps>d__91:MoveNext()
+249-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+250-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+263:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+264-Parameter name: index
+265-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+266-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+267-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x00024] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+268-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+269-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+--
+272:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+273-Parameter name: index)
+274:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+275-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+276-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+277-  at PocketPet.KitLater.Next () [0x00022] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+278:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+279:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+280:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+281:UnityEngine.Logger:LogException(Exception, Object)
+282:UnityEngine.Debug:LogException(Exception)
+283-PocketPet.KitLater:Next()
+284-PocketPet.KitLater:Start(List`1, List`1, List`1)
+285-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+286-PocketPet.<BuildSteps>d__91:MoveNext()
+287-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+288-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+301:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+302-Parameter name: index
+303-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+304-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x00207] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+305-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+306-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+307-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <edae9e4ce5bb421c8cef4e294556b099>:0 
+--
+310:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+311-Parameter name: index)
+312:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
