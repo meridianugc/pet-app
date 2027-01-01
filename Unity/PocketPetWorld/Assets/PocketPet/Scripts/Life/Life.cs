@@ -357,8 +357,8 @@ namespace PocketPet
 
         public PerfLog Perf { get; private set; }
 
-        /// How far small things and shadows reach once the suit is high up, against what they do on the ground.
-        public static float HighSmall = 0.7f, HighShade = 0.6f;
+        /// How far things of 5 to 11 m show once the suit is high up, against what they do on the ground.
+        public static float HighSmall = 0.7f;
 
         void DayLight()
         {
@@ -373,7 +373,7 @@ namespace PocketPet
             if (sharpPin > 0) Lighting.DrawAt(sharpPin); else if (Shooting) Lighting.DrawAt(1); else Lighting.Sharp(tier);
             // A slower look only means fewer dots to draw. Grass and small things stay as they are, except on a 6 GB phone; shadows get as many dots as the picture can show (SmallDots).
             if (!PerfLog.OlderPhone && OnlyShots != "viewsolder") tier = 0; else tier = Mathf.Min(tier, 1);
-            bool west = Abroad.Here != null && Abroad.Here == Abroad.Coast; float high = suitOn && !InMine ? Mathf.InverseLerp(25, 50, Rig.Cam.transform.position.y) : 0; Reach.High = Mathf.Lerp(1, HighSmall, high); Lighting.SetReach(Mathf.Lerp(1, HighShade, high) * (works != null ? 120 : WarLight.On ? 40 : room ? 24 : Mathf.Clamp(70 + (Rig.Cam.transform.position.y - (west ? West.TownY : 0)) * 2.2f, 80, 190) * (west ? Mathf.Lerp(0.6f, 1, day * 3) : 1)), tier);   // the West's streets lie at TownY, home's at 0
+            bool west = Abroad.Here != null && Abroad.Here == Abroad.Coast; float high = suitOn && !InMine ? Mathf.InverseLerp(25, 50, Rig.Cam.transform.position.y) : 0; Reach.High = Mathf.Lerp(1, HighSmall, high); Lighting.SetReach(works != null ? 120 : WarLight.On ? 40 : room ? 24 : Mathf.Clamp(70 + (Rig.Cam.transform.position.y - (west ? West.TownY : 0)) * 2.2f, 80, 190) * (west ? Mathf.Lerp(0.6f, 1, day * 3) : 1), tier);   // the West's streets lie at TownY, home's at 0
             Lighting.SliceFor(FlyRoom(), suitOn ? 10 : 24);
             Reach.Cabin = Vessel.Here != null && !Vessel.Here.House && !CabinFull && Rig.Cam.fieldOfView > 30 && Vessel.Under(Rig.Cam.transform.position) ? 0.6f : 1;
             Reach.Apply(Rig.Cam, tier);

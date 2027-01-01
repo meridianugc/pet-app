@@ -169,6 +169,7 @@ namespace PocketPet
             {
                 var was = f.Pos; ground = SuitFloor(was, out bool wet, out suitOnDeck); suitAfloat = wet; float high = was.y - ground;
                 float cool = Mathf.Clamp01(Weather.Rain * 0.4f + Mathf.InverseLerp(250, 800, was.y) * 0.4f + (wet ? Mathf.InverseLerp(7, 2, high) * 0.9f : 0)); if (OverStorm) cool = 0.45f; else if (SuitNow.Snow && InMine) { f.Warm = SuitNow.Warm * (Tunnels ? 1 : 0.6f); if (!Tunnels) cool = 0.3f; } else if (SuitNow.Snow) { bool sand = Dunes.OnSand(was), snow = Mtn.In(was.x, was.z) && Mtn.Snowy(was) || Mtn.In(was.x, was.z) && was.y > 180; f.Warm = SuitNow.Warm * (sand ? 1.7f : snow ? 0.45f : 1); if (!sand) cool = Mathf.Min(1, cool + (snow ? 0.45f : 0.12f)); }
+                if (Time.time < suitSlipTill && h.Up && f.Now == SuitFlight.Way.Hover && !f.Locked) { h.Stick = Vector2.zero; h.Rim = false; f.Vel.x = suitSlip.x * 5; f.Vel.z = suitSlip.z * 5; }
                 f.Step(s, h, ground, wet, cool);
                 if (f.Landed) { f.Landed = false; SuitDown(f.Sink, wet); }
                 if (f.Now == SuitFlight.Way.Stand)
@@ -209,6 +210,8 @@ namespace PocketPet
             SuitKnock(f.Hit(was + n * 0.1f, n), was + Vector3.up * 1.3f - n * 0.6f); return true;
         }
 
+        Vector3 suitSlip; float suitSlipTill;        // on the way out from under a ledge, and until when
+
         /// Walls: slide along them when slow, get thrown back when fast.
         void SuitBump(Vector3 was, float ground)
         {
@@ -220,10 +223,10 @@ namespace PocketPet
             if (hy && !hx && !hz && f.Vel.y < 0) { f.Pos = new Vector3(to.x, was.y, to.z); if (f.Now == SuitFlight.Way.Cruise) { if (f.Vel.y < -10) f.Brake(f.Vel * 0.15f); else SuitKnock(f.Hit(f.Pos, Vector3.up), f.Pos); } else f.Vel.y = Mathf.Max(f.Vel.y, -3); return; }
             // Up against a cornice or the underside of a bridge: going up slides you out from beneath it, if there's open air close by.
             if (hy && f.Vel.y > 0 && suitUpNow && !InMine && f.Now == SuitFlight.Way.Hover && !f.Locked)
-                for (float r = 1; r < 4.1f; r++) for (int k = 0; k < 8; k++)
+                for (float r = 1; r < 6.1f; r++) for (int k = 0; k < 8; k++)
                 {
                     var d = Quaternion.Euler(0, k * 45, 0) * Vector3.forward; if (SuitSolid(was + d * r, ground, deck) || SuitSolid(was + d * r + Vector3.up * 2.2f, ground, deck) || SuitSolid(was + d * r * 0.5f, ground, deck)) continue;
-                    f.Pos = was + d * 0.1f; if (SuitSolid(f.Pos, ground, deck)) f.Pos = was; f.Vel = new Vector3(d.x * 3, 1, d.z * 3); return;
+                    f.Pos = was + d * 0.1f; if (SuitSolid(f.Pos, ground, deck)) f.Pos = was; f.Vel = new Vector3(d.x * 5, 1, d.z * 5); suitSlip = d; suitSlipTill = Time.time + 0.25f + r * 0.1f; return;
                 }
             var n = new Vector3(hx ? -Mathf.Sign(to.x - was.x) : 0, hy ? -Mathf.Sign(to.y - was.y) : 0, hz ? -Mathf.Sign(to.z - was.z) : 0); if (n == Vector3.zero) n = -f.Vel; n.Normalize();
             var back = new Vector3(hx || !hz && !hy ? was.x : to.x, hy ? was.y : to.y, hz || !hx && !hy ? was.z : to.z); if (SuitSolid(back, ground, deck)) back = was;
