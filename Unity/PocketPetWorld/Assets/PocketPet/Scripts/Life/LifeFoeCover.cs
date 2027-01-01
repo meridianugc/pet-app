@@ -16,6 +16,7 @@ namespace PocketPet
         bool FoeCover(Foe f, Vector3 me, float d, Arms.Gun gun, float dt, bool sees, out Vector3 move, out float speed, out Vector3 face, out bool mayFire)
         {
             move = Vector3.zero; speed = 0; mayFire = true; face = Flat(me - f.Pos);
+            if (f.Searching) return false;
             if (f.March && FoeMarch(f, d, dt, out move, out speed, ref face, out mayFire)) return true;
             if (!FightMap.Inside(f.Pos)) { f.HasHide = f.Rush = false; f.Phase = 0; return false; }
             float now = Time.time;
@@ -79,8 +80,9 @@ namespace PocketPet
         {
             float ideal = f.Closer ? 9 : Mathf.Clamp(gun.Range * 0.6f, 8, 17), best = float.MaxValue;
             var p = Flat(f.Pos); me = Flat(me);
-            var up = Vector3.up * FightMap.Ground;
-            FightMap.Faces(p, f.Closer ? 17 : 13, foeFaces);
+            if (f.Back) { ideal = Mathf.Clamp(Flat(me - p).magnitude + 7, 12, gun.Range * 0.95f); f.Closer = false; }
+            var mine = Vector3.up * FightMap.GroundAt(me);
+            FightMap.Faces(p, 18, foeFaces);
             FightMap.Face face = default; Vector3 hide = default, peek = default; bool end = false, any = false;
             foreach (var c in foeFaces)
             {
@@ -97,7 +99,7 @@ namespace PocketPet
                     if (FightMap.Blocked(spot, 0.1f) || !WalkableHere(new Vector3(spot.x, f.Pos.y, spot.z)) || !c.Low && FightMap.Blocked(from, 0.08f)) continue;
                     bool taken = false;
                     foreach (var o in foes) if (o != f && o.HasHide && (o.HideAt - spot).sqrMagnitude < 1.3f * 1.3f) { taken = true; break; }
-                    if (taken || !SeesOver(from + up + Vector3.up * 1.45f, me + up + Vector3.up * 1.3f, c)) continue;
+                    if (taken || !SeesOver(from + Vector3.up * (FightMap.GroundAt(from) + 1.45f), me + mine + Vector3.up * 1.3f, c)) continue;
                     best = score; face = c; hide = spot; peek = from; end = s > 0; any = true;
                 }
             }
@@ -119,7 +121,7 @@ namespace PocketPet
             for (int tries = 0; tries < 12; tries++)
             {
                 var spot = Flat(me) + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(8f, 13f);
-                if (!FightMap.Inside(spot) || FightMap.Blocked(spot, 0.3f) || !Clear(new Vector3(spot.x, f.Pos.y, spot.z), me) || !FightMap.Way(Flat(f.Pos), spot, f.Way)) continue;
+                if (!FightMap.Inside(spot) || FightMap.Blocked(spot, 0.3f) || !Clear(new Vector3(spot.x, FightMap.GroundAt(spot), spot.z), me) || !FightMap.Way(Flat(f.Pos), spot, f.Way)) continue;
                 f.HasHide = false; f.Rush = true; f.Phase = 0; f.WayAt = 0; f.StuckFor = 0;
                 return true;
             }
@@ -129,9 +131,9 @@ namespace PocketPet
         /// How they stand: down behind something, gun up when they're about to shoot, turned to you.
         void PoseFoe(Foe f, Vector3 goal, bool ready, bool moving, float dt)
         {
-            float want = f.HasHide && f.Phase == 1 && f.Hide.Low ? 1.12f : f.HasHide && f.Phase == 2 && f.Hide.Low ? Mathf.Clamp((StandOver - f.Hide.Top - 0.12f) / 0.52f, 0, 0.7f) : f.OnKnee ? 0.8f : 0;
+            float want = f.HasHide && f.Phase == 1 && f.Hide.Low ? 1.12f : f.HasHide && f.Phase == 2 && f.Hide.Low ? Mathf.Clamp((StandOver - f.Hide.Top - 0.12f) / 0.52f, 0, 0.7f) : f.HasHide && f.Phase == 1 && f.Strafe > 0 ? 0.8f : f.OnKnee ? 0.8f : 0;      // behind a tall wall some stand and some wait down on a knee
             f.CrouchNow = Mathf.MoveTowards(f.CrouchNow, want, dt * 4.2f);
-            var pose = GunPose.On(f.Body); pose.Crouch = f.CrouchNow; pose.Strafe = true; pose.Kneel = Mathf.MoveTowards(pose.Kneel, f.OnKnee ? 1 : 0, dt * 5);
+            var pose = GunPose.On(f.Body); pose.Crouch = f.CrouchNow; pose.Strafe = true; pose.Kneel = Mathf.MoveTowards(pose.Kneel, f.OnKnee || f.HasHide && f.Phase == 1 && !f.Hide.Low && f.Strafe > 0 ? 1 : 0, dt * 5);
             if (f.Held == null || !f.Held.TryGetComponent<GunHold>(out var hold)) return;
             bool up = ready && !(f.HasHide && f.Phase == 1) && !(moving && Time.time - f.LastShot > 0.6f);
             hold.Raise = up ? 1 : 0;

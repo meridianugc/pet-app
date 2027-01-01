@@ -124,6 +124,9 @@ namespace PocketPet
             { int k = 0; foreach (var f in foes) if (f.Active) { f.Body.transform.position = new Vector3(k * 1.8f, 0, -59 - k % 2 * 4); k++; } }
             float x0 = Mid(); GiveOrder(CrewOrder.Push); for (int i = 0; i < 120; i++) { Hold(); foreach (var a in allies) a.Hp = 100; yield return null; } float x1 = Mid(); float ahead = 99; foreach (var a in allies) foreach (var f in foes) if (f.Active) ahead = Mathf.Min(ahead, Vector3.Dot(f.Pos - a.Pos, pushWay));
             Check("push up: they go forward", x1 > x0 + 1.5f, (x1 - x0).ToString("0.0") + " m, way " + pushWay.ToString("0.0") + ", crew " + string.Join(" ", allies.ConvertAll(a => a.Pos.x.ToString("0"))) + ", them " + string.Join(" ", foes.ConvertAll(f => f.Pos.x.ToString("0"))) + ", nearest ahead " + ahead.ToString("0.0")); yield return Still("1121-push");
+            // And again: back means away from them, so they have to be in front.
+            for (int i = 0; i < allies.Count; i++) allies[i].Body.transform.position = street + new Vector3(8, 0, -1.6f + i * 1.6f); x1 = Mid();
+            { int k = 0; foreach (var f in foes) if (f.Active) { f.HasHide = f.Rush = f.Flanking = false; f.Phase = 0; f.Body.transform.position = new Vector3(k * 1.8f, 0, -59 - k % 2 * 4); k++; } }
             GiveOrder(CrewOrder.Back); for (int i = 0; i < 120; i++) { Hold(); foreach (var a in allies) a.Hp = 100; yield return null; } float x2 = Mid(); Check("fall back: they come back", x2 < x1 - 1.5f, (x2 - x1).ToString("0.0") + " m");
             foreach (var a in allies) { if (a.Body != null) Destroy(a.Body.gameObject); if (a.Held != null) Destroy(a.Held); } allies.Clear(); raidStage = 0; raidTarget = -1; raidSpawned = false; order = CrewOrder.Cover;
 
