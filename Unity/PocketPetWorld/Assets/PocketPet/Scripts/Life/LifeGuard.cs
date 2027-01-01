@@ -70,7 +70,7 @@ namespace PocketPet
 
         public static (int count, long bytes) Release(UnityEngine.Transform root)
         {
-            if (Off) return (0, 0);
+            if (Off) return (0, 0); KitLater.All();
             var keep = new System.Collections.Generic.HashSet<UnityEngine.Mesh>();
             foreach (var c in root.GetComponentsInChildren<UnityEngine.MeshCollider>(true)) if (c.sharedMesh != null) keep.Add(c.sharedMesh);
             foreach (var s in root.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true)) if (s.sharedMesh != null) keep.Add(s.sharedMesh);
