@@ -83,7 +83,7 @@ namespace PocketPet
 
         void TapGoal()
         {
-            if (InMine) { PitDial(); return; }
+            if (InMine) { PitDial(); return; } if (WingsOn) { WingDial(); return; }
             if (!StoryOn || sceneOn) return;
             Hud.OpenDial(Tales[Tale.playing].Name, new List<RadialDial.Item>
             {
@@ -235,7 +235,7 @@ namespace PocketPet
             if (chip == null || !chip.gameObject.activeSelf) return;
             chip.localScale = Vector3.MoveTowards(chip.localScale, Vector3.one, Time.unscaledDeltaTime * 0.4f);
             if ((chipClock -= Time.unscaledDeltaTime) > 0) return; chipClock = 0.3f;
-            if (clockEnd > Time.time) { int left = Mathf.CeilToInt(clockEnd - Time.time); chipFar.text = left / 60 + ":" + (left % 60).ToString("00") + " left"; } else if (goalAt != null && bar < 0) { float d = Flat(goalAt.Value - MePos).magnitude; chipFar.text = d < 12 ? "Right here" : d < 1000 ? Mathf.RoundToInt(d) + " m" : (d / 1000).ToString("0.0") + " km"; } else chipFar.text = "";
+            if (clockEnd > Time.time) { int left = Mathf.CeilToInt(clockEnd - Time.time); chipFar.text = left / 60 + ":" + (left % 60).ToString("00") + " left"; } else if (goalAt != null && bar < 0) { float d = Flat(goalAt.Value - (suitOn ? suitFly.Pos : MePos)).magnitude; chipFar.text = d < 12 ? "Right here" : d < 1000 ? Mathf.RoundToInt(d) + " m" : (d / 1000).ToString("0.0") + " km"; } else chipFar.text = "";
         }
 
         // ---------- Black screens and the end of a mission ----------
