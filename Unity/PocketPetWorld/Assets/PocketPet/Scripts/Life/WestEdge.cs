@@ -253,7 +253,8 @@ namespace PocketPet
                     {
                         Vector3 f0 = f + ra * -e * o0, f1 = f + ra * -e * o1; k.Quad(steel, a + f0 + up * y0, b + f0 + up * y0, b + f1 + up * y1, a + f1 + up * y1, Vector2.zero, Vector2.right, Vector2.one, Vector2.up); k.Quad(steel, a + f1 + up * y1, b + f1 + up * y1, b + f0 + up * y0, a + f0 + up * y0, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
                     }
-                    Solids.Add(Rect.MinMaxRect(Mathf.Min(a.x, b.x) - 0.15f, Mathf.Min(a.z, b.z) - 0.15f, Mathf.Max(a.x, b.x) + 0.15f, Mathf.Max(a.z, b.z) + 0.15f));
+                    // In short boxes: on a slant one big one would stop you well beside the rail.
+                    int cuts = Mathf.Min(Mathf.Abs(a.x - b.x), Mathf.Abs(a.z - b.z)) < 0.3f ? 1 : Mathf.CeilToInt((b - a).magnitude / 0.7f); for (int i = 0; i < cuts; i++) { Vector3 u = Vector3.Lerp(a, b, i / (float)cuts), v = Vector3.Lerp(a, b, (i + 1f) / cuts); Solids.Add(Rect.MinMaxRect(Mathf.Min(u.x, v.x) - 0.15f, Mathf.Min(u.z, v.z) - 0.15f, Mathf.Max(u.x, v.x) + 0.15f, Mathf.Max(u.z, v.z) + 0.15f)); }
                 }
             // Names on the corner posts.
             if (s0 < 1 && r != West.Ocean && r != West.Incline) { var a = P(r == West.Bluffs ? 40 : 16, H - 0.4f, out _); a.y += 0.1f; k.Tube(steel, a, a + Vector3.up * 3, 0.04f, 8); foreach (int e in new[] { 0, 180 }) { var way = r.Dir(16); Sign(a + Vector3.up * 2.85f + Quaternion.Euler(0, e, 0) * V(way.x, 0, way.z) * 0.06f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg + e, r.Name.ToUpper(), "#1F5FA8", 2.2f, 0.4f, root); } }
