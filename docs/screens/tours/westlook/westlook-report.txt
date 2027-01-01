@@ -1,228 +1,188 @@
-land and horizon: 13.2 s, 2305 MB held
-     PASS  hidden behind buildings: 182 of 378 pieces, 11 of 129600 dots differ, around 58% across, 59% up
-1700-pier-arch: draws 1516, triangles 1129391, 2429 MB held, 396 pieces up (9.4 s)
-     FAIL  hidden behind buildings: 234 of 389 pieces, 53 of 129600 dots differ, around 72% across, 32% up
-1701-ocean-ave: draws 2759, triangles 1749825, 2429 MB held, 407 pieces up (0.5 s)
-     FAIL  hidden behind buildings: 253 of 420 pieces, 47 of 129600 dots differ, around 46% across, 39% up
-1702-ocean-shops-close: draws 2303, triangles 1603471, 2447 MB held, 444 pieces up (2.1 s)
-     FAIL  hidden behind buildings: 292 of 431 pieces, 49 of 129600 dots differ, around 67% across, 44% up
-1703-santa-monica-blvd: draws 3979, triangles 2675831, 2496 MB held, 457 pieces up (0.2 s)
-     FAIL  hidden behind buildings: 314 of 447 pieces, 85 of 129600 dots differ, around 28% across, 56% up
-1704-second-street: draws 3312, triangles 2188282, 2613 MB held, 475 pieces up (2.0 s)
-     FAIL  hidden behind buildings: 259 of 449 pieces, 60 of 129600 dots differ, around 55% across, 18% up
-1705-park: draws 3049, triangles 1922656, 2586 MB held, 477 pieces up (0.2 s)
-     PASS  hidden behind buildings: 238 of 446 pieces, 30 of 129600 dots differ, around 39% across, 36% up
-1706-park-rail-view: draws 2485, triangles 1492072, 2548 MB held, 472 pieces up (1.8 s)
-     FAIL  hidden behind buildings: 193 of 419 pieces, 123 of 129600 dots differ, around 45% across, 22% up
-1707-bridge-down: draws 1420, triangles 1088472, 2484 MB held, 440 pieces up (2.0 s)
-     PASS  hidden behind buildings: 165 of 405 pieces, 9 of 129600 dots differ, around 61% across, 49% up
-1708-pier-deck: draws 1376, triangles 1285423, 2485 MB held, 422 pieces up (0.3 s)
-     FAIL  hidden behind buildings: 98 of 359 pieces, 50 of 129600 dots differ, around 38% across, 43% up
-1709-pier-park: draws 2001, triangles 1405076, 2504 MB held, 370 pieces up (0.0 s)
-     FAIL  hidden behind buildings: 40 of 344 pieces, 66 of 129600 dots differ, around 60% across, 17% up
-1710-wheel: draws 2592, triangles 1893799, 2496 MB held, 352 pieces up (0.0 s)
-     PASS  hidden behind buildings: 15 of 310 pieces, 20 of 129600 dots differ, around 40% across, 26% up
-1711-pier-end: draws 443, triangles 443273, 2435 MB held, 315 pieces up (0.0 s)
-     PASS  hidden behind buildings: 17 of 310 pieces, 15 of 129600 dots differ, around 71% across, 47% up
-1711b-end-of-the-trail: draws 709, triangles 521789, 2418 MB held, 315 pieces up (0.0 s)
-     PASS  hidden behind buildings: 121 of 343 pieces, 10 of 129600 dots differ, around 80% across, 48% up
-1712-under-the-pier: draws 1886, triangles 1504028, 2488 MB held, 355 pieces up (0.7 s)
-     PASS  hidden behind buildings: 213 of 370 pieces, 7 of 129600 dots differ, around 46% across, 46% up
-1713-beach: draws 2288, triangles 1433503, 2463 MB held, 385 pieces up (1.5 s)
-     PASS  hidden behind buildings: 164 of 366 pieces, 5 of 129600 dots differ, around 51% across, 48% up
-1714-beach-towers: draws 2336, triangles 1377531, 2437 MB held, 378 pieces up (1.6 s)
-     PASS  hidden behind buildings: 190 of 387 pieces, 10 of 129600 dots differ, around 94% across, 44% up
-1715-pch-south: draws 2735, triangles 1553617, 2515 MB held, 400 pieces up (0.7 s)
-     PASS  hidden behind buildings: 210 of 460 pieces, 13 of 129600 dots differ, around 16% across, 33% up
-1716-beach-houses: draws 2036, triangles 1368016, 2439 MB held, 474 pieces up (8.2 s)
-     PASS  hidden behind buildings: 153 of 449 pieces, 12 of 129600 dots differ, around 45% across, 41% up
-1717-houses-from-sand: draws 2534, triangles 1357430, 2419 MB held, 463 pieces up (0.0 s)
-     PASS  hidden behind buildings: 214 of 461 pieces, 35 of 129600 dots differ, around 52% across, 59% up
-1718-incline: draws 2478, triangles 1427163, 2490 MB held, 476 pieces up (5.8 s)
-     PASS  hidden behind buildings: 194 of 481 pieces, 26 of 129600 dots differ, around 63% across, 49% up
-1719-canyon: draws 3190, triangles 2104928, 2580 MB held, 499 pieces up (2.9 s)
-     PASS  hidden behind buildings: 69 of 528 pieces, 33 of 129600 dots differ, around 69% across, 29% up
-1720-chautauqua: draws 2534, triangles 1458485, 2552 MB held, 549 pieces up (1.1 s)
-     FAIL  hidden behind buildings: 315 of 542 pieces, 88 of 129600 dots differ, around 21% across, 42% up
-1721-palisades-street: draws 2497, triangles 1548912, 2491 MB held, 565 pieces up (2.1 s)
-     FAIL  hidden behind buildings: 328 of 550 pieces, 118 of 129600 dots differ, around 43% across, 33% up
-1722-palisades-house: draws 1645, triangles 1105570, 2475 MB held, 575 pieces up (0.5 s)
-     PASS  hidden behind buildings: 55 of 363 pieces, 21 of 129600 dots differ, around 31% across, 36% up
-1723-sunset: draws 1126, triangles 1017038, 2431 MB held, 377 pieces up (5.7 s)
-     PASS  hidden behind buildings: 16 of 327 pieces, 3 of 129600 dots differ, around 76% across, 41% up
-1724-road-end: draws 1738, triangles 1108327, 2470 MB held, 336 pieces up (0.6 s)
-     PASS  hidden behind buildings: 74 of 328 pieces, 10 of 129600 dots differ, around 27% across, 48% up
-1725-tunnel-mouth: draws 1569, triangles 1139018, 2506 MB held, 336 pieces up (5.9 s)
-     PASS  hidden behind buildings: 80 of 377 pieces, 1 of 129600 dots differ, around 98% across, 17% up
-1726-in-the-tunnel: draws 1414, triangles 828344, 2527 MB held, 388 pieces up (0.8 s)
-     FAIL  hidden behind buildings: 8 of 291 pieces, 100 of 129600 dots differ, around 51% across, 27% up
-1730-pier-cafe: draws 696, triangles 664971, 2453 MB held, 298 pieces up (0.6 s)
-     PASS  hidden behind buildings: 15 of 290 pieces, 8 of 129600 dots differ, around 84% across, 28% up
-1731-swing-ride: draws 447, triangles 420517, 2454 MB held, 297 pieces up (0.0 s)
-     FAIL  hidden behind buildings: 322 of 443 pieces, 48 of 129600 dots differ, around 29% across, 47% up
-1800-promenade: draws 3864, triangles 2324527, 2653 MB held, 471 pieces up (5.3 s)
-     FAIL  hidden behind buildings: 360 of 464 pieces, 117 of 129600 dots differ, around 49% across, 52% up
-1801-promenade-dino: draws 3557, triangles 2226663, 2716 MB held, 494 pieces up (1.9 s)
-     FAIL  hidden behind buildings: 366 of 463 pieces, 62 of 129600 dots differ, around 54% across, 49% up
-1802-promenade-cinema: draws 3693, triangles 2512398, 2738 MB held, 494 pieces up (0.1 s)
-     FAIL  hidden behind buildings: 324 of 471 pieces, 50 of 129600 dots differ, around 55% across, 60% up
-1803-promenade-wilshire: draws 4096, triangles 2548424, 2736 MB held, 507 pieces up (2.3 s)
-     FAIL  hidden behind buildings: 328 of 465 pieces, 82 of 129600 dots differ, around 62% across, 27% up
-1804-place-way-in: draws 2738, triangles 1655122, 2705 MB held, 496 pieces up (1.9 s)
-     FAIL  hidden behind buildings: 394 of 462 pieces, 71 of 129600 dots differ, around 61% across, 39% up
-1805-place-court: draws 4740, triangles 3007954, 2770 MB held, 489 pieces up (1.3 s)
-      / The West's land: 79 shapes, 929 draws, 600k triangles
-         biggest:  Coast 1100 11k at 1463,1775  Coast -8060 11k at -7670,1422  Coast -7280 11k at -6890,1422  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 7k at -1550,1729
-     City shops / Front: 458 shapes, 704 draws, 235k triangles
-         biggest:  Shade 1k at -50,232  Shade 1k at -27,206  Shade 1k at -27,222  Shade 1k at -73,206  Shade 1k at -50,196  Shade 1k at -39,232
-      / Block: 420 shapes, 535 draws, 453k triangles
-         biggest:  Chart 0.38 6k at -250,252  Chart 0.15 5k at -150,322  Chart 0.15 5k at -251,166  Chart 0.15 5k at -350,322  Chart 0.38 5k at -252,330  Chart 0.38 5k at 50,330
-     City shops / Wall parts: 372 shapes, 680 draws, 573k triangles
-      / Post: 204 shapes, 336 draws, 150k triangles
-      / Casual: 18 shapes, 516 draws, 381k triangles
-     LA block / LA block: 106 shapes, 82 draws, 110k triangles
-     City shops / Room: 86 shapes, 366 draws, 326k triangles
-      / Far block: 82 shapes, 427 draws, 287k triangles
-     LA block / Post: 78 shapes, 364 draws, 204k triangles
-     LA block / palm: 26 shapes, 131 draws, 79k triangles
-      / palm: 24 shapes, 451 draws, 329k triangles
-      / Promenade: 64 shapes, 360 draws, 234k triangles
-      / Suit_Female: 8 shapes, 412 draws, 273k triangles
-     all the shadows: 1007 draws, 879k triangles
-     every tree by itself: 355 more draws, 37k more triangles
-     all the trees together: 567 draws, 394k triangles
-     FAIL  hidden behind buildings: 374 of 463 pieces, 59 of 129600 dots differ, around 39% across, 40% up
-1806-place-terrace: draws 4357, triangles 2532028, 2843 MB held, 491 pieces up (0.1 s)
-      / Block: 537 shapes, 499 draws, 396k triangles
+land and horizon: 5.0 s, 2252 MB held
+     FAIL  hidden behind buildings: 182 of 378 pieces, 23 of 129600 dots differ, the largest patch 11 at 87% across, 36% up
+1700-pier-arch: draws 1459, triangles 1098119, 2363 MB held, 396 pieces up (6.0 s)
+     PASS  hidden behind buildings: 234 of 389 pieces, 67 of 129600 dots differ, the largest patch 6 at 87% across, 8% up
+1701-ocean-ave: draws 2519, triangles 1573411, 2357 MB held, 407 pieces up (0.3 s)
+     PASS  hidden behind buildings: 253 of 420 pieces, 61 of 129600 dots differ, the largest patch 5 at 49% across, 49% up
+1702-ocean-shops-close: draws 2134, triangles 1448142, 2382 MB held, 444 pieces up (1.3 s)
+     PASS  hidden behind buildings: 292 of 431 pieces, 34 of 129600 dots differ, the largest patch 3 at 95% across, 36% up
+1703-santa-monica-blvd: draws 4055, triangles 2731929, 2359 MB held, 457 pieces up (0.1 s)
+     PASS  hidden behind buildings: 314 of 447 pieces, 113 of 129600 dots differ, the largest patch 6 at 2% across, 9% up
+1704-second-street: draws 2931, triangles 1929451, 2536 MB held, 475 pieces up (1.2 s)
+     PASS  hidden behind buildings: 259 of 449 pieces, 69 of 129600 dots differ, the largest patch 4 at 4% across, 0% up
+1705-park: draws 2864, triangles 1730922, 2558 MB held, 477 pieces up (0.2 s)
+     PASS  hidden behind buildings: 238 of 446 pieces, 19 of 129600 dots differ, the largest patch 2 at 98% across, 22% up
+1706-park-rail-view: draws 2098, triangles 1242878, 2537 MB held, 472 pieces up (0.9 s)
+     PASS  hidden behind buildings: 193 of 419 pieces, 107 of 129600 dots differ, the largest patch 6 at 4% across, 0% up
+1707-bridge-down: draws 1398, triangles 1045167, 2453 MB held, 440 pieces up (1.2 s)
+     PASS  hidden behind buildings: 165 of 405 pieces, 32 of 129600 dots differ, the largest patch 6 at 4% across, 47% up
+1708-pier-deck: draws 1336, triangles 1157338, 2448 MB held, 422 pieces up (0.1 s)
+     PASS  hidden behind buildings: 98 of 359 pieces, 57 of 129600 dots differ, the largest patch 7 at 83% across, 40% up
+1709-pier-park: draws 1946, triangles 1311068, 2432 MB held, 370 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 40 of 344 pieces, 65 of 129600 dots differ, the largest patch 9 at 43% across, 3% up
+1710-wheel: draws 2479, triangles 1736628, 2469 MB held, 352 pieces up (0.0 s)
+     PASS  hidden behind buildings: 15 of 310 pieces, 17 of 129600 dots differ, the largest patch 6 at 77% across, 50% up
+1711-pier-end: draws 410, triangles 414484, 2404 MB held, 315 pieces up (0.0 s)
+     PASS  hidden behind buildings: 17 of 310 pieces, 23 of 129600 dots differ, the largest patch 6 at 0% across, 46% up
+1711b-end-of-the-trail: draws 658, triangles 487388, 2405 MB held, 315 pieces up (0.0 s)
+     PASS  hidden behind buildings: 121 of 343 pieces, 15 of 129600 dots differ, the largest patch 6 at 41% across, 41% up
+1712-under-the-pier: draws 1637, triangles 1311790, 2460 MB held, 355 pieces up (0.5 s)
+     PASS  hidden behind buildings: 213 of 371 pieces, 8 of 129600 dots differ, the largest patch 2 at 70% across, 34% up
+1713-beach: draws 1901, triangles 1221794, 2463 MB held, 385 pieces up (0.9 s)
+     PASS  hidden behind buildings: 164 of 367 pieces, 1 of 129600 dots differ, the largest patch 1 at 2% across, 43% up
+1714-beach-towers: draws 2574, triangles 1468269, 2439 MB held, 378 pieces up (0.8 s)
+     PASS  hidden behind buildings: 190 of 388 pieces, 24 of 129600 dots differ, the largest patch 5 at 21% across, 43% up
+1715-pch-south: draws 2466, triangles 1335531, 2470 MB held, 400 pieces up (0.4 s)
+     PASS  hidden behind buildings: 210 of 460 pieces, 11 of 129600 dots differ, the largest patch 2 at 29% across, 32% up
+1716-beach-houses: draws 1907, triangles 1177453, 2391 MB held, 474 pieces up (4.4 s)
+     PASS  hidden behind buildings: 153 of 449 pieces, 9 of 129600 dots differ, the largest patch 7 at 25% across, 38% up
+1717-houses-from-sand: draws 2552, triangles 1357040, 2394 MB held, 463 pieces up (0.0 s)
+     PASS  hidden behind buildings: 214 of 461 pieces, 32 of 129600 dots differ, the largest patch 6 at 94% across, 4% up
+1718-incline: draws 2488, triangles 1377813, 2465 MB held, 476 pieces up (3.4 s)
+     PASS  hidden behind buildings: 195 of 482 pieces, 24 of 129600 dots differ, the largest patch 3 at 8% across, 9% up
+1719-canyon: draws 3109, triangles 2019225, 2474 MB held, 499 pieces up (1.5 s)
+     PASS  hidden behind buildings: 69 of 529 pieces, 49 of 129600 dots differ, the largest patch 4 at 72% across, 22% up
+1720-chautauqua: draws 2441, triangles 1366841, 2448 MB held, 550 pieces up (0.7 s)
+     FAIL  hidden behind buildings: 315 of 542 pieces, 85 of 129600 dots differ, the largest patch 10 at 8% across, 53% up
+1721-palisades-street: draws 2264, triangles 1247964, 2410 MB held, 565 pieces up (1.0 s)
+     PASS  hidden behind buildings: 328 of 550 pieces, 105 of 129600 dots differ, the largest patch 8 at 98% across, 29% up
+1722-palisades-house: draws 1629, triangles 1221890, 2390 MB held, 575 pieces up (0.2 s)
+     FAIL  hidden behind buildings: 55 of 363 pieces, 45 of 129600 dots differ, the largest patch 21 at 88% across, 58% up
+1723-sunset: draws 930, triangles 819759, 2373 MB held, 377 pieces up (2.5 s)
+     PASS  hidden behind buildings: 16 of 327 pieces, 7 of 129600 dots differ, the largest patch 2 at 2% across, 43% up
+1724-road-end: draws 1779, triangles 1088287, 2416 MB held, 336 pieces up (0.4 s)
+     PASS  hidden behind buildings: 74 of 329 pieces, 17 of 129600 dots differ, the largest patch 3 at 66% across, 50% up
+1725-tunnel-mouth: draws 1528, triangles 1087251, 2490 MB held, 336 pieces up (3.7 s)
+     PASS  hidden behind buildings: 80 of 377 pieces, 5 of 129600 dots differ, the largest patch 1 at 97% across, 19% up
+1726-in-the-tunnel: draws 1384, triangles 810715, 2497 MB held, 388 pieces up (0.5 s)
+     PASS  hidden behind buildings: 8 of 291 pieces, 92 of 129600 dots differ, the largest patch 8 at 76% across, 38% up
+1730-pier-cafe: draws 663, triangles 623562, 2422 MB held, 298 pieces up (0.4 s)
+     PASS  hidden behind buildings: 15 of 290 pieces, 9 of 129600 dots differ, the largest patch 2 at 99% across, 25% up
+1731-swing-ride: draws 441, triangles 409411, 2421 MB held, 297 pieces up (0.0 s)
+     PASS  hidden behind buildings: 323 of 444 pieces, 48 of 129600 dots differ, the largest patch 5 at 73% across, 8% up
+1800-promenade: draws 3537, triangles 2146703, 2559 MB held, 472 pieces up (3.4 s)
+     FAIL  hidden behind buildings: 361 of 465 pieces, 133 of 129600 dots differ, the largest patch 12 at 30% across, 76% up
+1801-promenade-dino: draws 3182, triangles 2028680, 2629 MB held, 495 pieces up (1.2 s)
+     PASS  hidden behind buildings: 367 of 464 pieces, 71 of 129600 dots differ, the largest patch 6 at 75% across, 86% up
+1802-promenade-cinema: draws 3332, triangles 2180070, 2642 MB held, 495 pieces up (0.1 s)
+     PASS  hidden behind buildings: 325 of 472 pieces, 55 of 129600 dots differ, the largest patch 6 at 51% across, 71% up
+1803-promenade-wilshire: draws 3661, triangles 2232742, 2631 MB held, 508 pieces up (1.4 s)
+     FAIL  hidden behind buildings: 329 of 466 pieces, 75 of 129600 dots differ, the largest patch 28 at 50% across, 20% up
+1804-place-way-in: draws 2247, triangles 1312225, 2627 MB held, 497 pieces up (1.3 s)
+     PASS  hidden behind buildings: 395 of 463 pieces, 41 of 129600 dots differ, the largest patch 6 at 93% across, 23% up
+1805-place-court: draws 4051, triangles 2523196, 2685 MB held, 490 pieces up (0.6 s)
+     PASS  hidden behind buildings: 375 of 464 pieces, 56 of 129600 dots differ, the largest patch 7 at 57% across, 58% up
+1806-place-terrace: draws 4149, triangles 2396445, 2694 MB held, 492 pieces up (0.1 s)
+     FAIL  hidden behind buildings: 398 of 472 pieces, 122 of 129600 dots differ, the largest patch 11 at 86% across, 18% up
+1807-fourth-street: draws 2864, triangles 1980896, 2647 MB held, 506 pieces up (0.9 s)
+     PASS  hidden behind buildings: 409 of 529 pieces, 61 of 129600 dots differ, the largest patch 5 at 40% across, 37% up
+1808-fifth-street: draws 3693, triangles 2338862, 2690 MB held, 565 pieces up (2.2 s)
+     PASS  hidden behind buildings: 309 of 460 pieces, 22 of 129600 dots differ, the largest patch 5 at 99% across, 39% up
+1809-colorado-place: draws 4342, triangles 2545724, 2621 MB held, 490 pieces up (1.6 s)
+      / Block: 540 shapes, 643 draws, 424k triangles
          biggest:  Chart 0.38 9k at -150,101  Chart 0.38 7k at -50,101  Chart 0.38 6k at -349,101  Chart 0.38 6k at -250,252  Chart 0.15 5k at -150,322  Chart 0.15 5k at -251,166
-     City shops / Front: 494 shapes, 442 draws, 34k triangles
-         biggest:  Shade 1k at -61,232  Shade 1k at -39,232  Shade 1k at -50,232  Shade 1k at -50,196  Shade 0k at -73,222  Chart 0.66 0k at -119,202
-     City shops / Wall parts: 437 shapes, 480 draws, 397k triangles
-         biggest:  Chart 0.38 9k at -150,214  Chart 0.38 6k at -47,262  Chart glow 5k at -150,214  Chart 0.38 5k at -147,264  Chart 0.38 4k at -75,256  Chart 0.38 4k at -186,157
-      / The West's land: 56 shapes, 409 draws, 233k triangles
-      / Post: 300 shapes, 285 draws, 21k triangles
-      / palm: 46 shapes, 136 draws, 67k triangles
-      / Casual: 20 shapes, 163 draws, 92k triangles
-      / Far block: 82 shapes, 80 draws, 11k triangles
-     City shops / Room: 79 shapes, 91 draws, 147k triangles
-      / Promenade: 60 shapes, 77 draws, 44k triangles
-      / Parked cars: 55 shapes, 67 draws, 160k triangles
-     City shops / Glass: 48 shapes, -8 draws, -58k triangles
-     Texas / The West's land: 4 shapes, -42 draws, -61k triangles
-      / Suit_Female: 6 shapes, 13 draws, -23k triangles
-     all the shadows: 628 draws, 609k triangles
-     every tree by itself: 832 more draws, 317k more triangles
-     all the trees together: 209 draws, 167k triangles
-     FAIL  hidden behind buildings: 397 of 471 pieces, 102 of 129600 dots differ, around 64% across, 33% up
-1807-fourth-street: draws 3179, triangles 2287515, 2760 MB held, 505 pieces up (1.4 s)
-     FAIL  hidden behind buildings: 408 of 527 pieces, 91 of 129600 dots differ, around 54% across, 47% up
-1808-fifth-street: draws 3942, triangles 2543194, 2828 MB held, 563 pieces up (3.5 s)
-     PASS  hidden behind buildings: 308 of 459 pieces, 25 of 129600 dots differ, around 46% across, 43% up
-1809-colorado-place: draws 4279, triangles 2560967, 2727 MB held, 489 pieces up (2.6 s)
-      / Block: 540 shapes, 439 draws, 254k triangles
-         biggest:  Chart 0.38 9k at -150,101  Chart 0.38 7k at -50,101  Chart 0.38 6k at -349,101  Chart 0.38 6k at -250,252  Chart 0.15 5k at -150,322  Chart 0.15 5k at -251,166
-     City shops / Front: 416 shapes, 417 draws, 59k triangles
-         biggest:  Shade 1k at -17,206  Shade 1k at -27,206  Shade 1k at -27,222  Shade 1k at -11,197  Shade 1k at -11,188  Shade 0k at -11,234
-      / The West's land: 60 shapes, 357 draws, 226k triangles
+     City shops / Front: 416 shapes, 530 draws, 127k triangles
+         biggest:  Shade 1k at -27,206  Shade 1k at -17,206  Shade 1k at -27,222  Shade 1k at -11,197  Shade 1k at -11,188  Shade 0k at -11,234
+      / The West's land: 60 shapes, 470 draws, 294k triangles
          biggest:  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 7k at -1550,1729  Coast afar -1500 7k at -1450,1740  Coast afar -1400 6k at -1350,1749  Coast afar -1900 6k at -1850,1689
-      / Post: 282 shapes, 298 draws, 33k triangles
-      / palm: 71 shapes, 12 draws, -54k triangles
-     City shops / Wall parts: 209 shapes, 225 draws, 206k triangles
-      / Grown: 135 shapes, -91 draws, 2k triangles
-     City shops / Room: 114 shapes, 103 draws, 101k triangles
-      / Far block: 95 shapes, -136 draws, -160k triangles
-      / Casual: 14 shapes, 164 draws, 92k triangles
-     Texas / The West's land: 5 shapes, 61 draws, 31k triangles
-     LA block / LA block: 59 shapes, 63 draws, 47k triangles
-     LA block / palm: 19 shapes, -41 draws, -41k triangles
-      / Promenade: 56 shapes, 60 draws, 43k triangles
-     all the shadows: 574 draws, 521k triangles
-     every tree by itself: 510 more draws, 76k more triangles
-     all the trees together: 524 draws, 404k triangles
-     PASS  hidden behind buildings: 0 of 462 pieces, 1 of 129600 dots differ, around 1% across, 10% up
-1810-promenade-from-above: draws 4391, triangles 2744410, 2750 MB held, 492 pieces up (0.7 s)
-      / Block: 593 shapes, 633 draws, 577k triangles
+      / Post: 282 shapes, 394 draws, 99k triangles
+      / palm: 89 shapes, 95 draws, -35k triangles
+     City shops / Wall parts: 176 shapes, 297 draws, 234k triangles
+      / Grown: 150 shapes, 259 draws, 240k triangles
+     City shops / Room: 114 shapes, 6 draws, 39k triangles
+      / Casual: 18 shapes, 329 draws, 213k triangles
+      / Far block: 95 shapes, -13 draws, -64k triangles
+     Texas / The West's land: 5 shapes, 177 draws, 101k triangles
+     LA block / LA block: 59 shapes, 173 draws, 114k triangles
+     LA block / palm: 19 shapes, -44 draws, -42k triangles
+      / Promenade: 56 shapes, 176 draws, 113k triangles
+     all the shadows: 596 draws, 477k triangles
+     every tree by itself: 282 more draws, -57k more triangles
+     all the trees together: 462 draws, 347k triangles
+     PASS  hidden behind buildings: 0 of 463 pieces, 4 of 129600 dots differ, the largest patch 1 at 99% across, 1% up
+1810-promenade-from-above: draws 4308, triangles 2529189, 2718 MB held, 493 pieces up (0.7 s)
+      / Block: 591 shapes, 573 draws, 463k triangles
          biggest:  Chart 0.38 9k at -150,101  Chart 0.38 7k at -50,101  Chart 0.38 6k at -349,101  Chart 0.38 6k at -250,252  Chart 0.15 5k at -150,322  Chart 0.15 5k at -251,166
-      / The West's land: 64 shapes, 516 draws, 263k triangles
+      / The West's land: 64 shapes, 509 draws, 259k triangles
          biggest:  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 7k at -1550,1729  Coast afar -1500 7k at -1450,1740  Coast afar -1400 6k at -1350,1749  Coast afar -1900 6k at -1850,1689
-      / Post: 333 shapes, 323 draws, 8k triangles
-         biggest:  Chart 0.66 0k at -217,301  Chart 0.66 0k at -262,378  Chart 0.66 0k at -162,301  Chart 0.66 0k at -291,51  Chart 0.66 0k at -460,176  Chart 0.66 0k at -126,209
-      / : 185 shapes, 127 draws, 3k triangles
-     Westwood campus / Grown: 174 shapes, 187 draws, 217k triangles
-      / palm: 53 shapes, 179 draws, 87k triangles
-     LA far wide - / LA far: 141 shapes, 152 draws, 167k triangles
-     LA block / LA block: 131 shapes, 142 draws, 76k triangles
-     LA block / palm: 42 shapes, 49 draws, 15k triangles
-      / Far block: 95 shapes, 106 draws, 16k triangles
-     LA block / Post: 84 shapes, 95 draws, 16k triangles
-      / Parked cars: 65 shapes, 76 draws, 181k triangles
-      / Promenade: 62 shapes, 77 draws, 46k triangles
-     City shops / Wall parts: 60 shapes, -39 draws, -8k triangles
-     all the shadows: 385 draws, 645k triangles
-     every tree by itself: 537 more draws, -211k more triangles
-     all the trees together: 581 draws, 750k triangles
-     PASS  hidden behind buildings: 334 of 463 pieces, 26 of 129600 dots differ, around 52% across, 50% up
-1811-night-promenade: draws 3626, triangles 2094824, 2796 MB held, 493 pieces up (1.1 s)
-     PASS  hidden behind buildings: 290 of 451 pieces, 16 of 129600 dots differ, around 83% across, 29% up
-1727-night-ocean-ave: draws 3572, triangles 1994016, 2748 MB held, 478 pieces up (0.3 s)
-     PASS  hidden behind buildings: 164 of 401 pieces, 28 of 129600 dots differ, around 46% across, 74% up
-1760-carousel-hall: draws 1480, triangles 1121044, 2648 MB held, 418 pieces up (0.2 s)
-     FAIL  hidden behind buildings: 166 of 402 pieces, 57 of 129600 dots differ, around 51% across, 45% up
-1761-carousel-inside: draws 1680, triangles 1324161, 2655 MB held, 419 pieces up (0.0 s)
-     PASS  hidden behind buildings: 165 of 402 pieces, 1 of 129600 dots differ, around 14% across, 70% up
-1762-arcade: draws 2873, triangles 1784603, 2687 MB held, 419 pieces up (0.0 s)
-     PASS  hidden behind buildings: 170 of 402 pieces, 36 of 129600 dots differ, around 52% across, 58% up
-1763-arcade-inside: draws 3170, triangles 1913066, 2694 MB held, 420 pieces up (0.0 s)
-     FAIL  hidden behind buildings: 161 of 399 pieces, 68 of 129600 dots differ, around 49% across, 41% up
-1764-pier-shops: draws 1877, triangles 1475448, 2632 MB held, 416 pieces up (0.0 s)
-     PASS  hidden behind buildings: 143 of 380 pieces, 33 of 129600 dots differ, around 71% across, 37% up
-1765-ship-and-cups: draws 1421, triangles 1226061, 2617 MB held, 396 pieces up (0.0 s)
-     FAIL  hidden behind buildings: 89 of 346 pieces, 80 of 129600 dots differ, around 34% across, 47% up
-1766-ride-court: draws 4719, triangles 2746859, 2592 MB held, 359 pieces up (0.0 s)
-      / The West's land: 83 shapes, 721 draws, 413k triangles
+      / Post: 333 shapes, 378 draws, 54k triangles
+         biggest:  Chart 0.66 0k at -360,335  Chart 0.66 0k at -438,102  Chart 0.66 0k at -216,332  Chart 0.66 0k at -417,146  Chart 0.66 0k at -382,253  Chart 0.66 0k at -238,176
+      / : 185 shapes, 185 draws, 46k triangles
+     Westwood campus / Grown: 174 shapes, 174 draws, 209k triangles
+      / palm: 53 shapes, 156 draws, 74k triangles
+     LA far wide - / LA far: 141 shapes, 48 draws, 97k triangles
+     LA block / LA block: 129 shapes, 110 draws, 50k triangles
+     LA block / palm: 41 shapes, 99 draws, 43k triangles
+      / Far block: 95 shapes, 69 draws, -5k triangles
+     LA block / Post: 84 shapes, -11 draws, -55k triangles
+      / Parked cars: 65 shapes, -32 draws, 109k triangles
+      / Promenade: 62 shapes, 38 draws, 19k triangles
+     Texas / The West's land: 5 shapes, 13 draws, -6k triangles
+     all the shadows: 245 draws, 405k triangles
+     every tree by itself: 502 more draws, -176k more triangles
+     all the trees together: 488 draws, 640k triangles
+     PASS  hidden behind buildings: 335 of 464 pieces, 15 of 129600 dots differ, the largest patch 2 at 31% across, 34% up
+1811-night-promenade: draws 2774, triangles 1729111, 2701 MB held, 494 pieces up (0.4 s)
+     PASS  hidden behind buildings: 290 of 451 pieces, 29 of 129600 dots differ, the largest patch 6 at 95% across, 1% up
+1727-night-ocean-ave: draws 3157, triangles 1749200, 2670 MB held, 478 pieces up (0.2 s)
+     PASS  hidden behind buildings: 164 of 401 pieces, 12 of 129600 dots differ, the largest patch 2 at 38% across, 43% up
+1760-carousel-hall: draws 1448, triangles 1066449, 2594 MB held, 418 pieces up (0.1 s)
+     PASS  hidden behind buildings: 166 of 402 pieces, 43 of 129600 dots differ, the largest patch 5 at 89% across, 41% up
+1761-carousel-inside: draws 1561, triangles 1257225, 2581 MB held, 419 pieces up (0.0 s)
+     PASS  hidden behind buildings: 165 of 402 pieces, 15 of 129600 dots differ, the largest patch 4 at 17% across, 84% up
+1762-arcade: draws 2663, triangles 1597564, 2584 MB held, 419 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 170 of 402 pieces, 55 of 129600 dots differ, the largest patch 13 at 43% across, 54% up
+1763-arcade-inside: draws 2971, triangles 1725092, 2665 MB held, 420 pieces up (0.0 s)
+     PASS  hidden behind buildings: 161 of 399 pieces, 56 of 129600 dots differ, the largest patch 5 at 7% across, 27% up
+1764-pier-shops: draws 1677, triangles 1250288, 2583 MB held, 416 pieces up (0.0 s)
+     PASS  hidden behind buildings: 143 of 380 pieces, 33 of 129600 dots differ, the largest patch 6 at 92% across, 24% up
+1765-ship-and-cups: draws 1275, triangles 1101858, 2564 MB held, 396 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 89 of 346 pieces, 68 of 129600 dots differ, the largest patch 10 at 12% across, 32% up
+1766-ride-court: draws 4602, triangles 2638908, 2567 MB held, 359 pieces up (0.0 s)
+      / The West's land: 83 shapes, 720 draws, 412k triangles
          biggest:  Coast 1825 11k at 2188,1775  Coast 3275 11k at 3638,1775  Coast 1100 11k at 1463,1775  Coast 2550 11k at 2913,1775  Coast -8840 11k at -8450,1422  Coast -8060 11k at -7670,1422
-      / palm: 150 shapes, 451 draws, 214k triangles
-         biggest:  palm0(Clone) 1k at -420,53  palm1(Clone) 1k at 76,45  palm1(Clone) 1k at -251,184  palm0(Clone) 1k at -128,-55  palm1(Clone) 1k at 43,45  palm0(Clone) 1k at -211,-55
-      / Post: 348 shapes, 370 draws, 48k triangles
-         biggest:  Chart 0.66 0k at -232,74  Chart 0.66 0k at -282,176  Chart 0.66 0k at -47,146  Chart 0.66 0k at 39,74  Chart 0.66 0k at -247,146  Chart 0.66 0k at 69,146
-      / Block: 255 shapes, 256 draws, 151k triangles
-      / Far block: 196 shapes, 194 draws, 9k triangles
-      / Scrub: 125 shapes, 123 draws, 15k triangles
-      / : 120 shapes, 105 draws, 21k triangles
-      / Casual: 17 shapes, 225 draws, 137k triangles
-     LA far wide - / LA far: 90 shapes, 63 draws, 80k triangles
-      / Beach: 52 shapes, 23 draws, -4k triangles
-      / Pacific Coast Hwy: 50 shapes, 22 draws, -3k triangles
-     LA far - / LA far: 50 shapes, 23 draws, 1k triangles
-      / Shore: 42 shapes, 11 draws, -4k triangles
-      / Suit_Female: 6 shapes, 60 draws, 31k triangles
-     all the shadows: 521 draws, 513k triangles
-     every tree by itself: 303 more draws, 37k more triangles
-     all the trees together: 473 draws, 328k triangles
-     FAIL  hidden behind buildings: 108 of 358 pieces, 54 of 129600 dots differ, around 27% across, 27% up
-1767-muscle-beach: draws 3191, triangles 2004538, 2603 MB held, 370 pieces up (0.6 s)
-     PASS  hidden behind buildings: 238 of 403 pieces, 37 of 129600 dots differ, around 74% across, 41% up
-1768-shore-camps: draws 2414, triangles 1422970, 2596 MB held, 415 pieces up (4.6 s)
-     PASS  hidden behind buildings: 118 of 422 pieces, 33 of 129600 dots differ, around 53% across, 27% up
-1769-dunes-path: draws 1828, triangles 1335656, 2534 MB held, 442 pieces up (6.6 s)
-     PASS  hidden behind buildings: 131 of 439 pieces, 17 of 129600 dots differ, around 73% across, 22% up
-1770-beach-washrooms: draws 1596, triangles 1190909, 2528 MB held, 459 pieces up (0.5 s)
-     PASS  hidden behind buildings: 131 of 472 pieces, 21 of 129600 dots differ, around 49% across, 58% up
-1771-canyon-corner: draws 3644, triangles 2200102, 2645 MB held, 491 pieces up (1.5 s)
-     PASS  hidden behind buildings: 128 of 490 pieces, 38 of 129600 dots differ, around 53% across, 48% up
-1772-canyon-shops: draws 2677, triangles 1508085, 2632 MB held, 510 pieces up (0.3 s)
-     FAIL  hidden behind buildings: 229 of 402 pieces, 114 of 129600 dots differ, around 66% across, 48% up
-1773-ocean-ave-curb: draws 3139, triangles 1815298, 2742 MB held, 420 pieces up (5.3 s)
-     FAIL  hidden behind buildings: 372 of 471 pieces, 81 of 129600 dots differ, around 55% across, 56% up
-1774-fourth-street-shops: draws 3754, triangles 2589085, 2798 MB held, 501 pieces up (2.4 s)
-     PASS  hidden behind buildings: 309 of 469 pieces, 22 of 129600 dots differ, around 49% across, 52% up
-1775-second-street-corner: draws 2993, triangles 1992073, 2834 MB held, 500 pieces up (0.3 s)
-     PASS  hidden behind buildings: 166 of 407 pieces, 11 of 129600 dots differ, around 68% across, 46% up
-1776-night-arcade: draws 3038, triangles 1808073, 2672 MB held, 426 pieces up (0.9 s)
-     PASS  hidden behind buildings: 163 of 403 pieces, 12 of 129600 dots differ, around 45% across, 51% up
-1728-night-pier: draws 1437, triangles 1272472, 2648 MB held, 420 pieces up (0.0 s)
-     PASS  hidden behind buildings: 202 of 410 pieces, 3 of 129600 dots differ, around 28% across, 54% up
-1729-night-pch: draws 2981, triangles 1476735, 2729 MB held, 428 pieces up (2.4 s)
+      / palm: 150 shapes, 443 draws, 210k triangles
+         biggest:  palm0(Clone) 1k at -340,55  palm0(Clone) 1k at -148,-20  palm2(Clone) 1k at -432,53  palm1(Clone) 1k at -180,44  palm1(Clone) 1k at 43,45  palm2(Clone) 1k at 67,-54
+      / Post: 348 shapes, 356 draws, 42k triangles
+         biggest:  Chart 0.66 0k at -16,102  Chart 0.66 0k at -216,102  Chart 0.66 0k at -77,74  Chart 0.66 0k at 10,-114  Chart 0.66 0k at -10,-114  Chart 0.66 0k at -10,-180
+      / Block: 255 shapes, 237 draws, 141k triangles
+      / Far block: 196 shapes, 178 draws, 0k triangles
+      / Scrub: 125 shapes, 107 draws, 6k triangles
+      / : 120 shapes, 99 draws, 17k triangles
+      / Casual: 18 shapes, 175 draws, 111k triangles
+     LA far wide - / LA far: 90 shapes, 61 draws, 81k triangles
+      / Beach: 52 shapes, 21 draws, -5k triangles
+     LA far - / LA far: 50 shapes, 19 draws, 2k triangles
+      / Pacific Coast Hwy: 50 shapes, 17 draws, -3k triangles
+      / Shore: 42 shapes, 9 draws, -4k triangles
+      / OldClassy_Female: 7 shapes, 57 draws, 33k triangles
+     all the shadows: 401 draws, 395k triangles
+     every tree by itself: 273 more draws, 24k more triangles
+     all the trees together: 484 draws, 329k triangles
+     PASS  hidden behind buildings: 108 of 358 pieces, 27 of 129600 dots differ, the largest patch 5 at 1% across, 34% up
+1767-muscle-beach: draws 3064, triangles 1866528, 2544 MB held, 370 pieces up (0.4 s)
+     PASS  hidden behind buildings: 238 of 403 pieces, 37 of 129600 dots differ, the largest patch 5 at 31% across, 14% up
+1768-shore-camps: draws 2302, triangles 1328637, 2544 MB held, 415 pieces up (2.8 s)
+     PASS  hidden behind buildings: 120 of 424 pieces, 14 of 129600 dots differ, the largest patch 3 at 42% across, 0% up
+1769-dunes-path: draws 1830, triangles 1141173, 2492 MB held, 443 pieces up (3.6 s)
+     PASS  hidden behind buildings: 132 of 441 pieces, 28 of 129600 dots differ, the largest patch 6 at 87% across, 7% up
+1770-beach-washrooms: draws 1571, triangles 1166261, 2496 MB held, 460 pieces up (0.2 s)
+     PASS  hidden behind buildings: 132 of 473 pieces, 28 of 129600 dots differ, the largest patch 3 at 43% across, 43% up
+1771-canyon-corner: draws 3715, triangles 2177778, 2575 MB held, 492 pieces up (0.8 s)
+     PASS  hidden behind buildings: 129 of 491 pieces, 37 of 129600 dots differ, the largest patch 4 at 66% across, 42% up
+1772-canyon-shops: draws 2519, triangles 1391980, 2593 MB held, 511 pieces up (0.1 s)
+     FAIL  hidden behind buildings: 229 of 402 pieces, 137 of 129600 dots differ, the largest patch 9 at 96% across, 97% up
+1773-ocean-ave-curb: draws 2905, triangles 1606082, 2648 MB held, 420 pieces up (3.3 s)
+     PASS  hidden behind buildings: 373 of 472 pieces, 85 of 129600 dots differ, the largest patch 4 at 87% across, 9% up
+1774-fourth-street-shops: draws 3181, triangles 2206282, 2699 MB held, 502 pieces up (1.6 s)
+     PASS  hidden behind buildings: 310 of 470 pieces, 24 of 129600 dots differ, the largest patch 3 at 23% across, 43% up
+1775-second-street-corner: draws 2829, triangles 1836420, 2703 MB held, 501 pieces up (0.1 s)
+     PASS  hidden behind buildings: 166 of 407 pieces, 15 of 129600 dots differ, the largest patch 3 at 56% across, 37% up
+1776-night-arcade: draws 2789, triangles 1604720, 2613 MB held, 426 pieces up (0.5 s)
+     PASS  hidden behind buildings: 163 of 403 pieces, 9 of 129600 dots differ, the largest patch 2 at 29% across, 47% up
+1728-night-pier: draws 1288, triangles 1119374, 2585 MB held, 420 pieces up (0.0 s)
+     PASS  hidden behind buildings: 202 of 411 pieces, 9 of 129600 dots differ, the largest patch 4 at 79% across, 67% up
+1729-night-pch: draws 2813, triangles 1357131, 2645 MB held, 428 pieces up (1.5 s)
 PASS  walk down the pier: 357 m, 0 blocked steps, biggest step up or down 0.26 m, ends at height 7.0
 PASS  walk the footbridge: 110 m, 0 blocked steps, biggest step up or down 0.28 m, ends at height 0.0
 PASS  walk the Promenade: 282 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -380,5 +340,5 @@ PASS  map spot Palisades Village
 PASS  map spot Palisades Park
 PASS  map spot Pacific Palisades
 PASS  map spot Will Rogers Beach
-PASS  0 of 18753 shapes missing 
+PASS  0 of 18976 shapes missing 
 no errors
