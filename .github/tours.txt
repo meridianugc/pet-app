@@ -1,4 +1,3 @@
-shipscity
-eurohelsinki
-eurokrakow
-italy
+eurodubai
+euroriviera
+eurocopenhagen
