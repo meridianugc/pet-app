@@ -50,7 +50,7 @@ namespace PocketPet
 
         void MindsTick()
         {
-            float dt = Time.deltaTime, now = Time.time; if (dt <= 0) return;
+            float dt = Time.deltaTime, now = Time.time; if (dt <= 0) return; CarCoverTick(dt); if (InCar && MyCar != null) RunOverTick(dt);
             if (Abroad.Here == null || Town == null || Deployed || InTower || AtWork || ShopIn != null || Underground || Sniping) { if (round.Count > 0) round.Clear(); return; }
             var me = MePos; if ((roundClock -= dt) <= 0) { roundClock = 0.5f; RoundUp(me); Scared.CanStand = StreetOk; }
             if (round.Count == 0) return; if (InCar && MyCar != null) CarAmongPeople();
@@ -176,11 +176,10 @@ namespace PocketPet
                 var a = m.Who; if (a == null || a.Limp || Taken.On(a)) continue; var d = a.transform.position - t.position; if (Mathf.Abs(d.y) > 2) continue;
                 float along = Vector3.Dot(d, t.forward) * dir, off = Vector3.Dot(d, t.right), ahead = along - car.Length / 2; if (ahead < -car.Length || ahead > speed * 1.15f + 1 || Mathf.Abs(off) > half + 0.75f) continue;
                 var act = Acting.Of(a); if (act != null && act.Now == Acting.Doing.Down) continue;
-                if (ahead < 0.25f && Mathf.Abs(off) < half + 0.22f && speed > 3) { RunDown(m, t.forward * dir * Mathf.Min(speed * 0.55f, 7) + t.right * (Mathf.Sign(off) * 1.6f), speed); continue; }
                 if (act != null && act.Now == Acting.Doing.Leap || a.TryGetComponent<Scared>(out _) || m.Sits) continue;
                 float side = off >= 0 ? 1 : -1; Vector3 to = default; bool ok = false; for (int k = 0; k < 4 && !ok; k++) { float far = k < 2 ? 2.6f : 1.9f; to = a.transform.position + t.right * (side * (half + far) - off); ok = StreetOk(to); side = -side; }
                 if (!ok) to = a.transform.position + t.right * ((off >= 0 ? 1 : -1) * (half + 1.5f) - off);
-                var s = Acting.Start(a, Acting.Doing.Leap, 1.1f, null, to); if (s == null) continue; leaps++; s.To(to); bool faces = Vector3.Angle(a.transform.forward, Flat(-d)) < 95; s.Late(faces ? 0 : Random.Range(0, 0.22f) * (1 - m.Nosy) + m.High * 0.15f);
+                var s = Acting.Start(a, Acting.Doing.Leap, 1.1f, null, to); if (s == null) continue; leaps++; s.To(to); bool faces = Vector3.Angle(a.transform.forward, Flat(-d)) < 95; s.Late(Random.value < 0.12f ? 1.2f : faces ? Random.Range(0, 0.3f) : Random.Range(0.1f, 0.65f) * (1.2f - m.Nosy) + m.High * 0.15f);
                 Feel(m, "car", 0.22f + speed * 0.008f); StartCoroutine(AfterLeap(m));
             }
         }
@@ -191,14 +190,6 @@ namespace PocketPet
             if (m.Temper > 0.72f && MyCar != null && Mathf.Abs(MyCar.Speed) < 4) { March(m, m.Temper > 0.85f, "Hey! Get out of the car!"); yield break; }
             if (m.Temper > 0.35f) { Yell(m, "Are you out of your mind?!", "Learn to drive!", "I'm walking here!", "What is wrong with you?!"); yield break; }
             if (m.Nerve < 0.3f) { Acting.Start(m.Who, Acting.Doing.Avoid, 5, MyCar != null ? MyCar.transform : You.transform); Say(m, "Oh my god. Oh my god."); } else Acting.Start(m.Who, Acting.Doing.Stare, 2.5f, MyCar != null ? MyCar.transform : You.transform);
-        }
-
-        void RunDown(Mind m, Vector3 push, float speed)
-        {
-            var a = m.Who; if (a.TryGetComponent<Scared>(out var s)) Destroy(s); var act = Acting.Start(a, Acting.Doing.Down, Mathf.Lerp(0.8f, 5, Mathf.InverseLerp(3, 18, speed)), null, a.transform.position - push);
-            if (act == null && s != null) return; if (act == null) return; hitByCar++; act.Pushed(push); if (push.sqrMagnitude > 0.1f) a.transform.rotation = Quaternion.LookRotation(Flat(-push)); cryAt = -9; Cry(a, "die", 0.7f); Sfx("impactSoft_heavy_000", 0.7f); Rig.Knock(Mathf.Min(speed, 9) * 0.5f); Haptics.Hit(0.4f);
-            Feel(m, "car", 0.9f); act.Reached = _ => { if (m.Temper > 0.6f && m.Nerve > 0.4f) Yell(m, "You hit me! You actually hit me!", "I'm going to sue you so hard!"); else { Acting.Start(a, Acting.Doing.Call, 8, MyCar != null ? MyCar.transform : You.transform); Say(m, "I need help. Somebody hit me.", "Police? I've been run over."); } };
-            Stir(a.transform.position, 24, 0.5f, a); CallItIn(6, 1, "Somebody saw you hit a person with your car.");
         }
 
         // ---------- Whatever happens on the street ----------

@@ -123,7 +123,7 @@ namespace PocketPet
                 Dash.ShotGas = -1; Check(name + ": they jump out of your way", leaps >= 2, leaps + " jumped, " + hitByCar + " hit, " + yells + " shouted, up to " + fast.ToString("0") + " m/s"); if (InCar) ExitCar(); MyCar.gameObject.SetActive(false); yield return Play(0.5f);
 
                 // ---------- One of them is run down ----------
-                people = Gather(7, 5, 1.5f, true); Look(mid, yaw); yield return Play(0.8f); foreach (var m in people) { m.Nerve = 0.7f; m.Fear = 0; } people[3].Social = 0.9f; helped = 0; var hurt = people[2]; RunDown(hurt, way * 4, 9); yield return Play(1.7f, true); float head = BodyParts.Of(hurt.Who).Head.y - hurt.Who.transform.position.y; yield return Still(pic++ + "-" + name + "-run-down"); yield return Play(6, true); float up = BodyParts.Of(hurt.Who).Head.y - hurt.Who.transform.position.y;
+                people = Gather(7, 5, 1.5f, true); Look(mid, yaw); yield return Play(0.8f); foreach (var m in people) { m.Nerve = 0.7f; m.Fear = 0; } people[3].Social = 0.9f; helped = 0; var hurt = people[2]; RunDown(hurt.Who, way * 4, 9); yield return Play(1.7f, true); float head = BodyParts.Of(hurt.Who).Head.y - hurt.Who.transform.position.y; yield return Still(pic++ + "-" + name + "-run-down"); yield return Play(6, true); float up = BodyParts.Of(hurt.Who).Head.y - hurt.Who.transform.position.y;
                 Check(name + ": hit by a car they go down, and get up", head < 0.7f && up > 1.2f, "head at " + head.ToString("0.00") + " m, then " + up.ToString("0.00")); Check(name + ": somebody comes to help", helped > 0, helped.ToString());
 
                 // ---------- They remember ----------
