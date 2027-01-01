@@ -18,6 +18,8 @@ namespace PocketPet
             public Rect Area;                   // world rect you can walk and drive in
             public Transform Root;
             public bool Built;
+            /// While it's being built: benches, trees, lamps and bicycles, so a ship's gangway doesn't come down among them.
+            public List<Vector3> Standing = new List<Vector3>();
             public Vector3 Arrive;              // where you step out of the arrivals hall
             public float ArriveYaw;
             public Vector3 Door, DoorStand;     // the terminal's front door (and where you stand at it)

@@ -1,4 +1,4 @@
-Inverness built in 60.9 s, longest frame 676 ms, 2.03 GB used, 681 MB reserved
+Inverness built in 46.3 s, longest frame 1413 ms, 2.08 GB used, 642 MB reserved
     19 of 19 doors, counters and map spots can be reached
     spot Inverness Castle: -55,-69
     spot Cathedral: -160,-69
@@ -15,5 +15,5 @@ ok    the steam train's there
 ok    a picture of her pays: $800
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.03 GB used, 753 MB reserved at the end, worst street step 969 ms
+2.09 GB used, 735 MB reserved at the end, worst street step 924 ms
 PASS

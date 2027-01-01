@@ -1,0 +1,31 @@
+ok    somebody to ask
+ok    Maya says yes
+ok    trains stand
+ok    aboard
+ok    out in the country
+ok    two free seats across from each other
+ok    coming down the aisle
+ok    sat down across from you
+ok    no stranger in their seat
+ok    dinner's on the table
+ok    a good dinner
+ok    in Florence
+ok    plans for the city
+    Piazza della Signoria at (10, 0, -12700)
+    Ponte Vecchio at (-68, 0, -12780)
+ok    they stepped off too
+ok    with you at Piazza della Signoria
+ok    feet on the ground
+ok    the button's there
+ok    picture taken
+ok    with you at Ponte Vecchio
+ok    feet on the ground
+ok    the button's there
+ok    kissed
+ok    a date that counts
+ok    the camera's yours again
+ok    the other player sits across from you
+ok    and stays there when the train moves
+ok    home again
+2.13 GB used
+PASS

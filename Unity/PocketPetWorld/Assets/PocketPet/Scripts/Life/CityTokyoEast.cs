@@ -205,7 +205,7 @@ namespace PocketPet
         {
             Doors["tokyopent"] = FrontDoor(-240, 300, "SKY MANSION 新宿", "#F2F0EA", "#15171B", true); Doors["tokyomachiya"] = FrontDoor(290, 344, "町家", "#F2E3B0", "#4A3020", true);
             Counter("ramen", -170, 151, "RAMEN ICHIBAN", "#FFE24A", "#B3140F"); Counter("sushi", 34, -120, "SUSHI KAWA", "#FFFFFF", "#0F3D66"); Counter("izakaya", -150, 58, "IZAKAYA MARU", "#FFF3D8", "#8E1F1A"); Counter("matcha", 290, 248, "MATCHA NO KI", "#F2F0EA", "#3E6A3A"); Counter("konbini", 40, 58, "KONBINI 24", "#FFFFFF", "#0E8A5A"); Counter("yakitori", 410, 248, "YAKITORI TORA", "#FFE9B0", "#2A1A16"); Counter("ramen", 300, -33, "TONKOTSU HOUSE", "#FFFFFF", "#C3201F");
-            Doors["biz-capsule"] = FrontDoor(-156, 58, "HOTEL COCOON", "#8FF0E0", "#0A2A3A"); Doors["biz-ramen"] = FrontDoor(-60, 151, "RAMEN YOKAI", "#FFE24A", "#8E1F1A");
+            NightSpots(); Doors["biz-capsule"] = FrontDoor(-156, 58, "HOTEL COCOON", "#8FF0E0", "#0A2A3A"); Doors["biz-ramen"] = FrontDoor(-60, 151, "RAMEN YOKAI", "#FFE24A", "#8E1F1A");
         }
     }
 }

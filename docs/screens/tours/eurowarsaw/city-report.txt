@@ -1,4 +1,4 @@
-Warsaw built in 72.8 s, longest frame 1499 ms, 2.28 GB used, 733 MB reserved
+Warsaw built in 93.5 s, longest frame 1893 ms, 2.32 GB used, 678 MB reserved
     53 of 53 doors, counters and map spots can be reached
     spot Kolumna Zygmunta: 100,112
     spot Zamek Królewski: 136,117
@@ -72,11 +72,13 @@ ok    you can walk away from it
 ok    Koneser yard is open at 23.5
 ok    Koneser yard: 24 people after 23 s, 3 lights
 ok    Koneser yard: you move to the beat
+ok    Koneser yard: nobody has grown (1.64 m to the head)
 ok    Plaża Bar is open at 23.5
 ok    Plaża Bar: 18 people after 18 s, 3 lights
 ok    Plaża Bar: you move to the beat
+ok    Plaża Bar: nobody has grown (1.62 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.29 GB used, 850 MB reserved at the end, worst street step 981 ms
+2.28 GB used, 802 MB reserved at the end, worst street step 1003 ms
 PASS

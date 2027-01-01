@@ -187,6 +187,7 @@ namespace PocketPet
             if (italy) foreach (var (id, name) in new[] { ("harvest", "Vineyard harvest"), ("lemons", "Lemon terraces"), ("guide", "Arena tours") }) if (Aurelia.Jobs.TryGetValue(id, out var j)) Spot(name, "Work", j);
             if (sweden) foreach (var (id, name) in new[] { ("ferry", "Archipelago ferry"), ("forest", "Forestry yard") }) if (Norrhamn.Jobs.TryGetValue(id, out var j)) Spot(name, "Work", j);
             if (italy && Aurelia.GondolaDock != Vector3.zero) Add("Gondola dock", "Fun", Aurelia.GondolaDock, Aurelia.GondolaDock, 180);
+            if (Town.TraderSpot(l, out var cart, out float cartYaw)) Add("Trader with a handcart", "Shops", cart, cart + Quaternion.Euler(0, cartYaw, 0) * Vector3.forward * 1.9f, cartYaw + 180, false, "balance-scale");
             if (l.Id != "norrland") Add("Car rental", "Now", l.Rental, l.Rental + new Vector3(0, 0, 1.4f), 180);
             Add("Taxi", "Now", l.Taxi, l.Taxi + new Vector3(0, 0, -2.2f), 0);
             return list;

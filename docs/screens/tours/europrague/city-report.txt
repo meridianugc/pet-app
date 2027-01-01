@@ -1,4 +1,4 @@
-Prague built in 102.7 s, longest frame 1938 ms, 2.23 GB used, 715 MB reserved
+Prague built in 70.0 s, longest frame 1431 ms, 2.28 GB used, 678 MB reserved
     51 of 51 doors, counters and map spots can be reached
     spot Karlův most: -166,-73
     spot Staroměstské náměstí: 14,-40
@@ -51,11 +51,13 @@ ok    and loses you
 ok    Karlovy lázně is open at 23.5
 ok    Karlovy lázně: 24 people after 17 s, 3 lights
 ok    Karlovy lázně: you move to the beat
+ok    Karlovy lázně: nobody has grown (1.62 m to the head)
 ok    Letenské sady is open at 22.5
-ok    Letenské sady: 16 people after 16 s, 3 lights
+ok    Letenské sady: 16 people after 15 s, 3 lights
 ok    Letenské sady: you move to the beat
+ok    Letenské sady: nobody has grown (1.63 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.38 GB used, 840 MB reserved at the end, worst street step 1031 ms
+2.30 GB used, 757 MB reserved at the end, worst street step 979 ms
 PASS

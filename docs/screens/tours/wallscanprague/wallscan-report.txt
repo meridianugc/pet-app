@@ -1,28 +1,28 @@
-prague: reading the shapes; fences 8172 m, walls cut to their outline: 0
-prague: 160011 shapes, 134473k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+prague: reading the shapes; fences 8224 m, walls cut to their outline: 0
+prague: 38886 shapes, 36966k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 20 s
-  edges tried: 112114 on foot, 112114 by car
+  rules known after 32 s
+  edges tried: 116290 on foot, 116290 by car
 PASS  prague, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 8 pieces over 300 m2
-    5156 m2, x -22421..-22330 z -20908..-20851, one spot (-22421, -20907)
-    4441 m2, x -22419..-22332 z -20715..-20663, one spot (-22418, -20714)
-    4294 m2, x -22418..-22333 z -20810..-20759, one spot (-22417, -20809)
-    4183 m2, x -22747..-22670 z -20716..-20662, one spot (-22746, -20716)
-    4166 m2, x -22746..-22670 z -20812..-20757, one spot (-22746, -20811)
+    5154 m2, x -22421..-22330 z -20908..-20851, one spot (-22421, -20907)
+    4416 m2, x -22419..-22332 z -20715..-20663, one spot (-22418, -20714)
+    4292 m2, x -22418..-22333 z -20810..-20759, one spot (-22417, -20809)
+    4177 m2, x -22747..-22670 z -20716..-20662, one spot (-22746, -20716)
+    4141 m2, x -22746..-22670 z -20812..-20757, one spot (-22746, -20811)
     3582 m2, x -22530..-22461 z -20715..-20663, one spot (-22529, -20715)
-    3442 m2, x -22529..-22462 z -20810..-20758, one spot (-22528, -20810)
-    3228 m2, x -22528..-22463 z -20904..-20855, one spot (-22528, -20904)
+    3429 m2, x -22529..-22462 z -20810..-20758, one spot (-22528, -20810)
+    3221 m2, x -22528..-22463 z -20904..-20855, one spot (-22528, -20904)
 PASS  prague, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 8 pieces over 300 m2
-    5156 m2, x -22421..-22330 z -20908..-20851, one spot (-22421, -20907)
-    4441 m2, x -22419..-22332 z -20715..-20663, one spot (-22418, -20714)
-    4294 m2, x -22418..-22333 z -20810..-20759, one spot (-22417, -20809)
-    4183 m2, x -22747..-22670 z -20716..-20662, one spot (-22746, -20716)
-    4166 m2, x -22746..-22670 z -20812..-20757, one spot (-22746, -20811)
+    5154 m2, x -22421..-22330 z -20908..-20851, one spot (-22421, -20907)
+    4416 m2, x -22419..-22332 z -20715..-20663, one spot (-22418, -20714)
+    4292 m2, x -22418..-22333 z -20810..-20759, one spot (-22417, -20809)
+    4177 m2, x -22747..-22670 z -20716..-20662, one spot (-22746, -20716)
+    4141 m2, x -22746..-22670 z -20812..-20757, one spot (-22746, -20811)
     3582 m2, x -22530..-22461 z -20715..-20663, one spot (-22529, -20715)
-    3442 m2, x -22529..-22462 z -20810..-20758, one spot (-22528, -20810)
-    3228 m2, x -22528..-22463 z -20904..-20855, one spot (-22528, -20904)
+    3429 m2, x -22529..-22462 z -20810..-20758, one spot (-22528, -20810)
+    3221 m2, x -22528..-22463 z -20904..-20855, one spot (-22528, -20904)
 PASS  prague, rails and center barriers: 0 stretches you can't see
 ALL PASS
 done

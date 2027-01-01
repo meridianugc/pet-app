@@ -1,4 +1,4 @@
-Brussels built in 47.0 s, longest frame 1472 ms, 2.12 GB used, 711 MB reserved
+Brussels built in 74.6 s, longest frame 2390 ms, 2.17 GB used, 678 MB reserved
     26 of 26 doors, counters and map spots can be reached
     spot Grand-Place: -36,24
     spot Galeries Royales: 71,13
@@ -16,5 +16,5 @@ Brussels built in 47.0 s, longest frame 1472 ms, 2.12 GB used, 711 MB reserved
     spot Brussels Airport: 50,-1012
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.26 GB used, 786 MB reserved at the end, worst street step 973 ms
+2.33 GB used, 770 MB reserved at the end, worst street step 991 ms
 PASS

@@ -71,8 +71,8 @@ namespace PocketPet
                 Vector3 G(float i) { var q = Vector2.Lerp(a, b, i / n); return new Vector3(q.x, l.Height == null ? 0 : l.Height(q.x - l.Origin.x, q.y - l.Origin.y), q.y); }      // not Abroad.H: that says 0 until the country is up
                 // Where the ground bulges or dips between two posts the piece is halved (and halved again), so the fence never hangs over it or sinks into it.
                 var stops = new List<float> { 0 }; for (int i = 0; i < n; i++) Split(i, i + 1, 0);
-                void Split(float x, float y, int deep) { if (edge && deep < 2 && (Rough(x, y, 0.5f) || Rough(x, y, 0.25f) || Rough(x, y, 0.75f))) { Split(x, (x + y) / 2, deep + 1); Split((x + y) / 2, y, deep + 1); } else stops.Add(y); }
-                bool Rough(float x, float y, float t) => Mathf.Abs(G(Mathf.Lerp(x, y, t)).y - Mathf.Lerp(G(x).y, G(y).y, t)) > 0.22f;
+                void Split(float x, float y, int deep) { if (edge && deep < 5 && (Rough(x, y, 0.5f, deep) || Rough(x, y, 0.25f, deep) || Rough(x, y, 0.75f, deep))) { Split(x, (x + y) / 2, deep + 1); Split((x + y) / 2, y, deep + 1); } else stops.Add(y); }
+                bool Rough(float x, float y, float t, int deep) => Mathf.Abs(G(Mathf.Lerp(x, y, t)).y - Mathf.Lerp(G(x).y, G(y).y, t)) > (deep < 2 ? 0.22f : 0.5f);      // at the foot of a cliff the pieces get very short
                 for (int i = 0; i + 1 < stops.Count; i++)
                 {
                     Vector3 p = G(stops[i]), q = G(stops[i + 1]), m = (p + q) / 2; float w = (q - p).magnitude, u = stops[i] * 5 / 3f, v = u + w / 3; var k = K(m.x - l.Origin.x, m.z - l.Origin.y);
