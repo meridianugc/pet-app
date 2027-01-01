@@ -1,8 +1,2 @@
-westcity
-westlots
-westla2
-westlook
-westheavy
 westlamore
-westvalley
-# [alongside] Every view weighed again: trees drawn once
+# [alongside] Market tower
