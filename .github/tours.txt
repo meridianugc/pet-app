@@ -1,5 +1,2 @@
 anyshot
 runover
-minds
-living2
-gunfight
