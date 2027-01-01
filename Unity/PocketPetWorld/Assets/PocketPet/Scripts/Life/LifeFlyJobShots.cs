@@ -55,7 +55,7 @@ namespace PocketPet
                 Note($"{name}: {flyer?.V * FlightModel.ToKnots:0} knots at the end, {(flyCrashed ? "CRASHED " + flyWhy : "stopped")} at {flyer?.Pos}, {clock:0} s, on {(flyer != null ? StripAt(flyer.Pos, 4)?.Name ?? "nothing" : "-")}, money {Save.money}, seen {Save.stripsSeen}, last {flyLast:0.0}");
                 yield return snap(name + "-stopped", 0);
             }
-            IEnumerator Recover() { float w = Time.realtimeSinceStartup; while (InPlane && flyCrashed && Time.realtimeSinceStartup - w < 60) yield return null; if (InPlane) LeavePlane(); Hud.CloseModal(); Save.day = Mathf.Max(Save.day, Save.planeBackDay, Save.kestrelBackDay); Save.minute = 10 * 60 + 30; TwinGone(); if (planeOut) { planeOut = false; ApplyField(); } You.ResetAll(); You.Place(fieldPark + Quaternion.Euler(0, fieldParkYaw, 0) * Vector3.left * 2.8f, 0); FieldTick(); yield return null; }
+            IEnumerator Recover() { float w = Time.realtimeSinceStartup; while (InPlane && flyCrashed && Time.realtimeSinceStartup - w < 60) yield return null; if (InPlane) LeavePlane(); Hud.CloseModal(); Save.day = PocketPet.Num.Max(Save.day, Save.planeBackDay, Save.kestrelBackDay); Save.minute = 10 * 60 + 30; TwinGone(); if (planeOut) { planeOut = false; ApplyField(); } You.ResetAll(); You.Place(fieldPark + Quaternion.Euler(0, fieldParkYaw, 0) * Vector3.left * 2.8f, 0); FieldTick(); yield return null; }
 
             // Down on the mesa with a passenger, out, a full tank, and back in.
             IEnumerator Mesa()

@@ -266,7 +266,7 @@ namespace PocketPet
             // The slope of the ground comes from the car; the lean and the wheelie are the bike's own.
             var body = car.Body;
             if (!body.localRotation.Equals(wrote)) nose = Mathf.DeltaAngle(0, body.localEulerAngles.x);      // set by the car since last time
-            float up = Mathf.Max(wheelie, car.Wheelie, 0);
+            float up = PocketPet.Num.Max(wheelie, car.Wheelie, 0);
             var pivot = new Vector3(0, 0, shape.BackHub.z);             // it lifts about where the back tire touches down
             // Fat tires roll onto their shoulder: the ground stays under the edge it's leaning on.
             body.localRotation = Quaternion.Euler(nose - up, 0, -lean); wrote = body.localRotation;

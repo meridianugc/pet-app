@@ -35,7 +35,7 @@ namespace PocketPet
             if (x > -1050 || z > 4700) return h;
             if (x < -2400)
             {
-                float dx = Mathf.Max(dzFlat.xMin - x, x - dzFlat.xMax, 0), dz = Mathf.Max(dzFlat.yMin - z, z - dzFlat.yMax, 0); if (dx <= 0 && dz <= 0) return TownY;
+                float dx = PocketPet.Num.Max(dzFlat.xMin - x, x - dzFlat.xMax, 0), dz = PocketPet.Num.Max(dzFlat.yMin - z, z - dzFlat.yMax, 0); if (dx <= 0 && dz <= 0) return TownY;
                 h = Mathf.Lerp(h, TownY, 1 - Smooth(0, 460, Mathf.Sqrt(dx * dx + dz * dz))); if (z > dzFlat.yMax) h = Mathf.Lerp(TownY, h, Smooth(20, 300, Mathf.Abs(x + 4150)));     // where US 40 leaves for the mountains
             }
             if (Pass != null && x > -3100 && z > Pass.Box.yMin - 430 && z < Pass.Box.yMax + 430) { float lat = Pass.Off(x, z, out float y, out _); if (lat < 420) h = Mathf.Lerp(y, h, Smooth(15, 420, lat)); }

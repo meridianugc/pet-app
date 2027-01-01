@@ -119,7 +119,7 @@ namespace PocketPet
             var me = f.Pos + Vector3.up * 1.2f; var to = me - heli.position; float far = to.magnitude;
             // Behind and a little above, drifting from side to side; up and over whatever is in front of it.
             var goal = f.Pos - Quaternion.Euler(0, f.Yaw, 0) * Vector3.forward * 62 + Quaternion.Euler(0, f.Yaw + 90, 0) * Vector3.forward * Mathf.Sin(Time.time * 0.35f) * 30 + Vector3.up * 13;
-            float clear = 0; for (int i = 0; i <= 4; i++) { var p = heli.position + heliV * (i * 0.7f); clear = Mathf.Max(clear, FlyFloor(p) + 16, flyAir != null ? flyAir.Top(p.x, p.z) + 13 : 0); }
+            float clear = 0; for (int i = 0; i <= 4; i++) { var p = heli.position + heliV * (i * 0.7f); clear = PocketPet.Num.Max(clear, FlyFloor(p) + 16, flyAir != null ? flyAir.Top(p.x, p.z) + 13 : 0); }
             goal.y = Mathf.Max(goal.y, clear); var want = (goal - heli.position) * 0.55f + (f.OnGround ? Vector3.zero : f.Velocity); want.y = Mathf.Clamp((goal.y - heli.position.y) * 0.9f, -14, 17); var flat = Vector3.ClampMagnitude(Flat(want), 59); want = new Vector3(flat.x, want.y, flat.z);
             heliV = Vector3.MoveTowards(heliV, want, dt * 15); heli.position += heliV * dt; if (heli.position.y < clear - 7) heli.position += Vector3.up * Mathf.Min(24 * dt, clear - 7 - heli.position.y);
             // Nose down to go fast, leaning into its turns.

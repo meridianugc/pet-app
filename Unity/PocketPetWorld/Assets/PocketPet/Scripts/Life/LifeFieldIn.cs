@@ -12,7 +12,7 @@ namespace PocketPet
         class FieldPart
         {
             public string Name; public Rect Area; public float Near; public bool Up, Down, Known; public Action<AirYard> Draw; public GameObject Root; public FolkGroup Folk; public float Took;
-            public float Away(Vector3 p) { float dx = Mathf.Max(Area.xMin - p.x, p.x - Area.xMax, 0), dz = Mathf.Max(Area.yMin - p.z, p.z - Area.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+            public float Away(Vector3 p) { float dx = PocketPet.Num.Max(Area.xMin - p.x, p.x - Area.xMax, 0), dz = PocketPet.Num.Max(Area.yMin - p.z, p.z - Area.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
         }
         readonly List<FieldPart> fieldParts = new List<FieldPart>(); AirYard.Plan fieldPlan; AirHouse fieldHouse, towerHouse; float fieldPartDue; GameObject fieldInside; readonly Dictionary<string, Thing> fieldSpots = new Dictionary<string, Thing>();
         readonly List<Light> fieldLamps = new List<Light>(); readonly List<Vector3> fieldLampAt = new List<Vector3>();

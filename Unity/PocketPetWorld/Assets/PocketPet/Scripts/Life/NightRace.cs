@@ -18,7 +18,7 @@ namespace PocketPet
             {
                 Vector3 a = corners[i - 1] - corners[i], b = corners[i + 1] - corners[i]; float la = a.magnitude, lb = b.magnitude;
                 if (la < 0.1f || lb < 0.1f || Vector3.Dot(a / la, b / lb) < -0.985f) { round.Add(corners[i]); continue; }
-                float cut = Mathf.Min(10, la * 0.48f, lb * 0.48f); Vector3 p0 = corners[i] + a / la * cut, p2 = corners[i] + b / lb * cut;
+                float cut = PocketPet.Num.Min(10, la * 0.48f, lb * 0.48f); Vector3 p0 = corners[i] + a / la * cut, p2 = corners[i] + b / lb * cut;
                 for (int k = 0; k <= 6; k++) { float t = k / 6f; round.Add((1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * corners[i] + t * t * p2); }
             }
             round.Add(corners[corners.Count - 1]);
