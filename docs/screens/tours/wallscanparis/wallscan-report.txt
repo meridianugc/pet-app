@@ -1,7 +1,7 @@
 paris: reading the shapes; fences 8448 m, walls cut to their outline: 0
 paris: 72084 shapes, 81774k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 33 s
+  rules known after 32 s
   edges tried: 121721 on foot, 121721 by car
 FAIL  paris, on foot: 1 spots, about 3 m, where nothing you can see stops you
   2.5 m at (-6204.8, -12260.8), x -6206..-6204 z -12262..-12261, by box [-6205.2,-12261.2 1.9x0.8]
