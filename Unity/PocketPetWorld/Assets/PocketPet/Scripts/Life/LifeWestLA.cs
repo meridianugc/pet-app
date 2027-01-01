@@ -59,7 +59,7 @@ namespace PocketPet
 
         static (string, float, bool, Vector3, Vector3, float)[] FreewayViews()
         {
-            const float F = West.FreeY - West.TownY, O = West.OverY - West.TownY;
+            const float F = West.FreeY, O = West.OverY;      // "up" views are in heights above the sea
             (string, float, bool, Vector3, Vector3, float) Up(string name, float x, float y, float z, float tx, float ty, float tz, float hour = 13, float fov = 66) => (name, hour, true, new Vector3(x, y, z), new Vector3(tx, ty, tz), fov); (string, float, bool, Vector3, Vector3, float) At(string name, float x, float z, float tx, float ty, float tz) => (name, 13, false, new Vector3(x, 1.7f, z), new Vector3(tx, ty, tz), 70);
             return new[]
             {
