@@ -56,7 +56,10 @@ namespace PocketPet
         const float StepUp = 1.3f;      // what you roll or step up onto from below
 
         /// The height of the player's feet abroad: which level they're on.
-        public static float Feet;
+        public static float Feet { get => feetAt; set { if (FeetWatch != null && value < feetAt - 3) FeetWatch(feetAt.ToString("0.0") + " to " + value.ToString("0.0") + ": " + new System.Diagnostics.StackTrace(1, false).ToString().Replace("\n", " < ")); feetAt = value; } }
+        static float feetAt;
+        /// For the test tours: told who takes your feet down more than three meters at once.
+        public static System.Action<string> FeetWatch;
 
         /// The floor at (x, z) for someone at height fromY: the highest one they could be standing on, or the lowest
         /// there is when they're under all of them.
