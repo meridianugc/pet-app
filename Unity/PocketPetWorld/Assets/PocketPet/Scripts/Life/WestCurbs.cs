@@ -33,6 +33,7 @@ namespace PocketPet
             foreach (int e in r.height > 15 ? new[] { -1, 1 } : new[] { 1 }) for (int i = 0; i < bays; i++)
             {
                 if (i % 8 == 4 || (i * 7 + seed + e * 3 + 3) % 10 > 2) continue; float x = x0 + i * 2.8f + 1.4f, z = r.center.y + e * (r.height / 2 - 3.1f); if (r.x < -4400 && Mathf.Abs(x + 4356) < 1.5f) continue;      // the way through to the Country Mart's court stays open
+                if (Ramped(V(x, 0, z), 1.6f)) continue;
                 BayCar(V(x, 0.04f, z), e > 0 ? 0 : 180, seed + i * 5 + e); Solids.Add(new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f));
             }
         }

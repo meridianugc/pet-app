@@ -122,7 +122,7 @@ namespace PocketPet
             // Houses on the sand, four to a piece.
             for (int i = 0; i < WestHomes; i += 4) { int n = i; float a = HomeX(Mathf.Min(i + 3, WestHomes - 1)), b = HomeX(i), hz = HomeZ(i); Put("Beach houses " + n, a - 10, hz - 45, b + 10, hz - 16, 820, 0, t => t.WestHomeSteps(n)).Hi = 1e5f; }
             foreach (var h in WestEstate.Homes) if (h.Look == "beach") PutCourt(h, h.Court, 1, 9.6f);
-            yield return null; PlanWestEdge(); yield return null;
+            yield return null; PlanWestEdge(); PlanWestRamps(); yield return null;
             // The beach, sixty metres at a time, and what grows on the bluffs.
             for (int i = -18; i < 104; i++) { int n = i; float x1 = -60 * i, x0 = x1 - 60; if (x1 > West.DumeX0 - 30 && x0 < West.DumeX1 + 30) continue; float c = West.C(x0 + 30); Put("Beach " + n, x0, c - 125, x1, c - 46, 330, 0, t => t.WestBeachSteps(n)); }
             for (int i = -5; i < 62; i++) { int n = i; float x1 = -100 * i, x0 = x1 - 100, c = West.C(x0 + 50); Put("Bluffs " + n, x0, c + 12, x1, c + 60, 360, 0, t => t.WestBluffSteps(n)); }

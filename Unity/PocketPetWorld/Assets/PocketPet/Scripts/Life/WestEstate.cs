@@ -72,7 +72,7 @@ namespace PocketPet
             public float Face => Mathf.Repeat(Mathf.Atan2(-Way.x, -Way.z) * Mathf.Rad2Deg, 360);
         }
         /// The number of their own table of shop fronts (Town.MoreUnits).
-        public const int Table = 90;
+        public const int Table = 96;
 
         static Front F(string id, string city, string state, float x, float y, float z, int ox, int oz, string kind, string frame, string awning = null) => new Front { Id = id, City = city, State = state, At = new Vector3(x, y, z), Out = new Vector2(ox, oz), Kind = kind, Frame = frame, Awning = awning };
         static readonly Front[] fronts =

@@ -108,7 +108,7 @@ namespace PocketPet
         void SnowLot(Kit k, SnowPile snow, Rect r)
         {
             k.Ground(Sf("asphalt", "#6A6C70"), r, 0.035f); Map.Add((r, MapLot, 2)); Parking.Add(r); var line = Pt("#F1EFE8", 0.2f); bool alongX = r.width >= r.height; float len = alongX ? r.width : r.height, deep = alongX ? r.height : r.width; int bays = Mathf.FloorToInt((len - 3) / 2.8f); float a0 = -bays * 1.4f; Vector3 P(float a, float b) => alongX ? V(r.center.x + a, 0, r.center.y + b) : V(r.center.x + b, 0, r.center.y - a); void Line(float a, float b0, float b1) { var p = P(a, b0); var q = P(a, b1); k.Ground(line, Rect.MinMaxRect(Mathf.Min(p.x, q.x) - 0.05f, Mathf.Min(p.z, q.z) - 0.05f, Mathf.Max(p.x, q.x) + 0.05f, Mathf.Max(p.z, q.z) + 0.05f), 0.042f); }
-            foreach (int e in deep > 15 ? new[] { -1, 1 } : new[] { 1 }) for (int i = 0; i <= bays; i++) Line(a0 + i * 2.8f, e * deep / 2 - e * 5.2f, e * deep / 2 - e * 0.4f);
+            foreach (int e in deep > 15 ? new[] { -1, 1 } : new[] { 1 }) for (int i = 0; i <= bays; i++) if (!Ramped(P(a0 + i * 2.8f, e * (deep / 2 - 2.8f)), 0.4f)) Line(a0 + i * 2.8f, e * deep / 2 - e * 5.2f, e * deep / 2 - e * 0.4f);
             int n = 0; foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) { var p = P(e * (len / 2 - 0.9f), f * (deep / 2 - 0.9f)); float h = 1.1f + (n++ * 7 + (int)Mathf.Abs(r.x)) % 5 * 0.2f; snow.Heap(p, 1.9f, h, 0.8f, n * 50); snow.Heap(p + V(e * 0.4f, 0, -f * 1.5f), 1.2f, h * 0.6f, 1, n * 30); Solids.Add(new Rect(p.x - 0.9f, p.z - 0.9f, 1.8f, 1.8f)); }
         }
 
@@ -129,7 +129,7 @@ namespace PocketPet
         /// A gap between two shops: a snowy garden with a fir in it, lit.
         void SnowGap(Kit k, SnowPile snow, CityFronts fronts, Rect q, int n)
         {
-            var c = V(q.center.x, 0, q.center.y); Fir(k, k, c, 6.5f + n % 3, 2.1f, n, 10, 0.7f); Solids.Add(new Rect(c.x - 0.4f, c.z - 0.4f, 0.8f, 0.8f)); for (int i = 0; i < 7; i++) { float a = i * 0.9f + n; snow.Heap(c + V(Mathf.Cos(a) * q.width * 0.36f, 0, Mathf.Sin(a) * q.height * 0.36f), 1.3f, 0.3f + i % 3 * 0.1f, 0.8f, i * 40); }
+            var c = V(q.center.x, 0, q.center.y); if (Ramped(c)) return; Fir(k, k, c, 6.5f + n % 3, 2.1f, n, 10, 0.7f); Solids.Add(new Rect(c.x - 0.4f, c.z - 0.4f, 0.8f, 0.8f)); for (int i = 0; i < 7; i++) { float a = i * 0.9f + n; snow.Heap(c + V(Mathf.Cos(a) * q.width * 0.36f, 0, Mathf.Sin(a) * q.height * 0.36f), 1.3f, 0.3f + i % 3 * 0.1f, 0.8f, i * 40); }
             fronts.Details.Add(d => { for (int i = 0; i < 44; i++) { float t = i / 44f, a = i * 2.4f; d.Dome(PineWarm, c + V(Mathf.Cos(a) * 1.95f * (1 - t), 0.9f + t * 5.4f, Mathf.Sin(a) * 1.95f * (1 - t)), 0.04f, 0.045f, 5, 2); } if (n % 2 == 0) SnowMan(d, c + V(q.width * 0.28f, 0.05f, q.height * 0.24f), n * 50, n); });
         }
 

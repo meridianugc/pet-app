@@ -49,7 +49,7 @@ namespace PocketPet
                 float a = Mathf.Min(x0, x1), b = Mathf.Max(x0, x1); var rim = Rect.MinMaxRect(a, z0, b, z1); Bit(p, edge, a, b, 0, 0.2f, z0, z0 + 0.12f); Bit(p, edge, a, b, 0, 0.2f, z1 - 0.12f, z1); Bit(p, edge, a, a + 0.12f, 0, 0.2f, z0, z1); Bit(p, edge, b - 0.12f, b, 0, 0.2f, z0, z1); k.Ground(desert ? Sf("gravel", "#B98F62") : Pt("#4A3828", 0.05f), Rect.MinMaxRect(a + 0.1f, z0 + 0.1f, b - 0.1f, z1 - 0.1f), 0.16f); Solids.Add(rim); if (lodge) { snow.Heap(V((a + b) / 2, 0.1f, (z0 + z1) / 2), Mathf.Max(b - a, 1) * 0.5f, 0.4f, (z1 - z0) / Mathf.Max(b - a, 1), seed * 40); return; }
                 fronts.Details.Add(d => { var q = PenAt(d, Vector3.zero); int i = seed; bool alongX = b - a > z1 - z0; float len = alongX ? b - a : z1 - z0; for (float t = 0.5f; t < len - 0.3f; t += 0.85f, i++) { float x = alongX ? a + t : (a + b) / 2, z = alongX ? (z0 + z1) / 2 : z0 + t; if (desert || i % 3 == 0) Agave(q, x, z, 0.62f + i % 2 * 0.18f, i, 0.16f); else Shrub(q, x, z, 0.42f + i % 3 * 0.07f, i % 2 == 0 ? "5B8B45" : "6F8F4A", CourtBloom[(i + n) % 5], i, 0.16f); } });
             }
-            float mid = gx - s * 3.5f; Bed(mid - 0.45f, mid + 0.45f, -11.5f, -4.6f, n); Bed(far + s * 0.1f, far + s * 1.0f, -13.8f, -1, n + 4);
+            float mid = gx - s * 3.5f; Bed(mid - 0.45f, mid + 0.45f, -11.5f, -4.6f, n); if (!beach) Bed(far + s * 0.1f, far + s * 1.0f, -13.8f, -1, n + 4);
             // The garden behind: a terrace, and what each place does with one.
             float t0 = -25.4f, t1 = -15.4f, lo = -wide + 1.6f, hi = wide - 1.2f; if (!beach) { Flat(pave, lo, hi, t0, t1, 0.1f); Bit(p, edge, lo, hi, -0.2f, 0.13f, t1 - 0.02f, t1 + 0.14f); } yield return null;
             var wood = Sf("timber", ranch ? "#8A5A36" : "#A9794B");
@@ -84,7 +84,7 @@ namespace PocketPet
                     HotTub(V(-3.8f, 0.1f, -21.6f), 0); Stop(-3.8f, -21.6f, 2.5f, 2.5f); Fire(3.0f, -20.6f); WoodPile(k, snow, V(hi - 1.4f, 0.1f, -24.4f), 2.2f, 1.3f, 0.5f, n); Stop(hi - 1.4f, -24.4f, 2.3f, 0.7f); yield return null;
                     foreach (var (x, z, tall) in new[] { (lo + 0.4f, -24.6f, 8.5f), (lo + 0.6f, -17, 7), (hi - 0.6f, -16.4f, 9), (0.2f, -25.2f, 7.5f) }) { Fir(k, k, V(x, 0, z), tall, tall * 0.26f, n * 3 + (int)x, 9, 0.7f, true); Stop(x, z, 0.7f, 0.7f); if (Pace.Long) yield return null; } Bulbs(-6.4f, 5.6f, -24.2f, -17);
                     for (int i = 0; i < 9; i++) snow.Heap(V(lo + 0.5f + i * 2.3f, 0, i % 2 == 0 ? -25.9f : -15), 1.3f, 0.45f + i % 3 * 0.1f, 0.6f, i * 40); for (float z = -13; z < gap - 2; z += 1.8f) snow.Heap(V(far, 0, z), 0.9f, 0.45f, 1, z * 20);
-                    fronts.Details.Add(d => { for (int i = 0; i < 3; i++) Adirondack(d, V(3 + Mathf.Cos(i * 1.6f) * 2.1f, 0.1f, -20.6f + Mathf.Sin(i * 1.6f) * 2.1f), 270 - i * 1.6f * Mathf.Rad2Deg, i == 1 ? "#9C3B2C" : "#6B4527", true); SnowMan(d, V(far + s * 1.9f, 0.05f, -12.4f), s * 60, n); for (int i = 0; i < 4; i++) d.Block(Pt(new[] { "#C8313E", "#2D6CDF", "#F2B92E", "#1E9150" }[i], 0.5f), V(mid + s * 0.9f, 0.1f, -11.2f + i * 0.16f), V(0.03f, 1.75f, 0.09f)); });
+                    fronts.Details.Add(d => { for (int i = 0; i < 3; i++) Adirondack(d, V(3 + Mathf.Cos(i * 1.6f) * 2.1f, 0.1f, -20.6f + Mathf.Sin(i * 1.6f) * 2.1f), 270 - i * 1.6f * Mathf.Rad2Deg, i == 1 ? "#9C3B2C" : "#6B4527", true); SnowMan(d, V(mid - s * 3.3f, 0.05f, -12.8f), s * 60, n); for (int i = 0; i < 4; i++) d.Block(Pt(new[] { "#C8313E", "#2D6CDF", "#F2B92E", "#1E9150" }[i], 0.5f), V(mid + s * 0.9f, 0.1f, -11.2f + i * 0.16f), V(0.03f, 1.75f, 0.09f)); });
                     break;
                 case "beach":
                     // Boards on the sand, a hammock and a shower for salty feet.
@@ -93,7 +93,7 @@ namespace PocketPet
                     break;
                 default:
                     Pool(-5.4f, 3.2f, -23.6f, -18.6f); yield return null; Grill(hi - 2, -24.6f);
-                    if (spanish) { var leaf = LeafMat("6F8F4A"); foreach (float x in new[] { lo + 0.8f, hi - 1 }) { StreetTree(V(x, 0, -16.6f), n + (int)x); } k.Cyl(Sf("concrete", "#E4D4B8"), V(mid - s * 3.3f, 0.12f, -8), 1.15f, 0.5f, 24, true, 0.5f, 1.2f); k.Disc(Surf.Water("#4FA0B0", 0.6f), V(mid - s * 3.3f, 0.6f, -8), 1.05f, 24); k.Cyl(Sf("concrete", "#E4D4B8"), V(mid - s * 3.3f, 0.12f, -8), 0.16f, 1.2f, 14); k.Cyl(Sf("concrete", "#E4D4B8"), V(mid - s * 3.3f, 1.25f, -8), 0.2f, 0.16f, 18, true, 0.5f, 0.6f); Stop(mid - s * 3.3f, -8, 2.4f, 2.4f); }
+                    if (spanish) { var leaf = LeafMat("6F8F4A"); foreach (float x in new[] { lo + 0.8f, hi - 1 }) { StreetTree(V(x, 0, -16.9f), n + (int)x); } k.Cyl(Sf("concrete", "#E4D4B8"), V(mid - s * 3.3f, 0.12f, -8), 1.15f, 0.5f, 24, true, 0.5f, 1.2f); k.Disc(Surf.Water("#4FA0B0", 0.6f), V(mid - s * 3.3f, 0.6f, -8), 1.05f, 24); k.Cyl(Sf("concrete", "#E4D4B8"), V(mid - s * 3.3f, 0.12f, -8), 0.16f, 1.2f, 14); k.Cyl(Sf("concrete", "#E4D4B8"), V(mid - s * 3.3f, 1.25f, -8), 0.2f, 0.16f, 18, true, 0.5f, 0.6f); Stop(mid - s * 3.3f, -8, 2.4f, 2.4f); }
                     else { Palm(V(lo + 0.7f, 0, -16.4f), glam ? 11 : 9); Palm(V(hi - 0.8f, 0, -16.4f), glam ? 12 : 8); if (glam) for (float x = lo + 0.4f; x < hi; x += 1.55f) k.Block(LeafMat("3F6E36"), V(x, 0, -25.9f), V(1.5f, 2.6f, 0.9f)); else { Bulbs(4.4f, hi - 0.4f, -22.8f, -17); Fire(6.6f, -19.8f); } }
                     fronts.Details.Add(d =>
                     {

@@ -145,7 +145,7 @@ namespace PocketPet
             var g = CarBays.At(p);
             if (g == null) return false;
             int bay = g.BayAt(p);
-            if (p.z < -5000) return true;       // the rental abroad just waits where you left it
+            if (p.z < -5000 && !(OwnCar && g is Basement deep && deep.West)) return true;       // the rental abroad just waits where you left it
             if (g.Valid(bay) && !BayTaken(g, bay))
             {
                 Save.carGarage = g.Id; Save.carBay = bay;

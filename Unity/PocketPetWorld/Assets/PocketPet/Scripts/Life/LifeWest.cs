@@ -104,7 +104,7 @@ namespace PocketPet
 
         static void SlowStep(string name, float took) { if (!WestSlow.TryGetValue(name, out float worst) || took > worst) WestSlow[name] = took; }
 
-        void Settle(Town.Parcel p) { var land = Abroad.Coast; p.Root.SetParent(land.Root, true); Town.FileParcel(p, land); }
+        void Settle(Town.Parcel p) { var land = Abroad.Coast; p.Root.SetParent(land.Root, true); Town.FileParcel(p, land); if (p.Ramp != null) WireBasements(true); }
 
         /// Tests and arrivals out of nowhere: everything round a spot at once.
         void WestRush(Vector3 at, float within = 1e6f)
@@ -123,7 +123,7 @@ namespace PocketPet
         }
 
         /// Loading a save made over there: your car waits at the curb by the pier.
-        void ParkInWest() { WestRush(MePos, 160); Abroad.Feet = West.TownY; if (MyCar == null) return; MyCar.transform.SetPositionAndRotation(West.W(-14, West.TownY, 69.5f), Quaternion.Euler(0, 0, 0)); MyCar.Stop(); PlaceCarThing(); }
+        void ParkInWest() { WestRush(MePos, 160); Abroad.Feet = West.TownY; if (MyCar == null) return; if (CarBays.ById(Save.carGarage) is Basement g && g.West && g.Valid(Save.carBay)) { MyCar.transform.SetPositionAndRotation(g.BaySpot(Save.carBay), Quaternion.Euler(0, g.BayYaw(Save.carBay), 0)); MyCar.Stop(); PlaceCarThing(); return; } MyCar.transform.SetPositionAndRotation(West.W(-14, West.TownY, 69.5f), Quaternion.Euler(0, 0, 0)); MyCar.Stop(); PlaceCarThing(); }
     }
 
     public partial class Town
