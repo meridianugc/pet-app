@@ -105,11 +105,11 @@ namespace PocketPet
         public static GameObject RoundedBox(Transform parent, Vector3 position, Vector3 size, Material material, string name = null, bool collider = false, float radius = -1)
         {
             if (radius < 0) radius = Mathf.Min(Mathf.Min(size.x, Mathf.Min(size.y, size.z)) * 0.18f, 0.03f);
-            var go = new GameObject(name ?? "Box");
+            long had = Launch.Held; var go = new GameObject(name ?? "Box");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.AddComponent<MeshFilter>().sharedMesh = RoundedBoxMesh(size, radius);
-            go.AddComponent<MeshRenderer>().sharedMaterial = Surf.OnBox(material);
+            go.transform.localPosition = position; Launch.Grew("box object", had); had = Launch.Held;
+            go.AddComponent<MeshFilter>().sharedMesh = RoundedBoxMesh(size, radius); Launch.Grew("box shape", had); had = Launch.Held;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Surf.OnBox(material); Launch.Grew("box surface", had);
             if (collider) go.AddComponent<BoxCollider>().size = size;
             return go;
         }
@@ -120,7 +120,23 @@ namespace PocketPet
         public static GameObject Cylinder(Transform parent, Vector3 position, Vector3 scale, Material material, string name = null)
             => Make(PrimitiveType.Cylinder, parent, position, scale, material, name);
 
-        static readonly Dictionary<string, Mesh> meshCache = new Dictionary<string, Mesh>();
+        static readonly Dictionary<BoxKey, Mesh> meshCache = new Dictionary<BoxKey, Mesh>();
+
+        /// A box's size in millimeters. Numbers, not text: 29,000 boxes a launch each wrote their key out in letters.
+        readonly struct BoxKey : System.IEquatable<BoxKey>
+        {
+            readonly int x, y, z, r; public readonly bool Bottom, Keep;
+            public BoxKey(Vector3 s, float radius, bool bottom, bool keep) { x = Mathf.RoundToInt(s.x * 1000); y = Mathf.RoundToInt(s.y * 1000); z = Mathf.RoundToInt(s.z * 1000); r = Mathf.RoundToInt(radius * 1000); Bottom = bottom; Keep = keep; }
+            public bool Equals(BoxKey o) => x == o.x && y == o.y && z == o.z && r == o.r && Bottom == o.Bottom && Keep == o.Keep;
+            public override bool Equals(object o) => o is BoxKey k && Equals(k);
+            public override int GetHashCode() { unchecked { return ((((x * 397) ^ y) * 397 ^ z) * 397 ^ r) * 4 + (Bottom ? 1 : 0) + (Keep ? 2 : 0); } }
+        }
+
+        /// The lists a box is worked out in, used again for the next one: the engine takes its own copy of them.
+        /// Making new ones for each box had the phone stop to clean script memory a hundred times while the roads went up.
+        class BoxRoom { public Vector3[] At, Facing; public Vector4[] Along; public Vector2[] Picture; public int[] Corners; }
+        static readonly BoxRoom[] boxRooms = new BoxRoom[24];
+        static readonly float[] rimStrip = { 1f }, rimWide = { 1f, 0.66f, 0.41f, 0.2f, 0f }, rimMid = { 1f, 0.41f, 0f }, rimSmall = { 1f, 0f };
 
         /// Builds a box with rounded edges: flat faces with a tight curve only at the rim, so light
         /// catches the edge and the face stays flat. Texture coordinates run at half a repeat per
@@ -130,7 +146,7 @@ namespace PocketPet
         public static Mesh RoundedBoxMesh(Vector3 size, float radius, bool bottom = true, bool keep = false)
         {
             size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));     // a side under zero grew a slab metres high
-            string key = size.ToString("F3") + radius.ToString("F3") + (bottom ? "" : "-") + (keep ? "k" : "");
+            var key = new BoxKey(size, radius, bottom, keep);
             if (meshCache.TryGetValue(key, out var cached) && cached != null && !ShapeShelf.Shelved(cached)) return cached;
             var asked = (size, radius);
             bool strip = radius <= 0.0025f && Mathf.Min(size.x, Mathf.Min(size.y, size.z)) <= 0.0121f;
@@ -140,13 +156,12 @@ namespace PocketPet
             Vector3 inner = half - Vector3.one * radius;
             float longest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
             // Where the grid lines sit across a rim, from the outer edge in: more of them on bigger curves.
-            float[] rim = strip ? new[] { 1f } : radius > 0.06f ? new[] { 1f, 0.66f, 0.41f, 0.2f, 0f } : longest > 0.25f ? new[] { 1f, 0.41f, 0f } : new[] { 1f, 0f };
+            float[] rim = strip ? rimStrip : radius > 0.06f ? rimWide : longest > 0.25f ? rimMid : rimSmall;
             int n = rim.Length * 2, faces = bottom ? 6 : 5;
-            var vertices = new Vector3[faces * n * n];
-            var normals = new Vector3[vertices.Length];
-            var tangents = new Vector4[vertices.Length];
-            var uvs = new Vector2[vertices.Length];
-            var triangles = new int[faces * (n - 1) * (n - 1) * 6];
+            ref var room = ref boxRooms[n * 2 + (bottom ? 1 : 0)];
+            bool first = room == null; int points = faces * n * n;
+            if (first) room = new BoxRoom { At = new Vector3[points], Facing = new Vector3[points], Along = new Vector4[points], Picture = new Vector2[points], Corners = new int[faces * (n - 1) * (n - 1) * 6] };
+            var vertices = room.At; var normals = room.Facing; var tangents = room.Along; var uvs = room.Picture; var triangles = room.Corners;
             int vi = 0, ti = 0;
             for (int f = 0; f < 6; f++)
             {
@@ -175,7 +190,7 @@ namespace PocketPet
                         tangents[vi] = new Vector4(along.x, along.y, along.z, -1);
                         vi++;
                     }
-                for (int j = 0; j < n - 1; j++)
+                if (first) for (int j = 0; j < n - 1; j++)      // the same corners for every box of this kind
                     for (int i = 0; i < n - 1; i++)
                     {
                         int p = start + j * n + i;
@@ -201,8 +216,8 @@ namespace PocketPet
         /// Once the streets are joined, their loose boxes are done with.
         public static void DropLoose()
         {
-            var gone = new List<string>();
-            foreach (var kv in meshCache) if (kv.Key.EndsWith("-") || kv.Key.EndsWith("k") || kv.Key.EndsWith("-k")) gone.Add(kv.Key);
+            var gone = new List<BoxKey>();
+            foreach (var kv in meshCache) if (!kv.Key.Bottom || kv.Key.Keep) gone.Add(kv.Key);
             foreach (var k in gone) { if (meshCache[k] != null) { boxOf.Remove(meshCache[k]); Object.DestroyImmediate(meshCache[k]); } meshCache.Remove(k); }
         }
 

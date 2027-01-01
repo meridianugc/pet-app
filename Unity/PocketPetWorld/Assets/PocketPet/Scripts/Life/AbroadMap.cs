@@ -192,8 +192,9 @@ namespace PocketPet
         }
 
         /// Street names along the country's roads, for the big map.
-        void AwayRoadLabels(Abroad.Land l)
+        System.Collections.IEnumerator AwayRoadLabels(Abroad.Land l, RectTransform names)
         {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             foreach (var w in l.Ways)
             {
                 if (string.IsNullOrEmpty(w.Name)) continue;
@@ -202,14 +203,17 @@ namespace PocketPet
                 {
                     var at = w.At(w.Len * (i + 0.5f) / n, out var d); float tilt = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
                     if (tilt > 90) tilt -= 180; else if (tilt < -89) tilt += 180;
-                    var t = Ui.Label("Road", mapOverlay, w.Name, 14, w.Main ? Shapes.Hex("#5A4300") : Shapes.Hex("#4A5263"), true);
+                    if (clock.ElapsedMilliseconds >= 3) { yield return null; if (names == null) yield break; clock.Restart(); }
+                    var t = Ui.Label("Road", names, w.Name, 14, w.Main ? Shapes.Hex("#5A4300") : Shapes.Hex("#4A5263"), true);
                     t.horizontalOverflow = HorizontalWrapMode.Overflow; float tw = t.preferredWidth + 14;
-                    var bg = Ui.Panel("Tag", mapOverlay, w.Main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
+                    var bg = Ui.Panel("Tag", names, w.Main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
                     Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 22));
                     t.transform.SetParent(bg.transform, false); Ui.Stretch(t.rectTransform); bg.rectTransform.localRotation = Quaternion.Euler(0, 0, tilt);
+                    bg.gameObject.SetActive(false);
                     mapRoads.Add((t, bg.rectTransform, at, Mathf.Abs(tilt) > 45, w.Main, new Vector2(tw, 22)));
                 }
             }
+            if (mapPad != null) MapRefresh();
         }
 
         /// The taxi: a dial of pictures. What you own comes first, then the sights by how near they are.
