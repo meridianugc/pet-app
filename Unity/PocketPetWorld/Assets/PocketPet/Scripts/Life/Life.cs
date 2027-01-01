@@ -367,7 +367,7 @@ namespace PocketPet
             if (sharpPin > 0) Lighting.DrawAt(sharpPin); else if (Shooting) Lighting.DrawAt(1); else Lighting.Sharp(tier);
             // A slower look only means fewer dots to draw. Grass, small things and shadows stay as they are, except on a 6 GB phone.
             if (!PerfLog.OlderPhone && OnlyShots != "viewsolder") tier = 0; else tier = Mathf.Min(tier, 1);
-            Lighting.SetReach(works != null ? 120 : WarLight.On ? 40 : room ? 24 : Mathf.Clamp(70 + (Rig.Cam.transform.position.y - (Abroad.Here != null && Abroad.Here == Abroad.Coast ? West.TownY : 0)) * 2.2f, 80, 190), tier);   // the West's streets lie at TownY, home's at 0
+            bool west = Abroad.Here != null && Abroad.Here == Abroad.Coast; Lighting.SetReach(works != null ? 120 : WarLight.On ? 40 : room ? 24 : Mathf.Clamp(70 + (Rig.Cam.transform.position.y - (west ? West.TownY : 0)) * 2.2f, 80, 190) * (west ? Mathf.Lerp(0.6f, 1, day * 3) : 1), tier);   // the West's streets lie at TownY, home's at 0
             Lighting.SliceFor(FlyRoom(), suitOn ? 10 : 24);
             Reach.Cabin = Vessel.Here != null && !Vessel.Here.House && !CabinFull && Rig.Cam.fieldOfView > 30 && Vessel.Under(Rig.Cam.transform.position) ? 0.6f : 1;
             Reach.Apply(Rig.Cam, tier);

@@ -15,10 +15,12 @@ namespace PocketPet
         /// For the tests: no trees at all.
         public static bool Gone;
         static readonly HashSet<Grove> all = new HashSet<Grove>();
+        /// Is something at a spot, so wide and up to so high, wholly behind a building? Asked for each tree every sixteenth frame.
+        public static System.Func<Vector3, float, float, bool> Hid; static int round;
 
         struct Part { public Mesh Mesh; public int Sub; public Material Mat; public Matrix4x4 At; public bool Shade; }
         struct Level { public float Fills; public Part[] Parts; }
-        Level[] levels; bool byMeters; MeshRenderer[] own; Vector3 mid; float reach, size, seen; bool ready;
+        Level[] levels; bool byMeters, hid; MeshRenderer[] own; Vector3 mid; float reach, size, seen; bool ready;
 
         /// Hands a tree over. Its place is read when it's switched on, because a piece of the land is made first and set down after.
         public static void Take(GameObject tree, float seenFrom = 0)
@@ -49,7 +51,7 @@ namespace PocketPet
 
         // ---------- The same tree from down the street ----------
 
-        const float Second = 70, Third = 170;
+        const float Second = 50, Third = 120;
         static readonly Dictionary<(Mesh, int), Mesh> thin = new Dictionary<(Mesh, int), Mesh>();
 
         /// Palms come as one shape with every leaflet in it. From down the street a third of the leaflets, each that much wider, fill the
@@ -86,11 +88,11 @@ namespace PocketPet
         static void Draw()
         {
             var cam = Camera.main; if (off || Gone || all.Count == 0 || cam == null || !cam.isActiveAndEnabled) return;
-            GeometryUtility.CalculateFrustumPlanes(cam, sides); var eye = cam.transform.position; float half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), lod = QualitySettings.lodBias, shade = QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset a ? a.shadowDistance : 90; foreach (var b in batches.Values) b.At.Clear();
+            GeometryUtility.CalculateFrustumPlanes(cam, sides); var eye = cam.transform.position; float half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), lod = QualitySettings.lodBias, shade = QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset a ? a.shadowDistance : 90; foreach (var b in batches.Values) b.At.Clear(); round++; int nth = 0;
             foreach (var g in all)
             {
-                if (!g.ready) g.Look(); if (g.levels == null) continue; var to = g.mid - eye; float d = to.magnitude; if (g.seen > 0 && d > g.seen * Reach.Zoom) continue;
-                bool inside = true; for (int i = 0; i < 6 && inside; i++) if (sides[i].GetDistanceToPoint(g.mid) < -g.reach) inside = false; bool near = d < shade + g.reach; if (!inside && !near) continue;
+                if (!g.ready) g.Look(); if (g.levels == null) continue; if (((nth++ + round) & 15) == 0) g.hid = Hid != null && Hid(g.mid, g.reach * 0.75f, g.mid.y + g.reach); var to = g.mid - eye; float d = to.magnitude; if (g.seen > 0 && d > g.seen * Reach.Zoom) continue;
+                bool inside = true; for (int i = 0; i < 6 && inside; i++) if (sides[i].GetDistanceToPoint(g.mid) < -g.reach) inside = false; if (g.hid && d > 20) inside = false; bool near = d < shade + g.reach; if (!inside && !near) continue;
                 int level = 0; if (g.size > 0) { float fills = g.size * lod / (2 * Mathf.Max(d, 0.1f) * half); while (level < g.levels.Length && fills < g.levels[level].Fills) level++; if (level == g.levels.Length) continue; }
                 bool light = g.byMeters && d > 14 * Reach.Zoom; if (g.byMeters) { level = d < Second * Reach.Zoom ? 0 : d < Third * Reach.Zoom ? 1 : 2; if (light && near) Put(g, g.levels[2].Parts, d < 38 ? 5 : 6, true); }
                 // A leafy tree's shadow past a few steps is thrown by its next lighter shape: on the ground it's the same dapple.

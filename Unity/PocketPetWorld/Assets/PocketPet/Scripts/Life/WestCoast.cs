@@ -412,6 +412,7 @@ namespace PocketPet
 
         void WestHideTick(Vector3 eye)
         {
+            Grove.Hid ??= (p, wide, top) => Abroad.Here != null && Abroad.Here == Abroad.Coast && I != null && I.WestSight.Behind(p, wide, top);
             bool walls = false; westGone.Clear(); foreach (var p in westSeen.Keys) if (!p.Ready || p.Root == null) westGone.Add(p);
             foreach (var p in westGone) { WestSight.Drop(p); westSeen.Remove(p); walls = true; }
             foreach (var p in WestParcels)
