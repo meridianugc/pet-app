@@ -1,11 +1,9 @@
-valletta: reading the shapes; fences 4478 m, walls cut to their outline: 0
-valletta: 55812 shapes, 66033k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+valletta: reading the shapes; fences 4504 m, walls cut to their outline: 0
+valletta: 55358 shapes, 65762k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 12 s
+  rules known after 19 s
   edges tried: 66528 on foot, 66528 by car
-FAIL  valletta, on foot: 2 spots, about 160 m, where nothing you can see stops you
-  100.5 m at (-25631.3, -44456.3), x -25682..-25581 z -44457..-44456, by box [-25680.0,-44456.6 40.0x0.6]
-  59.5 m at (-25438.8, -44456.3), x -25469..-25409 z -44457..-44456, by box [-25440.0,-44456.6 40.0x0.6]
+PASS  valletta, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 20 pieces over 300 m2
     5266 m2, x -26684..-26596 z -44964..-44904, one spot (-26684, -44964)
     5206 m2, x -26685..-26595 z -44859..-44801, one spot (-26685, -44859)
@@ -27,9 +25,7 @@ FAIL  valletta, on foot: 2 spots, about 160 m, where nothing you can see stops y
     3658 m2, x -26187..-26119 z -44857..-44803, one spot (-26187, -44857)
     3626 m2, x -26188..-26118 z -44760..-44708, one spot (-26188, -44760)
     3442 m2, x -26426..-26354 z -44664..-44616, one spot (-26426, -44664)
-FAIL  valletta, by car: 2 spots, about 156 m, where nothing you can see stops you
-  98.0 m at (-25630.8, -44456.3), x -25680..-25582 z -44457..-44456, by box [-25680.0,-44456.6 40.0x0.6]
-  58.0 m at (-25437.8, -44456.3), x -25467..-25409 z -44457..-44456, by box [-25440.0,-44456.6 40.0x0.6]
+PASS  valletta, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 20 pieces over 300 m2
     5266 m2, x -26684..-26596 z -44964..-44904, one spot (-26684, -44964)
     5206 m2, x -26685..-26595 z -44859..-44801, one spot (-26685, -44859)
@@ -52,9 +48,5 @@ FAIL  valletta, by car: 2 spots, about 156 m, where nothing you can see stops yo
     3626 m2, x -26188..-26118 z -44760..-44708, one spot (-26188, -44760)
     3442 m2, x -26426..-26354 z -44664..-44616, one spot (-26426, -44664)
 PASS  valletta, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
