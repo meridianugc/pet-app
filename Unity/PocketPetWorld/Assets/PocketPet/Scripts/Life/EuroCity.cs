@@ -151,7 +151,7 @@ namespace PocketPet
 
         public IEnumerator Build(Abroad.Land land)
         {
-            Begin(land); L.Height = Height; L.Hours = 9.7f;
+            Kit.Laid = AutoYards ? new List<(Material, Rect, float)>() : null; Begin(land); L.Height = Height; L.Hours = 9.7f;
             Plan(); PlanStation(); if (AirAt != null) PlanAirport(AirAt.Value);
             Paint("#EADFCB", City.xMin - 14, City.yMin - 14, City.xMax + 14, City.yMax + 14, 1);
             L.Districts.Add((L.Area, Name));
@@ -165,7 +165,7 @@ namespace PocketPet
             if (AirAt != null) { yield return Guarded(Airport(AirAt.Value)); yield return Abroad.FlushKits(L, kits, Name); }
             yield return Guarded(Sights()); yield return Abroad.FlushKits(L, kits, Name);
             yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });
-            Spots(); yield return null; yield return Guarded(Dress()); ClearStrolls(); People(); yield return null;
+            Spots(); yield return null; yield return Guarded(Dress()); Kit.Laid = null; ClearStrolls(); People(); yield return null;
             Town.FenceLand(L, K, 0); yield return null;
             yield return Abroad.FlushKits(L, kits, Name);
             yield return AbroadFar.Build(L, (x, z) => { if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, WaterY(x, z)); return (City.Contains(new Vector2(x, z)) ? cobble : FarGround(x, z), Height(x, z)); }, woods.Count == 0 ? null : (System.Action<System.Func<float, float, Kit>>)FarTrees, Belted);
@@ -173,7 +173,7 @@ namespace PocketPet
         }
 
         /// Last things on the squares, once every door, sight and job has its place.
-        protected virtual IEnumerator Dress() { yield break; }
+        // Dress(): see EuroCityYards.cs
 
         /// Nobody walks through a lamppost or a cart: each walk keeps the longest stretch of itself with nothing in the way.
         void ClearStrolls()
