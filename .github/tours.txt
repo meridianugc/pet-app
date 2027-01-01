@@ -1,5 +1,6 @@
 moves
-gunfight
 tactics
-crouch
+gunfight
 karsacity
+war
+crouch
