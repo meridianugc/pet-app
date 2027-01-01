@@ -77,6 +77,21 @@ namespace PocketPet
             D("Paradise Cove", -5140, K - 300, -4980, K + 14); D("Point Dume", -5540, K - 400, -5140, K - 14); D("Zuma Beach", -6700, K - 900, -5540, K + 400); D("Carbon Beach", -3960, K - 300, -3400, K + 200); D("Malibu", -5540, K - 900, -3400, K + 900); D("Big Rock", -3400, -1200, -2420, 200); D("Topanga", -2420, -900, -2180, 400);
         }
 
+        /// The sea follows the foot of Point Dume's cliffs, two metres at a time: dry where you see land, water where you see water.
+        static void PlanDumeShore(Abroad.Land l)
+        {
+            foreach (var (x0, x1) in new[] { (DumeX0 - 84, DumeX0 + 24), (DumeX1 - 24, DumeX1 + 84) })
+                for (float x = x0; x < x1; x += 2)
+                {
+                    float c = C(x + 1), from = 0; int was = 0; float strip = Mathf.Ceil((x + 1) / 20) * 20; bool open = strip > DumeX0 - 20 && strip < DumeX1 + 40;
+                    for (float d = SeaEdge; d >= -250; d -= 2)
+                    {
+                        float h = Mathf.Min(Mathf.Min(Ground(x, c + d), Ground(x + 2, c + d)), Mathf.Min(Ground(x, c + d - 2), Ground(x + 2, c + d - 2))); int now = d <= -249 ? 0 : !open && h > SeaY ? 1 : open && h < SeaY - 0.3f ? 2 : 0;
+                        if (now == was) continue; if (was != 0) (was == 1 ? l.Dry : l.Water).Add(W(Rect.MinMaxRect(x, c + d, x + 2, c + from))); was = now; from = d;
+                    }
+                }
+        }
+
         static void PlanMalibu(Abroad.Land l)
         {
             float K = MalibuK; foreach (var r in Lagoon) l.Water.Add(W(new Rect(r.x, r.y + K, r.width, r.height))); l.Dry.Add(W(Rect.MinMaxRect(-4262, K - 14.6f, -4180, K + 14.6f)));
