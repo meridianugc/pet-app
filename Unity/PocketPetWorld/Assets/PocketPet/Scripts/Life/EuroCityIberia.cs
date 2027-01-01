@@ -93,6 +93,28 @@ namespace PocketPet
             Rows(Kd(D), s.In(0, 0, D, 180), -W, W, H, wall, trim, 1, 5, true); Town.EuroBalusters(Kd(D / 2), trim, s.W(-W, H, 0.3f), s.W(-W, H, D - 0.3f), 1); Town.EuroBalusters(Kd(D / 2), trim, s.W(W, H, 0.3f), s.W(W, H, D - 0.3f), 1); s.Box(Kd(D / 2), wall, -W, W, H - 0.1f, H, 0, D); var p1 = s.W(-W * 0.2f, 0, D * 0.6f) - P(0, 0, 0); Someone(p1.x, 0.06f, p1.z, s.Yaw); p1 = s.W(W * 0.05f, 0, D * 0.3f) - P(0, 0, 0); Someone(p1.x, 0.06f, p1.z, s.Yaw);
         }
 
+        /// What a small church needs on its front: a stone frame round the open door, its two doors folded back, a round window, lanterns, a step, a bell in a little arch on the tip of the gable and a cross on that.
+        protected void ChapelFront(Site s, float W, float H, float rise, Material trim, Material door, bool bell = true)
+        {
+            var c = s.W(0, 0, -1) - P(0, 0, 0); var k = K(c.x, c.z); float top = H + rise; foreach (int e in new[] { -1, 1 })
+            {
+                s.Box(k, trim, e * 2.1f - 0.3f, e * 2.1f + 0.3f, 0, 5.4f, -0.22f, 0.02f); s.Box(k, trim, e * 2.1f - 0.4f, e * 2.1f + 0.4f, 0, 0.5f, -0.3f, 0); s.Box(k, door, e * 3.3f - 0.85f, e * 3.3f + 0.85f, 0.06f, 5.2f, -0.12f, -0.02f); for (int i = 0; i < 3; i++) { float y = 0.35f + i * 1.62f; s.Box(k, trim, e * 3.3f - 0.62f, e * 3.3f + 0.62f, y, y + 0.05f, -0.15f, -0.12f); s.Box(k, trim, e * 3.3f - 0.62f, e * 3.3f + 0.62f, y + 1.3f, y + 1.35f, -0.15f, -0.12f); foreach (int f in new[] { -1, 1 }) s.Box(k, trim, e * 3.3f + f * 0.6f - 0.025f, e * 3.3f + f * 0.6f + 0.025f, y, y + 1.35f, -0.15f, -0.12f); } k.Dome(gilt, s.W(e * 2.62f, 2.5f, -0.14f), 0.06f, 0.08f, 7, 3);
+                if (W > 4.9f) { s.Box(k, iron, e * 4.55f - 0.03f, e * 4.55f + 0.03f, 3.3f, 3.36f, -0.5f, 0); k.Cyl(warm, s.W(e * 4.55f, 2.9f, -0.46f), 0.12f, 0.3f, 7); k.Cyl(iron, s.W(e * 4.55f, 3.2f, -0.46f), 0.17f, 0.14f, 7, true, 0.5f, 0.03f); k.Cyl(iron, s.W(e * 4.55f, 2.84f, -0.46f), 0.14f, 0.06f, 7); }
+                s.Box(k, trim, e * (W - 0.35f) - 0.36f, e * (W - 0.35f) + 0.36f, 0, H, -0.16f, 0); k.Tube(trim, s.W(e * (W + 0.3f), H - 0.1f, -0.14f), s.W(0, top + 0.05f, -0.14f), 0.17f, 6);
+            }
+            s.Box(k, trim, -2.5f, 2.5f, 5.4f, 5.9f, -0.34f, 0); k.Tube(trim, s.W(0, H + rise * 0.3f, -0.02f), s.W(0, H + rise * 0.3f, -0.16f), Mathf.Min(1.05f, rise * 0.26f + 0.1f), 20); k.Tube(Leaded, s.W(0, H + rise * 0.3f, -0.1f), s.W(0, H + rise * 0.3f, -0.18f), Mathf.Min(0.82f, rise * 0.2f + 0.06f), 20); s.Box(k, trim, -2.6f, 2.6f, 0, 0.03f, -1.5f, 0);
+            if (bell) { foreach (int e in new[] { -1, 1 }) s.Box(k, trim, e * 0.85f - 0.25f, e * 0.85f + 0.25f, top - 0.9f, top + 1.7f, -0.1f, 0.6f); ArchCut(k, s, 0, top + 1.1f, 0.62f, top + 2.1f, -0.1f, 0.6f, trim, 1); s.Box(k, trim, -1.3f, 1.3f, top + 2.1f, top + 2.3f, -0.2f, 0.7f); k.Cyl(gilt, s.W(0, top + 0.55f, 0.25f), 0.42f, 0.6f, 12, true, 0.5f, 0.2f); k.Dome(gilt, s.W(0, top + 1.15f, 0.25f), 0.2f, 0.16f, 10, 3); k.Tube(iron, s.W(-0.62f, top + 1.36f, 0.25f), s.W(0.62f, top + 1.36f, 0.25f), 0.04f, 5); top += 2.3f; }
+            s.Box(k, trim, -0.08f, 0.08f, top, top + 1.5f, 0.17f, 0.33f); s.Box(k, trim, -0.45f, 0.45f, top + 0.85f, top + 1.01f, 0.17f, 0.33f);
+        }
+
+        /// The round end of a church, sticking out of its back wall (on the north side of z): tall blind arches, windows between them, half a dome on top.
+        protected void Apse(float x, float z, float r, float h, Material wall, Material trim, Material cap)
+        {
+            var k = K(x, z); const int N = 16; float step = 360f / N; k.Cyl(wall, P(x, 0, z), r, h, N); k.Cyl(trim, P(x, 0, z), r + 0.25f, 1, N); k.Cyl(trim, P(x, h - 0.5f, z), r + 0.3f, 0.5f, N); k.Dome(cap, P(x, h, z), r + 0.1f, r * 0.62f, N, 6);
+            for (int i = 1; i < N / 2; i++) { float a = i * step; var s = new Site(L, P(x, 0, z) + Quaternion.Euler(0, 90 - a, 0) * Vector3.forward * (r * 0.985f), 90 - a + 180); k.Cyl(trim, s.W(0, 1, -0.1f), 0.2f, h - 1.5f, 8); if (i % 2 == 0) { var w = s.In(0, 0, -0.02f); Opening(k, w, 0, h * 0.36f, r * 0.22f, h * 0.36f, true, trim, Leaded, 0.25f); } }
+            SolidPoly(x, z, r, N, 0);
+        }
+
         /// A big public building, plain and solid: windows on the sides you ask for (1 south, 2 north, 4 west, 8 east), a rail round the roof and a deck up there.
         protected Rooftops.Deck Edifice(float x0, float z0, float x1, float z1, float H, Material wall, Material trim, int floors, int sides, float step = 4.6f, bool rail = true, bool pointed = false)
         {
