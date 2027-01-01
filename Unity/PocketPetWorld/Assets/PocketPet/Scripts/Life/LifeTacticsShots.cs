@@ -73,7 +73,7 @@ namespace PocketPet
             bool pinned = false, round = false; float most = 0;
             for (int i = 0; i < 330 && !(round && most > 50); i++)
             {
-                Hold(); foreach (var f in foes) { if (Time.time < f.PinUntil) pinned = true; if (f.Flanking) { if (!round) { round = true; yield return Play(1.2f); yield return Still("1102-jacks-flank"); Look(f.Pos + new Vector3(2.4f, 2.2f, -2.4f), f.Pos + Vector3.up, 60); yield return Still("1103-flanker"); Normal(); } most = Mathf.Max(most, Vector3.Angle(Vector3.right, Flat(f.Pos - street))); break; } }
+                Hold(); pinned |= foes.Exists(f => Time.time < f.PinUntil); foreach (var f in foes) { if (f.Flanking) { if (!round) { round = true; yield return Play(1.2f); yield return Still("1102-jacks-flank"); Look(f.Pos + new Vector3(2.4f, 2.2f, -2.4f), f.Pos + Vector3.up, 60); yield return Still("1103-flanker"); Normal(); } most = Mathf.Max(most, Vector3.Angle(Vector3.right, Flat(f.Pos - street))); break; } }
                 yield return null;
             }
             Check("Iron Jacks: one keeps you down", pinned, "pinned " + pinned); Check("and another comes round the side", round && most > 40, most.ToString("0") + " degrees round");
