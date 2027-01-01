@@ -2,4 +2,6 @@ westlots
 westlook
 wallscanwest2
 westtexas
-# [alongside] lighter streets and land
+westdesert
+westdesert2
+# [alongside] brush, lighter streets
