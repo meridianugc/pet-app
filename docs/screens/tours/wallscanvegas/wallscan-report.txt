@@ -1,8 +1,8 @@
 vegas: reading the shapes; fences 8000 m, walls cut to their outline: 0
-vegas: 58776 shapes, 73494k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+vegas: 12584 shapes, 13874k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 16 s
-  edges tried: 55244 on foot, 55244 by car
+  rules known after 33 s
+  edges tried: 55332 on foot, 55332 by car
 PASS  vegas, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 11 pieces over 300 m2
     4822 m2, x -18307..-18229 z -48467..-48405, one spot (-18307, -48467)
