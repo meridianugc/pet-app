@@ -1,203 +1,201 @@
 PASS every picture is there
 PASS a place in the snow for the plane: (-1772, 136, 572), 150
----- mission 19, The cold pass, at 0 s, 2.48 GB
+---- mission 19, The cold pass, at 0 s, 2.45 GB
   0 s: Ines is at the bench, down in the lab
-    picture 3500 ines-is-at-the-bench-down-in-the-l: draws 4533, triangles 2097k
+    picture 3500 ines-is-at-the-bench-down-in-the-l: draws 4550, triangles 2141k
   5 s: Talk to Ines
-    picture 3501 talk-to-ines: draws 6396, triangles 3272k
+    picture 3501 talk-to-ines: draws 6377, triangles 3267k
   9 s: Ring the cell with copper fins
     picture 3502 ring-the-cell-with-copper-fins: draws 1198, triangles 1459k
-    picture 3503 fit: draws 557, triangles 1079k
+    picture 3503 fit: draws 560, triangles 1081k
   16 s: Line the hood
-    picture 3504 line-the-hood: draws 558, triangles 1085k
-    picture 3505 lay: draws 555, triangles 1082k
+    picture 3504 line-the-hood: draws 556, triangles 1083k
+    picture 3505 lay: draws 558, triangles 1085k
   20 s: Put spikes in the boots
-    picture 3506 put-spikes-in-the-boots: draws 559, triangles 1083k
-    picture 3507 drive: draws 557, triangles 1081k
+    picture 3506 put-spikes-in-the-boots: draws 557, triangles 1081k
+    picture 3507 drive: draws 560, triangles 1083k
   27 s: Take Frostline out of its case, or call it
-    picture 3508 take-frostline-out-of-its-case-or-: draws 2612, triangles 2086k
+    picture 3508 take-frostline-out-of-its-case-or-: draws 2640, triangles 2095k
   53 s: Hold the arrow. The suit knows the tunnel
-    picture 3509 hold-the-arrow-the-suit-knows-the-: draws 3352, triangles 2496k
+    picture 3509 hold-the-arrow-the-suit-knows-the-: draws 3422, triangles 2296k
   56 s: A red light, high up in the snow
-    picture 3510 a-red-light-high-up-in-the-snow: draws 2275, triangles 1821k
+    picture 3510 a-red-light-high-up-in-the-snow: draws 2330, triangles 1856k
     picture 3511 coming-in: draws 423, triangles 194k
-    picture 3512 coming-in-helmet: draws 266, triangles 173k
+    picture 3512 coming-in-helmet: draws 265, triangles 173k
   82 s: Set down beside the hull
-    picture 3513 set-down-beside-the-hull: draws 1590, triangles 1160k
-    picture 3514 coming-in: draws 673, triangles 811k
-    picture 3515 coming-in-helmet: draws 933, triangles 1002k
-  98 s: Hold the fist and burn the hold open
-    picture 3516 hold-the-fist-and-burn-the-hold-op: draws 4575, triangles 2867k
-    picture 3517 burning-the-hold: draws 4566, triangles 2866k
-    picture 3518 burning-the-hold-helmet: draws 4795, triangles 2944k
-  114 s: Stop it
-    picture 3519 stop-it: draws 4570, triangles 2867k
-    picture 3520 the-hound: draws 442, triangles 263k
-    picture 3521 the-hound-helmet: draws 271, triangles 226k
-    picture 3522 the-hound: draws 385, triangles 277k
-    picture 3523 the-hound-helmet: draws 228, triangles 254k
-  135 s: The other one
-    picture 3524 the-other-one: draws 376, triangles 224k
-    picture 3525 the-hound: draws 7115, triangles 4609k
-    picture 3526 the-hound-helmet: draws 7065, triangles 4611k
-    picture 3527 the-hound: draws 6989, triangles 3974k
-    picture 3528 the-hound-helmet: draws 6894, triangles 4016k
-PASS The cold pass finished: next 20, 164 s
+    picture 3513 set-down-beside-the-hull: draws 1581, triangles 1154k
+    picture 3514 coming-in: draws 694, triangles 885k
+    picture 3515 coming-in-helmet: draws 947, triangles 1021k
+  96 s: Hold the fist and burn the hold open
+    picture 3516 hold-the-fist-and-burn-the-hold-op: draws 2251, triangles 1765k
+    picture 3517 burning-the-hold: draws 2255, triangles 1766k
+    picture 3518 burning-the-hold-helmet: draws 2211, triangles 1809k
+  112 s: Stop it
+    picture 3519 stop-it: draws 2251, triangles 1765k
+    picture 3520 the-hound: draws 428, triangles 258k
+    picture 3521 the-hound-helmet: draws 255, triangles 221k
+    picture 3522 the-hound: draws 393, triangles 294k
+    picture 3523 the-hound-helmet: draws 224, triangles 257k
+  130 s: The other one
+    picture 3524 the-other-one: draws 472, triangles 365k
+    picture 3525 the-hound: draws 7055, triangles 4243k
+    picture 3526 the-hound-helmet: draws 6918, triangles 4231k
+    picture 3527 the-hound: draws 7069, triangles 4100k
+    picture 3528 the-hound-helmet: draws 6979, triangles 4141k
+PASS The cold pass finished: next 20, 159 s
 PASS   without help: 0 lost, 0 falls, 0 times helped along
 PASS   everything's put away after it: mine False, trucks 0, foes 0
-    picture 3529 after-19: draws 7063, triangles 4458k
----- mission 20, Heavy lifting, at 166 s, 2.41 GB
+    picture 3529 after-19: draws 6714, triangles 3937k
+---- mission 20, Heavy lifting, at 162 s, 2.37 GB
   0 s: Ines is at the bench, down in the lab
-    picture 3530 ines-is-at-the-bench-down-in-the-l: draws 7079, triangles 4459k
+    picture 3530 ines-is-at-the-bench-down-in-the-l: draws 6737, triangles 3940k
   5 s: Talk to Ines
-    picture 3531 talk-to-ines: draws 3794, triangles 2543k
+    picture 3531 talk-to-ines: draws 3666, triangles 2502k
   10 s: Hang the arms on it
-    picture 3532 hang-the-arms-on-it: draws 713, triangles 1153k
-    picture 3533 bolt: draws 563, triangles 1087k
+    picture 3532 hang-the-arms-on-it: draws 719, triangles 1168k
+    picture 3533 bolt: draws 564, triangles 1087k
   17 s: Three cells instead of one
-    picture 3534 three-cells-instead-of-one: draws 552, triangles 1083k
+    picture 3534 three-cells-instead-of-one: draws 551, triangles 1084k
     picture 3535 pour: draws 553, triangles 1083k
   20 s: Load the boxes on its shoulders
     picture 3536 load-the-boxes-on-its-shoulders: draws 555, triangles 1082k
     picture 3537 load: draws 554, triangles 1082k
   28 s: Take Anvil out of its case, or call it
-    picture 3538 take-anvil-out-of-its-case-or-call: draws 2595, triangles 2083k
+    picture 3538 take-anvil-out-of-its-case-or-call: draws 2610, triangles 2085k
   58 s: Hold the arrow. One long jump
-    picture 3539 hold-the-arrow-one-long-jump: draws 2638, triangles 1654k
-    picture 3540 the-jump: draws 9028, triangles 6107k
-    picture 3541 the-jump-helmet: draws 8312, triangles 5225k
-  67 s: Four trucks, no drivers
-    picture 3542 four-trucks-no-drivers: draws 7575, triangles 5071k
-    picture 3543 the-trucks: draws 6050, triangles 4011k
-    picture 3544 the-trucks-helmet: draws 6080, triangles 4010k
+    picture 3539 hold-the-arrow-one-long-jump: draws 4496, triangles 3063k
+    picture 3540 the-jump: draws 7506, triangles 4438k
+    picture 3541 the-jump-helmet: draws 7469, triangles 4255k
+  74 s: Four trucks, no drivers
+    picture 3542 four-trucks-no-drivers: draws 8124, triangles 4860k
+    picture 3543 the-trucks: draws 2843, triangles 2131k
+    picture 3544 the-trucks-helmet: draws 2795, triangles 2196k
   helped with a truck
   helped with a truck
   helped with a truck
-FAIL "Four trucks, no drivers" can be done: suit True 5 at (149.1, 6.4, -527.3), goal (-255.0, 2.8, -328.0), Stand, Up, foes 0, trucks 1
-    picture 3545 stuck: draws 6250, triangles 4104k
-    picture 3546 stuck-helmet: draws 6608, triangles 4245k
-FAIL Heavy lifting finished: next 20, 237 s
+FAIL "Four trucks, no drivers" can be done: suit True 5 at (-141.4, 11.0, -135.6), goal (-255.0, 4.2, -159.1), Hover, Up, foes 0, trucks 1
+    picture 3545 stuck: draws 3441, triangles 2382k
+    picture 3546 stuck-helmet: draws 3319, triangles 2343k
+FAIL Heavy lifting finished: next 20, 244 s
 PASS   without help: 0 lost, 0 falls, 0 times helped along
 PASS   everything's put away after it: mine False, trucks 0, foes 0
-    picture 3547 after-20: draws 6189, triangles 3959k
----- mission 21, Nine levels down, at 406 s, 2.70 GB
+    picture 3547 after-20: draws 3307, triangles 2189k
+---- mission 21, Nine levels down, at 408 s, 2.54 GB
   7 s: Green. Walk off the back (saltflat, 0 falls)
-    picture 3548 green-walk-off-the-back: draws 144, triangles 55k
-    picture 3549 green-light: draws 144, triangles 55k
-    picture 3550 green-light-helmet: draws 97, triangles 44k
+    picture 3548 green-walk-off-the-back: draws 288, triangles 102k
+    picture 3549 green-light: draws 288, triangles 102k
+    picture 3550 green-light-helmet: draws 229, triangles 89k
   12 s: Steer for the mouth of the mine (saltflat, 0 falls)
     picture 3551 steer-for-the-mouth-of-the-mine: draws 322, triangles 81k
     picture 3552 falling: draws 319, triangles 80k
-    picture 3553 falling-helmet: draws 112, triangles 28k
+    picture 3553 falling-helmet: draws 108, triangles 28k
     picture 3554 nearly-down: draws 317, triangles 81k
-    picture 3555 nearly-down-helmet: draws 133, triangles 36k
+    picture 3555 nearly-down-helmet: draws 134, triangles 36k
   23 s: Clear the salt (saltflat, 0 falls)
-    picture 3556 clear-the-salt: draws 429, triangles 244k
-    picture 3557 fight-saltflat: draws 393, triangles 295k
-    picture 3558 fight-saltflat-helmet: draws 194, triangles 192k
+    picture 3556 clear-the-salt: draws 425, triangles 242k
+    picture 3557 fight-saltflat: draws 421, triangles 351k
+    picture 3558 fight-saltflat-helmet: draws 169, triangles 146k
   38 s: Stop it (saltflat, 0 falls)
-    picture 3559 stop-it: draws 514, triangles 257k
-    picture 3560 the-hound: draws 514, triangles 242k
-    picture 3561 the-hound-helmet: draws 296, triangles 177k
-    picture 3562 the-hound: draws 387, triangles 139k
-    picture 3563 the-hound-helmet: draws 206, triangles 88k
+    picture 3559 stop-it: draws 535, triangles 285k
+    picture 3560 the-hound: draws 556, triangles 286k
+    picture 3561 the-hound-helmet: draws 394, triangles 264k
+    picture 3562 the-hound: draws 485, triangles 245k
+    picture 3563 the-hound-helmet: draws 299, triangles 200k
   50 s: Into the mine (saltflat, 0 falls)
-    picture 3564 into-the-mine: draws 303, triangles 108k
-  65 s: Get your hands under it (climb, 0 falls)
-    picture 3565 get-your-hands-under-it: draws 271, triangles 182k
-  68 s: Hold the arrow and lift. Let go to cool down (climb, 0 falls)
+    picture 3564 into-the-mine: draws 412, triangles 222k
+  67 s: Get your hands under it (climb, 0 falls)
+    picture 3565 get-your-hands-under-it: draws 414, triangles 354k
+  71 s: Hold the arrow and lift. Let go to cool down (climb, 0 falls)
     picture 3566 hold-the-arrow-and-lift-let-go-to-: draws 370, triangles 222k
     picture 3567 lifting: draws 372, triangles 222k
-    picture 3568 lifting-helmet: draws 168, triangles 139k
+    picture 3568 lifting-helmet: draws 170, triangles 139k
     picture 3569 choice: draws 381, triangles 224k
-  79 s: Through the gate to level 2 (climb, 0 falls)
-    picture 3570 through-the-gate-to-level-2: draws 228, triangles 299k
-    picture 3571 fight-climb: draws 501, triangles 414k
-    picture 3572 fight-climb-helmet: draws 317, triangles 323k
-  stood still at (78.9, 14.2, 111.2) in "Through the gate to level 2", put forward
-    picture 3573 at-the-gate: draws 218, triangles 166k
-  97 s: Through the gate to level 3 (climb, 0 falls)
-    picture 3574 through-the-gate-to-level-3: draws 592, triangles 609k
-    picture 3575 at-the-gate: draws 655, triangles 341k
-  112 s: Through the gate to level 4 (climb, 0 falls)
-    picture 3576 through-the-gate-to-level-4: draws 733, triangles 600k
-    picture 3577 fight-climb: draws 496, triangles 397k
-    picture 3578 fight-climb-helmet: draws 302, triangles 357k
-    picture 3579 at-the-gate: draws 349, triangles 143k
-  126 s: Through the gate to level 5 (climb, 0 falls)
-    picture 3580 through-the-gate-to-level-5: draws 473, triangles 396k
-    picture 3581 at-the-gate: draws 367, triangles 206k
-  138 s: Through the gate to level 6 (climb, 0 falls)
-    picture 3582 through-the-gate-to-level-6: draws 430, triangles 402k
-    picture 3583 at-the-gate: draws 494, triangles 396k
-  152 s: Through the gate to level 7 (climb, 0 falls)
-    picture 3584 through-the-gate-to-level-7: draws 600, triangles 646k
-    picture 3585 at-the-gate: draws 261, triangles 89k
-  171 s: Through the gate to level 8 (climb, 0 falls)
-    picture 3586 through-the-gate-to-level-8: draws 373, triangles 297k
-    picture 3587 at-the-gate: draws 342, triangles 159k
-  189 s: Down the cage shaft to the bottom (climb, 0 falls)
-    picture 3588 down-the-cage-shaft-to-the-bottom: draws 378, triangles 315k
-    picture 3589 fight-climb: draws 310, triangles 213k
-    picture 3590 fight-climb-helmet: draws 131, triangles 239k
-  201 s: Nobody left to give orders (mine, 0 falls)
+  81 s: Through the gate to level 2 (climb, 0 falls)
+    picture 3570 through-the-gate-to-level-2: draws 262, triangles 315k
+    picture 3571 fight-climb: draws 391, triangles 462k
+    picture 3572 fight-climb-helmet: draws 181, triangles 280k
+    picture 3573 at-the-gate: draws 225, triangles 170k
+  94 s: Through the gate to level 3 (climb, 0 falls)
+    picture 3574 through-the-gate-to-level-3: draws 582, triangles 615k
+    picture 3575 at-the-gate: draws 656, triangles 341k
+  110 s: Through the gate to level 4 (climb, 0 falls)
+    picture 3576 through-the-gate-to-level-4: draws 726, triangles 587k
+    picture 3577 fight-climb: draws 711, triangles 402k
+    picture 3578 fight-climb-helmet: draws 571, triangles 425k
+    picture 3579 at-the-gate: draws 335, triangles 121k
+  129 s: Through the gate to level 5 (climb, 0 falls)
+    picture 3580 through-the-gate-to-level-5: draws 476, triangles 382k
+    picture 3581 at-the-gate: draws 381, triangles 230k
+  142 s: Through the gate to level 6 (climb, 0 falls)
+    picture 3582 through-the-gate-to-level-6: draws 421, triangles 351k
+    picture 3583 at-the-gate: draws 442, triangles 319k
+  156 s: Through the gate to level 7 (climb, 0 falls)
+    picture 3584 through-the-gate-to-level-7: draws 564, triangles 620k
+    picture 3585 at-the-gate: draws 309, triangles 108k
+  174 s: Through the gate to level 8 (climb, 0 falls)
+    picture 3586 through-the-gate-to-level-8: draws 372, triangles 297k
+    picture 3587 fight-climb: draws 316, triangles 196k
+    picture 3588 fight-climb-helmet: draws 149, triangles 206k
+    picture 3589 at-the-gate: draws 342, triangles 159k
+  190 s: Down the cage shaft to the bottom (climb, 0 falls)
+    picture 3590 down-the-cage-shaft-to-the-bottom: draws 378, triangles 315k
+  202 s: Nobody left to give orders (mine, 0 falls)
     picture 3591 nobody-left-to-give-orders: draws 250, triangles 73k
-    picture 3592 fight-mine: draws 591, triangles 606k
-    picture 3593 fight-mine-helmet: draws 425, triangles 611k
+    picture 3592 fight-mine: draws 583, triangles 584k
+    picture 3593 fight-mine-helmet: draws 431, triangles 610k
   229 s: Find Old Pike (mine, 1 falls)
-    picture 3594 find-old-pike: draws 486, triangles 550k
-    picture 3595 choice: draws 283, triangles 136k
-  282 s: Break the chain.  1 of 6 (mine, 1 falls)
-    picture 3596 break-the-chain-1-of-6: draws 273, triangles 134k
-    picture 3597 at-the-gate: draws 432, triangles 393k
+    picture 3594 find-old-pike: draws 492, triangles 542k
+    picture 3595 choice: draws 275, triangles 135k
+  281 s: Break the chain.  1 of 6 (mine, 1 falls)
+    picture 3596 break-the-chain-1-of-6: draws 267, triangles 132k
+    picture 3597 at-the-gate: draws 425, triangles 462k
   323 s: Break the chain.  2 of 6 (mine, 1 falls)
-    picture 3598 break-the-chain-2-of-6: draws 350, triangles 275k
-  334 s: Break the chain.  3 of 6 (mine, 1 falls)
-    picture 3599 break-the-chain-3-of-6: draws 443, triangles 311k
+    picture 3598 break-the-chain-2-of-6: draws 356, triangles 287k
+  333 s: Break the chain.  3 of 6 (mine, 1 falls)
+    picture 3599 break-the-chain-3-of-6: draws 339, triangles 286k
   341 s: Break the chain.  4 of 6 (mine, 1 falls)
-  352 s: Break the chain.  5 of 6 (mine, 1 falls)
-  364 s: Break the chain.  6 of 6 (mine, 1 falls)
-  401 s: Everybody to the cage shaft (mine, 1 falls)
-  450 s: Lead them up.  Level 8 (climb, 1 falls)
-  462 s: Keep them off the column (climb, 1 falls)
-  477 s: Lead them up.  Level 6 (climb, 1 falls)
-  507 s: Lead them up.  Level 4 (climb, 1 falls)
+  354 s: Break the chain.  5 of 6 (mine, 1 falls)
+  375 s: Break the chain.  6 of 6 (mine, 2 falls)
+  412 s: Everybody to the cage shaft (mine, 2 falls)
+  466 s: Lead them up.  Level 8 (climb, 2 falls)
+  477 s: Keep them off the column (climb, 2 falls)
+  493 s: Lead them up.  Level 6 (climb, 2 falls)
+  524 s: Lead them up.  Level 4 (climb, 2 falls)
   stood still at (30.0, 8.9, 88.5) in "Lead them up.  Level 4", put forward
   stood still at (34.4, 8.9, 88.9) in "Lead them up.  Level 4", put forward
-  541 s: Lead them up.  Level 2 (climb, 1 falls)
-  565 s: Stay with them (saltflat, 1 falls)
-  574 s: Keep it off them (saltflat, 1 falls)
-  593 s: The other one (saltflat, 1 falls)
-  612 s: The border (saltflat, 1 falls)
-PASS Nine levels down finished: next 23, 657 s
-PASS   without help: 0 lost, 1 falls, 3 times helped along
+  558 s: Lead them up.  Level 2 (climb, 2 falls)
+  581 s: Stay with them (saltflat, 2 falls)
+  591 s: Keep it off them (saltflat, 2 falls)
+  609 s: The other one (saltflat, 2 falls)
+  628 s: The border (saltflat, 2 falls)
+PASS Nine levels down finished: next 23, 672 s
+PASS   without help: 0 lost, 2 falls, 2 times helped along
   203 people out, mine still there
 PASS   everything's put away after it: mine False, trucks 0, foes 0
----- mission 22, Everybody out, at 1066 s, 2.43 GB
+---- mission 22, Everybody out, at 1082 s, 2.42 GB
   0 s: Get into a suit that flies
   31 s: Break the chain.  1 of 6 (mine, 0 falls)
   41 s: Break the chain.  2 of 6 (mine, 0 falls)
   52 s: Break the chain.  3 of 6 (mine, 0 falls)
-  60 s: Break the chain.  4 of 6 (mine, 0 falls)
+  59 s: Break the chain.  4 of 6 (mine, 0 falls)
   71 s: Break the chain.  5 of 6 (mine, 0 falls)
-  83 s: Break the chain.  6 of 6 (mine, 0 falls)
-  122 s: Everybody to the cage shaft (mine, 0 falls)
-  176 s: Lead them up.  Level 8 (climb, 0 falls)
-  188 s: Keep them off the column (climb, 0 falls)
-  201 s: Lead them up.  Level 6 (climb, 0 falls)
-  232 s: Lead them up.  Level 4 (climb, 0 falls)
+  82 s: Break the chain.  6 of 6 (mine, 0 falls)
+  121 s: Everybody to the cage shaft (mine, 0 falls)
+  172 s: Lead them up.  Level 8 (climb, 0 falls)
+  184 s: Keep them off the column (climb, 0 falls)
+  213 s: Lead them up.  Level 6 (climb, 1 falls)
+  243 s: Lead them up.  Level 4 (climb, 1 falls)
   stood still at (30.0, 8.9, 88.5) in "Lead them up.  Level 4", put forward
   stood still at (34.4, 8.9, 88.9) in "Lead them up.  Level 4", put forward
-  266 s: Lead them up.  Level 2 (climb, 0 falls)
-  stood still at (79.2, 14.2, 111.4) in "Keep them off the column", put forward
-  296 s: Stay with them (saltflat, 0 falls)
-  305 s: Keep it off them (saltflat, 0 falls)
-  324 s: The other one (saltflat, 0 falls)
-  343 s: The border (saltflat, 0 falls)
-PASS Everybody out, the quick way finished: next 23, 386 s
-PASS   without help: 0 lost, 0 falls, 3 times helped along
+  273 s: Lead them up.  Level 2 (climb, 1 falls)
+  296 s: Stay with them (saltflat, 1 falls)
+  306 s: Keep it off them (saltflat, 1 falls)
+  324 s: The other one (saltflat, 1 falls)
+  343 s: The border (saltflat, 1 falls)
+PASS Everybody out, the quick way finished: next 23, 389 s
+PASS   without help: 0 lost, 1 falls, 2 times helped along
   203 people out, mine still there
 PASS   everything's put away after it: mine False, trucks 0, foes 0
-memory 2.48 GB before, 2.89 at most, 2.42 now
+memory 2.45 GB before, 2.70 at most, 2.41 now
 PASS no errors
 2 FAILED
