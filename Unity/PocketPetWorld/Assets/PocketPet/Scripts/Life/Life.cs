@@ -178,12 +178,12 @@ namespace PocketPet
         /// Once the world stands: throw out what was only needed to build it.
         IEnumerator TidyUp()
         {
-            yield return null;
+            yield return null; for (int i = 0; i < 3 && opensAbroad; i++) yield return null;
             Launch.Did("rest"); yield return null; Launch.Did("first pictures");
             string launch = Launch.End(14); Perf.Write(launch); Debug.Log("[PocketPet] " + launch); if (Shooting) Debug.Log("[PocketPet] " + Launch.All);
             Trees.Forget();
             var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null;
-            GC.Collect();
+            long clean = Launch.Now; GC.Collect(); double cleanMs = (Launch.Now - clean) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; Perf.Write($"cleaning all script memory once: {cleanMs:0} ms, {GC.GetTotalMemory(false) >> 20} MB held"); if (Shooting) Debug.Log($"[PocketPet] cleaning all script memory once: {cleanMs:0} ms, {GC.GetTotalMemory(false) >> 20} MB held");
             yield return OnePass.Check(line => { Perf.Write(line); Debug.Log("[PocketPet] " + line); });
             Debug.Log("[PocketPet] World built, holding " + PerfLog.UsedGb.ToString("0.00") + " GB (" + PerfLog.Split() + ")");
         }

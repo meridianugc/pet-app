@@ -279,7 +279,7 @@ namespace PocketPet
         /// Every frame, after the camera has moved. still: you're in a room far from the map, so the street stays as you left it.
         public static void Tick(Camera cam, bool still)
         {
-            if (shapes.Count == 0 || cam == null) return;
+            if (shapes.Count == 0 || cam == null || Hold) return;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var at = cam.transform.position;
             float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
@@ -342,6 +342,16 @@ namespace PocketPet
                 if (s.Mesh == null) back.Add(s);
             }
             if (gone < 40) slice = (slice + 1) % Slices;
+        }
+
+        /// The game opens in another land: the whole town goes at once instead of over the first seconds, before that land is built.
+        /// (On the phone both together held 3.06 GB for a moment.) What's still on its way to the file goes later, as always.
+        public static bool Hold;      // the camera still stands at home for a picture nobody sees: don't get it all again
+        public static int EmptyNow()
+        {
+            int gone = 0;
+            foreach (var s in shapes) { if (s.Fixed || s.Coming || s.Mesh == null || !s.Saved) continue; PutAway(s); if (s.Mesh == null) gone++; }
+            return gone;
         }
 
         static void Refill()
