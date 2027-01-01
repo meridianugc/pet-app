@@ -1,4 +1,4 @@
-Salzburg built in 103.5 s, longest frame 2328 ms, 2.25 GB used, 744 MB reserved
+Salzburg built in 64.5 s, longest frame 1547 ms, 2.18 GB used, 661 MB reserved
     38 of 38 doors, counters and map spots can be reached
     spot Getreidegasse: -120,-128
     spot Residenzplatz: 34,-92
@@ -23,25 +23,25 @@ Salzburg built in 103.5 s, longest frame 2328 ms, 2.25 GB used, 744 MB reserved
     spot Rupertibräu: -330,50
     spot Salzburg Hauptbahnhof: 160,132
 ok    the funicular is there
-ok    funicular up to 79.1 m in 29 s
+FAIL  funicular up to 0.0 m in 30 s
 ok    the funicular is there
 ok    funicular down to 0.0 m in 34 s
 ok    the rock lift is there
-ok    rock lift up to 55.1 m in 20 s
+FAIL  rock lift up to 0.0 m in 20 s
 ok    the rock lift is there
 ok    rock lift down to 0.0 m in 22 s
 ok    the stool gets you
 ok    the hedge gets you
 ok    the salt train waits
-ok    through the mountain in 72 s, down to -25 m, fastest slide 47 km/h
+ok    through the mountain in 73 s, down to -25 m, fastest slide 47 km/h
 ok    Sepp trusts you
 ok    a load to Bavaria in 70 s for $14000
 ok    Bräustübl is open at 23.5
 ok    Bräustübl: 22 people after 22 s, 3 lights
 ok    Bräustübl: you move to the beat
-ok    Bräustübl: nobody has grown (1.62 m to the head)
+ok    Bräustübl: nobody has grown (1.64 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.25 GB used, 822 MB reserved at the end, worst street step 1061 ms
-PASS
+2.16 GB used, 709 MB reserved at the end, worst street step 930 ms
+FAILED: 2
