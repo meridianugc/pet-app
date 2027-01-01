@@ -3,5 +3,5 @@ westhillhouses
 westclosed
 wallscanwest2
 westpierstairs
-westsuit
-# The joined game: hills, edges, walls, steps
+suitwest
+# The joined game: hills, edges, walls, the suit
