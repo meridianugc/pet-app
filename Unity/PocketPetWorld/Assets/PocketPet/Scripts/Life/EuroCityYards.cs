@@ -235,7 +235,9 @@ namespace PocketPet
         void Wall(float x, float z, float hx, float hz) => dressed.Add((L.R(x - hx, z - hz, x + hx, z + hz), 0));
         void WallRound(float x, float z, float r) { float c = r * 0.94f; for (int i = 0; i < 5; i++) { float a = -c + i * c * 0.4f, b = a + c * 0.4f, m = Mathf.Min(Mathf.Abs(a), Mathf.Abs(b)); if (i == 2) m = 0; float w = Mathf.Sqrt(Mathf.Max(0.02f, r * r - m * m)) * 0.97f; dressed.Add((L.R(x - w, z + a, x + w, z + b), 0)); } }
 
-        void Put(int what, float x, float Y, float z, float yaw, int n)
+        /// Things put down by hand, outside the squares: their walls count too.
+        protected void Standing(Action put) { dressed.Clear(); put(); foreach (var (r, _) in dressed) L.Solid(r); dressed.Clear(); }
+        protected void Put(int what, float x, float Y, float z, float yaw, int n)
         {
             var at = L.W(x, Y, z); var q = Quaternion.Euler(0, yaw, 0); n = Mathf.Abs(n); Vector3 V(float a, float b, float c) => new Vector3(a, b, c); var one = Vector2.one * 0.5f; string[] tones = { "#C8322E", "#1F5FA8", "#E0B330", "#2E6E4E", "#8E3A7A", "#D8702A" }; var tone = M(tones[n % 6], 0.3f); var tone2 = M(tones[(n + 2) % 6], 0.3f); var leaf = M("#477534", 0.1f); var leaf2 = M("#5C8C3E", 0.1f); var soil = M("#4A3828", 0.05f);
             void Someone2(float a, float c, float turn, bool sit, float up = 0) { var o = q * V(a, 0, c); Someone(x + o.x, Y + up, z + o.z, yaw + turn, sit); }

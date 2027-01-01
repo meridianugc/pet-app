@@ -143,6 +143,8 @@ namespace PocketPet
 
         /// Only this city's station, in a country that has a city already (Stockholm): first the line and what's on the map...
         public void PlanInto(Abroad.Land land) { Begin(land); PlanStation(false); }
+        /// A country with streets of its own borrows a city's tools (Rome: AureliaRoma.cs).
+        protected void Into(Abroad.Land land) => Begin(land); protected Dictionary<Vector2Int, Kit> Kits => kits;
         /// ...then, once the streets lie there, its ground, the station and what stands round it.
         public IEnumerator BuildInto()
         {
@@ -187,7 +189,7 @@ namespace PocketPet
         }
 
         /// Runs one part of the city; if something in it breaks, the rest of the city still gets built and the log says what broke.
-        IEnumerator Guarded(IEnumerator part)
+        protected IEnumerator Guarded(IEnumerator part)
         {
             var stack = new Stack<IEnumerator>(); stack.Push(part);
             while (stack.Count > 0)
