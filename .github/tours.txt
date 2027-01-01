@@ -1,6 +1,5 @@
-parked
-autoworldcars
-roadside
-story8
-westpierstairs
-# Trucks up close
+westhills
+westhillroads
+westclosed
+wallscanwest2
+# the hills and the canyon
