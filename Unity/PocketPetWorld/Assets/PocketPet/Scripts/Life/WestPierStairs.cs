@@ -67,7 +67,7 @@ namespace PocketPet
                 for (int i = 0; i + 1 < p.Length; i++)
                 {
                     Vector3 a = p[i], b = p[i + 1]; float len = Flat(a, b), t = ((me.x - a.x) * (b.x - a.x) + (me.z - a.z) * (b.z - a.z)) / (len * len); if (t < 0 || t > 1) continue; var on = Vector3.Lerp(a, b, t);
-                    if (Flat(on, me) > (p[0].x == 0 ? 6 : PierStairHalf + 0.15f) || Mathf.Abs(on.y - me.y) > (p[0].x == 0 ? 2.5f : 0.8f)) continue; amid |= Flat(on, p[0]) > (p[0].x == 0 ? 9 : 2.2f) && Flat(on, p[p.Length - 1]) > (top == Floor.Pier ? 1.4f : 0.3f);
+                    if (Flat(on, me) > (p[0].x == 0 ? 6 : PierStairHalf + 0.15f) || Mathf.Abs(on.y - me.y) > (p[0].x == 0 ? 6 : 0.8f)) continue; amid |= Flat(on, p[0]) > (p[0].x == 0 ? 9 : 2.2f) && Flat(on, p[p.Length - 1]) > (top == Floor.Pier ? 1.4f : 0.3f);
                     float d0 = Flat(me, a) + Long(Turned(p), p.Length - 1 - i) + From(p[0], top, 2, out var then), d1 = Flat(me, b) + Long(p, i + 1) + From(p[p.Length - 1], low, 2, out var after);
                     if (d0 < best) { best = d0; aim = Flat(me, a) < (i > 0 ? 1.2f : 0.35f) ? i > 0 ? p[i - 1] : then : a; } if (d1 < best) { best = d1; aim = Flat(me, b) < (i + 2 < p.Length ? 1.2f : 0.35f) ? i + 2 < p.Length ? p[i + 2] : after : b; }
                 }

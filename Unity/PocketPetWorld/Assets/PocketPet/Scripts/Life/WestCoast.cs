@@ -52,6 +52,7 @@ namespace PocketPet
 
         public readonly List<Parcel> WestParcels = new List<Parcel>();
         readonly Dictionary<string, GameObject> westFar = new Dictionary<string, GameObject>();
+        public IEnumerable<GameObject> WestFarGround { get { foreach (var g in westFar) if (g.Key.StartsWith("ground") && g.Value != null) yield return g.Value; } }
 
         /// The simple shapes of a whole neighborhood in one piece, for when you are far away from all of it.
         class FarTown { public Kit Kit = new Kit { Chart = true, Far = true }; public readonly List<string> Of = new List<string>(); public Rect Box = Rect.MinMaxRect(1e6f, 1e6f, -1e6f, -1e6f); public GameObject Go; public bool On; }
