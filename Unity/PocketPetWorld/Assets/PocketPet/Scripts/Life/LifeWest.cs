@@ -64,7 +64,7 @@ namespace PocketPet
         Vector3? westRide;
         void WestParcelsTick(Vector3 at, bool there, float budget)
         {
-            var keep = westLook ?? (garageRide ? westRide : null);
+            var keep = garageRide && westRide != null ? westRide : westLook;
             // Which way you're going, and where you'll be in three seconds: what stands there is as near as what stands here.
             float dt = Mathf.Max(Time.deltaTime, 0.001f); var step = Flat(at - westWas); westWas = at; if (step.magnitude > 20) { step = Vector3.zero; westPace = Vector3.zero; westNearAt = Vector3.one * 1e9f; } westPace = Vector3.Lerp(westPace, step / dt, Mathf.Min(1, dt * 2)); var soon = at + Vector3.ClampMagnitude(westPace * 3, 160);
             // Of the ten thousand pieces only those round here are looked at every frame.

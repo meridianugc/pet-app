@@ -351,6 +351,7 @@ namespace PocketPet
                 if (b.Id == 101 || b.Id == 108) { yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Warehouse); Check("in the warehouse", ShopIn == warehouse && warehouse != null); yield return snap(n + "-i-warehouse", 1); yield return Ride(b, null, HomeStop.Warehouse, low, HomeStop.Tunnel); Check("in the station", ShopIn == station && station != null); yield return Ride(b, null, HomeStop.Tunnel, low, HomeStop.Garage); }
                 You.WalkTo(b.World(0.8f, 0, -2)); w = 0; while (You.Moving && w < 60) { w += Time.deltaTime; yield return null; } Check("walked out to the street", b.Local(You.transform.position.x, You.transform.position.z).y < 0.6f && Mathf.Abs(ParkingGarage.FootY) < 0.3f);
             }
+            foreach (var g in Glitches) Note("GLITCH " + g);
             Note(bad == 0 ? "ALL OK" : bad + " WRONG");
         }
     }

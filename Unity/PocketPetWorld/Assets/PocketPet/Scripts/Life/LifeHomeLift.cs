@@ -124,6 +124,8 @@ namespace PocketPet
             if (stop == HomeStop.Garage)
             {
                 Save.underHome = ""; LeaveShopFor(b.LiftCab);
+                // Out west the garage may have been put away and back up while you were upstairs: it's the one standing now that counts.
+                if (v == null) { WestRush(b.LiftCab, 60); v = BasementView.Of(b); }
                 Basement.Riding = true; Basement.Here = b; v.Wake(true); You.Place(b.LiftCab, b.LiftOut); v.Hold = 0;
                 float y0 = up ? -b.Deep - 1.8f : CabCut; ParkingGarage.FootY = b.Origin.y + y0; v.CabTo(y0);
                 Rig.ShoulderFrom(b.LiftOut); Rig.Snap(); Hud.SetGameUi(true); RideLabel(true, label, up);
