@@ -7,11 +7,12 @@ ok    tonight's the night
 ok    aboard
 ok    the last trip
 ok    you know everybody
-11 people, 412 minutes to go
-FAIL  the conductor stops at your seat
+11 people, 413 minutes to go
+ok    the conductor stops at your seat
+step 4, 0.9 m away
 ok    the golden ticket
 ok    and he walks on
 ok    morning in Florence (6.4)
 ok    only once
-2.06 GB used
-FAILED: 1
+2.07 GB used
+PASS
