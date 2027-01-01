@@ -1,0 +1,17 @@
+north-stair-from-the-pier: draws 1468, triangles 1168069
+south-stair-from-the-pier: draws 1347, triangles 949576
+south-stair-from-the-top-step: draws 1329, triangles 1269570
+south-stair-from-the-sand: draws 2380, triangles 1620782
+south-stair-foot: draws 2237, triangles 1660713
+north-stair-from-the-sand: draws 2230, triangles 1513361
+third-stair-from-the-pier: draws 1097, triangles 970412
+third-stair-from-the-sand: draws 3704, triangles 2306515
+under-the-south-stair: draws 1889, triangles 1405528
+PASS  north stair down: ends at -31.0,-39.5, feet at 0.00
+PASS  north stair up: ends at -7.0,-39.5, feet at 7.00
+PASS  south stair down: ends at 31.0,-39.5, feet at 0.00
+PASS  south stair up: ends at 7.0,-39.5, feet at 7.00
+PASS  third stair down: ends at 12.5,-119.0, feet at 0.00
+PASS  third stair up: ends at 7.0,-99.5, feet at 7.00
+PASS  off the side of the stairs: 0 of 174 ways go over the edge
+FAIL  following the arrow, Kai to the bag: 0 m, stuck at 0.0,-118.0, turns 9,-100, feet at 7.0
