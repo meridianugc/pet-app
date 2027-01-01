@@ -1,6 +1,4 @@
-eurobelgrade
-eurobudapest
-euromoscow
-eurochamonix
-euromadrid
-euroathens
+eurodublin
+eurosydney
+eurokrakow
+italy
