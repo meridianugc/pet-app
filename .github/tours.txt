@@ -1,2 +1,8 @@
+anyshot
+runover
+minds
+gunfight
+tactics
+smart
 comeback
 memory
