@@ -37,7 +37,7 @@ namespace PocketPet
             w.Hum = gameObject.AddComponent<AudioSource>(); w.Hum.clip = AirSounds.Clip("under_hangar"); w.Hum.loop = true; w.Hum.volume = 0.3f; if (w.Hum.clip != null) w.Hum.Play(); WorksSpots(w); WorksHud(true); ready?.Invoke(); if (!Save.planesSeen.Contains("works")) { Save.planesSeen.Add("works"); Hud.Say("Drag to walk round her. Tap a part to see what could go on it.", Hud.Mint, 6); }
         }
 
-        static Vector3 Middle(AirSpec s) => new Vector3(0, s.Belly + s.Tall * 0.45f, s.Z(s.Length * 0.46f)); static float WorksFar(AirSpec s) => Mathf.Min(Mathf.Max(s.Length, s.Span * 2) * 0.72f, Mathf.Max(s.Span + 8, 15) * 1.25f, 48);
+        static Vector3 Middle(AirSpec s) => new Vector3(0, s.Belly + s.Tall * 0.45f, s.Z(s.Length * 0.46f)); static float WorksFar(AirSpec s) => PocketPet.Num.Min(Mathf.Max(s.Length, s.Span * 2) * 0.72f, Mathf.Max(s.Span + 8, 15) * 1.25f, 48);
 
         /// All of her, a piece at a time, and only then the old one away.
         IEnumerator WorksShip(WorksVisit w)

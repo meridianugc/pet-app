@@ -40,7 +40,7 @@ namespace PocketPet
                 if (b.Round > 0 && d.sqrMagnitude > 1e-6f)
                 {
                     // A block with round corners: a fan around its middle.
-                    float r = Mathf.Min(b.Round, b.Half, d.magnitude / 2); Vector2 along = d.normalized, up = side.normalized, mid = (b.A + b.B) / 2; float far = d.magnitude / 2 - r, high = b.Half - r;
+                    float r = PocketPet.Num.Min(b.Round, b.Half, d.magnitude / 2); Vector2 along = d.normalized, up = side.normalized, mid = (b.A + b.B) / 2; float far = d.magnitude / 2 - r, high = b.Half - r;
                     V(mid); int around = 4 * (Turns + 1);
                     for (int q = 0; q < 4; q++)
                         for (int k = 0; k <= Turns; k++)

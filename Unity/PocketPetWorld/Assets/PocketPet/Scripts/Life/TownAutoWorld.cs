@@ -112,7 +112,7 @@ namespace PocketPet
                 foreach (var r in worldPart)
                 {
                     bool mine = worldHidNo.TryGetValue(r, out int no); if (r.forceRenderingOff && !mine) continue;       // somebody else's
-                    var b = r.bounds; bool hide = Mathf.Max(b.min.x - H.xMax, H.xMin - b.max.x, Mathf.Max(b.min.z - H.yMax, H.yMin - b.max.z)) > 40 && WorldUnseen(b, eye);
+                    var b = r.bounds; bool hide = PocketPet.Num.Max(b.min.x - H.xMax, H.xMin - b.max.x, Mathf.Max(b.min.z - H.yMax, H.yMin - b.max.z)) > 40 && WorldUnseen(b, eye);
                     if (hide && mine) worldHidAt[no] = b;
                     else if (hide) { worldHidNo[r] = worldHid.Count; worldHid.Add(r); worldHidAt.Add(b); r.forceRenderingOff = true; }
                     else if (mine) WorldShow(no);

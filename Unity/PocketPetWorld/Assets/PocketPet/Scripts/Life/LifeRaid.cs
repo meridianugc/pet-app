@@ -31,7 +31,7 @@ namespace PocketPet
             public Avatar Body;
             public string Name;
             public int Gun;
-            public float Hp = 100, NextShot, DownAt = -1, Strafe = 1, StrafeFlip, BoardAt = -1;
+            public float Hp = 100, NextShot, DownAt = -1, Strafe = 1, StrafeFlip, BoardAt = -1; public bool Dash;
             public bool Down, Aboard, Hired, Frozen;
             public GameObject Held, Stars;
             public Vector3 Pos => Body.transform.position;
@@ -481,13 +481,13 @@ namespace PocketPet
                     var to = Flat(target.Pos - p);
                     face = to;
                     bool behind = AllyCover(a, target, td, gun, dt, out move, out speed, out bool fires);
-                    if (Time.time > a.StrafeFlip) { a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + UnityEngine.Random.Range(1.4f, 3f); }
+                    if (Time.time > a.StrafeFlip) { a.Dash = !a.Dash; if (a.Dash) a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + (a.Dash ? UnityEngine.Random.Range(0.6f, 1.1f) : UnityEngine.Random.Range(1.6f, 3.2f)); }
                     if (behind) { if (speed > 0 && !fires) face = move; }
                     else if (order == CrewOrder.Back && td < 20) { move = -to.normalized; speed = 3; }
                     else if (order == CrewOrder.Push && td > 7 && Vector3.Dot(to.normalized, pushWay) > -0.2f) { move = to.normalized; speed = 3.2f; }
                     else if (td > gun.Range * 0.8f) { move = to.normalized; speed = 3f; }
                     else if (td < 4) { move = -to.normalized; speed = 1.8f; }
-                    else { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 1.2f; }
+                    else if (a.Dash) { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 2.9f; }
                     if (fires && sees && Time.time >= a.NextShot && td <= gun.Range)
                     {
                         a.NextShot = Time.time + UnityEngine.Random.Range(0.6f, 1.2f) * (gun.Auto ? 0.7f : 1);
@@ -522,6 +522,7 @@ namespace PocketPet
                     }
                 }
                 if (face.sqrMagnitude > 0.01f) a.Body.transform.rotation = Quaternion.Slerp(a.Body.transform.rotation, Quaternion.LookRotation(face), dt * 8);
+                GunPose.On(a.Body).Strafe = target != null;
                 a.Body.Play(speed > 2.5f ? "run" : speed > 0 ? "walk" : target != null ? "shoot_onehanded" : "idle", false, true);
             }
         }
@@ -551,7 +552,7 @@ namespace PocketPet
             Gore.Hit(at, dir, a.Pos.y, lastShotPower);
             Gore.Wound(a.Body, at);
             a.Hp -= dmg * a.Tough;
-            if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); if (!a.Body.Current.StartsWith("run")) a.Body.Play("recievehit", true); return; }
+            if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); Struck(a.Body, BodyParts.Part.Chest, at); return; }
             a.Down = true; a.DownAt = Time.time;
             a.Body.Play("death", true);
             Gore.Ragdoll(a.Body, at, dir, lastShotPower);

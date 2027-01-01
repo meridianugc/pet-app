@@ -392,7 +392,7 @@ namespace PocketPet
         {
             var p = flyer.Pos; var w = Town.World; const float Out = 520; if (Abroad.Here is Abroad.Land away && p.z < -5000) { var a = away.Area; w = Rect.MinMaxRect(a.xMin - 1200, a.yMin - 200, a.xMax + 1200, a.yMax + 200); }
             if (odd != null && odd.Away) { if (odd.Stage == null) return x; w = Rect.MinMaxRect(OddO.x - 2100, OddO.z - 1700, OddO.x + 2000, OddO.z + 1900); }
-            float dx = Mathf.Max(w.xMin - 380 - p.x, p.x - w.xMax - Out, 0), dz = Mathf.Max(w.yMin - 700 - p.z, p.z - w.yMax - 420, 0);
+            float dx = PocketPet.Num.Max(w.xMin - 380 - p.x, p.x - w.xMax - Out, 0), dz = PocketPet.Num.Max(w.yMin - 700 - p.z, p.z - w.yMax - 420, 0);
             if (dx <= 0 && dz <= 0 || flyer.OnGround) return x;
             float want = Quaternion.LookRotation(new Vector3(w.center.x - p.x, 0, w.center.y - p.z)).eulerAngles.y, off = Mathf.DeltaAngle(flyer.Yaw, want), k = Mathf.Clamp01((dx + dz) / 160);
             if (Mathf.Abs(off) < 35) return x;

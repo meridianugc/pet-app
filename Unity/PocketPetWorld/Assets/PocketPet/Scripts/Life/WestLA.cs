@@ -41,7 +41,7 @@ namespace PocketPet
         static float LaGround(float x, float z, float h)
         {
             if (z < 385 || x < -1900 || x > 1100) return h; float w = 0;
-            for (int i = 0; i < laFlat.Count; i++) { var r = laFlat[i]; float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0); w = Mathf.Max(w, 1 - Smooth(0, i == 0 ? 40 : 430, Mathf.Sqrt(dx * dx + dz * dz))); }
+            for (int i = 0; i < laFlat.Count; i++) { var r = laFlat[i]; float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); w = Mathf.Max(w, 1 - Smooth(0, i == 0 ? 40 : 430, Mathf.Sqrt(dx * dx + dz * dz))); }
             h = Mathf.Lerp(h, TownY, w); if (x > -800 && z > 3806 && z < 3882) h = Mathf.Min(h, TownY - 6.5f * Mathf.Min(Smooth(3806, 3816, z), 1 - Smooth(3872, 3882, z))); return h;
         }
 

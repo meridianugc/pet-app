@@ -169,7 +169,7 @@ namespace PocketPet
 
         static float DistOut(Rect r, float x, float z)
         {
-            float dx = Mathf.Max(r.xMin - x, 0, x - r.xMax), dz = Mathf.Max(r.yMin - z, 0, z - r.yMax);
+            float dx = PocketPet.Num.Max(r.xMin - x, 0, x - r.xMax), dz = PocketPet.Num.Max(r.yMin - z, 0, z - r.yMax);
             return Mathf.Sqrt(dx * dx + dz * dz);
         }
 

@@ -44,7 +44,7 @@ namespace PocketPet
                 return l.ToArray();
             }
             if (group != null) foreach (var l in group.GetLODs()) some.Add(new Level { Fills = l.screenRelativeTransitionHeight, Parts = Of(l.renderers) }); else { some.Add(new Level { Fills = 0, Parts = Of(own) }); Thinner(some); }
-            levels = some.ToArray(); if (box == null) { levels = null; return; } mid = box.Value.center; reach = box.Value.extents.magnitude; size = group != null ? group.size * Mathf.Max(Mathf.Abs(group.transform.lossyScale.x), Mathf.Abs(group.transform.lossyScale.y), Mathf.Abs(group.transform.lossyScale.z)) : 0; Show(off);
+            levels = some.ToArray(); if (box == null) { levels = null; return; } mid = box.Value.center; reach = box.Value.extents.magnitude; size = group != null ? group.size * PocketPet.Num.Max(Mathf.Abs(group.transform.lossyScale.x), Mathf.Abs(group.transform.lossyScale.y), Mathf.Abs(group.transform.lossyScale.z)) : 0; Show(off);
         }
 
         // ---------- The same tree from down the street ----------
