@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -34,10 +35,10 @@ namespace PocketPet
                         case "tower": p.Name = "The Vantage"; p.What = "Apartments and the penthouse"; p.Price = AptsPrice; p.Group = "Offices"; break;
                         case "beach": p.What = h.Manor ? "Cliffside mansion" : "Beach house"; p.Price = BeachHomePrice[h.K]; break;
                         case "cabin": p.What = h.K < 4 ? "A-frame cabin" : "Mountain lodge"; p.Price = CabinPrice[h.K]; break;
-                        case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal", "Palace rooms by the river", "Rooftop penthouse", "House over the bay", "Farmhouse on the volcano" }[h.K]; p.Price = Aurelia.HomePrice[h.K]; break;
+                        case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal", "Palace rooms by the river", "Rooftop penthouse", "House over the bay", "Farmhouse on the volcano", "Farmhouse with a vinegar attic" }.ElementAtOrDefault(h.K) ?? "House in Italy"; p.Price = Aurelia.HomePrice[h.K]; break;
                         case "euro": p.What = EuroHome.Of(h.Key).What; p.Price = EuroHome.Of(h.Key).Price; break;
                         case "west": p.What = "Cliff house over the sea"; break;
-                        default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin", "Old wooden town house", "Apartment by the sound", "Gable house on the canal" }[h.K]; p.Price = Norrhamn.HomePrice[h.K]; break;
+                        default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin", "Old wooden town house", "Apartment by the sound", "Gable house on the canal" }.ElementAtOrDefault(h.K) ?? "House in Scandinavia"; p.Price = Norrhamn.HomePrice[h.K]; break;
                     }
                     everyPlace.Add(p);
                 }
