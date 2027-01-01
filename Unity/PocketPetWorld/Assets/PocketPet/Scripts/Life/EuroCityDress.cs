@@ -28,7 +28,7 @@ namespace PocketPet
 
         /// Call it when all of the city stands and its spots are known.
         protected override bool Lived => true;
-        protected override IEnumerator Dress() => DressYards();
+        protected override IEnumerator Dress() { Berths(); return DressYards(); }
 
         // ---------- Fields ----------
 
