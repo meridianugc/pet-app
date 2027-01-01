@@ -89,7 +89,7 @@ namespace PocketPet
                 if (!wheels.TryGetValue(w, out var k))
                 {
                     var mf = w.GetComponent<MeshFilter>();
-                    if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                    if (mf == null || mf.sharedMesh == null || !KitLater.Readable(mf.sharedMesh)) continue;
                     k = new WheelKit { Filter = mf, Factory = mf.sharedMesh, Home = w.localPosition };
                     Measure(w, k);
                     wheels[w] = k;
@@ -232,13 +232,13 @@ namespace PocketPet
         {
             if (body != null) return true;
             foreach (var mf in car.Body.GetComponentsInChildren<MeshFilter>(true))
-                if (mf.name == "Body" && mf.sharedMesh != null && mf.sharedMesh.isReadable) { body = mf; break; }
+                if (mf.name == "Body" && mf.sharedMesh != null && KitLater.Readable(mf.sharedMesh)) { body = mf; break; }
             if (body == null) return false;
             bodyR = body.GetComponent<MeshRenderer>();
             bodyFactory = body.sharedMesh;
             var w = BlenderCar.Part(car.Body, "StockWing");
             wing = w != null ? w.GetComponent<MeshFilter>() : null;
-            if (wing != null && (wing.sharedMesh == null || !wing.sharedMesh.isReadable)) wing = null;
+            if (wing != null && (wing.sharedMesh == null || !KitLater.Readable(wing.sharedMesh))) wing = null;
             if (wing != null) wingFactory = wing.sharedMesh;
             return true;
         }
@@ -262,7 +262,7 @@ namespace PocketPet
             glass = new Bounds(new Vector3(0, bodyMaxY - 0.2f, 0), new Vector3(1, 0.4f, 1.6f));
             var g = BlenderCar.Part(car.Body, "Glass");
             var gm = g != null ? g.GetComponent<MeshFilter>() : null;
-            if (gm != null && gm.sharedMesh != null && gm.sharedMesh.isReadable)
+            if (gm != null && gm.sharedMesh != null && KitLater.Readable(gm.sharedMesh))
             {
                 bool first = true;
                 foreach (var q in gm.sharedMesh.vertices) { var p = car.Body.InverseTransformPoint(g.TransformPoint(q)); if (first) { glass = new Bounds(p, Vector3.zero); first = false; } else glass.Encapsulate(p); }
