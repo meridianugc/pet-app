@@ -21,8 +21,8 @@ namespace PocketPet
         Avatar look; Transform eye; Vector3 home, spot, push; Quaternion turned; Gesture hands; Groove groove; GameObject joint; ParticleSystem puff; float puffAt;
         float began, until, lift, wait, gestureAt; int tries; bool reached, leaving;
 
-        public static bool On(Avatar a) => a != null && a.TryGetComponent<Acting>(out _);
-        public static Acting Of(Avatar a) => a != null && a.TryGetComponent<Acting>(out var x) ? x : null;
+        public static bool On(Avatar a) => Of(a) != null;
+        public static Acting Of(Avatar a) => a != null && a.TryGetComponent<Acting>(out var x) && !x.leaving ? x : null;
 
         /// what, for how long, and about whom or what. Afterwards they go back to where they stood when it began.
         public static Acting Start(Avatar a, Doing what, float seconds, Transform about, Vector3 from = default)
