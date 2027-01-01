@@ -1,1 +1,3 @@
-tactics
+minds
+living3
+living4
