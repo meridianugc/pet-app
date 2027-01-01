@@ -77,6 +77,13 @@ namespace PocketPet
             var k = One(7, Manner.Street); yield return Play(0.5f); Blow(k, BodyParts.Part.Chest, 60, 2); yield return Play(1.2f); k.Hp = 1; Blow(k, BodyParts.Part.Head, 50, 1); float top = 0; for (float t = 0; t < 1.5f; t += Time.deltaTime) { Hold(); yield return null; Frame(); if (k.Body != null) top = Mathf.Max(top, HeadUp(k)); }
             Check("shot on the ground, they stay there", k.Down && top < 0.9f, "head up to " + top.ToString("0.00") + " m"); ClearFoes();
 
+            // Your own gun: the same climb every time, and the view comes back.
+            var held = Arms.Guns[rifle]; yield return Play(1); string Run() { var s = new StringBuilder(); for (int n = 0; n < 12; n++) s.Append(Pattern(rifle, n, 0).side.ToString("0.0")).Append(' '); return s.ToString(); }
+            Check("each gun kicks its own way", Pattern(rifle, 5, 0).side != Pattern(rifle + 1, 5, 0).side, Run());
+            Rig.ShoulderPitch = 2; Rig.Snap(); yield return Play(0.5f); aimHeld = true; yield return Play(0.6f); float aimed = Rig.ShoulderPitch, yaw0 = Rig.Yaw; bool first = FirstShot(held);
+            for (int n = 0; n < 10; n++) { FireShot(held, rifle); yield return Play(0.1f); } float risen = aimed - Rig.ShoulderPitch; bool second = FirstShot(held); yield return Play(1.5f); float left0 = aimed - Rig.ShoulderPitch, aside = Mathf.DeltaAngle(yaw0, Rig.Yaw); aimHeld = aimOn = false;
+            Check("the first shot is the clean one", first && !second, first + ", then " + second); Check("a burst climbs", risen > 0.5f, risen.ToString("0.0") + " degrees"); Check("and the view settles back", Mathf.Abs(left0) < risen * 0.35f && Mathf.Abs(aside) < 1, left0.ToString("0.00") + " up, " + aside.ToString("0.00") + " aside left");
+
             // And a fight, to see it all together.
             for (int i = 0; i < 5; i++) One(13 + i * 2.5f, Manner.Street, (i % 2 * 2 - 1) * 2); knocks = trips = dives = 0; Rig.ShoulderFrom(90); Rig.Snap(); float from0 = Time.time, shoot = 0;
             while (Time.time - from0 < 20 && foes.Exists(f => f.Active))

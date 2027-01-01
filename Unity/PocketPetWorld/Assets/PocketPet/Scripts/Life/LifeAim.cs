@@ -78,6 +78,7 @@ namespace PocketPet
             else FightMap.Stop();
 
             StanceTick(dt, on); LeanTick(dt);
+            SettleTick(dt);
             bloom = Mathf.MoveTowards(bloom, 0, dt * (Aiming ? 5.5f : 4));
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
             You.AimYaw = null; Rig.HoldOn = null;
@@ -249,7 +250,7 @@ namespace PocketPet
             var line = aimPoint - start;
             if (Vector3.Dot(Flat(line), Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward) < 0.2f) line = Rig.Cam.transform.forward;    // something right against the barrel
             line.Normalize();
-            float cone = Spread(gun);
+            float cone = Spread(gun) * (FirstShot(gun) ? 0.45f : 1);
             lastShotFrom = start; lastShotPower = GorePower(gun);
             int pellets = gun.Type == Arms.Shotgun ? 8 : 1;
             struck.Clear(); popStruck.Clear(); shotPasserby = null;
@@ -271,7 +272,7 @@ namespace PocketPet
             shotOwed = false;
             var k = Kick(gun);
             float calm = (crouched || inCover ? gun.Legs ? 0.3f : 0.75f : 1) * (1 - AimLevel * 0.03f) * gun.KickBy / Mathf.Sqrt(Rig.Zoom) * (RoleIs(Gunner) && gun.Type == Arms.Lmg ? 0.5f : RoleIs(Marksman) && Aiming ? 0.7f : 1);
-            Rig.KickBy(k.up * calm, Random.Range(-1f, 1f) * k.side * calm);
+            var climb = Climb(g, gun); Rig.KickBy(k.up * calm * climb.up, climb.side * k.side * calm); Kicked(k.up * calm * climb.up, climb.side * k.side * calm);
             bloom = Mathf.Min(3.2f, bloom + k.grow * calm);
 
             bool any = struck.Count > 0;
