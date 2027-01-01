@@ -1,0 +1,87 @@
+ok    tap "Businesses"
+ok    a new game: My Businesses says what to buy
+ok    three decisions are waiting
+ok    tap "Decide"
+ok    tap "Choice"
+ok    tap "Choice"
+ok    tap "Choice"
+ok    three more taps and nothing is waiting
+ok    tap "Bolt Burger"
+ok    its own page opens
+ok    tap "Choice"
+ok    decided on its own page
+ok    tap "Hire the best"
+ok    hired somebody in one tap
+ok    tap "Fair raises"
+ok    everyone gets what they ask for
+ok    tap "Train the team"
+ok    workshop done
+ok    tap "Team"
+ok    Team opens
+ok    tap "Prices"
+ok    Prices opens
+ok    tap "Supply"
+ok    Supply opens
+ok    tap "Rival"
+ok    Rival opens
+ok    tap "Grow"
+ok    Grow opens
+ok    tap "Next"
+ok    the arrow goes to the next business
+ok    tap "My Places"
+ok    My Places in one tap
+ok    tap "Businesses"
+ok    tap "Maple Trust Bank"
+ok    tap "Loans"
+ok    tap "My Businesses"
+ok    and back to My Businesses
+ok    tap "Crew"
+ok    Crew opens
+ok    Lex and Mo are there
+ok    tap "More bags"
+ok    one tap and they carry 100
+ok    tap "Runners"
+ok    Runners
+ok    tap "Kingpin"
+ok    Kingpin
+ok    tap "Stash"
+ok    Stash
+ok    tap "Kingpin"
+ok    tap "Crew"
+ok    back on Crew
+ok    tap "Hire Lex"
+ok    Lex is hired in one tap
+ok    the third spot asks for a block
+ok    tap "Add a dealer"
+ok    the spot asks who
+ok    the arrow on the wheel
+ok    changing your mind goes back to Crew
+ok    tap "Add a dealer"
+ok    press "Dre" on the wheel
+ok    Dre is a dealer, for $15,000
+ok    tap "Let's go"
+ok    back on Crew
+ok    tap "Hire a runner"
+ok    the reason shows over the page
+ok    tap "Claim a block"
+ok    a third block: the page closes and the line is on
+ok    tap "Runners"
+ok    tap "Palm Shores"
+ok    tap "Boardwalk"
+ok    the wheel for Boardwalk
+ok    press "Claim it" on the wheel
+ok    one more runner there
+ok    press "Back to runners" on the wheel
+ok    one tap and it's the Runners page, still on Palm Shores
+ok    tap "Boardwalk"
+ok    the arrow on the wheel
+ok    the arrow goes there too
+ok    tap "Crew"
+ok    and Crew is one tap from it
+ok    tap "Kingpin"
+ok    press "Runners" on the wheel
+ok    Runners from the Kingpin map
+ok    tap "Kingpin"
+ok    the arrow on the wheel
+ok    and back to Kingpin
+done
