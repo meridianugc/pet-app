@@ -51,15 +51,12 @@ namespace PocketPet
     public partial class Town
     {
         static Material hillGlass; static Material HillGlass => hillGlass != null ? hillGlass : hillGlass = SeeThrough(new Color(0.26f, 0.36f, 0.43f, 0.45f));
-        static void HillHousePaints() { HillHouses.Paint = (h, g) => Pt(h, g); HillHouses.Skin = (q, h) => Sf(q, h) ?? Pt(h, 0.15f); HillHouses.Clear = () => HillGlass; HillHouses.Pool = () => WestPool; HillHouses.Glow = () => Shapes.Glow(Shapes.Hex("#FFE0A0")); HillHouses.Warm = () => HillWarm; HillHouses.Dusk = new Kit(); }
+        static void HillHousePaints() { HillHouses.Paint = (h, g) => Pt(h, g); HillHouses.Skin = (q, h) => Sf(q, h) ?? Pt(h, 0.15f); HillHouses.Clear = () => HillGlass; HillHouses.Pool = () => WestPool; HillHouses.Glow = () => Shapes.Glow(Shapes.Hex("#FFE0A0")); HillHouses.Warm = () => HillShine(new Color(0.5f, 0.33f, 0.13f, 1)); HillHouses.Tone = h => HillShine(Shapes.Hex(h) * 0.62f); HillHouses.Dusk = new Kit(); }
         /// Lamplight on a window after dark: it adds to what you see through the glass.
-        static Material hillWarm; static Material HillWarm
+        static readonly Dictionary<Color, Material> hillShine = new Dictionary<Color, Material>(); static Material HillShine(Color c)
         {
-            get
-            {
-                if (hillWarm != null) return hillWarm; var m = hillWarm = new Material(Shapes.Glow(Color.white)) { name = "Hill window light", renderQueue = 3001 }; Shapes.SetColor(m, new Color(0.5f, 0.33f, 0.13f, 1)); m.SetOverrideTag("RenderType", "Transparent");
-                foreach (var (key, v) in new[] { ("_Surface", 1f), ("_SrcBlend", 1), ("_DstBlend", 1), ("_ZWrite", 0) }) if (m.HasProperty(key)) m.SetFloat(key, v); return m;
-            }
+            if (hillShine.TryGetValue(c, out var m) && m != null) return m; m = hillShine[c] = new Material(Shapes.Glow(Color.white)) { name = "Hill window light", renderQueue = 3001 }; Shapes.SetColor(m, c); m.SetOverrideTag("RenderType", "Transparent");
+            foreach (var (key, v) in new[] { ("_Surface", 1f), ("_SrcBlend", 1), ("_DstBlend", 1), ("_ZWrite", 0) }) if (m.HasProperty(key)) m.SetFloat(key, v); return m;
         }
         /// A home on level ground in the hills: one of the five, unless it's one you can buy, which keeps the house it was sold with.
         static bool Hillside(West.Home h) => h.Hill && WestEstate.ForSale(h.At) == null && WestEstate.CourtAt(h.At) == null;

@@ -54,6 +54,13 @@ namespace PocketPet
             int was = -1; float y0 = 0; foreach (var (x, y, z) in a) { int at = 0; float best = 1e9f; for (int i = 0; i < r.P.Count; i++) { float d = (r.P[i].x - x) * (r.P[i].x - x) + (r.P[i].z - z) * (r.P[i].z - z); if (d < best) { best = d; at = i; } } if (was >= 0) for (int i = was; i <= at; i++) { float t = (r.L[i] - r.L[was]) / Mathf.Max(r.L[at] - r.L[was], 0.01f); var p = r.P[i]; p.y = Mathf.Lerp(y0, y, Mathf.Lerp(t, t * t * (3 - 2 * t), 0.5f)); r.P[i] = p; } was = at; y0 = y; }
         }
 
+        /// Where two roads cross, both lie level as far as the other one reaches, and ease back into their climb: no lip in the asphalt.
+        static void Flat(Road r, float x, float z, float level = 11, float ease = 30)
+        {
+            int at = 0; float best = 1e9f; for (int i = 0; i < r.P.Count; i++) { float d = (r.P[i].x - x) * (r.P[i].x - x) + (r.P[i].z - z) * (r.P[i].z - z); if (d < best) { best = d; at = i; } }
+            float y = r.P[at].y; for (int i = 0; i < r.P.Count; i++) { float e = Mathf.Abs(r.L[i] - r.L[at]) - level; if (e >= ease) continue; float t = Mathf.Clamp01(e / ease); var p = r.P[i]; p.y = Mathf.Lerp(y, p.y, t * t * (3 - 2 * t)); r.P[i] = p; }
+        }
+
         static void PlanOverHills()
         {
             const float T = TownY; Vector3 P(float x, float y, float z) => new Vector3(x, T + y, z); const float S = -1666;
@@ -63,8 +70,9 @@ namespace PocketPet
             Laurel = Lay("Laurel Canyon Blvd", 6, 1.4f, 2, true, P(-1050, 0, 1940), P(-1104, 1.5f, 1940), P(-1165, 9, 1928), P(-1215, 18, 1890), P(-1262, 27, 1905), P(-1310, 36, 1945), P(-1355, 45, 1932), P(-1385, 52, 1897), P(-1432, 58, 1878), P(-1478, 52, 1862), P(-1504, 44, 1824), P(-1492, 37, 1785), P(-1520, 31, 1752), P(-1565, 24, 1752), P(-1603, 15, 1778), P(-1640, 5.6f, 1790), P(S, 0.8f, 1790), P(VenturaX, 0, 1790));
             Coldwater = Lay("Coldwater Canyon Dr", 5.5f, 1.4f, 2, true, P(-1050, 0, 1680), P(-1104, 1.5f, 1680), P(-1160, 10, 1692), P(-1205, 19, 1665), P(-1232, 28, 1622), P(-1280, 37, 1606), P(-1322, 46, 1632), P(-1352, 55, 1666), P(-1400, 62, 1668), P(-1445, 56, 1655), P(-1480, 50, 1622), P(-1520, 43, 1612), P(-1552, 35, 1640), P(-1585, 25, 1666), P(-1628, 12, 1662), P(S, 1.8f, 1660), P(VenturaX, 0, 1660));
             Glen = Lay("Beverly Glen Blvd", 5.5f, 1.4f, 2, true, P(-1050, 0, 1280), P(-1104, 1.5f, 1280), P(-1160, 10, 1292), P(-1200, 19, 1325), P(-1250, 28, 1335), P(-1292, 36, 1302), P(-1335, 45, 1274), P(-1380, 53, 1280), P(-1415, 58, 1292), P(-1455, 52, 1308), P(-1500, 44, 1318), P(-1537, 36, 1290), P(-1575, 26, 1262), P(-1622, 12, 1264), P(S, 1.8f, 1270), P(VenturaX, 0, 1270));
-            Even(Mulholland, (-1536, T + 15, 2178), (-1432, T + 58, 1878), (-1441, T + 70, 1745), (-1400, T + 62, 1668), (-1450, T + 85, 1500), (-1400, T + 85, 1465), (-1415, T + 52, 1292), (-1430, T + 18.9f, 1126), (-1440, T + 48, 905), (-1410, T + 49, 825), (-1660, T + 0, 810), (VenturaX, T + 0, 810));
+            Even(Mulholland, (-1536, T + 15, 2178), (-1432, T + 58, 1878), (-1441, T + 70, 1745), (-1400, T + 62, 1668), (-1450, T + 85, 1500), (-1400, T + 85, 1465), (-1415, T + 52, 1292), (-1430, T + 19.36f, 1126), (-1440, T + 48, 905), (-1410, T + 49, 825), (-1660, T + 0, 810), (VenturaX, T + 0, 810));
             Even(Laurel, (-1050, T + 0, 1940), (-1106, T + 0, 1940), (-1432, T + 58, 1878), (-1660, T + 0, 1790), (VenturaX, T + 0, 1790)); Even(Coldwater, (-1050, T + 0, 1680), (-1106, T + 0, 1680), (-1400, T + 62, 1668), (-1660, T + 0, 1660), (VenturaX, T + 0, 1660)); Even(Glen, (-1050, T + 0, 1280), (-1106, T + 0, 1280), (-1415, T + 52, 1292), (-1660, T + 0, 1270), (VenturaX, T + 0, 1270));
+            Flat(Mulholland, -1536, 2178); Flat(Mulholland, -1432, 1878); Flat(Mulholland, -1400, 1668); Flat(Mulholland, -1415, 1292); Flat(Mulholland, -1430, 1126, Pass.Half + 6); Flat(Laurel, -1432, 1878); Flat(Coldwater, -1400, 1668); Flat(Glen, -1415, 1292);
             overHills = new[] { Mulholland, Laurel, Coldwater, Glen }; Mulholland.Onto = new[] { Cahuenga, Pass }; Laurel.Onto = Coldwater.Onto = Glen.Onto = new[] { Mulholland };
             foreach (var r in overHills) Hill(r, r == Mulholland ? 1e4f : LaHills + 7, VaFlat.xMax - 7, 0, 40);
             fits.Clear(); fits.Add(new Fit(overHills, Rect.MinMaxRect(-1700, 640, -1090, 2220), (x, z) => { float town = Mathf.Min(LaHills - x, x + 1666); return z > 2000 ? Mathf.Min(town, Mathf.Max(LaTop - x, 2060 - z)) : town; }));

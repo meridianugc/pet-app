@@ -29,7 +29,7 @@ namespace PocketPet
                 P(-2950, 107, 5), P(-2925, 103, 55), P(-2880, 99, 85), P(-2825, 95, 72), P(-2780, 91, 40), P(-2728, 87, 45), P(-2695, 83, 90), P(-2672, 79, 140), P(-2625, 75, 165), P(-2572, 70, 155), P(-2530, 66, 180), P(-2495, 62, 225),
                 P(-2455, 57, 240), P(-2409, 54, 234)));
             var q = MalibuCanyon.P[a]; MulHwy.Lanes = 2; float y = TopangaOn.P[0].y, best = 1e9f; foreach (var p in TopangaOn.P) { float d = (p.x + 2409) * (p.x + 2409) + (p.z - 234) * (p.z - 234); if (d < best) { best = d; y = p.y; } }
-            Even(MulHwy, (q.x, q.y, q.z), (-4062, 97, -180), (-3375, 124, -28), (-2450, y + 1.2f, 240), (-2409, y, 234));
+            Even(MulHwy, (q.x, q.y, q.z), (-4062, 97, -180), (-3375, 124, -28), (-2450, y + 1.2f, 240), (-2409, y, 234)); Flat(MulHwy, q.x, q.z); Flat(MulHwy, -2409, 234);
             MulHwy.Onto = new[] { TopangaOn }; Hill(MulHwy, 1e4f, -1e4f, 0, 40); MulHwy.Bank = 150; float from = q.z + 12; HillRoads[HillRoads.Count - 1].Only = (x, z) => x > -4400 || z > from; fits.Add(new Fit(new[] { MulHwy }, highwayBox, HighwayIn, 260));
         }
         /// Last of all, so every other home keeps its number.

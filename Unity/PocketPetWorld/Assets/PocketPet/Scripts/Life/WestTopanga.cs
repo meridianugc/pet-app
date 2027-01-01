@@ -22,7 +22,7 @@ namespace PocketPet
             int a = Topanga.P.FindLastIndex(p => p.z <= 58); Vector3 P(float x, float y, float z) => new Vector3(x, y, z); Topanga.Stop = 1e9f;
             TopangaOn = Close(Rest(Topanga, "Topanga Canyon Blvd", a, Topanga.P[a], P(-2300, 24, 104), P(-2332, 32, 140), P(-2385, 41, 165), P(-2420, 49, 207), P(-2398, 57, 250), P(-2345, 65, 275), P(-2297, 72, 312), P(-2287, 79, 362), P(-2322, 84, 407), P(-2375, 86, 432), P(-2402, 84, 477), P(-2372, 78, 522),
                 P(-2312, 70, 534), P(-2264, 61, 560), P(-2262, 53, 600), P(-2302, 44, 626), P(-2352, 34, 646), P(-2374, 26, 684), P(-2343, 20, 706), P(-2304, TownY, 692), P(-2284, TownY, 690), P(RoscoeX, TownY, 690)));
-            float y0 = TopangaOn.P[0].y; Even(TopangaOn, (Topanga.P[a].x, y0, Topanga.P[a].z), (-2375, 84, 432), (-2304, TownY + 0.6f, 692), (-2284, TownY, 690), (RoscoeX, TownY, 690));
+            float y0 = TopangaOn.P[0].y; Even(TopangaOn, (Topanga.P[a].x, y0, Topanga.P[a].z), (-2375, 84, 432), (-2304, TownY + 0.6f, 692), (-2284, TownY, 690), (RoscoeX, TownY, 690)); Flat(TopangaOn, -2409, 234);
             Hill(TopangaOn, 1e4f, -1e4f, 0, 40); TopangaOn.Bank = 150; var h = HillRoads[HillRoads.Count - 1]; h.Z0 = 70;
             fits.Add(new Fit(new[] { TopangaOn }, topangaBox, (x, z) => Mathf.Min((z - 66) * 0.5f, Mathf.Max(-2286 - x, 666 - z)), 260));
         }
