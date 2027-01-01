@@ -74,10 +74,13 @@ namespace PocketPet
 
         static Material Roof => roof != null ? roof : roof = new Material(Shapes.Glow(Shapes.Hex("#5C6474")));
 
+        public static bool Night { get; private set; }
+
         /// Day or night for every facade (0 = noon, 1 = night).
         public static void SetDark(float dark)
         {
             bool night = dark > 0.55f;
+            Night = night;
             if (Mathf.Abs(dark - lastDark) < 0.02f && (lastDark > 0.55f) == night) return;
             lastDark = dark;
             foreach (var (m, s) in sides)

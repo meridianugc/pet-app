@@ -140,6 +140,7 @@ namespace PocketPet
             }
             else
             {
+                PocketPet.Town.WestHideOff = true;
                 foreach (var id in OnlyShots == "wallscanabroad" ? new[] { "italy", "sweden", "norrland" } : new[] { OnlyShots.Substring(8) })
                 {
                     // The West is a map of its own size, so it's scanned a part at a time.
@@ -166,8 +167,9 @@ namespace PocketPet
                     {
                         if (!p.Box.Overlaps(area)) continue;
                         var mid = new Vector3(p.Box.center.x, 0, p.Box.center.y); You.transform.position = mid; WestRush(mid, 30); if (p.Root == null) { Note("FAIL  " + p.Name + " didn't go up"); bad++; continue; }
-                        foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true);
-                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } for (var e = Town.GasEach(p.Root, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } { var cars = ParkedCars.StandAll(p.Root); for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } Destroy(cars.gameObject); } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
+                        // A house's shapes come off the shelf a moment after it is switched on.
+                        void Out() { foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true); } Out(); if (p.Swaps.Count > 0) { for (float t = 0; t < 0.8f; t += Time.unscaledDeltaTime) yield return null; Out(); }
+                        scan.Forget(); scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } for (var e = Town.GasEach(p.Root, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } { var cars = ParkedCars.StandAll(p.Root); for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } Destroy(cars.gameObject); } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
                     }
                     if (id == "zurich") land.Shut(r => r == Zurich.DoorShut || r == Zurich.DoorSwung, false);      // the round door may have swung since its shape was read
                     yield return Scan(scan, id, start); yield return Look(scan, false, 8); yield return Look(scan, true, 4);

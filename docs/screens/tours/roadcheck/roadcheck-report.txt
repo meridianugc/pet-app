@@ -7,23 +7,31 @@ ok    GPS from (1797, 0, 645): 183 m (159 m as the crow flies)
 ok    GPS from (1850, 0, 300): 581 m (426 m as the crow flies)
 ok    GPS from (1571, 0, 1000): 440 m (337 m as the crow flies)
 ok    GPS from (1000, 0, 1290): 1301 m (891 m as the crow flies)
-  another car, 9.7 at (1847.0, 0.0, 674.2)
-  another car, 2.7 at (1847.0, 0.0, 672.0)
-ok    in from Exit 84: 27 s, bumps 0
+ok    in from Exit 84: 26 s, bumps 0
 ok    got out at the airstrip
 ok    the office door can be walked to
-  another car, 3.4 at (1850.9, 0.0, 646.9)
-  another car, 5.5 at (1848.6, 0.0, 652.8)
-ok    in from the boulevard: 25 s, bumps 0
-ok    onto the strip: 34 s, bumps 0
-ok    out by the service gate: 18 s, bumps 0
-  another car, 2.4 at (1562.6, 0.0, 1289.1)
-  another car, 2.1 at (1559.4, 0.0, 1290.0)
-  another car, 2.8 at (1556.0, 0.0, 1289.9)
-ok    on to Circuit Road and Cargo Road: 76 s, bumps 0
+  another car, 3.7 at (1851.0, 0.0, 646.1)
+  another car, 7.5 at (1849.7, 0.0, 650.9)
+  another car, 2.1 at (1848.3, 0.0, 653.2)
+  another car, 3.7 at (1730.8, 0.0, 652.5)
+  another car, 3.9 at (1717.0, 0.0, 652.5)
+  another car, 1.8 at (1693.8, 0.0, 653.2)
+ok    in from the boulevard: 30 s, bumps 0
+  bump 9.1 at (1678.7, 0.0, 684.3)
+  STUCK at (1678.7, 0.0, 684.2)
+FAILED onto the strip: 18 s, bumps 1
+ok    out by the service gate: 19 s, bumps 0
+  another car, 3.7 at (1573.0, 0.0, 1160.7)
+  another car, 4.5 at (1573.0, 0.0, 1171.3)
+  another car, 1.9 at (1575.1, 0.0, 1195.7)
+ok    on to Circuit Road and Cargo Road: 85 s, bumps 0
 ok    to the pumps: 11 s, bumps 0
-ok    Loop 1 north, under the stack ramps: 25 s, bumps 0
-ok    Loop 1 north, the other way: 26 s, bumps 0
+ok    Loop 1 north, under the stack ramps: 26 s, bumps 0
+  another car, 7.3 at (167.4, 0.0, 73.0)
+  another car, 5.3 at (160.4, 0.0, 73.0)
+  another car, 3.8 at (33.6, 0.0, 73.0)
+  another car, 4.6 at (18.5, 0.0, 73.0)
+ok    Loop 1 north, the other way: 28 s, bumps 0
 ok    Loop 1 west: 8 s, bumps 0
 ok    Loop 1 east, low side: 23 s, bumps 0
 ok    Loop 1 east, high side: 23 s, bumps 0
@@ -32,8 +40,8 @@ ok    Bay Loop west, low side: 7 s, bumps 0
 ok    Bay Loop east, high side: 7 s, bumps 0
 ok    Loop 1 south at x 334: 7 s, bumps 0
 ok    Loop 1 Service Road, east piece: 7 s, bumps 0
-  another car, 9.5 at (297.0, 0.0, -406.6)
-ok    Palm Freeway: 7 s, bumps 0
+  another car, 11.2 at (297.0, 0.0, -435.9)
+ok    Palm Freeway: 11 s, bumps 0
 ok    stage 2: 0 blocked stretches
 ok    in, stage 2: 21 s, bumps 0
 ok    stage 3: 0 blocked stretches

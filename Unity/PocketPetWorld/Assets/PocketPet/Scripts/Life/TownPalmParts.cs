@@ -232,7 +232,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) { float a = i * 1.7f + seed; float q = i == 0 ? 0 : r * 0.45f; p.K.Dome(m, p.P(x + Mathf.Cos(a) * q, y + 0.02f, z + Mathf.Sin(a) * q), r * (i == 0 ? 0.85f : 0.62f), r * (i == 0 ? 1.15f : 0.8f), 9, 4); }
             if (flower == null) return;
             var fm = Pt(flower, 0.15f);
-            for (int i = 0; i < 16; i++) { float a = i * 2.4f + seed, h = 0.25f + (i * 5 % 9) / 11f; float q = r * 1.02f * Mathf.Sqrt(Mathf.Max(0.05f, 1 - h * h * 0.8f)); p.K.Dome(fm, p.P(x + Mathf.Cos(a) * q * 0.9f, y + h * r * 1.05f, z + Mathf.Sin(a) * q * 0.9f), r * 0.11f, r * 0.1f, 5, 2); }
+            for (int i = 0; i < 16; i++) { float a = i * 2.4f + seed, h = 0.25f + (i * 5 % 9) / 11f; float q = r * 1.02f * Mathf.Sqrt(Mathf.Max(0.05f, 1 - h * h * 0.8f)); (tiny ?? p.K).Dome(fm, p.P(x + Mathf.Cos(a) * q * 0.9f, y + h * r * 1.05f, z + Mathf.Sin(a) * q * 0.9f), r * 0.11f, r * 0.1f, 5, 2); }
         }
 
         /// Bougainvillea climbing a wall that faces the street.

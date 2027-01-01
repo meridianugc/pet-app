@@ -7,7 +7,7 @@ PASS  you can stand at the prize  ((9200.0, 18.0, -8733.0))
 PASS  you can stand at the prize  ((8920.0, 18.0, -8733.0))
 PASS  you can stand at the prize  ((9460.0, 18.0, -8733.0))
       part 1 done in 17 s
-      sent back (1) in part 2, "Keep them off Dot.  Wave 1 of 3"
+      sent back (1) in part 2, "Keep them off Dot.  Wave 1 of 3": You went down, at 8820,-8827
 PASS  back at the checkpoint  (hp 100, 0 m off)
       part 2 done in 37 s
 PASS  Boneyard can be played through  (medals 14, 1 sent back, 74 s, 17 pictures)
