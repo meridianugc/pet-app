@@ -1,7 +1,7 @@
-dubrovnik: reading the shapes; fences 5924 m, walls cut to their outline: 0
-dubrovnik: 42540 shapes, 50364k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+dubrovnik: reading the shapes; fences 5960 m, walls cut to their outline: 0
+dubrovnik: 12672 shapes, 16121k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 26 s
+  rules known after 31 s
   edges tried: 84348 on foot, 84348 by car
 PASS  dubrovnik, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
