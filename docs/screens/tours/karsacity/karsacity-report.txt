@@ -1,35 +1,35 @@
 PASS  landed in the city
-INFO  came in within 42.0 s, longest step 7 ms (karsacity/houses), 480 houses, 5447 walls, 240 ladders, 5899 pieces, 5217126 triangles in all
-INFO  memory 2 MB more than at home, graphics 0 MB more
+INFO  came in within 57.1 s, longest step 8 ms (karsacity/houses), 480 houses, 5447 walls, 240 ladders, 5899 pieces, 5217126 triangles in all
+INFO  memory 0 MB more than at home, graphics 0 MB more
 PASS  everything of it is there  (4 parts, 13 places)
-INFO  2700-first-street: 2243 draw calls, 1660486 triangles
+INFO  2700-first-street: 2240 draw calls, 1658866 triangles
 INFO  2701-square: 1458 draw calls, 1000590 triangles
 INFO  2702-square-west: 1463 draw calls, 1119484 triangles
 INFO  2703-hospital: 1441 draw calls, 1051934 triangles
-INFO  2704-school: 1587 draw calls, 1051372 triangles
-INFO  2705-bridge: 1137 draw calls, 972898 triangles
+INFO  2704-school: 1581 draw calls, 1047196 triangles
+INFO  2705-bridge: 1139 draw calls, 973666 triangles
 INFO  2706-riverbed: 1316 draw calls, 894623 triangles
-INFO  2707-market: 1436 draw calls, 923996 triangles
+INFO  2707-market: 1437 draw calls, 924380 triangles
 INFO  2708-mast: 969 draw calls, 815292 triangles
 INFO  2709-fort: 749 draw calls, 678282 triangles
 INFO  2710-bus-yard: 723 draw calls, 579950 triangles
-INFO  2711-water-tower: 1350 draw calls, 1022578 triangles
-INFO  2712-hotel: 1752 draw calls, 1340436 triangles
+INFO  2711-water-tower: 1353 draw calls, 1024630 triangles
+INFO  2712-hotel: 1750 draw calls, 1337078 triangles
 INFO  2713-power: 719 draw calls, 685137 triangles
-INFO  2714-embassy: 1170 draw calls, 925661 triangles
-INFO  2715-cinema: 2046 draw calls, 1453706 triangles
-INFO  2716-football: 2111 draw calls, 1499510 triangles
-INFO  2717-lane: 1942 draw calls, 1481346 triangles
+INFO  2714-embassy: 1172 draw calls, 926429 triangles
+INFO  2715-cinema: 2043 draw calls, 1451330 triangles
+INFO  2716-football: 2104 draw calls, 1495694 triangles
+INFO  2717-lane: 1918 draw calls, 1440522 triangles
 INFO  2718-long-street: 2140 draw calls, 1677150 triangles
 INFO  2719-city-edge: 446 draw calls, 721700 triangles
 PASS  a button at the ladder up the hotel  (ladder True at 250.3, 0.0, 128.4 top 34.1)
 PASS  walking into it gets you on
 PASS  you come up on the roof of the hotel  (250.3, 33.0, 127.3)
 INFO  2720-roof-north: 1523 draw calls, 1047972 triangles
-INFO  2721-roof-west: 1697 draw calls, 1313872 triangles
+INFO  2721-roof-west: 1697 draw calls, 1313870 triangles
 INFO  2722-roof-south: 1038 draw calls, 1104323 triangles
 INFO  2723-roof-east: 1007 draw calls, 849893 triangles
-PASS  never more to draw than a phone can take  (2243 draw calls, 1677150 triangles)
+PASS  never more to draw than a phone can take  (2240 draw calls, 1677150 triangles)
 PASS  there's a way down where you came up
 PASS  and it brings you to the ground  (250.3, 0.0, 129.1)
 PASS  a button at the ladder up a house  (ladder True at 278.4, 0.0, 150.6 top 6.7)
@@ -39,23 +39,23 @@ PASS  you can take your gun out up there
 PASS  you walk about on the roof and stay on it  (from 6.6 to 270.0, 6.7, 150.6, 8.4 m from the ladder)
 INFO  on the roof at 6.67, ahead 6.6 6.6 6.7 6.7 3.3 0.0 0.1 0.1 0.0 0.0 0.0 0.0, stick (0.00, 1.00), pace 3.3 cap 99.0 cover False car False, beside you: Gun/Model
 PASS  you get somewhere on it
-INFO  96 spots on the ground in sight from up there
-PASS  you hit people in the street from the roof  (3 of 3)
+INFO  89 spots on the ground in sight from up there
+FAIL  you hit people in the street from the roof  (2 of 3)
 PASS  you can walk over the square and up to the bridge  (helped 0 times, 115 m in 20 s, ended at 180.4, 0.0, 227.7)
-INFO  squad then at 22, 21, 22, 21 m
-PASS  you can walk over the bridge to the market  (helped 0 times, 203 m in 36 s, ended at 100.6, 0.0, 334.7)
-INFO  squad then at 8, 8, 8, 9 m
-PASS  you can walk from one end of the city to the football field  (helped 0 times, 424 m in 73 s, ended at 41.8, 0.0, 61.5)
-INFO  squad then at 7, 8, 10, 12 m
+INFO  squad then at 21, 21, 21, 22 m
+PASS  you can walk over the bridge to the market  (helped 0 times, 198 m in 35 s, ended at 100.4, 0.0, 334.6)
+INFO  squad then at 11, 12, 13, 15 m
+PASS  you can walk from one end of the city to the football field  (helped 0 times, 419 m in 71 s, ended at 41.8, 0.0, 61.2)
+INFO  squad then at 3, 4, 6, 7 m
 PASS  you stand down in the riverbed  (-1.7 m)
-PASS  and walk along it  (168.6, 0.0, 255.3)
+PASS  and walk along it  (168.5, 0.0, 255.5)
 PASS  the city is open  (Hotel Varos)
-PASS  a place can be taken back  (4 of them, 11 s)
+PASS  a place can be taken back  (4 of them, 16 s)
 PASS  and it pays  ($900)
-PASS  your squad kept up  (3, 2, 7, 5)
-PASS  a patrol comes from somewhere  (36 m, 34 m)
+PASS  your squad kept up  (10, 2, 7, 5)
+PASS  a patrol comes from somewhere  (53 m, 52 m, 50 m, 52 m)
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  the city is gone
-INFO  back home: 20 MB more than before the trip
+INFO  back home: 41 MB more than before the trip
 PASS  no errors  (0)
-ALL PASS
+1 FAILED
