@@ -27,7 +27,7 @@ namespace PocketPet
         {
             if (Air == null) Air = new AirStyle(); S = O; entryAt = O + V(36, 0, 1.6f); centerAt = O + V(36, 0, 24);
             Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this);
-            bool snow = Air.Code == "NRH";
+            bool snow = Air.Code == "ARN";
             ab = new HallDress
             {
                 Snow = snow, Wood = Look.Wood(snow ? "#D3B78C" : "#A8713F", 1), Dark = Look.Wood(snow ? "#7A5B3E" : "#5E3B22", 1), Stone = EuroTex.Stone(snow ? "#8E949A" : "#D9C8A8"), Plaster = Look.Paint(Air.Wall),
@@ -177,7 +177,7 @@ namespace PocketPet
             var kg = Group("Kiosks", V(13, 0, 5.2f)); var kb = kg.AddComponent<BoxCollider>(); kb.center = V(0, 0.8f, 0); kb.size = V(9.6f, 1.6f, 0.8f); Kiosk = MakeThing(kg, "kiosk", "Self check-in", V(13, 0, 4.0f), 0);
             HungSign(k, 13, 5.6f, 3.4f, ab.Snow ? "SJÄLVINCHECKNING" : "CHECK-IN AUTOMATICO", Air.Accent, 6);
             // A mural of the country on the west wall.
-            Mural(k, P(0.02f, 1.02f, 0.9f), Vector3.forward, 11, 2.62f, Vector3.right, 1); Sign(P(0.16f, 4.75f, 6.4f), 90, ab.Snow ? "VÄLKOMMEN TILL NORRHAMN" : "BENVENUTI AD AURELIA", Air.Accent, 9.5f, 0.8f);
+            Mural(k, P(0.02f, 1.02f, 0.9f), Vector3.forward, 11, 2.62f, Vector3.right, 1); Sign(P(0.16f, 4.75f, 6.4f), 90, ab.Snow ? "VÄLKOMMEN TILL STOCKHOLM" : "BENVENUTI A ROMA", Air.Accent, 9.5f, 0.8f);
 
             // The desks: ten in three airlines' colors, each with a scale, a belt through to the back and its own screen.
             for (int a = 0; a < 3; a++)
@@ -236,7 +236,7 @@ namespace PocketPet
             Sign(P(BagX - 0.16f, 3.65f, 3.5f), 270, Air.Baggage, Air.Accent, 3.4f, 0.3f); Sign(P(BagX + 0.16f, 3.65f, 3.5f), 90, "CHECK-IN", Air.Accent, 2.4f, 0.3f);
 
             // Two belts. Yours is the near one.
-            string home = "MAPLE CITY", other = ab.Snow ? "AURELIA" : "NORRHAMN";
+            string home = "MAPLE CITY", other = ab.Snow ? "ROMA" : "STOCKHOLM";
             for (int b = 0; b < 2; b++) Carousel(k, V(61.6f + b * 6.6f, 0, 8.6f), b, (b + 1) + "   " + (b == 0 ? home : other));
             var bg = Group("Baggage claim", V(61.6f, 0, 8.6f)); var bb = bg.AddComponent<BoxCollider>(); bb.center = V(0, 0.5f, 0); bb.size = V(4.2f, 1.0f, 8.6f); BagClaim = MakeThing(bg, "bagclaim", Air.Baggage, V(64.4f, 0, 8.6f), 270);
 

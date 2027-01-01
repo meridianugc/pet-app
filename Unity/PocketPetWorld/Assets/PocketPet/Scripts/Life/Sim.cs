@@ -170,6 +170,8 @@ namespace PocketPet
         /// Where the walk you're on ends (the test tours look at this).
         public Vector3? PathEnd => path.Count > 0 ? path[path.Count - 1] : (Vector3?)null;
         public IReadOnlyList<Vector3> PathAhead => path;
+        /// What you're walking on moves: the way ahead moves with it.
+        public void CarryAlong(System.Func<Vector3, Vector3> by) { for (int i = 0; i < path.Count; i++) path[i] = by(path[i]); }
         /// Pushing the stick and getting nowhere.
         public bool Pushing => Driving && driveInput.sqrMagnitude > 0.02f && moveSpeed < 0.05f;
 
@@ -722,7 +724,7 @@ namespace PocketPet
                     if (to < 0.12f) { path.RemoveAt(0); tapBest = float.MaxValue; } else if (tapStuck > 0.6f) { path.Clear(); tapped = false; }
                 }
                 else
-                if (d.magnitude <= move) { transform.position = new Vector3(target.x, Rooftops.On != null ? transform.position.y : 0, target.z); path.RemoveAt(0); step = d; }
+                if (d.magnitude <= move) { transform.position = new Vector3(target.x, Rooftops.On != null || Town.RailAboard ? transform.position.y : 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
                 // Start turning into the next leg just before the corner, so turns are curves.
                 var face = d.normalized;

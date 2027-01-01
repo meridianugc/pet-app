@@ -141,7 +141,7 @@ namespace PocketPet
             ("convoy", "Armored cash runs", "delivery-truck", "Maple City Bank's cash trucks, every run, every day.", 3, 1400, 0),
             ("site", "Port site security", "shield", "The container yard at the port: gates, cameras and patrols.", 4, 1700, 1),
             ("exec", "Executive protection", "briefcase", "A tech founder and her family: the house, the office, the school run.", 3, 2200, 2),
-            ("embassy", "Consulate guard", "classical-building", "The Aurelian consulate downtown. Only the best get this one.", 6, 3600, 3),
+            ("embassy", "Consulate guard", "classical-building", "The Italian consulate downtown. Only the best get this one.", 6, 3600, 3),
         };
         const int GuardWage = 180, GuardHire = 2000, FoundPrice = 25000;
 

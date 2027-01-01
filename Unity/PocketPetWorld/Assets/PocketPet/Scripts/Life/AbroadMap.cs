@@ -66,10 +66,10 @@ namespace PocketPet
         {
             if (drawn == l && drawnWays == l.Ways.Count && country.Count > 0) return country;
             country.Clear(); drawn = l; drawnWays = l.Ways.Count;
-            bool snow = l.Id == "norrland";
+            bool snow = l.Id == "norrland" || l.Id == "chamonix" || l.Id == "zermatt";
             Color32 H(string hex) => Shapes.Hex(hex);
             void Area(Rect r, Color32 c) => country.Add(new Bit { A = new Vector2(r.xMin, r.center.y), B = new Vector2(r.xMax, r.center.y), Half = r.height / 2, C = c });
-            bool west = l.Id == "west"; Color32 land = H(snow ? "#E6EDF2" : l.Id == "italy" ? "#B9CE8E" : west ? "#C9CFA8" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : west ? "#6FA8BC" : "#7DB9DC");
+            bool west = l.Id == "west"; Color32 land = H(snow ? "#E6EDF2" : Nations.Id(l.Id) == "italy" ? "#B9CE8E" : west ? "#C9CFA8" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : west ? "#6FA8BC" : "#7DB9DC");
             Area(l.Area, land);
             foreach (var r in l.Water) Area(r, sea);
             foreach (var r in l.Dry) Area(r, land);
@@ -102,7 +102,18 @@ namespace PocketPet
                         i = j;
                     }
                 }
+            if (l.Line != null) Railway(l.Line, country, H("#4A5160"), H("#FFFFFF"));
             return country;
+        }
+
+        /// A railway the way maps draw them: a dark line with white dashes, and its two stations.
+        static void Railway(EuroRail line, List<Bit> on, Color32 dark, Color32 light)
+        {
+            Vector2 F(float s) { var p = line.Mid(s, out _); return new Vector2(p.x, p.z); }
+            const float dash = 24; int n = Mathf.CeilToInt(line.Length / dash);
+            for (int i = 0; i < n; i++) on.Add(new Bit { A = F(i * dash - 1), B = F(Mathf.Min(line.Length, (i + 1) * dash + 1)), Half = 4.2f, C = dark });
+            for (int i = 0; i < n; i += 2) on.Add(new Bit { A = F(i * dash), B = F(Mathf.Min(line.Length, (i + 1) * dash)), Half = 2.2f, C = light });
+            for (int i = 0; i < line.Count; i++) { var s = line.Stops[i]; var a = F(s.Middle - 40); var b = F(s.Middle + 40); on.Add(new Bit { A = a, B = b, Half = 15, C = dark }); on.Add(new Bit { A = a, B = b, Half = 11, C = light }); }
         }
 
         /// Lays the whole country out under `parent`, in as many pictures as one mesh each can hold.
@@ -128,14 +139,14 @@ namespace PocketPet
 
         static readonly Dictionary<string, string> AwayPics = new Dictionary<string, string>
         {
-            { "Aurelia International", "airplane" }, { "The Arena", "stadium" }, { "Foro Aurelio", "classical-building" }, { "La Rotonda", "classical-building" }, { "Piazza Lunga", "amphora" }, { "Fontana dei Sogni", "coin" },
-            { "The Scalinata", "rose" }, { "San Aurelio", "classical-building" }, { "Villa Borghi", "national-park" }, { "Stazione Centrale", "locomotive" }, { "Positina", "umbrella-with-rain-drops" }, { "Costa Limone beach", "beach-with-umbrella" },
-            { "Montecielo", "house" }, { "Val d'Oro vineyards", "grapes" }, { "Piazza del Leone", "crown" }, { "Laguna Serena: the Arch Bridge", "canoe" }, { "Lemon terraces", "lemon" }, { "Arena tours", "camera" }, { "Vineyard harvest", "grapes" },
+            { "Rome International", "airplane" }, { "The Arena", "stadium" }, { "Foro Aurelio", "classical-building" }, { "La Rotonda", "classical-building" }, { "Piazza Lunga", "amphora" }, { "Fontana dei Sogni", "coin" },
+            { "The Scalinata", "rose" }, { "San Aurelio", "classical-building" }, { "Villa Borghi", "national-park" }, { "Roma Termini", "locomotive" }, { "Venezia Santa Lucia", "locomotive" }, { "Positina", "umbrella-with-rain-drops" }, { "Costa Limone beach", "beach-with-umbrella" },
+            { "Montecielo", "house" }, { "Val d'Oro vineyards", "grapes" }, { "Piazza del Leone", "crown" }, { "Venice: the Arch Bridge", "canoe" }, { "Lemon terraces", "lemon" }, { "Arena tours", "camera" }, { "Vineyard harvest", "grapes" },
             { "Trattoria da Nonna Rosa", "spaghetti" }, { "Gelateria del Ponte", "ice-cream" }, { "Moda Aurelia", "dress" }, { "Hotel Fontana", "hotel" }, { "Cantina Val d'Oro", "wine-glass" }, { "Bar Centrale", "hot-beverage" }, { "Pizza al Taglio", "pizza" },
             { "Spritz & Co.", "cocktail-glass" }, { "Gelato by the steps", "ice-cream" }, { "Caffè del Leone", "hot-beverage" }, { "Limoncello", "lemon" }, { "Gondola dock", "canoe" }, { "Taxi", "taxi" }, { "Car rental", "automobile" }, { "Your rental car", "automobile" },
-            { "Norrhamn Airport", "airplane" }, { "Stortorget, Gamla Öya", "house" }, { "Slottet", "crown" }, { "Stadshuset", "classical-building" }, { "Centralen", "locomotive" }, { "Kungsparken", "national-park" }, { "Torget", "tulip" }, { "Djurö: Gamlegård", "barn" },
+            { "Stockholm Airport", "airplane" }, { "Stortorget, Gamla Öya", "house" }, { "Slottet", "crown" }, { "Stadshuset", "classical-building" }, { "Nordiska Varuhuset", "shopping-bags" }, { "Stockholm Centralen", "locomotive" }, { "Kungsparken", "national-park" }, { "Torget", "tulip" }, { "Djurö: Gamlegård", "barn" },
             { "Tivoli Lyckan", "roller-coaster" }, { "Utsikten, Söder", "camera" }, { "Södra Arenan", "ice-hockey" }, { "Sjöskogen lake sauna", "hot-springs" }, { "Archipelago ferry", "ferry" }, { "Forestry yard", "evergreen-tree" }, { "Lake sauna", "hot-springs" },
-            { "Kaffestugan", "hot-beverage" }, { "Konditori Ljung", "shortcake" }, { "Korvkiosken", "hot-dog" }, { "Glass", "ice-cream" }, { "Räkmackan", "shrimp" }, { "Kiruvik station", "locomotive" }, { "Kiruvik church", "bell" }, { "Ishotellet", "ice" },
+            { "Kaffestugan", "hot-beverage" }, { "Konditori Ljung", "shortcake" }, { "Korvkiosken", "hot-dog" }, { "Glass", "ice-cream" }, { "Räkmackan", "shrimp" }, { "Kiruna station", "locomotive" }, { "Kiruna church", "bell" }, { "Ishotellet", "ice" },
             { "The frozen lake", "ice-skate" }, { "Husky kennel", "dog-face" }, { "Reindeer meadow", "deer" }, { "Kaffe & Bulle", "croissant" },
         };
 
@@ -154,8 +165,8 @@ namespace PocketPet
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
             if (l.Id == "west") { foreach (var h in Homes) if (h.Kind == "west" && OwnsHome(h) > 0 && HomeDoor(h, out var door, out float into)) Add(h.Name, "Home", door, door, into, true, "house-with-garden"); foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
-            bool italy = l.Id == "italy", sweden = l.Id == "sweden";
-            var doors = italy ? Aurelia.Doors : sweden ? Norrhamn.Doors : Norrland.Doors;
+            var city = EuroCity.Of(l.Id); bool italy = l.Id == "italy", sweden = l.Id == "sweden", italian = Nation(l.Id) == "italy";
+            var doors = DoorsOf(l.Id);
             // Homes and businesses: yours first.
             foreach (var id in italy ? ItalyBiz : sweden ? SwedenBiz : new string[0])
             {
@@ -163,13 +174,16 @@ namespace PocketPet
                 if (site == null || def == null || !doors.TryGetValue(id, out var d) || !d.Ok) continue;
                 bool mine = E.Get(id) != null; Add(def.Name, mine ? "Home" : "Shops", d.Door, d.Stand, d.Face, mine);
             }
-            var names = italy ? Aurelia.HomeNames : Norrhamn.HomeNames; var owned = italy ? Save.italyHomes : Save.swedenHomes;
+            var names = italian ? Aurelia.HomeNames : Norrhamn.HomeNames; var owned = italian ? Save.italyHomes : Save.swedenHomes;
             for (int i = 0; i < names.Length; i++)
                 if (doors.TryGetValue("home" + i, out var d)) { bool mine = owned != null && i < owned.Length && owned[i] > 0; Spot(names[i], "Home", d, mine, mine ? "house-with-garden" : "house"); }
+            foreach (var e in EuroBiz.All) if (e.Land == l.Id && doors.TryGetValue(e.Key, out var shop)) Spot(e.Name, FarHome(e.Key) > 0 ? "Home" : "Shops", shop, FarHome(e.Key) > 0);
+            foreach (var e in EuroHome.All) if (e.Land == l.Id && doors.TryGetValue(e.Key, out var far)) { bool mine = FarHome(e.Key) > 0; Spot(e.Name, "Home", far, mine, mine ? "house-with-garden" : "house"); }
             foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw);
             var counters = italy ? Aurelia.Counters : sweden ? Norrhamn.Counters : null; var titles = italy ? ItalyCounters : SwedenCounters;
             if (counters != null) for (int i = 0; i < counters.Count && i < titles.Length; i++) Spot(titles[i], "Shops", counters[i].at);
-            if (!italy && !sweden && doors.TryGetValue("cafe", out var cafe)) Spot("Kaffe & Bulle", "Shops", cafe);
+            if (city != null) foreach (var (_, d, name) in city.Counters) Spot(name, "Shops", d);
+            if (city == null && !italy && !sweden && doors.TryGetValue("cafe", out var cafe)) Spot("Kaffe & Bulle", "Shops", cafe);
             if (italy) foreach (var (id, name) in new[] { ("harvest", "Vineyard harvest"), ("lemons", "Lemon terraces"), ("guide", "Arena tours") }) if (Aurelia.Jobs.TryGetValue(id, out var j)) Spot(name, "Work", j);
             if (sweden) foreach (var (id, name) in new[] { ("ferry", "Archipelago ferry"), ("forest", "Forestry yard") }) if (Norrhamn.Jobs.TryGetValue(id, out var j)) Spot(name, "Work", j);
             if (italy && Aurelia.GondolaDock != Vector3.zero) Add("Gondola dock", "Fun", Aurelia.GondolaDock, Aurelia.GondolaDock, 180);

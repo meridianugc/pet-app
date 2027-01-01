@@ -1,0 +1,22 @@
+Sverige built in 344 s, 2.17 GB used, 680 MB reserved
+    33 of 33 doors, counters and map spots can be reached
+1300-centralen-square: draws 1342, triangles 966344, 2.47 GB, blocks 90, sides 28, hidden 49
+1301-centralen-street: draws 1135, triangles 1986930, 2.47 GB, blocks 99, sides 33, hidden 82
+1302-centralen-hall: draws 1534, triangles 869473, 2.46 GB, blocks 100, sides 41, hidden 60
+1303-centralen-platforms: draws 1360, triangles 1192781, 2.42 GB, blocks 100, sides 48, hidden 58
+1304-centralen-tracks: draws 2238, triangles 1055615, 2.30 GB, blocks 100, sides 33, hidden 17
+1305-centralen-side: draws 1945, triangles 1870481, 2.41 GB, blocks 102, sides 31, hidden 97
+1306-centralen-passage: draws 1929, triangles 1318828, 2.43 GB, blocks 103, sides 36, hidden 59
+1307-centralen-air: draws 1995, triangles 1750582, 2.50 GB, blocks 99, sides 38, hidden 0
+1308-hill-air: draws 624, triangles 511689, 2.32 GB, blocks 89, sides 11, hidden 0
+1309-ring-road: draws 947, triangles 547519, 2.29 GB, blocks 70, sides 6, hidden 0
+1310-varuhuset: draws 1824, triangles 1023485, 2.42 GB, blocks 140, sides 16, hidden 86
+Norrland built in 57 s, 2.18 GB used, 792 MB reserved
+    8 of 8 doors, counters and map spots can be reached
+1311-kiruna-station: draws 1509, triangles 1984012, 2.44 GB, blocks 55, sides 8, hidden 0
+1312-kiruna-platform: draws 1410, triangles 1940586, 2.47 GB, blocks 55, sides 8, hidden 0
+1313-kiruna-ore: draws 982, triangles 1986229, 2.47 GB, blocks 57, sides 8, hidden 0
+1314-kiruna-air: draws 1796, triangles 1896124, 2.40 GB, blocks 57, sides 8, hidden 0
+1315-kiruna-cutting: draws 872, triangles 1005382, 2.30 GB, blocks 7, sides 0, hidden 0
+1316-kiruna-fell-air: draws 1146, triangles 1058760, 2.31 GB, blocks 7, sides 0, hidden 0
+1317-kiruna-night: draws 1538, triangles 2255314, 2.39 GB, blocks 56, sides 6, hidden 0

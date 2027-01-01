@@ -1,0 +1,22 @@
+Vaduz built in 54.7 s, longest frame 2005 ms, 2.21 GB used, 729 MB reserved
+    17 of 17 doors, counters and map spots can be reached
+    spot Vaduz Castle: 565,-194
+    spot Museum of Fine Arts: 132,-68
+    spot Cathedral of St Florin: -110,28
+    spot Parliament: 10,-170
+    spot The old Rhine bridge: -396,-90
+    spot The Prince's vineyard: 338,66
+    spot Castle balcony: 442,-80
+    spot Tourist office: -20,-56
+    spot Bahnhof Schaan-Vaduz: -240,-20
+    spot Vaduz: 50,-1012
+ok    Tourist office: you can stand there (0.0)
+ok    The Prince's birthday is open at 23.5
+ok    The Prince's birthday: 30 people after 29 s, 3 lights
+ok    The Prince's birthday: you move to the beat
+ok    The Prince's birthday: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.20 GB used, 790 MB reserved at the end, worst street step 949 ms
+PASS

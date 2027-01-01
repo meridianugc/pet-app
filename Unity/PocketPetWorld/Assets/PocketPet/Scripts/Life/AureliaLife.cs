@@ -20,17 +20,23 @@ namespace PocketPet
         /// Paths the walking locals follow (world points).
         public static readonly List<(Vector3 a, Vector3 b)> Strolls = new List<(Vector3, Vector3)>();
 
-        public static readonly string[] HomeNames = { "Attico Navona", "Casa Oltrefiume", "Villa Limonaia", "Torre Montecielo", "Podere Val d'Oro", "Palazzo sul Canale" };
+        public static readonly string[] HomeNames = { "Attico Navona", "Casa Oltrefiume", "Villa Limonaia", "Torre Montecielo", "Podere Val d'Oro", "Palazzo sul Canale", "Altana sull'Arno", "Attico di Brera", "Casa Posillipo", "Masseria del Vesuvio" };
+        /// The country each one stands in: the last four are in cities of their own.
+        public static string HomeLand(int i) => i == 6 ? "florence" : i == 7 ? "milan" : i == 8 ? "naples" : i == 9 ? "vesuvius" : "italy";
         public static readonly string[] HomeAbout =
         {
-            "A top-floor apartment over the Rotonda with a roof terrace of lemon trees and a view of every dome in Aurelia.",
+            "A top-floor apartment over the Rotonda with a roof terrace of lemon trees and a view of every dome in Rome.",
             "A painted house across the river, on a lane of trattorias and ivy, with a courtyard and a rooftop table for eight.",
             "A white villa on the cliffs above Positina: lemon terraces, a pool over the sea and the whole coast at sunset.",
             "A medieval stone tower inside Montecielo's walls, four floors up a spiral stair, with the valley under your windows.",
             "A stone farmhouse in the vines of the Val d'Oro with cypress lanes, an olive press and your own wine cellar.",
             "A Gothic palazzo on the Laguna's grand canal with a water gate, a piano nobile and a boat at your door.",
+            "The top floors of a palace by the Arno: frescoed ceilings, a wooden loggia on the roof and the great dome in every window.",
+            "A penthouse in Brera with a garden on the roof, pale oak floors, and the spires of the cathedral over the chimneys.",
+            "A house above the bay with majolica floors and a wide terrace, Vesuvius across the water and the fishing boats below.",
+            "A farmhouse among lemon trees and vines, with a long pool and the whole volcano in the kitchen window.",
         };
-        public static readonly int[] HomePrice = { 680000, 420000, 1250000, 560000, 890000, 1600000 };
+        public static readonly int[] HomePrice = { 680000, 420000, 1250000, 560000, 890000, 1600000, 980000, 1350000, 740000, 860000 };
 
         static void LifeSpots()
         {
@@ -72,7 +78,8 @@ namespace PocketPet
             // Walking routes: along the avenues, Piazza Lunga, the embankment, the Laguna fondamenta.
             void S(float x0, float z0, float x1, float z1) => Strolls.Add((P(x0, z0), P(x1, z1)));
             S(-90, -390, -90, -110); S(-10, -110, -10, -390); S(-60, -380, -60, -120);
-            S(-395, -1200, -395, 1000); S(5, -1200, 5, 1000); S(805, -1200, 805, 1000);
+            S(-395, -1200, -395, 1000); S(5, -1200, 5, 1000); S(805, -1200, 805, -805); S(805, -590, 805, 1000);
+            S(850, -633, 950, -633); S(765, -657.6f, 1035, -657.6f); S(1706, -841, 1778, -841); S(1706, -790, 1794, -790); S(1680.35f, -790, 1680.35f, -650);
             S(-1200, 5, 1200, 5); S(-1200, -395, 1200, -395); S(-1200, 405, 1200, 405);
             S(347, -1100, 347, 1000); S(453, -1000, 453, 1000);
             S(-560, 230, -440, 230); S(-300, 395, -200, 395); S(-95, 495, -5, 495);

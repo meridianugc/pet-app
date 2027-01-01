@@ -1,0 +1,22 @@
+Nicosia built in 97.0 s, longest frame 2238 ms, 2.22 GB used, 729 MB reserved
+    16 of 16 doors, counters and map spots can be reached
+    spot Selimiye Mosque: 10,-72
+    spot Ledra Street: 10,-178
+    spot Büyük Han: -110,26
+    spot Shacolas Tower: 132,-72
+    spot Eleftheria Square: -240,-284
+    spot Famagusta Gate: 366,-70
+    spot The lace village: 560,-60
+    spot Ledra Street crossing: 10,-146
+    spot Nicosia: 50,-1012
+ok    Ledra Street crossing: you can stand there (0.0)
+ok    roof 1: room at the edge (46 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-22254.90, 0.00, -44820.00), feet 0.0)
+ok    Orange blossom night is open at 23.5
+ok    Orange blossom night: 30 people after 30 s, 3 lights
+ok    Orange blossom night: you move to the beat
+ok    Orange blossom night: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+2.04 GB used, 765 MB reserved at the end, worst street step 1026 ms
+PASS

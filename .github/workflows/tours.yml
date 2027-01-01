@@ -71,6 +71,7 @@ jobs:
           for W in $WORDS; do
             LINE=$(git show "$HERE:$LIFE/Life.cs" | grep "OnlyShots == \"$W\") {" | head -1)
             CALL=$(echo "$LINE" | grep -oE '[A-Za-z0-9]+Shots\(' | head -1)
+            [ -n "$CALL" ] || continue      # a tour with several names ("italy", "italycoast"): the older game's own script does
             FILE=$(git grep -l "IEnumerator $CALL" "$HERE" -- "$LIFE" | head -1 | sed 's/^[^:]*://')
             git show "$HERE:$FILE" > "$FILE"
             grep -q "OnlyShots == \"$W\"" "$LIFE/Life.cs" || awk -v line="$LINE" '!done && /OnlyShots == "memory"|OnlyShots == "gunmem"/ {print line; done=1} {print}' "$LIFE/Life.cs" > /tmp/life.cs
@@ -183,7 +184,7 @@ jobs:
           done
           [ -n "${TOUR##mem*}" ] || { sleep 20; grep -nE "memorysetup|ALLOC_|Peak|bytes" "$RUNNER_TEMP/game.log" | tail -150 > "$DATA/shots/engine-report.txt"; }
           mkdir -p "$RUNNER_TEMP/shots"
-          cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$DATA/shots/"*map.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
           grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU|OpenGL|renderer" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true
           ls -la "$RUNNER_TEMP/shots"
 

@@ -1,0 +1,15 @@
+Malmö built in 58.2 s, longest frame 577 ms, 2.02 GB used, 681 MB reserved
+    16 of 16 doors, counters and map spots can be reached
+    spot Stortorget: -54,-26
+    spot Lilla Torg: -151,-116
+    spot Sankt Petri kyrka: 0,0
+    spot Malmöhus: -380,-56
+    spot Turning Torso: -380,256
+    spot Slottsmöllan: -340,-226
+    spot Ribersborg: -430,-600
+    spot Öresund Bridge: -330,-640
+    spot Malmö Central: 160,212
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.13 GB used, 769 MB reserved at the end, worst street step 923 ms
+PASS

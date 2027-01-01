@@ -1,0 +1,56 @@
+Madrid built in 81.0 s, longest frame 2066 ms, 2.26 GB used, 717 MB reserved
+    42 of 42 doors, counters and map spots can be reached
+    spot Palacio Real: -283,-242
+    spot Catedral de la Almudena: -283,-302
+    spot Plaza Mayor: 101,-356
+    spot Mercado de San Miguel: 40,-409
+    spot Puerta del Sol: 12,-132
+    spot Edificio Metrópolis: 236,-72
+    spot Cibeles: 285,-72
+    spot Palacio de Cibeles: 332,-62
+    spot Puerta de Alcalá: 408,-95
+    spot Museo del Prado: 306,-262
+    spot The hanging garden: 238,-288
+    spot El Rastro: -123,-440
+    spot Plaza del Dos de Mayo: -123,8
+    spot The Bernabéu: 101,84
+    spot Real Casa de la Moneda: 421,178
+    spot Templo de Debod: -540,-106
+    spot The lake in the Retiro: 596,-150
+    spot Palacio de Cristal: 788,-334
+    spot The Fallen Angel: 610,-330
+    spot Puerta de Europa: 290,400
+    spot Cuatro Torres: 290,560
+    spot Las Ventas: 604,168
+    spot Madrid Chamartín: -240,132
+    spot Madrid Barajas: 50,-1012
+ok    the guard's round is open
+ok    La Profesora is outside
+ok    the front door's open to walk through
+ok    the night's running
+ok    a press comes true
+ok    it prints
+ok    the guard's on his round
+ok    out through the tunnel with the money
+ok    and he catches you standing in the open
+ok    the grape man's here
+ok    grapes in hand
+ok    twelve eaten
+ok    and it's a good year
+ok    somebody's behind the table
+ok    you can stand at every table
+ok    the shy one's the real one
+ok    Las Ventas, live is open at 23.5
+ok    Las Ventas, live: 34 people after 33 s, 3 lights
+ok    Las Ventas, live: you move to the beat
+ok    Sundown at the temple is open at 21.5
+ok    Sundown at the temple: 16 people after 16 s, 3 lights
+ok    Sundown at the temple: you move to the beat
+ok    Malasaña, standing up is open at 23.5
+ok    Malasaña, standing up: 24 people after 24 s, 3 lights
+ok    Malasaña, standing up: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.59 GB used, 785 MB reserved at the end, worst street step 1868 ms
+PASS

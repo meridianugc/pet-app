@@ -19,7 +19,8 @@ namespace PocketPet
             var body = PhonePage("For Sale", "house-with-garden");
             List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => Nation(p.Land) == land && (group == null || p.Group == group) && !Owns(p));
             float x = 0;
-            foreach (var land in new[] { "", "italy", "sweden" }) { var l = land; x += LandChip(body, x, 0, l, LandName(l), Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
+            float chips = PhoneW - (saleLand == "" ? 606 : 404) - 10; var offers = NationIds.FindAll(l => l == "" || l == saleLand || Open(l, null).Count > 0); float all = 0; foreach (var l in offers) all += LandChipWide(LandName(l), 1); var strip = all > chips ? Drag(body, 0, 0, chips, 66, new Vector2(all, 66), "salelands") : body;
+            foreach (var land in offers) { var l = land; x += LandChip(strip, x, 0, l, LandName(l), Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
             if (saleLand != "" && saleGroup == "Offices") saleGroup = "Homes";
             x = PhoneW;
             foreach (var (g, icon) in new[] { ("Offices", "office-building"), ("Business", "briefcase"), ("Homes", "house-with-garden") })
@@ -79,28 +80,30 @@ namespace PocketPet
             var body = PhonePage("Travel", "airplane"); string here = Save.abroad;
             var goes = new List<(string land, string name, string sub, string photo, string price, bool train)>();
             string Mine(string land) { var p = EveryPlace.FindAll(q => q.Land == land && Owns(q)); return p.Count == 0 ? null : p.Count == 1 ? "You own " + p[0].Name + " here" : "You own " + p.Count + " places here"; }
-            if (here != "norrland" && here != "west")
-                foreach (var land in new[] { "italy", "", "sweden" })
-                    if (land != here && (land != "sweden" || SwedenOpen)) goes.Add((land, LandName(land), Mine(land) ?? AirportName(land), land == "italy" ? "travel-italy" : land == "" ? "travel-home" : "travel-sweden", "from $" + Fare(here, land, 0).ToString("N0"), false));
-            if (here == "sweden") goes.Add(("norrland", "Kiruvik", "Night train to the northern lights", "travel-north", "$" + TrainFare, true));
-            if (here == "norrland") goes.Add(("sweden", "Norrhamn", Mine("sweden") ?? "Night train south, then anywhere", "travel-sweden", "$" + TrainFare, true));
-            const float gap = 18; float h = PhoneH - 146, w = (PhoneW - gap * (goes.Count - 1)) / goes.Count;
+            if (here != "west" && !EuroNet.RailOnly(here))
+                foreach (var land in Nations.FlightsFrom(here))
+                    goes.Add((land, land == "" || Nations.In(land).Main == land ? LandName(land) : CityOf(land), Mine(land) ?? AirportName(land), land == "" ? "travel-home" : "travel-" + (Nations.In(land).Main == land ? Nation(land) : land), "from $" + Fare(here, land, 0).ToString("N0"), false));
+            var rail = Abroad.Here != null && Abroad.Here.Id == here && Abroad.Here.Built && !EuroAboard ? Abroad.Here.Line : null; int cards = goes.Count + (rail != null ? 1 : 0);
+            // Up to three cards fill the page; with more places to go the pictures slide sideways and the rail map stays put.
+            const float gap = 18; bool slide = cards > 3; float h = PhoneH - 146, railW = slide ? 640 : 0, w = slide ? 430 : (PhoneW - gap * (cards - 1)) / Mathf.Max(1, cards);
+            if (rail != null) RailCard(body, slide ? PhoneW - railW : goes.Count * (w + gap), 0, slide ? railW : w, h, rail);
+            float show = PhoneW - (slide && rail != null ? railW + gap : 0); var row = slide ? Drag(body, 0, 0, show, h, new Vector2(goes.Count * (w + gap) - gap, h), "travel") : body;
             for (int i = 0; i < goes.Count; i++)
             {
                 var (land, name, sub, photo, price, train) = goes[i]; bool booked = HasTicket && !train && Save.ticketTo == land && Save.ticketFrom == here;
-                var c = PhotoCard(body, i * (w + gap), 0, w, h, PlacePhoto(photo), ActIcons.Art(train ? "locomotive" : "airplane"), Shapes.Hex("#2D6CDF"), booked, () => Book(land, train));
+                var c = PhotoCard(row, i * (w + gap), 0, w, h, PlacePhoto(photo), ActIcons.Art(train ? "locomotive" : "airplane"), Shapes.Hex("#2D6CDF"), booked, () => Book(land, train));
                 PriceTag(c, booked ? "Booked" : price, 20, 20);
                 var disc = Ui.Panel("Stamp", c, new Color(0.08f, 0.12f, 0.22f, 0.9f), true); disc.type = Image.Type.Simple; disc.raycastTarget = false; At(disc.rectTransform, w - 118, 20, 98, 98); Pic(disc.transform, train ? "locomotive" : "airplane", 21, 21, 56);
                 Flag(c, land, 24, h - 106, 66); Words(c, name, 106, h - 116, w - 120, 62, 46, Color.white); Words(c, sub, 26, h - 54, w - 44, 36, 23, new Color(0.85f, 0.9f, 1), TextAnchor.MiddleLeft, false);
             }
             // The passport: a stamp from every country you've landed in.
             float py = PhoneH - 128; var pass = Box(body, 0, py, 1040, 128, Panel1); Pic(pass.transform, "passport-control", 22, 30, 68); Words(pass.transform, "Passport", 108, 34, 160, 60, 28, Color.white);
-            float sx = 280;
-            foreach (var land in new[] { "", "italy", "sweden", "norrland" })
+            var pages = NationIds; pages.Add("norrland"); float sx = 0; var book = Drag(pass.transform, 280, 0, 748, 128, new Vector2(Mathf.Max(748, pages.Count * 186), 128), "passport");
+            foreach (var land in pages)
             {
-                bool got = land == "" || Save.stamps.Contains(land) || here == land;
-                var s = Box(pass.transform, sx, 24, 172, 80, got ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.03f)); s.rectTransform.pivot = Center; s.rectTransform.anchoredPosition = new Vector2(sx + 86, -64); s.rectTransform.localRotation = Quaternion.Euler(0, 0, got ? (land.Length % 3 - 1) * 3 : 0);
-                if (got) { Flag(s.transform, land, 14, 23, 50); Words(s.transform, land == "norrland" ? "Kiruvik" : LandName(land), 74, 0, 92, 80, 22, Color.white); } else Pic(s.transform, "locked", 64, 18, 44).color = new Color(1, 1, 1, 0.4f);
+                bool got = land == "" || Save.stamps.Contains(land) || land != "norrland" && Nation(here) == land || here == land;
+                var s = Box(book, sx, 24, 172, 80, got ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.03f)); s.rectTransform.pivot = Center; s.rectTransform.anchoredPosition = new Vector2(sx + 86, -64); s.rectTransform.localRotation = Quaternion.Euler(0, 0, got ? (land.Length % 3 - 1) * 3 : 0);
+                if (got) { Flag(s.transform, land, 14, 23, 50); Words(s.transform, land == "norrland" ? "Kiruna" : LandName(land), 74, 0, 92, 80, 22, Color.white); } else Pic(s.transform, "locked", 64, 18, 44).color = new Color(1, 1, 1, 0.4f);
                 sx += 186;
             }
             if (HasTicket) IconButton(body, 1058, py, PhoneW - 1058, 128, "luggage", airIn != null ? Save.checkedIn ? "Gate " + MyGate : "Check in now" : "To the airport", Hud.Mint, Hud.Ink, () =>
@@ -111,10 +114,42 @@ namespace PocketPet
             else IconButton(body, 1058, py, PhoneW - 1058, 128, "spiral-calendar", "Departures board", Panel2, Color.white, () => TicketMenu(), 30);
         }
 
+        /// Every city the trains go to from here, on glowing lines, just as they lie on the map. Tap one: the next train goes there and the way to its track is on your map.
+        void RailCard(Transform body, float x, float y, float w, float h, EuroRail line)
+        {
+            var me = MePos; int from = 0; for (int i = 1; i < line.Count; i++) if ((line.Stops[i].Front - me).sqrMagnitude < (line.Stops[from].Front - me).sqrMagnitude) from = i; var stop = line.Stops[from]; var here = EuroNet.Of(stop.City);
+            var c = PhotoCard(body, x, y, w, h, null, null, Shapes.Hex("#101A2E"), false, null); var near = EuroNet.From(stop.City).ConvertAll(EuroNet.Of); near.Add(here);
+            Vector2 lo = here.Map, hi = here.Map; foreach (var p in near) { lo = Vector2.Min(lo, p.Map); hi = Vector2.Max(hi, p.Map); } float top = 84, foot = 96, per = Mathf.Max((hi.x - lo.x) / Mathf.Max(60, w - 210), (hi.y - lo.y) / (h - top - foot - 90)); var middle = (lo + hi) / 2; var at = new Vector2(w / 2, -(top + (h - top - foot) / 2) + 14);
+            Vector2 Spot(Vector2 where) => at + (where - middle) / per; var bits = new List<MapArt.Bit>();
+            // Cities close together move apart until every name can be read.
+            var km = new Dictionary<EuroNet.Place, Vector2>(); foreach (var p in near) km[p] = p.Map;
+            for (int turn = 0; turn < 24; turn++) for (int i = 0; i < near.Count; i++) for (int j = i + 1; j < near.Count; j++) { var d = (km[near[j]] - km[near[i]]) / per; if (Mathf.Abs(d.x) > 200 || Mathf.Abs(d.y) >= 62) continue; var push = new Vector2(0, (62 - Mathf.Abs(d.y)) / 2 * (d.y < 0 ? -1 : 1) * per); km[near[i]] -= push; km[near[j]] += push; }
+            float highest = top + 26, lowest = h - foot - 20; foreach (var p in near) { var q = -(at.y + (km[p].y - middle.y) / per); q = Mathf.Clamp(q, highest, lowest); km[p] = new Vector2(km[p].x, middle.y + (-q - at.y) * per); }
+            // Lines bow a little, like the real ones; those from here glow brightest.
+            void Track(Vector2 a, Vector2 b, bool mine) { var side = new Vector2(b.y - a.y, a.x - b.x) * 0.09f; Vector2 On(float t) => Vector2.Lerp(a, b, t) + side * (4 * t * (1 - t)); foreach (var (half, tint) in mine ? new[] { (11f, new Color(0.35f, 0.75f, 1, 0.16f)), (6.5f, new Color(0.35f, 0.75f, 1, 0.3f)), (2.6f, new Color(0.8f, 0.95f, 1, 1)) } : new[] { (1.8f, new Color(0.35f, 0.6f, 0.9f, 0.45f)) }) for (int i = 0; i < 16; i++) bits.Add(new MapArt.Bit { A = On(i / 16f), B = On((i + 1.05f) / 16f), Half = half * per, C = tint }); }
+            for (int i = 0; i < near.Count; i++) for (int j = i + 1; j < near.Count; j++) if (near[i] != here && near[j] != here && EuroNet.Between(near[i].City, near[j].City) != null) Track(km[near[i]], km[near[j]], false); foreach (var p in near) if (p != here) Track(km[here], km[p], true);
+            var art = new GameObject("Line", typeof(RectTransform)).AddComponent<MapArt>(); art.transform.SetParent(c, false); art.raycastTarget = false; Ui.Place(art.rectTransform, new Vector2(0, 1), Center, at, new Vector2(w, h)); art.Show(bits, 0, bits.Count, middle, 1 / per);
+            foreach (var p in near)
+            {
+                var q = Spot(km[p]); bool mine = p == here; var hop = mine ? null : EuroNet.Between(stop.City, p.City); string city = p.City; bool right = q.x < w - 190; float dir = right ? 1 : -1;
+                var dot = Ui.Panel("Station", c, mine ? Hud.Mint : Color.white, true); dot.type = Image.Type.Simple; dot.raycastTarget = false; Ui.Place(dot.rectTransform, new Vector2(0, 1), Center, q, Vector2.one * (mine ? 36 : 28));
+                var name = Ui.Label("City", c, city, 31, mine ? Hud.Mint : Color.white, true, right ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight); Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(right ? 0 : 1, 0.5f), q + new Vector2(dir * 26, hop != null ? 12 : 0), new Vector2(170, 40)); if (hop == null) continue;
+                int m = Mathf.RoundToInt(hop.Minutes); var info = Ui.Label("Fare", c, "$" + hop.Fare + "  ·  " + (m >= 60 ? m / 60 + " h " : "") + m % 60 + " min", 21, new Color(0.7f, 0.86f, 1), false, right ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight); Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(right ? 0 : 1, 0.5f), q + new Vector2(dir * 26, -16), new Vector2(190, 28));
+                var tap = Ui.Panel("Go to " + city, c, new Color(1, 1, 1, 0.001f)); Ui.Place(tap.rectTransform, new Vector2(0, 1), Center, q + new Vector2(dir * 78, 0), new Vector2(230, 92)); var go = tap.gameObject.AddComponent<Button>(); go.transition = Selectable.Transition.None; go.onClick.AddListener(() => { Hud.CloseModal(); RailTo(city); });
+            }
+            Pic(c, "railway-track", 22, 20, 54); Words(c, stop.Name, 90, 22, w - 110, 52, 27, Color.white);
+            // The next two trains and where they go.
+            var rows = new Text[2]; for (int i = 0; i < 2; i++) { Pic(c, "locomotive", 24 + i * (w - 30) / 2, h - 70, 40); rows[i] = Words(c, "", 74 + i * (w - 30) / 2, h - 74, (w - 30) / 2 - 60, 48, 23, new Color(0.85f, 0.9f, 1)); }
+            c.gameObject.AddComponent<Ticker>().Tick = () => { int first = line.LeavesIn(0, from, euroTime) < line.LeavesIn(1, from, euroTime) ? 0 : 1; for (int i = 0; i < 2; i++) { int t = (first + i) % 2, s = Mathf.CeilToInt(line.LeavesIn(t, from, euroTime)); string text = EuroCityFor(line, from, EuroTurn(line, t, from)) + "  " + s / 60 + ":" + (s % 60).ToString("00"); if (rows[i].text != text) rows[i].text = text; } };
+        }
+
+        /// Keeps a picture on the phone moving while it's open.
+        class Ticker : MonoBehaviour { public Action Tick; void Update() => Tick?.Invoke(); }
+
         void Book(string land, bool train)
         {
             if (!train) { if (HasTicket && Save.ticketTo == land && Save.ticketFrom == Save.abroad) { Toast("You have a ticket to " + CityOf(land) + ". Check in at " + AirportName(Save.abroad) + "."); return; } PickFare(land); return; }
-            Hud.CloseModal(); SetWaypoint(GateOf(Save.abroad, true), Save.abroad == "norrland" ? "Kiruvik station" : "Norrhamn Centralen", () => Toast("Buy a sleeper ticket here."));
+            Hud.CloseModal(); RailTo(CityOf(land));
         }
 
         // ---------- Rides ----------
@@ -376,7 +411,7 @@ namespace PocketPet
             Words(body, bags + " bags · +$" + pay.ToString("N0") + " today", PhoneW - 330, 0, 330, 66, 27, Hud.Mint, TextAnchor.MiddleRight);
             var here = Markets.FindAll(m => m.City == runnerCity); const float top = 84, mw = 980; float h = PhoneH - top; Vector2 lo = new Vector2(1e9f, 1e9f), hi = -lo;
             foreach (var m in here) { lo = Vector2.Min(lo, Flat2(m.At)); hi = Vector2.Max(hi, Flat2(m.At)); }
-            string land = here[0].At.z < -5000 && here[0].At.x > 3500 ? "west" : here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 ? "italy" : "";
+            string land = EuroCity.All.Find(c => new Rect(c.Origin.x + c.Ground.xMin, c.Origin.y + c.Ground.yMin, c.Ground.width, c.Ground.height).Contains(Flat2(here[0].At)))?.Id ?? (here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 && here[0].At.x > 3500 ? "west" : here[0].At.z < -5000 ? "italy" : "");
             var mid = (lo + hi) / 2; float scale = Mathf.Min(1.4f, Mathf.Min((mw - 260) / Mathf.Max(1, hi.x - lo.x), (h - 200) / Mathf.Max(1, hi.y - lo.y)));
             var map = PhotoCard(body, 0, top, mw, h, null, null, Panel1, false, null); MapInto(map, land, mid, scale, mw, h);
             var fadeOut = map.Find("Frame/Fade"); if (fadeOut != null) fadeOut.gameObject.SetActive(false);

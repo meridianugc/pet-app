@@ -177,6 +177,15 @@ namespace PocketPet
             Cam.transform.position += by;
         }
 
+        /// The floor you stand on carries you along, and round its bends.
+        public void CarryBy(Vector3 by, float yaw, Vector3 round)
+        {
+            Carry(by); var turn = Quaternion.Euler(0, yaw, 0); bodyLast += by; bodyYawLast += yaw; Yaw += yaw; yawSmooth += yaw; headOff = turn * headOff;
+            shoulderPos = round + turn * (shoulderPos - round); shoulderPivot = round + turn * (shoulderPivot - round);
+        }
+        /// Inside something that moves: keeps a camera behind your shoulder within its walls.
+        public static System.Func<Vector3, Vector3, Vector3> Cabin;
+
         /// The gun jumps: most of it settles back by itself, the rest you pull down again.
         public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(Eyes ? -78 : -35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
 
@@ -326,7 +335,7 @@ namespace PocketPet
             var position = focusSmooth + Vector3.up * (0.4f + low * 1.2f) - rotation * Vector3.forward * distanceSmooth;
             if (low > 0)
             {
-                float floor = Dunes.H(position.x, position.z) + 0.45f;
+                float floor = Bare(position.x, position.z) + 0.45f;
                 if (position.y < floor) position.y = floor;
             }
             if (Bounds.width > 200 && FollowTarget != null && Town.I != null) position = OutOfTowers(focusSmooth, position);
@@ -346,10 +355,15 @@ namespace PocketPet
             return p;
         }
 
+        /// Riding through the inside of a mountain (the salt mine).
+        public static bool Below;
+
         /// Up in the mountains, never let the camera sink into a hillside.
+        /// The bare ground there. Abroad it can lie far below the sea at home (an old port under a cliff).
+        static float Bare(float x, float z) => z < -5000 ? Abroad.H(x, z) : Dunes.H(x, z);
         static Vector3 AboveMountain(Vector3 p)
         {
-            if (Basement.Here != null || Lab.Down || Vessel.Here != null) return p;        // down there the hillside is overhead
+            if (Basement.Here != null || Below || Lab.Down || Vessel.Here != null) return p;        // down there the hillside is overhead
             if (p.z < -5000) { if (Abroad.TunnelAt(p, 2) != null) return p; float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
@@ -493,7 +507,8 @@ namespace PocketPet
             if (Town.I != null) position = OutOfTowers(look, position);
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
-            float floor = Dunes.H(position.x, position.z) + 0.35f;
+            if (Cabin != null) position = Cabin(look, position);
+            float floor = Bare(position.x, position.z) + 0.35f;
             if (position.y < floor && Basement.Here == null && !Lab.Down && Vessel.Here == null) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
@@ -579,7 +594,7 @@ namespace PocketPet
             pulledBy = ideal - clear;
             SqueezedBy = pull < 0.98f ? "building " : "";
             var position = under ? Basement.CameraFit(car, ideal) : below ? CargoTunnel.CameraFit(car, ideal) : ideal;
-            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
+            float floor = Bare(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
@@ -783,7 +798,7 @@ namespace PocketPet
             {
                 var focus = pet + Vector3.up * (h * 0.7f);
                 position = focus - rotation * Vector3.forward * Mathf.Lerp(2.4f, 3.6f, h);
-                float floor = Dunes.H(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
+                float floor = Bare(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
             }
             focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
             Focus = pet;
