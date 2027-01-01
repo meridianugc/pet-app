@@ -86,6 +86,7 @@ namespace PocketPet
         public int wins, losses, games, season = 1, coach = 60, ticket = 45, titles, lastGame = -1;
         public string lastScore = "";
         public int franchises;
+        public bool mine;                // you run it yourself, whatever agent has the sector
     }
 
     [Serializable]
@@ -98,12 +99,16 @@ namespace PocketPet
         public string applicantsFor = "";
         public List<BankLoan> loanApps = new List<BankLoan>();
         public int loanAppsDay = -1;
+        public List<BizAgent> hired = new List<BizAgent>();   // one agent a sector (AgentData.cs)
+        public int agentsDay = -1;
 
         public void Fix()
         {
             if (owned == null) owned = new List<BizState>();
             if (applicants == null) applicants = new List<BizWorker>();
             if (loanApps == null) loanApps = new List<BankLoan>();
+            if (hired == null) hired = new List<BizAgent>();
+            foreach (var a in hired) if (a.log == null) a.log = new List<AgentNote>();
             foreach (var b in owned)
             {
                 if (b.staff == null) b.staff = new List<BizWorker>();
@@ -135,6 +140,7 @@ namespace PocketPet
         public (string name, int cost, string what)[] Ups;
         public int MaxLocations = 1, LocationCost;
         public string Special;           // the flagship tab
+        public string Sector;            // which agent runs it (AgentData.cs); empty: read from Kind
     }
 
     public static class Ceo
@@ -524,6 +530,9 @@ namespace PocketPet
         static readonly string[] First = { "Ava", "Marcus", "Lena", "Diego", "Kira", "Owen", "Zoe", "Malik", "Hana", "Ivan", "Rosa", "Tyler", "Nia", "Felix", "Grace", "Omar", "Sade", "Wes", "Lucy", "Jamal", "Bea", "Carlos", "Mei", "Theo" };
         static readonly string[] Last = { "Reed", "Ortiz", "Cho", "Banks", "Novak", "Price", "Kaur", "Lopez", "Grant", "Ito", "Shaw", "Moreno", "Hart", "Ruiz", "Fox", "Adams", "Park", "Wolfe" };
         public static string Name(Random r) => First[r.Next(First.Length)] + " " + Last[r.Next(Last.Length)];
+
+        /// A name by number, for when a list of people shouldn't share first names.
+        public static string Name(int first, int last) => First[first % First.Length] + " " + Last[last % Last.Length];
 
         public static readonly string[] SupplierNames = { "Budget", "Standard", "Premium" };
         public static readonly float[] SupplierCost = { 0.8f, 1f, 1.25f };

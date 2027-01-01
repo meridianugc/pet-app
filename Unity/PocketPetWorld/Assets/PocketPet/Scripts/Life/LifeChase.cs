@@ -207,10 +207,22 @@ namespace PocketPet
             string who = RunnerName(Random.Range(0, Mathf.Max(1, Save.runners)));
             string place = RideSpots[jobSpot].name.TrimEnd('.');
             Buzz();
-            Toast("Text from " + who + ": " + (jobKind == 0
+            string text = jobKind == 0
                 ? "\"Drop going down at " + place + ". Vipers know about it. Watch my back?\"  $1,200"
-                : "\"Found the Vipers' stash at " + place + ". Three guards. You in?\"  $1,800 + product"), false);
-            SetWaypoint(RideSpots[jobSpot].at, JobNames[jobKind]);
+                : "\"Found the Vipers' stash at " + place + ". Three guards. You in?\"  $1,800 + product";
+            var go = RideSpots[jobSpot].at; string job = JobNames[jobKind];
+            if (asked)
+            {
+                // You asked for work, so the route goes straight there.
+                Toast("Text from " + who + ": " + text, false);
+                SetWaypoint(go, job);
+            }
+            else
+            {
+                // A text out of nowhere never takes over the route you're on: tap Go if you want it.
+                jobUntil = Now + 240;
+                Notify("job" + Save.day + jobKind, who, text, "Go", () => SetWaypoint(go, job), 8, () => jobKind >= 0 && jobStage == 0);
+            }
         }
 
         void JobTick(float dt)
@@ -245,7 +257,7 @@ namespace PocketPet
             var at = RideSpots[jobSpot].at;
             if (jobStage == 0)
             {
-                if (Now > jobUntil) { Toast("The job fell through. You took too long.", true); EndJob(); return; }
+                if (Now > jobUntil) { if (waypointName == JobNames[jobKind]) Toast("The job fell through. You took too long.", true); EndJob(); return; }
                 // The guards on the stash are there before you are, and don't know you're coming.
                 if (!InCar && (You.transform.position - at).magnitude < (jobKind == 1 ? 36 : 11))
                 {
@@ -321,8 +333,9 @@ namespace PocketPet
         {
             if (jobLoot != null) Destroy(jobLoot);
             jobLoot = null;
+            // Only take down the job's own route, never one you set yourself.
+            if (jobKind >= 0 && waypoint != null && waypointName == JobNames[jobKind]) ClearWaypoint(false);
             jobKind = -1;
-            ClearWaypoint(false);
         }
     }
 }

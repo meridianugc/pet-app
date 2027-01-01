@@ -344,7 +344,7 @@ namespace PocketPet
 
             // Toast.
             toastBg = Card("Toast", Root, Glass);
-            toast = toastBg.rectTransform; Ui.OwnSheet(toastBg);
+            toast = toastBg.rectTransform; Ui.OwnSheet(toastBg); toastBg.raycastTarget = false;
             Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -160), new Vector2(640, 64));
             toastText = Ui.Label("Text", toast, "", 24, Text, true);
             Ui.Stretch(toastText.rectTransform, 22, 22, 6, 6);
@@ -464,9 +464,11 @@ namespace PocketPet
             if (toastLeft > 0)
             {
                 toastLeft -= Time.unscaledDeltaTime;
+                // Over whatever page or wheel is open: pages fill the screen, so under one nobody would ever read it.
+                if (toast.GetSiblingIndex() != Root.childCount - 1) toast.SetAsLastSibling();
                 float a = Mathf.Clamp01(toastLeft * 3) * Mathf.Clamp01((3.2f - toastLeft) * 5);
-                toast.anchoredPosition = new Vector2(0, -ToastTop - (1 - a) * 20);
-                toastBg.color = new Color(toastBg.color.r, toastBg.color.g, toastBg.color.b, 0.88f * a);
+                toast.anchoredPosition = new Vector2(0, -(modal != null ? 18 : ToastTop) - (1 - a) * 20);
+                toastBg.color = new Color(toastBg.color.r, toastBg.color.g, toastBg.color.b, (modal != null ? 1 : 0.88f) * a);
                 toastText.color = new Color(1, 1, 1, a);
                 if (toastLeft <= 0) toast.gameObject.SetActive(false);
             }

@@ -978,7 +978,7 @@ namespace PocketPet
 
         /// A set of choices with a detail line each, on the dial. Choices whose detail matters
         /// (prices, odds) read out in the middle on the first tap and happen on the second.
-        void Tiles(string title, List<(string name, string sub, bool ok, Action pick)> items, int cols)
+        void Tiles(string title, List<(string name, string sub, bool ok, Action pick)> items, int cols, Action back = null)
         {
             string head = title, note = null;
             int cut = title.IndexOf("  ·  ", StringComparison.Ordinal);
@@ -995,7 +995,7 @@ namespace PocketPet
                 bool love = sub.EndsWith("loves it");
                 list.Add(new RadialDial.Item { Label = label, Sub = sub, Tag = tag, Enabled = ok, Pick = pick, Tint = love ? Pink : (Color?)null, Icon = ActIcons.Name(name) ?? ActIcons.Name(sub) ?? ActIcons.Name(title) });
             }
-            Hud.OpenDial(note == null ? head : head + "\n" + note, list, new RadialDial.Options { Confirm = confirm, Icon = ActIcons.Name(title) });
+            Hud.OpenDial(note == null ? head : head + "\n" + note, list, new RadialDial.Options { Confirm = confirm, Icon = ActIcons.Name(title), Back = back });
         }
 
         /// The first "$1,200" in a line, or null.
