@@ -1,11 +1,9 @@
-kyiv: reading the shapes; fences 6354 m, walls cut to their outline: 0
-kyiv: 73714 shapes, 87026k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+kyiv: reading the shapes; fences 6392 m, walls cut to their outline: 0
+kyiv: 73872 shapes, 87165k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 23 s
-  edges tried: 67156 on foot, 67156 by car
-FAIL  kyiv, on foot: 2 spots, about 1 m, where nothing you can see stops you
-  0.5 m at (-26285.3, -48254.3), x -26286..-26285 z -48255..-48254, by box [-26290.8,-48254.4 5.6x4.8]
-  0.5 m at (-26290.8, -48249.8), x -26291..-26291 z -48250..-48250, by box [-26290.8,-48254.4 5.6x4.8]
+  rules known after 15 s
+  edges tried: 67169 on foot, 67169 by car
+PASS  kyiv, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 17 pieces over 300 m2
     5266 m2, x -26684..-26596 z -48364..-48304, one spot (-26684, -48364)
     4963 m2, x -26308..-26229 z -48468..-48405, one spot (-26307, -48467)
@@ -24,9 +22,7 @@ FAIL  kyiv, on foot: 2 spots, about 1 m, where nothing you can see stops you
     3537 m2, x -26187..-26120 z -48257..-48204, one spot (-26186, -48256)
     3505 m2, x -26188..-26119 z -48160..-48109, one spot (-26187, -48159)
     3323 m2, x -26426..-26355 z -48064..-48017, one spot (-26425, -48063)
-FAIL  kyiv, by car: 2 spots, about 1 m, where nothing you can see stops you
-  0.5 m at (-26285.3, -48254.3), x -26286..-26285 z -48255..-48254, by box [-26290.8,-48254.4 5.6x4.8]
-  0.5 m at (-26290.8, -48249.8), x -26291..-26291 z -48250..-48250, by box [-26290.8,-48254.4 5.6x4.8]
+PASS  kyiv, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 17 pieces over 300 m2
     5266 m2, x -26684..-26596 z -48364..-48304, one spot (-26684, -48364)
     4963 m2, x -26308..-26229 z -48468..-48405, one spot (-26307, -48467)
@@ -46,9 +42,5 @@ FAIL  kyiv, by car: 2 spots, about 1 m, where nothing you can see stops you
     3505 m2, x -26188..-26119 z -48160..-48109, one spot (-26187, -48159)
     3323 m2, x -26426..-26355 z -48064..-48017, one spot (-26425, -48063)
 PASS  kyiv, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
