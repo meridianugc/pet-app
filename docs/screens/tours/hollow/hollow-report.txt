@@ -1,0 +1,188 @@
+PASS every picture is there
+---- mission 23, Hollow, at 0 s, 2.50 GB
+  0 s: Wait for dark
+    picture 3600 wait-for-dark: draws 4624, triangles 2179k
+  6 s: Get into the suit. You can call it from your phone
+    picture 3601 get-into-the-suit-you-can-call-it-: draws 4618, triangles 2177k
+  34 s: Hold the arrow. The suit knows the tunnel
+    picture 3602 hold-the-arrow-the-suit-knows-the-: draws 1592, triangles 1119k
+  39 s: Something is standing over the Aurora tower
+    picture 3603 something-is-standing-over-the-aur: draws 2355, triangles 1823k
+    picture 3604 coming-in: draws 6408, triangles 4158k
+    picture 3605 coming-in-helmet: draws 6243, triangles 4070k
+  44 s: It's looking at you
+    picture 3606 it-s-looking-at-you: draws 6053, triangles 3620k
+    picture 3607 it-s-looking-at-you-helmet: draws 5934, triangles 3563k
+  49 s: Fight it off
+    picture 3608 fight-it-off: draws 5852, triangles 3467k
+    picture 3609 duel-reel: draws 4970, triangles 3079k
+    picture 3610 duel-reel-helmet: draws 5688, triangles 4145k
+    picture 3611 duel-ride: draws 3792, triangles 2261k
+    picture 3612 duel-ride-helmet: draws 4055, triangles 2438k
+    picture 3613 duel-rush: draws 3820, triangles 2785k
+    picture 3614 duel-rush-helmet: draws 3684, triangles 2766k
+  71 s: It has you
+    picture 3615 it-has-you: draws 4903, triangles 3401k
+    picture 3616 it-has-you-helmet: draws 4739, triangles 3395k
+  74 s: Your left wing is gone. Get down in one piece
+    picture 3617 your-left-wing-is-gone-get-down-in: draws 4717, triangles 3382k
+    picture 3618 down-on-one-wing: draws 5006, triangles 3584k
+    picture 3619 down-on-one-wing-helmet: draws 5185, triangles 3642k
+    picture 3620 choice: draws 5698, triangles 3854k
+PASS Hollow finished: next 24, 91 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, foes 0, glove False, it False
+    picture 3621 after-23: draws 5748, triangles 3911k
+---- mission 24, Eleven mistakes, at 94 s, 2.64 GB
+  0 s: Ines is down in the lab
+    picture 3622 ines-is-down-in-the-lab: draws 5778, triangles 3912k
+  5 s: Talk to Ines
+    picture 3623 talk-to-ines: draws 2622, triangles 2037k
+  9 s: Straighten the wing root
+    picture 3624 straighten-the-wing-root: draws 1100, triangles 1369k
+    picture 3625 bend: draws 591, triangles 1154k
+    picture 3626 bend-eyes: draws 707, triangles 1196k
+  15 s: Weld it back
+    picture 3627 weld-it-back: draws 645, triangles 1262k
+    picture 3628 weld: draws 650, triangles 1266k
+    picture 3629 weld-eyes: draws 725, triangles 1197k
+  18 s: Something is in the tunnel
+    picture 3630 something-is-in-the-tunnel: draws 602, triangles 1264k
+    picture 3631 it-is-in-the-lab: draws 604, triangles 1264k
+  38 s: Pull the first lever, behind his back
+    picture 3632 pull-the-first-lever-behind-his-ba: draws 602, triangles 1264k
+    picture 3633 at-the-cases: draws 4959, triangles 2977k
+    picture 3634 at-the-cases: draws 5912, triangles 3013k
+    picture 3635 pull: draws 1279, triangles 1231k
+    picture 3636 pull-eyes: draws 4635, triangles 2667k
+  55 s: The second lever
+    picture 3637 the-second-lever: draws 1310, triangles 1240k
+    picture 3638 at-the-cases: draws 1308, triangles 1238k
+  60 s: The last one
+    picture 3639 the-last-one: draws 863, triangles 1238k
+  67 s: The arms have him
+    picture 3640 the-arms-have-him: draws 2190, triangles 1976k
+    picture 3641 choice: draws 2185, triangles 1973k
+PASS Eleven mistakes finished: next 25, 89 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, foes 0, glove False, it False
+    picture 3642 after-24: draws 2170, triangles 1966k
+---- mission 25, By hand, at 185 s, 2.45 GB
+  9 s: The Port of Silver Bay. On foot, once you're close
+    picture 3643 the-port-of-silver-bay-on-foot-onc: draws 2186, triangles 1959k
+    picture 3644 one-glove: draws 2185, triangles 1959k
+  11 s: One's in the first box. I can hear it
+    picture 3645 one-s-in-the-first-box-i-can-hear-: draws 2046, triangles 1380k
+    picture 3646 fight-on-the-quay: draws 2044, triangles 1373k
+    picture 3647 the-glove-lands: draws 5922, triangles 2861k
+  put at "One's in the first box. I can hear it" from (855.1, 0.0, -328.9), wanted (868.5, 1.0, -359.3)
+  54 s: Knock on the door with the glove
+    picture 3648 knock-on-the-door-with-the-glove: draws 4838, triangles 2447k
+    picture 3649 hit-it: draws 4817, triangles 2444k
+    picture 3650 hit-it-eyes: draws 5214, triangles 2472k
+  58 s: Take the cell
+    picture 3651 take-the-cell: draws 5051, triangles 2399k
+    picture 3652 take: draws 5029, triangles 2395k
+    picture 3653 take-eyes: draws 5156, triangles 2473k
+  62 s: The second box
+    picture 3654 the-second-box: draws 5018, triangles 2410k
+  89 s: Clear the quay
+    picture 3655 clear-the-quay: draws 2479, triangles 2104k
+    picture 3656 fight-on-the-quay: draws 2216, triangles 1506k
+  put at "Clear the quay" from (873.1, 0.0, -323.9), wanted (867.9, 2.0, -326.8)
+  123 s: He's got the last cell
+    picture 3657 he-s-got-the-last-cell: draws 4399, triangles 2404k
+  126 s: Take the last cell
+    picture 3658 take-the-last-cell: draws 4195, triangles 2241k
+    picture 3659 choice: draws 4010, triangles 2069k
+PASS By hand finished: next 26, 139 s
+PASS   without help: 0 lost, 0 falls, 7 times helped along
+PASS   everything's put away after it: mine False, foes 3, glove False, it False
+    picture 3660 after-25: draws 3912, triangles 2029k
+---- mission 26, Undertow, at 327 s, 2.60 GB
+  0 s: Ines is at the bench, down in the lab
+    picture 3661 ines-is-at-the-bench-down-in-the-l: draws 3911, triangles 2034k
+  4 s: Talk to Ines
+    picture 3662 talk-to-ines: draws 7374, triangles 3550k
+  11 s: Beat out the helmet, round as a bell
+    picture 3663 beat-out-the-helmet-round-as-a-bel: draws 7472, triangles 3655k
+    picture 3664 beat: draws 702, triangles 1349k
+    picture 3665 beat-eyes: draws 715, triangles 1221k
+  20 s: Pack the seals with salt grease
+    picture 3666 pack-the-seals-with-salt-grease: draws 2870, triangles 2207k
+    picture 3667 pack: draws 332, triangles 961k
+    picture 3668 pack-eyes: draws 314, triangles 923k
+  24 s: Fit the screws to the calves
+    picture 3669 fit-the-screws-to-the-calves: draws 337, triangles 943k
+    picture 3670 turn: draws 336, triangles 941k
+    picture 3671 turn-eyes: draws 319, triangles 905k
+  40 s: Swim down along the shelf (ice, 0 falls)
+    picture 3672 swim-down-along-the-shelf: draws 329, triangles 220k
+    picture 3673 swim-down-along-the-shelf-helmet: draws 152, triangles 177k
+    picture 3674 swimming: draws 352, triangles 253k
+    picture 3675 swimming-helmet: draws 171, triangles 195k
+  47 s: Over the edge, where it gets dark (ice, 0 falls)
+    picture 3676 over-the-edge-where-it-gets-dark: draws 344, triangles 242k
+    picture 3677 over-the-edge-where-it-gets-dark-helmet: draws 156, triangles 180k
+    picture 3678 swimming: draws 281, triangles 148k
+    picture 3679 swimming-helmet: draws 102, triangles 93k
+  50 s: Torpedoes. Three old floats, straight ahead (ice, 0 falls)
+    picture 3680 torpedoes-three-old-floats-straigh: draws 284, triangles 127k
+    picture 3681 torpedoes-three-old-floats-straigh-helmet: draws 88, triangles 49k
+    picture 3682 torpedoes-away: draws 358, triangles 246k
+    picture 3683 torpedoes-away-helmet: draws 192, triangles 211k
+  60 s: The Halvard (ice, 0 falls)
+    picture 3684 the-halvard: draws 339, triangles 239k
+    picture 3685 the-halvard-helmet: draws 161, triangles 190k
+  stuck in the water at (72.0, -11.0, 68.5), step 17 of 46, put forward
+PASS Undertow finished: next 27, 77 s
+PASS   without help: 0 lost, 0 falls, 1 times helped along
+PASS   everything's put away after it: mine False, foes 0, glove False, it False
+    picture 3686 after-26: draws 1413, triangles 1538k
+---- mission 27, The Halvard, at 407 s, 2.50 GB
+  4 s: In through the hatch (ice, 0 falls)
+    picture 3687 in-through-the-hatch: draws 307, triangles 190k
+    picture 3688 in-through-the-hatch-helmet: draws 139, triangles 150k
+    picture 3689 swimming: draws 297, triangles 178k
+    picture 3690 swimming-helmet: draws 294, triangles 183k
+  8 s: One of them is open (ice, 0 falls)
+    picture 3691 one-of-them-is-open: draws 311, triangles 200k
+    picture 3692 one-of-them-is-open-helmet: draws 131, triangles 134k
+    picture 3693 choice: draws 304, triangles 178k
+  16 s: The light's behind that door (ice, 0 falls)
+    picture 3694 the-light-s-behind-that-door: draws 294, triangles 175k
+    picture 3695 the-light-s-behind-that-door-helmet: draws 115, triangles 130k
+  20 s: Hold the fist, and burn along the weld (ice, 0 falls)
+    picture 3696 hold-the-fist-and-burn-along-the-w: draws 292, triangles 166k
+    picture 3697 hold-the-fist-and-burn-along-the-w-helmet: draws 98, triangles 65k
+    picture 3698 burning-the-weld: draws 285, triangles 156k
+    picture 3699 burning-the-weld-helmet: draws 128, triangles 108k
+  28 s: Inside (ice, 0 falls)
+  36 s: Stop them (ice, 0 falls)
+  helped with a sea Hound
+  helped with a sea Hound
+  helped with a sea Hound
+  111 s: The bridge (ice, 0 falls)
+  stuck in the water at (71.8, -30.3, 72.0), step 2 of 39, put forward
+  stuck in the water at (69.0, -23.7, 85.5), step 15 of 33, put forward
+  138 s: Up, to the light (ice, 0 falls)
+  stuck in the water at (65.6, -13.7, 70.5), step 5 of 71, put forward
+  stuck in the water at (65.6, -11.4, 64.5), step 14 of 71, put forward
+PASS The Halvard finished: next 28, 157 s
+PASS   without help: 0 lost, 0 falls, 7 times helped along
+PASS   everything's put away after it: mine False, foes 0, glove False, it False
+---- mission 28, Teo, at 566 s, 2.45 GB
+  2 s: Get into the suit. You can call it from your phone
+  5 s: Hold the arrow to lift off
+  6 s: He's out over the water
+  19 s: Stop him. Don't kill him
+  55 s: Something's wrong with his suit
+  60 s: Catch him
+  63 s: Bring him home
+PASS Teo finished: next 29, 126 s
+PASS   without help: 0 lost, 0 falls, 0 times helped along
+PASS   everything's put away after it: mine False, foes 0, glove False, it False
+PASS Teo's in the lab: goback, teo, everybody, asked_ines, getteo, docker_hush, counted, teohome
+memory 2.50 GB before, 2.79 at most, 2.63 now
+PASS no errors
+ALL PASSED

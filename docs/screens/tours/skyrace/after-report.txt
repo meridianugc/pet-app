@@ -1,0 +1,26 @@
+PASS every picture is there
+  Boots wet: 14 rings, 1747 m, steepest 27 degrees, lowest 10, highest 104, gold 24.4 silver 30.5 bronze 40.7
+PASS   nothing stands between the rings
+PASS   every ring hangs in the open
+  Between the towers: 14 rings, 1244 m, steepest 30 degrees, lowest 24, highest 120, gold 23.5 silver 29.4 bronze 39.2
+PASS   nothing stands between the rings
+PASS   every ring hangs in the open
+  (410, 74, -440), (410, 36, -350), (410, 26, -255), (410, 26, -150), (410, 34, -60), (500, 38, -60), (590, 34, -60), (590, 24, -160), (590, 30, -260), (530, 32, -260), (470, 34, -260), (470, 30, -150), (470, 54, -40), (440, 120, 70)
+  Thin air: 14 rings, 2240 m, steepest 32 degrees, lowest 46, highest 173, gold 33.3 silver 41.7 bronze 55.5
+PASS   nothing stands between the rings
+PASS   every ring hangs in the open
+  The long way round: 16 rings, 6980 m, steepest 14 degrees, lowest 40, highest 150, gold 85.6 silver 107.0 bronze 142.7
+PASS   nothing stands between the rings
+PASS   every ring hangs in the open
+    picture 3900 races: draws 5992, triangles 2812k
+    picture 3901 the-radio: draws 5963, triangles 2797k
+PASS in the suit
+---- Between the towers, 2.35 GB
+    picture 3902 flying-together: draws 3420, triangles 2346k
+FAIL "Ring 1 of 14" can be done: suit True at (406.8, 30.5, -437.9), goal (410.00, 74.00, -440.00), Hover
+FAIL Between the towers finished: still going 100 s
+FAIL   a time on the board: 0:00.0, medal -1
+PASS   put away
+memory 2.36 GB before, 2.60 at most, 2.45 now
+PASS no errors
+3 FAILED

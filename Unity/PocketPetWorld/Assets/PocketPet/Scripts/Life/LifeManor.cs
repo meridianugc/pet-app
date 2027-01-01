@@ -103,7 +103,7 @@ namespace PocketPet
 
         void ManorTick()
         {
-            if (Town == null) return; LabTick(); SuitSpotTick();
+            if (Town == null) return; LabTick(); SuitSpotTick(); WingsTick(); FreedTick(Mathf.Min(Time.deltaTime, 0.1f)); MochiTick();
             if (!manorWired && Save.beachHomes[ManorHome] > 0) WireManor();
             if (manorMine != null && manorMine.activeSelf != (Save.beachHomes[ManorHome] > 0)) manorMine.SetActive(Save.beachHomes[ManorHome] > 0);
             var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
