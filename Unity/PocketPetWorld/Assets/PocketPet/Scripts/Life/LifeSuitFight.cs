@@ -13,7 +13,11 @@ namespace PocketPet
     public partial class Life
     {
         const float LanceWait = 14, FlareWait = 5, Lifts = 4.4f;
-        static float suitHull = 100;        // what's left of the plates; it stays as it is when you step out
+        /// The suit you're in, or would put on: counted as in the lab, 1 is the Saltfire.
+        static int SuitIs = 1;
+        static readonly float[] suitHulls = { 100, 100, 100, 100, 100, 100, 100, 100 };
+        /// What's left of its plates; it stays as it is when you step out.
+        static float suitHull { get => suitHulls[SuitIs]; set => suitHulls[SuitIs] = value; }
         float strikeDown = -9, strikeTap = -9, punchAt = -9, lanceAt = -99, guardDown = -9, flareAt = -99, torchClock, torchTold, carryAt, stopAt = -9; bool strikeHeld, torchOn, guardHeld, punchDue;
         AudioSource torchSound;
 
@@ -27,14 +31,14 @@ namespace PocketPet
             punchAt = Time.time; punchDue = true; suit.Punch(); Sfx("punch_air", 0.6f); suitFly.Add(0.03f); if (suitFly.Now == SuitFlight.Way.Stand) suitFly.Vel += Quaternion.Euler(0, suitYaw, 0) * Vector3.forward * 5;
         }
 
-        Vector3 SuitChest => suitFly.Pos + Vector3.up * 1.35f;
+        Vector3 SuitChest => suitFly.Pos + Vector3.up * 1.35f * SuitNow.Big;
         Vector3 SuitAhead => Quaternion.Euler(-suitTilt, suitYaw, 0) * Vector3.forward;
 
         void HandsTick(float dt)
         {
             torchOn = strikeHeld && hefted == null && Time.time - strikeDown > 0.2f && suitFly.Stagger <= 0 && !suitFly.Locked && suitFly.Now != SuitFlight.Way.Cruise;
             if (punchDue && Time.time - punchAt > 0.1f) { punchDue = false; SuitPunchLands(); }
-            suit.Torch = torchOn; suit.Hold = hefted != null; suit.Guard = guardHeld;
+            suit.Torch = torchOn; suit.Hold = hefted != null || suitLifts; suit.Guard = guardHeld;
             if (torchSound == null) { torchSound = new GameObject("Torch").AddComponent<AudioSource>(); torchSound.transform.SetParent(transform, false); torchSound.clip = AirSounds.Clip("suit_burn"); torchSound.loop = true; torchSound.spatialBlend = 0; torchSound.volume = 0; torchSound.pitch = 1.9f; torchSound.playOnAwake = false; if (torchSound.clip != null) torchSound.Play(); }
             torchSound.volume = Mathf.MoveTowards(torchSound.volume, torchOn ? 0.34f : 0, dt * 3);
             if (torchOn) { suitFly.Add(0.12f * dt); if ((torchClock -= dt) <= 0) { torchClock = 0.1f; TorchCuts(0.1f); } }
@@ -44,10 +48,14 @@ namespace PocketPet
 
         void SuitPunchLands()
         {
-            var d = SuitAhead; var at = SuitChest + d * 1.5f; bool hit = false;
-            if (HoundUp && hound.Away(at) < 1.3f) { hit = true; if (houndNow == HoundIs.Leap) HoundReels("counter"); HoundHit(at, 45, HurtBy.Fist); hound.Jolt(0.8f); }
-            foreach (var c in Car.All.ToArray()) { if (c == null || !c.gameObject.activeInHierarchy || !InBox(c, at, 0.9f)) continue; hit = true; c.Shove(Flat(d).normalized * 9, at); HurtCar(c, 60, true); Bullets.Burst(at, -d, d, Bullets.Kind.Metal, 2); }
+            var d = SuitAhead; float arm = SuitNow.Big; var at = SuitChest + d * 1.5f * arm + Vector3.down * (arm - 1) * 1.1f; bool hit = false;
+            if (HoundUp && hound.Away(at) < 1.3f * arm) { hit = true; if (houndNow == HoundIs.Leap) HoundReels("counter"); HoundHit(at, 45 * arm * arm, HurtBy.Fist); hound.Jolt(0.8f * arm); }
+            if (RivalAt(at, 1.1f * arm)) { hit = true; HurtRival(at, 80 * arm); }
+            if (HitThing(at, 1.1f * arm, 80 * arm, HurtBy.Fist)) hit = true;
+            { var sd = UnderSea ? SeaDogAt(at, 1.1f) : null; if (sd != null) { hit = true; HurtSeaDog(sd, at, 80, d * 6); } }
+            foreach (var c in Car.All.ToArray()) { if (c == null || !c.gameObject.activeInHierarchy || !InBox(c, at, 0.9f * arm)) continue; hit = true; c.Shove(Flat(d).normalized * 9 * arm, at); HurtCar(c, 60 * arm * arm, true); Bullets.Burst(at, -d, d, Bullets.Kind.Metal, 2); }
             for (int i = foes.Count - 1; i >= 0; i--) { var f = foes[i]; if (!f.Alive || (f.Pos + Vector3.up - at).sqrMagnitude > 1.7f * 1.7f) continue; hit = true; lastShotFrom = SuitChest; lastShotPower = 3; fallAs = Falling.Limp; HitFoe(f, 200, f.Pos + Vector3.up * 1.2f); }
+            if (InMine || trucks.Count > 0) { if (HitsBelow(at, 2.2f * arm * arm, false)) hit = true; else if (!hit && InMine && mine.RockAt(at)) { hit = true; Bullets.Burst(at, -d + Vector3.up * 0.3f, d, Bullets.Kind.Stone, 2); } }
             if (!hit) return; PlayClip(CarSound.Any("crash"), 0.55f); Sfx("punch_big", 0.8f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.5f);
         }
 
@@ -61,9 +69,13 @@ namespace PocketPet
             {
                 at = a + d * r;
                 if (HoundUp && hound.Away(at) < 0.15f) { hit = true; HoundHit(at, 130 * s, HurtBy.Torch); break; }
+                if (RivalAt(at, 0.3f)) { hit = true; HurtRival(at, 150 * s); break; }
+                if (HitThing(at, 0.3f, 150 * s, HurtBy.Torch)) { hit = true; break; }
+                if (UnderSea && SeaDogAt(at, 0.2f) is SeaDog sd) { hit = true; HurtSeaDog(sd, at, 170 * s, Vector3.zero); break; }
                 foreach (var c in Car.All) if (c != null && c.gameObject.activeInHierarchy && InBox(c, at, 0.05f)) { hit = true; HurtCar(c, 85 * s, true); break; }
                 if (!hit) foreach (var f in foes.ToArray()) if (f.Alive && (f.Pos + Vector3.up - at).sqrMagnitude < 0.6f) { hit = true; lastShotFrom = a; lastShotPower = 1; HitFoe(f, 260 * s, at); break; }
-                if (!hit && (at.y < FlyFloor(at) || flyAir.Hit(at))) hit = true;
+                if (!hit && (InMine || trucks.Count > 0) && HitsBelow(at, s * 3.4f, true)) hit = true;
+                if (!hit && (at.y < FlyFloor(at) || AirHit(at))) hit = true;
             }
             if (!hit) return; Bullets.Burst(at, -d + Vector3.up * 0.4f, d, Bullets.Kind.Metal, 1.4f); if (Time.time > torchTold) { torchTold = Time.time + 0.25f; Sfx("metal_hit", 0.16f); } Haptics.Hit(0.15f);
         }
@@ -89,10 +101,10 @@ namespace PocketPet
         bool Liftable(out Car car, out Heavy wreck)
         {
             car = null; wreck = null; if (suitFly.Now == SuitFlight.Way.Cruise || suitFly.Locked || suitFly.Speed > 9 || HoundUp && hound.Away(SuitChest + SuitAhead * 1.5f) < 1.5f) return false; float least = 1e9f; var me = suitFly.Pos; var d = Flat(SuitAhead).normalized;
-            float Off(Vector3 at, float half) { var to = Flat(at - me); float far = to.magnitude; return Mathf.Abs(at.y - me.y) > 3 || far > Lifts + half * 0.4f || far > 1.2f && Vector3.Dot(to / far, d) < 0.35f ? 1e9f : far; }
-            foreach (var w in oldWrecks) { float q = Off(w.T.position, w.Long / 2); if (q < least) { least = q; wreck = w; } }
+            float Off(Vector3 at, float half) { var to = Flat(at - me); float far = to.magnitude; return Mathf.Abs(at.y - me.y) > 3 || far > Lifts * SuitNow.Big + half * 0.4f || far > 1.2f && Vector3.Dot(to / far, d) < 0.35f ? 1e9f : far; }
+            foreach (var w in oldWrecks) { if (w.T == null) continue; float q = Off(w.T.position, w.Long / 2); if (q < least) { least = q; wreck = w; } }
             // Not your own, and nothing somebody on two wheels is sitting on.
-            foreach (var c in Car.All) { if (c == null || c == MyCar || !c.gameObject.activeInHierarchy || c.Length > 7 || c.Spec != null && (c.Spec.Bike || c.Spec.Boat) || cruisers.Exists(x => x.Car == c) || scene != null && (c == scene.Cruiser || c == scene.Van) || Mathf.Abs(c.Speed) > 7) continue; float q = Off(c.transform.position, c.Length / 2); if (q < least) { least = q; car = c; wreck = null; } }
+            foreach (var c in Car.All) { if (c == null || c == MyCar || !c.gameObject.activeInHierarchy || c.Length > (SuitNow.Heavy ? 14 : 7) || c.Spec != null && (c.Spec.Bike || c.Spec.Boat) || cruisers.Exists(x => x.Car == c) || scene != null && (c == scene.Cruiser || c == scene.Van) || Mathf.Abs(c.Speed) > 7) continue; float q = Off(c.transform.position, c.Length / 2); if (q < least) { least = q; car = c; wreck = null; } }
             return least < 1e8f;
         }
 
@@ -122,18 +134,20 @@ namespace PocketPet
             if (hefted != null)
             {
                 // Over your head, a little ahead so you still see the front of it from inside the helmet.
-                float k = Mathf.SmoothStep(0, 1, (Time.time - carryAt) / 0.4f); var turn = Quaternion.Euler(0, suitFly.Yaw, 0); var over = suitFly.Pos + turn * new Vector3(0, 0, 0.55f) + Vector3.up * (suitFly.Aloft ? 2.3f : 2.22f);
+                float k = Mathf.SmoothStep(0, 1, (Time.time - carryAt) / 0.4f); var turn = Quaternion.Euler(0, suitFly.Yaw, 0); var over = suitFly.Pos + turn * new Vector3(0, 0, 0.55f * SuitNow.Big) + Vector3.up * (suitFly.Aloft ? 2.3f : 2.22f) * SuitNow.Big;
                 hefted.T.SetPositionAndRotation(Vector3.Lerp(carryFrom, over, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.4f, Quaternion.Slerp(carryTurn, turn * Quaternion.Euler(-4, 90, 0), k)); suitFly.Add(0.02f * dt);
             }
+            // One that broke up where it landed is nothing to pick up any more.
+            for (int i = oldWrecks.Count - 1; i >= 0; i--) if (oldWrecks[i].T == null) { Unsolid(oldWrecks[i]); oldWrecks.RemoveAt(i); }
             for (int i = thrown.Count - 1; i >= 0; i--)
             {
                 var h = thrown[i]; if (h.T == null) { thrown.RemoveAt(i); continue; } h.Age += dt; h.V += Vector3.down * 15 * dt; if (h.AtHound && HoundUp) { var q = Flat(hound.Middle - h.T.position); float left = q.magnitude / Mathf.Max(Flat(h.V).magnitude, 8); if (left > 0.05f) h.V = Vector3.Lerp(h.V, new Vector3(q.x / left, h.V.y, q.z / left), 1 - Mathf.Exp(-dt * 5)); } int n = Mathf.Max(1, Mathf.CeilToInt(h.V.magnitude * dt / 1)); bool done = false;
                 for (int s = 0; s < n && !done; s++)
                 {
                     var p = h.T.position + h.V * dt / n; h.T.position = p; h.T.Rotate(h.Turn * dt / n, Space.World); var mid = p + Vector3.up * 0.6f;
-                    if (h.Flung && suitOn && (mid - SuitChest).sqrMagnitude < 2.6f * 2.6f) { done = true; thrown.RemoveAt(i); WreckAtYou(h); }
+                    if (h.Flung && suitOn && (mid - SuitChest).sqrMagnitude < 2.6f * 2.6f * SuitNow.Big) { done = true; thrown.RemoveAt(i); WreckAtYou(h); }
                     else if (!h.Flung && HoundUp && hound.Away(mid) < 1.5f) { h.V = Vector3.Reflect(h.V, (mid - hound.Middle).normalized) * 0.2f; HoundHit(mid, 220, HurtBy.Heavy); hound.Jolt(1.6f); PlayClip(CarSound.Any("crash"), 1); done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
-                    else if (p.y < FlyFloor(p) || h.Age > 0.15f && flyAir != null && flyAir.Hit(mid)) { done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
+                    else if (p.y < FlyFloor(p) || h.Age > 0.15f && AirHit(mid)) { done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
                     else if (h.Age > 12) { done = true; thrown.RemoveAt(i); Destroy(h.T.gameObject); }
                 }
             }
@@ -148,7 +162,8 @@ namespace PocketPet
 
         void HeavyDown(Heavy h, Vector3 at)
         {
-            float g = FlyFloor(at), near = (at - suitFly.Pos).magnitude; bool sand = Dunes.OnSand(at), street = !sand && Town.World.Contains(new Vector2(at.x, at.z)) && g < 1.5f && at.y < g + 2.5f; var low = at; low.y = 0;
+            float g = FlyFloor(at), near = (at - suitFly.Pos).magnitude; bool sand = HoundOn(at), street = !sand && Town.World.Contains(new Vector2(at.x, at.z)) && g < 1.5f && at.y < g + 2.5f; var low = at; low.y = 0;
+            TruckLands(h, at); if (InMine) { at.y = Mathf.Max(at.y, g); PitBlast(at + Vector3.up * 0.5f, 6, 190, 1.3f, 3); RestWreck(h, at); return; }
             PlayClip(CarSound.Any("crash"), Mathf.Clamp01(1.1f - near / 120)); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(1.1f - near / 90)); if (near < 50) flyShake = Mathf.Max(flyShake, Mathf.Lerp(0.6f, 0.1f, near / 50));
             if (!sand && FlySurface(low) == 1 && at.y < 3) { SuitSplash(at, 3.4f); Destroy(h.T.gameObject); return; }
             if (sand && h.Old) { RestWreck(h, at); SuitPuffs(h.T.position, false, 14, 1.8f, 6); return; }
@@ -172,8 +187,8 @@ namespace PocketPet
         /// Settled in the sand, leaning the way the dune does.
         void RestWreck(Heavy h, Vector3 at)
         {
-            at.y = Dunes.H(at.x, at.z); var up = new Vector3(Dunes.H(at.x - 1.5f, at.z) - Dunes.H(at.x + 1.5f, at.z), 3, Dunes.H(at.x, at.z - 1.5f) - Dunes.H(at.x, at.z + 1.5f)).normalized; float yaw = h.T.eulerAngles.y;
-            h.T.SetPositionAndRotation(at + Vector3.down * 0.16f, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(3, yaw, 6)); h.V = Vector3.zero; h.Flung = false; SolidAlong(h.Solid, at, yaw, h.Long, h.Wide); oldWrecks.Add(h);
+            float H(float x, float z) => SandAt(new Vector3(x, at.y, z)); at.y = H(at.x, at.z); var up = new Vector3(H(at.x - 1.5f, at.z) - H(at.x + 1.5f, at.z), 3, H(at.x, at.z - 1.5f) - H(at.x, at.z + 1.5f)).normalized; float yaw = h.T.eulerAngles.y;
+            h.T.SetPositionAndRotation(at + Vector3.down * 0.16f, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(3, yaw, 6)); h.V = Vector3.zero; h.Flung = false; SolidAlong(h.Solid, at, yaw, h.Long, h.Wide); if (!oldWrecks.Contains(h)) oldWrecks.Add(h);
         }
 
         // ---------- The Lance ----------
@@ -183,9 +198,9 @@ namespace PocketPet
 
         void FireLance()
         {
-            if (!suitOn || lanceUp || suitFly.Stagger > 0 || suitFly.Locked) return; if (LanceReady < 1) { Sfx("ui_error_004", 0.35f); return; }
+            if (!suitOn || SuitNow.Hush || SuitNow.Dawn || lanceUp || suitFly.Stagger > 0 || suitFly.Locked) return; if (LanceReady < 1) { Sfx("ui_error_004", 0.35f); return; }
             if (lance == null) { var d = MakeDart(); lance = d.T; lanceTail = d.Tail; lance.name = "Lance"; lance.localScale = Vector3.one * 3.6f; lanceTail.time = 2.2f; lanceTail.widthMultiplier = 1.7f; }
-            lanceAt = Time.time; lanceUp = true; lanceAge = 0; lance.position = suit.LanceTop; lanceV = suitFly.Vel * 0.6f + Vector3.up * 17 + SuitAhead * 6; lance.rotation = Quaternion.LookRotation(lanceV); lance.gameObject.SetActive(true); lanceTail.Clear(); lanceTail.emitting = true;
+            lanceAt = Time.time; lanceUp = true; lanceAge = 0; lance.position = suit.LanceTop; lanceV = suitFly.Vel * 0.6f + (Tunnels ? SuitAhead * 26 : Vector3.up * 17 + SuitAhead * 6); lance.rotation = Quaternion.LookRotation(lanceV); lance.gameObject.SetActive(true); lanceTail.Clear(); lanceTail.emitting = true;
             suitFly.Add(0.18f); PlayClip(AirSounds.Clip("suit_launch"), 0.9f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.7f); SuitPuffs(suitFly.Pos + Vector3.up, false, 8, 1, 3);
         }
 
@@ -204,8 +219,8 @@ namespace PocketPet
             int n = Mathf.Max(1, Mathf.CeilToInt(lanceV.magnitude * dt / 1.2f));
             for (int i = 1; i <= n; i++)
             {
-                var q = p + lanceV * dt * i / n; float g = FlyFloor(q); SuitMark mark = lanceAge > 0.3f ? suitGoals.Find(m => m.Alive && m.T != null && (m.At - q).sqrMagnitude < 16) : null; bool dog = HoundUp && hound.Away(q) < 0.5f;
-                if (!dog && mark == null && q.y > g && (lanceAge < 0.45f || !flyAir.Hit(q)) && lanceAge < 9) continue;
+                var q = p + lanceV * dt * i / n; float g = FlyFloor(q); SuitMark mark = lanceAge > 0.3f ? suitGoals.Find(m => m.Alive && m.T != null && (m.At - q).sqrMagnitude < 16) : null; bool dog = HoundUp && hound.Away(q) < 0.5f || RivalAt(q, 1.4f) || ThingAt(q, 1) != null;
+                if (!dog && mark == null && q.y > g && (lanceAge < 0.45f || !AirHit(q)) && lanceAge < 9) continue;
                 LanceHits(q, g, mark, dog); return;
             }
             lance.SetPositionAndRotation(p + lanceV * dt, Quaternion.LookRotation(lanceV));
@@ -214,9 +229,10 @@ namespace PocketPet
         void LanceHits(Vector3 at, float g, SuitMark mark, bool dog)
         {
             lanceUp = false; lanceTail.emitting = false; lance.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude, loud = Mathf.Clamp01(1.25f - far / 900); var low = at; low.y = 0;
-            if (HoundUp) { float d = hound.Away(at); if (d < 6) { HoundHit(at, dog ? 260 : Mathf.Lerp(200, 40, d / 6), HurtBy.Lance); hound.Jolt(2); } }
+            foreach (var th in airThings.ToArray()) if (th.On && th.Away(at) < 5) th.Hurt(at, dog ? 240 : 90, HurtBy.Lance); if (RivalAt(at, 5)) HurtRival(at, dog ? 220 : 90); if (HoundUp) { float d = hound.Away(at); if (d < 6) { HoundHit(at, dog ? 260 : Mathf.Lerp(200, 40, d / 6), HurtBy.Lance); hound.Jolt(2); } }
             if (mark != null && mark.Raft) mark.Hit?.Invoke(at); bool wet = at.y < 3 && FlySurface(low) == 1; if (wet) SuitSplash(at, 5);
-            if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < g + 8 && g < 1.5f && !wet) Blow(at, 13, 420, true, 2.6f); else Flames.Blast(at, 2.9f, at.y < g + 3 && !wet ? g : -60);
+            if (!InMine) foreach (var t in trucks.ToArray()) if (t.H.T != null && Flat(t.H.T.position - at).magnitude < 7) HurtTruck(t, 400);
+            if (InMine) PitBlast(at, 9, 420, Tunnels ? 1.6f : 2.6f, 5); else if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < g + 8 && g < 1.5f && !wet) Blow(at, 13, 420, true, 2.6f); else Flames.Blast(at, 2.9f, at.y < g + 3 && !wet ? g : -60);
             Sfx("blast", loud); Sfx("blast_b", loud); if (far < 150) { flyShake = Mathf.Max(flyShake, Mathf.Lerp(1.4f, 0.1f, far / 150)); Haptics.Hit(Mathf.Clamp01(1.2f - far / 150)); }
         }
 
@@ -262,17 +278,19 @@ namespace PocketPet
         bool Shielded(Vector3 from) => guardHeld && suitFly.Now != SuitFlight.Way.Cruise && Vector3.Dot(Flat(from - suitFly.Pos).normalized, Quaternion.Euler(0, suitYaw, 0) * Vector3.forward) > 0.15f;
 
         /// How much the plates lose. The shield takes nearly all of it and turns it into heat.
+        /// Every time you go down in a mission, what hits you hurts less, so nobody stays stuck on one fight.
+        float suitSpared = 1;
         bool SuitWound(float much, Vector3 at, Vector3 from)
         {
-            if (!suitOn) return false; if (Shielded(from)) { suitFly.Add(much * 0.006f); much *= 0.08f; suit.Clang(); Spark(suit.ShieldAt, true); Sfx("metal_hit", 0.5f); Haptics.Hit(0.4f); SuitBreak(much); return true; }
+            if (!suitOn) return false; much *= suitSpared; if (Shielded(from)) { suitFly.Add(much * 0.006f); much *= 0.08f; suit.Clang(); Spark(suit.ShieldAt, true); Sfx("metal_hit", 0.5f); Haptics.Hit(0.4f); SuitBreak(much); return true; }
             suitFly.Add(Mathf.Clamp(much * 0.004f, 0.002f, 0.08f)); suitCrack = Mathf.Min(1, suitCrack + much * 0.02f); SuitBreak(much); return false;
         }
 
-        static int SuitStage => suitHull <= 15 ? 4 : suitHull <= 30 ? 3 : suitHull <= 50 ? 2 : suitHull <= 75 ? 1 : 0;
+        static int SuitStage => StageAt(suitHull); static int StageAt(float hull) => hull <= 15 ? 4 : hull <= 30 ? 3 : hull <= 50 ? 2 : hull <= 75 ? 1 : 0;
 
         void SuitBreak(float much)
         {
-            int was = SuitStage; suitHull = Mathf.Max(0, suitHull - much); int now = SuitStage; if (now > was) SuitLoses(now);
+            much *= SuitNow.Thin; int was = SuitStage; suitHull = Mathf.Max(0, suitHull - much); int now = SuitStage; if (now > was) SuitLoses(now);
             if (suitHull > 0) return; SuitGivesOut();
         }
 
@@ -285,13 +303,15 @@ namespace PocketPet
         /// Nothing left to stop anything with: it carries you home on what the cell has.
         void SuitGivesOut()
         {
+            if (InMine) { if (suitFell) return; suitFell = true; suitHull = 1; strikeHeld = guardHeld = torchOn = false; AirSounds.Under("breaker", 0.6f); PlayClip(AirSounds.Clip("suit_light"), 0.8f); return; }
+            if (WingsOn) wingLost = "I've got you. It flew itself home. Sit down, let it mend, and we go again.";
             if (hefted != null) { var h = hefted; hefted = null; h.V = Vector3.zero; h.Age = 0; thrown.Add(h); }
             HoundRests(); suitHull = 8; Flames.Blast(suit.Middle, 0.8f, -60); PlayClip(AirSounds.Clip("suit_light"), 0.8f); suitFly.Stand(SuitDock, SuitDockYaw); suitFly.Heat = 0.6f; suitYaw = suitCamYaw = SuitDockYaw; suitTilt = 0; suitCamHigh = SuitDock.y; if (suitDown) Lab.Put(Lab.Level.Below, SuitDock); suitStunned = 0; strikeHeld = guardHeld = torchOn = false;
             suitDeck = new SuitDeck(); suit.CutTrails(); homeDark = 1; Hud.Say("It got you home. Stand here and it mends.", Hud.Gold, 4);
         }
 
         /// Knocked off your feet.
-        void SuitThrow(Vector3 v, float daze) { if (homeDark > 0.5f) return; var f = suitFly; f.Throw(f.Pos + Vector3.up * 0.15f, Vector3.ClampMagnitude(v, 24)); f.Stagger = Mathf.Max(f.Stagger, daze); strikeHeld = torchOn = false; flyShake = Mathf.Max(flyShake, 1); Haptics.Hit(1); }
+        void SuitThrow(Vector3 v, float daze) { if (homeDark > 0.5f || InMine && (suitFell || suitPinned)) return; if (Tunnels) v *= 0.55f; var f = suitFly; f.Throw(f.Pos + Vector3.up * 0.15f, Vector3.ClampMagnitude(v, 24)); f.Stagger = Mathf.Max(f.Stagger, daze); strikeHeld = torchOn = false; flyShake = Mathf.Max(flyShake, 1); Haptics.Hit(1); }
 
         float suitSmoke, homeDark, suitStunned, mendTold; Image darkArt;
 
@@ -310,12 +330,12 @@ namespace PocketPet
 
         // ---------- All of it, every frame ----------
 
-        void SuitFightTick(float dt) { HandsTick(dt); HeavyTick(dt); LanceTick(dt); FlareTick(dt); SuitWearTick(dt); }
+        void SuitFightTick(float dt) { HandsTick(dt); HeavyTick(dt); LanceTick(dt); FlareTick(dt); SuitWearTick(dt); RivalTick(dt); HusksTick(dt); DawnTick(); }
 
         void SuitFightAway()
         {
-            strikeHeld = torchOn = guardHeld = punchDue = false; if (hefted != null) { var h = hefted; hefted = null; var at = suitFly.Pos + Quaternion.Euler(0, suitFly.Yaw, 0) * Vector3.forward * 4; if (h.Old && Dunes.OnSand(at)) RestWreck(h, at); else Destroy(h.T.gameObject); }
-            foreach (var h in thrown) if (h.T != null) { if (h.Old && Dunes.OnSand(h.T.position)) RestWreck(h, h.T.position); else Destroy(h.T.gameObject); } thrown.Clear();
+            strikeHeld = torchOn = guardHeld = punchDue = false; if (hefted != null) { var h = hefted; hefted = null; var at = suitFly.Pos + Quaternion.Euler(0, suitFly.Yaw, 0) * Vector3.forward * 4; if (h.Old && HoundOn(at)) RestWreck(h, at); else Destroy(h.T.gameObject); }
+            foreach (var h in thrown) if (h.T != null) { if (h.Old && HoundOn(h.T.position)) RestWreck(h, h.T.position); else Destroy(h.T.gameObject); } thrown.Clear();
             if (lance != null) Destroy(lance.gameObject); lance = null; lanceUp = false; foreach (var f in flares) Destroy(f.T.gameObject); flares.Clear(); if (flareLight != null) Destroy(flareLight.gameObject); flareLight = null; if (torchSound != null) Destroy(torchSound.gameObject); torchSound = null; if (darkArt != null) Destroy(darkArt.gameObject); darkArt = null; homeDark = 0;
             if (suit != null) { suit.Torch = suit.Hold = suit.Guard = false; suit.Lance = 1; }
         }

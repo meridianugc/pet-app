@@ -67,7 +67,7 @@ namespace PocketPet
         public float underSky = -1; public bool underIronKey; public int[] underSafeDay = { -99, -99 };
         public bool underKey, underPower;
         // The Buried Block: which of the five are yours and which mistakes you've spotted (bit n), and what's been done today.
-        public int blockOwned, blockWrong, blockWashDay = -1, blockWashed, blockVaultDay = -99, blockPermitDay = -1, blockSoldDay = -1, blockSold, blockPapersDay = -1, blockTalks, blockStallDay = -1, blockStallToday;
+        public int blockOwned, blockWrong, blockWashDay = -1, sirtakiDay = -1, guardBest, evzoneDay = -1, marbleDay = -1, blockWashed, blockVaultDay = -99, blockPermitDay = -1, blockSoldDay = -1, blockSold, blockPapersDay = -1, blockTalks, blockStallDay = -1, blockStallToday;
         public bool blockStallOff, ironDoorOpen;
         // The Ark: the train pass, the door, your suite and what's in it, and which ends of the Deep Line you've been to (bit n).
         public bool deepPass, arkGate, arkSuite; public string arkStyle = "penthouse"; public List<string> arkItems = new List<string>(); public int arkView, deepStops, arkTalks, arkSingDay = -1, arkLocks;
@@ -78,12 +78,13 @@ namespace PocketPet
         public bool kingMet, lettuceHeld, goldEgg, favorRun;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
-        public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
+        public int[] italyHomes = new int[11];       // 0 for sale, 1 yours, 2 rented to vacationers
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
-        public int[] swedenHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
+        public int[] swedenHomes = new int[9];      // 0 for sale, 1 yours, 2 rented to vacationers
         public int[] westHomes = new int[20];       // 0 the cliff house on Point Dume, won in the story, then WestEstate.Homes: 0 for sale, 1 yours, 2 rented to vacationers
         public int westPaidDay = -1, westTotal;
         public int swedenPaidDay = -1, swedenTotal, northDay = -1, auroraDay = -1, auroraPhotos;
+        public float modenaBest, rallyBest; public int modenaDay = -1, modenaMedal, rallyDay = -1, rallyMedal; public bool northStuds; public float kollBest, fruitBest, tukBest, haulBest; public int bondiBest, bondiDay = -1, haulDay = -1, rooDay = -1, climbDay = -1; public List<HomeUps> farHomes = new List<HomeUps>(); public int farPaidDay = -1; public List<string> artGone = new List<string>(); public List<string> goldGone = new List<string>(); public int goldDay = -1, goldTaken, emil, emilDay = -1, mineRides, seppDay = -1, slideBest, karel, karelDay = -1, mazeBest, bela, belaDay = -1, escapeBest, neons, neonTalks, tramBest, tramDay = -1, chopin, hornDay = -1, hornBest, salts, saltTalks, saltDay = -1, bellDay = -1, pitDay = -1, leapBest, leapDay = -1, goldBars, goldPaid, speedDay = -1, bagDay = -1, bagWins, castellDay = -1, castellBest, mintDay = -1, mintRuns, mintBest, junkDay = -1, junkFinds, grapeDay = -1, rabeloDay = -1, rabeloBest, diveDay = -1, diveBest, kollDay = -1, plunges, wingBest, wingDay = -1, trolls, fishBest, fishDay = -1, lanternDay = -1,  grapeBest, palmasBest, palmasDay = -1, ringBellDay = -1, rowDay = -1, speedRuns, speedWins, monteDay = -1, monteWins, ballYear, subRides, torchUp, cabBest, valerie, operaDay = -1; public int artDay = -1, artTaken, lapDay = -1, lapWins, ringDay = -1, ringWins, trapTier, tougeDay = -1, tougeRuns, tougeWins; public float ringBest, trapBest, ringBellBest, rowBest, vedraBest, carryBest, phoneBest, brakeBest, toltBest, ashBest, sirtakiBest, lapBest; public List<string> cabKnown = new List<string>(); public int setBest, setDay = -1, drumBest, drumDay = -1, vedraDay = -1, tram28Best, tram28Day = -1, carryDay = -1, carryWins, phoneDay = -1, brakeDay = -1, pentti, penttiDay = -1, handBest, handDay = -1, toltDay = -1, ashDay = -1, waveBest, waveDay = -1, cliffBest, cliffDay = -1, donkeyDay = -1, donkeyRides, sunsetDay = -1, wellDay = -1, wallsDay = -1, wallLaps, zipDay = -1, sailDay = -1, sails, swordDay = -1, swordBest, sambaDay = -1, sambaBest, pigeonDay = -1, teslaDay = -1, teslaBest, bandDay = -1, hoopDay = -1, hoopBest, branDay = -1, tubeDay = -1, passDay = -1, hezDay = -1, hezBest, roofDay = -1, gullDay = -1, gullBest, fruitDay = -1, pyrDay = -1, tukDay = -1, wokPaid = -1, woks, wokBest, changDay = -1, semaDay = -1, medusaDay = -1; public float zipBest, branBest, tubeBest, passBest, roofBest; public int cabFares, albion, albionDay = -1, albionWon, albionPlayed, nessie, bizDay = -1, bizShift = -1; public float gunDay = -1;      // homes around Europe (EuroHome): 0 for sale, 1 yours, 2 rented out
         public bool created;
         public string name = "Alex";
         public string body = "Casual2_Female";
@@ -171,7 +172,7 @@ namespace PocketPet
         // Pinecrest: the ski hill, sleds, the trail, the campground, wildlife photos.
         public int skiDay = -1, skiGearDay = -1, skiRuns, skiTricks, skiGates, sledRentDay = -1, hikes, lookouts, smokeCalls, campDay = -1, campNights, wildPhotos, wildPhotoCount;
         public bool skiPass, ownSkis, ownBoard, boardOn, sledOwned, photoSetPaid;
-        public float[] skiBest = new float[3]; public int skiCourse; public float jumpBest; public bool studio; public List<StudioFilm> films = new List<StudioFilm>();   // the movie studio (LifeWestStudio.cs)
+        public float[] skiBest = new float[3], alpsBest = new float[2]; public int skiCourse; public float jumpBest; public bool studio; public List<StudioFilm> films = new List<StudioFilm>();   // the movie studio (LifeWestStudio.cs)
         public float sledBestLap;
         // Pinecrest part 3: cabins, jobs, events, and the after-dark side in the mountains.
         public int[] pineCabins = new int[6];      // 0 for sale, 1 yours, 2 rented to skiers
@@ -389,6 +390,7 @@ namespace PocketPet
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
         public StorySave story = new StorySave(); public int[] oddDay = new int[8], oddBest = new int[8];   // jobs west of the tunnel: the day each last paid in full (LifeOddJobs.cs)
         public MineSave mine = new MineSave();
+        public SuitSave suits = new SuitSave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
         public List<BuiltHome> builtHomes = new List<BuiltHome>();   // homes you built yourself (LifeBuildHome.cs)
@@ -448,10 +450,11 @@ namespace PocketPet
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
-                        if (s.italyHomes == null || s.italyHomes.Length < 6) s.italyHomes = new int[6];
-                        if (s.swedenHomes == null || s.swedenHomes.Length < 6) s.swedenHomes = new int[6];
+                        if (s.italyHomes == null) s.italyHomes = new int[11]; else if (s.italyHomes.Length < 11) Array.Resize(ref s.italyHomes, 11);
+                        if (s.swedenHomes == null) s.swedenHomes = new int[9]; else if (s.swedenHomes.Length < 9) Array.Resize(ref s.swedenHomes, 9);
                         if (s.westHomes == null || s.westHomes.Length < 20) { var wh = new int[20]; if (s.westHomes != null) Array.Copy(s.westHomes, wh, s.westHomes.Length); s.westHomes = wh; }
                         if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
+                        if (s.farHomes == null) s.farHomes = new List<HomeUps>(); if (s.artGone == null) s.artGone = new List<string>(); if (s.goldGone == null) s.goldGone = new List<string>();
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();

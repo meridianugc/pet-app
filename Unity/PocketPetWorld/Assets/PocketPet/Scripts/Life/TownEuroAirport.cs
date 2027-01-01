@@ -10,12 +10,12 @@ namespace PocketPet
     {
         const float EatX0 = -2300, EatX1 = -2000, EatZ0 = -1086, EatZ1 = -1020;
 
-        public static void EuroAirport(Abroad.Land l, Func<float, float, Kit> K, bool north)
+        public static void EuroAirport(Abroad.Land l, Func<float, float, Kit> K, bool north, string paint = null)
         {
             Vector3 P(float x, float y, float z) => l.W(x, y, z);
             var up = Vector3.up;
             var stone = EuroTex.Stone(north ? "#B8B4AE" : "#E6DCCB"); var white = Pt("#E9EBEE", 0.5f); var steel = Pt("#C7CCD3", 0.7f); var dark = Pt("#2A2E34", 0.45f);
-            var beam = north ? Look.Wood("#B07F4E") : white; var side = north ? EuroTex.Siding("#B38B5D") : stone; var pane = Pt("#5F7F92", 0.92f); var accent = Pt(north ? "#1E3A5F" : "#0F6E66", 0.4f);
+            var beam = north ? Look.Wood("#B07F4E") : white; var side = north ? EuroTex.Siding("#B38B5D") : stone; var pane = Pt("#5F7F92", 0.92f); var accent = Pt(paint ?? (north ? "#1E3A5F" : "#0F6E66"), 0.4f);
             var yellow = Pt("#E8C23A", 0.3f); var red = Pt("#B8342B", 0.4f); var glow = Shapes.Glow(Shapes.Hex("#FFF3D6")); var rubber = Pt("#18191A", 0.15f); var paving = EuroTex.Slabs(north ? "#A9A7A2" : "#CFC4B0");
             float top = north ? 11.2f : 12.6f, mid = (EatZ0 + EatZ1) / 2, deep = EatZ1 - EatZ0;
 
@@ -110,7 +110,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 }) { k.Box(pane, (r + half) / 2 + turn * V(e * 1.36f, 0.3f, 0), V(0.04f, 1.1f, (half - r).magnitude - 1), turn, Vector2.one * 0.5f); k.Box(accent, (half + hood) / 2 + turn * V(e * 1.57f, -0.9f, 0), V(0.04f, 0.4f, (hood - half).magnitude - 0.4f), turn, Vector2.one * 0.5f); for (int i = 0; i < 9; i++) k.Box(white, Vector3.Lerp(half, hood, (i + 0.5f) / 9) + turn * V(e * 1.6f, 0.25f, 0), V(0.08f, 2.4f, 0.16f), turn, Vector2.one * 0.5f); }
                 k.Box(white, hood + V(0.2f, 0, 0), V(3, 3.3f, 3.6f), 0, 0.5f, true, true); for (int i = 0; i < 4; i++) k.Box(dark, hood + V(1.75f + i * 0.09f, 0.05f, 0), V(0.05f, 3.1f - i * 0.1f, 3.3f - i * 0.1f), 0, 0.5f, true, true); k.Box(pane, hood + V(0, 0.4f, 1.82f), V(1.8f, 1.1f, 0.05f));
                 var leg = Vector3.Lerp(half, hood, 0.6f); var ground = V(leg.x, 0, leg.z); foreach (int e in new[] { -1, 1 }) { k.Box(steel, ground + turn * V(e * 1.9f, 0, 0) + up * 2.1f, V(0.35f, 3.6f, 0.35f)); k.Tube(rubber, ground + turn * V(e * 1.5f, 0, 0) + up * 0.55f, ground + turn * V(e * 2.1f, 0, 0) + up * 0.55f, 0.55f, 14); k.Tube(yellow, ground + turn * V(e * 1.46f, 0, 0) + up * 0.55f, ground + turn * V(e * 2.14f, 0, 0) + up * 0.55f, 0.25f, 10); } k.Box(yellow, ground + up * 1.2f, V(4.2f, 0.3f, 0.4f), turn, Vector2.one * 0.5f, true, true);
-                l.Solid(l.R(gx - 11.9f, EatZ0 - 6.9f, gx - 10.1f, EatZ0 - 5.1f)); l.Solid(new Rect(ground.x - 2.4f, ground.z - 2.4f, 4.8f, 4.8f));
+                l.Solid(l.R(gx - 11.9f, EatZ0 - 6.9f, gx - 10.1f, EatZ0 - 5.1f)); for (int i = -2; i <= 2; i++) { var foot = ground + turn * V(i * 0.95f, 0, 0); l.Solid(new Rect(foot.x - 0.5f, foot.z - 0.5f, 1, 1)); }
                 // The gate number on a mast.
                 k.Cyl(steel, P(gx + 5, 0, EatZ0 - 5), 0.12f, 6, 8); k.Block(yellow, P(gx + 5, 5.2f, EatZ0 - 5), V(1.6f, 1.6f, 0.2f)); k.Block(dark, P(gx + 5, 5.3f, EatZ0 - 5.02f), V(1.4f, 1.4f, 0.2f)); Jet.Letters(l.Root, V(l.W(gx + 5, 0, 0).x, 6, l.W(0, 0, EatZ0 - 5.16f).z), 180, (north ? "A" : "B") + (g + 1), "#F2C230", 1.4f, 1.2f);
                 int s = g;

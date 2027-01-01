@@ -1,0 +1,135 @@
+PASS every picture is there
+---- mission 34, Above the weather, at 0 s, 2.47 GB
+  0 s: Wait for dark
+    picture 3800 wait-for-dark: draws 4723, triangles 2405k
+  9 s: Take Daybreak out of its case, or call it
+    picture 3801 take-daybreak-out-of-its-case-or-c: draws 4698, triangles 2382k
+  36 s: Hold the arrow. The suit knows the tunnel
+    picture 3802 hold-the-arrow-the-suit-knows-the-: draws 2112, triangles 1381k
+  42 s: Climb into the storm
+    picture 3803 climb-into-the-storm: draws 2681, triangles 2100k
+    picture 3804 in-the-rain: draws 329, triangles 193k
+    picture 3805 in-the-rain-helmet: draws 79, triangles 110k
+  47 s: Get back into the suit. You can call it from your phone (aloft, 0 falls)
+    picture 3806 get-back-into-the-suit-you-can-cal: draws 544, triangles 260k
+  48 s: Up, out of the cloud (aloft, 0 falls)
+    picture 3807 up-out-of-the-cloud: draws 595, triangles 283k
+  49 s: The Equinox (aloft, 0 falls)
+    picture 3808 the-equinox: draws 595, triangles 283k
+  53 s: Break the guns.  4 left (aloft, 0 falls)
+    picture 3809 break-the-guns-4-left: draws 616, triangles 295k
+    picture 3810 at-a-gun: draws 645, triangles 431k
+    picture 3811 at-a-gun-helmet: draws 517, triangles 417k
+  106 s: Break the guns.  3 left (aloft, 3 falls)
+    picture 3812 break-the-guns-3-left: draws 275, triangles 69k
+    picture 3813 at-a-gun: draws 275, triangles 69k
+    picture 3814 at-a-gun-helmet: draws 208, triangles 130k
+  helped at "Break the guns.  4 left"
+  125 s: Break the guns.  2 left (aloft, 4 falls)
+    picture 3815 break-the-guns-2-left: draws 303, triangles 79k
+    picture 3816 at-a-gun: draws 303, triangles 79k
+    picture 3817 at-a-gun-helmet: draws 418, triangles 133k
+  134 s: Break the guns.  1 left (aloft, 4 falls)
+    picture 3818 break-the-guns-1-left: draws 317, triangles 74k
+    picture 3819 at-a-gun: draws 317, triangles 74k
+    picture 3820 at-a-gun-helmet: draws 505, triangles 382k
+  helped at "Break the guns.  1 left"
+  153 s: Land on the bow, in the ring (aloft, 4 falls)
+    picture 3821 land-on-the-bow-in-the-ring: draws 495, triangles 313k
+    picture 3822 coming-in: draws 495, triangles 313k
+    picture 3823 coming-in-helmet: draws 153, triangles 128k
+  161 s: Clear the deck (aloft, 4 falls)
+    picture 3824 clear-the-deck: draws 339, triangles 120k
+    picture 3825 on-the-deck: draws 917, triangles 650k
+    picture 3826 on-the-deck-helmet: draws 590, triangles 604k
+  173 s: Into the hall (aloft, 4 falls)
+    picture 3827 into-the-hall: draws 808, triangles 479k
+  178 s: Walk in (aloft, 4 falls)
+    picture 3828 walk-in: draws 734, triangles 532k
+  stood still at (-0.1, 0.0, 69.9) in "Walk in", put forward
+  187 s: Listen (aloft, 4 falls)
+    picture 3829 listen: draws 921, triangles 508k
+    picture 3830 the-sale: draws 921, triangles 508k
+    picture 3831 the-sale-helmet: draws 595, triangles 417k
+    picture 3832 the-sale: draws 921, triangles 508k
+    picture 3833 the-sale-helmet: draws 594, triangles 416k
+    picture 3834 choice: draws 932, triangles 511k
+    picture 3835 the-sale: draws 921, triangles 508k
+    picture 3836 the-sale-helmet: draws 594, triangles 416k
+  202 s: Out on the deck (aloft, 4 falls)
+    picture 3837 out-on-the-deck: draws 1242, triangles 508k
+  209 s: Four of them (aloft, 4 falls)
+    picture 3838 four-of-them: draws 930, triangles 423k
+    picture 3839 gray-suits: draws 1036, triangles 373k
+    picture 3840 gray-suits-helmet: draws 832, triangles 344k
+    picture 3841 gray-suits: draws 466, triangles 151k
+    picture 3842 gray-suits-helmet: draws 266, triangles 88k
+  223 s: Something's coming up out of the cloud (aloft, 4 falls)
+    picture 3843 something-s-coming-up-out-of-the-c: draws 435, triangles 153k
+    picture 3844 coming-in: draws 427, triangles 153k
+    picture 3845 coming-in-helmet: draws 346, triangles 246k
+  232 s: Lot one hundred and one (aloft, 4 falls)
+    picture 3846 lot-one-hundred-and-one: draws 428, triangles 141k
+    picture 3847 great-claw: draws 355, triangles 106k
+    picture 3848 great-claw-helmet: draws 60, triangles 22k
+    picture 3849 great-claw: draws 428, triangles 141k
+    picture 3850 great-claw-helmet: draws 183, triangles 88k
+    picture 3851 great-lamps: draws 891, triangles 368k
+    picture 3852 great-lamps-helmet: draws 694, triangles 324k
+    picture 3853 the-burst-at-it: draws 822, triangles 368k
+    picture 3854 great-dazed: draws 821, triangles 367k
+    picture 3855 great-dazed-helmet: draws 691, triangles 324k
+    picture 3856 great-vent: draws 818, triangles 432k
+    picture 3857 great-vent-helmet: draws 602, triangles 403k
+    picture 3858 great-send: draws 442, triangles 141k
+    picture 3859 great-send-helmet: draws 201, triangles 92k
+  helped with the great one at 1710, stage 0, 8 hits
+    picture 3860 great-dive: draws 318, triangles 85k
+    picture 3861 great-dive-helmet: draws 85, triangles 38k
+    picture 3862 great-vent: draws 444, triangles 145k
+    picture 3863 great-vent-helmet: draws 212, triangles 100k
+  helped with the great one at 1290, stage 1, 10 hits
+  helped with the great one at 910, stage 2, 11 hits
+    picture 3864 great-vent: draws 403, triangles 131k
+    picture 3865 great-vent-helmet: draws 172, triangles 85k
+  helped with the great one at 290, stage 3, 17 hits
+  398 s: It's going down (aloft, 4 falls)
+    picture 3866 it-s-going-down: draws 296, triangles 69k
+  425 s: Light the engines. Fly up to one and tap the sun (aloft, 4 falls)
+    picture 3867 light-the-engines-fly-up-to-one-an: draws 296, triangles 69k
+    picture 3868 coming-in: draws 632, triangles 221k
+    picture 3869 coming-in-helmet: draws 459, triangles 193k
+  put nearer to "Light the engines. Fly up to one and tap the sun" from (-22.0, 7.7, 166.0)
+    picture 3870 an-engine-catches: draws 315, triangles 73k
+    picture 3871 an-engine-catches-helmet: draws 65, triangles 23k
+  500 s: Get to the bow, on the port side (aloft, 4 falls)
+    picture 3872 get-to-the-bow-on-the-port-side: draws 696, triangles 363k
+  503 s: Push the stick into it (aloft, 4 falls)
+    picture 3873 push-the-stick-into-it: draws 499, triangles 159k
+    picture 3874 pushing-into-the-morning: draws 499, triangles 159k
+    picture 3875 pushing-into-the-morning-helmet: draws 116, triangles 82k
+    picture 3876 pushing-into-the-morning: draws 511, triangles 159k
+    picture 3877 pushing-into-the-morning-helmet: draws 116, triangles 80k
+    picture 3878 pushing-into-the-morning: draws 488, triangles 157k
+    picture 3879 pushing-into-the-morning-helmet: draws 118, triangles 82k
+    picture 3880 pushing-into-the-morning: draws 500, triangles 159k
+    picture 3881 pushing-into-the-morning-helmet: draws 117, triangles 82k
+  531 s: Mr. Dray is alone on the deck (aloft, 4 falls)
+    picture 3882 mr-dray-is-alone-on-the-deck: draws 345, triangles 116k
+    picture 3883 coming-in: draws 345, triangles 116k
+    picture 3884 coming-in-helmet: draws 386, triangles 342k
+  put nearer to "Mr. Dray is alone on the deck" from (-40.4, -1.0, 131.4)
+    picture 3885 choice: draws 650, triangles 453k
+  617 s: Morning (aloft, 4 falls)
+    picture 3886 morning: draws 860, triangles 400k
+    picture 3887 choice: draws 871, triangles 402k
+  631 s: Fly home (aloft, 4 falls)
+    picture 3888 fly-home: draws 861, triangles 400k
+PASS Above the weather finished: next 37, 640 s
+FAIL   without help: 0 lost, 4 falls, 9 times helped along
+PASS   everything's put away after it: mine False, husks 0, things 0, weather 
+    picture 3889 after-34: draws 1142, triangles 1642k
+picks: goback, teo, everybody, teohome, sale_said, dray_down, end_told
+memory 2.47 GB before, 2.50 at most, 2.36 now
+PASS no errors
+1 FAILED

@@ -15,6 +15,9 @@ namespace PocketPet
         static readonly string[] AvenueNames = { "Grand Avenue", "Pine Avenue", "Market Avenue", "Liberty Avenue", "Union Avenue", "Harbor Avenue", "Bay Avenue" };
         static readonly float[] CityStreets = { -12.1f, -60, -112, -160, -206, -260, -330 };
 
+        /// The middle of every crossing downtown.
+        public static IEnumerable<Vector3> CityCrossings() { foreach (float x in Avenues) foreach (float z in CityStreets) yield return new Vector3(x, 0, z); }
+
         public class CityBlock { public GameObject Near, Far; public Vector3 Center; }
         public readonly List<CityBlock> CityBlocks = new List<CityBlock>();
 

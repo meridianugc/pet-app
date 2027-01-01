@@ -1,0 +1,24 @@
+Minsk built in 77.3 s, longest frame 1763 ms, 2.25 GB used, 729 MB reserved
+    16 of 16 doors, counters and map spots can be reached
+    spot The Red Church: 10,-72
+    spot The Gates of Minsk: 10,-178
+    spot Opera and Ballet Theater: -110,26
+    spot Victory Square: 132,-72
+    spot Trinity Suburb: -240,-284
+    spot The diamond library: 560,-58
+    spot The flame: 150,-58
+    spot Minsk-Pasažyrski: -240,-20
+    spot Minsk: 50,-1012
+ok    The flame: you can stand there (0.0)
+ok    roof 1: room at the edge (67 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-9829.30, 0.00, -44800.00), feet 0.0)
+ok    Kupala night is open at 23.5
+ok    Kupala night: 30 people after 29 s, 3 lights
+ok    Kupala night: you move to the beat
+ok    Kupala night: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.29 GB used, 790 MB reserved at the end, worst street step 1031 ms
+PASS

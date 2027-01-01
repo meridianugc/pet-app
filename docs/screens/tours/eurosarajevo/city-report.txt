@@ -1,0 +1,26 @@
+Sarajevo built in 127.3 s, longest frame 2289 ms, 2.24 GB used, 729 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot Baščaršija: -110,26
+    spot Vijećnica: 10,-70
+    spot Gazi Husrev-beg Mosque: 132,-70
+    spot Latin Bridge: -66,-318
+    spot Sacred Heart Cathedral: 10,-176
+    spot Twist Tower: -240,-284
+    spot The bobsled run: 536,26
+    spot Yellow Fortress: 498,-20
+    spot The Sebilj: -110,34
+    spot Željeznička stanica Sarajevo: -240,-20
+    spot Sarajevo: 50,-1012
+ok    The Sebilj: you can stand there (0.0)
+ok    roof 1: room at the edge (144 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-6619.90, 0.00, -38232.00), feet 0.0)
+ok    Film festival is open at 23.5
+ok    Film festival: 30 people after 30 s, 3 lights
+ok    Film festival: you move to the beat
+ok    Film festival: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.23 GB used, 804 MB reserved at the end, worst street step 1100 ms
+PASS

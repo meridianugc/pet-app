@@ -359,7 +359,7 @@ namespace PocketPet
             HurtDriving();
             if (StripOn) StripControls(g, b);
             if (crewRide) { MyCar.Throttle = MyCar.Steer = MyCar.Brake = 0; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
-            if (NightHeld || raceBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
+            if (NightHeld || raceBot != null || LapHeld || lapBot != null || TougeHeld || tougeBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null || lapBot != null || tougeBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
             if (SlideOn) SlideControls();
             WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
@@ -374,7 +374,7 @@ namespace PocketPet
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
-            else if (StripOn || SlideOn || NightRacing || crewRide) Dash.SetAction(null, null);
+            else if (StripOn || SlideOn || NightRacing || LapOn || TougeOn || crewRide) Dash.SetAction(null, null);
             else if (NightAction(out var nightText, out var nightAct)) Dash.SetAction(nightText, nightAct);
             else if (OnMoto) Dash.SetAction(MotoShopAction(out var text, out var act) || FavorAction(out text, out act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
             else if (RoadsideAction(out var helpText, out var helpAct)) Dash.SetAction(helpText, helpAct);
@@ -389,6 +389,9 @@ namespace PocketPet
             else if (StripAction(out var stripText, out var stripAct)) Dash.SetAction(stripText, stripAct);
             else if (SlideAction(out var slideText, out var slideAct)) Dash.SetAction(slideText, slideAct);
             else if (CircuitAction(out var gpText, out var gpAct)) Dash.SetAction(gpText, gpAct);
+            else if (LapAction(out var lapText, out var lapAct)) Dash.SetAction(lapText, lapAct);
+            else if (TougeAction(out var tougeText, out var tougeAct)) Dash.SetAction(tougeText, tougeAct);
+            else if (CabAction(out var cabText, out var cabAct)) Dash.SetAction(cabText, cabAct);
             else if (FavorAction(out var favText, out var favAct)) Dash.SetAction(favText, favAct);
             else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);

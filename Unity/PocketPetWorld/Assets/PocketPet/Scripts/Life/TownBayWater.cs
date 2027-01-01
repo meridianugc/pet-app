@@ -91,6 +91,8 @@ namespace PocketPet
         /// The quay south of the Bay Bridge: two cranes on rails, and a ship under them.
         /// The port's quay in the river: its edge and ends, and the opening in the river's rail you walk or drive in by.
         const float QuayX = 851, QuayS = -379, QuayN = -311, PortS = -334, PortN = -325;
+        /// The quay you can walk on, from the water to the road.
+        public static Rect BayQuayFloor => Rect.MinMaxRect(QuayX, QuayS, RiverE, QuayN);
         void BayQuay()
         {
             var k = new Kit { Chart = true }; const float x0 = QuayX, z0 = QuayS, z1 = QuayN; var conc = Sf("concrete", "#9C978B"); var iron = Pt("#2B2E33", 0.45f); var yellow = Pt("#E2A51E", 0.4f); float w = RiverE - x0;

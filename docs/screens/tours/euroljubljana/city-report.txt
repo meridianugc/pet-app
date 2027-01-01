@@ -1,0 +1,27 @@
+Ljubljana built in 71.0 s, longest frame 2690 ms, 2.21 GB used, 729 MB reserved
+    19 of 19 doors, counters and map spots can be reached
+    spot Prešeren Square: 352,-66
+    spot Triple Bridge: 380,-60
+    spot Ljubljana Castle: 590,-72
+    spot Dragon Bridge: 380,124
+    spot The skyscraper: 10,-170
+    spot National Library: -110,28
+    spot Metelkova: 132,-70
+    spot Congress Square: 10,-70
+    spot Central Market: 422,60
+    spot Dragon Bridge: 386,94
+    spot Železniška postaja Ljubljana: -240,-20
+    spot Ljubljana: 50,-1012
+ok    Dragon Bridge: you can stand there (0.0)
+ok    roof 1: room at the edge (62 m)
+ok    you jumped
+ok    you came down somewhere you can stand
+ok    Metelkova all night is open at 23.5
+ok    Metelkova all night: 30 people after 29 s, 3 lights
+ok    Metelkova all night: you move to the beat
+ok    Metelkova all night: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.19 GB used, 790 MB reserved at the end, worst street step 1022 ms
+PASS

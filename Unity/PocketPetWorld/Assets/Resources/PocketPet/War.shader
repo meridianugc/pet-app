@@ -44,6 +44,7 @@ Shader "PocketPet/War"
             float4 _WarLamps[4];    // fires in the street at night: where, and how far each reaches
             float4 _WarLampColor[4];
             float _WarMoon;         // how bright the night is: 1 or less is the usual
+            float _WarSea;          // 1 under the ice: what light is left in a corner is the water's color
 
             struct Attributes { float4 positionOS : POSITION; float4 normalOS : NORMAL; half4 tint : COLOR; float4 light : TEXCOORD0; };
             struct Varyings
@@ -91,7 +92,7 @@ Shader "PocketPet/War"
                 // Bumps still read in the shade: what looks up sees more sky.
                 half shade = 1 + 0.55 * (n.y - i.normal.y) + 0.35 * dot(n.xz - i.normal.xz, toSun.xz);
                 // Deep in a house the eye opens up: the darkest corners keep a little of the dust's own light.
-                half3 low = light.rgb * _WarSun.w; low += half3(0.150, 0.125, 0.098) * exp(-5 * dot(low, half3(0.3, 0.59, 0.11)));
+                half3 low = light.rgb * _WarSun.w; low += lerp(half3(0.150, 0.125, 0.098), half3(0.012, 0.040, 0.050), _WarSea) * exp(-5 * dot(low, half3(0.3, 0.59, 0.11)));
                 half night = _WarFlashColor.w; low *= lerp(half3(1, 1, 1), half3(0.032, 0.044, 0.070) * max(_WarMoon, 1), night);
                 half3 all = low * shade + _WarSun.rgb * sun;
                 float3 f = _WarFlash.xyz - i.place.xyz; half far = dot(f, f) * _WarFlash.w;

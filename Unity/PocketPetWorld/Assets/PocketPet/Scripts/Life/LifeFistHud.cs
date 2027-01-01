@@ -51,7 +51,7 @@ namespace PocketPet
         void FistHudTick()
         {
             if (fistUi == null) return; bool free = FistFree && !Hud.Busy && !gunOut;
-            if (fistUi.gameObject.activeSelf != (fistsOn && free)) fistUi.gameObject.SetActive(fistsOn && free);
+            bool hands = fistsOn && free && !Out(mineImg); if (fistUi.gameObject.activeSelf != hands) fistUi.gameObject.SetActive(hands);
             // Offered when there's somebody (or a bag) right there and nothing in your hands.
             if (Time.time > fistLooked + 0.25f || Time.time < fistLooked) { fistLooked = Time.time; fistOffer = free && !fistsOn && (InReach(2.1f, 42, out fistFor_) != null || fistFor_ != null && !townies.Exists(t => t.Is(fistFor_)) || NearBag(2.2f) != null || Mine.Held != null); }
             Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) AtCorner(fistImg, 225, 422, 46);

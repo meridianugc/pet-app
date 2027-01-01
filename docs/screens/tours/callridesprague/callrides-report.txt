@@ -1,0 +1,168 @@
+167 fine, 0 wrong
+ok     a car finds a way to every spot: 144 spots, 37 by street, 107 over open ground, 0 with none; slowest search 114 ms at (-22150.00, 0.00, -21830.00) Prague
+ok     car to arrivals: Wagon stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     a rental is out
+ok     car to Karlův most: Skyline GT-R R34 stopped 12 m away after 92 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     your own car came, rental handed back
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Staroměstské náměstí: Skyline GT-R R34 stopped 31 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Orloj: Phantom stopped 41 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Týnský chrám: Skyline GT-R R34 stopped 54 m away after 93 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Klementinum: Trail stopped 54 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Národní divadlo: Trail stopped 5 m away after 87 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Kafkova hlava: Phantom stopped 54 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Václavské náměstí: Trail stopped 22 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Pasáž Lucerna: 720S stopped 2 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Prašná brána: 720S stopped 5 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Obecní dům: Phantom stopped 5 m away after 95 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Staronová synagoga: 720S stopped 25 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Rudolfinum: Wagon stopped 2 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Malostranské náměstí: Wagon stopped 33 m away after 87 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Lennonova zeď: Phantom stopped 53 m away after 85 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Valdštejnská zahrada: Wagon stopped 5 m away after 82 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Zámecké schody: Skyline GT-R R34 stopped 9 m away after 90 m and 16 s, 1.1 m above you, biggest step 0.35, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Pražský hrad: Skyline GT-R R34 stopped 45 m away after 94 m and 14 s, 0.0 m above you, biggest step 0.02, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Katedrála svatého Víta: Phantom stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Zlatá ulička: Skyline GT-R R34 stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Lanovka na Petřín: Trail stopped 49 m away after 84 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Petřínská rozhledna: Trail stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Zrcadlové bludiště: Phantom stopped 2 m away after 78 m and 15 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Metronom: Trail stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Tančící dům: 720S stopped 2 m away after 96 m and 13 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Vyšehrad: 720S stopped 16 m away after 112 m and 24 s, 0.0 m above you, biggest step 0.04, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Věž s miminky: Phantom stopped 2 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Vítkov: 720S stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Ateliéry Skalka: Wagon stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Kostnice: Wagon stopped 8 m away after 91 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Hrad Krkavec: Phantom stopped 2 m away after 93 m and 13 s, 0.0 m above you, biggest step 0.02, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Praha hlavní nádraží: Wagon stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Prague Airport: Skyline GT-R R34 stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Sova: Skyline GT-R R34 stopped 26 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to the car rental: Phantom stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     home without your car: it's home too: from (-22676.39, 0.00, -20833.52) to (16.60, 0.00, -3.50)
+ok     and comes when called

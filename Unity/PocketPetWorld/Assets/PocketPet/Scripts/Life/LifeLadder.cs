@@ -35,13 +35,16 @@ namespace PocketPet
             upLast = me;
             if (!free || Leaping) { ladderNear = null; ladderPush = 0; return; }
             ladderScan -= Time.deltaTime;
-            if (ladderScan <= 0) { ladderScan = 0.1f; FindLadder(me); }
+            if (ladderScan <= 0) { ladderScan = You.Moving ? 0.04f : 0.1f; FindLadder(me); }
             // Walking into it for a moment gets you on too, except beside a door or where stairs and landings meet.
             bool into = ladderNear != null && ladderUp && !ladderNear.Stairs && ladderNear.Into == null && You.Moving && !You.OnPath && You.Current == null
                 && Mathf.Abs(Mathf.DeltaAngle(Quaternion.LookRotation(You.Heading).eulerAngles.y, ladderNear.Yaw)) < 28
                 && Flat(ladderNear.A - me).magnitude < 0.45f && !DoorBeside(me);
+            // A long stair starts by itself when you walk toward it, from either end.
+            if (!into && ladderNear != null && (ladderNear.Walk || ladderNear.Next != null || ladderNear.Prev != null) && You.Moving && !You.OnPath && You.Current == null) { var way = Flat(ladderUp ? ladderNear.B - ladderNear.A : ladderNear.A - ladderNear.B).normalized; into = Vector3.Dot(You.Heading.normalized, way) > 0.6f; }
             ladderPush = into ? ladderPush + Time.deltaTime : 0;
-            if (ladderPush > 0.25f) GetOn(ladderNear, true);
+            if (ladderPush > (ladderNear == null ? 0.25f : ladderNear.Walk ? 0 : ladderNear.Stairs ? 0.1f : 0.25f))      // running, you'd be past the top step in a tenth of a second
+                GetOn(ladderNear, ladderUp);
         }
 
         bool DoorBeside(Vector3 me)
@@ -57,7 +60,7 @@ namespace PocketPet
             if (on == null && (me.y > 0.05f || ParkingGarage.At(me) != null)) return;
             foreach (var c in Rooftops.Climbs)
             {
-                if (Mathf.Abs(c.A.x - me.x) > 12 || Mathf.Abs(c.A.z - me.z) > 12) continue;
+                if ((Mathf.Abs(c.A.x - me.x) > 12 || Mathf.Abs(c.A.z - me.z) > 12) && (Mathf.Abs(c.Land.x - me.x) > 3 || Mathf.Abs(c.Land.z - me.z) > 3)) continue;      // a long stair's top can be far from its foot
                 if (c.Gone || c.Into != null && Pool(c.Into) == null) continue;
                 for (int end = 0; end < 2; end++)
                 {
@@ -134,7 +137,9 @@ namespace PocketPet
                 if (Mathf.FloorToInt(before / 0.64f) != Mathf.FloorToInt(ladderAt / 0.64f)) Sfx("impactGeneric_light_00" + (Random.value < 0.5f ? 0 : 2), 0.16f);
                 p = Vector3.Lerp(c.A, c.B, ladderAt / c.Long);
                 if (c.Finds && ladderAt > c.Long - 4) RoofMap.Look(c.B);
-                if (c.Finds && ladderAt >= c.Long && ladderGo > 0) { if (OverTheEdge(c.B, Quaternion.Euler(0, c.Yaw, 0) * Vector3.forward, c.B.y, out var roof)) { c.Land = roof; Move(2, p, roof, 0.75f); } }
+                if (ladderAt >= c.Long && ladderGo > 0 && c.Next != null) { ladder = c.Next; ladderAt = 0; }
+                else if (ladderAt <= 0 && ladderGo < 0 && c.Prev != null) { ladder = c.Prev; ladderAt = ladder.Long; }
+                else if (c.Finds && ladderAt >= c.Long && ladderGo > 0) { if (OverTheEdge(c.B, Quaternion.Euler(0, c.Yaw, 0) * Vector3.forward, c.B.y, out var roof)) { c.Land = roof; Move(2, p, roof, 0.75f); } }
                 else if (ladderAt >= c.Long && ladderGo > 0) { if (!c.End) Move(2, p, c.Land, c.Stairs ? 0.15f : 0.75f); }
                 else if (ladderAt <= 0 && ladderGo < 0 && !c.Dip) Move(2, p, c.Foot, c.Stairs ? 0.15f : 0.35f);
             }
@@ -172,6 +177,8 @@ namespace PocketPet
             var c = ladder;
             if (c == null || ladderPart != 1) return;
             var p = You.transform.position; float low = c.Low != null ? c.Low.Y : c.A.y;
+            // Halfway up a long stair: turn round.
+            if (c.Next != null || c.Prev != null) { ladderGo = -ladderGo; ladderHeld = true; return; }
             // Nothing but water under you: up again.
             if (c.Dip) { ladderGo = 1; ladderHeld = true; return; }
             if (c.Stairs || p.y - low < 1.3f) { ladderGo = -1; ladderAt = 0; Move(2, p, c.Foot, 0.35f); return; }

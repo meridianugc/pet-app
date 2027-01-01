@@ -1,0 +1,51 @@
+Seville built in 66.4 s, longest frame 1298 ms, 2.24 GB used, 717 MB reserved
+    36 of 36 doors, counters and map spots can be reached
+    spot Catedral de Sevilla: -10,-190
+    spot La Giralda: 72,-146
+    spot Real Alcázar: 36,-278
+    spot Plaza de España: 346,-430
+    spot Parque de María Luisa: 160,-438
+    spot Las Setas: -8,-79
+    spot Torre del Oro: -152,-352
+    spot La Maestranza: -198,-136
+    spot Tablao El Compás: -322,-49
+    spot Torre Sevilla: -322,216
+    spot Plaza del Salvador: -64,-101
+    spot The cigar factory: 160,-181
+    spot La Macarena: -64,272
+    spot La Feria: -424,-180
+    spot El Cortijo: -608,166
+    spot The white village: 764,0
+    spot Puente de Triana: -201,-90
+    spot Puente del Alamillo: -201,361
+    spot Sevilla Santa Justa: 160,132
+    spot Sevilla San Pablo: 50,-1012
+ok    the tablao's door is open
+ok    she's on the boards
+ok    the beat's yours
+ok    she looked at you
+ok    the bell ringer's at the foot
+ok    the tower's door is open
+ok    the clock's running
+ok    the floor under the bells holds, 60.0 m up
+ok    all twenty-four of them
+ok    you can stand at the boats
+ok    you're in the boat
+ok    it rows
+ok    the far tower
+ok    and home
+ok    back on dry land
+ok    Feria nights is open at 23.5
+ok    Feria nights: 34 people after 33 s, 3 lights
+ok    Feria nights: you move to the beat
+ok    Friday on the church steps is open at 18.5
+ok    Friday on the church steps: 24 people after 24 s, 3 lights
+ok    Friday on the church steps: you move to the beat
+ok    Under the mushrooms is open at 23.5
+ok    Under the mushrooms: 20 people after 20 s, 3 lights
+ok    Under the mushrooms: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.66 GB used, 817 MB reserved at the end, worst street step 1280 ms
+PASS

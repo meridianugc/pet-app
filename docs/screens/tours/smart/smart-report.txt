@@ -1,0 +1,27 @@
+PASS  nobody starts inside a crate  (0)
+FIGHT camp: 18% behind something, 5% on a knee, 50% moving, 27% standing still in the open; 4 used cover (up to 24 m off), 3 came round the side, 1 rushed, 1 grenades, 2 fell back; the plan took 0.01 ms, most 2.4
+PASS  camp: nobody just stands in the open  (27%)
+PASS  the camp's crates count as cover  (38 sides)
+PASS  and they're gone with the camp  (18 left)
+FIGHT far-street: 38% behind something, 2% on a knee, 57% moving, 3% standing still in the open; 5 used cover (up to 12 m off), 3 came round the side, 1 rushed, 2 grenades, 1 fell back; the plan took 0.00 ms, most 0.4
+PASS  far-street: nobody just stands in the open  (3%)
+PASS  they don't know you moved  (222 of 222)
+PASS  they shoot at where you were  (18 shots)
+PASS  then they come looking  (6 of them)
+INFO  found you after 7 s
+INFO  los-angeles: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 140
+FIGHT los-angeles: 63% behind something, 0% on a knee, 34% moving, 3% standing still in the open; 5 used cover (up to 24 m off), 3 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 0.8
+PASS  los-angeles: nobody just stands in the open  (3%)
+PASS  los-angeles: there are things to hide behind  (40 sides)
+PASS  los-angeles: they look and shoot from their own height  (0.00 m off)
+INFO  breckenridge: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 68
+FIGHT breckenridge: 36% behind something, 0% on a knee, 58% moving, 6% standing still in the open; 3 used cover (up to 25 m off), 0 came round the side, 1 rushed, 0 grenades, 1 fell back; the plan took 0.00 ms, most 0.7
+PASS  breckenridge: nobody just stands in the open  (6%)
+PASS  breckenridge: there are things to hide behind  (40 sides)
+PASS  breckenridge: they look and shoot from their own height  (0.00 m off)
+INFO  ski-slope: you stand at 21.3 m, they at 21.8 to 22.1, open for 32 m, map boxes 1
+FIGHT ski-slope: 0% behind something, 24% on a knee, 48% moving, 28% standing still in the open; 0 used cover (up to 0 m off), 2 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.00 ms, most 0.4
+PASS  ski-slope: nobody just stands in the open  (28%)
+PASS  ski-slope: they look and shoot from their own height  (0.00 m off)
+PASS  no errors  (0)
+ALL PASS

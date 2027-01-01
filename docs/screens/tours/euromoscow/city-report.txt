@@ -1,0 +1,28 @@
+Moscow built in 84.9 s, longest frame 2100 ms, 2.27 GB used, 662 MB reserved
+    20 of 20 doors, counters and map spots can be reached
+    spot St Basil's Cathedral: 4,396
+    spot The clock tower: 34,350
+    spot GUM: -36,360
+    spot Cathedral Square: 180,330
+    spot Bolshoi Theater: 10,-72
+    spot Cathedral of the Saviour: -110,26
+    spot Moscow City: 132,-72
+    spot The palace metro: 10,-178
+    spot The space pavilion: -240,-284
+    spot The university: 600,-112
+    spot Kilometer zero: -20,294
+    spot Belorussky vokzal: -240,-20
+    spot Moscow: 50,-1012
+ok    Kilometer zero: you can stand there (0.0, level 0.0, aloft False, you -20.0,0.00,300.0, keeping to 0.1, decks 0, hilly False, in the air False, aboard False, roof False)
+ok    roof 1: room at the edge (120 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-6250.09, 0.00, -44819.16), feet 0.0)
+ok    The Red Square fair is open at 23.5
+ok    The Red Square fair: 30 people after 29 s, 3 lights
+ok    The Red Square fair: you move to the beat
+ok    The Red Square fair: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.16 GB used, 707 MB reserved at the end, worst street step 1064 ms
+PASS

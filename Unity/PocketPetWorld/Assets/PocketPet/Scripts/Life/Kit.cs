@@ -46,8 +46,17 @@ namespace PocketPet
         static readonly Dictionary<string, Material> chartMats = new Dictionary<string, Material>();
         static readonly Dictionary<Material, (Material m, Vector2 at)> charted = new Dictionary<Material, (Material, Vector2)>();
 
+        /// A shape whose color was never made: it gets plain gray, and the log says who asked, so that one slip can't stop a whole city.
+        static readonly HashSet<string> missingTold = new HashSet<string>();
+        static Material Missing()
+        {
+            string who = StackTraceUtility.ExtractStackTrace(); if (missingTold.Add(who)) Debug.LogError("[PocketPet] Exception avoided: a shape without a material, drawn gray, from " + who.Replace("PocketPet.", "").Replace("\n", " < "));
+            return Shapes.Mat(new Color(0.55f, 0.55f, 0.55f), 0.2f);
+        }
+
         static bool OnChart(Material m, out Material shared, out Vector2 at)
         {
+            if (m is null) { shared = null; at = default; return false; }
             if (charted.TryGetValue(m, out var hit)) { shared = hit.m; at = hit.at; return shared != null; }
             shared = null; at = default;
             bool glow = Shapes.IsGlow(m, out var color); float smooth = 0;
@@ -75,6 +84,7 @@ namespace PocketPet
 
         Part Of(Material m)
         {
+            if (m is null) m = Missing();
             if (!parts.TryGetValue(m, out var p)) { p = spare.Count > 0 ? spare.Pop() : new Part(); parts[m] = p; order.Add(m); }
             return p;
         }
@@ -296,9 +306,22 @@ namespace PocketPet
             }
         }
 
+        /// A flat band round a point (painted circles, stone rims, paving), facing up.
+        public void Flat(Material m, Vector3 c, float r0, float r1, int sides = 24, float uv = 0.5f)
+        {
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2 / sides, a1 = (i + 1) * Mathf.PI * 2 / sides; var d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)); var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
+                Vector2 U(Vector3 d, float r) => new Vector2(c.x + d.x * r, c.z + d.z * r) * uv; if (r0 > 0.001f) Tri(m, c + d0 * r0, c + d1 * r1, c + d0 * r1, U(d0, r0), U(d1, r1), U(d0, r1)); Tri(m, c + d0 * r0, c + d1 * r0, c + d1 * r1, U(d0, r0), U(d1, r0), U(d1, r1));
+            }
+        }
+
         /// A flat ground patch with UVs in world meters times uv.
+        /// Every floor laid while this is on: a city abroad looks here for its big squares.
+        public static List<(Material m, Rect r, float y)> Laid;
         public void Ground(Material m, Rect r, float y, float uv = 0.5f)
         {
+            if (Laid != null && r.width > 0.5f && r.height > 0.5f) Laid.Add((m, r, y));
             // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
             if (r.yMax < -5000)
             {
@@ -482,16 +505,38 @@ namespace PocketPet
                     {
                         if (Pace.Long) yield return null;
                         v2.Clear(); n2.Clear(); int round = ++bench.Round; for (int i = 0; i < w.Count; i++) { int src = w[i]; if (mark[src] != round) { mark[src] = round; map[src] = v2.Count; v2.Add(v[src]); n2.Add(n[src]); } w[i] = map[src]; if ((i & 4095) == 4095 && Pace.Long) yield return null; }
-                        MeshThin.Order(w, v2, bench.Sorter); if (Pace.Long) yield return null; ShadePiece(root, v2, n2, w, true, bench.Sorter);
+                        MeshThin.Order(w, v2, bench.Sorter); Weld(v2, n2, w); if (Pace.Long) yield return null; ShadePiece(root, v2, n2, w, true, bench.Sorter);
                     }
                     yield break;
                 }
             }
-            if (Pace.Long) yield return null; MeshThin.Order(t, v, bench.Sorter); if (Pace.Long) yield return null;
+            if (Pace.Long) yield return null; MeshThin.Order(t, v, bench.Sorter); if (Pace.Long) yield return null; Weld(v, n, t); if (Pace.Long) yield return null;
             var go = ShadePiece(root, v, n, t, release, bench.Sorter);
             // What stands inside a shop throws no shadow you could see through the glass from across the street.
             if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade;
         }
+        /// A shadow doesn't care which way each face of a corner looks, so the faces of a piece share their corners: a box is 8
+        /// points instead of 24, and the shadow copy takes a third of the memory. The triangles and their order stay as they are.
+        static void Weld(List<Vector3> v, List<Vector3> n, List<int> t)
+        {
+            const int Back = 24;        // a piece's faces come one after another, so a corner's twin is never far behind
+            if (smap.Length < v.Count) { System.Array.Resize(ref smap, v.Count * 5 / 4); System.Array.Resize(ref smark, smap.Length); }
+            sround++; wv.Clear(); wn.Clear();
+            for (int i = 0; i < t.Count; i++)
+            {
+                int c = t[i];
+                if (smark[c] != sround)
+                {
+                    var at = v[c]; int same = -1;
+                    for (int k = wv.Count - 1, end = Mathf.Max(0, wv.Count - Back); k >= end; k--) { var o = wv[k]; float x = o.x - at.x, y = o.y - at.y, z = o.z - at.z; if (x * x + y * y + z * z < 1e-8f) { same = k; break; } }
+                    if (same < 0) { same = wv.Count; wv.Add(at); wn.Add(n[c]); } else wn[same] += n[c];
+                    smark[c] = sround; smap[c] = same;
+                }
+                t[i] = smap[c];
+            }
+            v.Clear(); n.Clear(); v.AddRange(wv); for (int i = 0; i < wn.Count; i++) n.Add(wn[i].normalized);
+        }
+        static readonly List<Vector3> wv = new List<Vector3>(30000), wn = new List<Vector3>(30000);
         static GameObject ShadePiece(Transform root, List<Vector3> v, List<Vector3> n, List<int> t, bool release, MeshThin.Sorter sorter)
         {
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };

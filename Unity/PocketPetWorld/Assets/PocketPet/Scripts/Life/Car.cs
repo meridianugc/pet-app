@@ -389,7 +389,7 @@ namespace PocketPet
             Speed = speed;
             Slip = AiSlip;
             Animate(dt, turn, AiGas, braking ? 1 : 0, 0);
-            if (StripRun || AiSlip != 0 || smokeL != null) { Smoke(dt); Rubber(); }
+            if (StripRun || AiSlip != 0 || smokeL != null || Studs && Norrland.SnowAt(transform.position)) { Smoke(dt); Rubber(); }
         }
 
         void Update()
@@ -428,7 +428,7 @@ namespace PocketPet
             float top = real ? 999 : (Spec.Real ? Spec.StreetSpeed : Spec.TopSpeed) * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top = real ? Spec.StreetSpeed * 0.4f : top * 0.4f;     // street cars bog down in the sand
-            if (Spec.Sled && !Mtn.Snowy(transform.position) && !West.SnowAt(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
+            if (Spec.Sled && !Norrland.SnowAt(transform.position) && !Mtn.Snowy(transform.position) && !West.SnowAt(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
             OpenRoad = Player && (StripRun || (Town.I != null && Town.I.OnHighway(transform.position)));
             if (OpenRoad && !real) top *= 1.25f;        // the highways let you open it up (a real car's own top speed is its top speed)
             if (Park) top = Mathf.Max(top, 26);
@@ -499,6 +499,7 @@ namespace PocketPet
             float grip = Drifting ? (Handbrake ? 1.1f : 2.2f) / (Player ? Spec.Drift : 1) : Speed < 0 ? 40 : 16;
             // Snow and ice up in the mountains: the back end wanders unless you've got off-road tires.
             if (!Spec.Boat && !Spec.Sled && Mtn.Snowy(transform.position)) grip *= Spec.OffRoad ? 0.7f : 0.38f;
+            else if (!Spec.Boat && !Spec.Sled && Norrland.SnowAt(transform.position)) grip *= Norrland.IceAt(transform.position) ? (Studs ? 0.3f : 0.18f) : Studs ? 0.5f : Spec.OffRoad ? 0.6f : 0.38f;
             if (touching > 0 && Player) grip = Mathf.Min(grip, 3);          // the wall decides which way you slide
             if (weighty && touching <= 0)
             {
@@ -571,13 +572,14 @@ namespace PocketPet
 
         void Smoke(float dt)
         {
-            if (!Player && !StripRun && AiSlip == 0 && smokeL == null) return;
+            if (!Player && !StripRun && AiSlip == 0 && smokeL == null && !Studs) return;
             float amount = Mathf.Clamp01((Mathf.Abs(Slip) - 6) / 22f) * Mathf.Clamp01(Mathf.Abs(Speed) / 10f);
             if (Burning) amount = 1.7f;                 // a burnout in the water box
             else if (StripSpin) amount = 1.2f;
             else if (StripRun && (Player ? Throttle : AiGas) > 0.5f && Speed > 0.5f && Speed < 11) amount = Mathf.Max(amount, 0.8f * (1 - Speed / 11));
             if (Spin > 0.2f) amount = Mathf.Max(amount, 0.65f * Spin);
             if (HardBraking) amount = Mathf.Max(amount, 0.35f);
+            bool powder = !Spec.Boat && Norrland.SnowAt(transform.position); if (powder && Mathf.Abs(Speed) > 5) amount = Mathf.Max(amount * 1.3f, 0.5f * Mathf.InverseLerp(5, 24, Mathf.Abs(Speed)));      // the plume it pulls along over the snow
             if (Airborne) amount = 0;
             if (smokeL == null && amount > 0.01f)
             {
@@ -588,13 +590,13 @@ namespace PocketPet
             }
             if (smokeL == null) return;
             bool sand = Dunes.OnSand(transform.position);
-            var tint = sand ? new Color(0.93f, 0.82f, 0.62f, 0.55f) : (SmokeTint ?? new Color(0.92f, 0.92f, 0.94f, 0.5f));
+            var tint = sand ? new Color(0.93f, 0.82f, 0.62f, 0.55f) : powder ? new Color(0.97f, 0.98f, 1, 0.6f) : (SmokeTint ?? new Color(0.92f, 0.92f, 0.94f, 0.5f));
             foreach (var ps in new[] { smokeL, smokeR })
             {
                 var em = ps.emission; em.rateOverTime = amount * 46;
                 var main = ps.main; main.startColor = tint;
             }
-            skid.volume = Mathf.Lerp(skid.volume, (sand ? amount * 0.06f : Mathf.Min(amount, 1) * 0.2f) * (Player ? 1 : Heard), dt * 10);
+            skid.volume = Mathf.Lerp(skid.volume, (sand || powder ? amount * 0.06f : Mathf.Min(amount, 1) * 0.2f) * (Player ? 1 : Heard), dt * 10);
             skid.pitch = 0.94f + Mathf.Clamp01(Mathf.Abs(Speed) / 40f) * 0.1f;
         }
 

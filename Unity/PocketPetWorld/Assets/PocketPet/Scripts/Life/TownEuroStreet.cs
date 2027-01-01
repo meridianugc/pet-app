@@ -8,7 +8,7 @@ namespace PocketPet
     /// one that takes its place as you come near (TownEuro.cs puts them up and takes them down).
     public partial class Town
     {
-        public enum EuroPlant { Plane, Linden, Birch, Umbrella, Cypress, Spruce, Pine, Olive, Lemon, Bush, Flowers, Oleander, SnowSpruce, BareBirch, Cherry }
+        public enum EuroPlant { Plane, Linden, Birch, Umbrella, Cypress, Spruce, Pine, Olive, Lemon, Bush, Flowers, Oleander, SnowSpruce, BareBirch, Cherry, Date }
 
         class EuroTreeSpot { public Vector3 At; public EuroPlant Kind; public float High; public int Seed; public bool Real; }
         const int RealTrees = 40;      // in one block; past that they keep their light shapes (forests are in EuroForest.cs)
@@ -16,7 +16,7 @@ namespace PocketPet
         /// The block a loose thing belongs to: the one being filled when it stands in or round it, else its patch of country.
         static EuroBlock Nearby(Abroad.Land l, Vector3 at)
         {
-            if (euroOpen != null && euroLand == l && euroOpen.Land.width > 0)
+            if (euroOpen != null && euroLand == (l.Base ?? l) && euroOpen.Land.width > 0)
             {
                 var a = euroOpen.Land; float x = at.x - euroOpen.At.x, z = at.z - euroOpen.At.z; const float e = 9;
                 if (x > a.xMin - e && x < a.xMax + e && z > a.yMin - e && z < a.yMax + e) return euroOpen;
@@ -48,7 +48,7 @@ namespace PocketPet
         static void FarTree(Kit k, Vector3 at, EuroTreeSpot t)
         {
             float h = t.High; int s = t.Seed; var up = Vector3.up;
-            if (Trees.Material != null && t.Kind != EuroPlant.BareBirch && t.Kind != EuroPlant.Cypress)
+            if (Trees.Material != null && t.Kind != EuroPlant.BareBirch && t.Kind != EuroPlant.Cypress && t.Kind != EuroPlant.Date)
             {
                 // Its leaves are in FarTrees; an umbrella pine still needs its bare trunk.
                 if (t.Kind == EuroPlant.Umbrella) k.Tube(Pt("#7A5A48", 0.1f), at, at + up * 0.66f * h, 0.03f * h, 6, false, 0.02f * h);
@@ -77,6 +77,7 @@ namespace PocketPet
                     for (int i = 0; i < tiers; i++) { float f = i / (float)tiers, r = (1 - f * 0.82f) * 0.2f * h, y = (0.1f + f * 0.74f) * h, high = 0.28f * h * (1 - f * 0.4f); k.Cyl(g, at + up * y, r, high, 8, false, 0.5f, 0.012f * h); k.Cyl(w, at + up * (y + high * 0.2f), r * 0.86f, high * 0.7f, 8, false, 0.5f, r * 0.14f); }
                     break;
                 }
+                case EuroPlant.Date: DatePalm(k, at, h, s, false); break;
                 case EuroPlant.BareBirch:
                 {
                     k.Tube(Pt("#E6E1D6", 0.12f), at, at + up * h, 0.02f * h, 6, false, 0.006f * h); for (int i = 0; i < 6; i++) { float a = i * 2.4f + s, y = (0.4f + i * 0.09f) * h; k.Tube(Pt("#5E4F44", 0.1f), at + up * y, at + V(Mathf.Cos(a) * 0.17f * h, y + 0.2f * h, Mathf.Sin(a) * 0.17f * h), 0.008f * h, 4, false, 0.003f * h); }
@@ -109,7 +110,7 @@ namespace PocketPet
             float h = t.High; int s = t.Seed; size = new Vector3(h * 0.7f, h, h * 0.7f); lift = 0; kind = Trees.Kind.Linden;
             switch (t.Kind)
             {
-                case EuroPlant.BareBirch: case EuroPlant.Cypress: return false;
+                case EuroPlant.BareBirch: case EuroPlant.Cypress: case EuroPlant.Date: return false;
                 case EuroPlant.SnowSpruce: kind = Trees.Kind.Spruce; size = new Vector3(h * 0.5f, h, h * 0.5f); break;
                 case EuroPlant.Cherry: kind = Trees.Kind.Linden; size = new Vector3(h * 1.1f, h, h * 1.1f); break;
                 case EuroPlant.Spruce: kind = Trees.Kind.Spruce; break;
@@ -152,7 +153,7 @@ namespace PocketPet
             if (list.Count == 0) return;
             // It stands at the foot of the lowest one: the wind moves things by how far up they are.
             float foot = 1e9f; foreach (var t in list) foot = Mathf.Min(foot, t.Item3.y); for (int i = 0; i < list.Count; i++) { var t = list[i]; t.Item3.y -= foot; list[i] = t; }
-            var go = new GameObject("Trees from afar"); go.transform.SetParent(holder, false); go.transform.localPosition = Vector3.up * foot;
+            var go = new GameObject(real ? "Trees from afar" : "Light trees"); go.transform.SetParent(holder, false); go.transform.localPosition = Vector3.up * foot;
             var mesh = Trees.FromAfar("Trees from afar", list); b.Own.Add(mesh); go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = coat;
         }
@@ -179,6 +180,7 @@ namespace PocketPet
                     k.Quad(m, b0, mid - z, tip, mid + z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, b0, mid + z, tip, mid - z, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
                 }
             }
+            else if (t.Kind == EuroPlant.Date) DatePalm(k, at, h, s, true);
             else if (t.Kind == EuroPlant.BareBirch)
             {
                 var pale = Pt("#E9E5DB", 0.15f); var mark = Pt("#3A3430", 0.1f); var twig = Pt("#54443A", 0.1f); var top = at + V(0.03f * h, h, 0.02f * h); k.Tube(pale, at, top, 0.019f * h, 8, false, 0.004f * h);
@@ -194,13 +196,19 @@ namespace PocketPet
         // ---------- Lamps ----------
 
         /// kind 0: an iron post with one lantern. 1: a tall one with two arms, for the avenues. 2: the north's, with milk-glass globes.
-        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { if (Basement.Driveway(at.x, at.z)) return; var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
+        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { if (Basement.Driveway(at.x, at.z)) return; if (Nations.Id(l.Id) == "japan") kind = 3; var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
 
         static void LampPost(Kit k, List<Renderer> glows, Vector3 at, int kind, float yaw) =>
-            k.Beside(t => PocketPet.Pole.Stand(t, "euro" + kind, at, Quaternion.Euler(0, yaw, 0), kind == 1 ? 5.9f : 4.4f, kind == 0 ? Vector3.zero : Vector3.right, glows, (post, bulb, glare) => LampPost(post, bulb, glare, kind)));
+            k.Beside(t => PocketPet.Pole.Stand(t, "euro" + kind, at, Quaternion.Euler(0, yaw, 0), kind == 3 ? 6.6f : kind == 1 ? 5.9f : 4.4f, kind == 0 ? Vector3.zero : Vector3.right, glows, (post, bulb, glare) => LampPost(post, bulb, glare, kind)));
 
         static void LampPost(Kit k, Kit lit, Kit glare, int kind)
         {
+            if (kind == 3)
+            {
+                // A plain steel mast with one flat lamp on an arm.
+                var mast = Pt("#8E969C", 0.55f); var led = Shapes.Glow(Shapes.Hex("#F4F6FF")); k.Cyl(mast, Vector3.zero, 0.16f, 0.5f, 10, true, 0.5f, 0.12f); k.Cyl(mast, V(0, 0.5f, 0), 0.085f, 5.9f, 10, false, 0.5f, 0.055f); k.Tube(mast, V(0, 6.3f, 0), V(0.5f, 6.52f, 0), 0.045f, 7); k.Box(mast, V(0.95f, 6.55f, 0), V(1, 0.09f, 0.3f), 0, 1, true, true); k.Box(Pt("#EDEFF2", 0.6f), V(1, 6.5f, 0), V(0.74f, 0.03f, 0.24f), 0, 1, true, true); lit.Box(led, V(1, 6.49f, 0), V(0.75f, 0.035f, 0.25f), 0, 1, true, true); k.Box(Pt("#2E5E3E", 0.4f), V(0, 1.6f, 0.1f), V(0.16f, 0.3f, 0.02f));
+                const float r = 6; var m = V(0.9f, 0.09f, 0); glare.Quad(LampPool, m + V(-r, 0, -r), m + V(-r, 0, r), m + V(r, 0, r), m + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); return;
+            }
             var iron = Pt(kind == 2 ? "#1E2A26" : "#23262A", 0.5f); var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex(kind == 2 ? "#FFEBC4" : "#FFDCA0")); var dim = Pt("#EDE4CC", 0.6f); var c = Vector3.zero; float high = kind == 1 ? 5.6f : 3.9f;
             k.Cyl(iron, c, 0.21f, 0.14f, 8); k.Cyl(iron, c + up * 0.14f, 0.15f, 0.55f, 8, true, 0.5f, 0.1f); k.Cyl(iron, c + up * 0.69f, 0.125f, 0.07f, 8); k.Cyl(iron, c + up * 0.76f, 0.075f, high - 0.76f, 7, false, 0.5f, 0.05f); k.Cyl(iron, c + up * high * 0.62f, 0.09f, 0.06f, 8);
             void Lantern(Vector3 at)
@@ -253,11 +261,11 @@ namespace PocketPet
 
         /// The sidewalk round a block (outer: the whole block from curb to curb, measured from the country's middle),
         /// with granite curbs and a gutter, and close up the drains, bollards, benches, bins, planters, bikes and scooters.
-        public static void EuroWalk(Abroad.Land l, Rect outer, float walk, float y, bool north, int seed)
+        public static void EuroWalk(Abroad.Land l, Rect outer, float walk, float y, bool north, int seed, bool bare = false)
         {
             var b = euroOpen; if (b == null) return;
             var world = l.R(outer.xMin, outer.yMin, outer.xMax, outer.yMax); var r = new Rect(world.x - b.At.x, world.y - b.At.z, world.width, world.height); float y0 = y - b.At.y;
-            var slab = Surf.Get("slabs", north ? "#B9B4AA" : "#C4B79E", 1); var curb = Surf.Get("concrete", north ? "#A39E98" : "#CFC6B4", 1.4f); var gutter = Surf.Get("cobble", north ? "#6E6A66" : "#6B625A", 1.3f);
+            var slab = Surf.Get("slabs", north ? "#B9B4AA" : "#C4B79E", 1); var curb = Surf.Get("concrete", north ? "#A39E98" : "#CFC6B4", 1.4f); bool japan = Nations.Id(l.Id) == "japan"; if (japan) { slab = Surf.Get("paving", "#B4B2AC", 1) ?? slab; curb = Surf.Get("concrete", "#A9ABAA", 1.4f); } var gutter = japan ? Surf.Get("concrete", "#8E9090", 1.4f) : Surf.Get("cobble", north ? "#6E6A66" : "#6B625A", 1.3f);
             b.Body.Add(k =>
             {
                 const float up = 0.09f;
@@ -270,6 +278,7 @@ namespace PocketPet
                     k.Quad(gutter, e.P(-0.4f, y0 + 0.018f, 0.45f), e.P(-0.4f, y0 + 0.018f, 0), e.P(e.Wide + 0.4f, y0 + 0.018f, 0), e.P(e.Wide + 0.4f, y0 + 0.018f, 0.45f), Vector2.zero, new Vector2(0, 0.22f), new Vector2(e.Wide / 2, 0.22f), new Vector2(e.Wide / 2, 0));
                 }
             });
+            if (bare) return;       // two thousand years old: no bins, no scooters
             var wr = world;
             b.Props.Add(k =>
             {

@@ -1,0 +1,44 @@
+istanbul: reading the shapes; fences 8051 m, walls cut to their outline: 0
+istanbul: 91287 shapes, 135926k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 20 s
+  edges tried: 200369 on foot, 200369 by car
+PASS  istanbul, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 16 pieces over 300 m2
+    5026 m2, x -22893..-22803 z -34759..-34703, one spot (-22893, -34759)
+    4974 m2, x -22891..-22805 z -34961..-34903, one spot (-22891, -34961)
+    4914 m2, x -22892..-22804 z -34860..-34804, one spot (-22892, -34860)
+    4690 m2, x -22394..-22310 z -34658..-34602, one spot (-22394, -34658)
+    4630 m2, x -22395..-22309 z -34561..-34507, one spot (-22395, -34561)
+    4510 m2, x -22637..-22559 z -34659..-34601, one spot (-22637, -34659)
+    4375 m2, x -22757..-22680 z -34961..-34904, one spot (-22756, -34960)
+    4261 m2, x -22515..-22440 z -34659..-34602, one spot (-22514, -34658)
+    4250 m2, x -22393..-22311 z -34757..-34705, one spot (-22393, -34757)
+    4090 m2, x -22636..-22560 z -34758..-34704, one spot (-22636, -34758)
+    3855 m2, x -22514..-22441 z -34758..-34705, one spot (-22513, -34757)
+    3811 m2, x -22756..-22681 z -34656..-34605, one spot (-22755, -34655)
+    3699 m2, x -22392..-22313 z -34464..-34417, one spot (-22391, -34463)
+    3563 m2, x -22635..-22562 z -34465..-34416, one spot (-22634, -34464)
+    3442 m2, x -22634..-22562 z -34558..-34510, one spot (-22634, -34558)
+    2154 m2, x -21848..-21801 z -34464..-34417, one spot (-21847, -34463)
+PASS  istanbul, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 16 pieces over 300 m2
+    5026 m2, x -22893..-22803 z -34759..-34703, one spot (-22893, -34759)
+    4974 m2, x -22891..-22805 z -34961..-34903, one spot (-22891, -34961)
+    4914 m2, x -22892..-22804 z -34860..-34804, one spot (-22892, -34860)
+    4690 m2, x -22394..-22310 z -34658..-34602, one spot (-22394, -34658)
+    4630 m2, x -22395..-22309 z -34561..-34507, one spot (-22395, -34561)
+    4510 m2, x -22637..-22559 z -34659..-34601, one spot (-22637, -34659)
+    4375 m2, x -22757..-22680 z -34961..-34904, one spot (-22756, -34960)
+    4261 m2, x -22515..-22440 z -34659..-34602, one spot (-22514, -34658)
+    4250 m2, x -22393..-22311 z -34757..-34705, one spot (-22393, -34757)
+    4090 m2, x -22636..-22560 z -34758..-34704, one spot (-22636, -34758)
+    3855 m2, x -22514..-22441 z -34758..-34705, one spot (-22513, -34757)
+    3811 m2, x -22756..-22681 z -34656..-34605, one spot (-22755, -34655)
+    3699 m2, x -22392..-22313 z -34464..-34417, one spot (-22391, -34463)
+    3563 m2, x -22635..-22562 z -34465..-34416, one spot (-22634, -34464)
+    3442 m2, x -22634..-22562 z -34558..-34510, one spot (-22634, -34558)
+    2154 m2, x -21848..-21801 z -34464..-34417, one spot (-21847, -34463)
+PASS  istanbul, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done
