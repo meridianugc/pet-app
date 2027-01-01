@@ -1,5 +1,3 @@
+eurotokyo
+shipscity
 train
-wallscanbudapest
-wallscanmunich
-wallscanzurich
-wallscangothenburg
