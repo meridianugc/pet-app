@@ -1,94 +1,94 @@
-PASS  west6 Griffith Cottage has its garage: 1 doors, 5.1 m wide, longest step 4.7 ms (step 1 of 15)
-06-a-shut: draws 2528, triangles 1852213
+PASS  west6 Griffith Cottage has its garage: 1 doors, 5.1 m wide, longest step 6.9 ms (step 1 of 15)
+06-a-shut: draws 2556, triangles 1830418
 PASS  west6 shut with nobody near: open 0.0
 PASS  west6 goes up as you walk up: open 1.0
 PASS  west6 nothing in the way for a car
-06-b-open: draws 2449, triangles 1839334
+06-b-open: draws 2857, triangles 2161090
 PASS  west6 walked in: -3.9, -3.0
 PASS  west6 comes down after you: open 0.0
-PASS  west6 drove in: 0 bumps, at -3.9, -3.1
-PASS  west6 out of the car: -2.7, -3.4
+PASS  west6 drove in: 0 bumps, at -3.9, -3.0
+PASS  west6 out of the car: -2.7, -3.2
 PASS  west6 shuts on the parked car: open 0.0
-06-g-car-in-it: draws 2915, triangles 2374893
-PASS  west6 backed out: 0 bumps, at -3.9, 7.0
+06-g-car-in-it: draws 3427, triangles 2768078
+PASS  west6 backed out: 0 bumps, at -3.9, 7.2
 PASS  west6 works once it's yours: open 1.0
 PASS  west6 stays shut while guests have it: open 0.0
-PASS  west7 Joshua Ridge House has its garage: 1 doors, 6.1 m wide, longest step 2.4 ms (step 9 of 16)
-07-a-shut: draws 2009, triangles 1269370
+PASS  west7 Joshua Ridge House has its garage: 1 doors, 6.1 m wide, longest step 4.5 ms (step 9 of 17)
+07-a-shut: draws 2190, triangles 1383508
 PASS  west7 shut with nobody near: open 0.0
 PASS  west7 goes up as you walk up: open 1.0
 PASS  west7 nothing in the way for a car
-07-b-open: draws 1583, triangles 1162263
+07-b-open: draws 1800, triangles 1284146
 PASS  west7 walked in: -4.7, -3.0
 PASS  west7 comes down after you: open 0.0
-FAIL  west7 drove in: 1 bumps -4.7,-3.5, at -4.7, -3.5
-PASS  west7 out of the car: -3.5, -3.6
+PASS  west7 drove in: 0 bumps, at -4.7, -3.0
+PASS  west7 out of the car: -3.5, -3.0
 PASS  west7 shuts on the parked car: open 0.0
-07-g-car-in-it: draws 1876, triangles 1650731
+07-g-car-in-it: draws 2222, triangles 1830156
 PASS  west7 backed out: 0 bumps, at -4.7, 7.2
 PASS  west7 works once it's yours: open 1.0
 PASS  west7 stays shut while guests have it: open 0.0
-PASS  west8 Poppy Lane House has its garage: 1 doors, 5.8 m wide, longest step 2.2 ms (step 9 of 17)
-08-a-shut: draws 2056, triangles 1377193
+PASS  west8 Poppy Lane House has its garage: 1 doors, 5.8 m wide, longest step 4.7 ms (step 9 of 18)
+08-a-shut: draws 2669, triangles 1802893
 PASS  west8 shut with nobody near: open 0.0
 PASS  west8 goes up as you walk up: open 1.0
 PASS  west8 nothing in the way for a car
-08-b-open: draws 2755, triangles 1958657
+08-b-open: draws 2857, triangles 1909629
 PASS  west8 walked in: 4.2, -3.0
 PASS  west8 comes down after you: open 0.0
-FAIL  west8 drove in: 1 bumps 4.2,-3.6, at 4.2, -3.5
-PASS  west8 out of the car: 5.4, -3.6
+PASS  west8 drove in: 0 bumps, at 4.2, -3.0
+PASS  west8 out of the car: 5.4, -3.0
 PASS  west8 shuts on the parked car: open 0.0
-08-g-car-in-it: draws 2607, triangles 1770180
-PASS  west8 backed out: 0 bumps, at 4.2, 7.2
+08-g-car-in-it: draws 2616, triangles 1857441
+PASS  west8 backed out: 0 bumps, at 4.2, 7.0
 PASS  west8 works once it's yours: open 1.0
 PASS  west8 stays shut while guests have it: open 0.0
-PASS  west9 Cowtown Cottage has its garage: 1 doors, 5.1 m wide, longest step 1.5 ms (step 9 of 17)
-09-a-shut: draws 2246, triangles 1673294
+PASS  west9 Cowtown Cottage has its garage: 1 doors, 5.1 m wide, longest step 1.7 ms (step 9 of 17)
+09-a-shut: draws 2043, triangles 1620206
 PASS  west9 shut with nobody near: open 0.0
 PASS  west9 goes up as you walk up: open 1.0
 PASS  west9 nothing in the way for a car
-09-b-open: draws 1896, triangles 1431924
+09-b-open: draws 2549, triangles 1749439
 PASS  west9 walked in: -3.9, -3.0
 PASS  west9 comes down after you: open 0.0
-FAIL  west9 drove in: 1 bumps -3.9,-3.6, at -3.9, -3.5
-PASS  west9 out of the car: -2.7, -3.6
+PASS  west9 drove in: 0 bumps, at -3.9, -3.1
+PASS  west9 out of the car: -2.7, -3.1
 PASS  west9 shuts on the parked car: open 0.0
-09-g-car-in-it: draws 2461, triangles 1905543
-PASS  west9 backed out: 0 bumps, at -3.9, 7.2
+09-g-car-in-it: draws 2356, triangles 1998897
+PASS  west9 backed out: 0 bumps, at -3.9, 7.1
 PASS  west9 works once it's yours: open 1.0
 PASS  west9 stays shut while guests have it: open 0.0
-PASS  west10 Turtle Creek Farmhouse has its garage: 1 doors, 5.9 m wide, longest step 1.7 ms (step 9 of 16)
-10-a-shut: draws 1046, triangles 872808
+PASS  west10 Turtle Creek Farmhouse has its garage: 1 doors, 5.9 m wide, longest step 1.8 ms (step 9 of 16)
+10-a-shut: draws 1329, triangles 1099263
 PASS  west10 shut with nobody near: open 0.0
 PASS  west10 goes up as you walk up: open 1.0
 PASS  west10 nothing in the way for a car
-10-b-open: draws 1165, triangles 1033116
+10-b-open: draws 1313, triangles 1173642
 PASS  west10 walked in: -4.4, -3.0
 PASS  west10 comes down after you: open 0.0
 PASS  west10 drove in: 0 bumps, at -4.4, -3.0
-PASS  west10 out of the car: -3.2, -3.3
+PASS  west10 out of the car: -3.2, -3.0
 PASS  west10 shuts on the parked car: open 0.0
-10-g-car-in-it: draws 1501, triangles 1436976
-PASS  west10 backed out: 0 bumps, at -4.4, 7.1
+10-g-car-in-it: draws 1422, triangles 1364228
+PASS  west10 backed out: 0 bumps, at -4.4, 7.0
 PASS  west10 works once it's yours: open 1.0
 PASS  west10 stays shut while guests have it: open 0.0
-PASS  west11 Swiss Avenue House has its garage: 1 doors, 6.2 m wide, longest step 2.1 ms (step 9 of 17)
-11-a-shut: draws 892, triangles 784846
+PASS  west11 Swiss Avenue House has its garage: 1 doors, 6.2 m wide, longest step 1.8 ms (step 9 of 17)
+11-a-shut: draws 693, triangles 665617
 PASS  west11 shut with nobody near: open 0.0
 PASS  west11 goes up as you walk up: open 1.0
 PASS  west11 nothing in the way for a car
-11-b-open: draws 614, triangles 661258
+11-b-open: draws 1030, triangles 962797
 PASS  west11 walked in: 4.7, -3.0
 PASS  west11 comes down after you: open 0.0
-PASS  west11 drove in: 0 bumps, at 4.7, -2.9
-PASS  west11 out of the car: 6.0, -3.2
+PASS  west11 drove in: 0 bumps, at 4.7, -3.0
+PASS  west11 out of the car: 6.0, -3.0
 PASS  west11 shuts on the parked car: open 0.0
-11-g-car-in-it: draws 899, triangles 1111236
-PASS  west11 backed out: 0 bumps, at 4.7, 7.2
+11-g-car-in-it: draws 1009, triangles 1200416
+PASS  west11 backed out: 0 bumps, at 4.7, 7.1
 PASS  west11 works once it's yours: open 1.0
 PASS  west11 stays shut while guests have it: open 0.0
 PASS  west12 has no garage door on its front
 PASS  west13 has no garage door on its front
-2266 MB held to begin with, 2673 at the end
+2215 MB held to begin with, 2644 at the end
 no errors
