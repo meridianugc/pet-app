@@ -17,7 +17,7 @@ namespace PocketPet
         static readonly SkyCourse[] Courses =
         {
             new SkyCourse { Name = "Boots wet", Icon = "beach-with-umbrella", Sub = "Along the coast, under the gulls", Wide = 8.5f, Pace = 1, Way = () => P3(-240, 22, -780, -150, 14, -850, -40, 10, -900, 80, 22, -935, 200, 44, -915, 318, 24, -910, 430, 12, -885, 530, 46, -930, 480, 104, -1030, 350, 70, -1090, 190, 26, -1065, 30, 10, -1010, -110, 30, -950, -220, 34, -850) },
-            new SkyCourse { Name = "Between the towers", Icon = "cityscape", Sub = "Up one avenue and down the next", Wide = 7, Pace = 0.74f, Way = () => P3(410, 74, -440, 410, 36, -350, 410, 26, -245, 410, 26, -136, 417, 40, -62, 530, 40, -60, 588, 34, -90, 590, 24, -185, 580, 30, -256, 500, 34, -260, 470, 40, -220, 470, 30, -110, 470, 58, -10, 440, 120, 70) },
+            new SkyCourse { Name = "Between the towers", Icon = "cityscape", Sub = "Up one avenue and down the next", Wide = 5.5f, Pace = 0.74f, Way = () => P3(410, 74, -440, 410, 36, -350, 410, 26, -255, 410, 26, -150, 410, 34, -60, 500, 38, -60, 590, 34, -60, 590, 24, -160, 590, 30, -260, 530, 32, -260, 470, 34, -260, 470, 30, -150, 470, 54, -40, 440, 120, 70) },
             new SkyCourse { Name = "Thin air", Icon = "snow-capped-mountain", Sub = "Round Pinecrest, along the ridges", Wide = 9.5f, Pace = 0.94f, Way = () => { var l = new List<Vector3>(); for (int i = 0; i < 14; i++) { float a = (-90 + i * 360f / 14) * Mathf.Deg2Rad; l.Add(new Vector3(-1290 + Mathf.Cos(a) * 330, 26 + i % 3 * 16, 120 + Mathf.Sin(a) * 400)); } return l; } },
             new SkyCourse { Name = "The long way round", Icon = "world-map", Sub = "The whole map in one go", Wide = 14, Pace = 1.14f, Way = () => P3(-280, 60, -760, 60, 80, -800, 380, 110, -620, 660, 130, -400, 819, 60, -180, 819, 50, 160, 1080, 120, 520, 1500, 90, 900, 1728, 40, 1300, 1500, 130, 1700, 900, 150, 1500, 380, 120, 1000, -100, 120, 620, -330, 100, 160, -420, 90, -320, -330, 60, -680) },
         };
@@ -29,7 +29,7 @@ namespace PocketPet
         {
             var c = Courses[i]; if (c.Made != null) return c.Made; var l = c.Way(); for (int j = 0; j < l.Count; j++) { var p = l[j]; float low = FlyFloor(p); foreach (var (x, z) in new[] { (14f, 0f), (-14f, 0f), (0f, 14f), (0f, -14f) }) low = Mathf.Max(low, FlyFloor(p + new Vector3(x, 0, z))); p.y = Mathf.Max(i == 2 ? low + p.y : p.y, low + c.Wide + 3); l[j] = p; }
             for (int pass = 0; pass < 2 * l.Count; pass++) for (int j = 0; j < l.Count; j++) { var p = l[j]; foreach (var q in new[] { l[(j + 1) % l.Count], l[(j + l.Count - 1) % l.Count] }) p.y = Mathf.Max(p.y, q.y - Flat(q - p).magnitude * 0.62f); l[j] = p; }
-            for (int j = 0; j < l.Count; j++) l[j] = OpenAir(l[j], c.Wide + 2, j > 0 ? l[j - 1] : (Vector3?)null); return c.Made = l;
+            for (int j = 0; j < l.Count; j++) l[j] = OpenAir(l[j], c.Wide + 0.5f, j > 0 ? l[j - 1] : (Vector3?)null); return c.Made = l;
         }
 
         /// The nearest place where the whole ring hangs in the open and the way to it from the last one is wide enough to fly.
