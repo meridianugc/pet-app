@@ -12,12 +12,12 @@ namespace PocketPet
 
         void HakoneTick()
         {
-            var land = Abroad.Here; if (land == null || land.Id != "hakone" || !land.Built || land.Root == null) { if (hakoneSteam.Count > 0) { foreach (var s in hakoneSteam.Values) if (s != null) Destroy(s.gameObject); hakoneSteam.Clear(); } return; }
+            var land = Abroad.Here; var vents = land == null ? null : land.Id == "hakone" ? Hakone.Vents : land.Id == "vesuvius" ? Vesuvius.Vents : null; if (vents == null || !land.Built || land.Root == null) { if (hakoneSteam.Count > 0) { foreach (var s in hakoneSteam.Values) if (s != null) Destroy(s.gameObject); hakoneSteam.Clear(); } return; }
             if (Time.time < hakoneNext) return; hakoneNext = Time.time + 0.4f; var me = InCar ? MePos : You.transform.position; bool made = false;
             // Only the ones you could see, one new one at a time.
-            for (int i = 0; i < Hakone.Vents.Count; i++)
+            for (int i = 0; i < vents.Count; i++)
             {
-                var (at, size) = Hakone.Vents[i]; float far = Flat(at - me).magnitude; bool has = hakoneSteam.TryGetValue(i, out var ps) && ps != null;
+                var (at, size) = vents[i]; float far = Flat(at - me).magnitude; bool has = hakoneSteam.TryGetValue(i, out var ps) && ps != null;
                 if (has && far > 210) { Destroy(ps.gameObject); hakoneSteam.Remove(i); }
                 else if (!has && !made && far < 180 && hakoneSteam.Count < 14)
                 {

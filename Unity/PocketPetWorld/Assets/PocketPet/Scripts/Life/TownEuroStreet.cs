@@ -261,7 +261,7 @@ namespace PocketPet
 
         /// The sidewalk round a block (outer: the whole block from curb to curb, measured from the country's middle),
         /// with granite curbs and a gutter, and close up the drains, bollards, benches, bins, planters, bikes and scooters.
-        public static void EuroWalk(Abroad.Land l, Rect outer, float walk, float y, bool north, int seed)
+        public static void EuroWalk(Abroad.Land l, Rect outer, float walk, float y, bool north, int seed, bool bare = false)
         {
             var b = euroOpen; if (b == null) return;
             var world = l.R(outer.xMin, outer.yMin, outer.xMax, outer.yMax); var r = new Rect(world.x - b.At.x, world.y - b.At.z, world.width, world.height); float y0 = y - b.At.y;
@@ -278,6 +278,7 @@ namespace PocketPet
                     k.Quad(gutter, e.P(-0.4f, y0 + 0.018f, 0.45f), e.P(-0.4f, y0 + 0.018f, 0), e.P(e.Wide + 0.4f, y0 + 0.018f, 0), e.P(e.Wide + 0.4f, y0 + 0.018f, 0.45f), Vector2.zero, new Vector2(0, 0.22f), new Vector2(e.Wide / 2, 0.22f), new Vector2(e.Wide / 2, 0));
                 }
             });
+            if (bare) return;       // two thousand years old: no bins, no scooters
             var wr = world;
             b.Props.Add(k =>
             {

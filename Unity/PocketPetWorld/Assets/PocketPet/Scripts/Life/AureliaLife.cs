@@ -20,9 +20,9 @@ namespace PocketPet
         /// Paths the walking locals follow (world points).
         public static readonly List<(Vector3 a, Vector3 b)> Strolls = new List<(Vector3, Vector3)>();
 
-        public static readonly string[] HomeNames = { "Attico Navona", "Casa Oltrefiume", "Villa Limonaia", "Torre Montecielo", "Podere Val d'Oro", "Palazzo sul Canale", "Altana sull'Arno", "Attico di Brera", "Casa Posillipo" };
-        /// The country each one stands in: the last three are in cities of their own.
-        public static string HomeLand(int i) => i == 6 ? "florence" : i == 7 ? "milan" : i == 8 ? "naples" : "italy";
+        public static readonly string[] HomeNames = { "Attico Navona", "Casa Oltrefiume", "Villa Limonaia", "Torre Montecielo", "Podere Val d'Oro", "Palazzo sul Canale", "Altana sull'Arno", "Attico di Brera", "Casa Posillipo", "Masseria del Vesuvio" };
+        /// The country each one stands in: the last four are in cities of their own.
+        public static string HomeLand(int i) => i == 6 ? "florence" : i == 7 ? "milan" : i == 8 ? "naples" : i == 9 ? "vesuvius" : "italy";
         public static readonly string[] HomeAbout =
         {
             "A top-floor apartment over the Rotonda with a roof terrace of lemon trees and a view of every dome in Rome.",
@@ -34,8 +34,9 @@ namespace PocketPet
             "The top floors of a palace by the Arno: frescoed ceilings, a wooden loggia on the roof and the great dome in every window.",
             "A penthouse in Brera with a garden on the roof, pale oak floors, and the spires of the cathedral over the chimneys.",
             "A house above the bay with majolica floors and a wide terrace, Vesuvius across the water and the fishing boats below.",
+            "A farmhouse among lemon trees and vines, with a long pool and the whole volcano in the kitchen window.",
         };
-        public static readonly int[] HomePrice = { 680000, 420000, 1250000, 560000, 890000, 1600000, 980000, 1350000, 740000 };
+        public static readonly int[] HomePrice = { 680000, 420000, 1250000, 560000, 890000, 1600000, 980000, 1350000, 740000, 860000 };
 
         static void LifeSpots()
         {

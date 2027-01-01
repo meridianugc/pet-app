@@ -28,6 +28,7 @@ namespace PocketPet
             City("Florence", "Firenze Santa Maria Novella", "FIRENZE S.M.N.", "florence", "Italy", 11.25f, 43.78f);
             City("Milan", "Milano Centrale", "MILANO CENTRALE", "milan", "Italy", 9.20f, 45.48f);
             City("Naples", "Napoli Centrale", "NAPOLI CENTRALE", "naples", "Italy", 14.27f, 40.85f);
+            City("Pompeii", "Pompei Scavi", "POMPEI SCAVI", "vesuvius", "Italy", 14.50f, 40.75f);
             City("Stockholm", "Stockholm Centralen", "STOCKHOLM C", "sweden", "Sweden", 18.06f, 59.33f);
             City("Gothenburg", "Göteborg Central", "GÖTEBORG C", "gothenburg", "Sweden", 11.97f, 57.71f);
             City("Malmö", "Malmö Central", "MALMÖ C", "malmo", "Sweden", 13.00f, 55.61f);
@@ -109,6 +110,7 @@ namespace PocketPet
             Run("Rome", "Naples", 70, 36, "hills", "coast");
             Run("Florence", "Milan", 100, 42, "peaks", "plain");
             Run("Florence", "Venice", 125, 44, "peaks", "plain");
+            Run("Naples", "Pompeii", 36, 4, "coast");      // the little gray train round the mountain
             Run("Florence", "Naples", 177, 58, "hills", "coast");
             Run("Milan", "Venice", 138, 39, "plain");
             Run("Milan", "Naples", 270, 79, "plain", "hills", "coast");
