@@ -626,10 +626,10 @@ namespace PocketPet
                     return true;
                 }
                 if (Go(next + dir * Ahead)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
-                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; if (on.sqrMagnitude > 1e-8f) return on;
+                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; if (on.sqrMagnitude > step.sqrMagnitude * 0.12f) return on;
                 // Caught on the end of a rail or the edge of a door with open floor right beside it: round it.
                 var aside = new Vector3(dir.z, 0, -dir.x); for (float off = 0.08f; off < 0.25f; off += 0.08f) for (int e = -1; e < 2; e += 2) { var by = aside * (e * off); if (Go(at + by) && Line(at + by, at + by + dir * 0.3f)) return aside * (e * Mathf.Min(step.magnitude, off)); }
-                return Vector3.zero;
+                return on;
             }
             // Onto a gangway from a naval pier.
             if (inGrid && Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine) return step;
