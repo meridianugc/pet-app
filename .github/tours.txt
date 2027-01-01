@@ -1,9 +1,9 @@
-westlots
-westlamore
-westvalley
-westlook
-westcity
-weststeps
-westmem
-roadcheck
-# [alongside] Joined build: weights, steps, memory, what the buildings hide
+weststudio
+wallscanwest
+wallscanwest1
+wallscanwest2
+wallscanwest3
+wallscanwest8
+wallscan
+westclosed
+# [alongside] Joined build: unseen blocks, map edge, studio gate
