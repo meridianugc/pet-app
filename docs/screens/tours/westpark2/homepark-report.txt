@@ -1,142 +1,138 @@
-45 garages, longest step 13.1 ms (Garage 196 step 5), memory 2251 before and 2262 MB after putting up and taking down every one
+45 garages, longest step 22.7 ms (Garage 217 step 6), memory 2221 before and 2238 MB after putting up and taking down every one
 189 Cowtown Cottage garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west9: draws 1707, triangles 1486958, 2427 MB held
+1560-west9: draws 1659, triangles 1460910, 2428 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 189 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west9 ride Garage to Home took 8.9 s
+ok    west9 ride Garage to Home took 8.7 s
 ok    up in Cowtown Cottage
-ok    west9 ride Home to Garage took 6.0 s
+ok    west9 ride Home to Garage took 11.1 s
 ok    back at the cars
-ok    west9 ride Garage to Vault took 4.4 s
+ok    west9 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    west9 ride Vault to Garage took 5.3 s
+ok    west9 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 190 Turtle Creek Farmhouse garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west10: draws 492, triangles 334020, 2333 MB held
-  STUCK at (0.00, -1.50) going to (0, 8)
-WRONG drove in, 0 bumps
+1560-west10: draws 1000, triangles 669599, 2289 MB held
+ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 190 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west10 ride Garage to Home took 7.8 s
+ok    west10 ride Garage to Home took 8.7 s
 ok    up in Turtle Creek Farmhouse
-ok    west10 ride Home to Garage took 5.6 s
+ok    west10 ride Home to Garage took 11.3 s
 ok    back at the cars
-ok    west10 ride Garage to Vault took 0.0 s
-WRONG in the vault
-ok    west10 ride Vault to Garage took 5.3 s
+ok    west10 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west10 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 191 Swiss Avenue House garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west11: draws 52, triangles 2440, 2467 MB held
-  STUCK at (0.00, -1.50) going to (0, 8)
-WRONG drove in, 0 bumps
+1560-west11: draws 728, triangles 737082, 2467 MB held
+ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 191 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west11 ride Garage to Home took 7.8 s
+ok    west11 ride Garage to Home took 8.7 s
 ok    up in Swiss Avenue House
-ok    west11 ride Home to Garage took 5.7 s
+ok    west11 ride Home to Garage took 11.2 s
 ok    back at the cars
-ok    west11 ride Garage to Vault took 0.0 s
-WRONG in the vault
-ok    west11 ride Vault to Garage took 5.3 s
+ok    west11 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west11 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 192 Yampa River Cabin garage, ground over the hall -0.2 to -0.2
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west12: draws 52, triangles 2462, 2354 MB held
-  STUCK at (0.00, -1.50) going to (0, 8)
-WRONG drove in, 0 bumps
+1560-west12: draws 463, triangles 454733, 2415 MB held
+ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 192 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west12 ride Garage to Home took 7.8 s
+ok    west12 ride Garage to Home took 8.7 s
 ok    up in Yampa River Cabin
-ok    west12 ride Home to Garage took 10.9 s
+ok    west12 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    west12 ride Garage to Vault took 5.9 s
+ok    west12 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    west12 ride Vault to Garage took 5.1 s
+ok    west12 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 193 Ten Mile Lodge garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west13: draws 1964, triangles 1232391, 2538 MB held
+1560-west13: draws 1797, triangles 1095380, 2479 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 193 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west13 ride Garage to Home took 8.8 s
+ok    west13 ride Garage to Home took 8.7 s
 ok    up in Ten Mile Lodge
-ok    west13 ride Home to Garage took 10.8 s
+ok    west13 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    west13 ride Garage to Vault took 5.8 s
+ok    west13 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    west13 ride Vault to Garage took 5.1 s
+ok    west13 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 194 Dixie Canyon House garage, ground over the hall 0.0 to 0.1
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west14: draws 1030, triangles 1193873, 2418 MB held
+1560-west14: draws 1337, triangles 1360412, 2417 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 194 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west14 ride Garage to Home took 8.9 s
+ok    west14 ride Garage to Home took 8.7 s
 ok    up in Dixie Canyon House
-ok    west14 ride Home to Garage took 5.5 s
+ok    west14 ride Home to Garage took 11.2 s
 ok    back at the cars
-ok    west14 ride Garage to Vault took 0.0 s
-WRONG in the vault
-ok    west14 ride Vault to Garage took 5.3 s
+ok    west14 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west14 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 195 Kester Ranch House garage, ground over the hall 0.0 to 0.4
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west15: draws 52, triangles 2420, 2464 MB held
-  STUCK at (0.00, -1.50) going to (0, 8)
-WRONG drove in, 0 bumps
+1560-west15: draws 1333, triangles 965047, 2445 MB held
+ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 195 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west15 ride Garage to Home took 7.9 s
+ok    west15 ride Garage to Home took 8.7 s
 ok    up in Kester Ranch House
-ok    west15 ride Home to Garage took 10.8 s
+ok    west15 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    west15 ride Garage to Vault took 5.9 s
+ok    west15 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    west15 ride Vault to Garage took 4.9 s
+ok    west15 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 196 Riverside Cottage garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-west16: draws 1695, triangles 1772544, 2547 MB held
+1560-west16: draws 1071, triangles 1222482, 2468 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 196 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    west16 ride Garage to Home took 8.5 s
+ok    west16 ride Garage to Home took 8.7 s
 ok    up in Riverside Cottage
-ok    west16 ride Home to Garage took 5.7 s
+ok    west16 ride Home to Garage took 11.1 s
 ok    back at the cars
-ok    west16 ride Garage to Vault took 0.0 s
-WRONG in the vault
-ok    west16 ride Vault to Garage took 5.3 s
+ok    west16 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west16 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
-8 WRONG
+ALL OK
