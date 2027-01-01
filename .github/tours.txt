@@ -1,9 +1,2 @@
-weststudio
-wallscanwest
-wallscanwest1
-wallscanwest2
-wallscanwest3
-wallscanwest8
-wallscan
-westclosed
-# [alongside] Joined build: unseen blocks, map edge, studio gate
+roadcheck
+# [alongside] Road check round the new hut
