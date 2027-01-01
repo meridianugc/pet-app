@@ -256,9 +256,10 @@ def make(rig, one, two):
     C['aim'] = idle(rig, .045, STAND, 8)
     C['aimf'] = gait(rig, (0, -1), .06, .8, 1.7, ((.1, 0), (-.1, 0)), .085, 10); C['aimb'] = gait(rig, (0, 1), .06, .8, 1.5, ((.11, 0), (-.11, 0)), .07, 9)
     C['aiml'] = gait(rig, (1, 0), .065, .66, 1.35, ((.2, -.09), (-.2, .1)), .06, 9); C['aimr'] = gait(rig, (-1, 0), .065, .66, 1.35, ((.2, -.09), (-.2, .1)), .06, 9)
-    C['low'] = clip(rig, one, 'Crouch_Idle_Loop', bent, after=aimed); C['lowf'] = clip(rig, one, 'Crouch_Fwd_Loop', bent, speed=1.35, after=aimed)
-    C['lowb'] = [p.copy() for p in reversed(C['lowf'])]
-    C['lowl'] = gait(rig, (1, 0), .42, .74, 1.0, ((.22, -.16), (-.22, .17)), .05, 20, 26, .015, .01); C['lowr'] = gait(rig, (-1, 0), .42, .74, 1.0, ((.22, -.16), (-.22, .17)), .05, 20, 26, .015, .01)
+    C['low'] = clip(rig, one, 'Crouch_Idle_Loop', bent, after=aimed)
+    C['lowf'] = gait(rig, (0, -1), .5, .8, 1.5, ((.12, 0), (-.12, 0)), .07, 24, 14, .015, .012)
+    C['lowb'] = gait(rig, (0, 1), .5, .8, 1.3, ((.13, 0), (-.13, 0)), .06, 22, 18, .015, .012)
+    C['lowl'] = gait(rig, (1, 0), .48, .74, 1.0, ((.22, -.16), (-.22, .17)), .05, 20, 26, .015, .01); C['lowr'] = gait(rig, (-1, 0), .48, .74, 1.0, ((.22, -.16), (-.22, .17)), .05, 20, 26, .015, .01)
     C['kneel'] = kneel(rig)
     C['sprint'] = clip(rig, one, 'Sprint_Loop', after=ready)
     C['slide'] = clip(rig, two, 'Slide_Start') + clip(rig, two, 'Slide_Loop', end=12)[1:]; C['slideup'] = clip(rig, two, 'Slide_Exit')

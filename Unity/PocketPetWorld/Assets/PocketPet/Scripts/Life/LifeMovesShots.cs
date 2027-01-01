@@ -76,7 +76,7 @@ namespace PocketPet
                     for (int i = 0; i < feet.Count; i++)
                     {
                         float h = feet[i].position.y - cast[i / 2].a.transform.position.y; floor = Mathf.Min(floor, h);
-                        if (t > 0.6f && speed > 0 && h < 0.105f && was[i] != Vector3.zero) { slid += Flat(feet[i].position - was[i]).magnitude; time += dt; }
+                        float other = feet[i ^ 1].position.y - cast[i / 2].a.transform.position.y; if (t > 0.6f && speed > 0 && h < 0.105f && h < other && was[i] != Vector3.zero) { slid += Flat(feet[i].position - was[i]).magnitude; time += dt; }
                         was[i] = feet[i].position;
                     }
                     Frame(); if (!shot && t > secs * 0.6f) { shot = true; yield return Still(name); }
@@ -91,15 +91,23 @@ namespace PocketPet
             yield return Go("3305-crouch", Vector3.zero, 0, 1, 0, 1.5f); Check("a crouch is really low", Bone(cast[0].a, "Head").position.y < tall - 0.42f, (tall - Bone(cast[0].a, "Head").position.y).ToString("0.00") + " m lower");
             yield return Go("3306-crouch-forward", Vector3.forward, 1.5f, 1, 0, 2); yield return Go("3307-crouch-left", Vector3.left, 1.1f, 1, 0, 2); yield return Go("3308-crouch-right", Vector3.right, 1.1f, 1, 0, 2);
             yield return Go("3309-kneel", Vector3.zero, 0, 0.85f, 1, 1.6f); yield return Go("3310-run", Vector3.forward, 3.8f, 0, 0, 1.4f);
+            // Close up, for the hits and for how a pistol sits in the hands.
+            void Near() { var mid = (cast[0].a.transform.position + cast[1].a.transform.position) / 2; Look(mid + new Vector3(-3.7f, 1.3f, -2.3f), mid + Vector3.up * 0.8f, 46); }
+            foreach (var c in cast) c.gun.SetActive(false); var small = new List<GameObject>();
+            foreach (var c in cast) { var g = Arms.Make(Town.transform, 0); var h = g.AddComponent<GunHold>(); h.Hand = c.a.Hand; h.Owner = c.a.transform; h.Raise = 1; small.Add(g); }
+            for (float t = 0; t < 0.8f; t += Time.deltaTime) { Hold(); foreach (var c in cast) c.a.Play("idle", false, true); yield return null; }
+            var hands = cast[0].a.transform.position + Vector3.up * 1.3f; Look(hands + new Vector3(-1.5f, 0.1f, -0.5f), hands, 40); yield return Still("3340-pistol-front"); Look(hands + new Vector3(-0.4f, 0.1f, 1.5f), hands + Vector3.left * 0.25f, 40); yield return Still("3341-pistol-side");
+            foreach (var g in small) Destroy(g); foreach (var c in cast) c.gun.SetActive(true); yield return null;
+            Look(hands + new Vector3(-0.3f, 0.15f, 1.4f), hands + Vector3.left * 0.25f, 40); yield return Still("3342-rifle-side"); Look(hands + new Vector3(-0.3f, 0.15f, -1.4f), hands + Vector3.left * 0.25f, 40); yield return Still("3343-rifle-other-side");
             int n = 3311;
             foreach (var hit in new[] { "hitchest", "hitleft", "hitright", "hithead", "hitleg", "throw" })
             {
                 foreach (var c in cast) c.a.React(hit); float t = 0; bool shot = false;
-                while (t < 1.1f) { t += Time.deltaTime; Hold(); foreach (var c in cast) { GunPose.On(c.a).Crouch = 0; GunPose.On(c.a).Kneel = 0; c.a.Play("idle", false, true); } yield return null; Frame(); if (!shot && t > 0.2f) { shot = true; yield return Still(n++ + "-" + hit); } }
+                while (t < 1.1f) { t += Time.deltaTime; Hold(); Near(); foreach (var c in cast) { GunPose.On(c.a).Crouch = 0; GunPose.On(c.a).Kneel = 0; c.a.Play("idle", false, true); } yield return null; Frame(); if (!shot && t > 0.2f) { shot = true; yield return Still(n++ + "-" + hit); } }
             }
             foreach (var pose in new[] { "drop", "prone", "crawl", "rise", "climb", "knockback", "getup" })
             {
-                foreach (var c in cast) c.a.Play(pose, true); float t = 0; bool shot = false; while (t < 1.2f) { t += Time.deltaTime; Hold(); yield return null; Frame(); if (!shot && t > 0.5f) { shot = true; yield return Still(n++ + "-" + pose); } }
+                foreach (var c in cast) c.a.Play(pose, true); float t = 0; bool shot = false; while (t < 1.2f) { t += Time.deltaTime; Hold(); Near(); yield return null; Frame(); if (!shot && t > 0.5f) { shot = true; yield return Still(n++ + "-" + pose); } }
             }
             foreach (var c in cast) { Destroy(c.gun); Destroy(c.a.gameObject); }
 
@@ -107,18 +115,20 @@ namespace PocketPet
             // Nothing parked for it, and they start as far off as they really do.
             Normal(); You.Place(street, 90); gunOut = true; yield return Play(1); Empty(70);
             for (int i = 0; i < 5; i++) { var at = street + new Vector3(24 + i * 2.2f, 0, (i % 3 - 1) * 3.2f); for (int k = 0; k < 10 && !Town.Walkable(at); k++) at.x += 0.6f; var f = SpawnFoe(0, at, i % 2 == 0 ? rifle : 5, 70, false); f.Raid = false; f.Story = true; f.Hp = 9999; }
-            float open = 0, kneel = 0, behind = 0, moving = 0, all = 0; int frame = 0;
-            for (float t = 0; t < 26; t += Time.deltaTime)
+            float open = 0, kneel = 0, behind = 0, moving = 0, all = 0, pairs = 0, bunched = 0; int frame = 0;
+            for (float t = 0; t < 20; t += Time.deltaTime)
             {
                 Hold(); Save.hp = 100; if (frame % 30 == 15 && foes.Count > 0) { var f = foes[(frame / 30) % foes.Count]; if (f.Active) Struck(f.Body, BodyParts.Part.Chest, f.Pos + Vector3.up * 1.3f); }
                 foreach (var f in foes) if (f.Active) { all += Time.deltaTime; float v = GunPose.On(f.Body).enabled ? f.Body.Going.magnitude : 0; if (f.HasHide && f.Phase > 0) behind += Time.deltaTime; else if (f.OnKnee) kneel += Time.deltaTime; else if (v > 0.4f) moving += Time.deltaTime; else open += Time.deltaTime; }
+                for (int i = 0; i < foes.Count; i++) for (int j = 0; j < i; j++) if (foes[i].Active && foes[j].Active && t > 3) { pairs += Time.deltaTime; if (Flat(foes[i].Pos - foes[j].Pos).magnitude < 0.9f) bunched += Time.deltaTime; }
                 var mid = Vector3.zero; int live = 0; foreach (var f in foes) if (f.Active) { mid += f.Pos; live++; } if (live > 0) mid /= live; else mid = street + Vector3.right * 14;
                 var eye = Vector3.Lerp(You.transform.position, mid, 0.35f) + new Vector3(0, 2.1f, -1.5f); Look(eye, mid + Vector3.up * 0.8f, 40);
-                yield return null; if (t > 4) Frame(); if (frame == 120 || frame == 260 || frame == 420) yield return Still("33" + (30 + frame / 140) + "-street-fight"); frame++;
+                yield return null; if (t > 2) Frame(); if (frame == 120 || frame == 260 || frame == 420) yield return Still("33" + (30 + frame / 140) + "-street-fight"); frame++;
             }
             float P(float x) => all > 0 ? 100 * x / all : 0;
             Note("FIGHT they spend " + P(behind).ToString("0") + "% behind something, " + P(kneel).ToString("0") + "% on a knee, " + P(moving).ToString("0") + "% moving, " + P(open).ToString("0") + "% standing still in the open");
             Check("nobody just stands there", P(open) < 35, P(open).ToString("0") + "%"); Check("they get down", P(behind) + P(kneel) > 25, (P(behind) + P(kneel)).ToString("0") + "%");
+            Check("they keep apart", pairs > 0 && bunched / pairs < 0.06f, (100 * bunched / Mathf.Max(0.01f, pairs)).ToString("0.0") + "% of the time two are on top of each other");
             Normal(); yield return Play(0.3f); yield return Still("3335-your-view"); ClearFoes(); gunOut = false;
 
             // ---------- What people cost ----------
