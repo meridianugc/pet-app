@@ -14,7 +14,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Eye and target in shore metres (West.cs), heights above the ground there unless `up` says above zero.
-        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westcountry" ? CountryViews() : tour == "westlife" ? PlaceViews() : tour == "westcity" ? CityViews() : tour == "westlots" ? LotViews() : tour == "westvalley" || tour == "westlamore" ? ValleyViews(tour) : tour == "westshore" ? ShoreViews() : tour == "westroads" ? WestRoadViews() : tour == "westfive" ? FiveViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour.StartsWith("westmountains") ? MountainViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westcountry" ? CountryViews() : tour == "westlife" ? PlaceViews() : tour == "westheavy" ? Array.FindAll(CityViews(), v => v.Item1.StartsWith("3313")).Concat(Array.FindAll(LotViews(), v => v.Item1.StartsWith("3412") || v.Item1.StartsWith("3423"))).ToArray() : tour == "westcity" ? CityViews() : tour == "westlots" ? LotViews() : tour == "westvalley" || tour == "westlamore" ? ValleyViews(tour) : tour == "westshore" ? ShoreViews() : tour == "westroads" ? WestRoadViews() : tour == "westfive" ? FiveViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour.StartsWith("westmountains") ? MountainViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
         {
             ("1700-pier-arch", 13f, false, V3(3, 1.7f, 74), V3(0, 7, 40), 66f),
             ("1701-ocean-ave", 13f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
@@ -140,15 +140,38 @@ namespace PocketPet
             }
         }
 
-        /// What a heavy view is made of: what's in the picture by name, and what's left when each kind is put out.
+        /// Draws and triangles over four pictures: two slices of the shadows take turns, so one picture alone says too little or too much.
+        static readonly long[] weighed = new long[4];
+        static IEnumerator Weigh4(Unity.Profiling.ProfilerRecorder draws, Unity.Profiling.ProfilerRecorder tris)
+        {
+            long d = 0, t = 0, dm = 0, tm = 0; for (int f = 0; f < 3; f++) yield return null; for (int f = 0; f < 4; f++) { yield return null; d += draws.LastValue; t += tris.LastValue; dm = Math.Max(dm, draws.LastValue); tm = Math.Max(tm, tris.LastValue); }
+            weighed[0] = d / 4; weighed[1] = t / 4; weighed[2] = dm; weighed[3] = tm;
+        }
+
+        /// What a heavy view is made of: what's in the picture by name, and what's left when each kind is put out. Everything stands still meanwhile.
         IEnumerator WestWeigh(Action<string> note, Unity.Profiling.ProfilerRecorder draws, Unity.Profiling.ProfilerRecorder tris)
         {
-            string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, "[0-9(].*", "").Trim(); var kinds = new Dictionary<string, (int n, int parts, List<Renderer> all)>();
-            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) { if (!r.isVisible || r.forceRenderingOff) continue; var t = r.transform; string top = "", mine = Plain(t.parent != null ? t.parent.name : t.name); while (t != null) { if (t.name.StartsWith("LA ") || t.name.StartsWith("City") || t.name.StartsWith("Texas") || t.name.StartsWith("West")) top = Plain(t.name); t = t.parent; } string key = top + " / " + mine; kinds.TryGetValue(key, out var k); k.all ??= new List<Renderer>(); k.all.Add(r); kinds[key] = (k.n + 1, k.parts + r.sharedMaterials.Length, k.all); }
-            var big = new List<KeyValuePair<string, (int n, int parts, List<Renderer> all)>>(kinds); var corners = new Dictionary<string, long>(); foreach (var kv in kinds) { long n = 0; foreach (var r in kv.Value.all) { var m = r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null; if (m != null) for (int q = 0; q < m.subMeshCount; q++) n += m.GetIndexCount(q); } corners[kv.Key] = n; } bool byDraws = draws.LastValue > 4200; big.Sort((a, b) => byDraws ? b.Value.parts.CompareTo(a.Value.parts) : corners[b.Key].CompareTo(corners[a.Key])); long all = draws.LastValue, whole = tris.LastValue; int i = 0;
-            foreach (var k in big) { if (i++ >= 14) break; foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = true; for (int f = 0; f < 3; f++) yield return null; note($"     {k.Key}: {k.Value.n} shapes, {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = false; if (i <= 3) { var top = new List<(long n, Renderer r)>(); foreach (var r in k.Value.all) if (r != null) { var q = r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null; long c = 0; if (q != null) for (int z = 0; z < q.subMeshCount; z++) c += q.GetIndexCount(z) / 3; top.Add((c, r)); } top.Sort((a, b) => b.n.CompareTo(a.n)); string line = ""; for (int z = 0; z < 6 && z < top.Count; z++) { var o = top[z].r.bounds.center; var at = West.S(o.x, o.z); line += $"  {top[z].r.name} {top[z].n / 1000}k at {at.x:0},{at.y:0}"; } note("         biggest:" + line); } } for (int f = 0; f < 3; f++) yield return null;
-            if (QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp) { float was = rp.shadowDistance; rp.shadowDistance = 0.01f; Light sun = RenderSettings.sun; var kept = sun != null ? sun.shadows : LightShadows.None; if (sun != null) sun.shadows = LightShadows.None; for (int f = 0; f < 3; f++) yield return null; note($"     all the shadows: {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); if (sun != null) sun.shadows = kept; rp.shadowDistance = was; for (int f = 0; f < 3; f++) yield return null; }
-            Grove.Off = true; for (int f = 0; f < 3; f++) yield return null; note($"     every tree by itself: {draws.LastValue - all} more draws, {(tris.LastValue - whole) / 1000}k more triangles"); Grove.Off = false; for (int f = 0; f < 3; f++) yield return null; Grove.Gone = true; for (int f = 0; f < 3; f++) yield return null; note($"     all the trees together: {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); Grove.Gone = false; for (int f = 0; f < 3; f++) yield return null;
+            string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, "[0-9(].*", "").Trim(); var kinds = new Dictionary<string, List<Renderer>>(); float pace = Time.timeScale; Time.timeScale = 0;
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.isVisible || r.forceRenderingOff) continue; var t = r.transform; string top = "", mine = Plain(t.parent != null ? t.parent.name : t.name); bool someone = r is SkinnedMeshRenderer, car = false;
+                while (t != null) { if (t.name.StartsWith("bl-")) car = true; if (t.name.StartsWith("LA ") || t.name.StartsWith("City") || t.name.StartsWith("Texas") || t.name.StartsWith("West")) top = Plain(t.name); t = t.parent; }
+                string key = someone ? "people" : car ? "cars" : top + " / " + mine; if (!kinds.TryGetValue(key, out var k)) kinds[key] = k = new List<Renderer>(); k.Add(r);
+            }
+            long Corners(List<Renderer> l) { long n = 0; foreach (var r in l) { var m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null; if (m != null) for (int q = 0; q < m.subMeshCount; q++) n += m.GetIndexCount(q); } return n; }
+            yield return Weigh4(draws, tris); long all = weighed[0], whole = weighed[1]; note($"     over four pictures: {all} draws, {whole / 1000}k triangles; the heaviest {weighed[2]} and {weighed[3] / 1000}k");
+            var big = new List<string>(kinds.Keys); var size = new Dictionary<string, long>(); foreach (var k in big) size[k] = Corners(kinds[k]); big.Sort((a, b) => size[b].CompareTo(size[a]));
+            for (int i = 0; i < 16 && i < big.Count; i++)
+            {
+                var l = kinds[big[i]]; foreach (var r in l) if (r != null) r.forceRenderingOff = true; yield return Weigh4(draws, tris); note($"     {big[i]}: {l.Count} shapes, {all - weighed[0]} draws, {(whole - weighed[1]) / 1000}k triangles"); foreach (var r in l) if (r != null) r.forceRenderingOff = false;
+                if (i > 3) continue; l.RemoveAll(r => r == null); l.Sort((a, b) => Corners(new List<Renderer> { b }).CompareTo(Corners(new List<Renderer> { a }))); string line = ""; for (int z = 0; z < 6 && z < l.Count; z++) { var o = l[z].bounds.center; var at = West.S(o.x, o.z); line += $"  {l[z].name} {Corners(new List<Renderer> { l[z] }) / 3000}k at {at.x:0},{at.y:0}"; } note("         biggest:" + line);
+            }
+            if (QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)
+            {
+                Light sun = RenderSettings.sun; var kept = sun != null ? sun.shadows : LightShadows.None; if (sun != null) sun.shadows = LightShadows.None; yield return Weigh4(draws, tris); long d0 = weighed[0], t0 = weighed[1]; note($"     all the shadows: {all - d0} draws, {(whole - t0) / 1000}k triangles");
+                Grove.Gone = true; yield return Weigh4(draws, tris); note($"     the trees without their shadows: {d0 - weighed[0]} draws, {(t0 - weighed[1]) / 1000}k triangles"); Grove.Gone = false; if (sun != null) sun.shadows = kept;
+            }
+            Grove.Gone = true; yield return Weigh4(draws, tris); note($"     all the trees together: {all - weighed[0]} draws, {(whole - weighed[1]) / 1000}k triangles"); Grove.Gone = false; note("     trees: " + Grove.Tally()); yield return Weigh4(draws, tris); note($"     and whole again: {weighed[0]} draws, {weighed[1] / 1000}k triangles"); Time.timeScale = pace;
         }
 
         /// The same picture twice, with and without what the buildings hide: it has to be the same picture.
@@ -188,9 +211,9 @@ namespace PocketPet
                 for (int i = 0; i < 40; i++) yield return null;
                 yield return snap(v.name, 3f);
                 if (OnlyShots == "westlook" || OnlyShots == "westla" || OnlyShots == "westvillage") note(HidRight());
-                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 2850000) yield return WestWeigh(note, draws, tris);
+                yield return Weigh4(draws, tris); note($"{v.name}: draws {weighed[2]}, triangles {weighed[3]}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (weighed[2] > 4200 || weighed[3] > 2850000 || OnlyShots == "westheavy") yield return WestWeigh(note, draws, tris);
             }
-            if (OnlyShots == "westroads" || OnlyShots == "westcountry" || OnlyShots == "westshore" || OnlyShots == "westlife" || OnlyShots == "westcity" || OnlyShots == "westlots" || OnlyShots == "westvalley" || OnlyShots == "westlamore") { Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots == "westheavy" || OnlyShots == "westroads" || OnlyShots == "westcountry" || OnlyShots == "westshore" || OnlyShots == "westlife" || OnlyShots == "westcity" || OnlyShots == "westlots" || OnlyShots == "westvalley" || OnlyShots == "westlamore") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots == "westfreeways" || OnlyShots == "westfive") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots.StartsWith("westdesert") || OnlyShots.StartsWith("westtexas") || OnlyShots.StartsWith("westmountains")) { if (OnlyShots.StartsWith("westtexas")) TexasChecks(Walk, note); else if (OnlyShots.StartsWith("westmountains")) MountainChecks(Walk, note); else DesertChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots.StartsWith("westla")) { LaChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }

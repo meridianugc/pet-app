@@ -26,6 +26,9 @@ namespace PocketPet
         {
             Finish();
             var r = go.GetComponentsInChildren<MeshRenderer>(true);
+            // Trees that are drawn all together (Grove.cs) look after themselves: shown again here, they'd be drawn twice.
+            var groves = go.GetComponentsInChildren<Grove>(true);
+            if (groves.Length > 0) { var theirs = new HashSet<MeshRenderer>(); foreach (var g in groves) theirs.UnionWith(g.GetComponentsInChildren<MeshRenderer>(true)); r = System.Array.FindAll(r, x => !theirs.Contains(x)); }
             bool any = false; Bounds b = default;
             foreach (var x in r)
             {
