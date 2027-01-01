@@ -10,7 +10,7 @@ ok    customs takes what has no papers
 ok    the trains stand
 ok    she's on track 2 in Rome
 ok    the other train is the usual one
-2.60 GB with her
+2.63 GB with her
 ok    aboard
 ok    you can walk her from end to end
 ok    into sleeping room 1
@@ -30,7 +30,7 @@ ok    Sleeper Two done up, still standing in it
 ok    and paid for
 ok    Your Own Car done up, still standing in it
 ok    and paid for
-2.46 GB with all five done, 204 shapes
+2.48 GB with all five done, 204 shapes
 ok    guests in every finished car: 12
 ok    2800-salon: aboard
 ok    2801-salon-piano: aboard
@@ -48,5 +48,5 @@ ok    woke up in Venice
 ok    slept well
 ok    the guests paid $74,000
 ok    up again
-2.34 GB used at the end
+2.37 GB used at the end
 PASS
