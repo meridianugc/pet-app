@@ -22,15 +22,17 @@ namespace PocketPet
             // Which of our lines the engine was in when it complained about a shape's size.
             Application.logMessageReceived += (msg, trace, type) => { if (msg.Contains("abnormal mesh")) { var at = new System.Diagnostics.StackTrace().ToString().Split('\n'); Note("ABNORMAL while '" + MeshPack.Step + "' " + string.Join(" < ", at.Where(l => l.Contains("PocketPet")).Skip(1).Take(5).Select(l => l.Trim()))); } };
             using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count"); using var corners = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Vertices Count"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
-            foreach (var (name, at, yaw) in new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Showroom street", new Vector3(-190, 0, 375), 0f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f), ("Highway west", new Vector3(-546, 3.5f, 403), 270f), ("Pinecrest road", new Vector3(-1057, 0, 117), 180f), ("Pinecrest street", new Vector3(-1096, 0, 158), 90f), ("Airport road", new Vector3(119, 0, 646), 180f), ("Airport road north", new Vector3(119, 0, 646), 0f), ("Raised highway", new Vector3(-673, 16.5f, -26), 90f) })
+            // "homecosts": only the streets round home where the phone was slowest on Jan 1 (24 to 30 a second, up to 29 ms of corners), from behind the wheel.
+            bool home = OnlyShots == "homecosts"; var slow = new[] { ("Lane east", new Vector3(123, 0, -12), 270f), ("Lane east out", new Vector3(123, 0, -12), 90f), ("Street north", new Vector3(99, 0, 152), 180f), ("Street north up", new Vector3(99, 0, 152), 0f), ("Lane west", new Vector3(-66, 0, 13), 90f), ("North west", new Vector3(-149, 0, 254), 180f), ("North west up", new Vector3(-149, 0, 254), 0f), ("Calm road", new Vector3(-306, 0, 534), 180f) };
+            foreach (var (name, at, yaw) in home ? slow : new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Showroom street", new Vector3(-190, 0, 375), 0f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f), ("Highway west", new Vector3(-546, 3.5f, 403), 270f), ("Pinecrest road", new Vector3(-1057, 0, 117), 180f), ("Pinecrest street", new Vector3(-1096, 0, 158), 90f), ("Airport road", new Vector3(119, 0, 646), 180f), ("Airport road north", new Vector3(119, 0, 646), 0f), ("Raised highway", new Vector3(-673, 16.5f, -26), 90f) })
             {
                 Save.minute = 14 * 60; You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap();
                 for (int i = 0; i < 90; i++) yield return null;
-                yield return snap("190" + n++ + "-" + name.ToLowerInvariant().Replace(' ', '-'), 1f);
+                yield return snap((home ? "195" : "190") + n++ + "-" + name.ToLowerInvariant().Replace(' ', '-'), 1f);
                 yield return null; long all = tris.LastValue, calls = draws.LastValue;
                 var was = PocketPet.Lighting.Sun.shadows; PocketPet.Lighting.Sun.shadows = LightShadows.None; for (int i = 0; i < 6; i++) yield return null; long noShadow = tris.LastValue, fewer = draws.LastValue; PocketPet.Lighting.Sun.shadows = was;
-                float fine = QualitySettings.meshLodThreshold; QualitySettings.meshLodThreshold = 0.0001f; for (int i = 0; i < 6; i++) yield return null; long full = tris.LastValue; yield return snap("191" + (n - 1) + "-" + name.ToLowerInvariant().Replace(' ', '-') + "-every-triangle", 0.3f); QualitySettings.meshLodThreshold = fine;
-                var sizes = new StringBuilder(); foreach (float k in new[] { 1f, 1.33f, 1.54f }) { QualitySettings.meshLodThreshold = k; for (int i = 0; i < 6; i++) yield return null; sizes.Append($" {k}: {tris.LastValue / 1000}k and {corners.LastValue / 1000}k corners;"); if (k != 1.33f) yield return snap("193" + (n - 1) + "-" + name.ToLowerInvariant().Replace(' ', '-') + "-parts-under-" + (k == 1 ? "a" : "b"), 0.3f); } QualitySettings.meshLodThreshold = fine; Note("    leaving parts out at" + sizes);
+                float fine = QualitySettings.meshLodThreshold; QualitySettings.meshLodThreshold = 0.0001f; for (int i = 0; i < 6; i++) yield return null; long full = tris.LastValue; if (!home) yield return snap("191" + (n - 1) + "-" + name.ToLowerInvariant().Replace(' ', '-') + "-every-triangle", 0.3f); QualitySettings.meshLodThreshold = fine;
+                var sizes = new StringBuilder(); foreach (float k in new[] { 1f, 1.33f, 1.54f }) { QualitySettings.meshLodThreshold = k; for (int i = 0; i < 6; i++) yield return null; sizes.Append($" {k}: {tris.LastValue / 1000}k and {corners.LastValue / 1000}k corners;"); if (k != 1.33f && !home) yield return snap("193" + (n - 1) + "-" + name.ToLowerInvariant().Replace(' ', '-') + "-parts-under-" + (k == 1 ? "a" : "b"), 0.3f); } QualitySettings.meshLodThreshold = fine; Note("    leaving parts out at" + sizes);
                 Note($"=== {name}: {full / 1000}k with every model in full; {all / 1000}k triangles in {calls} draws, {noShadow / 1000}k in {fewer} without shadows");
                 var cam = Rig.Cam; var planes = GeometryUtility.CalculateFrustumPlanes(cam); var eye = cam.transform.position; var reach = cam.layerCullDistances; var by = new Dictionary<string, CostRow>(); var rings = new SortedDictionary<int, CostRow>();
                 float dotsPerRad = 2622f * 0.75f / (2 * Mathf.Atan(Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2) * cam.aspect));
@@ -65,11 +67,11 @@ namespace PocketPet
                     if (!cast.TryGetValue(path, out var w)) cast[path] = w = new CostRow(); w.Tris += t; w.Things++; w.Near = Mathf.Min(w.Near, d); w.Far = Mathf.Max(w.Far, d);
                 }
                 Note($"  throwing shadows: {cast.Values.Sum(x => x.Tris) / 1000}k triangles");
-                foreach (var o in cast.OrderByDescending(x => x.Value.Tris).Take(16)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m: {o.Key}");
+                foreach (var o in cast.OrderByDescending(x => x.Value.Tris).Take(home ? 30 : 16)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m: {o.Key}");
                 yield return null;
             }
             // Mochi's coat from closer and farther off, thinned and in full: they must look the same.
-            if (Mochi != null)
+            if (Mochi != null && !home)
             {
                 You.ResetAll(); You.Place(new Vector3(14, 0, -6), 180); Mochi.enabled = false;
                 var dog = Mochi.transform; dog.SetParent(null); dog.SetPositionAndRotation(new Vector3(16, 0, -9), Quaternion.Euler(0, 60, 0));
