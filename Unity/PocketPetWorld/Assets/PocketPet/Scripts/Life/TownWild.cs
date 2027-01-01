@@ -129,7 +129,7 @@ namespace PocketPet
             var piles = new Dictionary<(Material, int, int), List<CombineInstance>>(); var done = new List<GameObject>();
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
             {
-                if (!Flat.Contains(r.name) || r.transform.childCount > 0 || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || (!f.sharedMesh.isReadable && !Shapes.IsBox(f.sharedMesh)) || f.sharedMesh.subMeshCount != 1) continue;
+                if (!Flat.Contains(r.name) || r.transform.childCount > 0 || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || (!KitLater.Readable(f.sharedMesh) && !Shapes.IsBox(f.sharedMesh)) || f.sharedMesh.subMeshCount != 1) continue;
                 var up = r.transform.parent; bool ours = false;        // blocks that come and go keep their own
                 while (up != null) { if (up == root) { ours = true; break; } if (up.name.EndsWith("near", System.StringComparison.OrdinalIgnoreCase)) break; up = up.parent; }
                 if (!ours) continue;
