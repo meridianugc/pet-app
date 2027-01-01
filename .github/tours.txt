@@ -1,5 +1,3 @@
-weststeps
-wallscanwest4
-wallscanwest5
-westinside
-# [alongside] New insides: steps, unseen blocks
+westlamore
+westshore
+# [alongside] Roofs from below
