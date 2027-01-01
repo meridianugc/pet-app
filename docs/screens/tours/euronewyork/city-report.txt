@@ -1,4 +1,4 @@
-New York built in 122.2 s, longest frame 1964 ms, 2.21 GB used, 734 MB reserved
+New York built in 133.4 s, longest frame 2371 ms, 2.26 GB used, 687 MB reserved
     48 of 48 doors, counters and map spots can be reached
     spot Battery Park: -140,-392
     spot One World: -262,-296
@@ -54,13 +54,13 @@ ok    the cards are out
 ok    the lady pays
 ok    the ball came down (minute 0, 30 m off)
 ok    Washington Square is open at 23.5
-ok    Washington Square: 18 people after 18 s, 3 lights
+ok    Washington Square: 18 people after 17 s, 3 lights
 ok    Washington Square: you move to the beat
-ok    Washington Square: nobody has grown (1.63 m to the head)
+ok    Washington Square: nobody has grown (1.62 m to the head)
 ok    Coney Island boardwalk is open at 23.5
-ok    Coney Island boardwalk: 22 people after 21 s, 3 lights
+ok    Coney Island boardwalk: 22 people after 22 s, 3 lights
 ok    Coney Island boardwalk: you move to the beat
-ok    Coney Island boardwalk: nobody has grown (1.64 m to the head)
+ok    Coney Island boardwalk: nobody has grown (1.63 m to the head)
 ok    the party stays behind
-2.40 GB used, 818 MB reserved at the end, worst street step 3030 ms
+2.17 GB used, 803 MB reserved at the end, worst street step 2980 ms
 PASS

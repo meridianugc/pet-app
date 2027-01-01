@@ -35,7 +35,7 @@ namespace PocketPet
             for (int up = 1; up >= 0; up--)
             {
                 float t = 0, off = 0; bool rode = false, half = false; rackCar.Armed = true; Go(rackCar, You.transform.position, rackCar.At(rackCar.Y), false); while (t < 200) { t += Time.deltaTime; rode |= rackCar.Riding; if (rackCar.Riding) off = Mathf.Max(off, Flat(You.transform.position - rackCar.Cab.position).magnitude); if (rode && !half && up == 1 && rackCar.Y > Zermatt.RackLen * 0.45f) { half = true; yield return snap("2070-in-the-car", 0.1f); } if (rode && !rackCar.Riding && rackCar.Glide < 0) break; yield return null; }
-                var p = You.transform.position; test($"rack railway {(up == 1 ? "up" : "down")} to {p.y:0} m in {t:0} s, never more than {off:0.0} m from the middle", rode && off < 1.6f && Mathf.Abs(p.y - (up == 1 ? T : 0)) < 0.4f && Town.Walkable(p)); if (up == 1) yield return snap("2071-top", 1);
+                var p = You.transform.position; if (Rooftops.On == null && Mathf.Abs(p.y) < 0.05f) p.y = Abroad.Feet; test($"rack railway {(up == 1 ? "up" : "down")} to {p.y:0} m in {t:0} s, never more than {off:0.0} m from the middle", rode && off < 1.6f && Mathf.Abs(p.y - (up == 1 ? T : 0)) < 0.4f && Town.Walkable(p)); if (up == 1) yield return snap("2071-top", 1);
             }
             Save.skiGearDay = Save.day; for (int i = 0; i < 2; i++)
             {

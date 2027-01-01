@@ -1,5 +1,5 @@
-Milan built in 31.2 s, longest frame 526 ms, 2.01 GB used, 682 MB reserved
-    15 of 15 doors, counters and map spots can be reached
+Milan built in 42.3 s, longest frame 1757 ms, 2.12 GB used, 659 MB reserved
+    16 of 16 doors, counters and map spots can be reached
     spot Duomo di Milano: -120,-106
     spot Galleria Vittorio Emanuele II: -48,-20
     spot Teatro alla Scala: -48,80
@@ -9,5 +9,5 @@ Milan built in 31.2 s, longest frame 526 ms, 2.01 GB used, 682 MB reserved
     spot Milano Centrale: 160,212
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.24 GB used, 754 MB reserved at the end, worst street step 948 ms
+2.27 GB used, 778 MB reserved at the end, worst street step 981 ms
 PASS

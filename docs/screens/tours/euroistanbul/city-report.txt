@@ -1,4 +1,4 @@
-Istanbul built in 167.1 s, longest frame 1697 ms, 2.33 GB used, 678 MB reserved
+Istanbul built in 281.8 s, longest frame 2671 ms, 2.34 GB used, 677 MB reserved
     53 of 53 doors, counters and map spots can be reached
     spot Blue Mosque: -77,-249
     spot Hippodrome: -186,-206
@@ -42,7 +42,7 @@ ok    there's room at the tower's edge
 ok    off the tower
 ok    landed in Asia (805, 500 points)
 ok    the roof has room for the chase
-ok    round the roofs in 113 s (gate 12, at (-359.32, 8.05, -260.39), ladder False, on the roof True)
+ok    round the roofs in 113 s (gate 12, at (-359.26, 8.05, -260.27), ladder False, on the roof True)
 ok    the ferry's in
 ok    aboard
 ok    the gulls are here
@@ -54,7 +54,7 @@ ok    ashore on the rock
 ok    2697-off-taksim has a deck
 ok    there's room at the edge
 ok    you jumped
-ok    you came down somewhere you can stand ((-22120.59, 0.00, -33874.20), feet 30.0)
+ok    you came down somewhere you can stand ((-22130.78, 0.00, -33875.70), feet 28.2)
 ok    2698-off-the-mast has a deck
 ok    there's room at the edge
 ok    you jumped
@@ -62,21 +62,21 @@ ok    you came down somewhere you can stand ((-21511.31, 0.00, -34093.70), feet 
 ok    2699-off-galata has a deck
 ok    there's room at the edge
 ok    you jumped
-ok    you came down somewhere you can stand ((-22561.63, 0.00, -34126.30), feet 22.0)
+ok    you came down somewhere you can stand ((-22559.10, 0.00, -34126.30), feet 22.0)
 ok    The Flower Passage is open at 23.5
 ok    The Flower Passage: 26 people after 26 s, 3 lights
 ok    The Flower Passage: you move to the beat
 ok    The Flower Passage: nobody has grown (1.62 m to the head)
 ok    Sahil 34, on the water is open at 23.5
-ok    Sahil 34, on the water: 40 people after 39 s, 3 lights
+ok    Sahil 34, on the water: 40 people after 40 s, 3 lights
 ok    Sahil 34, on the water: you move to the beat
 ok    Sahil 34, on the water: nobody has grown (1.64 m to the head)
 ok    The bar street in Kadıköy is open at 23.5
 ok    The bar street in Kadıköy: 34 people after 34 s, 3 lights
 ok    The bar street in Kadıköy: you move to the beat
-ok    The bar street in Kadıköy: nobody has grown (1.64 m to the head)
+ok    The bar street in Kadıköy: nobody has grown (1.62 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.54 GB used, 908 MB reserved at the end, worst street step 1481 ms
+2.61 GB used, 964 MB reserved at the end, worst street step 1456 ms
 PASS

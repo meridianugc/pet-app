@@ -1,4 +1,4 @@
-Berlin built in 66.6 s, longest frame 1673 ms, 2.24 GB used, 712 MB reserved
+Berlin built in 92.7 s, longest frame 2340 ms, 2.27 GB used, 678 MB reserved
     28 of 28 doors, counters and map spots can be reached
     spot Brandenburger Tor: -575,-40
     spot Reichstag: -676,22
@@ -20,8 +20,9 @@ Berlin built in 66.6 s, longest frame 1673 ms, 2.24 GB used, 712 MB reserved
 ok    Kraftwerk is open at 23.5
 ok    Kraftwerk: 30 people after 29 s, 3 lights
 ok    Kraftwerk: you move to the beat
+ok    Kraftwerk: nobody has grown (1.64 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.28 GB used, 769 MB reserved at the end, worst street step 1003 ms
+2.27 GB used, 764 MB reserved at the end, worst street step 1069 ms
 PASS

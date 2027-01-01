@@ -1,12 +1,12 @@
 ok    trains stand
-2.40 GB used in Rome
+2.43 GB used in Rome
 ok    Rome: the phone finds a train to Florence
 ok    Rome: it comes in
 ok    Rome: aboard
 ok    fare to Florence taken
 into the dark after 38 s
 ok    crossing to Florence
-Rome to Florence: 72 s outside, longest frame 755 ms at 1 s, 166 over 50 ms, 2 frames a second, 2.03 GB
+Rome to Florence: 110 s outside, longest frame 789 ms at 1 s, 240 over 50 ms, 2 frames a second, 2.11 GB
 ok    came out near Florence
 ok    still in your seat
 ok    stands in Florence
@@ -17,7 +17,7 @@ ok    Florence: it comes in
 ok    Florence: aboard
 ok    fare to Milan taken
 ok    crossing to Milan
-Florence to Milan: 87 s outside, longest frame 745 ms at 12 s, 199 over 50 ms, 2 frames a second, 2.12 GB
+Florence to Milan: 126 s outside, longest frame 901 ms at 12 s, 277 over 50 ms, 2 frames a second, 2.14 GB
 ok    came out near Milan
 ok    still in your seat
 ok    stands in Milan
@@ -28,7 +28,7 @@ ok    Milan: it comes in
 ok    Milan: aboard
 ok    fare to Naples taken
 ok    crossing to Naples
-Milan to Naples: 125 s outside, longest frame 614 ms at 113 s, 296 over 50 ms, 2 frames a second, 2.26 GB
+Milan to Naples: 167 s outside, longest frame 723 ms at 131 s, 367 over 50 ms, 2 frames a second, 2.26 GB
 ok    came out near Naples
 ok    still in your seat
 ok    stands in Naples
@@ -39,7 +39,7 @@ ok    Naples: it comes in
 ok    Naples: aboard
 ok    fare to Venice taken
 ok    crossing to Venice
-Naples to Venice: 290 s outside, longest frame 913 ms at 18 s, 556 over 50 ms, 2 frames a second, 2.26 GB
+Naples to Venice: 309 s outside, longest frame 2154 ms at 30 s, 587 over 50 ms, 2 frames a second, 2.22 GB
 ok    came out near Venice
 ok    still in your seat
 ok    stands in Venice
@@ -50,7 +50,7 @@ ok    Venice: it comes in
 ok    Venice: aboard
 ok    fare to Naples taken
 ok    crossing to Naples
-Venice to Naples: 114 s outside, longest frame 628 ms at 31 s, 286 over 50 ms, 3 frames a second, 2.26 GB
+Venice to Naples: 150 s outside, longest frame 647 ms at 16 s, 371 over 50 ms, 2 frames a second, 2.23 GB
 ok    came out near Naples
 ok    still in your seat
 ok    stands in Naples
@@ -61,11 +61,3 @@ ok    Naples: it comes in
 ok    Naples: aboard
 ok    fare to Rome taken
 ok    crossing to Rome
-Naples to Rome: 737 s outside, longest frame 2684 ms at 176 s, 597 over 50 ms, 1 frames a second, 2.26 GB
-ok    came out near Rome
-ok    still in your seat
-ok    stands in Rome
-ok    the clock moved 71 minutes, really 70
-ok    stepped off in Rome
-2.27 GB used, 806 MB reserved at the end
-PASS

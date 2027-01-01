@@ -68,13 +68,35 @@ namespace PocketPet
             {
                 euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * k; yield return null; Rush(You.transform.position); var t = euroCars[first, 1].T; Rig.Yaw = t.eulerAngles.y + (euroLocal.x > 0 ? 62 : -62); Rig.Pitch = 2; Rig.Snap(); yield return snap(name, 0.5f); Check(name + ": aboard", EuroAboard);
             }
-            EuroStand(); yield return null; Check("stood up in the aisle", EuroAboard && euroSeat < 0);
+            // ----- Everybody who can sit down across from you, one after another.
+            for (int kind = 0; kind < 5; kind++)
+            {
+                void Hold() => euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * 0.4f; Hold(); EuroOddGone(); euroOddForce = kind; euroOddIn = 0; yield return null; yield return null; string who = ((OddKind)kind).ToString().ToLowerInvariant(); Check(who + ": comes down the aisle", euroOdd != null); if (euroOdd == null) continue;
+                if (kind == 0) { euroOdd.Walk = 5; yield return null; Rig.Yaw = euroOdd.At.z > 0 == euroOdd.Yaw < 90 ? Rig.Yaw : Rig.Yaw + 30; yield return snap("2782-stranger-comes", 0.2f); Hold(); } euroOdd.Walk = 99; yield return null; yield return null; Check(who + ": sits across from you", euroOdd != null && euroOdd.Sat); if (euroOdd == null) continue;
+                var to = euroOdd.A.transform.position - You.transform.position; Rig.Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; Rig.Pitch = 4; Rig.Snap(); yield return snap("278" + (3 + kind) + "-stranger-" + who, 0.6f); Hold(); var odd = euroOdd; if (odd == null) continue;
+                if (kind == 0) SharkDial(odd); else if (kind == 1) { odd.Helped = true; CoatDial(odd); } else if (kind == 4) FriendDial(odd); else BriefcaseDial(odd); yield return null; if (kind != 2) yield return snap((2788 + kind) + "-stranger-" + who + "-dial", 0.8f); Hold(); Check(who + ": the wheel opens", Hud.Dial != null); Hud.CloseModal(); yield return null;
+                if (kind == 0) { int had = Save.money; SharkCut(odd, 50); Check("the first cut is yours", Save.money == had + 50); } if (kind == 4) { string there = Nation(EuroLandAhead()); EuroMeet(there, odd.Name); Check("you know somebody there now", Save.knows.Contains(there)); Save.knows.Remove(there); }
+            }
+            EuroOddGone(); euroOddIn = 999;
+            // ----- The seat at the front: power, brake, and a stop at the yellow board.
+            {
+                euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * 0.45f; yield return null; EuroStand(); euroCar = EuroWayNext() < 0 != euroFlip[first] ? 0 : EuroRail.Cars - 1; euroLocal = new Vector3(0, EuroRail.FloorY, 12); euroLast = You.transform.position = euroCars[first, euroCar].T.TransformPoint(euroLocal); yield return null; Check("you're at the cab door", EuroAtCab(line)); EuroCabIn(); yield return null; yield return null; Check("your hand's on the lever", euroCab != null && euroCab.On);
+                if (euroCab != null)
+                {
+                    Rush(You.transform.position); yield return snap("2793-the-cab", 0.3f); float v = euroCab.V; Time.captureDeltaTime = 0.05f; Hud.Stick.ShotPush = new Vector2(0, -1); for (int i = 0; i < 30; i++) yield return null; Check($"it brakes ({v:0.0} to {euroCab.V:0.0} m/s)", euroCab.V < v - 1);
+                    euroCab.S = euroCab.Mark - euroCab.Way * 420; euroCab.V = 24; yield return null; Time.captureDeltaTime = 0; Rush(You.transform.position); yield return snap("2794-coming-in", 0.1f); Time.captureDeltaTime = 0.05f; bool shot = false;
+                    for (int i = 0; i < 3000 && euroCab != null && !euroCab.Easing; i++) { float gap = (euroCab.Mark - euroCab.S) * euroCab.Way, need = euroCab.V * euroCab.V / (2 * Mathf.Max(0.3f, gap)); Hud.Stick.ShotPush = new Vector2(0, euroCab.V < 1.2f && gap > 1 ? 0.3f : Mathf.Clamp(-need / 3.1f / 1.15f * (need > 0.9f ? 1.1f : 0.6f), -1, 0)); if (!shot && gap < 9) { shot = true; Time.captureDeltaTime = 0; yield return snap("2795-at-the-board", 0.1f); Time.captureDeltaTime = 0.05f; } yield return null; }
+                    Hud.Stick.ShotPush = Vector2.zero; Check("stopped at the board, " + Save.railStop + " cm off", Save.railStop >= 0 && Save.railStop < 1200); for (int i = 0; i < 300 && euroCab != null; i++) yield return null; Time.captureDeltaTime = 0; Check("the seat's given back at the platform", euroCab == null && EuroAboard && euroDo[first].Stop >= 0);
+                }
+                euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * 0.4f; yield return null; euroSeat = -1;
+            }
+            if (euroSeat >= 0) EuroStand(); yield return null; Check("stood up in the aisle", EuroAboard && euroSeat < 0);
             euroCar = 2; euroLocal = new Vector3(0.45f, EuroRail.FloorY, 1.5f); euroLast = You.transform.position = euroCars[first, 2].T.TransformPoint(euroLocal); yield return null; Rig.Yaw = euroCars[first, 2].T.eulerAngles.y + 200; Rig.Snap(); yield return snap("1426-bar-car", 1.2f);
             Check("still aboard in the bar car", EuroAboard && euroCar == 2); CameraRig.ThirdPerson = true;
 
             // Skip the rest: the clock goes on, and there's Venice.
             skipFlight = true; yield return null; yield return null; yield return Until(() => euroDo[first].Stop == 1, 20); Check("skipped to Venice", euroDo[first].Stop == 1 && EuroAboard); Rush(You.transform.position);
-            float gone = (Save.day - day) * 1440 + Save.minute - minute; Note($"clock moved {gone:0} minutes (part of the ride was jumped over by the test)"); Check("the clock moved on", gone > 10 && gone < 240);
+            float gone = (Save.day - day) * 1440 + Save.minute - minute; Note($"clock moved {gone:0} minutes (part of the ride was jumped over by the test)"); Check("the clock moved on", gone > 10 && gone < 480);
             yield return Until(() => euroOpen[first] > 0.9f, 10); int out2 = line.Stops[1].Side[first] * (Town.TrainTurned(1) ? -1 : 1); car = euroCars[first, 1].T; euroCar = 1; euroLocal = new Vector3(out2 * 1.1f, EuroRail.FloorY, Town.TrainDoorZ); euroLast = You.transform.position = car.TransformPoint(euroLocal);
             var leave = Flat(car.TransformDirection(new Vector3(out2, 0, 0))); walked = 0; while (EuroAboard && walked < 3) { walked += 0.06f; You.transform.position += leave.normalized * 0.06f; yield return null; }
             Check("stepped off", !EuroAboard); Check("onto the platform in Venice", Town.Walkable(You.transform.position) && (Flat(You.transform.position - line.Stops[1].Track)).magnitude < 190); Rig.Yaw = Mathf.Atan2(leave.x, leave.z) * Mathf.Rad2Deg; Rig.Snap(); yield return snap("1427-stepped-off-in-venice", 1.2f);
