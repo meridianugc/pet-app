@@ -1,6 +1,7 @@
-westlots
-westlook
-weststeps
-westcity
-westclosed
-# [alongside] lighter land, steps
+westvalley
+westlamore
+westfreeways
+wallscanwest8
+wallscanwest3
+wallscanwest2
+# [alongside] filled squares, freeways, edges
