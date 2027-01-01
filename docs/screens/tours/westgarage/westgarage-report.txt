@@ -1,88 +1,88 @@
-PASS  west1 Adelaide Overlook has its garage: 1 doors, 6.1 m wide, longest step 6.0 ms (step 1 of 17)
-01-a-shut: draws 1499, triangles 909546
-FAIL  west1 shut with nobody near: open 0.0
+PASS  west1 Adelaide Overlook has its garage: 1 doors, 6.1 m wide, longest step 5.5 ms (step 1 of 17)
+01-a-shut: draws 1499, triangles 910346
+PASS  west1 shut with nobody near: open 0.0
 PASS  west1 goes up as you walk up: open 1.0
 PASS  west1 nothing in the way for a car
-01-b-open: draws 1561, triangles 1023502
+01-b-open: draws 1566, triangles 1023791
 PASS  west1 walked in: 4.7, -3.0
-FAIL  west1 comes down after you: open 0.0
-PASS  west1 drove in: 0 bumps, at 4.7, -3.1
-PASS  west1 out of the car: 6.0, -3.1
+PASS  west1 comes down after you: open 0.0
+FAIL  west1 drove in: 1 bumps 4.7,-3.5, at 4.7, -3.5
+PASS  west1 out of the car: 6.0, -3.6
 PASS  west1 shuts on the parked car: open 0.0
-01-g-car-in-it: draws 1595, triangles 1135077
+01-g-car-in-it: draws 1592, triangles 1137790
 PASS  west1 backed out: 0 bumps, at 4.7, 7.2
 PASS  west1 works once it's yours: open 1.0
-FAIL  west1 stays shut while guests have it: open 0.0
-PASS  west2 Casa Albright has its garage: 2 doors, 6.5 m wide, longest step 2.9 ms (step 9 of 17)
-02-a-shut: draws 1209, triangles 964123
-FAIL  west2 shut with nobody near: open 0.0
-FAIL  west2 shut with nobody near: open 0.0
+PASS  west1 stays shut while guests have it: open 0.0
+PASS  west2 Casa Albright has its garage: 2 doors, 6.5 m wide, longest step 4.8 ms (step 9 of 18)
+02-a-shut: draws 1296, triangles 1011738
+PASS  west2 shut with nobody near: open 0.0
+PASS  west2 shut with nobody near: open 0.0
 PASS  west2 door 1 goes up as you walk up: open 1.0
 PASS  west2 door 1 nothing in the way for a car
-02-b-open: draws 1412, triangles 1103675
+02-b-open: draws 1481, triangles 1131348
 PASS  west2 door 1 walked in: -6.3, -3.0
-FAIL  west2 door 1 comes down after you: open 0.0
-PASS  west2 door 1 drove in: 0 bumps, at -6.3, -3.0
-PASS  west2 door 1 out of the car: -5.0, -3.0
+PASS  west2 door 1 comes down after you: open 0.0
+PASS  west2 door 1 drove in: 0 bumps, at -6.3, -2.9
+PASS  west2 door 1 out of the car: -5.0, -3.2
 PASS  west2 door 1 shuts on the parked car: open 0.0
-02-g-car-in-it: draws 1534, triangles 1506084
-PASS  west2 door 1 backed out: 0 bumps, at -6.3, 7.2
+02-g-car-in-it: draws 1554, triangles 1488013
+PASS  west2 door 1 backed out: 0 bumps, at -6.3, 7.0
 PASS  west2 door 2 goes up as you walk up: open 1.0
 PASS  west2 door 2 nothing in the way for a car
-02x-b-open: draws 1828, triangles 1472109
+02x-b-open: draws 1300, triangles 1108778
 PASS  west2 door 2 walked in: -3.2, -3.0
-FAIL  west2 door 2 comes down after you: open 0.0
-PASS  west2 door 2 drove in: 0 bumps, at -3.2, -3.0
-PASS  west2 door 2 out of the car: -1.9, -3.0
+PASS  west2 door 2 comes down after you: open 0.0
+PASS  west2 door 2 drove in: 0 bumps, at -3.2, -2.9
+PASS  west2 door 2 out of the car: -1.9, -3.2
 PASS  west2 door 2 shuts on the parked car: open 0.0
-02x-g-car-in-it: draws 1908, triangles 1736167
-PASS  west2 door 2 backed out: 0 bumps, at -3.2, 7.2
+02x-g-car-in-it: draws 1362, triangles 1285450
+PASS  west2 door 2 backed out: 0 bumps, at -3.2, 7.0
 PASS  west2 works once it's yours: open 1.0
-FAIL  west2 stays shut while guests have it: open 0.0
+PASS  west2 stays shut while guests have it: open 0.0
 PASS  west3 Carbon Beach House has its garage: 1 doors, 6.1 m wide, longest step 0.0 ms (step 0 of 0)
-03-a-shut: draws 886, triangles 648927
+03-a-shut: draws 972, triangles 706312
 PASS  west3 shut with nobody near: open 0.0
 PASS  west3 goes up as you walk up: open 1.0
 PASS  west3 nothing in the way for a car
-03-b-open: draws 1329, triangles 1021987
+03-b-open: draws 1149, triangles 922171
 PASS  west3 walked in: -4.7, -3.0
 PASS  west3 comes down after you: open 0.0
-PASS  west3 drove in: 0 bumps, at -4.7, -2.9
-PASS  west3 out of the car: -3.5, -3.2
+PASS  west3 drove in: 0 bumps, at -4.7, -3.1
+PASS  west3 out of the car: -3.5, -3.3
 PASS  west3 shuts on the parked car: open 0.0
-03-g-car-in-it: draws 1100, triangles 1134353
+03-g-car-in-it: draws 1216, triangles 1201397
 PASS  west3 backed out: 0 bumps, at -4.7, 7.1
 PASS  west3 works once it's yours: open 1.0
 PASS  west3 stays shut while guests have it: open 0.0
-PASS  west4 Crescent Drive Estate has its garage: 1 doors, 6.2 m wide, longest step 2.0 ms (step 9 of 17)
-04-a-shut: draws 2159, triangles 1634417
-FAIL  west4 shut with nobody near: open 0.0
+PASS  west4 Crescent Drive Estate has its garage: 1 doors, 6.2 m wide, longest step 1.9 ms (step 9 of 17)
+04-a-shut: draws 2172, triangles 1662212
+PASS  west4 shut with nobody near: open 0.0
 PASS  west4 goes up as you walk up: open 1.0
 PASS  west4 nothing in the way for a car
-04-b-open: draws 2121, triangles 1685921
+04-b-open: draws 2135, triangles 1705984
 PASS  west4 walked in: 4.7, -3.0
-FAIL  west4 comes down after you: open 0.0
-PASS  west4 drove in: 0 bumps, at 4.7, -2.9
-PASS  west4 out of the car: 6.0, -3.2
+PASS  west4 comes down after you: open 0.0
+PASS  west4 drove in: 0 bumps, at 4.7, -3.0
+PASS  west4 out of the car: 6.0, -3.3
 PASS  west4 shuts on the parked car: open 0.0
-04-g-car-in-it: draws 2414, triangles 1963902
+04-g-car-in-it: draws 2448, triangles 2089927
 PASS  west4 backed out: 0 bumps, at 4.7, 7.1
 PASS  west4 works once it's yours: open 1.0
-FAIL  west4 stays shut while guests have it: open 0.0
-PASS  west5 Stone Canyon House has its garage: 1 doors, 5.9 m wide, longest step 2.0 ms (step 9 of 16)
-05-a-shut: draws 1348, triangles 1262283
-FAIL  west5 shut with nobody near: open 0.0
+PASS  west4 stays shut while guests have it: open 0.0
+PASS  west5 Stone Canyon House has its garage: 1 doors, 5.9 m wide, longest step 2.4 ms (step 9 of 16)
+05-a-shut: draws 1269, triangles 1084817
+PASS  west5 shut with nobody near: open 0.0
 PASS  west5 goes up as you walk up: open 1.0
 PASS  west5 nothing in the way for a car
-05-b-open: draws 1284, triangles 1114728
+05-b-open: draws 1296, triangles 1118207
 PASS  west5 walked in: 4.6, -3.0
-FAIL  west5 comes down after you: open 0.0
+PASS  west5 comes down after you: open 0.0
 PASS  west5 drove in: 0 bumps, at 4.6, -3.0
 PASS  west5 out of the car: 5.9, -3.0
 PASS  west5 shuts on the parked car: open 0.0
-05-g-car-in-it: draws 1172, triangles 1087357
-PASS  west5 backed out: 0 bumps, at 4.6, 7.2
+05-g-car-in-it: draws 1473, triangles 1313275
+PASS  west5 backed out: 0 bumps, at 4.6, 7.1
 PASS  west5 works once it's yours: open 1.0
-FAIL  west5 stays shut while guests have it: open 0.0
-2244 MB held to begin with, 2452 at the end
+PASS  west5 stays shut while guests have it: open 0.0
+2239 MB held to begin with, 2492 at the end
 no errors
