@@ -1,0 +1,102 @@
+PASS every picture is there
+PASS the lab is yours once you're out of the mine
+  the highest edge: (36.0, 27.9, 333.5) toward (0.0, 0.0, 1.0)
+---- mission 11, The name, at 0 s, 2.41 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2850 get-into-the-suit-you-can-call-it-: draws 4619, triangles 2118k
+  11 s: The line, east of the crossing
+    picture 2851 the-line-east-of-the-crossing: draws 5951, triangles 3555k
+  40 s: Get in front of the train and hold it
+    picture 2852 get-in-front-of-the-train-and-hold: draws 577, triangles 374k
+  49 s: Push the stick into it
+    picture 2853 push-the-stick-into-it: draws 1967, triangles 1493k
+    picture 2854 holding-the-train: draws 2140, triangles 1559k
+    picture 2855 holding-the-train-helmet: draws 2064, triangles 1646k
+  60 s: They're all looking at you. Go and see if they're all right
+    picture 2856 they-re-all-looking-at-you-go-and-: draws 2212, triangles 1622k
+    picture 2857 choice: draws 4695, triangles 3159k
+  84 s: Up and away
+    picture 2858 up-and-away: draws 4764, triangles 3195k
+PASS The name finished: next 12, 95 s
+PASS   everything's put away after it
+    picture 2859 after-11: draws 4411, triangles 2818k
+---- mission 12, The bridge, at 95 s, 2.37 GB
+  4 s: The top of the interchange
+    picture 2860 the-top-of-the-interchange: draws 4456, triangles 2820k
+  25 s: Get under the front of the bus
+    picture 2861 get-under-the-front-of-the-bus: draws 1801, triangles 1510k
+  33 s: Hold the arrow and push it back up
+    picture 2862 hold-the-arrow-and-push-it-back-up: draws 1086, triangles 1042k
+    picture 2863 pushing-the-bus: draws 1098, triangles 1051k
+PASS The bridge finished: next 13, 57 s
+PASS   everything's put away after it
+    picture 2864 after-12: draws 1514, triangles 1070k
+---- mission 13, Sunchaser, at 152 s, 2.39 GB
+  0 s: Take Sunchaser out of its case, or call it
+    picture 2865 take-sunchaser-out-of-its-case-or-: draws 1492, triangles 1069k
+FAIL "Take Sunchaser out of its case, or call it" can be done: suit True at (-286.1, 12.0, -724.0), goal , Hover, Up
+    picture 2866 stuck: draws 606, triangles 390k
+FAIL Sunchaser finished: next 13, 110 s
+PASS   everything's put away after it
+    picture 2867 after-13: draws 603, triangles 390k
+---- mission 14, Something with four legs, at 262 s, 2.39 GB
+  4 s: Find what's moving in the dunes
+    picture 2868 find-what-s-moving-in-the-dunes: draws 614, triangles 459k
+  18 s: Stop it
+    picture 2869 stop-it: draws 716, triangles 727k
+    small things x1.0, shadows x1.0: draws 1141, triangles 901k
+    small things x1.0, shadows x0.6: draws 724, triangles 728k
+    small things x0.7, shadows x1.0: draws 1141, triangles 901k
+    small things x0.7, shadows x0.6: draws 724, triangles 728k
+    small things x0.5, shadows x0.4: draws 665, triangles 770k
+    no shadows: draws 397, triangles 323k
+        18 draws     0k, 5-6 m: WingL/BladeL#/BladeL# shape near
+        18 draws     0k, 5-6 m: WingR/BladeR#/BladeR# shape near
+        15 draws     0k, 5-5 m: ForeArmL/Fan#/Fan# shape near
+        12 draws     5k, 123-160 m: Way I-# East/I-# East/Lit near
+        12 draws     4k, 125-156 m: Way I-# East/I-# East/Surf concrete near
+        10 draws     0k, 63-104 m: Town/Sandline Dunes/Whip near
+        10 draws     0k, 62-116 m: Scrub/Grown/Far near
+         8 draws    66k, 1329-1481 m: I-#/Piers/Surf concrete far
+         7 draws     2k, 128-176 m: I-# West/Piers/Surf concrete near
+         7 draws    15k, 54-132 m: Town/Sandline Dunes/Sand near
+         6 draws     4k, 5-5 m: Chest/Head/Head shape near
+         6 draws     1k, 151-174 m: Way Exit #/Exit #/Lit near
+         6 draws     1k, 6-6 m: ThighR/ShinR/ShinR shape near
+         6 draws     2k, 6-6 m: UpperArmR/ForeArmR/ForeArmR shape near
+         6 draws     6k, 5-5 m: Hips/Chest/Chest shape near
+         6 draws     2k, 153-212 m: Way I-# Inner Loop/I-# Inner Loop/Surf concrete near
+         6 draws     1k, 6-6 m: ThighL/ShinL/ShinL shape near
+         6 draws     2k, 6-6 m: UpperArmL/ForeArmL/ForeArmL shape near
+         5 draws     0k, 129-254 m: PocketPetWorld/Town/Town lawn near
+         5 draws     0k, 315-676 m: PocketPetWorld/Town/Town lawn mid
+         5 draws     1k, 160-177 m: Way Exit #/Exit #/Surf concrete near
+         4 draws     3k, 486-686 m: I-#/Lamps/Lit mid
+         4 draws     1k, 6-6 m: Body/Hips/Hips shape near
+         4 draws     0k, 125-156 m: Way I-# East/I-# East/Surf asphalt near
+         4 draws     1k, 5-5 m: Chest/UpperArmR/UpperArmR shape near
+         66k triangles in 8, 1329-1481 m: I-#/Piers/Surf concrete far
+         39k triangles in 2, 55-61 m: Old wreck/bl-taxi(Clone)/Rusted near
+         20k triangles in 1, 50-50 m: Old wreck/bl-police(Clone)/Rusted near
+         19k triangles in 1, 71-71 m: Old wreck/bl-van(Clone)/Rusted near
+         18k triangles in 1, 50-50 m: Old wreck/bl-delivery(Clone)/Rusted near
+         15k triangles in 7, 54-132 m: Town/Sandline Dunes/Sand near
+         10k triangles in 2, 444-552 m: Town/Pinecrest/Snowbanks mid
+          7k triangles in 2, 1188-1188 m: Way I-# North/Piers/Surf concrete far
+          7k triangles in 2, 1201-1202 m: Way I-# South/Piers/Surf concrete far
+          6k triangles in 6, 5-5 m: Hips/Chest/Chest shape near
+          5k triangles in 12, 123-160 m: Way I-# East/I-# East/Lit near
+          4k triangles in 2, 1152-1166 m: I-#/Lamps/Lit far
+          4k triangles in 3, 57-57 m: Frame/Hull/Hull shape near
+          4k triangles in 12, 125-156 m: Way I-# East/I-# East/Surf concrete near
+          4k triangles in 6, 5-5 m: Chest/Head/Head shape near
+    picture 2875 the-hound: draws 735, triangles 716k
+    picture 2876 the-hound: draws 813, triangles 778k
+    picture 2877 choice: draws 931, triangles 600k
+PASS Something with four legs finished: next 15, 47 s
+PASS   everything's put away after it
+    picture 2878 after-14: draws 918, triangles 597k
+PASS won them, none lost more than once: 0 lost
+memory 2.41 GB before, 2.54 at most, 2.41 now
+PASS no errors
+2 FAILED
