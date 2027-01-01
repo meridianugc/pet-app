@@ -20,7 +20,7 @@ namespace PocketPet
 
         void NewYorkTick()
         {
-            var land = Abroad.Here; if (land == null || land.Id != "newyork" || !land.Built || land.Root == null) { if (nyLamp != null || subs[0] != null || subs[1] != null || ferry != null || baseRun != null && land?.Id != "dubai" || monteMan != null || ballRoot != null) NewYorkGone(); return; }
+            var land = Abroad.Here; if (land == null || land.Id != "newyork" || !land.Built || land.Root == null) { if (nyLamp != null || subs[0] != null || subs[1] != null || ferry != null || baseRun != null && land == null || monteMan != null || ballRoot != null) NewYorkGone(); return; }
             float dt = Time.deltaTime; var me = InCar ? MePos : You.transform.position;
             if (nyLamp == null) { nyLamp = new GameObject("Tunnel light").AddComponent<Light>(); nyLamp.transform.SetParent(land.Root, false); nyLamp.type = LightType.Point; nyLamp.color = Shapes.Hex("#FFF4DC"); nyLamp.range = 26; nyLamp.intensity = 0; nyLamp.shadows = LightShadows.None; }
             if (nySteam.Count == 0 || nySteam[0] == null) { nySteam.Clear(); foreach (var (x, z) in new[] { (-60f, 221f), (20, 221), (-60, 146), (22, 60), (-72, -120), (122, 221) }) { var go = new GameObject("Manhole"); go.transform.SetParent(land.Root, false); go.transform.position = NewYork.N3(x, 0.05f, z); Steam(go.transform); nySteam.Add(go); } }

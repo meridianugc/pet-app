@@ -178,7 +178,7 @@ namespace PocketPet
 
         void EnterTerminal(Workplace w, Vector3 at, float yaw)
         {
-            if (InCar) ExitCar();
+            if (InCar) { MyCar.Drive(MyCar.transform.position, MyCar.transform.rotation, 0, false); ExitCar(); }
             Hud.CloseModal();
             airIn = w; ShopIn = w;
             You.ResetAll();
@@ -736,7 +736,7 @@ namespace PocketPet
         void ReturnRental()
         {
             LapEnd(); TougeEnd(); PassEnd(); if (!renting) return;
-            if (InCar) ExitCar();
+            if (InCar) { MyCar.Drive(MyCar.transform.position, MyCar.transform.rotation, 0, false); ExitCar(); }
             renting = false;
             if (rental != null) Destroy(rental.gameObject);
             rental = null;
@@ -758,7 +758,7 @@ namespace PocketPet
                 if (top.Current is IEnumerator inner) stack.Push(inner);
             }
             Abroad.Here = land;
-            if (InCar) ExitCar();
+            if (InCar) { MyCar.Drive(MyCar.transform.position, MyCar.transform.rotation, 0, false); ExitCar(); }
             You.ResetAll(); You.Grid = null;
             You.Place(land.Arrive, land.ArriveYaw);
             Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds; Rig.FollowTarget = You.transform; Rig.Focus = land.Arrive; Rig.Snap();
