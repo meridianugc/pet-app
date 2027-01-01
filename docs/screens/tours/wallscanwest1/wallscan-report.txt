@@ -1,143 +1,167 @@
 west1: reading the shapes; fences 0 m, walls cut to their outline: 0
-west1: 33215 shapes, 27337k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west1: 35536 shapes, 28329k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 308 s
-  edges tried: 56448 on foot, 56304 by car
-FAIL  west1, on foot: 65 spots, about 150 m, where nothing you can see stops you
+  rules known after 445 s
+  edges tried: 79399 on foot, 79255 by car
+FAIL  west1, on foot: 73 spots, about 381 m, where nothing you can see stops you
+  111.0 m at (5611.3, -9440.3), x 5557..5646 z -9463..-9440, by water that isn't drawn
+  97.5 m at (5606.3, -9099.8), x 5558..5646 z -9100..-9090, by water that isn't drawn
   35.0 m at (5776.3, -10405.3), x 5773..5777 z -10420..-10388, by water that isn't drawn
   27.0 m at (5776.3, -10356.3), x 5776..5779 z -10369..-10343, by water that isn't drawn
+  8.5 m at (6378.8, -10334.3), x 6375..6383 z -10335..-10334, by box [6373.4,-10334.7 12.1x17.2]; only its far-off shape stands there
+  8.0 m at (6604.3, -11716.8), x 6600..6608 z -11717..-11717, by box [6598.5,-11717.2 12.1x17.2]; only its far-off shape stands there
   6.0 m at (5989.8, -10387.8), x 5987..5993 z -10388..-10388, by water that isn't drawn
   4.5 m at (5723.3, -10419.8), x 5721..5726 z -10420..-10420, by water that isn't drawn
   4.5 m at (5735.3, -10419.8), x 5733..5738 z -10420..-10420, by water that isn't drawn
+  4.5 m at (5824.3, -10368.3), x 5822..5827 z -10369..-10368, by water that isn't drawn
   4.5 m at (5854.3, -10387.8), x 5852..5857 z -10388..-10388, by water that isn't drawn
   4.5 m at (5934.3, -10368.3), x 5932..5937 z -10369..-10368, by water that isn't drawn
-  4.5 m at (5824.3, -10368.3), x 5822..5827 z -10369..-10368, by water that isn't drawn
   3.0 m at (5754.8, -10419.8), x 5753..5756 z -10420..-10420, by water that isn't drawn
-  2.5 m at (5903.3, -10387.8), x 5902..5905 z -10388..-10388, by water that isn't drawn
-  2.5 m at (5772.3, -10340.3), x 5771..5774 z -10341..-10340, by water that isn't drawn
-  2.5 m at (5841.3, -10368.3), x 5840..5843 z -10369..-10368, by water that isn't drawn
-  2.5 m at (5887.3, -10368.3), x 5886..5889 z -10369..-10368, by water that isn't drawn
-  2.5 m at (6012.3, -10380.8), x 6012..6013 z -10382..-10380, by water that isn't drawn
-  2.5 m at (5895.3, -10368.3), x 5894..5897 z -10369..-10368, by water that isn't drawn
+  3.0 m at (5699.8, -10358.8), x 5700..5700 z -10361..-10358, by water that isn't drawn
   2.5 m at (5957.3, -10368.3), x 5956..5959 z -10369..-10368, by water that isn't drawn
-  2.5 m at (5993.3, -10368.3), x 5992..5995 z -10369..-10368, by water that isn't drawn
-  2.5 m at (5706.3, -10340.3), x 5705..5708 z -10341..-10340, by water that isn't drawn
+  2.5 m at (5895.3, -10368.3), x 5894..5897 z -10369..-10368, by water that isn't drawn
+  2.5 m at (6012.3, -10380.8), x 6012..6013 z -10382..-10380, by water that isn't drawn
   2.5 m at (5855.8, -10368.3), x 5855..5857 z -10369..-10368, by water that isn't drawn
-  2.0 m at (6012.3, -10368.8), x 6012..6013 z -10370..-10368, by water that isn't drawn
-  2.0 m at (5811.8, -10368.3), x 5811..5813 z -10369..-10368, by water that isn't drawn
+  2.5 m at (5706.3, -10340.3), x 5705..5708 z -10341..-10340, by water that isn't drawn
+  2.5 m at (5841.3, -10368.3), x 5840..5843 z -10369..-10368, by water that isn't drawn
+  2.5 m at (5772.3, -10340.3), x 5771..5774 z -10341..-10340, by water that isn't drawn
+  2.5 m at (5903.3, -10387.8), x 5902..5905 z -10388..-10388, by water that isn't drawn
+  2.5 m at (5993.3, -10368.3), x 5992..5995 z -10369..-10368, by water that isn't drawn
+  2.5 m at (5887.3, -10368.3), x 5886..5889 z -10369..-10368, by water that isn't drawn
   2.0 m at (5951.3, -10020.3), x 5951..5952 z -10021..-10020, by box [5948.3,-10021.0 3.0x27.9]
+  2.0 m at (6012.3, -10368.8), x 6012..6013 z -10370..-10368, by water that isn't drawn
+  2.0 m at (5699.8, -10370.8), x 5700..5700 z -10372..-10370, by water that isn't drawn
+  2.0 m at (5811.8, -10368.3), x 5811..5813 z -10369..-10368, by water that isn't drawn
   2.0 m at (5811.8, -10387.8), x 5811..5813 z -10388..-10388, by water that isn't drawn
-  1.0 m at (5912.3, -10368.3), x 5912..5913 z -10369..-10368, by water that isn't drawn
   1.0 m at (5721.8, -10340.3), x 5721..5722 z -10341..-10340, by water that isn't drawn
-  1.0 m at (5737.3, -10340.3), x 5737..5738 z -10341..-10340, by water that isn't drawn
+  1.0 m at (5912.3, -10368.3), x 5912..5913 z -10369..-10368, by water that isn't drawn
+  1.0 m at (5699.8, -10409.8), x 5700..5700 z -10411..-10410, by water that isn't drawn
   1.0 m at (5713.8, -10419.8), x 5713..5714 z -10420..-10420, by water that isn't drawn
-  0.5 m at (5751.3, -10340.3), x 5751..5752 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5725.3, -10340.3), x 5725..5726 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5755.3, -10340.3), x 5755..5756 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5717.3, -10340.3), x 5717..5718 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5711.3, -10340.3), x 5711..5712 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5926.3, -10368.3), x 5926..5927 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5998.3, -10368.3), x 5998..5999 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5743.3, -10419.8), x 5743..5744 z -10420..-10420, by water that isn't drawn
-  0.5 m at (5988.3, -10368.3), x 5988..5989 z -10369..-10368, by water that isn't drawn
+  1.0 m at (5737.3, -10340.3), x 5737..5738 z -10341..-10340, by water that isn't drawn
   0.5 m at (5978.3, -10368.3), x 5978..5979 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5974.3, -10368.3), x 5974..5975 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5767.3, -10419.8), x 5767..5768 z -10420..-10420, by water that isn't drawn
-  0.5 m at (5948.3, -10368.3), x 5948..5949 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5763.3, -10340.3), x 5763..5764 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5747.3, -10340.3), x 5747..5748 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5940.3, -10387.8), x 5940..5941 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5952.3, -10387.8), x 5952..5953 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5988.3, -10368.3), x 5988..5989 z -10369..-10368, by water that isn't drawn
   0.5 m at (5818.3, -10387.8), x 5818..5819 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5958.3, -10387.8), x 5958..5959 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5964.3, -10387.8), x 5964..5965 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5998.3, -10368.3), x 5998..5999 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5699.8, -10405.8), x 5700..5700 z -10406..-10406, by water that isn't drawn
+  0.5 m at (5711.3, -10340.3), x 5711..5712 z -10341..-10340, by water that isn't drawn
   0.5 m at (5980.3, -10387.8), x 5980..5981 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5920.3, -10387.8), x 5920..5921 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5974.3, -10368.3), x 5974..5975 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5725.3, -10340.3), x 5725..5726 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5747.3, -10340.3), x 5747..5748 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5751.3, -10340.3), x 5751..5752 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5755.3, -10340.3), x 5755..5756 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5763.3, -10340.3), x 5763..5764 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5703.8, -10419.8), x 5704..5704 z -10420..-10420, by water that isn't drawn
+  0.5 m at (5767.3, -10419.8), x 5767..5768 z -10420..-10420, by water that isn't drawn
+  0.5 m at (5717.3, -10340.3), x 5717..5718 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5822.3, -10387.8), x 5822..5823 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5948.3, -10368.3), x 5948..5949 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5826.3, -10387.8), x 5826..5827 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5958.3, -10387.8), x 5958..5959 z -10388..-10388, by water that isn't drawn
   0.5 m at (6002.3, -10387.8), x 6002..6003 z -10388..-10388, by water that isn't drawn
   0.5 m at (6012.3, -10387.8), x 6012..6013 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5952.3, -10387.8), x 5952..5953 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5940.3, -10387.8), x 5940..5941 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5920.3, -10387.8), x 5920..5921 z -10388..-10388, by water that isn't drawn
   0.5 m at (5908.3, -10387.8), x 5908..5909 z -10388..-10388, by water that isn't drawn
   0.5 m at (5895.8, -10387.8), x 5896..5896 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5904.3, -10368.3), x 5904..5905 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5878.3, -10387.8), x 5878..5879 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5840.3, -10387.8), x 5840..5841 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5964.3, -10387.8), x 5964..5965 z -10388..-10388, by water that isn't drawn
   0.5 m at (5832.3, -10368.3), x 5832..5833 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5836.3, -10368.3), x 5836..5837 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5830.3, -10387.8), x 5830..5831 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5878.3, -10387.8), x 5878..5879 z -10388..-10388, by water that isn't drawn
   0.5 m at (5850.3, -10368.3), x 5850..5851 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5826.3, -10387.8), x 5826..5827 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5874.3, -10368.3), x 5874..5875 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5822.3, -10387.8), x 5822..5823 z -10388..-10388, by water that isn't drawn
   0.5 m at (5848.3, -10387.8), x 5848..5849 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5703.8, -10419.8), x 5704..5704 z -10420..-10420, by water that isn't drawn
-  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
-    127146 m2, x 6330..6980 z -12500..-12190, one spot (6372, -12500)
-FAIL  west1, by car: 64 spots, about 148 m, where nothing you can see stops you
+  0.5 m at (5874.3, -10368.3), x 5874..5875 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5840.3, -10387.8), x 5840..5841 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5830.3, -10387.8), x 5830..5831 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5904.3, -10368.3), x 5904..5905 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5926.3, -10368.3), x 5926..5927 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5743.3, -10419.8), x 5743..5744 z -10420..-10420, by water that isn't drawn
+  0.5 m at (5836.3, -10368.3), x 5836..5837 z -10369..-10368, by water that isn't drawn
+  ground you can't get to although nothing stands on it: 5 pieces over 300 m2
+    7579178 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
+    143761 m2, x 6330..7060 z -12500..-12190, one spot (6372, -12500)
+    493 m2, x 6382..6415 z -11297..-11273, one spot (6383, -11296)
+    462 m2, x 7042..7060 z -12320..-12277, one spot (7059, -12319)
+    347 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
+FAIL  west1, by car: 72 spots, about 374 m, where nothing you can see stops you
+  107.5 m at (5611.8, -9440.3), x 5558..5646 z -9460..-9440, by water that isn't drawn
+  95.5 m at (5606.3, -9099.8), x 5559..5646 z -9100..-9091, by water that isn't drawn
   35.0 m at (5776.3, -10405.3), x 5773..5777 z -10420..-10388, by water that isn't drawn
   27.0 m at (5776.3, -10356.3), x 5776..5779 z -10369..-10343, by water that isn't drawn
+  8.5 m at (6378.8, -10334.3), x 6375..6383 z -10335..-10334, by box [6373.4,-10334.7 12.1x17.2]; only its far-off shape stands there
+  8.0 m at (6604.3, -11716.8), x 6600..6608 z -11717..-11717, by box [6598.5,-11717.2 12.1x17.2]; only its far-off shape stands there
   6.0 m at (5989.8, -10387.8), x 5987..5993 z -10388..-10388, by water that isn't drawn
+  4.5 m at (5934.3, -10368.3), x 5932..5937 z -10369..-10368, by water that isn't drawn
+  4.5 m at (5723.3, -10419.8), x 5721..5726 z -10420..-10420, by water that isn't drawn
   4.5 m at (5854.3, -10387.8), x 5852..5857 z -10388..-10388, by water that isn't drawn
   4.5 m at (5824.3, -10368.3), x 5822..5827 z -10369..-10368, by water that isn't drawn
-  4.5 m at (5934.3, -10368.3), x 5932..5937 z -10369..-10368, by water that isn't drawn
   4.5 m at (5735.3, -10419.8), x 5733..5738 z -10420..-10420, by water that isn't drawn
-  4.5 m at (5723.3, -10419.8), x 5721..5726 z -10420..-10420, by water that isn't drawn
+  3.0 m at (5699.8, -10358.8), x 5700..5700 z -10361..-10358, by water that isn't drawn
   3.0 m at (5754.8, -10419.8), x 5753..5756 z -10420..-10420, by water that isn't drawn
-  2.5 m at (5957.3, -10368.3), x 5956..5959 z -10369..-10368, by water that isn't drawn
+  2.5 m at (5772.3, -10340.3), x 5771..5774 z -10341..-10340, by water that isn't drawn
+  2.5 m at (5706.3, -10340.3), x 5705..5708 z -10341..-10340, by water that isn't drawn
   2.5 m at (5993.3, -10368.3), x 5992..5995 z -10369..-10368, by water that isn't drawn
+  2.5 m at (5957.3, -10368.3), x 5956..5959 z -10369..-10368, by water that isn't drawn
   2.5 m at (5895.3, -10368.3), x 5894..5897 z -10369..-10368, by water that isn't drawn
   2.5 m at (5887.3, -10368.3), x 5886..5889 z -10369..-10368, by water that isn't drawn
   2.5 m at (5855.8, -10368.3), x 5855..5857 z -10369..-10368, by water that isn't drawn
+  2.5 m at (5903.3, -10387.8), x 5902..5905 z -10388..-10388, by water that isn't drawn
   2.5 m at (5841.3, -10368.3), x 5840..5843 z -10369..-10368, by water that isn't drawn
   2.5 m at (6012.3, -10380.8), x 6012..6013 z -10382..-10380, by water that isn't drawn
-  2.5 m at (5706.3, -10340.3), x 5705..5708 z -10341..-10340, by water that isn't drawn
-  2.5 m at (5903.3, -10387.8), x 5902..5905 z -10388..-10388, by water that isn't drawn
-  2.5 m at (5772.3, -10340.3), x 5771..5774 z -10341..-10340, by water that isn't drawn
-  2.0 m at (6012.3, -10368.8), x 6012..6013 z -10370..-10368, by water that isn't drawn
-  2.0 m at (5811.8, -10387.8), x 5811..5813 z -10388..-10388, by water that isn't drawn
   2.0 m at (5811.8, -10368.3), x 5811..5813 z -10369..-10368, by water that isn't drawn
-  1.0 m at (5737.3, -10340.3), x 5737..5738 z -10341..-10340, by water that isn't drawn
-  1.0 m at (5721.8, -10340.3), x 5721..5722 z -10341..-10340, by water that isn't drawn
+  2.0 m at (6012.3, -10368.8), x 6012..6013 z -10370..-10368, by water that isn't drawn
+  2.0 m at (5699.8, -10370.8), x 5700..5700 z -10372..-10370, by water that isn't drawn
+  2.0 m at (5811.8, -10387.8), x 5811..5813 z -10388..-10388, by water that isn't drawn
   1.0 m at (5713.8, -10419.8), x 5713..5714 z -10420..-10420, by water that isn't drawn
   1.0 m at (5912.3, -10368.3), x 5912..5913 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5926.3, -10368.3), x 5926..5927 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5948.3, -10368.3), x 5948..5949 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5767.3, -10419.8), x 5767..5768 z -10420..-10420, by water that isn't drawn
-  0.5 m at (5974.3, -10368.3), x 5974..5975 z -10369..-10368, by water that isn't drawn
+  1.0 m at (5699.8, -10409.8), x 5700..5700 z -10411..-10410, by water that isn't drawn
+  1.0 m at (5737.3, -10340.3), x 5737..5738 z -10341..-10340, by water that isn't drawn
+  1.0 m at (5721.8, -10340.3), x 5721..5722 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5980.3, -10387.8), x 5980..5981 z -10388..-10388, by water that isn't drawn
   0.5 m at (5978.3, -10368.3), x 5978..5979 z -10369..-10368, by water that isn't drawn
   0.5 m at (5988.3, -10368.3), x 5988..5989 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5908.3, -10387.8), x 5908..5909 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5830.3, -10387.8), x 5830..5831 z -10388..-10388, by water that isn't drawn
   0.5 m at (5998.3, -10368.3), x 5998..5999 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5711.3, -10340.3), x 5711..5712 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5826.3, -10387.8), x 5826..5827 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5822.3, -10387.8), x 5822..5823 z -10388..-10388, by water that isn't drawn
   0.5 m at (5717.3, -10340.3), x 5717..5718 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5974.3, -10368.3), x 5974..5975 z -10369..-10368, by water that isn't drawn
   0.5 m at (5725.3, -10340.3), x 5725..5726 z -10341..-10340, by water that isn't drawn
   0.5 m at (5747.3, -10340.3), x 5747..5748 z -10341..-10340, by water that isn't drawn
   0.5 m at (5751.3, -10340.3), x 5751..5752 z -10341..-10340, by water that isn't drawn
   0.5 m at (5755.3, -10340.3), x 5755..5756 z -10341..-10340, by water that isn't drawn
-  0.5 m at (5743.3, -10419.8), x 5743..5744 z -10420..-10420, by water that isn't drawn
-  0.5 m at (5904.3, -10368.3), x 5904..5905 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5818.3, -10387.8), x 5818..5819 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5822.3, -10387.8), x 5822..5823 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5920.3, -10387.8), x 5920..5921 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5940.3, -10387.8), x 5940..5941 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5952.3, -10387.8), x 5952..5953 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5958.3, -10387.8), x 5958..5959 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5964.3, -10387.8), x 5964..5965 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5980.3, -10387.8), x 5980..5981 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5878.3, -10387.8), x 5878..5879 z -10388..-10388, by water that isn't drawn
-  0.5 m at (6002.3, -10387.8), x 6002..6003 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5895.8, -10387.8), x 5896..5896 z -10388..-10388, by water that isn't drawn
-  0.5 m at (6012.3, -10387.8), x 6012..6013 z -10388..-10388, by water that isn't drawn
   0.5 m at (5763.3, -10340.3), x 5763..5764 z -10341..-10340, by water that isn't drawn
+  0.5 m at (5818.3, -10387.8), x 5818..5819 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5743.3, -10419.8), x 5743..5744 z -10420..-10420, by water that isn't drawn
+  0.5 m at (5711.3, -10340.3), x 5711..5712 z -10341..-10340, by water that isn't drawn
   0.5 m at (5840.3, -10387.8), x 5840..5841 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5848.3, -10387.8), x 5848..5849 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5964.3, -10387.8), x 5964..5965 z -10388..-10388, by water that isn't drawn
+  0.5 m at (6002.3, -10387.8), x 6002..6003 z -10388..-10388, by water that isn't drawn
+  0.5 m at (6012.3, -10387.8), x 6012..6013 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5958.3, -10387.8), x 5958..5959 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5952.3, -10387.8), x 5952..5953 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5940.3, -10387.8), x 5940..5941 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5703.8, -10419.8), x 5704..5704 z -10420..-10420, by water that isn't drawn
+  0.5 m at (5920.3, -10387.8), x 5920..5921 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5767.3, -10419.8), x 5767..5768 z -10420..-10420, by water that isn't drawn
   0.5 m at (5832.3, -10368.3), x 5832..5833 z -10369..-10368, by water that isn't drawn
   0.5 m at (5836.3, -10368.3), x 5836..5837 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5830.3, -10387.8), x 5830..5831 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5850.3, -10368.3), x 5850..5851 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5826.3, -10387.8), x 5826..5827 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5908.3, -10387.8), x 5908..5909 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5699.8, -10405.8), x 5700..5700 z -10406..-10406, by water that isn't drawn
+  0.5 m at (5895.8, -10387.8), x 5896..5896 z -10388..-10388, by water that isn't drawn
   0.5 m at (5874.3, -10368.3), x 5874..5875 z -10369..-10368, by water that isn't drawn
-  0.5 m at (5848.3, -10387.8), x 5848..5849 z -10388..-10388, by water that isn't drawn
-  0.5 m at (5703.8, -10419.8), x 5704..5704 z -10420..-10420, by water that isn't drawn
-  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
-    127146 m2, x 6330..6980 z -12500..-12190, one spot (6372, -12500)
+  0.5 m at (5878.3, -10387.8), x 5878..5879 z -10388..-10388, by water that isn't drawn
+  0.5 m at (5904.3, -10368.3), x 5904..5905 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5926.3, -10368.3), x 5926..5927 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5948.3, -10368.3), x 5948..5949 z -10369..-10368, by water that isn't drawn
+  0.5 m at (5850.3, -10368.3), x 5850..5851 z -10369..-10368, by water that isn't drawn
+  ground you can't get to although nothing stands on it: 5 pieces over 300 m2
+    7579178 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
+    143761 m2, x 6330..7060 z -12500..-12190, one spot (6372, -12500)
+    493 m2, x 6382..6415 z -11297..-11273, one spot (6383, -11296)
+    462 m2, x 7042..7060 z -12320..-12277, one spot (7059, -12319)
+    347 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
 PASS  west1, rails and center barriers: 0 stretches you can't see
   picture 2100: foot spot 1
   picture 2101: foot spot 2
@@ -151,5 +175,5 @@ PASS  west1, rails and center barriers: 0 stretches you can't see
   picture 2109: car spot 2
   picture 2110: car spot 3
   picture 2111: car spot 4
-129 FAILED
+145 FAILED
 done
