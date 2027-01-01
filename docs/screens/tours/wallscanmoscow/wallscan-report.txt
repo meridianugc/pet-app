@@ -1,7 +1,7 @@
-moscow: reading the shapes; fences 7804 m, walls cut to their outline: 0
-moscow: 75028 shapes, 80791k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+moscow: reading the shapes; fences 7856 m, walls cut to their outline: 0
+moscow: 19130 shapes, 23350k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 20 s
+  rules known after 25 s
   edges tried: 87766 on foot, 87766 by car
 PASS  moscow, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 17 pieces over 300 m2
