@@ -783,7 +783,9 @@ namespace PocketPet
             trail.time = 0.18f; trail.startWidth = 0.05f; trail.endWidth = 0.0f;
             trail.sharedMaterial = trailMat;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            bullets.Add(b);
+            // Up close there's nothing to lead: whoever the crosshair is on when you pull the trigger is hit, even as they turn away.
+            bool there = false; foreach (var f in foes) if (!there && f.Alive) there = PersonHit(f.Body, from, from + cam.forward * 120, out _, out _);
+            if (there && (there = Trace(b, from, from + cam.forward * 121))) { b.Look.transform.position = b.P; Destroy(b.Look, 0.25f); } else bullets.Add(b);
             PlayClip(Arms.Sound(Save.suppressor ? "suppressed" : Arms.ShotSound(SniperGun)), Save.suppressor ? 0.6f : 0.75f);
             recoil = Scope >= 3 ? 1.6f : 2.4f;
             flashA = Save.suppressor ? 0.25f : 0.55f;
@@ -795,7 +797,7 @@ namespace PocketPet
                 if (respondAt < 0 && copsAt < 0) { respondAt = Time.time + 32; }
             }
             // Ride along with the bullet when it's a long shot at someone right under the crosshair.
-            if (!Save.bulletCamOff && !Shooting)
+            if (!there && !Save.bulletCamOff && !Shooting)
             {
                 var who = UnderCrosshair(out float dist, out bool head);
                 if (who != null && dist > 55 && (head || who == contract || Random.value < 0.35f))
