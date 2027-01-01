@@ -6,7 +6,7 @@ PASS  the phone rings  ()
 PASS  you can stand at the prize  ((8061.0, 18.0, -14039.0))
       part 2 done in 3 s
       1305 m of road to Hollywood Boulevard
-PASS  they come after you  (9 m behind, at 19.1)
+FAIL  they come after you  (157 m behind, at 11.8)
       part 3 done in 40 s
 PASS  Famous can be played through  (medals 15, 0 sent back, 80 s, 11 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
@@ -22,4 +22,4 @@ PASS  a finished one can be played again  ()
 PASS  and put down again  ()
 PASS  no leftovers  ()
 PASS  no errors  (0)
-ALL GOOD
+1 FAILED
