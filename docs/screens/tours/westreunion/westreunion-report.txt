@@ -1,0 +1,26 @@
+from-the-street: draws 1667, triangles 979085
+front-doors: draws 1244, triangles 794826
+PASS  in through the front doors
+lobby: draws 2402, triangles 1216447
+lobby-desk: draws 1232, triangles 1143686
+PASS  into the elevator
+riding-up: draws 1902, triangles 1383240
+PASS  up to the ball: feet at 164.80, wanted 164.80, 23.3 s
+PASS  out onto the deck
+deck-from-the-elevator: draws 1239, triangles 1496639
+over-downtown: draws 1978, triangles 1220842
+over-uptown: draws 1870, triangles 1094366
+over-the-range: draws 1523, triangles 1204632
+over-fort-worth: draws 636, triangles 1089215
+over-the-river: draws 606, triangles 1005936
+deck-along-the-rail: draws 1113, triangles 1453506
+sky-bar: draws 724, triangles 854041
+night-downtown: draws 1830, triangles 1001745
+FAIL  to the rail: blocked at -53.6,7937.3 height 164.8
+FAIL  right round the ball: blocked at -53.6,7937.3 height 164.8
+PASS  nobody walks out through the glass: 72 of 72 ways shut
+FAIL  back to the elevator: blocked at -53.6,7937.3 height 164.8
+FAIL  down to the street: feet at 164.80, wanted 18.05, 2.0 s
+FAIL  out of the front doors: blocked at -48.7,7937.0 height 164.8
+feet on the sidewalk at 164.80
+no errors
