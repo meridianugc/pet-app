@@ -193,6 +193,8 @@ namespace PocketPet
             Face(roof, c, t1, t0, d, Vector2.one * uv);
             Tri(roof, a, d, t0, new Vector2(0, 0), new Vector2(2 * hz * uv, 0), new Vector2(hz * uv, rise * uv));
             Tri(roof, c, b, t1, new Vector2(0, 0), new Vector2(2 * hz * uv, 0), new Vector2(hz * uv, rise * uv));
+            // The eaves from below: without this, the roof seems to float when you stand close under it.
+            var up = Vector3.up * 0.03f; Face(roof, a + up, b + up, c + up, d + up, Vector2.one * uv);
         }
 
         /// An upright cylinder (or prism with few sides) from foot y up by h.
