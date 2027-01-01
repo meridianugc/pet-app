@@ -1,14 +1,24 @@
 west4: reading the shapes; fences 0 m, walls cut to their outline: 0
-west4: 311054 shapes, 251186k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west4: 311403 shapes, 266929k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 358 s
-  edges tried: 244054 on foot, 244054 by car
-PASS  west4, on foot: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
+  rules known after 495 s
+  edges tried: 246775 on foot, 246602 by car
+FAIL  west4, on foot: 2 spots, about 4 m, where nothing you can see stops you
+  2.0 m at (13362.8, -14058.8), x 13362..13364 z -14059..-14059, by box [13359.5,-14059.1 5.9x30.2]
+  2.0 m at (13362.8, -14029.3), x 13362..13364 z -14030..-14029, by box [13359.5,-14059.1 5.9x30.2]
+  ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)
-PASS  west4, by car: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
+    625 m2, x 13120..13139 z -14187..-14154, one spot (13124, -14187)
+FAIL  west4, by car: 2 spots, about 4 m, where nothing you can see stops you
+  2.0 m at (13362.8, -14058.8), x 13362..13364 z -14059..-14059, by box [13359.5,-14059.1 5.9x30.2]
+  2.0 m at (13362.8, -14029.3), x 13362..13364 z -14030..-14029, by box [13359.5,-14059.1 5.9x30.2]
+  ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)
+    625 m2, x 13120..13139 z -14187..-14154, one spot (13124, -14187)
 PASS  west4, rails and center barriers: 0 stretches you can't see
-ALL PASS
+  picture 2100: foot spot 1
+  picture 2101: foot spot 2
+  picture 2102: car spot 1
+  picture 2103: car spot 2
+4 FAILED
 done

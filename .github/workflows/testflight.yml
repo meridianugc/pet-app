@@ -30,6 +30,10 @@ on:
         description: "With from_run: put this branch's phone plugins (Assets/Plugins/iOS) in that game before compiling it"
         type: boolean
         default: false
+      scans:
+        description: "A newer commit with exactly the same scripts as from_run's game, whose wall scans count (they finish after the game is built)"
+        type: string
+        default: ""
       skip_walls:
         description: "Upload although the invisible-wall scans haven't passed (only for an urgent crash fix)"
         type: boolean
@@ -70,7 +74,13 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: Tools/walls
-      - run: bash Tools/walls/check.sh
+      - env: { SCANS: "${{ inputs.scans }}" }
+        run: |
+          if [ -n "$SCANS" ]; then
+            git diff --quiet HEAD "$SCANS" -- Unity/PocketPetWorld/Assets || { echo "::error::$SCANS isn't the same game"; exit 1; }
+            git checkout -q "$SCANS"
+          fi
+          bash Tools/walls/check.sh
 
   upload:
     needs: [unity, walls]

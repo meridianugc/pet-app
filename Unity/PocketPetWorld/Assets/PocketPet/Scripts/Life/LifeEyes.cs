@@ -38,7 +38,7 @@ namespace PocketPet
         {
             if (!CameraRig.FirstPerson) { EyesLetGo(); Rig.StepBack = false; Rig.BodyLeads = false; Rig.Glance = null; ShowViewButton(); return; }
             var job = You.Current; bool doing = job != null && job.Step == Sim.Job.Phase.Do; var hands = You.Hands != null ? You.Hands.Now : PocketPet.Gesture.Kind.None;
-            bool whole = You.Lying || You.Bike != null || You.Swim != null && You.Swim.Swimming || dying || HandsBusy || You.Look.Current == "victory"
+            bool whole = You.Lying || You.Bike != null || You.Swim != null && You.Swim.Swimming || dying || HandsBusy || You.Look.Current == "victory" || WatchMe || hands == PocketPet.Gesture.Kind.Drink && !You.Sitting
                 || hands == PocketPet.Gesture.Kind.Lift || hands == PocketPet.Gesture.Kind.Jacks || hands == PocketPet.Gesture.Kind.Pushup
                 || doing && !You.Sitting && (You.Look.Current == "run" || You.Look.Current == "walk" || You.Look.Current == "jump" || You.Look.Current == "climb" || You.Look.Current == "roll");
             // Cooking, washing up, taking something out of the fridge: there's more to see from behind than of a cupboard door.

@@ -177,7 +177,7 @@ namespace PocketPet
         // ---------- Working out where one goes ----------
 
         /// Could somebody stand there, on ground of that height? Your own feet stay on the level they're on: you may be up on a roof.
-        static bool StandsAt(Vector3 p, float ground) { float feet = Abroad.Feet; if (Abroad.Here != null) Abroad.Feet = ground; bool ok = CanStandAt(p); Abroad.Feet = feet; return ok; }
+        bool StandsAt(Vector3 p, float ground) { float feet = Abroad.Feet; if (Abroad.Here != null) Abroad.Feet = ground; bool ok = CanStandAt(p); Abroad.Feet = feet; return ok; }
 
         IEnumerator PlanLadder(Rect foot, float top)
         {

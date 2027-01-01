@@ -22,7 +22,7 @@ namespace PocketPet
         static Material Smoke => smokeMat != null ? smokeMat : smokeMat = Made(false);
 
         /// Row 0 of the sheet is smoke, row 1 is fire; from and to pick the pictures along it.
-        static ParticleSystem Puffs(Transform parent, string name, bool flame, float from, float to, int most)
+        internal static ParticleSystem Puffs(Transform parent, string name, bool flame, float from, float to, int most)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false);
             var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -34,14 +34,14 @@ namespace PocketPet
             return ps;
         }
 
-        static ParticleSystem.MinMaxCurve Two(float a, float b) => new ParticleSystem.MinMaxCurve(a, b);
-        static void Fade(ParticleSystem ps, params (float t, float a, Color c)[] keys)
+        internal static ParticleSystem.MinMaxCurve Two(float a, float b) => new ParticleSystem.MinMaxCurve(a, b);
+        internal static void Fade(ParticleSystem ps, params (float t, float a, Color c)[] keys)
         {
             var col = ps.colorOverLifetime; col.enabled = true; var g = new Gradient(); var a = new GradientAlphaKey[keys.Length]; var c = new GradientColorKey[keys.Length];
             for (int i = 0; i < keys.Length; i++) { a[i] = new GradientAlphaKey(keys[i].a, keys[i].t); c[i] = new GradientColorKey(keys[i].c, keys[i].t); }
             g.SetKeys(c, a); col.color = g;
         }
-        static void Grows(ParticleSystem ps, float from, float to) { var s = ps.sizeOverLifetime; s.enabled = true; s.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, from, 0, (to - from) * 2.4f), new Keyframe(1, to, 0, 0))); }
+        internal static void Grows(ParticleSystem ps, float from, float to) { var s = ps.sizeOverLifetime; s.enabled = true; s.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, from, 0, (to - from) * 2.4f), new Keyframe(1, to, 0, 0))); }
 
         // ---------- Explosions ----------
 
