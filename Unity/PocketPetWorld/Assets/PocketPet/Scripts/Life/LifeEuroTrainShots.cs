@@ -68,6 +68,16 @@ namespace PocketPet
             {
                 euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * k; yield return null; Rush(You.transform.position); var t = euroCars[first, 1].T; Rig.Yaw = t.eulerAngles.y + (euroLocal.x > 0 ? 62 : -62); Rig.Pitch = 2; Rig.Snap(); yield return snap(name, 0.5f); Check(name + ": aboard", EuroAboard);
             }
+            // ----- Everybody who can sit down across from you, one after another.
+            for (int kind = 0; kind < 5; kind++)
+            {
+                void Hold() => euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * 0.4f; Hold(); EuroOddGone(); euroOddForce = kind; euroOddIn = 0; yield return null; yield return null; string who = ((OddKind)kind).ToString().ToLowerInvariant(); Check(who + ": comes down the aisle", euroOdd != null); if (euroOdd == null) continue;
+                if (kind == 0) { euroOdd.Walk = 5; yield return null; Rig.Yaw = euroOdd.At.z > 0 == euroOdd.Yaw < 90 ? Rig.Yaw : Rig.Yaw + 30; yield return snap("2782-stranger-comes", 0.2f); Hold(); } euroOdd.Walk = 99; yield return null; yield return null; Check(who + ": sits across from you", euroOdd != null && euroOdd.Sat); if (euroOdd == null) continue;
+                var to = euroOdd.A.transform.position - You.transform.position; Rig.Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; Rig.Pitch = 4; Rig.Snap(); yield return snap("278" + (3 + kind) + "-stranger-" + who, 0.6f); Hold(); var odd = euroOdd; if (odd == null) continue;
+                if (kind == 0) SharkDial(odd); else if (kind == 1) { odd.Helped = true; CoatDial(odd); } else if (kind == 4) FriendDial(odd); else BriefcaseDial(odd); yield return null; if (kind != 2) yield return snap((2788 + kind) + "-stranger-" + who + "-dial", 0.8f); Hold(); Check(who + ": the wheel opens", Hud.Dial != null); Hud.CloseModal(); yield return null;
+                if (kind == 0) { int had = Save.money; SharkCut(odd, 50); Check("the first cut is yours", Save.money == had + 50); } if (kind == 4) { string there = Nation(EuroLandAhead()); EuroMeet(there, odd.Name); Check("you know somebody there now", Save.knows.Contains(there)); Save.knows.Remove(there); }
+            }
+            EuroOddGone(); euroOddIn = 999;
             EuroStand(); yield return null; Check("stood up in the aisle", EuroAboard && euroSeat < 0);
             euroCar = 2; euroLocal = new Vector3(0.45f, EuroRail.FloorY, 1.5f); euroLast = You.transform.position = euroCars[first, 2].T.TransformPoint(euroLocal); yield return null; Rig.Yaw = euroCars[first, 2].T.eulerAngles.y + 200; Rig.Snap(); yield return snap("1426-bar-car", 1.2f);
             Check("still aboard in the bar car", EuroAboard && euroCar == 2); CameraRig.ThirdPerson = true;

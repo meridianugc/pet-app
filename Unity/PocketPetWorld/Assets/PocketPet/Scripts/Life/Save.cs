@@ -77,7 +77,7 @@ namespace PocketPet
         public int kingState, kingCrown, lettuceDay = -9, nestEggs, eggDay = -1, nestAngryDay = -1, nestGoldDay = -99, nestFindDay = -1, nestTalks, underEnd, underEndDay = -99, underHad, underFavorDay = -99;
         public bool kingMet, lettuceHeld, goldEgg, favorRun;
         public bool checkedIn, cleared;
-        public List<string> stamps = new List<string>();
+        public List<string> stamps = new List<string>(), knows = new List<string>(), forgets = new List<string>(); public int railOdd = -1, railKind;      // who you know abroad, and the last stranger on a train (LifeEuroStranger.cs)
         public int[] italyHomes = new int[11];       // 0 for sale, 1 yours, 2 rented to vacationers
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[9];      // 0 for sale, 1 yours, 2 rented to vacationers

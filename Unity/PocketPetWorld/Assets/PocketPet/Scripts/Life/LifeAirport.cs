@@ -324,7 +324,8 @@ namespace PocketPet
         void ScreenBags(Workplace w)
         {
             int stash = Stock();
-            if (stash > 0 && UnityEngine.Random.value < 0.4f)
+            if (stash > 0 && Knows(Save.abroad)) Toast("They see your name and wave your bag past the x-ray.");
+            else if (stash > 0 && UnityEngine.Random.value < 0.4f)
             {
                 for (int i = 0; i < Save.dealStock.Length; i++) Save.dealStock[i] = 0;
                 int fine = Mathf.Min(Save.money, 1500);
