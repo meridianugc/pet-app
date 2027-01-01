@@ -1,6 +1,5 @@
-eurotokyo
-wallscantokyo
-wallscanparis
-shipscity
-euronewyork
-eurolondon
+train
+wallscanbudapest
+wallscanmunich
+wallscanzurich
+wallscangothenburg
