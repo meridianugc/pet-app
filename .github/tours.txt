@@ -1,11 +1,3 @@
-westreunion
 westinside
-weststeps
-westmem
-wallscanwest2
-wallscanwest5
-wallscanwest8
-westlamore
-westvalley
-westlots
-# [alongside] The ball with clear glass, steps, memory, scans
+westreunion
+# [alongside] Texas insides lit
