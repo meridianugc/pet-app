@@ -114,7 +114,7 @@ namespace PocketPet
             euroLocal.y = euroSeat >= 0 ? euroLocal.y : EuroRail.FloorY; var to = car.TransformPoint(euroLocal); float turned = Mathf.DeltaAngle(yawWas, car.eulerAngles.y); var from = You.transform.position;
             You.CarryAlong(p => { var q = Quaternion.Inverse(wasTurn) * (p - wasAt); q.y = 0; var w = car.TransformPoint(q); w.y = 0; return w; });
             You.transform.position = euroLast = to; You.transform.rotation = Quaternion.Euler(0, You.transform.eulerAngles.y + turned, 0); Rig.CarryBy(to - from, turned, to); Abroad.Feet = to.y;
-            euroLight.enabled = true; euroLight.transform.position = car.TransformPoint(new Vector3(0.3f, 2.7f, Mathf.Clamp(euroLocal.z, -8, 8)));
+            euroLight.enabled = true; bool hers = IsHeron(euroTrain); euroLight.range = hers ? 24 : 17; euroLight.intensity = hers ? 3.2f : 1.5f; euroLight.transform.position = car.TransformPoint(new Vector3(0.3f, 2.7f, Mathf.Clamp(euroLocal.z, -8, 8)));
         }
 
         /// Which car of a train a spot in the world is in, and where inside it.

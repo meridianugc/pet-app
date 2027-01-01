@@ -16,7 +16,7 @@ namespace PocketPet
         static readonly string[] HeronNames = { "The Salon", "Sleeper One", "The Dining Car", "Sleeper Two", "Your Own Car" };
         static readonly int[] HeronCosts = { 2600000, 1900000, 2900000, 1900000, 3800000 }, HeronPays = { 14000, 21000, 18000, 21000, 0 };
         static readonly (string name, string hex, string say)[] HeronLooks = { ("Midnight", "#1E2F66", "Blue velvet and brass, like the night outside."), ("Emerald", "#14503C", "Green as a billiard table, and twice as quiet."), ("Bordeaux", "#5E1526", "The color of the good bottle.") };
-        static readonly (int car, int seat)[] HeronSeats = { (0, 1), (0, 5), (0, 9), (0, 11), (2, 3), (2, 10), (2, 15), (2, 28), (1, 3), (1, 7), (3, 1), (3, 5) };
+        static readonly (int car, int seat)[] HeronSeats = { (0, 1), (0, 5), (0, 9), (0, 11), (2, 3), (2, 10), (2, 15), (2, 20), (1, 3), (1, 7), (3, 1), (3, 5) };
         static readonly string[] HeronFolk = { "Suit_Female", "OldClassy_Male", "OldClassy_Female", "Suit_Male" };
         static readonly string[] HeronSmall =
         {
