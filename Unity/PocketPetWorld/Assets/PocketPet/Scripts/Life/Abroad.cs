@@ -106,6 +106,13 @@ namespace PocketPet
                 for (int i = 0; i < Solids.Count; i++) if (which(Solids[i])) Tall[i] = on ? new Vector2(-5, 8) : new Vector2(1e6f, 1e6f + 1);
             }
 
+            /// Puts one wall up between two heights, or takes it away: a door of a house on a hill.
+            public void Bar(Rect r, float from, float to, bool on)
+            {
+                while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
+                if (hash.TryGetValue(Key(Mathf.FloorToInt(r.center.x / Cell), Mathf.FloorToInt(r.center.y / Cell)), out var l)) foreach (var i in l) if (Solids[i] == r) Tall[i] = on ? new Vector2(from, to) : new Vector2(1e6f, 1e6f + 1);
+            }
+
             /// Whether a wall (by its number in Solids) stands at height y.
             public bool Reaches(int i, float y) => i >= Tall.Count || y > Tall[i].x && y < Tall[i].y;
 
