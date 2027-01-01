@@ -1,24 +1,16 @@
 west1: reading the shapes; fences 0 m, walls cut to their outline: 0
-west1: 35543 shapes, 28335k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west1: 35536 shapes, 28331k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 330 s
-  edges tried: 79369 on foot, 79225 by car
-FAIL  west1, on foot: 4 spots, about 225 m, where nothing you can see stops you
-  111.0 m at (5611.3, -9440.3), x 5557..5646 z -9463..-9440, by water that isn't drawn
-  97.5 m at (5606.3, -9099.8), x 5558..5646 z -9100..-9090, by water that isn't drawn
-  8.5 m at (6378.8, -10334.3), x 6375..6383 z -10335..-10334, by box [6373.4,-10334.7 12.1x17.2]; only its far-off shape stands there
-  8.0 m at (6604.3, -11716.8), x 6600..6608 z -11717..-11717, by box [6598.5,-11717.2 12.1x17.2]; only its far-off shape stands there
+  rules known after 419 s
+  edges tried: 79483 on foot, 79339 by car
+PASS  west1, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 5 pieces over 300 m2
     7579178 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
     143761 m2, x 6330..7060 z -12500..-12190, one spot (6372, -12500)
     493 m2, x 6382..6415 z -11297..-11273, one spot (6383, -11296)
     462 m2, x 7042..7060 z -12320..-12277, one spot (7059, -12319)
     347 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
-FAIL  west1, by car: 4 spots, about 220 m, where nothing you can see stops you
-  107.5 m at (5611.8, -9440.3), x 5558..5646 z -9460..-9440, by water that isn't drawn
-  95.5 m at (5606.3, -9099.8), x 5559..5646 z -9100..-9091, by water that isn't drawn
-  8.5 m at (6378.8, -10334.3), x 6375..6383 z -10335..-10334, by box [6373.4,-10334.7 12.1x17.2]; only its far-off shape stands there
-  8.0 m at (6604.3, -11716.8), x 6600..6608 z -11717..-11717, by box [6598.5,-11717.2 12.1x17.2]; only its far-off shape stands there
+PASS  west1, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 5 pieces over 300 m2
     7579178 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
     143761 m2, x 6330..7060 z -12500..-12190, one spot (6372, -12500)
@@ -26,13 +18,5 @@ FAIL  west1, by car: 4 spots, about 220 m, where nothing you can see stops you
     462 m2, x 7042..7060 z -12320..-12277, one spot (7059, -12319)
     347 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
 PASS  west1, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: car spot 1
-  picture 2105: car spot 2
-  picture 2106: car spot 3
-  picture 2107: car spot 4
-8 FAILED
+ALL PASS
 done
