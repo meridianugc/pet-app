@@ -1,4 +1,2 @@
 comeback
-boss
-agents
-memory
+westmap
