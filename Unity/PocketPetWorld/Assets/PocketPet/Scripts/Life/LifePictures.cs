@@ -78,14 +78,20 @@ namespace PocketPet
             var dot = Ui.Panel("Face", parent, Shapes.Hex(color), true);
             dot.raycastTarget = false;
             Ui.Place(dot.rectTransform, TopLeft, TopLeft, at, new Vector2(size, size));
+            FacePhoto(dot, NamePerson(name, seed, color), size);
+        }
+
+        /// What somebody on the payroll looks like, worked out from their name and look seed.
+        static People.Person NamePerson(string name, int seed, string color)
+        {
             bool her = HerNames.Contains(name.Split(' ')[0]);
             string[] looks = her ? new[] { "Casual2_Female", "Casual3_Female", "Suit_Female", "OldClassy_Female" } : new[] { "Casual2_Male", "Casual3_Male", "Casual_Male", "Suit_Male" };
             seed = Mathf.Abs(seed);
-            FacePhoto(dot, new People.Person
+            return new People.Person
             {
                 Id = "worker" + seed + (her ? "f" : "m"), Name = name, Color = color, Model = looks[seed % looks.Length],
                 Skin = seed / 3 % Avatar.SkinTones.Length, Hair = seed / 7 % Avatar.HairColors.Length, Top = seed / 11 % Avatar.TopColors.Length, Bottom = seed / 13 % Avatar.BottomColors.Length,
-            }, size);
+            };
         }
 
         /// A square button that is a picture with a tiny caption.

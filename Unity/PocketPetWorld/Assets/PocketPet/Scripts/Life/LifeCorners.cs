@@ -187,8 +187,10 @@ namespace PocketPet
             Toast(qty + " " + Goods[g].name.ToLower() + " at " + m.Place + ". +$" + pay.ToString("N0") + " dirty   Heat " + Mathf.RoundToInt(Save.heat) + "/100", Save.heat >= 60);
         }
 
-        void CornerDial(Market m)
+        /// fromPhone: opened from the Runners page, so every way out of the wheel goes back to that page.
+        void CornerDial(Market m, bool fromPhone = false)
         {
+            void Runners() => OpenRunners(m.City);
             var corner = CornerOf(m);
             var items = new List<RadialDial.Item>();
             bool near = Flat(m.At - You.transform.position).magnitude < 60;
@@ -213,48 +215,25 @@ namespace PocketPet
                     Toast(NewRunnerLine(k, m));
                     RebuildCrowd(m);
                     if (!Shooting) Save.Write();
-                    CornerDial(m);
+                    CornerDial(m, fromPhone);
                 }
             });
             if (corner != null)
             {
-                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "busts-in-silhouette", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Pick = () => CornerDial(m) });
+                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "smiling-face-with-sunglasses", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Pick = () => CornerDial(m, fromPhone) });
                 if (workers > 0)
-                    items.Add(new RadialDial.Item { Label = "Pull a runner", Icon = "cross-mark", Sub = "Bring one home. The fee isn't refunded", Pick = () => { var k = CornerOf(m); if (k.runners > 0) k.runners--; else k.dealer = ""; RebuildCrowd(m); if (!Shooting) Save.Write(); CornerDial(m); } });
-                items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Everyone here goes home", Pick = () => { Save.corners.Remove(CornerOf(m)); RebuildCrowd(m); Hud.CloseModal(); } });
+                    items.Add(new RadialDial.Item { Label = "Pull a runner", Icon = "cross-mark", Sub = "Bring one home. The fee isn't refunded", Pick = () => { var k = CornerOf(m); if (k.runners > 0) k.runners--; else k.dealer = ""; RebuildCrowd(m); if (!Shooting) Save.Write(); CornerDial(m, fromPhone); } });
+                items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Everyone here goes home", Pick = () => { Save.corners.Remove(CornerOf(m)); RebuildCrowd(m); if (!Shooting) Save.Write(); Hud.CloseModal(); if (fromPhone) Runners(); } });
             }
             if (!near) items.Add(new RadialDial.Item { Label = "Go there", Icon = "world-map", Sub = "Set a waypoint and sell to the buyers yourself", Pick = () => { Hud.CloseModal(); SetWaypoint(m.At, m.Place); } });
-            items.Add(new RadialDial.Item { Label = "Back to " + m.City, Icon = "left-arrow", Sub = "Every spot in " + m.City, Pick = () => CitySpotsDial(m.City) });
+            items.Add(new RadialDial.Item { Label = fromPhone ? "Back to runners" : "All runners", Icon = fromPhone ? "left-arrow" : "man-running", Sub = "Every spot in " + m.City + ", with Crew and Kingpin beside it", Pick = Runners });
             int g = Mathf.Max(0, CornerGood(m));
-            Hud.OpenDial(m.Place, items, new RadialDial.Options { Icon = "triangular-flag", Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". " + Goods[g].name + " goes for $" + StreetPrice(g, m.At) + " a bag here." });
+            Hud.OpenDial(SpotName(m), items, new RadialDial.Options { Icon = "triangular-flag", Back = fromPhone ? Runners : (Action)null, Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". " + Goods[g].name + " goes for $" + StreetPrice(g, m.At) + " a bag here." });
         }
 
         string NewRunnerLine(CityCorner k, Market m) => CornerWorkers(k) == 1
             ? "A runner is on the way to " + m.Place + ". Sales start right away and show up on the Kingpin map."
             : CornerWorkers(k) + " runners at " + m.Place + " now. Stock moves " + CornerWorkers(k) + "x as fast there.";
-
-        /// Every spot in a city, as cards: who you have there and what they sold today.
-        void CitySpotsDial(string city)
-        {
-            var items = new List<RadialDial.Item>();
-            foreach (var m in Markets)
-            {
-                if (m.City != city) continue;
-                var k = CornerOf(m);
-                int w = k == null ? 0 : CornerWorkers(k);
-                var mm = m;
-                items.Add(new RadialDial.Item
-                {
-                    Label = m.Place.StartsWith("the ") ? char.ToUpper(m.Place[4]) + m.Place.Substring(5) : m.Place,
-                    Icon = w > 0 ? "man-running" : "triangular-flag",
-                    Tag = w > 0 ? w + " runner" + (w == 1 ? "" : "s") : "Open",
-                    Sub = w > 0 ? (k.today > 0 ? k.today + " bags today, +$" + k.todayPay.ToString("N0") : "Working, no sales yet today") : m.Crew + " buy here",
-                    Current = w > 0,
-                    Pick = () => CornerDial(mm),
-                });
-            }
-            Hud.OpenDial("Runners in " + city, items, new RadialDial.Options { Icon = "man-running", Text = "Pick a spot to send runners there. They sell from your stash all day, on top of your crew in Maple." });
-        }
 
         string NewCornerDealer()
         {
