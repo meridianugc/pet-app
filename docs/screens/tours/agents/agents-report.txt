@@ -15,19 +15,19 @@ ok    Banks, tech & building: three people want the job
 ok    Real estate: three people want the job
 ok    owns every business: 55 of 55
       28 days with nobody in charge: $22,900,637 in the bank, $960,285 on the last day, 2.72 stars, mood 58, 110 decisions waiting
-      28 days with agents: $44,741,349 in the bank, $2,674,778 on the last day before their pay of $117,439, 4.00 stars, mood 92
-      food: Ava Wolfe, level 10, 110 decisions, 57 hired, made you $5,849,657, $33,973 set aside
-      stays: Ava Ruiz, level 8, 64 decisions, 56 hired, made you $15,585,110, $2,986 set aside
-      fun: Omar Price, level 8, 91 decisions, 55 hired, made you $14,408,379, $33,961 set aside
-      shops: Rosa Grant, level 9, 96 decisions, 38 hired, made you $5,524,463, $5,169 set aside
-      wheels: Rosa Novak, level 8, 109 decisions, 41 hired, made you $7,880,862, $28,870 set aside
-      money: Ava Fox, level 7, 80 decisions, 27 hired, made you $3,245,821, $42,017 set aside
-      weakest: Gelateria del Ponte +$4,183, 4 staff, 3.8 stars
-      weakest: Bloom & Co. +$5,731, 4 staff, 3.9 stars
-      weakest: Fikabaren Kanel +$6,115, 4 staff, 3.8 stars
-      weakest: Ride and Roll +$6,485, 6 staff, 4.2 stars
-      weakest: Slice Society Pizza +$7,035, 6 staff, 4.2 stars
-      weakest: Daily Grind Coffee +$7,295, 8 staff, 4.4 stars
+      28 days with agents: $45,064,297 in the bank, $2,660,423 on the last day before their pay of $113,808, 4.00 stars, mood 92
+      food: Malik Price, level 7, 112 decisions, 59 hired, made you $5,925,593, $13,085 set aside
+      stays: Hana Reed, level 6, 63 decisions, 56 hired, made you $15,706,446, $265,341 set aside
+      fun: Nia Novak, level 6, 89 decisions, 53 hired, made you $14,285,825, $32 set aside
+      shops: Omar Price, level 7, 98 decisions, 37 hired, made you $5,368,943, $47,292 set aside
+      wheels: Wes Grant, level 6, 113 decisions, 39 hired, made you $8,162,191, $796 set aside
+      money: Mei Ortiz, level 6, 73 decisions, 26 hired, made you $3,171,550, $26,454 set aside
+      weakest: Gelateria del Ponte +$4,002, 4 staff, 3.8 stars
+      weakest: Fikabaren Kanel +$5,688, 4 staff, 3.8 stars
+      weakest: Bloom & Co. +$5,869, 3 staff, 3.9 stars
+      weakest: Ride and Roll +$6,782, 6 staff, 4.2 stars
+      weakest: Slice Society Pizza +$7,344, 6 staff, 4.2 stars
+      weakest: Paws & Claws +$7,540, 4 staff, 4.5 stars
 ok    no decision ever waited for you
 ok    the money never ran out
 ok    agents are worth their pay by the last day
@@ -61,6 +61,7 @@ ok    tap "Agent strip"
 ok    and back to them
 ok    tap "Agent strip"
 ok    nobody yet: straight to the candidates
+ok    the 21 people looking for work all have their own first name
 ok    tap "Hire all"
 ok    all seven sectors have somebody
 ok    nothing is waiting any more: 0
