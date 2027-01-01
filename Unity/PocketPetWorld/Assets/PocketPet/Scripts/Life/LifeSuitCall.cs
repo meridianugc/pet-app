@@ -16,12 +16,12 @@ namespace PocketPet
         /// A clear spot with nothing over it, close to here.
         bool OpenSpot(Vector3 near, float from, float to, float room, out Vector3 at)
         {
-            for (float r = from; r <= to; r += 1.5f) for (int i = 0; i < 16; i++)
+            Vector3? under = null; for (float r = from; r <= to; r += 1.5f) for (int i = 0; i < 16; i++)
             {
                 float a = i * Mathf.PI / 8 + r; var p = near + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); bool ok = Town.Walkable(p); for (int k = 0; ok && k < 8; k++) ok = Town.Walkable(p + Quaternion.Euler(0, k * 45, 0) * Vector3.forward * room);
-                if (!ok || p.z >= Workplace.From || Manor.Indoors(p)) continue; at = OnGround(p); if (p.z > -5000 && PocketPet.Town.GroundY(p.x, p.z, 400) > at.y + 1.5f) continue; return true;      // under a hill, a bridge or a tunnel roof nobody can come down to it
+                if (!ok || p.z >= Workplace.From || Manor.Indoors(p)) continue; at = OnGround(p); if (p.z > -5000 && PocketPet.Town.GroundY(p.x, p.z, 400) > at.y + 1.5f) continue; if (p.z > -5000 && Physics.Raycast(at + Vector3.up * 30, Vector3.down, 28.2f, ~0, QueryTriggerInteraction.Ignore)) { under ??= at; continue; } return true;      // not where a tree stands, if there's anywhere else; under a hill, a bridge or a tunnel roof nobody can come down to it
             }
-            at = OnGround(near); return false;
+            at = under ?? OnGround(near); return under != null;
         }
 
         public void CallSuit()

@@ -121,10 +121,18 @@ namespace PocketPet
             if (Lab.Down) return false; if (UnderSea) return !SwimRoom(p); if (InMine) return BodyInRock(p, floor);
             bool At(float up) { var q = p + Vector3.up * up; return !(deck && q.y < floor + 2.02f) && AirHit(q); }
             if (At(1) || At(1.75f) || (deck || SuitNow.Heavy) && At(2.3f) || SuitNow.Heavy && At(3.3f)) return true;
-            if (suitFly.Aloft && SuitInManor(p + Vector3.up)) return true;
+            if (suitFly.Aloft && SuitInManor(p + Vector3.up)) return true; if (suitFly.Aloft && InsideTower(p)) return true;
             foreach (var (r, lo, hi) in fieldTops) if (p.y + 1 > lo && p.y + 1 < hi && r.Contains(new Vector2(p.x, p.z))) return true;
             return Mtn.In(p.x, p.z) && p.y + 1 < Mtn.Grid(p.x, p.z) - 1.5f && !suitOnDeck && p.y > floor + 1.5f;
         }
+
+        /// A tall building is a shell with a few rooms in it. In the air all of it counts as solid, so nobody flies up inside one through its lobby.
+        bool InsideTower(Vector3 p)
+        {
+            if (p.z < -5000) return false; if (suitTowers == null || Flat(p - suitTowersAt).sqrMagnitude > 2500) { suitTowersAt = p; suitTowers ??= new System.Collections.Generic.List<(Rect, float)>(); suitTowers.Clear(); foreach (var (f, top) in Town.Roofs) if (top > 14 && f.width > 8 && f.height > 8 && p.x > f.xMin - 60 && p.x < f.xMax + 60 && p.z > f.yMin - 60 && p.z < f.yMax + 60 && !ParkingGarage.InKeep(new Vector3(f.center.x, 0, f.center.y), 0)) suitTowers.Add((Rect.MinMaxRect(f.xMin + 2.5f, f.yMin + 2.5f, f.xMax - 2.5f, f.yMax - 2.5f), top - 4)); }
+            foreach (var (f, top) in suitTowers) if (p.y > 2.5f && p.y < top && f.Contains(new Vector2(p.x, p.z))) return true; return false;
+        }
+        System.Collections.Generic.List<(Rect, float)> suitTowers; Vector3 suitTowersAt;
 
         /// The manor isn't in the map of solid things. Its glass and its roofs stop you in the air; on foot you use the doors.
         static bool SuitInManor(Vector3 p) => p.y > Manor.Top - 1 && p.y < Manor.Top + 6 && Manor.Indoors(p) && p.y < Manor.Top + (Flat(p - Manor.Rotunda).magnitude < 13 ? 5.5f : 4);
