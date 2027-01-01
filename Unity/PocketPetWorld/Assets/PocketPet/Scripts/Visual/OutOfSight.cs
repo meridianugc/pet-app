@@ -20,7 +20,9 @@ namespace PocketPet
     /// Left out means a rendering layer of none: the shadows are still cast, and nobody else's switches are touched.
     public static class OutOfSight
     {
-        public static bool On = true;
+        /// Shipped: off until its tour shows the same pictures. The tour itself switches it on.
+        public const bool Shipped = false;
+        public static bool On = Shipped;
         /// How many parts are left out now, of how many it knows; and how often everything was brought back at once.
         public static int Hidden => hiddenCount;
         public static int Known => parts.Count;
