@@ -1,6 +1,4 @@
-eurotokyo
-shipscity
-train
+traindate
+trainmidnight
 trainheron
 trainjobs
-traincross
