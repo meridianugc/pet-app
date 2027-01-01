@@ -34,7 +34,13 @@ namespace PocketPet
             for (int i = 0; i < 6; i++) foreach (int s in new[] { -1, 1 }) { float z = -9.4f + i * 3.4f, x = s * (TourHalf(z) + 0.1f); y.K.Cyl(Pt("#26282B", 0.2f), V(x, 0.2f, z), 0.13f, 0.62f, 12); y.K.Tube(Pt("#D8C9A4", 0.1f), V(x, 0.82f, z), V(x - s * 0.1f, D + 0.14f, z), 0.014f, 4, false); }
             foreach (int s in new[] { -1, 1 }) y.Say(name, s * (TourHalf(8.2f) * 0.985f + 0.02f), 0.62f, 7.7f, s < 0 ? 98 : 262, 2.2f, 0.26f, "#F4F1E8"); y.Say(name, 0, 0.6f, -TourL / 2 - 0.04f, 0, 2.4f, 0.3f, "#F4F1E8");
             // The way aboard: steps over the quay's rail if it has one, then down to the deck.
-            float q = y.V.Shore - y.V.Origin.y, land = gap + (over ? 1.9f : 0.5f), top = over ? q + 1.1f : q, lip = gap - 0.15f, in0 = 1.95f, z0 = TourGate - 0.55f, z1 = TourGate + 0.55f; Rect Across(float a, float b) => Rect.MinMaxRect(Mathf.Min(e * a, e * b), z0, Mathf.Max(e * a, e * b), z1);
+            QuaySteps(y, e, gap, over, 1.95f, TourGate, D);
+        }
+        /// From the quay (over its rail, if it has one) down to a boat's deck. `gap`: from her middle to the quay's edge; `in0`: where the steps end on her deck.
+        static void QuaySteps(ShipYard y, int e, float gap, bool over, float in0, float gate, float D)
+        {
+            var teak = Sf("planks", "#C6A577"); var steel = y.Steel;
+            float q = y.V.Shore - y.V.Origin.y, land = gap + (over ? 1.9f : 0.5f), top = over ? q + 1.1f : q, lip = gap - 0.15f, z0 = gate - 0.55f, z1 = gate + 0.55f; Rect Across(float a, float b) => Rect.MinMaxRect(Mathf.Min(e * a, e * b), z0, Mathf.Max(e * a, e * b), z1);
             if (over) { var u = Across(gap + 0.8f, land); y.Stair(u, false, e > 0 ? top : q, e > 0 ? q : top, teak, true, true); } var flat = Across(lip, over ? gap + 0.8f : land); y.Deck(teak, null, flat, top, null, null, true, 0.08f); foreach (float z in new[] { z0 + 0.03f, z1 - 0.03f }) { y.Rail(steel, V(flat.xMin, top, z), V(flat.xMax, top, z), 0.95f); if (over) foreach (float x in new[] { gap + 0.7f }) y.Tube(steel, V(e * x, q, z), V(e * x, top, z), 0.04f); }
             var down = Across(in0, lip); y.Stair(down, false, e > 0 ? D : top, e > 0 ? top : D, teak); float foot = e * land; y.V.Gates.Add(Rect.MinMaxRect(Mathf.Min(foot - e * (over ? 0.9f : 0.45f), foot + e * 1.1f), z0 - 0.1f, Mathf.Max(foot - e * (over ? 0.9f : 0.45f), foot + e * 1.1f), z1 + 0.1f));
         }

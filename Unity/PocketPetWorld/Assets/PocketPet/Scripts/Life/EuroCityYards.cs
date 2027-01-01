@@ -44,7 +44,7 @@ namespace PocketPet
         /// Tour boats that lie near a quay are tied up at it, and you can walk aboard. The others are out on the water.
         protected void Berths()
         {
-            berthed.Clear(); docked.Clear(); Freight(); int n = 0; foreach (var (x, level, z, yaw, hull) in tours) { n++; if (!Berth(x, level, z, yaw, hull, n)) GlassBoatOut(x, level, z, yaw, hull); } tours.Clear();
+            berthed.Clear(); docked.Clear(); Freight(); int n = 0; foreach (var (x, level, z, yaw, hull) in tours) { n++; if (!Berth(x, level, z, yaw, hull, n)) GlassBoatOut(x, level, z, yaw, hull); } tours.Clear(); foreach (var (x, level, z, yaw, hull, trim) in smacks) { n++; if (!Berth(x, level, z, yaw, hull, n, true, trim)) SmackOut(x, level, z, yaw, hull, trim); } smacks.Clear();
         }
         /// Container ships. The ones of up to 135 m become a ship you can walk all through, tied up at the nearest quay with room for her. The giants stay where they are and get such a ship for company.
         readonly List<(Vector3 at, float yaw, string hull, float len, int seed)> freight = new List<(Vector3, float, string, float, int)>();
@@ -78,23 +78,24 @@ namespace PocketPet
             }
             Debug.Log($"cargo ship {from.x:0},{from.z:0}: tied up at {best.at.x:0.0},{best.at.z:0.0} yaw {best.yaw:0} quay {best.quay - level:0.0}{(yard ? ", with a yard" : "")}"); return true;
         }
-        bool Berth(float x, float level, float z, float yaw, string hull, int n)
+        bool Berth(float x, float level, float z, float yaw, string hull, int n, bool fish = false, string trim = null)
         {
             var o = L.W(0, 0, 0); bool Wet(Vector3 p) => L.OnWater(new Vector2(o.x + p.x, o.z + p.z)); bool Shut(Vector3 p) => L.Hit(new Vector2(o.x + p.x, o.z + p.z));
-            float reach = berthed.Count < 2 ? 120 : 22; int far = 0, height = 0, blocked = 0, tight = 0, busy = 0; (float cost, Vector3 at, float yaw, int e, float gap, float quay, bool over) best = (1e9f, default, 0, 0, 0, 0, false);
-            foreach (int turn in new[] { 0, 180 }) for (int j = -12; j <= 12; j++) foreach (int e in new[] { -1, 1 })
+            float reach = fish ? 30 : berthed.Count < 2 ? 120 : 22, gate = fish ? Town.SmackGate : Town.TourGate, half = fish ? 8.4f : 11.6f, beam = fish ? 2.5f : 2.9f; string what = fish ? "fishing boat" : "tour boat"; if (fish) yaw = Mathf.Round(yaw / 90) * 90; int far = 0, height = 0, blocked = 0, tight = 0, busy = 0; (float cost, Vector3 at, float yaw, int e, float gap, float quay, bool over) best = (1e9f, default, 0, 0, 0, 0, false);
+            foreach (int turn in fish ? new[] { 0, 90, 180, 270 } : new[] { 0, 180 }) for (int j = -12; j <= 12; j++) foreach (int e in new[] { -1, 1 })
             {
-                var q = Quaternion.Euler(0, yaw + turn, 0); var c = new Vector3(x, 0, z) + q * new Vector3(0, 0, j * 2.5f); Vector3 A(float a, float b) => c + q * new Vector3(a, 0, b); float d = 0; while (d < reach && Wet(A(e * (d + 1), Town.TourGate))) d += 1; while (d < reach && Wet(A(e * d, Town.TourGate))) d += 0.1f; if (d >= reach || d < 0.2f) { far++; continue; }
-                var land = A(e * (d + 1.5f), Town.TourGate); float quay = Height(land.x, land.z); if (quay < level + 0.5f || quay > level + 6.5f) { height++; continue; } bool over = false, ok = true;
-                for (float a = d; ok && a < d + 2.9f; a += 0.15f) foreach (float s in new[] { -0.75f, 0, 0.75f }) { var p = A(e * a, Town.TourGate + s); if (a > d + 0.15f && Wet(p) || Mathf.Abs(Height(p.x, p.z) - quay) > 0.12f && a > d + 0.3f) { ok = false; break; } if (Shut(p)) { if (a < d + 0.75f) over = true; else ok = false; } } if (!ok) { blocked++; continue; }
-                float gap = Town.TourGap(quay - level, over), off = d - gap; for (float b = -11.6f; ok && b <= 11.6f; b += 1) for (float a = -2.9f; a <= 2.95f; a += 0.72f) { var p = A(e * off + a, b); if (!Wet(p) || Shut(p)) { ok = false; break; } } if (!ok) continue;
-                for (float a = off + 2.3f; ok && a < d - 0.2f; a += 0.3f) if (Shut(A(e * a, Town.TourGate))) ok = false; if (!ok) continue; var foot = A(e * (d + (over ? 1.95f : 0.6f)), Town.TourGate); bool road = NearWay(foot.x, foot.z, 0.2f); if (road && NearWay(foot.x, foot.z, -1.6f)) { busy++; continue; }
-                foreach (var t in berthed) if ((t - A(e * off, 0)).magnitude < 25) ok = false; for (int b = -12; b <= 12; b += 3) if (Docked(A(e * off, b), 5)) ok = false; if (!ok) continue; float cost = Mathf.Abs(off) * 0.5f + Mathf.Abs(j) * 1.2f + (over ? 2 : 0) + (turn > 0 ? 0.5f : 0) + (road ? 6 : 0); if (cost < best.cost) best = (cost, A(e * off, 0), yaw + turn, e, gap, quay, over);
+                var q = Quaternion.Euler(0, yaw + turn, 0); var c = new Vector3(x, 0, z) + q * new Vector3(0, 0, j * 2.5f); Vector3 A(float a, float b) => c + q * new Vector3(a, 0, b); float d = 0; while (d < reach && Wet(A(e * (d + 1), gate))) d += 1; while (d < reach && Wet(A(e * d, gate))) d += 0.1f; if (d >= reach || d < 0.2f) { far++; continue; }
+                var land = A(e * (d + 1.5f), gate); float quay = Height(land.x, land.z); if (quay < level + 0.5f || quay > level + 6.5f) { height++; continue; } bool over = false, ok = true;
+                for (float a = d; ok && a < d + 2.9f; a += 0.15f) foreach (float s in new[] { -0.75f, 0, 0.75f }) { var p = A(e * a, gate + s); if (a > d + 0.15f && Wet(p) || Mathf.Abs(Height(p.x, p.z) - quay) > 0.12f && a > d + 0.3f) { ok = false; break; } if (Shut(p)) { if (a < d + 0.75f) over = true; else ok = false; } } if (!ok) { blocked++; continue; }
+                float gap = (fish ? Town.SmackGap(quay - level, over) : Town.TourGap(quay - level, over)), off = d - gap; for (float b = -half; ok && b <= half; b += 1) for (float a = -beam; a <= beam + 0.05f; a += beam / 4) { var p = A(e * off + a, b); if (!Wet(p) || Shut(p)) { ok = false; break; } } if (!ok) continue;
+                for (float a = off + 2.3f; ok && a < d - 0.2f; a += 0.3f) if (Shut(A(e * a, gate))) ok = false; if (!ok) continue; var foot = A(e * (d + (over ? 1.95f : 0.6f)), gate); bool road = NearWay(foot.x, foot.z, 0.2f); if (road && NearWay(foot.x, foot.z, -1.6f)) { busy++; continue; }
+                foreach (var t in berthed) if ((t - A(e * off, 0)).magnitude < (fish ? 20 : 25)) ok = false; for (float b = -half; b <= half; b += 3) if (Docked(A(e * off, b), 5)) ok = false; if (!ok) continue; float cost = Mathf.Abs(off) * 0.5f + Mathf.Abs(j) * 1.2f + (over ? 2 : 0) + (turn > 0 ? 0.5f : 0) + (road ? 6 : 0); if (cost < best.cost) best = (cost, A(e * off, 0), yaw + turn, e, gap, quay, over);
             }
-            if (best.e == 0) { Debug.Log($"tour boat {x:0},{z:0}: no quay, out on the water (too far {far}, wrong height {height}, blocked {blocked}, tight {tight}, road {busy})"); return false; }
-            berthed.Add(best.at); var w = L.W(best.at.x, level, best.at.z); Town.MoorTour(L.Tile(w), Id + "-tour" + n, w, best.yaw, hull, n + Mathf.Abs(Mathf.RoundToInt(x)), best.e, best.gap, best.quay + o.y, best.over);
-            Debug.Log($"tour boat {x:0},{z:0}: tied up at {best.at.x:0.0},{best.at.z:0.0} yaw {best.yaw:0} side {best.e} quay {best.quay:0.0} gap {best.gap:0.0}{(best.over ? " over the rail" : "")}"); return true;
+            if (best.e == 0) { Debug.Log($"{what} {x:0},{z:0}: no quay, out on the water (too far {far}, wrong height {height}, blocked {blocked}, tight {tight}, road {busy})"); return false; }
+            berthed.Add(best.at); var w = L.W(best.at.x, level, best.at.z); if (fish) Town.MoorSmack(L.Tile(w), Id + "-smack" + n, w, best.yaw, hull, trim, n * 7 + Mathf.Abs(Mathf.RoundToInt(x)), best.e, best.gap, best.quay + o.y, best.over); else Town.MoorTour(L.Tile(w), Id + "-tour" + n, w, best.yaw, hull, n + Mathf.Abs(Mathf.RoundToInt(x)), best.e, best.gap, best.quay + o.y, best.over);
+            Debug.Log($"{what} {x:0},{z:0}: tied up at {best.at.x:0.0},{best.at.z:0.0} yaw {best.yaw:0} side {best.e} quay {best.quay:0.0} gap {best.gap:0.0}{(best.over ? " over the rail" : "")}"); return true;
         }
+        readonly List<(float x, float level, float z, float yaw, string hull, string trim)> smacks = new List<(float, float, float, float, string, string)>();
         readonly List<Vector3> berthed = new List<Vector3>();
         static IEnumerator Nothing() { yield break; }
         /// A paved square that lies there already: a pattern of `inlay` over it, and things to stop for. Leave inlay out when it has a pattern of its own.

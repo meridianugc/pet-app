@@ -37,7 +37,7 @@ namespace PocketPet
         public Vector3 Origin;
         public float Yaw { get; private set; }
         /// How high the quay is that it lies at.
-        public float Shore;
+        public float Shore, Quay;      // Quay: how far off the quay begins, if that is known
         /// Cast off: nobody walks on until she's back.
         public bool Out;
         /// A house you built, not a ship: its windows show the street as sharply as ever.
