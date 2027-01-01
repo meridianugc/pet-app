@@ -1,0 +1,49 @@
+reykjavik: BÍLASALA REYKJAVÍKUR, 14 of 14 cars out: Land Cruiser 250, Defender 110 P400, Jimny, Land Cruiser 80 1994, Duster 4x4, Hilux Invincible, Defender 90 1997, Land Cruiser 300 GR Sport, Wrangler Rubicon 392, Model Y Long Range, Armada PRO-4X, Octavia 1.5 TSI, F-150 Lariat PowerBoost, Grenadier PASS
+  on foot from the street to the desk and every car PASS
+  next one: Land Cruiser 300 GR Sport PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Land Cruiser 250 PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+athens: ΑΤΤΙΚΗ MOTORS, 13 of 13 cars out: Yaris Hybrid, 208 GT, Jimny, 500 Abarth, Nuova 500 1968, Golf R, Duster 4x4, John Cooper Works, Octavia 1.5 TSI, Hilux Invincible, Clio, M3 E46 2004, Wrangler Rubicon 2-Door PASS
+  on foot from the street to the desk and every car PASS
+  next one: 208 GT PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Yaris Hybrid PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+santorini: CALDERA CARS, 13 of 13 cars out: Yaris Hybrid, 208 GT, Jimny, 500 Abarth, Nuova 500 1968, Golf R, Duster 4x4, John Cooper Works, Octavia 1.5 TSI, Hilux Invincible, Clio, M3 E46 2004, Wrangler Rubicon 2-Door PASS
+  on foot from the street to the desk and every car PASS
+  next one: 208 GT PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Yaris Hybrid PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+dubrovnik: AUTOSALON ADRIATIC, 13 of 13 cars out: Octavia 1.5 TSI, Golf R, Clio, Duster 4x4, Jimny, Nevera, Yaris Hybrid, 208 GT, M3 E46 2004, RS 6 Avant, Beetle 1967, 500 Abarth, S 580 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (-0.90, 0.00, -4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, -4.40)
+  drove 10.4 m off the lot PASS
+belgrade: AUTO KUĆA SAVA, 13 of 13 cars out: Octavia 1.5 TSI, Golf R, Nuova 500 1968, Duster 4x4, Clio, M3 E46 2004, S 580, 208 GT, Panda 4x4 1984, RS 6 Avant, G 63, Niva 4x4, Beetle 1967 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+bucharest: AUTO VICTORIEI, 13 of 13 cars out: Duster 4x4, Clio, Octavia 1.5 TSI, Golf R, Logan, Yaris Hybrid, M3 E46 2004, RS 6 Avant, S 580, Jimny, 208 GT, Hilux Invincible, Sandero Stepway PASS
+  on foot from the street to the desk and every car PASS
+  next one: 208 GT PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought Duster 4x4 PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+istanbul: BOĞAZİÇİ OTOMOTİV, 13 of 13 cars out: Egea, Clio, Golf R, Octavia 1.5 TSI, 208 GT, Duster 4x4, S 580, M3 Competition xDrive, Nuova 500 1968, Hilux Invincible, John Cooper Works, RS 6 Avant, Range Rover P530 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Clio PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Egea PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+tallinn: AUTOKESKUS TALLINN, 13 of 13 cars out: Octavia 1.5 TSI, Yaris Hybrid, Golf R, V60 Polestar Engineered, Model Y Long Range, Duster 4x4, RS 6 Avant, Land Cruiser 250, M3 Competition xDrive, Stinger GT, John Cooper Works, Niva 4x4, XC90 B6 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (-0.91, 0.00, -4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, -4.40)
+  drove 10.4 m off the lot PASS
+done
