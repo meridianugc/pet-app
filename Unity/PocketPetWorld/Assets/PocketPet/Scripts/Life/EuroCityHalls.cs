@@ -12,7 +12,7 @@ namespace PocketPet
         {
             const float T = 0.7f; void Wall(Site q, float u0, float u1, float y0, float y1, float cut = 0) { q.Box(k, outer, u0, u1, y0, y1, 0, T * 0.6f); float ca = cut > 0 || u0 > -W + 0.01f ? cut : T * 0.6f, cb = cut > 0 || u1 < W - 0.01f ? cut : T * 0.6f; q.Box(ki, inner, u0 + ca, u1 - cb, y0, y1, T * 0.6f, T); if (y0 < 1) q.Solid(u0, u1, 0, T); }
             foreach (var (q, open) in new[] { (s, true), (s.In(0, 0, D, 180), back) }) { if (!open) { Wall(q, -W, W, 0, H); continue; } Wall(q, -W, -door, 0, H); Wall(q, door, W, 0, H); Wall(q, -door, door, high, H); }
-            Wall(s.In(-W, 0, D / 2, 90), -D / 2, D / 2, 0, H, T * 0.6f); Wall(s.In(W, 0, D / 2, -90), -D / 2, D / 2, 0, H, T * 0.6f); s.Box(ki, over ?? shade, -W + T, W - T, H - 0.3f, H - 0.1f, T, D - T); { int n = Mathf.RoundToInt(W * 2 / 5); for (int i = 0; i <= n; i++) { float u = Mathf.Lerp(-W + 1, W - 1, i / (float)n); s.Box(ki, wood, u - 0.16f, u + 0.16f, H - 0.72f, H - 0.3f, T, D - T); } }
+            Wall(s.In(-W, 0, D / 2, 90), -D / 2, D / 2, 0, H, T * 0.6f); Wall(s.In(W, 0, D / 2, -90), -D / 2, D / 2, 0, H, T * 0.6f); s.Box(ki, over ?? shade, -W + T, W - T, H - 0.3f, H - 0.1f, T, D - T); { int n = Mathf.RoundToInt(W * 2 / 5); for (int i = 0; i <= n; i++) { float u = Mathf.Lerp(-W + 1, W - 1, i / (float)n); s.Box(ki, over ?? wood, u - 0.16f, u + 0.16f, H - 0.72f, H - 0.3f, T, D - T); } }
             var a = s.W(-W + T * 0.5f, 0, 0) - P(0, 0, 0); var b = s.W(W - T * 0.5f, 0, D) - P(0, 0, 0); ki.Ground(floor, L.R(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)), s.W(0, 0, 0).y + 0.05f, 0.4f);
         }
 
