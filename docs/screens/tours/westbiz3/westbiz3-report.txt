@@ -1,0 +1,84 @@
+2198 MB held to begin with
+PASS  homes in the list
+place-wsushi-left: draws 2503, triangles 1743696, 2323 MB held
+place-wsushi-right: draws 3387, triangles 2187455, 2198 MB held
+place-wsushi-front: draws 3190, triangles 2069458, 2212 MB held
+PASS  wsushi its own shop front
+PASS  wsushi its door is there
+PASS  wsushi you can stand at the door
+PASS  wsushi bought: $1000
+PASS  wsushi room: 10 things
+PASS  wsushi out at its own door: 1.7 m from it
+wsushi: demand x1.00
+place-wcustom-left: draws 2434, triangles 1554442, 2351 MB held
+place-wcustom-right: draws 2545, triangles 1712346, 2370 MB held
+place-wcustom-front: draws 2328, triangles 1706597, 2378 MB held
+PASS  wcustom its own shop front
+PASS  wcustom its door is there
+PASS  wcustom you can stand at the door
+PASS  wcustom bought: $1000
+PASS  wcustom room: 9 things
+PASS  wcustom out at its own door: 1.7 m from it
+wcustom: demand x1.00
+place-wdance-left: draws 3147, triangles 1995852, 2287 MB held
+place-wdance-right: draws 2872, triangles 1845678, 2300 MB held
+place-wdance-front: draws 2361, triangles 1661947, 2286 MB held
+PASS  wdance its own shop front
+PASS  wdance its door is there
+PASS  wdance you can stand at the door
+PASS  wdance bought: $1000
+PASS  wdance room: 6 things
+PASS  wdance out at its own door: 1.7 m from it
+wdance: demand x1.00
+place-wprops-left: draws 2524, triangles 1786794, 2415 MB held
+place-wprops-right: draws 3365, triangles 2209094, 2380 MB held
+place-wprops-front: draws 2624, triangles 1950325, 2391 MB held
+PASS  wprops its own shop front
+PASS  wprops its door is there
+PASS  wprops you can stand at the door
+PASS  wprops bought: $1000
+PASS  wprops room: 6 things
+PASS  wprops out at its own door: 1.7 m from it
+wprops: demand x1.00
+place-wgold-left: draws 2840, triangles 1734057, 2429 MB held
+place-wgold-right: draws 2535, triangles 1615539, 2369 MB held
+place-wgold-front: draws 2211, triangles 1542452, 2440 MB held
+PASS  wgold its own shop front
+PASS  wgold its door is there
+PASS  wgold you can stand at the door
+PASS  wgold bought: $1000
+PASS  wgold room: 6 things
+PASS  wgold out at its own door: 1.7 m from it
+wgold: demand x1.00
+place-wpan-left: draws 2304, triangles 1808721, 2355 MB held
+place-wpan-right: draws 3410, triangles 2115241, 2454 MB held
+place-wpan-front: draws 3170, triangles 2008330, 2409 MB held
+PASS  wpan its own shop front
+PASS  wpan its door is there
+PASS  wpan you can stand at the door
+PASS  wpan bought: $1000
+PASS  wpan room: 6 things
+PASS  wpan out at its own door: 1.7 m from it
+wpan: demand x1.00
+place-wcoyote-left: draws 2538, triangles 1698501, 2346 MB held
+place-wcoyote-right: draws 3361, triangles 1925269, 2394 MB held
+place-wcoyote-front: draws 2444, triangles 1555293, 2418 MB held
+PASS  wcoyote its own shop front
+PASS  wcoyote its door is there
+PASS  wcoyote you can stand at the door
+PASS  wcoyote bought: $1000
+PASS  wcoyote room: 6 things
+PASS  wcoyote out at its own door: 1.7 m from it
+wcoyote: demand x1.00
+place-wcandy-left: draws 3057, triangles 1875883, 2494 MB held
+place-wcandy-right: draws 2726, triangles 1690268, 2421 MB held
+place-wcandy-front: draws 2870, triangles 1769023, 2479 MB held
+PASS  wcandy its own shop front
+PASS  wcandy its door is there
+PASS  wcandy you can stand at the door
+PASS  wcandy bought: $1000
+PASS  wcandy room: 6 things
+PASS  wcandy out at its own door: 1.7 m from it
+wcandy: demand x1.00
+2385 MB held at the end
+no errors
