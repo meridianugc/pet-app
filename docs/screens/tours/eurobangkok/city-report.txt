@@ -1,0 +1,28 @@
+Bangkok built in 163.6 s, longest frame 2730 ms, 2.41 GB used, 706 MB reserved
+    27 of 27 doors, counters and map spots can be reached
+    spot Temple of the Emerald Buddha: 10,-64
+    spot The throne hall: -110,-62
+    spot The reclining Buddha: -164,73
+    spot The giant swing: 10,-172
+    spot Siam: 132,-70
+    spot Sky bar: 132,-176
+    spot Yaowarat, the street that eats: 186,113
+    spot Talat Fai night market: 132,32
+    spot Khao San Road: -296,66
+    spot Boxing stadium: -240,-178
+    spot Lumphini Park: -240,124
+    spot Temple of Dawn: -458,-20
+    spot Tha Tien pier: -350,-20
+    spot Floating market: 429,34
+    spot The market on the rails: 372,300
+    spot The elephants: 500,-188
+    spot The old capital: 640,22
+    spot Skytrain: -180,228
+    spot Thai massage: -118,38
+    spot Bangkok: 50,-1012
+ok    Thai massage: you can stand there (0.0, level 0.0, aloft False)
+ok    roof 1: room at the edge (96 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-10203.79, 0.00, -48341.00), feet 0.0)
+ok    Lung Chai's there
+ok    you're in
