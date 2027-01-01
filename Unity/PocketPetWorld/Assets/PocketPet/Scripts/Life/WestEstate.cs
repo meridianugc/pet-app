@@ -107,7 +107,7 @@ namespace PocketPet
             F("wcustom", "Van Nuys", CA, -2130, 18, 1481.07f, 1, 0, "parts", "#26282B", "#C8452F"),
             F("wdance", "North Hollywood", CA, -2130, 18, 1941.67f, 1, 0, "tech", "#1B1B22", "#8573A8"),
             F("wprops", "Burbank", CA, -2018, 18, 2496.42f, 1, 0, "clothes", "#F1EADC", "#5A3A7A"),
-            F("wgold", "Glendale", CA, -2130, 18, 3253.79f, 1, 0, "clothes", "#D9B24A", "#22304A"),
+            F("wtailor", "Glendale", CA, -2130, 18, 3253.79f, 1, 0, "clothes", "#D9B24A", "#22304A"),
             F("wpan", "San Fernando", CA, -2554, 18, 1744.86f, 1, 0, "bakery", "#F6E7B8", "#C2567E"),
             F("wcoyote", "Tujunga", CA, -2554, 18, 2229, 1, 0, "diner", "#4A2F1C", "#7A2E22"),
             F("wcandy", "Honolulu Avenue, Montrose", CA, -2554, 18, 3138.64f, 1, 0, "toys", "#FBF6E8", "#D9577F"),
@@ -136,7 +136,7 @@ namespace PocketPet
                 case "wgym": case "wstudio": case "wtalent": case "wdance": return "fun";
                 case "wbank": case "wstore": case "woil": return "money";
                 case "wcustom": return "wheels";
-                case "wsurf": case "wrodeo": case "wspa": case "wboots": case "wski": case "wspring": case "wprops": case "wgold": case "wcandy": return "shops";
+                case "wsurf": case "wrodeo": case "wspa": case "wboots": case "wski": case "wspring": case "wprops": case "wtailor": case "wcandy": return "shops";
             }
             return "food";
         }
@@ -213,9 +213,9 @@ namespace PocketPet
             B("wprops", "Backlot Props & Costume", "Movie props and costume hire", "boutique", 1, 450000, 26, 8600, 980, 8, 4, "Magnolia Costume Hire", "Edith Vance", "Dress an actor", "Point",
                 "A million movie props and every costume since the silents. If you've seen it on a screen, it came off these racks.", new[] { "Costumer", "Prop master", "Driver", "Shop manager" },
                 new[] { ("Costume hire", 280, 52f), ("Props", 340, 70f), ("Movie souvenirs", 48, 15f) }, new[] { ("Sword and armor room", 64000, "+15% bookings"), ("Studio contract", 88000, "+15% bookings"), ("Award-winning designer", 90000, "+0.4 stars") }),
-            B("wgold", "Ararat Gold & Diamonds", "Jeweler", "boutique", 1, 780000, 15, 15000, 1700, 5, 4, "Brand Blvd Jewelers", "Armen Petrosyan", "Show a ring", "Point",
-                "Three generations at the bench, a safe the size of a bedroom, and customers who like to pay in cash.", new[] { "Goldsmith", "Stone setter", "Security guard", "Store manager" },
-                new[] { ("Engagement rings", 2400, 980f), ("Gold chains", 980, 430f), ("Watches", 1650, 760f) }, new[] { ("Diamond vault", 130000, "+15% customers"), ("Custom workshop", 95000, "+15% customers"), ("Master goldsmith", 140000, "+0.4 stars") }, 2, 560000),
+            B("wtailor", "Ararat Bespoke", "Tailor and evening wear", "boutique", 1, 620000, 18, 12500, 1500, 6, 4, "Brand Blvd Formal", "Armen Petrosyan", "Fit a suit", "Point",
+                "Three generations of tailors on Broadway in Glendale. Every wedding in the Valley gets dressed here, and half of them pay in cash.", new[] { "Tailor", "Seamstress", "Stylist", "Store manager" },
+                new[] { ("Bespoke suits", 1450, 480f), ("Wedding gowns", 2100, 720f), ("Silk shirts", 240, 75f) }, new[] { ("Bridal salon", 95000, "+15% customers"), ("Second workshop", 110000, "+15% customers"), ("Red carpet client", 125000, "+0.4 stars") }, 2, 460000),
             B("wpan", "Panaderia Estrella", "Mexican bakery", "food", 2, 78000, 300, 2900, 230, 90, 3, "La Luna", "Carmen Estrada", "Pull trays from the oven", "Wipe",
                 "Conchas at five in the morning and a line down the mall by six. San Fernando wakes up here.", new[] { "Baker", "Cake decorator", "Cashier", "Bakery manager" },
                 new[] { ("Conchas", 3, 0.6f), ("Tamales", 5, 1.5f), ("Celebration cakes", 65, 19f) }, new[] { ("Second oven", 14000, "+15% customers"), ("Delivery van", 22000, "+15% customers"), ("Family recipe book", 15000, "+0.4 stars") }, 4, 62000),
@@ -231,7 +231,7 @@ namespace PocketPet
         {
             ["wsurf"] = "#1F8A8C", ["wgym"] = "#C9921A", ["wcoffee"] = "#2F2A28", ["wfish"] = "#2B4F7A", ["wrodeo"] = "#1B1B1D", ["wstudio"] = "#9E1F2A", ["wtalent"] = "#5B2A3E", ["wspa"] = "#3E7F74", ["wbank"] = "#1E3A5F", ["wbrew"] = "#A8561F",
             ["wstore"] = "#C8641E", ["wdiner"] = "#B5442E", ["wbbq"] = "#6E2A1C", ["wboots"] = "#7A4322", ["woil"] = "#26303A", ["wtap"] = "#8A3A1E", ["wski"] = "#1F5FA8", ["wspring"] = "#2F7F9A", ["wmine"] = "#5E3A22",
-            ["wsushi"] = "#22262B", ["wcustom"] = "#A8281E", ["wdance"] = "#4A2F6E", ["wprops"] = "#6E3B7A", ["wgold"] = "#1E2A50", ["wpan"] = "#C2567E", ["wcoyote"] = "#5B2F1C", ["wcandy"] = "#D9577F",
+            ["wsushi"] = "#22262B", ["wcustom"] = "#A8281E", ["wdance"] = "#4A2F6E", ["wprops"] = "#6E3B7A", ["wtailor"] = "#1E2A50", ["wpan"] = "#C2567E", ["wcoyote"] = "#5B2F1C", ["wcandy"] = "#D9577F",
         };
         public static string Color(string id) => colors[id];
 

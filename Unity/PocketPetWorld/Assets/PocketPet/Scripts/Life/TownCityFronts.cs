@@ -114,7 +114,7 @@ namespace PocketPet
                 float door = UnitDoor(id);
                 var frame = Pt(s.Frame, 0.55f);
                 StoreFront(s, k, glass, frame, Surf.Get("brushed", "#B8925A"), -half, half, door, id, g);
-                Letters(g, V(0, 3.61f, -0.075f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
+                Letters(g, V(0, 3.61f, -0.1f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
                 var iron = Pt("#25272B", 0.5f);
                 for (int i = -1; i <= 1; i++)
                 {

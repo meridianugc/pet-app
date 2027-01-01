@@ -49,7 +49,7 @@ namespace PocketPet
             W(219, "wcustom", "Cruise Night", -2130, T, 1496.7f, 270, 3, 3, "port", "#A6A9AB");
             W(220, "wdance", "Lankershim Sound", -2130, T, 1954.35f, 270, 3, 3, "city", "#B9BBC2");
             W(221, "wprops", "Backlot Props", -2018, T, 2514.6f, 270, 4, 3, "main", brick);
-            W(222, "wgold", "Ararat Gold", -2130, T, 3269.65f, 270, 3, 3, "tower", "#E8DDC8");
+            W(222, "wtailor", "Ararat Bespoke", -2130, T, 3269.65f, 270, 3, 3, "tower", "#E8DDC8");
             W(223, "wpan", "Panaderia Estrella", -2554, T, 1727.4f, 270, 3, 3, "shore", white);
             W(224, "wcoyote", "Howling Coyote", -2554, T, 2245, 270, 3, 3, "ranch", "#C9B48C");
             W(225, "wcandy", "Oakmont Sweets", -2554, T, 3154.5f, 270, 3, 3, "main", "#A8705A");
