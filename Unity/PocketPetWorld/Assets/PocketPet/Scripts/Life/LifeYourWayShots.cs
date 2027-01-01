@@ -136,6 +136,15 @@ namespace PocketPet
                 var la = PasserAt(promenades[walk], s0, out var along); la.y = Abroad.Level(la.x, la.z, 400); yield return Settle(la, Quaternion.LookRotation(along).eulerAngles.y); float t0 = Time.time; while (passers.Count < WestCrowd && Time.time - t0 < 30) yield return Play(0.5f);
                 ran = knocked = 0; ranDown = ranDead = 0; used2.Clear();
                 for (int i = 0; i < 12; i++) { var p = passers.Find(q => q.Look != null && !q.Look.Limp && !q.Look.Floored && q.Rest <= 0 && q.Look.isActiveAndEnabled && !used2.Contains(q.Look) && Flat(q.Look.transform.position - la).magnitude < 130); if (p == null) { yield return Play(3); continue; } used2.Add(p.Look); ran++; yield return Drive(p.Look, i % 2 == 0 ? 7 : 17, ok => { if (ok) knocked++; }, i < 2); }
+                // ---------- Somebody with a stroller, and whoever walks beside them: never ----------
+                {
+                    int prams = 0, hitThem = 0; for (int i = 0; i < 8; i++)
+                    {
+                        var p = passers.Find(q => q.Look != null && !q.Look.Limp && !q.Look.Floored && q.Look.isActiveAndEnabled && !used2.Contains(q.Look) && !q.Jogs && q.Dog == null && Flat(q.Look.transform.position - la).magnitude < 130); if (p == null) { yield return Play(3); continue; }
+                        used2.Add(p.Look); if (p.Pram == null) { p.Pram = StreetThings.Pram(transform); p.Busy = 1e9f; } yield return Play(0.1f); prams++; var who = p.Look; yield return Drive(who, i % 2 == 0 ? 7 : 17, _ => { }, i == 0); if (who == null || who.Limp || who.Floored || hitWhen.ContainsKey(who) || Acting.Of(who) is { Now: Acting.Doing.Down }) hitThem++;
+                    }
+                    Check("Los Angeles: nobody with a stroller is ever hit", prams >= 5 && hitThem == 0, hitThem + " of " + prams);
+                }
                 Check("Los Angeles: people can be run over", knocked >= ran * 0.4f && ran >= 6, knocked + " of " + ran + ", " + ranDown + " knocked down, " + ranDead + " dead"); Check("Los Angeles: some get out of the way, some don't", knocked < ran || ran < 6, knocked + " of " + ran);
             }
             Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count.ToString()); foreach (var e in errors) Note(e); Note(bad == 0 ? "ALL PASS" : bad + " FAILED"); Time.captureDeltaTime = 0;
