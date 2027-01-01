@@ -1,0 +1,31 @@
+INFO  the bag is at (6416.00, 0.00, -14674.00), 2707 solids
+INFO  5 open lines to shoot along
+MISS  prone, Barrett M82, 15 m, forehead, unnoticed: stopped by a building at 75
+MISS  prone, Barrett M82, 30 m, forehead, unnoticed: stopped by a building at 68
+INFO  8 prone shots so far, 6 down
+MISS  prone, Barrett M82, 49 m, head, noticed: stopped by a building at 0
+MISS  prone, Barrett M82, 49 m, chest, noticed: stopped by a building at 0
+MISS  prone, Barrett M82, 75 m, forehead, unnoticed: stopped by a building at 113
+MISS  prone, Barrett M82, 75 m, head, noticed: stopped by a building at 22
+MISS  prone, Barrett M82, 75 m, chest, noticed: stopped by a building at 22
+INFO  16 prone shots so far, 9 down
+MISS  prone, Barrett M82, 90 m, forehead, unnoticed: stopped by a building at 128
+MISS  prone, Barrett M82, 90 m, head, noticed: stopped by a building at 37
+MISS  prone, Barrett M82, 90 m, chest, noticed: stopped by a building at 37
+MISS  prone, Remington 700, 49 m, forehead, unnoticed: stopped by a building at 87
+MISS  prone, Mosin-Nagant 91/30, 49 m, forehead, unnoticed: stopped by a building at 87
+INFO  24 prone shots so far, 12 down
+MISS  prone, Accuracy International AWM, 49 m, forehead, unnoticed: stopped by a building at 87
+MISS  prone, Dragunov SVD, 49 m, forehead, unnoticed: stopped by a building at 87
+FAIL  prone: every shot on them kills  (14 of 28)
+FAIL  prone: a shot at the head counts as the head  (8 of 19)
+PASS  the others hear it  (2 of 2)
+PASS  standing and crouched: every gun hits what you aim at  (58 of 58, 11 guns)
+INFO  51 of 58 with the very first shot
+INFO  more than three shots: Barrett M82 at 20 m took 4
+PASS  you hit them from behind your car  (19 of 62)
+PASS  you hit them from behind your car  (19 of 62)
+PASS  you get out on the side away from them  (4 of 4)
+PASS  and straight down behind the car  (safe side, covered; safe side, covered; safe side, covered; safe side, covered; )
+PASS  no errors  (0)
+2 FAILED
