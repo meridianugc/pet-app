@@ -1,5 +1,3 @@
 wings
-back
-sale
-hollow
+after
 mine
