@@ -1,4 +1,4 @@
-Cancún built in 93.1 s, longest frame 1458 ms, 2.40 GB used, 679 MB reserved
+Cancún built in 131.2 s, longest frame 2209 ms, 2.38 GB used, 678 MB reserved
     24 of 24 doors, counters and map spots can be reached
     spot The hotel beach: -410,-190
     spot Coral Negro beach club: -396,-104
@@ -25,11 +25,11 @@ ok    Chuy and his plane are there
 ok    you're in the seat
 ok    off the ground before the trees
 ok    seven lamps (7 of 7 in the air)
-FAIL  home, and paid (back)
+ok    home, and paid (back, $3650, how 3)
 ok    Coral Negro, sunset till late is open at 23.5
 ok    Coral Negro, sunset till late: 30 people after 29 s, 3 lights
 ok    Coral Negro, sunset till late: you move to the beat
-ok    Coral Negro, sunset till late: nobody has grown (1.63 m to the head)
+ok    Coral Negro, sunset till late: nobody has grown (1.64 m to the head)
 ok    the party stays behind
-2.10 GB used, 708 MB reserved at the end, worst street step 1220 ms
-FAILED: 1
+2.08 GB used, 708 MB reserved at the end, worst street step 1180 ms
+PASS
