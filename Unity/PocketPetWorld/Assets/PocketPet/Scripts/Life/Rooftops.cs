@@ -17,6 +17,10 @@ namespace PocketPet
             /// Not filed by hand: what's under you is looked up in RoofMap, and Y goes up and down with it.
             public bool Mapped;
 
+            /// Its edges are right as they are, and whoever filed it asks whether you're still on it: a ferry, a lift, a
+            /// wheel, the roofs of the cities abroad. Never swapped for what's seen from above, or you'd be off the ferry at sea.
+            public bool Kept;
+
             public bool Open(Vector3 p)
             {
                 if (Mapped) return RoofMap.Open(p, Y);
@@ -95,7 +99,7 @@ namespace PocketPet
 
         public static Deck Add(Rect area, float y, float wall)
         {
-            var d = new Deck { Area = area, Y = y, Wall = wall };
+            var d = new Deck { Area = area, Y = y, Wall = wall, Kept = area.xMax < -90000 };
             Decks.Add(d);
             return d;
         }

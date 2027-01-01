@@ -355,7 +355,7 @@ namespace PocketPet
 
         /// A roof or platform you can stand on, y above the street, with a wall or rail round it. Building the city again gives the same one.
         protected Rooftops.Deck High(float x0, float z0, float x1, float z1, float y, float wall)
-        { var r = L.R(x0, z0, x1, z1); foreach (var d in Rooftops.Decks) if (d.Area == r && d.Y == y) { d.Blocks.Clear(); return d; } return Rooftops.Add(r, y, wall); }
+        { var r = L.R(x0, z0, x1, z1); foreach (var d in Rooftops.Decks) if (d.Area == r && d.Y == y) { d.Blocks.Clear(); return d; } var made = Rooftops.Add(r, y, wall); made.Kept = true; return made; }
         /// An iron ladder up a wall whose outside looks toward yaw, with hoops round it higher up.
         protected void Ladder(float x, float z, float yaw, float top, Rooftops.Deck deck, float inward = 1.6f, float foot = 0)
         {
