@@ -1,6 +1,4 @@
-westpark1
-westpark2
-westpark3
-westpark4
-westpark5
-westbiz3
+westhomes
+westhomes2
+westbiz
+westpark6
