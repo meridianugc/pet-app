@@ -283,6 +283,8 @@ namespace PocketPet
 
         /// 0..1 from drinks: the view sways and rolls a little.
         public static float Woozy;
+        /// 0..1 from the bong: the view floats, slowly. Reel: a stumble, seen from inside (-1 left, 1 right); it wears off by itself.
+        public static float High, Reel;
 
         void LateUpdate()
         {
@@ -297,8 +299,10 @@ namespace PocketPet
             if (Woozy > 0.001f)
             {
                 float t = Time.time, a = Woozy;
-                Cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(t * 1.1f) * 1.6f * a, Mathf.Sin(t * 0.73f + 1f) * 2.6f * a, (Mathf.Sin(t * 0.57f) * 0.7f + Mathf.Sin(t * 1.9f) * 0.3f) * 6f * a);
+                Cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(t * 1.1f) * 2.3f * a, Mathf.Sin(t * 0.73f + 1f) * 3.2f * a, (Mathf.Sin(t * 0.57f) * 0.7f + Mathf.Sin(t * 1.9f) * 0.3f) * 8f * a);
             }
+            if (High > 0.001f) { float t = Time.time, h = High; Cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(t * 0.37f) * 1.7f * h, Mathf.Sin(t * 0.26f + 2) * 2.2f * h, Mathf.Sin(t * 0.21f) * 2.6f * h); Cam.transform.position += Vector3.up * Mathf.Sin(t * 0.5f) * 0.022f * h; }
+            if (Reel != 0) { Cam.transform.rotation *= Quaternion.Euler(Mathf.Abs(Reel) * 9, Reel * 4, -Reel * 15); Reel = Mathf.Abs(Reel) < 0.01f ? 0 : Reel * Mathf.Exp(-Tick * 3.2f); }
         }
 
         void Apply(bool snap)
