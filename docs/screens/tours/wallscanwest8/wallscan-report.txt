@@ -1,11 +1,9 @@
 west8: reading the shapes; fences 0 m, walls cut to their outline: 0
-west8: 79612 shapes, 97153k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west8: 80183 shapes, 97552k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 115 s
-  edges tried: 293320 on foot, 292505 by car
-FAIL  west8, on foot: 2 spots, about 2 m, where nothing you can see stops you
-  1.0 m at (7695.8, -13143.8), x 7695..7696 z -13144..-13144, by box [7695.1,-13144.2 3.9x3.5]
-  0.5 m at (7698.8, -13147.3), x 7699..7699 z -13148..-13147, by box [7698.7,-13147.6 2.6x3.6]
+  rules known after 186 s
+  edges tried: 292376 on foot, 291561 by car
+PASS  west8, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     1252086 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
     260644 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
@@ -21,9 +19,7 @@ FAIL  west8, on foot: 2 spots, about 2 m, where nothing you can see stops you
     29601 m2, x 8121..8366 z -13196..-12935, one spot (8327, -13196)
     14904 m2, x 8561..8801 z -12446..-12383, one spot (8574, -12446)
     3463 m2, x 7120..7194 z -13490..-13443, one spot (7120, -13490)
-FAIL  west8, by car: 2 spots, about 2 m, where nothing you can see stops you
-  1.0 m at (7695.8, -13143.8), x 7695..7696 z -13144..-13144, by box [7695.1,-13144.2 3.9x3.5]
-  0.5 m at (7698.8, -13147.3), x 7699..7699 z -13148..-13147, by box [7698.7,-13147.6 2.6x3.6]
+PASS  west8, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     1252086 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
     260644 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
@@ -40,9 +36,5 @@ FAIL  west8, by car: 2 spots, about 2 m, where nothing you can see stops you
     14904 m2, x 8561..8801 z -12446..-12383, one spot (8574, -12446)
     3463 m2, x 7120..7194 z -13490..-13443, one spot (7120, -13490)
 PASS  west8, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
