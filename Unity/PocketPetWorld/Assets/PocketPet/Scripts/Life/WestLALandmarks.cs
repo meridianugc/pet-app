@@ -28,6 +28,7 @@ namespace PocketPet
                 case "Record tower": Big(2000, t => t.LaRecordSteps(r)); break;
                 case "Dome cinema": Big(900, t => t.LaDomeSteps(r)); break;
                 case "Library Tower": Big(4200, t => t.LaLibrarySteps(r)); break;
+                default: PlanLaMore(c); break;
             }
         }
 

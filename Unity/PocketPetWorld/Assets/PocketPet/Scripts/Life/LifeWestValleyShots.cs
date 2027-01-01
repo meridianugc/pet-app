@@ -9,13 +9,36 @@ namespace PocketPet
         static void ValleySpots(System.Action<string, float, float, float, float> spot)
         {
             spot("Universe Studios", -1711.6f, West.TownY, 1920f, 270); spot("Sherman Oaks Galleria", -1711.6f, West.TownY, 1334f, 270); spot("Lake Balboa", -1995f, West.TownY, 806f, 270); spot("Van Nuys Airport", -2111f, West.TownY, 846f, 270); spot("Van Nuys City Hall", -1996.4f, West.TownY, 1466f, 270); spot("NoHo Arts District", -2060f, West.TownY, 1928.6f, 0); spot("Hollywood Burbank Airport", -2111f, West.TownY, 2180f, 270); spot("Burbank Studios", -1996.4f, West.TownY, 2310f, 270); spot("Burbank City Hall", -2111f, West.TownY, 2636f, 270); spot("Big Bo's Double Decker", -2111f, West.TownY, 2376f, 270); spot("Fountain Court", -1996.4f, West.TownY, 3026f, 270); spot("Alexandria Theatre", -2160f, West.TownY, 3099.6f, 0); spot("Sunland Park", -2540f, West.TownY, 2100f, 270); spot("Little Lands Hall", -2590f, West.TownY, 2317.4f, 0); spot("St. Luke's Church", -2590f, West.TownY, 2838.6f, 0); spot("Montrose", -2540f, West.TownY, 3160f, 270);
+            spot("Hillside Bowl", -1191.6f, West.TownY, 2430, 270); spot("Farmers Market", -670.4f, West.TownY, 2262, 270); spot("Mosaic Towers", 129.6f, West.TownY, 2846, 270); spot("Big Donut", 129.6f, West.TownY, 1500, 270); spot("Chinatown", -538.4f, West.TownY, 3609, 270); spot("Olvera Street", -411.4f, West.TownY, 3726, 270); spot("Grand Central Market", -273.4f, West.TownY, 3512, 270); spot("Ravine Ballpark", -538.4f, West.TownY, 2990, 270); spot("The Chateau", -930.4f, West.TownY, 1869, 270);
         }
 
-        static (string, float, bool, Vector3, Vector3, float)[] ValleyViews()
+        static (string, float, bool, Vector3, Vector3, float)[] ValleyViews(string tour)
         {
             (string, float, bool, Vector3, Vector3, float) At(string name, float x, float z, float tx, float ty, float tz, float fov = 70, float hour = 13) => (name, hour, false, new Vector3(x, 1.7f, z), new Vector3(tx, ty, tz), fov);
             (string, float, bool, Vector3, Vector3, float) Up(string name, float x, float y, float z, float tx, float ty, float tz, float hour = 13) => (name, hour, true, new Vector3(x, West.TownY + y, z), new Vector3(tx, ty, tz), 62);
-            return new[]
+            return tour == "westlamore" ? new[]
+            {
+                At("3580-bowl-gate", -1178, 2430, -1215, 7, 2430, 80),
+                Up("3581-bowl-stage", -1252, 9, 2430, -1222, 6, 2430),
+                Up("3582-bowl-above", -1290, 34, 2392, -1225, 2, 2432),
+                At("3583-bowl-night", -1232, 2424, -1222, 7, 2430, 84, 20.8f),
+                At("3584-market", -664, 2238, -700, 9, 2270, 80),
+                At("3585-market-aisle", -761, 2246, -762, 2, 2300, 80),
+                At("3586-mosaic-towers", 102, 2840, 62, 13, 2848, 80),
+                At("3587-big-donut", 136, 1484, 104, 8, 1500, 78),
+                At("3588-chinatown-gate", -530, 3600, -560, 5, 3612, 78),
+                At("3589-chinatown-plaza", -560, 3604, -610, 4, 3616, 80),
+                At("3590-chinatown-night", -560, 3604, -610, 4, 3616, 80, 20.6f),
+                At("3591-olvera", -486, 3676, -490, 3, 3710, 80),
+                At("3592-olvera-plaza", -418, 3712, -445, 4, 3728, 80),
+                At("3593-angels-flight", -264, 3462, -310, 9, 3466, 78),
+                At("3594-central-market", -272, 3512, -310, 3, 3514, 84),
+                At("3595-market-night", -262, 3500, -300, 5, 3514, 84, 20.6f),
+                Up("3596-ballpark-above", -536, 42, 3046, -605, 2, 2970),
+                Up("3597-ballpark-plate", -606, 2, 2972, -560, 6, 3020),
+                At("3598-chateau", -930, 1850, -985, 16, 1868, 82),
+                Up("3599-strip-above", -880, 60, 1800, -1000, 10, 1880)
+            } : new[]
             {
                 Up("3500-valley-from-the-pass", -1560, 150, 1000, -2000, 10, 1500),
                 Up("3501-valley-whole", -1700, 520, 560, -2250, 0, 2200),
