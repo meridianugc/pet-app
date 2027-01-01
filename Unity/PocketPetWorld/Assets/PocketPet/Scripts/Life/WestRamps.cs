@@ -81,7 +81,7 @@ namespace PocketPet
         /// The holes a piece has to leave open. Null when no ramp comes near it.
         static List<(Rect, float)> CutsIn(Parcel s)
         {
-            if (s.Ramp != null) return null; List<(Rect, float)> l = null; bool land = s.Box.width < 0.01f; var back = Quaternion.Euler(0, -s.Yaw, 0); var near = Rect.MinMaxRect(s.Box.xMin - 12, s.Box.yMin - 12, s.Box.xMax + 12, s.Box.yMax + 12);
+            if (s.Ramp != null) return null; List<(Rect, float)> l = null; bool land = s.Box.width < 0.01f; var back = Quaternion.Euler(0, -s.Yaw, 0); /* a quarter's low ground holds whole blocks, and those reach out over its edge */ float pad = s.Name.StartsWith("LA far") ? 200 : 12; var near = Rect.MinMaxRect(s.Box.xMin - pad, s.Box.yMin - pad, s.Box.xMax + pad, s.Box.yMax + pad);
             foreach (var b in Basement.Western)
             {
                 if (!land && !near.Overlaps(b.Cut)) continue; Vector3 p = back * (new Vector3(b.Cut.xMin, b.Origin.y, b.Cut.yMin) - s.At), q = back * (new Vector3(b.Cut.xMax, b.Origin.y, b.Cut.yMax) - s.At);

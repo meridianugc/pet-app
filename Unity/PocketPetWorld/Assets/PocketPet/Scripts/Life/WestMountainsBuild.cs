@@ -27,13 +27,15 @@ namespace PocketPet
             try { make(); }
             finally { pineRoot = keep; for (int i = blocks; i < pineBlocks.Count; i++) westPines.Add(pineBlocks[i]); pineBlocks.RemoveRange(blocks, pineBlocks.Count - blocks); PineSmokes.RemoveRange(smokes, PineSmokes.Count - smokes); pinePaths.RemoveRange(paths, pinePaths.Count - paths); PineDecks.RemoveRange(decks, PineDecks.Count - decks); }
         }
+        /// A home you can buy: its porch is open between the rails, so you can walk up to the door.
+        bool porchWay;
         /// A building of Pinecrest's in a piece of the West: what's solid now (its porch too), its shape a little at a time (PinesUp).
         void HoldPine(PineJob j, float solid)
         {
             Rect On(float x0, float z0, float x1, float z1) { var c0 = j.G.TransformPoint(V(x0, 0, z0)); var c1 = j.G.TransformPoint(V(x1, 0, z1)); return Rect.MinMaxRect(Mathf.Min(c0.x, c1.x), Mathf.Min(c0.z, c1.z), Mathf.Max(c0.x, c1.x), Mathf.Max(c0.z, c1.z)); }
             // A great lodge has no porch rail: you walk right up to its wings, its hall stands out a little, and only the posts of the canopy are in the way.
             var r = On(-j.W / 2 - 0.2f, j.Hall > 0 ? -0.1f : -2.35f, j.W / 2 + 0.2f, j.D + 0.2f); if (j.Hall > 0) { float post = Mathf.Min(j.Hall * 0.62f, 8.5f) / 2 - 0.4f; Solids.Add(On(-j.Hall / 2 - 0.15f, -1.6f, j.Hall / 2 + 0.15f, 0)); foreach (int e in new[] { -1, 1 }) Solids.Add(On(e * post - 0.5f, -3.5f, e * post + 0.5f, -0.8f)); }
-            j.B.Foot = r; Solids.Add(r); Map.Add((r, MapBlock, 3)); heldPines.Add((j, root));
+            j.B.Foot = r; if (porchWay && j.Hall <= 0) { Solids.Add(On(-j.W / 2 - 0.2f, 0, j.W / 2 + 0.2f, j.D + 0.2f)); foreach (int e in new[] { -1, 1 }) Solids.Add(On(e * 1.15f, -2.35f, e * (j.W / 2 + 0.2f), 0)); } else Solids.Add(r); Map.Add((r, MapBlock, 3)); heldPines.Add((j, root));
         }
         IEnumerator PinesUp()
         {
@@ -138,7 +140,7 @@ namespace PocketPet
         static readonly string[] MtHomeWall = { "#8C5E3C", "#6F8F86", "#B5503C", "#D9C9A4", "#4F6472", "#7A5236" }, MtHomeRoof = { "#4A4E54", "#8B2E2A", "#2F4F3E", "#5A3A2A" };
         IEnumerator MountainHouseSteps(West.Home h)
         {
-            int n = h.N; InPine(() => { if (n % 7 == 3) AFrame(V(0, 0, -3.4f), 0, MtHomeWall[n % 6]); else Cabin(V(0, 0, -2.8f), 0, 12.4f + n % 3 * 1.3f, 8.6f + n % 2, 3.6f, MtHomeWall[n % 6], MtHomeRoof[n % 4], null, null); }); yield return null; var up = PinesUp(); while (up.MoveNext()) yield return null;
+            int n = h.N; porchWay = WestEstate.ForSale(h.At) != null; try { InPine(() => { if (n % 7 == 3) AFrame(V(0, 0, -3.4f), 0, MtHomeWall[n % 6]); else Cabin(V(0, 0, -2.8f), 0, 12.4f + n % 3 * 1.3f, 8.6f + n % 2, 3.6f, MtHomeWall[n % 6], MtHomeRoof[n % 4], null, null); }); } finally { porchWay = false; } yield return null; var up = PinesUp(); while (up.MoveNext()) yield return null;
         }
         /// Round a mountain home: firs, a plowed drive with a car's worth of room, drifts, a stack of skis.
         IEnumerator MountainYardSteps(West.Home h)
