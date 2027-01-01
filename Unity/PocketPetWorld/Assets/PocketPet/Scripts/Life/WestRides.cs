@@ -10,21 +10,34 @@ namespace PocketPet
         public string Name; public int Price = 12; public RailCurve Rail; public Transform Root; public Vector3 Gate, Exit, Seat = new Vector3(-0.31f, 0.78f, 0.3f); public float Gap = 2.8f, Eye = 1.62f; public List<Transform> Cars = new List<Transform>(); public bool Ridden, Wet; public float Run;
         /// A drop tower has no rails: how high its ring goes.
         public float Tower; public Vector3 Foot; public const float Low = 1.3f, Brake = 16, Fall = 8.8f, UpTime = 14, Hold = 3.2f;
+        /// A swing ride: how long it turns, its foot in Foot, its turning crown, and every chair in Cars.
+        public float Swing; public Transform Crown; public const float Chain = 6, Arm = 5, Spin = 2160f / 33, Warm = 11;
+        public bool Timed => Tower > 0 || Swing > 0;
+        /// Degrees a second, and degrees turned, at a moment of the ride.
+        float Turn(float t) => Spin * Mathf.Clamp01(Mathf.Min(t, Swing - 2 - t) / Warm);
+        float Turned(float t) { float w = Swing - 2 - Warm; t = Mathf.Clamp(t, 0, Swing - 2); if (t < Warm) return Spin * t * t / (2 * Warm); if (t < w) return Spin * (t - Warm / 2); float u = Swing - 2 - t; return Spin * (w - Warm / 2) + Spin * (Warm / 2) - Spin * u * u / (2 * Warm); }
         float wait = 5;
         float DropTime => Mathf.Sqrt(2 * (Tower - Brake) / Fall);
         float StopTime => 2 * (Brake - Low) / (DropTime * Fall);
         /// Metres of rail, or seconds on the tower.
-        public float Length => Tower > 0 ? UpTime + Hold + DropTime + StopTime + 1.6f : Rail.Length;
-        public float Advance(float run, float dt) => Tower > 0 ? run + dt : Rail.Advance(run, dt);
+        public float Length => Swing > 0 ? Swing : Tower > 0 ? UpTime + Hold + DropTime + StopTime + 1.6f : Rail.Length;
+        public float Advance(float run, float dt) => Timed ? run + dt : Rail.Advance(run, dt);
         public float High(float t)
         {
             if (t < UpTime) return Mathf.Lerp(Low, Tower, Mathf.SmoothStep(0, 1, t / UpTime)); t -= UpTime; if (t < Hold) return Tower; t -= Hold; if (t < DropTime) return Tower - Fall * t * t / 2; t -= DropTime; float v = DropTime * Fall, a = v / StopTime; return t < StopTime ? Brake - v * t + a * t * t / 2 : Low;
         }
-        public float Speed(float run) => Tower > 0 ? Mathf.Abs(High(run + 0.05f) - High(run - 0.05f)) * 10 : Rail.Speed(run);
+        public float Speed(float run) => Swing > 0 ? Turn(run) * Mathf.Deg2Rad * 9.2f : Tower > 0 ? Mathf.Abs(High(run + 0.05f) - High(run - 0.05f)) * 10 : Rail.Speed(run);
         /// Over the top, when hands go up.
-        public float Top => Tower > 0 ? UpTime + Hold : Rail.Lift;
+        public float Top => Swing > 0 ? Warm : Tower > 0 ? UpTime + Hold : Rail.Lift;
         public void Place(float run)
         {
+            if (Swing > 0)
+            {
+                // Chairs hang straight out along the pull of the turn.
+                float w = Turn(run) * Mathf.Deg2Rad, lean = Mathf.Atan(w * w * 9.2f / 9.81f), up = 6.7f + 4.6f * Mathf.SmoothStep(0, 1, Mathf.Min(run, Swing - 2 - run) / 9), turned = Turned(run); if (Crown != null) { Crown.localPosition = Foot + Vector3.up * up; Crown.localRotation = Quaternion.Euler(0, turned, 0); }
+                for (int i = 0; i < Cars.Count; i++) { if (Cars[i] == null) return; var q = Quaternion.Euler(0, turned + i * 360f / Cars.Count, 0); var hang = Quaternion.AngleAxis(lean * Mathf.Rad2Deg, Vector3.forward); Cars[i].localPosition = Foot + Vector3.up * up + q * (Vector3.right * Arm + hang * Vector3.down * Chain); Cars[i].localRotation = q * hang * Quaternion.Euler(0, 180, 0); }
+                return;
+            }
             if (Tower > 0) { if (Cars.Count > 0 && Cars[0] != null) { Cars[0].localPosition = Foot + Vector3.up * High(run); Cars[0].localRotation = Quaternion.Euler(0, Mathf.SmoothStep(0, 1, run / UpTime) * 200, 0); } return; }
             for (int i = 0; i < Cars.Count; i++) { if (Cars[i] == null) return; Rail.Pose(run - i * Gap, out var at, out var f, out var u); Cars[i].localPosition = at; Cars[i].localRotation = Quaternion.LookRotation(f, u); }
         }
