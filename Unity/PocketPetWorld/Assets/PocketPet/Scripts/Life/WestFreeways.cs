@@ -224,7 +224,7 @@ namespace PocketPet
                 {
                     const float O = West.FreeOff, W = West.FreeHalf; foreach (int e in new[] { -1, 1 })
                     {
-                        float a = O - W, b = O + W; Strip(tar, i, e < 0 ? -b : a, e < 0 ? -a : b, lift); Edge(i, e * a, -e, false); bool open = West.Joins(null, f, mid + right * e * (b + 0.3f)); if (!open) Edge(i, e * b, e, true);
+                        float a = O - W, b = O + W; Strip(tar, i, e < 0 ? -b : a, e < 0 ? -a : b, lift); Edge(i, e * a, -e, filled); bool open = West.Joins(null, f, mid + right * e * (b + 0.3f)); if (!open) Edge(i, e * b, e, true);
                         Strip(yellow, i, e * (a + 0.6f) - 0.07f, e * (a + 0.6f) + 0.07f, y); if (!open || i % 2 == 0) Strip(white, i, e * (b - 0.75f) - 0.07f, e * (b - 0.75f) + 0.07f, y); if (dash) foreach (float q in new[] { 1f, 2 }) { float at = e * (a + 0.9f + q * 3.8f); Strip(white, i, at - 0.07f, at + 0.07f, y); }
                     }
                     Sheet(k, conc, At(i, -0.6f, Wall), At(i + 1, -0.6f, Wall), At(i + 1, 0.6f, Wall), At(i, 0.6f, Wall)); Sheet(k, side, At(i, -H - 0.38f, Low(i)), At(i + 1, -H - 0.38f, Low(i + 1)), At(i + 1, H + 0.38f, Low(i + 1)), At(i, H + 0.38f, Low(i)));

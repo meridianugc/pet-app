@@ -77,7 +77,7 @@ namespace PocketPet
                 default: break;      // the wall itself is the parapet
             }
         }
-        static readonly Material GarageGlass = Shapes.Mat(new Color(0.78f, 0.88f, 0.9f, 0.32f), 0.95f);
+        static readonly Material GarageGlass = SeeThrough(new Color(0.72f, 0.84f, 0.90f, 0.13f));
 
         /// What stands at the top of the ramp: posts, lamps and the gate over the way in. Everything is over the caps
         /// of the walls or 3.4 m up, so it's never in a car's way.
