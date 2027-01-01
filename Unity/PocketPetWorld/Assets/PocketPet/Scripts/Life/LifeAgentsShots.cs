@@ -46,6 +46,10 @@ namespace PocketPet
                 Check(s.Name + ": three people want the job", three.Count == 3 && three.Select(a => a.name.Split(' ')[0]).Distinct().Count() == 3 && three.All(a => a.eye <= 10 && a.calm <= 10 && a.deal <= 10));
             }
 
+            foreach (var g in SideBizes.GroupBy(s => s.Sector)) Say("      without staff, " + g.Key + ": " + string.Join(", ", g.Select(s => s.Name + " (" + s.What + ")")));
+            Check("every business abroad and the studio has a sector", SideBizes.Count > 100 && SideBizes.All(s => s.Sector != "property" && Sectors.Get(s.Sector) != null));
+            Check("each of them has its picture and its place: " + string.Join(", ", SideBizes.Where(s => ActIcons.Art(s.Icon) == null || AgentPlace(s.Key) == null).Select(s => s.Name)), SideBizes.All(s => ActIcons.Art(s.Icon) != null && AgentPlace(s.Key) != null));
+
             OpenAgents(); yield return snap("3920-agents-nothing-owned", 6); Hud.CloseModal();
             foreach (var d in Ceo.Defs) { if (E.Get(d.Id) == null) BuyBiz(d.Id); Hud.CloseModal(); }
             Check("owns every business: " + E.owned.Count + " of " + Ceo.Defs.Length, E.owned.Count == Ceo.Defs.Length);
@@ -114,6 +118,22 @@ namespace PocketPet
 
             // A new one goes to them right away.
             string sold = E.owned.First(b => Sectors.Of(DefOf(b)) == "fun").id; E.owned.RemoveAll(b => b.id == sold); BuyBiz(sold); Hud.CloseModal(); Check("a business you buy next goes straight to the sector's agent", AgentOf(E.Get(sold)) != null);
+
+            // Abroad and the studio: nothing owned at home in the sector at all.
+            E.hired.Clear(); var kept = E.owned.ToList(); E.owned.Clear(); R.office = R.apts = false; R.biz.Clear();
+            foreach (var key in new[] { "biz-forno", "biz-pizza", "biz-ramen", "biz-moulin", "biz-vegas", "biz-azur", "biz-exchange", "biz-capsule", "biz-parfum" }) SetFarHome(key, 1);
+            Save.studio = true; Save.films.Clear(); Save.money = 50000000;
+            OpenBusinesses(); yield return snap("3935-only-abroad", 8); yield return Tap("Agents"); yield return snap("3936-agents-abroad", 8);
+            Check("six sectors need somebody, without one business at home", OpenSectors().Count == 6); yield return Tap("Hire all"); Check("all six hired", E.hired.Count == 6);
+            var fun = AgentFor("fun"); var food = AgentFor("food"); fun.fund = 5000000; food.fund = 3000000; int cash0 = Save.money, lv = FarHome("biz-forno") + FarHome("biz-pizza") + FarHome("biz-ramen");
+            AgentWork(food, false); Check("the food agent built a level abroad from the money set aside", FarHome("biz-forno") + FarHome("biz-pizza") + FarHome("biz-ramen") > lv && Save.money < cash0 && food.fund < 3000000 && food.fund >= 0);
+            AgentWork(fun, false); Check("the studio made a picture", Save.films.Count == 1 && Save.films[0].gross > 0 && fun.fund >= 0); AgentWork(fun, false); Check("and doesn't start a second one the same week", Save.films.Count == 1);
+            int made0 = fun.made; for (int i = 0; i < 6; i++) { Save.day++; StudioNewDay(); AgentsNewDay(); }
+            var pic = Save.films[0]; Say("      \"" + pic.title + "\" cost $" + pic.cost.ToString("N0") + " and made $" + pic.paid.ToString("N0")); Check("the tickets came in", Mathf.Abs(pic.paid - pic.gross) <= 2); Check("the agent's made grew", fun.made > made0);
+            long spent = 0, back2 = 0; for (int i = 0; i < 300; i++) { var f = new StudioFilm { genre = 5, star = 2, cost = 2800000 }; FilmResult(f, 0.55f + 0.18f); spent += f.cost; back2 += f.gross; } Say("      300 agent pictures: each dollar brings back " + ((float)back2 / spent).ToString("0.00")); Check("agents' pictures pay off on the whole", back2 > spent);
+            Hud.CloseModal(); OpenAgent("fun"); yield return snap("3937-agent-studio", 8); yield return Tap("Le Coq Écarlate"); Check("a place abroad opens its own page", On("Le Coq Écarlate")); yield return snap("3938-place-abroad", 3);
+            OpenBusinesses(); yield return snap("3939-businesses-abroad", 8);
+            Hud.CloseModal(); E.owned.AddRange(kept); HireAllAgents();
 
             // Letting go takes two taps.
             OpenAgent("shops"); yield return Tap("Let go"); Check("one tap doesn't let anyone go", AgentFor("shops") != null); yield return Tap("Let go"); Check("two do", AgentFor("shops") == null && On("Agents")); yield return snap("3934-one-open", 4);

@@ -49,11 +49,21 @@ namespace PocketPet
                 foreach (var id in R.biz) { var s = Array.Find(Shops, k => k.id == id); if (s.id == id) l.Add((PlaceOf(id), null, s.daily)); }
             }
             else foreach (var b in InSector(sector)) l.Add((PlaceOf(b.id), b, b.lastProfit));
-            foreach (var s in SideIn(sector)) l.Add((PlaceOf(s.Key), null, s.Made(this)));
+            foreach (var s in SideIn(sector)) l.Add((AgentPlace(s.Key), null, s.Made(this)));
             l.RemoveAll(k => k.p == null);
             l.Sort((a, b) => a.made != b.made ? b.made.CompareTo(a.made) : string.CompareOrdinal(a.p.Key, b.p.Key));
             return l;
         }
+
+        /// A place by its key, also for a business that isn't in EveryPlace.
+        OwnPlace AgentPlace(string key)
+        {
+            var p = PlaceOf(key); if (p != null) return p;
+            var s = SideBizes.Find(o => o.Key == key); return s == null ? null : new OwnPlace { Key = s.Key, Name = s.Name, What = s.What, Land = s.Land, Group = "Business" };
+        }
+
+        /// The picture for a card without a photo.
+        static Sprite AgentArt(OwnPlace p) { var s = SideBizes.Find(o => o.Key == p.Key); return s != null ? ActIcons.Art(s.Icon) : ArtOf(p); }
 
         int SectorWaiting(string sector) { int n = 0; if (sector != "property") foreach (var b in InSector(sector)) n += (b.evt >= 0 ? 1 : 0) + (b.report >= 0 ? 1 : 0); return n; }
 
@@ -75,7 +85,7 @@ namespace PocketPet
                 if (a != null) { hired++; wages += a.hired == Save.day ? a.pay : a.lastPay; made += a.hired == Save.day ? SectorMade(s.Id) : a.lastMade - a.lastPay; }
                 float x = i % 4 * (cw + gap), y = top + i / 4 * (ch + gap);
                 Action go = n == 0 ? () => { saleGroup = s.Id == "property" ? "Offices" : "Business"; salePick = null; if (s.Id == "property") saleLand = ""; OpenForSale(); } : a != null ? (Action)(() => OpenAgent(s.Id)) : () => OpenAgentHire(s.Id);
-                var c = PhotoCard(body, x, y, cw, ch, n > 0 ? PhotoOf(places[0].p) : null, ActIcons.Art(s.Icon), Shapes.Hex(s.Color), a != null, go); c.name = "Sector " + s.Id;
+                var c = PhotoCard(body, x, y, cw, ch, n > 0 ? PhotoOf(places[0].p) : null, n > 0 ? AgentArt(places[0].p) : ActIcons.Art(s.Icon), Shapes.Hex(s.Color), a != null, go); c.name = "Sector " + s.Id;
                 var tag = Box(c, 14, 14, 58, 58, Shapes.Hex(s.Color)); Pic(tag.transform, s.Icon, 9, 9, 40);
                 if (n > 0) { PriceTag(c, Money(SectorMade(s.Id)), 84, 22); Badge(c, a == null ? SectorWaiting(s.Id) : 0, 12, 12); }
                 string count = n == 0 ? "Nothing yet. See what's for sale" : n + (s.Id == "property" ? (n == 1 ? " property" : " properties") : n == 1 ? " business" : " businesses");
@@ -108,7 +118,7 @@ namespace PocketPet
             var strip = Drag(body, 0, 0, lw, sh, new Vector2(lw, Mathf.Max(sh, full)), "agent-hire-" + sector);
             for (int i = 0; i < places.Count; i++)
             {
-                var k = places[i]; var c = PhotoCard(strip, 0, i * (ph + 12), lw, ph, PhotoOf(k.p), ArtOf(k.p), ColorOf(k.p), false, () => OpenPlaceFrom(k.p, k.b, () => OpenAgentHire(sector)));
+                var k = places[i]; var c = PhotoCard(strip, 0, i * (ph + 12), lw, ph, PhotoOf(k.p), AgentArt(k.p), ColorOf(k.p), false, () => OpenPlaceFrom(k.p, k.b, () => OpenAgentHire(sector)));
                 CardWords(c, k.p.Name, Money(k.made) + " yesterday", 23); if (k.b != null) Badge(c, (k.b.evt >= 0 ? 1 : 0) + (k.b.report >= 0 ? 1 : 0), 10, 10);
             }
             // The three people who want the job.
@@ -137,7 +147,8 @@ namespace PocketPet
             if (b != null) { ceoBack = back; ShowCeo(b.id, 0); }
             else if (p.Key == "halden" || p.Key == "tower") OpenFrom(back, () => OpenRealtyApp(0));
             else if (p.Shop >= 0) OpenFrom(back, () => OpenRealtyApp(2));
-            else TakeMeThere(p);
+            else if (PlaceOf(p.Key) != null) OpenPlace(p, back);
+            else if (p.Key == "summitpictures") { if (Save.films.Count == 0) { Toast("No pictures yet. They start at the studio gate on Melrose."); return; } Hud.CloseModal(); ShowPictures(); }
         }
 
         // ---------- One agent ----------
@@ -180,7 +191,7 @@ namespace PocketPet
             for (int i = 0; i < a.log.Count; i++)
             {
                 var n = a.log[i]; var c = Box(feed, 0, i * (row + 8), mw, row, Panel1); Pic(c.transform, n.icon, 14, 16, 56);
-                var place = string.IsNullOrEmpty(n.at) ? null : PlaceOf(n.at); int ago = Save.day - n.day;
+                var place = string.IsNullOrEmpty(n.at) ? null : AgentPlace(n.at); int ago = Save.day - n.day;
                 Words(c.transform, (place != null ? place.Name + "  ·  " : "") + (ago <= 0 ? "Today" : ago == 1 ? "Yesterday" : ago + " days ago"), 84, 6, mw - 98, 24, 16, soft, TextAnchor.MiddleLeft, false);
                 var say = Words(c.transform, n.text, 84, 28, mw - 98, 56, 20, Color.white); say.horizontalOverflow = HorizontalWrapMode.Wrap; say.resizeTextMinSize = 13;
             }
@@ -190,7 +201,7 @@ namespace PocketPet
             var grid = Drag(body, gx, 0, gw, PhoneH, new Vector2(gw, Mathf.Max(PhoneH, (places.Count + 1) / 2 * (ch + 14) - 14)), "agent-" + sector);
             for (int i = 0; i < places.Count; i++)
             {
-                var k = places[i]; var c = PhotoCard(grid, i % 2 * (cw + 14), i / 2 * (ch + 14), cw, ch, PhotoOf(k.p), ArtOf(k.p), ColorOf(k.p), false, () => OpenPlaceFrom(k.p, k.b, () => OpenAgent(sector)));
+                var k = places[i]; var c = PhotoCard(grid, i % 2 * (cw + 14), i / 2 * (ch + 14), cw, ch, PhotoOf(k.p), AgentArt(k.p), ColorOf(k.p), false, () => OpenPlaceFrom(k.p, k.b, () => OpenAgent(sector)));
                 CardWords(c, k.p.Name, k.b != null ? Ceo.Stars(k.b.stars) + "  ·  " + k.b.staff.Count + " staff" : k.p.What, 22); PriceTag(c, Money(k.made), 14, ch - 116);
                 if (k.b == null) continue;
                 var b = k.b; var pill = Box(c, 10, 10, cw - 20, 54, b.mine ? Hud.Gold : new Color(0.06f, 0.08f, 0.14f, 0.9f), () => { StepIn(b, !b.mine); OpenAgent(sector); }); pill.name = "Who runs " + b.id;

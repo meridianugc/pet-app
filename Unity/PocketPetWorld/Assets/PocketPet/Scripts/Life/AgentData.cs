@@ -54,11 +54,17 @@ namespace PocketPet
         {
             if (!string.IsNullOrEmpty(d.Sector)) return d.Sector;
             if (found.TryGetValue(d.Id, out var s)) return s;
-            string kind = " " + d.Kind.ToLowerInvariant() + " ";
+            return found[d.Id] = OfWords(d.Kind);
+        }
+
+        /// The sector that fits a few words about a business.
+        public static string OfWords(string what)
+        {
+            string kind = " " + what.ToLowerInvariant() + " ";
             foreach (var id in Order)
                 foreach (var w in Get(id).Words)
-                    if (kind.Contains(w)) return found[d.Id] = id;
-            return found[d.Id] = "shops";
+                    if (kind.Contains(w)) return id;
+            return "shops";
         }
 
         public static readonly string[] StyleNames = { "Keep it lean", "Grow steadily", "Grow fast" };

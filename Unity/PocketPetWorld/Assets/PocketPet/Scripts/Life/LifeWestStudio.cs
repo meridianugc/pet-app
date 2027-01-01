@@ -120,10 +120,16 @@ namespace PocketPet
                 sum += score; Hud.Say(score > 0.95f ? "Cut! Perfect. Print it." : score > 0.7f ? "Cut! That's a good one." : score > 0.4f ? "Cut. It'll do." : "Cut. We'll fix it later.", score > 0.7f ? Hud.Mint : score > 0.4f ? Hud.Gold : Hud.Coral, 2); foreach (var a in crew) if (score > 0.7f && a != crew[0]) HandsOf(a).Set(PocketPet.Gesture.Kind.Clap); yield return new WaitForSeconds(1.7f); for (int i = 0; i < crew.Count; i++) HandsOf(crew[i]).Set(posts[i].does);
             }
             // Most of it is how you directed; the rest is casting, money on the screen, and luck.
-            bool fits = f.star < FilmStars.Length && FilmStars[f.star].best == f.genre; float draw = f.star < FilmStars.Length ? FilmStars[f.star].draw : Mathf.Min(0.12f, Save.films.Count * 0.02f); studioScore = sum / 3;
-            f.good = Mathf.Clamp01(studioScore * 0.68f + (fits ? 0.12f : 0) + draw + UnityEngine.Random.Range(-0.05f, 0.1f)); f.gross = Mathf.RoundToInt(f.cost * Mathf.Lerp(0.2f, 2.3f, Mathf.Pow(f.good, 1.4f)) * UnityEngine.Random.Range(0.85f, 1.2f) / 1000) * 1000;
+            studioScore = sum / 3; FilmResult(f, studioScore);
             Save.films.Add(f); GainXp(Skill.Charisma, 40); Save[Need.Fun] += 25; Hud.Say("That's a wrap!", Hud.Gold, 2.6f); Burst(c + Vector3.up * 2, Hud.Gold); Sfx("jingle_skill", 0.7f); foreach (var a in crew) HandsOf(a).Set(PocketPet.Gesture.Kind.Clap); yield return new WaitForSeconds(2.6f);
             Destroy(root.gameObject); EndPalmGame(Footing(StudioSet + new Vector3(0, 0, -9)), 180); Toast("\"" + f.title + "\" opens at the Chinese Theatre in " + OpensAfter + " days. Come in the evening and walk the carpet."); if (!Shooting) Save.Write();
+        }
+
+        /// How good it came out and what it will make, from how well it was directed (0 to 1).
+        void FilmResult(StudioFilm f, float score)
+        {
+            bool fits = f.star < FilmStars.Length && FilmStars[f.star].best == f.genre; float draw = f.star < FilmStars.Length ? FilmStars[f.star].draw : Mathf.Min(0.12f, Save.films.Count * 0.02f);
+            f.good = Mathf.Clamp01(score * 0.68f + (fits ? 0.12f : 0) + draw + UnityEngine.Random.Range(-0.05f, 0.1f)); f.gross = Mathf.RoundToInt(f.cost * Mathf.Lerp(0.2f, 2.3f, Mathf.Pow(f.good, 1.4f)) * UnityEngine.Random.Range(0.85f, 1.2f) / 1000) * 1000;
         }
 
         /// What happens in front of the camera.
