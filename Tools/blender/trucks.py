@@ -7,6 +7,15 @@ def car(name, *a, **k):
     g = Rig(*a, **k); CARS[name] = g.spec; RIGS[name] = g; return g
 
 
+# ================================================================== Torro Hauler, the working truck of the town: two doors, a long bed, chrome.
+# Tanks, booms, plows and beacons are fitted to it in the game (LifeRoadside, LifePinecrest), so its cab stays between x 1.22 and -.72.
+g = car("bl-hauler", 5.44, 1.98, 1.90, 3.37, .97, 1.19, 1.22, .42, .41, .28, kind="pickup", doors=2, cowl=.53, cablen=1.94, rake=.66, paint="#E8E4DC", metal=.3, rim="five", rim_color="#D4D7DC", rim_size=.62)
+g.add(BB(rr(-.60, .60, .80, 1.16, .05), "Chrome", "F", .012), grille(.55, .835, 1.125, "Trim", mesh=.030, r=.03), ("ribbon", "F", [(-.55, .98), (.55, .98)], .075, "Chrome", dict(mirror=False, lift=.034)), T("TORRO", 0, .98, .048, "Trim", lift=.05),
+      lamps(.64, .90, .90, 1.16, 2, "L"), B(rr(.655, .885, .815, .875, .01), "Indicator", lift=.011), ("bumper", True, .64, .22, .06, "Chrome"), BB(rr(-.36, .36, .56, .66, .02), "Trim", "F", .076), B(rr(.54, .70, .58, .66, .015), "HeadLens", lift=.078), ("tow_hooks", .44, .50, "Trim"),
+      tails(.845, .93, .84, 1.18, "C"), ("bumper", False, .62, .18, .07, "Chrome"), PLATE(.67), ("tailpipe", -.62, .46, .045), ("steps", 1.05, -.62, .42, "Chrome"), ("window_trim",), ("mirrors", 1.0, "Chrome"),
+      [("text", "S", "V8", 1.22, 1.0, .065, "Chrome", dict(side=e)) for e in (1, -1)], ("spots", .30, .44, 1.90, .02) if False else None)
+g.bed("TORRO", col="Badge", th=.15)
+
 # ================================================================== Ford
 g = car("bl-f150", 5.89, 2.03, 1.94, 3.69, .94, 1.27, 1.31, .42, .42, .28, kind="pickup", rake=.72, paint="#1F3F77", rim="ten", rim_color="#C9CCD1", rim_size=.68)
 g.add(grille(.60, .82, 1.20, "Chrome", bars=1, mesh=.030, bar_h=.085, r=.035), [LED([(-.58, 1.01), (-.40, 1.01)], .02, "Trim", mirror=True)],
@@ -22,7 +31,7 @@ g.add(grille(.86, .86, 1.17, None, "Trim", bars=0, mesh=.032, r=.05, rim=.01), T
       tails(.88, .985, .92, 1.31, "C"), ("bumper", False, .68, .18, .07, "Trim"), PLATE(.74), ("exhaust", [.52], .56, .062, "Titanium"), ("mirrors", g.x0 - .22, "Trim", dict(out=.17)))
 g.bed("RAPTOR R", col="Badge", th=.15); g.spec["stripe"] = "#1D1E22"
 
-g = car("bl-cybertruck", 5.68, 2.03, 1.79, 3.64, .86, 1.00, 1.12, .43, .44, .29, kind="pickup", paint="#B9BDC0", metal=.95, rim="turbine", rim_color="#24262B", rim_size=.62, box=(.10, .06, .02, 9, .012), nose=(.03, .05), tumble=.30,
+g = car("bl-cybertruck", 5.68, 2.03, 1.79, 3.64, .86, 1.00, 1.12, .43, .44, .29, kind="pickup", classic=True, paint="#B9BDC0", metal=.95, rim="turbine", rim_color="#24262B", rim_size=.62, box=(.10, .06, .02, 9, .012), nose=(.03, .05), tumble=.30,
         top=[(2.84, .90), (2.80, .93), (1.9, 1.045), (1.45, 1.10), (.2, 1.19), (-1.2, 1.25), (-2.84, 1.29)], sh=[(2.84, .80), (1.9, .93), (1.45, .97), (.2, 1.06), (-1.2, 1.12), (-2.84, 1.16)],
         cab=dict(x0=1.95, x1=.42, xm=.30, x2=.10, x3=-2.55, z=1.79, z1=1.775, z2=1.765, hb=.93, hr=.66, rr=.02, glass_curve=0, bow=.03, bow2=0, no_rear=True, win=dict(end=(-1.35, -1.55), pillars=[-.10], a=.42), rail=.075, header=.02), interior_x=(1.10, -1.2), door=[(.98, -.10), (-.11, -1.08)], handle=False, hood_line=(2.72, 2.0), lip=.0)
 g.add(LED([(-.94, .905), (.94, .905)], .016, mirror=False), BB(rr(-.95, .95, .60, .86, .01), "HeadBezel"), B(rr(.62, .86, .72, .77, .01), "HeadLens", lift=.010), BB(rr(-.80, .80, .46, .58, .01), "Trim", "F", .03),
@@ -125,7 +134,7 @@ def toy_truck(name, *a, text="TACOMA", paint="#C65B2C", scoop=True, **k):
 g = toy_truck("bl-tacoma", 5.41, 2.0, 1.92, 3.35, .90, 1.20, 1.25, .50, .425, .28, out=.03)
 g = toy_truck("bl-tundra", 5.93, 2.08, 1.99, 3.70, .96, 1.30, 1.32, .48, .435, .295, out=.02, text="TUNDRA", paint="#3E5C74", scoop=False)
 
-g = car("bl-hilux85", 4.70, 1.70, 1.82, 2.84, .74, 1.09, 1.12, .55, .42, .28, kind="pickup", doors=2, cablen=1.42, paint="#141518", metal=.5, stripe="#D8A23A", rim="torq", rim_color="#C9CCD1", rim_size=.52, box=(.05, .05, .06, 4, .025), rake=.52, cowl=.52, out=.02)
+g = car("bl-hilux85", 4.70, 1.70, 1.82, 2.84, .74, 1.09, 1.12, .55, .42, .28, kind="pickup", classic=True, doors=2, cablen=1.42, paint="#141518", metal=.5, stripe="#D8A23A", rim="torq", rim_color="#C9CCD1", rim_size=.52, box=(.05, .05, .06, 4, .025), rake=.52, cowl=.52, out=.02)
 g.add(grille(.44, .84, 1.01, "Trim", mesh=.028, r=.02), T("TOYOTA", 0, .925, .095, "Badge"), B(rr(.47, .70, .84, 1.01, .02), "Chrome", lift=.008), B(rr(.49, .68, .86, .99, .015), "HeadLens", lift=.014), B(rr(.70, .77, .86, .99, .012), "Indicator", lift=.012), ("bull_bar", .62, 1.10, .60, .14, "Trim", True), ("bumper", True, .68, .14, .06, "Trim"),
       ("flares", .06, .07, "Trim"), ("bodyside", .82, .86, "Stripe"), ("bodyside", .74, .78, "Caliper"), ("roll_bar", g.x3 - .18, .62), ("mirrors", g.x0 - .15, "Chrome"), ("steps", g.x0 - .1, g.x3 + .1, .52, "Trim"), ("spare", g.x3 - .28, .74),
       tails(.66, .76, .78, 1.08, "block"), ("bumper", False, .66, .13, .07, "Trim"), ("tailpipe", -.50, .58, .04), TS("SR5", g.bx - .52, 1.0, .07, "Badge"))
@@ -187,7 +196,7 @@ g.add(grille(.60, .76, 1.14, "Trim", mesh=.036, r=.06), LED([(-.58, 1.00), (.58,
       ("flares", .05, .09, "Trim", dict(square=.9)), ("steps", g.x0 - .1, g.x3 + .1, .55), ("roll_bar", g.x3 - .16, .66), ("mirrors", g.x0 - .2, "Trim", dict(out=.16)), ("vents", "T", 1.75, 1.35, .10, .45, 3), tails(.80, .905, .90, 1.26, "three"), ("bumper", False, .70, .18, .07, "Trim"), PLATE(.75), ("tailpipe", -.55, .60, .04))
 g.bed("CHEVROLET", col="Badge", th=.13); g.spec["sign"] = "#D9A520"
 
-g = car("bl-c10", 4.90, 2.01, 1.79, 2.92, .84, 1.06, 1.10, .35, .37, .27, kind="pickup", doors=2, cablen=1.40, paint="#C4521D", metal=.35, stripe="#F1EEE4", rim="torq", rim_color="#D4D7DC", rim_size=.62, box=(.06, .07, .10, 3.0, .035), nose=(.07, .08), rake=.50, handle_m="Chrome", roof_m="Stripe", tumble=.15)
+g = car("bl-c10", 4.90, 2.01, 1.79, 2.92, .84, 1.06, 1.10, .35, .37, .27, kind="pickup", classic=True, doors=2, cablen=1.40, paint="#C4521D", metal=.35, stripe="#F1EEE4", rim="torq", rim_color="#D4D7DC", rim_size=.62, box=(.06, .07, .10, 3.0, .035), nose=(.07, .08), rake=.50, handle_m="Chrome", roof_m="Stripe", tumble=.15)
 g.spec["wheels"]["letters"] = True; g.spec["accent"] = "#F1EEE4"
 g.add(grille(.86, .74, .97, "Chrome", back="Trim", mesh=.05, r=.03, m="Chrome"), LED([(-.62, .855), (.62, .855)], .045, "Chrome", mirror=False, lift=.028), T("CHEVROLET", 0, 1.0, .045, lift=.006), eye(.71, .855, .085, "Chrome", None), bowtie(.855, .9, "Accent"), ("bumper_bar", True, .57, .16, .09, "Chrome", .96), B(rr(.62, .76, .55, .60, .01), "Indicator", lift=.115),
       ("bodyside", .46, .70, "Stripe"), ("side_line", .71, .71, g.fx - .15, g.rx + .1, "Chrome", .018), ("side_line", .45, .45, g.fx - .15, g.rx + .1, "Chrome", .014), ("window_trim",), ("mirrors", g.x0 - .15, "Chrome", dict(out=.13)), ("gutter", g.x1 - .1, g.x2 + .1, "Chrome"),

@@ -122,7 +122,7 @@ namespace PocketPet
                 var p = d.A + d.Dir * d.S;
                 if (drivers.Exists(o => (o.Car.transform.position - p).magnitude < 9)) continue;
                 if ((p - new Vector3(16.6f, 0, -12)).magnitude < 10) continue;   // keep the end of our driveway clear
-                string kit = Kits[i % Kits.Length];
+                string kit = Pickups.Mix(Kits[i % Kits.Length], i / 3);
                 var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : kit == "police" ? "#1E2A50" : kit == "delivery" ? "#E8E4DC" : TrafficPaints[i % TrafficPaints.Length] };
                 d.Car = Car.Spawn(transform, spec, p, Quaternion.LookRotation(d.Dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
                 d.Car.Ai = d.Car.Shovable = true;

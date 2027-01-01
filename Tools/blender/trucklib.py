@@ -179,6 +179,64 @@ def bodyside(c, z0, z1, m="Stripe", xa=None, xb=None):
             pass
 
 
+@detail
+def hood_dome(c, x0, x1, w, h=.030, m="Paint"):
+    """The raised middle of a truck's hood, with a shoulder down to each side and a front edge that comes down to the grille."""
+    R = []; n = 8 if L.LITE else 20; prof = [(1.0, -.012), (.93, .35), (.86, .86), (.78, 1.0), (.40, 1.06), (0, 1.08)]
+    for i in range(n + 1):
+        t = i / n; x = x0 + (x1 - x0) * t; k = min(1, t / .10, (1 - t) / .14 + .02); k = math.sin(max(0, k) * math.pi / 2); ww = w * (.90 + .10 * t)
+        def z(y): q = c.surf.hit('T', x, y)[0]; return q[0].z if q else c.top(x)
+        half = [(y * ww, h * f * k if f > 0 else f) for y, f in prof]
+        R.append([(x, y, z(y) + dz) for y, dz in half] + [(x, -y, z(-y) + dz) for y, dz in reversed(half[:-1])])
+    o = L.loft("HoodDome", R, [m], cap=False, closed=False); bm = bmesh.new(); bm.from_mesh(o.data)
+    if sum(f.normal.z for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(o.data); bm.free(); L.smooth_sharp(o, 32)
+
+
+@detail
+def tow_mirrors(c, x, m="Paint", size=(.13, .19, .25), out=.06):
+    """Tall square mirrors on a wide arm, with a lamp in the edge and two glasses."""
+    for side in (1, -1):
+        h = c.surf.hit('S', x, c.top(x) - .04, side)[0]; y = abs(h[0].y) if h else c.width(x); z = c.top(x) + .02; yy = side * (y + out + size[1] * .36)
+        box("MirrorArm", (.085, out + .12, .055), (x + .01, side * (y + out * .4), z + .035), "Trim", bevel=.015)
+        L.smooth_sharp(box("Mirror", size, (x, yy, z + size[2] * .5), m, bevel=.034), 50); box("MirrorBack", (.02, size[1] * .90, size[2] * .92), (x - size[0] * .46, yy, z + size[2] * .5), "Trim", bevel=.008)
+        box("MirrorGlass", (.006, size[1] * .78, size[2] * .54), (x - size[0] * .46 - .012, yy, z + size[2] * .62), "Chrome"); box("MirrorGlass2", (.006, size[1] * .78, size[2] * .20), (x - size[0] * .46 - .012, yy, z + size[2] * .20), "Chrome")
+        box("MirrorLamp", (.05, .012, .02), (x + size[0] * .30, yy + side * size[1] * .50, z + size[2] * .34), "Indicator")
+
+
+@detail
+def under(c, flaps=True):
+    """What you see beneath a truck that stands high: frame rails, axles, the round diff, shocks, leaf springs, the exhaust."""
+    zb = c.bot(0); r = c.WR
+    for s in (1, -1):
+        box("Frame", (c.fx - c.rx - .70, .075, .14), ((c.fx + c.rx) / 2, s * .42, zb - .03), "Trim", bevel=.01)
+        L.tube("Leaf", [(c.wx[1] + .62, s * .56, zb - .06), (c.wx[1], s * .56, r - .07), (c.wx[1] - .62, s * .56, zb - .05)], .024, "Trim", 6); L.tube("Shock", [(c.wx[1] + .10, s * .50, r - .03), (c.wx[1] + .22, s * .44, zb + .08)], .030, "Disc", 8)
+        L.tube("Arm", [(c.wx[0] + .18, s * .36, zb - .05), (c.wx[0], s * .70, r - .05), (c.wx[0] - .18, s * .36, zb - .05)], .026, "Trim", 6)
+        if flaps:
+            for wx in c.wx: box("Flap", (.016, .27, .30), (wx - r - .085, s * (c.width(wx) - .165), zb - .05), "Trim", bevel=.006)
+    cyl("AxleR", .045, c.width(c.wx[1]) * 1.5, (c.wx[1], 0, r), "Trim", axis='Y', verts=12); cyl("Diff", .15, .17, (c.wx[1], 0, r), "Trim", axis='X', verts=16); L.tube("Shaft", [(c.wx[1] + .1, 0, r + .02), (c.wx[0] - .8, 0, zb - .02)], .038, "Disc", 8)
+    cyl("Muffler", .095, .62, ((c.wx[0] + c.wx[1]) / 2 - .5, -.18, zb - .04), "Disc", axis='X', verts=14)
+
+
+@detail
+def crease(c, z0, z1, xa, xb, out=.010, m="Paint"):
+    """A pressed line along the flank: it catches the light, so that the side isn't one slab. Cut where the wheels are."""
+    ar = c.s["wheels"].get("arch", c.WR + .055) + .10; zc = c.WR + .01; z = (z0 + z1) / 2
+    cuts = [(wx + math.sqrt(ar * ar - (z - zc) ** 2), wx - math.sqrt(ar * ar - (z - zc) ** 2)) for wx in c.wx if abs(z - zc) < ar]; a = xa; runs = []
+    for p, q in cuts: runs.append((a, p)); a = q
+    for p, q in runs + [(a, xb)]:
+        if p - q < .15: continue
+        for s in (1, -1):
+            R = []; n = 4 if L.LITE else 12
+            for i in range(n + 1):
+                x = p + (q - p) * i / n; k = min(1, i / n * 7, (1 - i / n) * 7)
+                def y(zz): h = c.surf.hit('S', x, zz, s)[0]; return abs(h[0].y) if h else c.width(x)
+                R.append([(x, s * (y(z0) - .004), z0), (x, s * (y(z0 + .02) + out * k), z0 + .02), (x, s * (y(z1 - .05) + out * .7 * k), z1 - .05), (x, s * (y(z1) - .004), z1)])
+            o = L.loft("Crease", R, [m], cap=False, closed=False); bm = bmesh.new(); bm.from_mesh(o.data)
+            if sum(f.normal.y * s for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            bm.to_mesh(o.data); bm.free(); L.smooth_sharp(o, 30)
+
+
 # ---------------------------------------------------------------- detail shorthands
 def B(poly, m="HeadBezel", pl="F", lift=.004, **k): return ("patch", pl, poly, m, dict(dict(lift=lift, grid=.035), **k))
 def BB(poly, m="HeadBezel", pl="F", lift=.004, **k): return ("patch", pl, poly, m, dict(dict(lift=lift, mirror=False, grid=.035), **k))
@@ -246,8 +304,13 @@ class Rig:
     """Real measurements in metres. After making one, use its fields (fx, rx, ax, w, hood, belt ...) to place details."""
     def __init__(g, length, width, height, wb, fo, hood, belt, gc, r, tw, cowl=.50, rake=.62, tail=.10, kind="suv", doors=4,
                  cablen=2.35, box=(.045, .05, .075, 3.8, .025), nose=(.055, .09), rim="split5", rim_color="#8F949C", rim_size=.64, caliper="#2A2B30",
-                 paint="#8A8F96", metal=.5, nose_h=.05, tumble=.13, out=0.0, arch=None, hb=None, slope=0.0, grow=.0, cab=None, **more):
+                 classic=False, paint="#8A8F96", metal=.5, nose_h=.05, tumble=.13, out=0.0, arch=None, hb=None, slope=0.0, grow=.0, cab=None, **more):
         g.fx, g.rx = length / 2, -length / 2; g.w = width / 2; g.H = height
+        g.tough = kind == "pickup" and not classic
+        if g.tough:
+            hood += .045; belt += .045
+            # A pickup stands on its frame: daylight under the sills, a tall blunt nose, square shoulders, room round the tires.
+            gc = min(gc + .11, .58); g.gc = gc; arch = arch or r + .082; nose_h *= .5; nose = (min(nose[0], .045), nose[1] * .62); box = (box[0] * .7, box[1], box[2] * .72, box[3] + 1.0, .018); rake *= .90
         g.ax = g.fx - fo; g.bx = g.ax - wb; g.hood, g.belt, g.gc, g.r = hood, belt, gc, r
         fx, rx, w, ax, bx = g.fx, g.rx, g.w, g.ax, g.bx
         g.x0 = x0 = ax - cowl; g.x1 = x1 = x0 - rake
@@ -279,6 +342,9 @@ class Rig:
             s["door"] = (a, pb + .02); win["pillars"] = [pb] if kind != "pickup" else []; g.pb = g.pc = pb
             s["rear_seats"] = kind != "pickup" and pb - x2 > .5
         g.D = []; s["details"] = g.D
+        if g.tough:
+            s["cab"].update(rr=.055, bow=.055, hb=(hb or hw - .075)); s["cab"]["hr"] = s["cab"]["hb"] - tumble * .92
+            g.D += [("under",), ("flares", .012, .050, "Paint", dict(square=.75)), ("hood_dome", x0 - .02, fx - .20, hw * .58), ("crease", belt - .22, belt - .085, ax + .30, rx + .14)] + ([("ribbon", "S", [(g.pb, belt + .02), (g.pb, height - .12)], .075, "Trim", dict(lift=.004))] if doors == 4 else [])
         for k, v in more.items():
             if isinstance(v, dict) and isinstance(s.get(k), dict): s[k].update(v)
             else: s[k] = v
@@ -292,6 +358,15 @@ class Rig:
     def finish(g):
         """Things that would hang off an edge are pulled back onto the bodywork."""
         top = g.spec["top"][-1][1] - .085; pickup = any(d[0] == "truck_bed" for d in g.D)
+        if g.tough: g.D[:] = [("tow_mirrors", d[1], d[2] if len(d) > 2 and isinstance(d[2], str) else "Paint") if d[0] == "mirrors" else d for d in g.D]
+        if g.tough:
+            # The front bumper fills the whole space under the grille, with a dark chin below; boards and pipes hang close under the body.
+            face = [min(q[1] for q in d[2]) for d in g.D if d[0] in ("patch", "mesh_fill") and d[1] == "F"]; low = min([z for z in face if z > g.gc + .24] or [g.gc + .40]) - .022; b = next((d for d in g.D if d[0] == "bumper" and d[1]), None)
+            if b:
+                lo = b[2] - b[3] / 2; k = g.D.index(b); hh = max(b[3], min(.33, low - lo)); g.D[k] = ("bumper", True, lo + hh / 2, hh, *b[4:]); g.D.insert(k, ("bumper", True, lo - .035, .12, b[4] * .55 if len(b) > 4 else .03, "Trim"))
+            for i, d in enumerate(g.D):
+                if d[0] == "steps": g.D[i] = ("steps", d[1], d[2], g.gc - .065, *d[4:])
+                if d[0] == "tailpipe": g.D[i] = (d[0], d[1], max(d[2], g.gc - .02), *d[3:])
         for i, d in enumerate(g.D):
             if d[0] == "tow_hooks": g.D[i] = (d[0], d[1], max(d[2], g.gc + .11), *d[3:])
             if pickup and d[0] in ("patch", "ribbon") and d[1] == "R" and min(p[0] for p in d[2]) > .4 and max(p[1] for p in d[2]) > top:

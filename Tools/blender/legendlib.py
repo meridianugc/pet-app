@@ -1232,6 +1232,7 @@ def steps(c, x0, x1, z, m="Trim", out=.07):
     for side in (1, -1):
         y = c.width((x0 + x1) / 2) - .03
         box("Step", (x0 - x1, .15, .035), ((x0 + x1) / 2, side * (y + out - .04), z), m, bevel=.012)
+        for i in range(4): box("StepArm", (.05, out + .16, .03), (x1 + (x0 - x1) * (i + .5) / 4, side * (y - .06), z + .012), m)
         for i in range(5): box("StepGrip", ((x0 - x1) * .16, .085, .004), (x1 + (x0 - x1) * (i + .5) / 5, side * (y + out - .035), z + .019), "Rim")
 
 

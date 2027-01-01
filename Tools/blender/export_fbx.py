@@ -105,9 +105,9 @@ for o in list(sc.objects):
 P = [o.matrix_world @ v.co for o in sc.objects if o.type == 'MESH' and not o.name.startswith("Kit_") for v in o.data.vertices]
 print("SIZE", dst.split("/")[-1], *[round(max(p[i] for p in P) - min(p[i] for p in P), 2) for i in range(3)])
 
-# Auto World sells over a hundred cars: those are made lighter first (slim.py), or they'd double the download.
+# Auto World sells over a hundred cars: those (and any with SLIM=1) are made lighter first (slim.py), or they'd double the download.
 here = os.path.dirname(os.path.abspath(__file__)); kit = os.path.basename(dst)[3:-4]
-if os.path.exists(os.path.join(here, "../../Unity/PocketPetWorld/Assets/Resources/PocketPet/CarTiles", kit + ".png")):
+if os.environ.get("SLIM") or os.path.exists(os.path.join(here, "../../Unity/PocketPetWorld/Assets/Resources/PocketPet/CarTiles", kit + ".png")):
     sys.path.insert(0, here); import slim
     slim.slim([o for o in sc.objects if o.type == 'MESH'])
 

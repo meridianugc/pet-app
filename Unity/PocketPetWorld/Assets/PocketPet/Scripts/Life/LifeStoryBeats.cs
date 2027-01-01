@@ -136,7 +136,7 @@ namespace PocketPet
         IEnumerator TailCar(string name, string kit, string paint, Vector3 from, Vector3 to, string place, float top = 13)
         {
             pilot = Pilot.None; Goal("eyes", "Find " + name + "'s car. Bring one of yours", from, place); while (FarFrom(from) > 130) yield return null;
-            var c = Curb(from); var car = StoryCar(kit, paint, c.at, c.yaw); goalAt = c.at; Watch(car, name, paint); float told = 0; while (!InCar || FarFrom(c.at) > 75) { if (!InCar && FarFrom(c.at) < 60 && Time.time > told) { told = Time.time + 14; GoalText("Get in a car. " + name + " will be driving"); } yield return null; }
+            var c = Curb(from); var car = StoryCar(kit, paint, c.at, c.yaw); if (name == "the fuel truck") DressFuelTruck(car); goalAt = c.at; Watch(car, name, paint); float told = 0; while (!InCar || FarFrom(c.at) > 75) { if (!InCar && FarFrom(c.at) < 60 && Time.time > told) { told = Time.time + 14; GoalText("Get in a car. " + name + " will be driving"); } yield return null; }
             { var back = Curb(c.at - car.transform.forward * 34); Mark(back.at, back.yaw, true); } yield return UntilSeen(name); car.Running = true; car.SetLights(true); yield return Hold_(1.2f);
             var w = DriveTo(car, to, top); Goal("eyes", "Follow " + name + ". Not too close"); pilot = Pilot.Wheel; pilotFar = 32; yield return Shadow(w, name, top); pilot = Pilot.None;
         }
@@ -146,7 +146,7 @@ namespace PocketPet
         {
             // ways: from each place in run, a line of its own to drive (over a freeway) before it heads for the next.
             pilot = Pilot.None; Goal("racing-car", "Find " + name + ". Take a car", from, place); while (FarFrom(from) > 150) yield return null;
-            var c = Curb(from); var car = StoryCar(kit, paint, c.at, c.yaw); goalAt = c.at; Watch(car, name, paint); float told = 0; while (!InCar || FarFrom(c.at) > 42) { if (!InCar && FarFrom(c.at) < 30 && Time.time > told) { told = Time.time + 12; GoalText("Get in a car. " + name + " is about to run"); } yield return null; }
+            var c = Curb(from); var car = StoryCar(kit, paint, c.at, c.yaw); if (name == "the fuel truck") DressFuelTruck(car); goalAt = c.at; Watch(car, name, paint); float told = 0; while (!InCar || FarFrom(c.at) > 42) { if (!InCar && FarFrom(c.at) < 30 && Time.time > told) { told = Time.time + 12; GoalText("Get in a car. " + name + " is about to run"); } yield return null; }
             { var back = Curb(c.at - car.transform.forward * 30); Mark(back.at, back.yaw, true); } ClearWaypoint(false, true); if (shout != null) Hud.Say(shout, Hud.Coral, 2.4f); Sfx("skid", 0.4f);
             int leg = 0; bool high = false; void Next() { if (ways != null && !high && ways[leg] != null) { high = true; return; } high = false; leg++; if (leg >= run.Length) leg = ways != null ? 1 : 0; } var w = DriveTo(car, run[0], top - 3, true); float lost = 0; bool shot = false; Goal("racing-car", "Stop " + name + ". Ram the car, or shoot the tires"); pilot = Pilot.Chase; pilotFar = 18;
             while (w.Health > 0)
