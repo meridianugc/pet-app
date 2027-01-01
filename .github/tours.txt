@@ -1,4 +1,2 @@
 wallscanwest1
-westclosed
-westmarina
-# Malibu's walls, the whole edge, the marina with new yachts
+# All of Malibu's walls
