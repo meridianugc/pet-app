@@ -64,7 +64,7 @@ namespace PocketPet
         /// Way out on the salt there's nothing, and you come round by yourself.
         void SaltEdge(float dt)
         {
-            if (OverStorm) { StormEdge(dt); return; } if (Tunnels) return; var p = suitFly.Pos - mine.FlatO; if (cargoHold != null) return; float dx = Mathf.Max(Mathf.Abs(p.x) - 95, 0), dz = Mathf.Max(-5 - p.z, p.z - 290, 0), dy = Mathf.Max(p.y - 170, 0); if (dy > 0 && !SuitNow.Heavy) suitFly.Vel += Vector3.down * dt * Mathf.Min(40, dy * 3); if (dx <= 0 && dz <= 0) return;
+            if (OverStorm) { StormEdge(dt); return; } if (Tunnels) return; var p = suitFly.Pos - mine.FlatO; if (cargoHold != null) return; float dx = Mathf.Max(Mathf.Abs(p.x) - 95, 0), dz = PocketPet.Num.Max(-5 - p.z, p.z - 290, 0), dy = Mathf.Max(p.y - 170, 0); if (dy > 0 && !SuitNow.Heavy) suitFly.Vel += Vector3.down * dt * Mathf.Min(40, dy * 3); if (dx <= 0 && dz <= 0) return;
             float want = Yaw(new Vector3(-p.x, 0, 110 - p.z)), k = Mathf.Clamp01((dx + dz) / 60); if (Mathf.Abs(Mathf.DeltaAngle(suitYaw, want)) > 35) suitYaw = Mathf.MoveTowardsAngle(suitYaw, want, dt * Mathf.Lerp(60, 220, k)); suitFly.Vel += Quaternion.Euler(0, want, 0) * Vector3.forward * dt * 70 * k;
             if (Time.time > saltTold) { saltTold = Time.time + 25; Hud.Say("Nothing out there but salt. Turning back.", Hud.Gold, 3); }
         }

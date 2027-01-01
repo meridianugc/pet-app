@@ -61,7 +61,7 @@ namespace PocketPet
         /// In the hall it's as warm as a hall, and out on the deck there are lamps along the rail. Nothing of that gets far.
         public float ShipWarm(Vector3 p)
         {
-            var q = p - ShipO; if (Mathf.Abs(q.x) < 13 && q.z > 17 && q.z < 64 && q.y > -1 && q.y < 13) return Mathf.Lerp(1, 0.35f, Mathf.InverseLerp(56, 64, q.z)); float out_ = Mathf.Max(Mathf.Max(Mathf.Abs(q.x) - 15, 0), Mathf.Max(Mathf.Max(0 - q.z, q.z - 150, 0), Mathf.Max(-6 - q.y, q.y - 14, 0))); return 0.30f * Mathf.Clamp01(1 - out_ / 30);
+            var q = p - ShipO; if (Mathf.Abs(q.x) < 13 && q.z > 17 && q.z < 64 && q.y > -1 && q.y < 13) return Mathf.Lerp(1, 0.35f, Mathf.InverseLerp(56, 64, q.z)); float out_ = Mathf.Max(Mathf.Max(Mathf.Abs(q.x) - 15, 0), Mathf.Max(PocketPet.Num.Max(0 - q.z, q.z - 150, 0), PocketPet.Num.Max(-6 - q.y, q.y - 14, 0))); return 0.30f * Mathf.Clamp01(1 - out_ / 30);
         }
 
         /// Is this block solid? Past the edges there's only air.
