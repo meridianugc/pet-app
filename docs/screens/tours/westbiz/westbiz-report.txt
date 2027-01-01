@@ -1,8 +1,8 @@
-2213 MB held to begin with
+2192 MB held to begin with
 PASS  homes in the list
-place-wsurf-left: draws 2580, triangles 2002386, 2590 MB held
-place-wsurf-right: draws 2662, triangles 1948814, 2510 MB held
-place-wsurf-front: draws 2761, triangles 2152408, 2408 MB held
+place-wsurf-left: draws 2558, triangles 1988092, 2574 MB held
+place-wsurf-right: draws 2650, triangles 1944692, 2438 MB held
+place-wsurf-front: draws 2873, triangles 2179612, 2346 MB held
 PASS  wsurf its own shop front
 PASS  wsurf its door is there
 PASS  wsurf you can stand at the door
@@ -10,9 +10,9 @@ PASS  wsurf bought: $1000
 PASS  wsurf room: 6 things
 PASS  wsurf out at its own door: 1.7 m from it
 wsurf: demand x1.00
-place-wgym-left: draws 3222, triangles 2073358, 2409 MB held
-place-wgym-right: draws 2465, triangles 1766918, 2370 MB held
-place-wgym-front: draws 2387, triangles 1831125, 2389 MB held
+place-wgym-left: draws 2951, triangles 1983343, 2353 MB held
+place-wgym-right: draws 2617, triangles 1981582, 2343 MB held
+place-wgym-front: draws 2483, triangles 1990618, 2347 MB held
 PASS  wgym its own shop front
 PASS  wgym its door is there
 PASS  wgym you can stand at the door
@@ -20,9 +20,9 @@ PASS  wgym bought: $1000
 PASS  wgym room: 6 things
 PASS  wgym out at its own door: 1.7 m from it
 wgym: demand x1.00
-place-wcoffee-left: draws 2058, triangles 1562590, 2432 MB held
-place-wcoffee-right: draws 2518, triangles 2014384, 2429 MB held
-place-wcoffee-front: draws 2114, triangles 1814360, 2477 MB held
+place-wcoffee-left: draws 1915, triangles 1448222, 2401 MB held
+place-wcoffee-right: draws 2780, triangles 2151648, 2442 MB held
+place-wcoffee-front: draws 2054, triangles 1738894, 2467 MB held
 PASS  wcoffee its own shop front
 PASS  wcoffee its door is there
 PASS  wcoffee you can stand at the door
@@ -30,9 +30,9 @@ PASS  wcoffee bought: $1000
 PASS  wcoffee room: 6 things
 PASS  wcoffee out at its own door: 1.7 m from it
 wcoffee: demand x1.00
-place-wfish-left: draws 2308, triangles 1212109, 2353 MB held
-place-wfish-right: draws 2649, triangles 1836032, 2377 MB held
-place-wfish-front: draws 2162, triangles 1782431, 2381 MB held
+place-wfish-left: draws 2241, triangles 1187634, 2407 MB held
+place-wfish-right: draws 2565, triangles 1843257, 2324 MB held
+place-wfish-front: draws 2143, triangles 1745544, 2350 MB held
 PASS  wfish its own shop front
 PASS  wfish its door is there
 PASS  wfish you can stand at the door
@@ -40,9 +40,9 @@ PASS  wfish bought: $1000
 PASS  wfish room: 10 things
 PASS  wfish out at its own door: 1.7 m from it
 wfish: demand x1.00
-place-wrodeo-left: draws 3088, triangles 2160804, 2461 MB held
-place-wrodeo-right: draws 3228, triangles 2343702, 2399 MB held
-place-wrodeo-front: draws 3678, triangles 2886922, 2495 MB held
+place-wrodeo-left: draws 3074, triangles 2151771, 2412 MB held
+place-wrodeo-right: draws 3435, triangles 2608366, 2434 MB held
+place-wrodeo-front: draws 3432, triangles 2647748, 2412 MB held
 PASS  wrodeo its own shop front
 PASS  wrodeo its door is there
 PASS  wrodeo you can stand at the door
@@ -50,9 +50,9 @@ PASS  wrodeo bought: $1000
 PASS  wrodeo room: 6 things
 PASS  wrodeo out at its own door: 1.7 m from it
 wrodeo: demand x1.00
-place-wstudio-left: draws 2750, triangles 2178954, 2482 MB held
-place-wstudio-right: draws 2187, triangles 1939997, 2488 MB held
-place-wstudio-front: draws 2301, triangles 2148726, 2494 MB held
+place-wstudio-left: draws 2721, triangles 2178155, 2516 MB held
+place-wstudio-right: draws 2351, triangles 2056652, 2517 MB held
+place-wstudio-front: draws 2395, triangles 2150534, 2487 MB held
 PASS  wstudio its own shop front
 PASS  wstudio its door is there
 PASS  wstudio you can stand at the door
@@ -60,9 +60,9 @@ PASS  wstudio bought: $1000
 PASS  wstudio room: 6 things
 PASS  wstudio out at its own door: 1.7 m from it
 wstudio: demand x1.00
-place-wtalent-left: draws 2463, triangles 2071157, 2598 MB held
-place-wtalent-right: draws 3238, triangles 2615129, 2558 MB held
-place-wtalent-front: draws 2594, triangles 2282486, 2629 MB held
+place-wtalent-left: draws 2724, triangles 2357895, 2641 MB held
+place-wtalent-right: draws 2934, triangles 2447726, 2539 MB held
+place-wtalent-front: draws 2947, triangles 2553245, 2626 MB held
 PASS  wtalent its own shop front
 PASS  wtalent its door is there
 PASS  wtalent you can stand at the door
@@ -70,9 +70,9 @@ PASS  wtalent bought: $1000
 PASS  wtalent room: 6 things
 PASS  wtalent out at its own door: 1.7 m from it
 wtalent: demand x1.00
-place-wspa-left: draws 2926, triangles 2065537, 2654 MB held
-place-wspa-right: draws 3762, triangles 2482537, 2585 MB held
-place-wspa-front: draws 3052, triangles 2306352, 2647 MB held
+place-wspa-left: draws 3372, triangles 2360926, 2584 MB held
+place-wspa-right: draws 3716, triangles 2492165, 2578 MB held
+place-wspa-front: draws 3568, triangles 2649400, 2586 MB held
 PASS  wspa its own shop front
 PASS  wspa its door is there
 PASS  wspa you can stand at the door
@@ -80,9 +80,9 @@ PASS  wspa bought: $1000
 PASS  wspa room: 6 things
 PASS  wspa out at its own door: 1.7 m from it
 wspa: demand x1.00
-place-wbank-left: draws 1683, triangles 1489646, 2592 MB held
-place-wbank-right: draws 2375, triangles 1811574, 2601 MB held
-place-wbank-front: draws 1939, triangles 1625318, 2625 MB held
+place-wbank-left: draws 2038, triangles 1727210, 2561 MB held
+place-wbank-right: draws 2601, triangles 1978074, 2592 MB held
+place-wbank-front: draws 1894, triangles 1644625, 2598 MB held
 PASS  wbank its own shop front
 PASS  wbank its door is there
 PASS  wbank you can stand at the door
@@ -90,9 +90,9 @@ PASS  wbank bought: $1000
 PASS  wbank room: 6 things
 PASS  wbank out at its own door: 1.7 m from it
 wbank: demand x1.00
-place-wbrew-left: draws 1856, triangles 1711915, 2662 MB held
-place-wbrew-right: draws 2734, triangles 2350396, 2612 MB held
-place-wbrew-front: draws 2099, triangles 1926433, 2619 MB held
+place-wbrew-left: draws 1871, triangles 1759570, 2611 MB held
+place-wbrew-right: draws 3080, triangles 2614435, 2611 MB held
+place-wbrew-front: draws 2196, triangles 2040566, 2649 MB held
 PASS  wbrew its own shop front
 PASS  wbrew its door is there
 PASS  wbrew you can stand at the door
@@ -100,5 +100,5 @@ PASS  wbrew bought: $1000
 PASS  wbrew room: 6 things
 PASS  wbrew out at its own door: 1.7 m from it
 wbrew: demand x1.00
-2636 MB held at the end
+2675 MB held at the end
 no errors
