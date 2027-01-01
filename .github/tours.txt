@@ -1,6 +1,6 @@
-moves
+smart
 tactics
-gunfight
+stealth
 karsacity
 war
-crouch
+gunfight
