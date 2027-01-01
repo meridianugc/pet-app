@@ -1,3 +1,7 @@
-wallscanwest2
+westhillroads
 westhillhouses
-# LA hills' walls, the houses after dark
+westclosed
+wallscanwest2
+westpierstairs
+westsuit
+# The joined game: hills, edges, walls, steps
