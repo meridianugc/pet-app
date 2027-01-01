@@ -35,7 +35,7 @@ namespace PocketPet
             };
         }
 
-        /// The houses themselves: one of each kind on the slope from its gate and from over the view, some on level ground, the road at dusk. Tour "hillhouses", 3850 on.
+        /// The houses themselves: one of each kind on the slope from its gate and from over the view, some on level ground, the road at dusk. Tour "westhillhouses", 3850 on.
         static (string, float, bool, Vector3, Vector3, float)[] HillHouseViews()
         {
             var l = new List<(string, float, bool, Vector3, Vector3, float)>(); int n = 3850; string[] kind = { "glass", "rainbow", "spanish", "boxes", "beams" };
