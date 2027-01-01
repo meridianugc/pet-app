@@ -1,10 +1,14 @@
-FAIL  home: people can be run over  (0 of 0, 0 knocked down, 0 dead)
-PASS  home: some get out of the way, some don't  (0 of 0)
+FAIL  home: people can be run over  (2 of 12, 2 knocked down, 0 dead)
+PASS  home: some get out of the way, some don't  (2 of 12)
 FAIL  home: a hard hit can kill  (0)
-FAIL  home: a slow one doesn't always  (0)
+PASS  home: a slow one doesn't always  (2)
 INFO  4.5 m/s: 0 hits counted, wanted 0
 INFO  10 m/s: 2 hits counted, wanted 1
 INFO  19 m/s: 1 hits counted, wanted 2
 FAIL  bumping a police car gets you chased in the end  (99 taps)
 PASS  harder hits get there sooner  (1 hard, 2 medium, 99 soft)
 PASS  one real ram is enough  (1)
+FAIL  Los Angeles: people can be run over  (0 of 5, 0 knocked down, 0 dead)
+PASS  Los Angeles: some get out of the way, some don't  (0 of 5)
+PASS  no errors  (0)
+4 FAILED
