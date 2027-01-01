@@ -105,9 +105,9 @@ namespace PocketPet
 
         IEnumerator LaBlockSteps(West.Cell c)
         {
-            var r = c.R; var plot = West.PlotOf(c); if (Pace.Long) yield return null; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1)); fronts.Pick = LaShops(r.center); var lawn = Sf("grass", "#7B9E4B"); var slabs = Sf("slabs", c.Kind == West.Lot.Tall ? "#D6CFC2" : "#C6BFB2"); var gravel = Sf("gravel", "#A79C88"); if (Pace.Long) yield return null; bool snowy = West.InMountains(r.center.x, r.center.y); var snow = new SnowPile();
+            var r = c.R; var plot = West.PlotOf(c); if (Pace.Long) yield return null; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1)); fronts.Pick = LaShops(r.center); fronts.Plaza = c.Kind == West.Lot.Tall; var lawn = Sf("grass", "#7B9E4B"); var slabs = Sf("slabs", c.Kind == West.Lot.Tall ? "#D6CFC2" : "#C6BFB2"); var gravel = Sf("gravel", "#A79C88"); if (Pace.Long) yield return null; bool snowy = West.InMountains(r.center.x, r.center.y); var snow = new SnowPile();
             var floor = LaFloorSteps(kit, snowy ? PineSnow : c.Kind == West.Lot.Under ? gravel : c.Green ? lawn : Sf("concrete", "#C9C2B4"), Rect.MinMaxRect(r.xMin - 0.05f, r.yMin - 0.05f, r.xMax + 0.05f, r.yMax + 0.05f), 0.004f); while (floor.MoveNext()) yield return null;
-            foreach (var (q, green) in plot.Open) { if (snowy) { if (c.Kind != West.Lot.Homes) SnowGap(kit, snow, fronts, q, c.N); if (Pace.Long) yield return null; continue; } if (c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under) continue; floor = LaFloorSteps(kit, green ? lawn : slabs, q, green ? 0.03f : 0.025f); while (floor.MoveNext()) yield return null; } yield return null;
+            foreach (var (q, green) in plot.Open) { if (snowy) { if (c.Kind != West.Lot.Homes) SnowGap(kit, snow, fronts, q, c.N); if (Pace.Long) yield return null; continue; } if (c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under) continue; floor = LaFloorSteps(kit, green ? lawn : slabs, q, green ? 0.03f : c.Kind == West.Lot.Tall ? 0.016f : 0.025f); while (floor.MoveNext()) yield return null; } yield return null;
             foreach (var s in plot.Shells) { CityBuilding(kit, fronts, s.Foot, s.Look, s.Floors, s.Streets, s.Joined, s.Seed); ShadeFoot(kit, s.Foot); yield return null; }
             if (!snowy) ShopsPutOut(fronts); if (Pace.Long) yield return null;
             foreach (var q in plot.Cars) { if (snowy) SnowLot(kit, snow, q); else CoastLot(kit, lit, fronts, q); yield return null; }
@@ -119,6 +119,11 @@ namespace PocketPet
             }
             if (c.Kind == West.Lot.Tall && !snowy) TowerYards(kit, fronts, c, plot); if (Pace.Long) yield return null;
             if (!snowy) { var life = BlockLifeSteps(kit, fronts, c, plot); while (life.MoveNext()) yield return null; }
+            // The square between the towers: paving in two colors, and something to sit on, look at or walk round wherever there's room.
+            if (c.Kind == West.Lot.Tall && !snowy)
+            {
+                var mid = r.center; var fill = Dress(kit, lit, fronts, Rect.MinMaxRect(r.xMin + 5, r.yMin + 5, r.xMax - 5, r.yMax - 5), Fill.Plaza, c.N + 3, c.N % 2 == 0 ? "#C8322E" : "#2F6B46", 11.5f, 2.6f, p => (new Vector2(p.x, p.z) - mid).sqrMagnitude < 121 || West.Roofed(p.x, p.z, 4) || LaOnSlant(new Vector2(p.x, p.z), 6)); while (fill.MoveNext()) yield return null;
+            }
             yield return null; if (snowy) { var walks = MountainSidewalks(kit, snow, fronts, c); while (walks.MoveNext()) yield return null; yield return null; snow.Build(root, PineSnow, "Street snow"); } else { var walks = r.yMin > West.TxFrom ? TexasSidewalks(kit, fronts, c) : r.xMax < West.DzFrom ? DesertSidewalks(kit, fronts, c) : LaSidewalks(kit, lit, fronts, c); if (Pace.Long) yield return null; while (walks.MoveNext()) yield return null; } yield return null;
             var close = CloseFrontsSteps(fronts, kit, lit, "LA block"); while (close.MoveNext()) yield return null;
         }
