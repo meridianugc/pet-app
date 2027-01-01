@@ -104,6 +104,7 @@ namespace PocketPet
             else if (OnlyShots == "westmountainroads") yield return MountainRoadTour(snap, Note);
             else if (OnlyShots == "westclosed") yield return WestClosedTour(snap, Note);
             else if (OnlyShots == "weststeps") yield return WestStepsTour(snap, Note);
+            else if (OnlyShots == "westpierstairs") yield return PierStairsTour(snap, Note);
             else if (OnlyShots == "westrides") yield return WestRidesTour(snap, Note);
             else if (OnlyShots == "westreunion" || OnlyShots == "westinside") yield return ReunionTour(snap, Note);
             else if (OnlyShots == "westbumps" || OnlyShots == "westbluff") yield return WestBumpsTour(snap, Note);

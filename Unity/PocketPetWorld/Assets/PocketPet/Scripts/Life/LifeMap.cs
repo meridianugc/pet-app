@@ -143,6 +143,7 @@ namespace PocketPet
             var d = waypoint.Value - me; d.y = 0;
             float dist = d.magnitude;
             if (dist < (InCar ? wayReachCar : wayReach)) { ClearWaypoint(true); return; }
+            bool turns = FootTurn(me, waypoint.Value, out var turnAt, out float round); if (turns) { d = turnAt - me; d.y = 0; }
             // Point the arrow the way to go, relative to where the camera looks. Eased, so it never snaps around.
             var fwd = Rig.Cam.transform.forward; fwd.y = 0;
             float ang = Vector3.SignedAngle(fwd.sqrMagnitude > 0.001f ? fwd : Vector3.forward, d, Vector3.up);
@@ -150,7 +151,7 @@ namespace PocketPet
             navArrow.localRotation = Quaternion.Euler(0, 0, 90 - navAngle);
             navArrow.gameObject.SetActive(!InCar);   // driving: the blue line on the road shows the way
             // Driving shows the distance left on the road route.
-            float left = InCar && routeRaw.Count > 1 ? PathLength(routeRaw) + (routeRaw[0] - Flat(me)).magnitude : dist;
+            float left = InCar && routeRaw.Count > 1 ? PathLength(routeRaw) + (routeRaw[0] - Flat(me)).magnitude : turns ? round : dist;
             string far = left >= 1000 ? (left / 1000f).ToString("0.0") + " km" : left >= 100 ? (Mathf.Round(left / 10) * 10).ToString("0") + " m" : Mathf.RoundToInt(left) + " m";
             navText.text = waypointName + "  ·  " + far;
             navPill.localScale = Vector3.Lerp(navPill.localScale, Vector3.one, Time.unscaledDeltaTime * 6);

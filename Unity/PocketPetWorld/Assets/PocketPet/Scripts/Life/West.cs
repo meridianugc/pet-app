@@ -294,7 +294,7 @@ namespace PocketPet
                     Vector2 n = side == 0 ? Vector2.down : side == 1 ? Vector2.up : side == 2 ? Vector2.left : Vector2.right, d = (b - a).normalized; float len = (b - a).magnitude, from = -1;
                     for (float s = 0; s < len + 0.5f; s += 1)
                     {
-                        var q = a + d * (s + 0.5f) + n * 0.5f; bool open = s + 0.5f < len && !OnDecks(q.x, q.y) && !(side == 1 && r.yMax >= PierFoot - 1);
+                        var q = a + d * (s + 0.5f) + n * 0.5f; bool open = s + 0.5f < len && !OnDecks(q.x, q.y) && !StairMouth(q.x, q.y) && !(side == 1 && r.yMax >= PierFoot - 1 && Mathf.Abs(q.x) < 6);
                         if (open && from < 0) from = s;
                         if (!open && from >= 0) { runs.Add((a + d * from, a + d * Mathf.Min(s, len))); from = -1; }
                     }
@@ -320,7 +320,7 @@ namespace PocketPet
         {
             l.Decks.Add(Deck("Pier bridge", 6, 0, PierRamp));
             foreach (var r in PierDecks) l.Decks.Add(Deck("Santa Monica Pier", r.width / 2, 0, new[] { new Vector3(r.center.x, PierY, r.yMax + (r.yMax < -40 ? 0.4f : 0)), new Vector3(r.center.x, PierY, r.yMin) }));
-            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); if (Pace.Long) yield return null; PlanVenice(l); if (Pace.Long) yield return null; var part = PlanFreewayDecks(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null; PlanTexas(l); if (Pace.Long) yield return null; part = PlanMountains(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null;
+            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); PlanPierStairs(l); if (Pace.Long) yield return null; PlanVenice(l); if (Pace.Long) yield return null; var part = PlanFreewayDecks(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null; PlanTexas(l); if (Pace.Long) yield return null; part = PlanMountains(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null;
             Tube = Deck("I-10 tunnel", Town.WestTubeHalf, 8.2f, TubeLine()); l.Decks.Add(Tube);
             foreach (var r in Roads)
             {
@@ -341,7 +341,7 @@ namespace PocketPet
             M("#D9D3C6", 2, -1556, 205, -1137, 331); M("#8FB36B", 3, -1556, 245, -1469, 331); M("#8FB36B", 3, -1322, 262, -1268, 314); M("#8FB36B", 3, -1231, 245, -1137, 314);
             foreach (var r in Canals) M("#6FA8BC", 2, r.xMin, r.yMin, r.xMax, r.yMax);
             for (float x = 1190; x > -6300; x -= 40) M("#EFDDB0", 1, x - 40, SeaEdge + C(x - 20), x, C(x - 20) - 13);
-            foreach (var r in PierDecks) M("#B08B5E", 4, r.xMin, r.yMin, r.xMax, r.yMax); M("#B08B5E", 4, -6, PierFoot, 6, 50); M("#B08B5E", 4, -302, -44, -298, 46);
+            foreach (var r in PierDecks) M("#B08B5E", 4, r.xMin, r.yMin, r.xMax, r.yMax); M("#B08B5E", 4, -6, PierFoot, 6, 50); M("#B08B5E", 4, -302, -44, -298, 46); foreach (int e in new[] { -1, 1 }) M("#B08B5E", 4, e < 0 ? -27 : PierHalf, -41, e < 0 ? -PierHalf : 27, -38); M("#B08B5E", 4, PierHalf, -115, 14, -98);
             // Where the mile ends for now is up to WestEdge.cs: every limit is a wall, fence, gate or heap of rock you can see, and the
             // piece that draws it is what stops you. Never add a wall here: nobody would see it.
             // The pier's rails: over the beach you can walk under them.
