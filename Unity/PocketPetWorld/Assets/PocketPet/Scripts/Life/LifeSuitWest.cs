@@ -71,7 +71,7 @@ namespace PocketPet
             if (cloudStep == 1) { cloudK = Mathf.MoveTowards(cloudK, 1, dt / 1.1f); if (cloudK >= 1) { CloudSwap(); cloudStep = 2; cloudT = 0; } }
             else if (cloudStep == 2)
             {
-                bool laid = !cloudWest || westWhole && !westNear.Exists(p => !p.Ready && p.Far(f.Pos) < Mathf.Min(p.Up, 300)); if (cloudT > 2.2f && laid || cloudT > 30) { cloudStep = 3; CloudTook = cloudT; Perf?.Write($"{DateTime.Now:HH:mm:ss} CLOUDS {(cloudWest ? "west" : "home")} {cloudT:0.0} s, {PerfLog.UsedGb:0.00} GB"); if (cloudWest && Save.First("suitwest")) Hud.Say("Santa Monica, from above.", Hud.Gold, 3.5f); }
+                bool laid = !cloudWest || westWhole && !westNear.Exists(p => !p.Ready && p.Far(f.Pos) < Mathf.Min(p.Up, 300)); if (cloudT > 2.2f && laid || cloudT > 60) { cloudStep = 3; CloudTook = cloudT; Perf?.Write($"{DateTime.Now:HH:mm:ss} CLOUDS {(cloudWest ? "west" : "home")} {cloudT:0.0} s, {PerfLog.UsedGb:0.00} GB"); if (cloudWest && Save.First("suitwest")) Hud.Say("Santa Monica, from above.", Hud.Gold, 3.5f); }
             }
             else { cloudK = Mathf.MoveTowards(cloudK, 0, dt / 1.7f); if (cloudK <= 0) { cloudStep = 0; cloudUi.gameObject.SetActive(false); return false; } }
             DrawClouds(); if (cloudStep == 3) return false;
@@ -122,7 +122,7 @@ namespace PocketPet
 
         // ---------- The way, in the helmet ----------
 
-        RectTransform wayTape, wayMark, wayTurn; CanvasGroup wayGroup; Text wayName, wayLeftUi; Image wayPip, wayEdge; readonly List<(RectTransform at, Text word, Image tick, float deg)> wayTicks = new List<(RectTransform, Text, Image, float)>(); readonly LineRenderer[] wayChevron = new LineRenderer[6]; float waySlide, wayPace; int wayShown = -1; string wayTold;
+        RectTransform wayTape, wayMark, wayTurn; Image wayBack; CanvasGroup wayGroup; Text wayName, wayLeftUi; Image wayPip, wayEdge; readonly List<(RectTransform at, Text word, Image tick, float deg)> wayTicks = new List<(RectTransform, Text, Image, float)>(); readonly LineRenderer[] wayChevron = new LineRenderer[6]; float waySlide, wayPace; int wayShown = -1; string wayTold;
         const float TapeWide = 620, TapeDegrees = 100;
 
         void MakeSuitWay()
@@ -139,11 +139,11 @@ namespace PocketPet
             var pip = Hud.Art(wayTape, Icons.Get("pin"), Vector2.zero, 34); pip.color = DriveHud.WayColor; wayPip = pip;
             // Round the place itself: a ring with its name, how far and how long.
             var ring = RingPart("Going to", suitUi, DriveHud.WayColor, 84, 0.07f); wayMark = ring.rectTransform; wayEdge = ring; wayMark.SetAsFirstSibling(); wayTurn = Ui.Rect("Turn", wayMark); Ui.Place(wayTurn, mid, mid, Vector2.zero, new Vector2(84, 84)); var tip = Hud.Art(wayTurn, Icons.Get("play1"), new Vector2(0, 58), 34); tip.color = DriveHud.WayColor; tip.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
-            RoundPart("Dot", wayMark, Color.white, 12, Vector2.zero); wayName = Ui.Label("Name", wayMark, "", 25, Color.white, true); Ui.Place(wayName.rectTransform, mid, mid, new Vector2(0, -62), new Vector2(420, 34)); wayLeftUi = Ui.Label("Far", wayMark, "", 23, new Color(0.72f, 0.87f, 1), true); Ui.Place(wayLeftUi.rectTransform, mid, mid, new Vector2(0, -91), new Vector2(420, 32)); foreach (var t in new[] { wayName, wayLeftUi }) { var s = t.gameObject.AddComponent<Shadow>(); s.effectColor = new Color(0, 0, 0, 0.75f); s.effectDistance = new Vector2(1.5f, -1.5f); }
+            RoundPart("Dot", wayMark, Color.white, 12, Vector2.zero); wayBack = Ui.Panel("Back", wayMark, new Color(0.05f, 0.08f, 0.13f, 0.62f), false); wayBack.raycastTarget = false; Ui.Place(wayBack.rectTransform, mid, mid, new Vector2(0, -77), new Vector2(200, 70)); wayName = Ui.Label("Name", wayMark, "", 25, Color.white, true); Ui.Place(wayName.rectTransform, mid, mid, new Vector2(0, -62), new Vector2(420, 34)); wayLeftUi = Ui.Label("Far", wayMark, "", 23, new Color(0.72f, 0.87f, 1), true); Ui.Place(wayLeftUi.rectTransform, mid, mid, new Vector2(0, -91), new Vector2(420, 32)); foreach (var t in new[] { wayName, wayLeftUi }) { var s = t.gameObject.AddComponent<Shadow>(); s.effectColor = new Color(0, 0, 0, 0.75f); s.effectDistance = new Vector2(1.5f, -1.5f); }
             Hud.RoundButton(suitUi, "map", HudDark, Color.white, 84, () => { if (!Hud.Covered && !OnContract && !InMine && !InClouds) OpenMap(); }, out var map); map.type = Image.Type.Simple; Ui.Place(map.rectTransform, top, top, new Vector2(-112, -32), new Vector2(84, 84));
             for (int i = 0; i < wayChevron.Length; i++)
             {
-                var l = wayChevron[i] = new GameObject("This way") { layer = 1 }.AddComponent<LineRenderer>(); l.transform.SetParent(transform, false); l.useWorldSpace = true; l.positionCount = 3; l.sharedMaterial = Suit.Soft(); l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.numCornerVertices = 2; l.enabled = false;
+                var l = wayChevron[i] = new GameObject("This way") { layer = 1 }.AddComponent<LineRenderer>(); l.transform.SetParent(transform, false); l.useWorldSpace = true; l.positionCount = 3; l.sharedMaterial = Suit.Soft(false); l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.numCornerVertices = 2; l.enabled = false;
             }
         }
 
@@ -167,7 +167,7 @@ namespace PocketPet
                 wayMark.anchoredPosition = c + d; On(wayTurn.gameObject, edge); if (edge) wayTurn.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90);
                 // How long at this speed, or at an easy cruise while you're still standing about.
                 float closing = Mathf.Max(Vector3.Dot(Flat(f.Vel), Flat(at - f.Pos).normalized), 0); wayPace = Mathf.Lerp(wayPace, closing > 12 ? closing : f.Top * 0.7f, 1 - Mathf.Exp(-dt * 1.5f)); int secs = Mathf.CeilToInt(left / Mathf.Max(wayPace, 8)), key = Mathf.RoundToInt(left / 10) * 1000 + Mathf.Min(secs, 999);
-                if (key != wayShown || wayTold != name) { wayShown = key; wayTold = name; wayName.text = name; wayLeftUi.text = flat < 45 && left < 60 ? f.Aloft ? "Set down here" : "You're here" : HowFar(left) + "  ·  " + secs / 60 + ":" + (secs % 60).ToString("00"); }
+                if (key != wayShown || wayTold != name) { wayShown = key; wayTold = name; wayName.text = name; wayLeftUi.text = flat < 45 && left < 60 ? f.Aloft ? "Set down here" : "You're here" : HowFar(left) + "  ·  " + secs / 60 + ":" + (secs % 60).ToString("00"); wayBack.rectTransform.sizeDelta = new Vector2(Mathf.Max(wayName.preferredWidth, wayLeftUi.preferredWidth) + 34, 70); }
             }
             // And arrows in the air ahead, sliding the way you should go: over what stands in between, and down at the end.
             bool lead = mark && f.Aloft && Flat(at - f.Pos).magnitude > 55; waySlide = Mathf.Repeat(waySlide + dt * 1.1f, 1); var to = Flat(at - f.Pos); float all = to.magnitude; if (lead) to /= all;
@@ -175,7 +175,7 @@ namespace PocketPet
             {
                 var l = wayChevron[i]; float s = 26 + (i + waySlide) * 17; bool on = lead && s < all - 12; if (l.enabled != on) l.enabled = on; if (!on) continue;
                 float end = Mathf.InverseLerp(260, 40, all - s), y = Mathf.Lerp(f.Pos.y + 1.2f, PocketPet.Town.GroundY(at.x, at.z, 0) + 3, end * end); var q = Flat(f.Pos) + to * s; y = PocketPet.Num.Max(y, FlyFloor(new Vector3(q.x, y, q.z)) + 5, flyAir != null && end < 0.9f ? flyAir.Top(q.x, q.z) + 5 : 0); q.y = y; var side = Right(to) * 3.2f; float a = Mathf.Clamp01((i + waySlide) * 1.2f) * Mathf.Clamp01((wayChevron.Length - i - waySlide) * 0.8f);
-                l.SetPosition(0, q - side - to * 3.4f); l.SetPosition(1, q); l.SetPosition(2, q + side - to * 3.4f); l.widthMultiplier = 0.85f; var col = DriveHud.WayColor; col.a = a; l.startColor = l.endColor = col;
+                l.SetPosition(0, q - side - to * 3.4f); l.SetPosition(1, q); l.SetPosition(2, q + side - to * 3.4f); l.widthMultiplier = 1.1f; var col = DriveHud.WayColor; col.a = a; l.startColor = l.endColor = col;
             }
         }
 

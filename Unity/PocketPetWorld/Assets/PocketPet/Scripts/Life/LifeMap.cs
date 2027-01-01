@@ -94,7 +94,7 @@ namespace PocketPet
             wayBeam.transform.position = new Vector3(at.x, Town.GroundY(at.x, at.z, 0), at.z);
             wayBeam.SetActive(true);
             Dash.SetWaypoint(at);
-            navPill.gameObject.SetActive(true);
+            navPill.gameObject.SetActive(!suitOn);
             navPill.localScale = Vector3.one * 1.12f;
             navAngle = float.NaN;
             Sfx("ui_select_003", 0.5f);
@@ -139,7 +139,7 @@ namespace PocketPet
                 return;
             }
             waySetInside = false;
-            var me = MePos; if (InClouds) return;
+            var me = MePos; if (InClouds) { navPill.gameObject.SetActive(false); return; }
             navPill.gameObject.SetActive(!suitOn);
             var d = waypoint.Value - me; d.y = 0;
             float dist = d.magnitude;

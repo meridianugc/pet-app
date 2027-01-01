@@ -33,7 +33,7 @@ namespace PocketPet
             if (sheet == null || !sheet.enabled || cam != Camera.main) return; var at = At?.Invoke(); if (at == null) return;
             var eye = cam.transform.position; var to = at.Value - eye; float far = new Vector2(to.x, to.z).magnitude, most = cam.farClipPlane * 0.8f, k = far > most ? most / far : 1; ShownAt = far * k;
             // Never thinner than a finger's width of the picture, or nobody would find it from across the map.
-            float wide = Mathf.Max(7, far * 0.016f); transform.position = eye + to * k; transform.rotation = Quaternion.Euler(0, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0); transform.localScale = new Vector3(wide * k, High * k, 1);
+            float wide = Mathf.Max(9, far * 0.030f); transform.position = eye + to * k; transform.rotation = Quaternion.Euler(0, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0); transform.localScale = new Vector3(wide * k, High * k, 1);
             paint.SetFloat("_Near", Mathf.Clamp01(Mathf.InverseLerp(6, 60, far) * 0.75f + 0.25f));
         }
     }
