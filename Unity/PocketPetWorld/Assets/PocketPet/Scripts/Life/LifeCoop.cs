@@ -285,7 +285,7 @@ namespace PocketPet
             while (link != null && link.Inbox.Count > 0) Heard(link.Inbox.Dequeue());
             if (!Linked) { if (mate != null && Time.unscaledTime - mateHeard > 45) CoopEnd(); ExtrasTick(); return; }
 
-            sendClock += Time.unscaledDeltaTime;
+            sendClock += Time.unscaledDeltaTime; SendRail(Time.unscaledDeltaTime);
             if (sendClock >= 0.1f) { sendClock = 0; link.Send(StateLine(), false); SendHound(); extrasClock++; if (extrasClock % 2 == 0) SendExtras(); }
             ExtrasTick();
             if (link.IsHost)
@@ -408,6 +408,8 @@ namespace PocketPet
                 case "A": if (p.Length >= 3) InviteAnswered(p[1], true, p[2] == "mine"); break;
                 case "D": if (p.Length >= 2) InviteAnswered(p[1], false, false); break;
                 case "X": if (p.Length >= 2 && p[1] == "bye") { Toast(MateName + " left the game."); DropMate(); visiting = false; together = ""; } else if (p.Length >= 2 && p[1] == together) EndTogether(false); break;
+                case "Y": if (p.Length >= 12) RailHeard(p); break;
+                case "Z": if (p.Length >= 2) MateDinner(false, Pi(p[1])); break;
                 case "G": if (p.Length >= 2) MateGesture(p[1]); break;
                 case "E": if (p.Length >= 13) MirrorSeen(p); break;
                 case "B": if (p.Length >= 2) MateBowl(p); break;
@@ -469,8 +471,7 @@ namespace PocketPet
         {
             if (mate == null) return; p = MateWoozy(p);
             matePlace = p[1];
-            mateWant = new Vector3(Pf(p[2]), Pf(p[3]), Pf(p[4]));
-            mateYaw = Pf(p[5]);
+            if (MateTrain() < 0) { mateWant = new Vector3(Pf(p[2]), Pf(p[3]), Pf(p[4])); mateYaw = Pf(p[5]); }
             int pose = Pi(p[6]);
             string clip = p[7];
             bool dance = p[8] == "1";

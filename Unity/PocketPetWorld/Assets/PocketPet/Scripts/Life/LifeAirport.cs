@@ -357,7 +357,7 @@ namespace PocketPet
         bool Stamp(string land)
         {
             string nation = Nation(land); if (nation == "" || nation == "west" || Save.stamps.Contains(nation)) return false;
-            Save.stamps.Add(nation); Toast("New passport stamp: " + CountryOf(land) + "!"); return true;
+            Save.stamps.Add(nation); int left = PassportLeft; Toast("New passport stamp: " + CountryOf(land) + "!" + (left == 0 ? " That was the last empty page." : left <= 10 ? " " + left + " empty page" + (left == 1 ? "" : "s") + " left." : "")); return true;
         }
 
         void Board()

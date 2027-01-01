@@ -54,7 +54,7 @@ namespace PocketPet
         {
             if (euroTrip != null || line.Open || !EuroAboard) { if (euroNext != null && euroTrip == null) { euroNext.Gone(); euroNext = null; } return; }
             int t = euroTrain; var d = euroDo[t]; if (d.Stop >= 0 || !EuroBeyond(line, t)) return; string from = euroFrom; if (EuroNet.Between(from, euroTo[t]) == null || LandOf(EuroNet.Of(euroTo[t]).Land) == null) return;
-            if (euroNext == null) euroNext = new EuroCross(transform, EuroNet.Looks(from, euroTo[t]), from, euroTo[t]); euroNext.Step(3);
+            if (euroNext == null) euroNext = new EuroCross(transform, MidnightDue ? MidnightLooks : EuroNet.Looks(from, euroTo[t]), from, euroTo[t]); euroNext.Step(3);
             if (skipFlight || d.Gone || (d.Way > 0 ? d.S >= line.Veil : d.S <= line.Veil)) EuroTripStart(line, from, euroTo[t], d);
         }
 
@@ -64,7 +64,7 @@ namespace PocketPet
             var p = euroTrip = new EuroTrip { From = from, To = to, Land = LandOf(EuroNet.Of(to).Land), Way = euroNext, V = Mathf.Max(24, d.V), Whole = Mathf.Clamp(hop.Minutes / 60 * 20, 35, 150) * 64, Skip = skipFlight }; euroNext = null; skipFlight = false;
             if (d.Way < 0) euroFlip[t] = !euroFlip[t]; Abroad.Crumb("train to " + to); euroFog0 = RenderSettings.fogStartDistance; euroFog1 = RenderSettings.fogEndDistance; euroFar = Rig.Cam.farClipPlane; RenderSettings.fogStartDistance = 260; RenderSettings.fogEndDistance = 2100; Rig.Cam.farClipPlane = 2300;
             p.Way.Begin(p.Whole); var old = Abroad.Here; Abroad.Here = p.Way.Road; if (old != null && old.Root != null) old.Root.gameObject.SetActive(false); euroLine = p.Way.Line; EuroStandDown(euroStand); euroStand = null; euroPicks.Clear(); Rig.Bounds = Town.CamBounds;
-            StartCoroutine(EuroTripBuild(p));
+            if (MidnightDue) MidnightLeaves(); StartCoroutine(EuroTripBuild(p));
         }
 
         IEnumerator EuroTripBuild(EuroTrip p)

@@ -40,7 +40,7 @@ namespace PocketPet
         {
             var items = new List<RadialDial.Item>(); float h = Save.minute / 60f;
             for (int i = 0; i < Nights.Length; i++) { int k = i; var n = Nights[i]; bool late = h > n.to - 0.5f; items.Add(new RadialDial.Item { Label = n.name, Icon = n.icon, Sub = late ? "Too late for that today" : "$" + n.price + ". " + n.sub + (L.nightDone[k] > 0 ? "" : ". New"), Enabled = !late && L.night < 0 && CanBuy(Save, n.price), Pick = () => PlanNight(t, k) }); }
-            items.Add(new RadialDial.Item { Label = "Something small", Icon = "hot-beverage", Sub = "Coffee, a picnic, the pier, the hot springs", Pick = () => SmallDates(t) }); Hud.OpenDial("A date with " + t.P.First, items, new RadialDial.Options { Icon = "red-heart" });
+            items.Add(TrainDateItem(t)); items.Add(new RadialDial.Item { Label = "Something small", Icon = "hot-beverage", Sub = "Coffee, a picnic, the pier, the hot springs", Pick = () => SmallDates(t) }); Hud.OpenDial("A date with " + t.P.First, items, new RadialDial.Options { Icon = "red-heart" });
         }
 
         void PlanNight(Townie t, int k)
