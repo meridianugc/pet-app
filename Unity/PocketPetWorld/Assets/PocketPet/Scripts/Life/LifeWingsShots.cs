@@ -22,6 +22,7 @@ namespace PocketPet
             int drawn = Rig.Cam.cullingMask; bool blind = false; IEnumerator Still(string name) { if (pic > picLast) yield break; Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(pic++ + "-" + name, 0); Note($"    picture {pic - 1} {name}: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); if (blind) Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
             void Blind(bool on) { blind = on; Rig.Cam.cullingMask = on ? 0 : drawn; Time.captureDeltaTime = on ? 1 / 30f : 0; } IEnumerator Go(float s, Func<bool> until = null) { while (s > 0 && (until == null || !until())) { s -= Time.deltaTime; yield return null; } }
 
+            var hand = new SuitFlight.Hands();
             // What the view from up here costs the phone: with the small things and the shadows let go at different distances.
             IEnumerator Weigh()
             {
@@ -49,7 +50,7 @@ namespace PocketPet
             else { OpenSpot(You.transform.position, 6, 60, 2.5f, out var out_); You.Place(out_, 0); Rig.Snap(); yield return Go(1.5f); CallSuit(); Check("the suit comes when it's called", suitComing >= 0, suit == null ? "no suit" : ""); yield return Go(2.6f); yield return Still("on-its-way"); yield return Go(1.4f); yield return Still("coming-down"); yield return Go(4, () => suitThing != null); Check("and stands in front of you", suitThing != null && Flat(suit.transform.position - You.transform.position).magnitude < 16); yield return Still("landed"); SuitDial(); yield return Go(0.6f); yield return Still("suit-dial"); Hud.CloseModal(); }
 
             // The missions, one after the other, the way somebody would play them.
-            HighEdge(out var edge, out var off); Note($"  the highest edge: {edge:0.0} toward {off:0.0}"); Blind(true); var hand = new SuitFlight.Hands(); suitHands = () => hand; var seen = new HashSet<string>(); string goal = ""; float goalSince = 0, sayAt = 0, dialAt = 0, began = Time.time; int lost = 0; float lastS = -1, stuckFor = 0;
+            HighEdge(out var edge, out var off); Note($"  the highest edge: {edge:0.0} toward {off:0.0}"); Blind(true); suitHands = () => hand; var seen = new HashSet<string>(); string goal = ""; float goalSince = 0, sayAt = 0, dialAt = 0, began = Time.time; int lost = 0; float lastS = -1, stuckFor = 0;
             for (int m = first; m <= last; m++)
             {
                 float walked = 0, thrownAt = -9; int shutIn = 0; Vector3 houndWas = default; StartWing(m); float from = Time.time; Note($"---- mission {m}, {WingOf(m).Name}, at {from - began:0} s, {PerfLog.UsedGb:0.00} GB"); bool walkedIn = false; float hounded = 0, airFor = 0, riseTill = 0; var airAt = Vector3.zero; Vector3? railAt = null; goal = ""; goalSince = Time.time;
