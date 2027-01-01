@@ -1,6 +1,6 @@
-westreunion
-westinside
-wallscanwest5
-wallscanwest3
-wallscanwest8
-# [alongside] Texas insides and edges
+weststeps
+westmem
+wallscanwest2
+westlamore
+westvalley
+# [alongside] Steps, memory and LA again
