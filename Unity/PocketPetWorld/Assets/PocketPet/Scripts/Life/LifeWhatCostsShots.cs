@@ -13,7 +13,7 @@ namespace PocketPet
     /// a triangle is work nobody can see. Report: whatcosts-report.txt.
     public partial class Life
     {
-        class CostRow { public long Tris; public int Things; public double Dots; public float Near = float.MaxValue, Far; }
+        class CostRow { public int Levels = 99; public long Tris; public int Things; public double Dots; public float Near = float.MaxValue, Far; }
 
         IEnumerator WhatCostsShots(Func<string, float, IEnumerator> snap, string folder)
         {
@@ -50,10 +50,10 @@ namespace PocketPet
                     path = System.Text.RegularExpressions.Regex.Replace(path, @"\d+", "#");
                     int ring = d < 30 ? 30 : d < 100 ? 100 : d < 300 ? 300 : d < 800 ? 800 : d < 2000 ? 2000 : 9999;
                     if (!rings.TryGetValue(ring, out var o)) rings[ring] = o = new CostRow(); if (!by.TryGetValue(path, out var w)) by[path] = w = new CostRow();
-                    foreach (var x in new[] { o, w }) { x.Tris += t; x.Things++; x.Dots += dots; x.Near = Mathf.Min(x.Near, d); x.Far = Mathf.Max(x.Far, d); }
+                    foreach (var x in new[] { o, w }) { x.Tris += t; x.Levels = Mathf.Min(x.Levels, m.lodCount); x.Things++; x.Dots += dots; x.Near = Mathf.Min(x.Near, d); x.Far = Mathf.Max(x.Far, d); }
                 }
                 foreach (var o in rings) Note($"  up to {o.Key,5} m: {o.Value.Tris / 1000,6}k triangles, {o.Value.Things,5} things, {o.Value.Dots / Math.Max(o.Value.Tris / 2.0, 1),7:0.0} dots each");
-                foreach (var o in by.OrderByDescending(x => x.Value.Tris).Take(45)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m, {o.Value.Dots / Math.Max(o.Value.Tris / 2.0, 1),7:0.0} dots each: {o.Key}");
+                foreach (var o in by.OrderByDescending(x => x.Value.Tris).Take(45)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m, {o.Value.Dots / Math.Max(o.Value.Tris / 2.0, 1),7:0.0} dots each, {o.Value.Levels} versions: {o.Key}");
                 // Who throws shadows near enough to count, seen or not.
                 var cast = new Dictionary<string, CostRow>();
                 foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
