@@ -367,7 +367,7 @@ namespace PocketPet
             WarLight.Tick(Lighting.Sun); if (works != null) WorksLight(); LabLight();
             int tier = Perf != null && !Shooting ? Perf.Tier : OnlyShots == "viewsolder" ? 1 : 0;   // that tour shows what a 6 GB iPhone draws
             if (sharpPin > 0) Lighting.DrawAt(sharpPin); else if (Shooting) Lighting.DrawAt(1); else Lighting.Sharp(tier);
-            // A slower look only means fewer dots to draw. Grass, small things and shadows stay as they are, except on a 6 GB phone.
+            // A slower look only means fewer dots to draw. Grass and small things stay as they are, except on a 6 GB phone; shadows get as many dots as the picture can show (SmallDots).
             if (!PerfLog.OlderPhone && OnlyShots != "viewsolder") tier = 0; else tier = Mathf.Min(tier, 1);
             Lighting.SetReach(works != null ? 120 : WarLight.On ? 40 : room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
             Lighting.SliceFor(FlyRoom(), suitOn ? 10 : 24);
@@ -986,7 +986,7 @@ namespace PocketPet
             if (OnlyShots == "closeshade") { yield return CloseShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "farshadows") { yield return FarShadowsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "comeback") { yield return ComeBackShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "halfcorners") { yield return HalfCornersShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "halfcorners" || OnlyShots == "smallshadows") { yield return HalfCornersShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "onepass") { yield return OnePassShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "loadart") { yield return LoadArtShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("views")) { yield return ViewShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

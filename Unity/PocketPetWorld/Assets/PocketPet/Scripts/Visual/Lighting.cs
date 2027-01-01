@@ -157,13 +157,17 @@ namespace PocketPet
             if (Mathf.Abs(meters - shadowNow) > 1) { shadowNow = meters; asset.shadowDistance = meters; }
             // In a room shadows only reach 24 m, so a quarter of the dots is still finer than the street gets (tour "heat").
             // In a war zone the light picture holds the street's shadows and only people and trucks throw live ones, close by.
-            int dots = tier == 0 && meters > 30 && !WarLight.On ? 4096 : 2048;
+            int dots = tier == 0 && meters > 30 && !WarLight.On ? (scaleNow > 0 && scaleNow < 0.66f ? SmallDots : 4096) : 2048;
             if (WarLight.On && slicesFor != -2) { asset.shadowCascadeCount = slicesNow = 2; asset.cascade2Split = 0.22f; slicesFor = -2; }   // SliceFor takes over again at home
             if (dots != shadowDots) { shadowDots = dots; asset.mainLightShadowmapResolution = dots; }
             if (tier == tierNow) return;
             tierNow = tier;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
         }
+
+        /// The shadow map outside once a hot phone draws the picture at 65%: as many shadow dots for each picture dot as at 87%, and nearly
+        /// half the work (the map's dots took 4.6 to 6 of 30 ms while driving, TestFlight 486). Tour "smallshadows".
+        public static int SmallDots = 3072;
 
         static readonly int farInTurn = Shader.PropertyToID("_FarShadowsInTurn"), farKept = Shader.PropertyToID("_FarShadowsKept");
         /// The two far slices of the sun's shadows drawn every other picture, by turns (Tools/urp/farshadows.py puts that into the pipeline at the build).
