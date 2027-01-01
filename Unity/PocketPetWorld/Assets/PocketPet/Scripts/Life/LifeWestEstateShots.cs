@@ -69,6 +69,8 @@ namespace PocketPet
                 for (int k = 1; k < Save.westHomes.Length; k++) Save.westHomes[k] = 0; Save.westHomes[1] = 0; Save.money = 0; Save.dirty = Mathf.CeilToInt(WestEstate.Home(8).Price * 1.25f) + 10; BuyWestHome(8); note($"with dirty cash: {(OwnsHome(HomeOf("west8")) == 1 ? "bought" : "not bought (dealing off: " + !Save.dealOn + ")")}, dirty left {Save.dirty}"); note($"{HeldMB()} MB held at the end"); yield break;
             }
 
+            // A street tree stands right in front of this one: its photo is taken from under it.
+            if (Turn == 3) foreach (var f in WestEstate.Fronts) if (f.Id == "wboots") { var q = Quaternion.LookRotation(Quaternion.Euler(0, f.Face + 180, 0) * Vector3.forward); foreach (var (n, x, z) in new[] { ("near", -2.6f, 4.2f), ("near2", 3.2f, 4.2f) }) yield return Look("place-wboots-" + n, f.Door + q * new Vector3(x, 1.7f, z), f.Door + q * new Vector3(0, 2.6f, 0), 84); }
             foreach (var f in WestEstate.Fronts)
             {
                 if (Part(f.No, 10, 19) != Turn) continue;
