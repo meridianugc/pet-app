@@ -1,10 +1,9 @@
 west2: reading the shapes; fences 0 m, walls cut to their outline: 0
-west2: 205163 shapes, 281313k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west2: 206479 shapes, 282827k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 34 s
-  edges tried: 674435 on foot, 673873 by car
-FAIL  west2, on foot: 1 spots, about 12 m, where nothing you can see stops you
-  12.0 m at (7011.3, -13744.3), x 7005..7017 z -13745..-13744, by box [7004.8,-13744.7 12.4x22.4]
+  edges tried: 676124 on foot, 675562 by car
+PASS  west2, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     199745 m2, x 6970..7616 z -13590..-13200, one spot (7394, -13589)
     102460 m2, x 6970..7517 z -13852..-13561, one spot (6970, -13851)
@@ -20,8 +19,7 @@ FAIL  west2, on foot: 1 spots, about 12 m, where nothing you can see stops you
     698 m2, x 7888..7950 z -13219..-13200, one spot (7923, -13218)
     419 m2, x 7171..7190 z -13559..-13537, one spot (7171, -13558)
     330 m2, x 8574..8598 z -13231..-13200, one spot (8577, -13230)
-FAIL  west2, by car: 1 spots, about 12 m, where nothing you can see stops you
-  12.0 m at (7011.3, -13744.3), x 7005..7017 z -13745..-13744, by box [7004.8,-13744.7 12.4x22.4]
+PASS  west2, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     199745 m2, x 6970..7616 z -13590..-13200, one spot (7394, -13589)
     102460 m2, x 6970..7517 z -13852..-13561, one spot (6970, -13851)
@@ -38,7 +36,5 @@ FAIL  west2, by car: 1 spots, about 12 m, where nothing you can see stops you
     419 m2, x 7171..7190 z -13559..-13537, one spot (7171, -13558)
     330 m2, x 8574..8598 z -13231..-13200, one spot (8577, -13230)
 PASS  west2, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
