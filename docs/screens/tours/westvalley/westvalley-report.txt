@@ -1,68 +1,51 @@
-land and horizon: 9.2 s, 2297 MB held
-3500-valley-from-the-pass: draws 2174, triangles 1294650, 2422 MB held, 353 pieces up (5.3 s)
-3501-valley-whole: draws 1582, triangles 1189526, 2225 MB held, 389 pieces up (3.3 s)
-3502-burbank-above: draws 2111, triangles 1406990, 2268 MB held, 473 pieces up (5.2 s)
-3503-glendale-above: draws 2295, triangles 1175807, 2408 MB held, 305 pieces up (3.0 s)
-3504-foothill-above: draws 1793, triangles 1208986, 2301 MB held, 466 pieces up (3.0 s)
-3505-hills-and-sign-back: draws 1638, triangles 1676779, 2505 MB held, 513 pieces up (3.5 s)
-3510-ventura-blvd: draws 2940, triangles 2036140, 2441 MB held, 422 pieces up (2.1 s)
-3511-ventura-night: draws 2882, triangles 2078405, 2450 MB held, 482 pieces up (2.1 s)
-3512-galleria: draws 3374, triangles 2125314, 2529 MB held, 444 pieces up (1.4 s)
-3513-lake-balboa: draws 2968, triangles 1833817, 2512 MB held, 344 pieces up (3.9 s)
-3514-tea-garden: draws 1658, triangles 1174454, 2518 MB held, 369 pieces up (1.2 s)
-3515-airfield: draws 1978, triangles 1149217, 2551 MB held, 354 pieces up (0.1 s)
-3516-van-nuys-blvd: draws 2104, triangles 1602741, 2603 MB held, 436 pieces up (2.9 s)
-3517-valley-city-hall: draws 2774, triangles 2166306, 2631 MB held, 461 pieces up (0.9 s)
-3518-brewery: draws 1976, triangles 1288058, 2560 MB held, 468 pieces up (1.3 s)
-3519-drive-in-night: draws 2122, triangles 1458582, 2593 MB held, 488 pieces up (1.5 s)
-3520-universe-gate: draws 3051, triangles 1886898, 2633 MB held, 496 pieces up (2.6 s)
-3521-universe-globe: draws 3536, triangles 2563390, 2652 MB held, 498 pieces up (0.0 s)
-3522-universe-castle: draws 2361, triangles 1510700, 2636 MB held, 509 pieces up (0.1 s)
-3523-universe-night: draws 3515, triangles 2326293, 2613 MB held, 509 pieces up (0.0 s)
-3524-noho-playhouse: draws 3270, triangles 2567026, 2698 MB held, 534 pieces up (2.5 s)
-3525-noho-metro: draws 3117, triangles 2348622, 2679 MB held, 534 pieces up (0.4 s)
-3530-burbank-airport: draws 2596, triangles 1920608, 2617 MB held, 532 pieces up (1.4 s), nobody could stand here
-3531-airport-apron: draws 3534, triangles 2515677, 2617 MB held, 532 pieces up (0.4 s)
-3532-studio-gate: draws 2370, triangles 1377747, 2573 MB held, 529 pieces up (1.4 s)
-3533-studio-lot: draws 2990, triangles 2010814, 2601 MB held, 532 pieces up (0.1 s)
-3534-new-york-street: draws 2476, triangles 1699291, 2609 MB held, 533 pieces up (0.0 s)
-3535-burbank-hall: draws 2059, triangles 1543605, 2756 MB held, 517 pieces up (3.8 s)
-3536-big-bos: draws 2669, triangles 1641672, 2660 MB held, 529 pieces up (0.8 s)
-3537-big-bos-night: draws 2918, triangles 1686165, 2655 MB held, 529 pieces up (0.0 s)
-3538-magnolia-park: draws 3686, triangles 3140416, 2738 MB held, 529 pieces up (1.2 s)
-     LA block / Wall parts: 334 shapes, 734 draws, 810k triangles
-      / The West's land: 50 shapes, 776 draws, 554k triangles
-     City shops / Wall parts: 49 shapes, 536 draws, 646k triangles
-     LA block / LA block: 219 shapes, 750 draws, 749k triangles
-      / Hills: 6 shapes, 500 draws, 688k triangles
-      / Parked cars: 54 shapes, 568 draws, 700k triangles
-     LA far wide - / LA far: 20 shapes, 520 draws, 649k triangles
-     LA block / Room: 53 shapes, 231 draws, 430k triangles
-      / Near grass: 37 shapes, 535 draws, 656k triangles
-     Texas / The West's land: 14 shapes, 634 draws, 599k triangles
-     LA block / Front: 273 shapes, 772 draws, 591k triangles
-      / Grown: 24 shapes, 521 draws, 570k triangles
-      / bl-wagon-lo: 9 shapes, 393 draws, 291k triangles
-      / bl-van: 10 shapes, 573 draws, 577k triangles
-     all the shadows: 1118 draws, 1207k triangles
-     every tree by itself: 31 more draws, -406k more triangles
-     all the trees together: 310 draws, 501k triangles
-3540-brand-blvd: draws 2348, triangles 1631735, 2737 MB held, 424 pieces up (2.2 s)
-3541-fountain-court: draws 2866, triangles 2081498, 2728 MB held, 468 pieces up (2.1 s), nobody could stand here
-3542-alexandria-night: draws 2699, triangles 1850215, 2761 MB held, 477 pieces up (0.9 s)
-3543-alexandria: draws 2561, triangles 1820521, 2771 MB held, 477 pieces up (0.0 s)
-3544-glendale-towers: draws 3733, triangles 2612365, 2788 MB held, 481 pieces up (0.4 s)
-3550-foothill-blvd: draws 3562, triangles 2362715, 2574 MB held, 446 pieces up (2.6 s)
-3551-sunland-park: draws 2666, triangles 1811750, 2566 MB held, 558 pieces up (2.1 s)
-3552-stone-hall: draws 2382, triangles 1957515, 2545 MB held, 564 pieces up (1.5 s)
-3553-commerce-ave: draws 2766, triangles 1785197, 2502 MB held, 572 pieces up (0.0 s)
-3554-stone-church: draws 2684, triangles 2340830, 2539 MB held, 535 pieces up (2.4 s)
-3555-montrose: draws 2272, triangles 1822243, 2548 MB held, 485 pieces up (1.6 s)
-3556-la-crescenta-homes: draws 2550, triangles 2011415, 2572 MB held, 533 pieces up (1.7 s)
-3557-foothill-mountains: draws 2407, triangles 1673103, 2502 MB held, 553 pieces up (1.3 s)
-3558-sepulveda: draws 1925, triangles 1293522, 2512 MB held, 389 pieces up (3.1 s)
-3559-valley-homes: draws 3126, triangles 2740872, 2656 MB held, 467 pieces up (3.3 s)
-3560-405-over-101: draws 2594, triangles 1570957, 2620 MB held, 390 pieces up (2.1 s)
-3561-101-burbank: draws 2378, triangles 1655382, 2635 MB held, 479 pieces up (3.8 s)
-3562-valley-night: draws 2767, triangles 1649301, 2583 MB held, 451 pieces up (2.4 s)
+land and horizon: 9.0 s, 2296 MB held
+3500-valley-from-the-pass: draws 2068, triangles 1259129, 2425 MB held, 353 pieces up (5.2 s)
+3501-valley-whole: draws 1582, triangles 1100474, 2261 MB held, 389 pieces up (3.2 s)
+3502-burbank-above: draws 2234, triangles 1407844, 2290 MB held, 473 pieces up (5.2 s)
+3503-glendale-above: draws 2448, triangles 1143279, 2391 MB held, 305 pieces up (3.0 s)
+3504-foothill-above: draws 1747, triangles 1170373, 2284 MB held, 466 pieces up (3.0 s)
+3505-hills-and-sign-back: draws 1688, triangles 1753770, 2431 MB held, 513 pieces up (3.5 s)
+3510-ventura-blvd: draws 2735, triangles 1882443, 2370 MB held, 422 pieces up (1.7 s)
+3511-ventura-night: draws 2595, triangles 1802188, 2485 MB held, 482 pieces up (2.1 s)
+3512-galleria: draws 3306, triangles 1981966, 2515 MB held, 444 pieces up (1.3 s)
+3513-lake-balboa: draws 2853, triangles 1730402, 2507 MB held, 344 pieces up (3.8 s)
+3514-tea-garden: draws 1581, triangles 1126458, 2519 MB held, 369 pieces up (1.2 s)
+3515-airfield: draws 1948, triangles 1131321, 2505 MB held, 354 pieces up (0.1 s)
+3516-van-nuys-blvd: draws 2151, triangles 1755299, 2634 MB held, 436 pieces up (3.0 s)
+3517-valley-city-hall: draws 2646, triangles 2074014, 2674 MB held, 461 pieces up (0.7 s)
+3518-brewery: draws 1975, triangles 1327559, 2620 MB held, 468 pieces up (1.1 s)
+3519-drive-in-night: draws 1945, triangles 1488767, 2624 MB held, 488 pieces up (1.4 s)
+3520-universe-gate: draws 3066, triangles 1868486, 2681 MB held, 496 pieces up (2.4 s)
+3521-universe-globe: draws 3132, triangles 2048340, 2697 MB held, 498 pieces up (0.0 s)
+3522-universe-castle: draws 2617, triangles 1780869, 2671 MB held, 509 pieces up (0.1 s)
+3523-universe-night: draws 3405, triangles 2235716, 2703 MB held, 509 pieces up (0.0 s)
+3524-noho-playhouse: draws 3430, triangles 2483955, 2650 MB held, 534 pieces up (2.4 s)
+3525-noho-metro: draws 3084, triangles 2214932, 2710 MB held, 534 pieces up (0.3 s)
+3530-burbank-airport: draws 2607, triangles 1869718, 2665 MB held, 532 pieces up (1.3 s), nobody could stand here
+3531-airport-apron: draws 3494, triangles 2190853, 2653 MB held, 532 pieces up (0.3 s)
+3532-studio-gate: draws 2551, triangles 1398862, 2640 MB held, 529 pieces up (1.4 s)
+3533-studio-lot: draws 2941, triangles 2105330, 2640 MB held, 532 pieces up (0.1 s)
+3534-new-york-street: draws 2618, triangles 1755059, 2650 MB held, 533 pieces up (0.0 s)
+3535-burbank-hall: draws 2113, triangles 1828781, 2774 MB held, 517 pieces up (3.7 s)
+3536-big-bos: draws 2616, triangles 1616907, 2702 MB held, 529 pieces up (0.6 s)
+3537-big-bos-night: draws 2322, triangles 1470898, 2650 MB held, 529 pieces up (0.0 s)
+3538-magnolia-park: draws 3234, triangles 2496054, 2786 MB held, 529 pieces up (1.1 s)
+3540-brand-blvd: draws 2465, triangles 1500847, 2666 MB held, 424 pieces up (2.2 s)
+3541-fountain-court: draws 2709, triangles 1819821, 2753 MB held, 468 pieces up (2.2 s), nobody could stand here
+3542-alexandria-night: draws 2695, triangles 1944032, 2805 MB held, 477 pieces up (0.8 s)
+3543-alexandria: draws 2754, triangles 1862529, 2792 MB held, 477 pieces up (0.0 s)
+3544-glendale-towers: draws 3669, triangles 2534666, 2818 MB held, 481 pieces up (0.7 s)
+3550-foothill-blvd: draws 3511, triangles 2224562, 2591 MB held, 446 pieces up (2.7 s)
+3551-sunland-park: draws 2707, triangles 1781104, 2665 MB held, 558 pieces up (2.0 s)
+3552-stone-hall: draws 2333, triangles 1569730, 2684 MB held, 564 pieces up (1.4 s)
+3553-commerce-ave: draws 2656, triangles 1777311, 2641 MB held, 572 pieces up (0.0 s)
+3554-stone-church: draws 2624, triangles 2085058, 2648 MB held, 535 pieces up (2.4 s)
+3555-montrose: draws 2149, triangles 1718931, 2655 MB held, 485 pieces up (1.8 s)
+3556-la-crescenta-homes: draws 2344, triangles 1633719, 2623 MB held, 533 pieces up (1.5 s)
+3557-foothill-mountains: draws 2280, triangles 1551197, 2640 MB held, 553 pieces up (1.4 s)
+3558-sepulveda: draws 1911, triangles 1241659, 2657 MB held, 389 pieces up (3.0 s)
+3559-valley-homes: draws 3079, triangles 2534325, 2737 MB held, 467 pieces up (3.1 s)
+3560-405-over-101: draws 2448, triangles 1492097, 2671 MB held, 390 pieces up (1.9 s)
+3561-101-burbank: draws 2430, triangles 1644910, 2704 MB held, 479 pieces up (3.7 s)
+3562-valley-night: draws 2691, triangles 1520004, 2611 MB held, 451 pieces up (2.4 s)
 no errors
