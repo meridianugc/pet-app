@@ -82,7 +82,7 @@ ok    all six hired
 ok    the food agent built a level abroad from the money set aside
 ok    the studio made a picture
 ok    and doesn't start a second one the same week
-      "The House Upstairs" cost $4,600,000 and made $6,286,000
+      "The House Upstairs" cost $4,600,000 and made $5,710,000
 ok    the tickets came in
 ok    the agent's made grew
       300 agent pictures: each dollar brings back 1.64

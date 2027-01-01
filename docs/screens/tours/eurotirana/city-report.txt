@@ -1,4 +1,4 @@
-Tirana built in 80.4 s, longest frame 2123 ms, 2.12 GB used, 662 MB reserved
+Tirana built in 76.8 s, longest frame 1968 ms, 2.12 GB used, 663 MB reserved
     16 of 16 doors, counters and map spots can be reached
     spot Skanderbeg Square: 10,-70
     spot Et'hem Bey Mosque: 132,-70
@@ -9,7 +9,7 @@ Tirana built in 80.4 s, longest frame 2123 ms, 2.12 GB used, 662 MB reserved
     spot Dajti: 632,-52
     spot Stacioni i Trenit Tiranë: -240,-20
     spot Tirana: 50,-1012
-FAIL  On top of the Pyramid: you can stand there (0.0, level 20.1, aloft False, you -110.0,0.00,66.0, keeping to 0.0, decks 1, hilly True, in the air False, aboard False, roof False)
+FAIL  On top of the Pyramid: you can stand there (0.0, level 20.1, aloft False, you -110.0,0.00,66.0, keeping to 0.0, decks 1, hilly True, in the air False, aboard False, roof False [20.1 to 0.0:   at PocketPet.Life+<PlanLadder>d__7184.MoveNext () [0x00000] in <a5501c84495c43fcaa1591bd285d1035>:0  <   at UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) [0x00000] in <d47e0e7ff55142a5937853f584f5466d>:0  <   at UnityEngine.MonoBehaviour.StartCoroutineManaged2_Injected (System.IntPtr , System.Collections.IEnumerator ) [0x00000] in <d47e0e7ff55142a5937853f584f5466d>:0  <   at UnityEngine.MonoBehaviour.StartCoroutineManaged2 (System.Collections.IEnumerator enumerator) [0x00000] in <d47e0e7ff55142a5937853f584])
 ok    roof 1: room at the edge (58 m)
 ok    you jumped
 ok    you came down somewhere you can stand ((-22632.97, 0.00, -41650.00), feet 0.0)
@@ -23,5 +23,5 @@ ok    Summer Day: nobody has grown (1.64 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.14 GB used, 699 MB reserved at the end, worst street step 1120 ms
+2.15 GB used, 698 MB reserved at the end, worst street step 1152 ms
 FAILED: 1
