@@ -127,7 +127,19 @@ namespace PocketPet
         }
 
         static BizDef B(string id, string name, string kind, string room, int tier, int price, int baseline, int clean, int upkeep, int per, int staff, string rival, string boss, string shift, string move, string pitch, string[] roles, (string, int, float)[] items, (string, int, string)[] ups, int places = 1, int placeCost = 0) =>
-            new BizDef { Id = id, Name = name, Kind = kind, Room = room, Tier = tier, Price = price, Base = baseline, Clean = clean, Upkeep = upkeep, PerStaff = per, StartStaff = staff, Rival = rival, Boss = boss, Shift = shift, ShiftMove = move, Pitch = pitch, Roles = roles, Items = items, Ups = ups, MaxLocations = places, LocationCost = placeCost };
+            new BizDef { Id = id, Name = name, Kind = kind, Room = room, Tier = tier, Price = price, Base = baseline, Clean = clean, Upkeep = upkeep, PerStaff = per, StartStaff = staff, Rival = rival, Boss = boss, Shift = shift, ShiftMove = move, Pitch = pitch, Roles = roles, Items = items, Ups = ups, MaxLocations = places, LocationCost = placeCost, Sector = Sector(id) };
+        /// Which agent can run it for you (AgentData.cs).
+        static string Sector(string id)
+        {
+            switch (id)
+            {
+                case "wgym": case "wstudio": case "wtalent": case "wdance": return "fun";
+                case "wbank": case "wstore": case "woil": return "money";
+                case "wcustom": return "wheels";
+                case "wsurf": case "wrodeo": case "wspa": case "wboots": case "wski": case "wspring": case "wprops": case "wgold": case "wcandy": return "shops";
+            }
+            return "food";
+        }
 
         /// Upgrades one and two bring 15% more customers each, the third 0.4 stars (Life.WestLift, WestStar).
         public static readonly BizDef[] Defs =

@@ -346,7 +346,7 @@ namespace PocketPet
             PeopleNewDay();
             CarsNewDay();
             RealtyNewDay();
-            CeoNewDay();
+            CeoNewDay(); AgentsNewDay();
             IronwoodNewDay();
             CompanyNewDay();
             LoveNewDay(); StudioNewDay();
@@ -595,7 +595,7 @@ namespace PocketPet
             Burst(You.Head, Hud.Gold);
         }
 
-        public void Toast(string text, bool bad = false) => Hud.Toast(text, bad);
+        public void Toast(string text, bool bad = false) { if (hush != null) hush.Add(text); else Hud.Toast(text, bad); }
         public void Say(string text) { Hud.Say(text); Voice.Say(text, Save.body != null && Save.body.Contains("Female"), 0, 1.0f, 1f, 0.9f); }
 
         void Autonomy()
@@ -996,6 +996,7 @@ namespace PocketPet
             if (OnlyShots == "homesites" || OnlyShots == "homerooms" || OnlyShots == "warehouse" || OnlyShots == "homeride" || OnlyShots == "homeabroad") { yield return HomesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("photos")) { yield return PlacePhotos((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "phone") { yield return PhoneShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "agents") { yield return AgentShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "boss") { yield return BossShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living") { yield return LivingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living2") { yield return Living2Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
