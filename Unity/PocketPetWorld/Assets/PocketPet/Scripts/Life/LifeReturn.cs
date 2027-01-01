@@ -16,7 +16,7 @@ namespace PocketPet
         bool SpotToKeep()
         {
             if (Town == null || You == null || creator != null || Inside || InTower || Underground || OnContract || DeepAway || Deployed || InBootCamp || armyScript || InPlane || InTank || InHeli || InShip || InJet || bullOn || lakeRide
-                || flying || boarded || EuroAboard || You.Mover != null || You.InAir || baseRun != null || garageRide || onCoaster || towerRide || liftBusy || LabBusy || Lab.Down || Basement.Here != null || Aloft || Sniping || dying || testing || boosting || carStolen || Save.jail != "" || StripOn || SlideOn || GpOn || ScoreOn || UnderFight) return false;
+                || flying || boarded || EuroAboard || You.Mover != null && You.Mover != CoverMove /* that one is on whenever you walk */ || You.InAir || baseRun != null || garageRide || onCoaster || towerRide || liftBusy || LabBusy || Lab.Down || Basement.Here != null || Aloft || Sniping || dying || testing || boosting || carStolen || Save.jail != "" || StripOn || SlideOn || GpOn || ScoreOn || UnderFight) return false;
             var me = MePos; if (CargoTunnel.In(me) || ParkingGarage.At(me) != null || CarBays.At(me) != null || AirHouse.At(me) != null || Vessel.Here != null || WestDive.InTube(me.x, me.z, out _) && me.y < -0.5f || Abroad.Here != null && Abroad.TunnelAt(me) != null) return false;
             if (InCar) return OwnCar && MyCar != null && !MyCar.Upset;
             return You.gameObject.activeSelf && !You.Lying && Mathf.Abs(YouAt.y - SandFeet.Ground(You.transform.position)) < 0.7f;
