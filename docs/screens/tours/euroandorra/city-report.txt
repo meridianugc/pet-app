@@ -1,4 +1,4 @@
-Andorra la Vella built in 96.5 s, longest frame 1926 ms, 2.25 GB used, 728 MB reserved
+Andorra la Vella built in 72.6 s, longest frame 1998 ms, 2.19 GB used, 683 MB reserved
     16 of 16 doors, counters and map spots can be reached
     spot Caldea: 10,-72
     spot Casa de la Vall: -110,26
@@ -9,14 +9,12 @@ Andorra la Vella built in 96.5 s, longest frame 1926 ms, 2.25 GB used, 728 MB re
     spot Grandvalira summit: 682,-54
     spot The melted clock: 10,-66
     spot Andorra la Vella: 50,-1012
-ok    The melted clock: you can stand there (0.0)
+ok    The melted clock: you can stand there (0.0, level 0.0, aloft False)
 ok    roof 1: room at the edge (56 m)
 ok    you jumped
-FAIL  you came down somewhere you can stand ((-18628.90, 0.00, -45027.00), feet 0.0)
+ok    you came down somewhere you can stand ((-18612.91, 34.00, -45027.00), feet 0.0)
 ok    Festa Major is open at 23.5
 ok    Festa Major: 30 people after 29 s, 3 lights
 ok    Festa Major: you move to the beat
 ok    Festa Major: nobody has grown (1.63 m to the head)
 ok    the party stays behind
-2.06 GB used, 764 MB reserved at the end, worst street step 1137 ms
-FAILED: 1
