@@ -1,2 +1,6 @@
-trainmidnight
-trainjobs
+eurobelgrade
+eurobudapest
+euromoscow
+eurochamonix
+euromadrid
+euroathens
