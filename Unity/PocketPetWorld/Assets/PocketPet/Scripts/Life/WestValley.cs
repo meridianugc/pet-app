@@ -36,7 +36,7 @@ namespace PocketPet
         static float VaGround(float x, float z, float h)
         {
             if (x > -1380 || x < -3000 || z < 380 || z > 4300) return h; float near = 1e9f;
-            foreach (var r in new[] { VaFlat, BuFlat, FootFlat }) { float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0); near = Mathf.Min(near, Mathf.Sqrt(dx * dx + dz * dz)); }
+            foreach (var r in new[] { VaFlat, BuFlat, FootFlat }) { float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); near = Mathf.Min(near, Mathf.Sqrt(dx * dx + dz * dz)); }
             if (near <= 0) return TownY; if (near > 330) return h;
             // Between two towns stands a whole ridge, with spurs and gullies running down it.
             float ridge = TownY + 62 + 70 * N(x * 0.0045f, z * 0.0045f) + 26 * (N(x * 0.021f, z * 0.021f) - 0.5f), spur = 0.8f + 0.45f * N(x * 0.013f + 7, z * 0.013f); if (x < -2284 && z > 1500 && z < 3700) h = Mathf.Max(h * 0.55f, ridge);
