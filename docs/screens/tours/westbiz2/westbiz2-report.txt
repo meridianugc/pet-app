@@ -1,0 +1,94 @@
+2196 MB held to begin with
+PASS  homes in the list
+place-wstore-left: draws 2410, triangles 2224272, 2433 MB held
+place-wstore-right: draws 2843, triangles 2426554, 2324 MB held
+place-wstore-front: draws 2470, triangles 2084549, 2267 MB held
+PASS  wstore its own shop front
+PASS  wstore its door is there
+PASS  wstore you can stand at the door
+PASS  wstore bought: $1000
+PASS  wstore room: 6 things
+PASS  wstore out at its own door: 1.7 m from it
+wstore: demand x1.00
+place-wdiner-left: draws 3325, triangles 2431659, 2400 MB held
+place-wdiner-right: draws 2961, triangles 2321163, 2383 MB held
+place-wdiner-front: draws 3218, triangles 2022147, 2381 MB held
+PASS  wdiner its own shop front
+PASS  wdiner its door is there
+PASS  wdiner you can stand at the door
+PASS  wdiner bought: $1000
+PASS  wdiner room: 6 things
+PASS  wdiner out at its own door: 1.7 m from it
+wdiner: demand x1.00
+place-wbbq-left: draws 3079, triangles 1597195, 2394 MB held
+place-wbbq-right: draws 3223, triangles 2091656, 2333 MB held
+place-wbbq-front: draws 2742, triangles 1770571, 2336 MB held
+PASS  wbbq its own shop front
+PASS  wbbq its door is there
+PASS  wbbq you can stand at the door
+PASS  wbbq bought: $1000
+PASS  wbbq room: 6 things
+PASS  wbbq out at its own door: 1.7 m from it
+wbbq: demand x1.00
+place-wboots-left: draws 2468, triangles 1784595, 2432 MB held
+place-wboots-right: draws 2438, triangles 2069413, 2444 MB held
+place-wboots-front: draws 2070, triangles 1724483, 2479 MB held
+PASS  wboots its own shop front
+PASS  wboots its door is there
+PASS  wboots you can stand at the door
+PASS  wboots bought: $1000
+PASS  wboots room: 6 things
+PASS  wboots out at its own door: 1.7 m from it
+wboots: demand x1.00
+place-woil-left: draws 1888, triangles 1300969, 2460 MB held
+place-woil-right: draws 2438, triangles 2059960, 2514 MB held
+place-woil-front: draws 2196, triangles 1714844, 2483 MB held
+PASS  woil its own shop front
+PASS  woil its door is there
+PASS  woil you can stand at the door
+PASS  woil bought: $1000
+PASS  woil room: 6 things
+PASS  woil out at its own door: 1.7 m from it
+woil: demand x1.00
+place-wtap-left: draws 1932, triangles 1549179, 2557 MB held
+place-wtap-right: draws 2836, triangles 2169453, 2604 MB held
+place-wtap-front: draws 2441, triangles 1818540, 2492 MB held
+PASS  wtap its own shop front
+PASS  wtap its door is there
+PASS  wtap you can stand at the door
+PASS  wtap bought: $1000
+PASS  wtap room: 6 things
+PASS  wtap out at its own door: 1.7 m from it
+wtap: demand x1.00
+place-wski-left: draws 2121, triangles 1143818, 2496 MB held
+place-wski-right: draws 2248, triangles 1104597, 2503 MB held
+place-wski-front: draws 2254, triangles 1279521, 2456 MB held
+PASS  wski its own shop front
+PASS  wski its door is there
+PASS  wski you can stand at the door
+PASS  wski bought: $1000
+PASS  wski room: 6 things
+PASS  wski out at its own door: 1.7 m from it
+wski: demand x1.00
+place-wspring-left: draws 1828, triangles 1362945, 2525 MB held
+place-wspring-right: draws 2445, triangles 1484104, 2539 MB held
+place-wspring-front: draws 1891, triangles 1402328, 2524 MB held
+PASS  wspring its own shop front
+PASS  wspring its door is there
+PASS  wspring you can stand at the door
+PASS  wspring bought: $1000
+PASS  wspring room: 6 things
+PASS  wspring out at its own door: 1.7 m from it
+wspring: demand x1.00
+place-wmine-left: draws 2529, triangles 1315394, 2579 MB held
+place-wmine-right: draws 3089, triangles 1563649, 2597 MB held
+place-wmine-front: draws 3088, triangles 1568015, 2605 MB held
+PASS  wmine its own shop front
+PASS  wmine its door is there
+PASS  wmine you can stand at the door
+PASS  wmine bought: $1000
+PASS  wmine room: 6 things
+PASS  wmine out at its own door: 1.7 m from it
+wmine: demand x1.00
+2576 MB held at the end
+no errors
