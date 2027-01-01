@@ -59,7 +59,7 @@ namespace PocketPet
         }
 
         /// Somebody in a hat, sitting.
-        static void Fan(Kit k, Vector3 at, Vector3 face, System.Random rng)
+        internal static void Fan(Kit k, Vector3 at, Vector3 face, System.Random rng)
         {
             string[] shirt = { "#B5382E", "#2F5F8A", "#E9E2D0", "#3E5A48", "#C98A3A", "#6B4A7A", "#8FA3AE", "#22252B" }, skin = { "#F0C8A4", "#D9A57C", "#A8714A", "#6E4A32" }, felt = { "#E9E2D0", "#6B4A30", "#22252B", "#C9AE82" }; Material M(string hex) => Shapes.Mat(Shapes.Hex(hex), 0.15f); var s = M(shirt[rng.Next(8)]); var f = M(skin[rng.Next(4)]); var jeans = M(rng.Next(3) == 0 ? "#3A3A40" : "#34506E"); var side = Vector3.Cross(Vector3.up, face);
             k.Tube(s, at, at + Vector3.up * 0.5f, 0.19f, 8, true, 0.14f); k.Dome(f, at + Vector3.up * 0.56f, 0.1f, 0.18f, 8, 4); k.Tube(f, at + Vector3.up * 0.48f, at + Vector3.up * 0.6f, 0.06f, 6, false, 0.1f); foreach (int e in new[] { -1, 1 }) { k.Tube(jeans, at + side * e * 0.1f + Vector3.up * 0.06f, at + side * e * 0.12f + face * 0.42f + Vector3.up * 0.06f, 0.075f, 6); k.Tube(jeans, at + side * e * 0.12f + face * 0.42f + Vector3.up * 0.08f, at + side * e * 0.12f + face * 0.44f - Vector3.up * 0.26f, 0.06f, 6); bool up = rng.Next(5) == 0; var hand = up ? at + side * e * 0.26f + Vector3.up * 0.95f : at + side * e * 0.14f + face * 0.3f + Vector3.up * 0.16f; k.Tube(s, at + side * e * 0.19f + Vector3.up * 0.43f, hand, 0.05f, 6, true, 0.035f); k.Dome(f, hand, 0.045f, 0.05f, 6, 2); }

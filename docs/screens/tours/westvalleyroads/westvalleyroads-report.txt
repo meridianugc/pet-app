@@ -1,0 +1,46 @@
+PASS  drive San Diego Fwy: 653 m in 55 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive San Diego Fwy back: 653 m in 54 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ventura Blvd: 1333 m in 109 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ventura Blvd back: 1333 m in 108 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Victory Blvd: 1333 m in 108 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Victory Blvd back: 1333 m in 108 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Foothill Blvd: 1685 m in 136 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Foothill Blvd back: 1685 m in 136 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Van Nuys Blvd: 485 m in 41 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Van Nuys Blvd back: 485 m in 41 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Brand Blvd: 337 m in 30 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Brand Blvd back: 337 m in 29 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Cahuenga Blvd: 552 m in 47 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Cahuenga Blvd back: 552 m in 46 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Antelope Valley Fwy: 789 m in 66 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Antelope Valley Fwy back: 789 m in 65 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Sunland Blvd: 289 m in 26 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sunland Blvd back: 289 m in 25 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Verdugo Blvd: 293 m in 26 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Verdugo Blvd back: 293 m in 26 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ventura Fwy: 2729 m in 152 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ventura Fwy: 2730 m in 151 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive San Diego Fwy: 457 m in 29 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive San Diego Fwy: 458 m in 29 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Ramp: 224 m in 20 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 224 m in 20 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 224 m in 20 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Exit: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Exit: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Exit: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Exit: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Exit: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Exit: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  0 of 10654 shapes missing 
+no errors

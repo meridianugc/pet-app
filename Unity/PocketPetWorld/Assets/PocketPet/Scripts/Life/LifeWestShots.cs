@@ -14,7 +14,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Eye and target in shore metres (West.cs), heights above the ground there unless `up` says above zero.
-        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westroads" ? WestRoadViews() : tour == "westfive" ? FiveViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour.StartsWith("westmountains") ? MountainViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westcountry" ? CountryViews() : tour == "westlife" ? PlaceViews() : tour == "westcity" ? CityViews() : tour == "westlots" ? LotViews() : tour == "westvalley" || tour == "westlamore" ? ValleyViews(tour) : tour == "westshore" ? ShoreViews() : tour == "westroads" ? WestRoadViews() : tour == "westfive" ? FiveViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour.StartsWith("westmountains") ? MountainViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
         {
             ("1700-pier-arch", 13f, false, V3(3, 1.7f, 74), V3(0, 7, 40), 66f),
             ("1701-ocean-ave", 13f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
@@ -98,13 +98,15 @@ namespace PocketPet
             else if (OnlyShots == "weststudio") yield return StudioTour(snap, Note);
             else if (OnlyShots == "westfive") { yield return WestLooks(snap, Note); yield return FiveTour(snap, Note); }
             else if (OnlyShots == "westfreeways") { yield return WestLooks(snap, Note); yield return FreewayTour(snap, Note); }
-            else if (OnlyShots == "westlaroads") yield return LaRoadTour(snap, Note);
+            else if (OnlyShots == "westlaroads" || OnlyShots == "westvalleyroads") yield return LaRoadTour(snap, Note);
             else if (OnlyShots == "westdesertroads") yield return DesertRoadTour(snap, Note);
             else if (OnlyShots == "westtexasroads") yield return TexasRoadTour(snap, Note);
             else if (OnlyShots == "westmountainroads") yield return MountainRoadTour(snap, Note);
             else if (OnlyShots == "westclosed") yield return WestClosedTour(snap, Note);
             else if (OnlyShots == "weststeps") yield return WestStepsTour(snap, Note);
+            else if (OnlyShots == "westreunion" || OnlyShots == "westinside") yield return ReunionTour(snap, Note);
             else if (OnlyShots == "westbumps" || OnlyShots == "westbluff") yield return WestBumpsTour(snap, Note);
+            else if (OnlyShots.StartsWith("westhomes") || OnlyShots.StartsWith("westbiz")) yield return WestEstateTour(snap, Note);
             else if (OnlyShots == "westprone") yield return WestProne(snap, Note);
             else if (OnlyShots == "westroadside") yield return RoadsideWest(snap, Note);
             else if (OnlyShots.StartsWith("westgas")) yield return WestGasTour(snap, Note);
@@ -144,7 +146,7 @@ namespace PocketPet
             string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, "[0-9(].*", "").Trim(); var kinds = new Dictionary<string, (int n, int parts, List<Renderer> all)>();
             foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) { if (!r.isVisible || r.forceRenderingOff) continue; var t = r.transform; string top = "", mine = Plain(t.parent != null ? t.parent.name : t.name); while (t != null) { if (t.name.StartsWith("LA ") || t.name.StartsWith("City") || t.name.StartsWith("Texas") || t.name.StartsWith("West")) top = Plain(t.name); t = t.parent; } string key = top + " / " + mine; kinds.TryGetValue(key, out var k); k.all ??= new List<Renderer>(); k.all.Add(r); kinds[key] = (k.n + 1, k.parts + r.sharedMaterials.Length, k.all); }
             var big = new List<KeyValuePair<string, (int n, int parts, List<Renderer> all)>>(kinds); var corners = new Dictionary<string, long>(); foreach (var kv in kinds) { long n = 0; foreach (var r in kv.Value.all) { var m = r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null; if (m != null) for (int q = 0; q < m.subMeshCount; q++) n += m.GetIndexCount(q); } corners[kv.Key] = n; } bool byDraws = draws.LastValue > 4200; big.Sort((a, b) => byDraws ? b.Value.parts.CompareTo(a.Value.parts) : corners[b.Key].CompareTo(corners[a.Key])); long all = draws.LastValue, whole = tris.LastValue; int i = 0;
-            foreach (var k in big) { if (i++ >= 14) break; foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = true; for (int f = 0; f < 3; f++) yield return null; note($"     {k.Key}: {k.Value.n} shapes, {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = false; } for (int f = 0; f < 3; f++) yield return null;
+            foreach (var k in big) { if (i++ >= 14) break; foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = true; for (int f = 0; f < 3; f++) yield return null; note($"     {k.Key}: {k.Value.n} shapes, {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = false; if (i <= 3) { var top = new List<(long n, Renderer r)>(); foreach (var r in k.Value.all) if (r != null) { var q = r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null; long c = 0; if (q != null) for (int z = 0; z < q.subMeshCount; z++) c += q.GetIndexCount(z) / 3; top.Add((c, r)); } top.Sort((a, b) => b.n.CompareTo(a.n)); string line = ""; for (int z = 0; z < 6 && z < top.Count; z++) { var o = top[z].r.bounds.center; var at = West.S(o.x, o.z); line += $"  {top[z].r.name} {top[z].n / 1000}k at {at.x:0},{at.y:0}"; } note("         biggest:" + line); } } for (int f = 0; f < 3; f++) yield return null;
             if (QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp) { float was = rp.shadowDistance; rp.shadowDistance = 0.01f; Light sun = RenderSettings.sun; var kept = sun != null ? sun.shadows : LightShadows.None; if (sun != null) sun.shadows = LightShadows.None; for (int f = 0; f < 3; f++) yield return null; note($"     all the shadows: {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); if (sun != null) sun.shadows = kept; rp.shadowDistance = was; for (int f = 0; f < 3; f++) yield return null; }
             Grove.Off = true; for (int f = 0; f < 3; f++) yield return null; note($"     every tree by itself: {draws.LastValue - all} more draws, {(tris.LastValue - whole) / 1000}k more triangles"); Grove.Off = false; for (int f = 0; f < 3; f++) yield return null; Grove.Gone = true; for (int f = 0; f < 3; f++) yield return null; note($"     all the trees together: {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); Grove.Gone = false; for (int f = 0; f < 3; f++) yield return null;
         }
@@ -160,8 +162,10 @@ namespace PocketPet
             // Whole, hidden, whole again: only dots that are the same in both whole ones count, the rest is moving leaves, people and glare.
             var eye = Rig.Cam.transform.position; int Far(Color32 p, Color32 q) => Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b);
             Horizon.Off = true; Town.WestSight.Look(eye); Shot(); var b = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true); int hid = Town.WestSight.Hidden; var a = Shot(); Horizon.Off = true; Town.WestSight.Look(eye); var c = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true);
-            int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Far(b[i], c[i]) < 15 && Far(a[i], b[i]) > 45 && Far(a[i], c[i]) > 45) { off++; x += i % 480; y += i / 480; }
-            return $"     {(off < 40 ? "PASS" : "FAIL")}  hidden behind buildings: {hid} of {Town.WestSight.Count} pieces, {off} of {a.Length} dots differ{(off > 0 ? $", around {x / off / 4.8f:0}% across, {y / off / 2.7f:0}% up" : "")}";
+            var odd = new bool[a.Length]; int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Far(b[i], c[i]) < 15 && Far(a[i], b[i]) > 45 && Far(a[i], c[i]) > 45) { off++; odd[i] = true; x += i % 480; y += i / 480; }
+            // Loose dots are edges that land a hair differently; something missing is a patch of them side by side.
+            int patch = 0, px = 0, py = 0; var heap = new Stack<int>(); for (int i = 0; i < odd.Length; i++) { if (!odd[i]) continue; int n = 0; odd[i] = false; heap.Push(i); while (heap.Count > 0) { int j = heap.Pop(); n++; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { int u = j % 480 + dx, v = j / 480 + dy; if (u < 0 || v < 0 || u >= 480 || v >= 270) continue; int q = v * 480 + u; if (odd[q]) { odd[q] = false; heap.Push(q); } } } if (n > patch) { patch = n; px = i % 480; py = i / 480; } }
+            return $"     {(patch < 9 ? "PASS" : "FAIL")}  hidden behind buildings: {hid} of {Town.WestSight.Count} pieces, {off} of {a.Length} dots differ, the largest patch {patch} at {px / 4.8f:0}% across, {py / 2.7f:0}% up";
         }
 
         IEnumerator WestLooks(Func<string, float, IEnumerator> snap, Action<string> note)
@@ -178,15 +182,15 @@ namespace PocketPet
                 Vector3 eye = S(v.eye), target = S(v.target); Save.minute = v.hour * 60;
                 var back = eye - (target - eye).normalized * 3; back.y = Abroad.Level(back.x, back.z, eye.y); Abroad.Feet = back.y; You.Place(back, 0);
                 Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = target; Rig.Cam.fieldOfView = v.fov; Rig.Cam.nearClipPlane = 0.5f;
-                Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
+                Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye)); PocketPet.Town.ScrubRush = true;
                 yield return null; began = Time.realtimeSinceStartup; WestRush(eye); Town.FrontsNow(eye); float took = Time.realtimeSinceStartup - began;
                 // The shops' own windows and rooms come a bit at a time.
                 for (int i = 0; i < 40; i++) yield return null;
                 yield return snap(v.name, 3f);
                 if (OnlyShots == "westlook" || OnlyShots == "westla" || OnlyShots == "westvillage") note(HidRight());
-                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 3300000) yield return WestWeigh(note, draws, tris);
+                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 2850000) yield return WestWeigh(note, draws, tris);
             }
-            if (OnlyShots == "westroads") { Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots == "westroads" || OnlyShots == "westcountry" || OnlyShots == "westshore" || OnlyShots == "westlife" || OnlyShots == "westcity" || OnlyShots == "westlots" || OnlyShots == "westvalley" || OnlyShots == "westlamore") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots == "westfreeways" || OnlyShots == "westfive") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots.StartsWith("westdesert") || OnlyShots.StartsWith("westtexas") || OnlyShots.StartsWith("westmountains")) { if (OnlyShots.StartsWith("westtexas")) TexasChecks(Walk, note); else if (OnlyShots.StartsWith("westmountains")) MountainChecks(Walk, note); else DesertChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots.StartsWith("westla")) { LaChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }

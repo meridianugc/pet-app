@@ -1,0 +1,72 @@
+45 garages, longest step 18.1 ms (Garage 183 step 4), memory 2286 before and 2240 MB after putting up and taking down every one
+221 Backlot Props garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wprops: draws 2437, triangles 1934614, 2410 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 221 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wprops ride Garage to Shop took 9.1 s
+ok    up in biz:wprops
+ok    room to step out in biz:wprops at 2.0, 4.5
+ok    wprops ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+222 Ararat Bespoke garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wtailor: draws 2598, triangles 1644597, 2359 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 222 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wtailor ride Garage to Shop took 9.0 s
+ok    up in biz:wtailor
+ok    room to step out in biz:wtailor at 2.0, 4.5
+ok    wtailor ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+223 Panaderia Estrella garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wpan: draws 2904, triangles 2027162, 2412 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 223 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wpan ride Garage to Shop took 9.1 s
+ok    up in biz:wpan
+ok    room to step out in biz:wpan at 2.0, 4.5
+ok    wpan ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+224 Howling Coyote garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-wcoyote: draws 2285, triangles 1633448, 2401 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 224 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wcoyote ride Garage to Shop took 8.8 s
+ok    up in biz:wcoyote
+ok    room to step out in biz:wcoyote at 2.0, 4.5
+ok    wcoyote ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+225 Oakmont Sweets garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wcandy: draws 2441, triangles 1661207, 2437 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 225 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wcandy ride Garage to Shop took 9.0 s
+ok    up in biz:wcandy
+ok    room to step out in biz:wcandy at 2.0, 4.5
+ok    wcandy ride Shop to Garage took 12.6 s
+ok    back at the cars
+ok    walked out to the street
+ALL OK

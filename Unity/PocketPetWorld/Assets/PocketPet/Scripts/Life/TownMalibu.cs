@@ -127,6 +127,15 @@ namespace PocketPet
             k.Build(to, "Under the house", false, true);
         }
 
+        /// The same boards along the garden side of a house on a hill lot, between the posts that carry its deck.
+        void BackSlats(Transform to, Vector3 at, float half, float deck)
+        {
+            var wood = Surf.Get("timber", "#8A7157"); var k = new Kit { Chart = true }; const float Floor = 2.22f; float z = at.z - deck + 0.3f, w = half * 2 - 0.5f;
+            for (float y = 0.12f; y < Floor; y += 0.24f) k.Box(wood, V(at.x, at.y + y, z), V(w, 0.16f, 0.05f), 0, 0.5f);
+            for (float x = -w / 2; x <= w / 2 + 0.01f; x += w / 7) k.Box(wood, V(at.x + x, at.y + Floor / 2, z + 0.06f), V(0.09f, Floor, 0.09f), 0, 0.5f);
+            k.Build(to, "Under the house", false, true);
+        }
+
         /// A low dry-stone wall that follows the ground.
         void StoneWall(Transform to, string name, params Vector2[] line)
         {

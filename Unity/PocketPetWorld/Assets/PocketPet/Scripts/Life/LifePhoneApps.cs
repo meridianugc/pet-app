@@ -15,11 +15,12 @@ namespace PocketPet
 
         void OpenForSale()
         {
-            if (saleLand == null) saleLand = Nation(Save.abroad);
+            if (saleLand == null || saleLand == "west") saleLand = RegionHere;
             var body = PhonePage("For Sale", "house-with-garden");
-            List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => Nation(p.Land) == land && (group == null || p.Group == group) && !Owns(p));
+            List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => RegionOf(p) == land && p.Key != "west0" && (group == null || p.Group == group) && !Owns(p));
             float x = 0;
-            foreach (var land in new[] { "", "italy", "sweden" }) { var l = land; x += LandChip(body, x, 0, l, LandName(l), Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
+            // Only the one you are looking at says its name: the others are flags, so all of them fit.
+            foreach (var land in new[] { "", WestEstate.CA, WestEstate.TX, WestEstate.CO, "italy", "sweden" }) { var l = land; x += LandChip(body, x, 0, l, saleLand == l ? RegionName(l) : "", Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
             if (saleLand != "" && saleGroup == "Offices") saleGroup = "Homes";
             x = PhoneW;
             foreach (var (g, icon) in new[] { ("Offices", "office-building"), ("Business", "briefcase"), ("Homes", "house-with-garden") })

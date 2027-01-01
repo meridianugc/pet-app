@@ -1,7 +1,7 @@
 PASS  the story wants to go on  (ready True, free True)
 ---- 35. Dry Lake
 PASS  the phone rings  ()
-      sent back (1) in part 1, "Keep them off Dot.  Wave 1 of 3"
+      sent back (1) in part 1, "Keep them off Dot.  Wave 1 of 3": You went down, at 10200,-10057
 PASS  back at the checkpoint  (hp 100, 0 m off)
       part 1 done in 39 s
 PASS  they drive for their life  (235 m in 14 s)

@@ -156,7 +156,7 @@ namespace PocketPet
             ShopsPutOut(fronts);
             // Paving in front, palms and agaves in beds, benches.
             float front = r.street == 1 ? K + r.d : K + r.d + 14, o = r.street == 1 ? -1 : 1; kit.Ground(Sf("slabs", "#D6CCBA"), Rect.MinMaxRect(r.x0, Mathf.Min(front, front + o * 3.6f), r.x1, Mathf.Max(front, front + o * 3.6f)), 0.03f);
-            for (float x = r.x0 + 7; x < r.x1 - 3; x += 15) { Palm(V(x, 0, front + o * 2.9f), 8 + (int)-x % 4); GlobeLamp(kit, V(x + 7.5f, 0, front + o * 2.9f), 4.2f); }
+            for (float x = r.x0 + 7; x < r.x1 - 3; x += 15) { Palm(V(x, 0, front + o * 2.9f), 8 + (int)-x % 4); CityLamp(kit, V(x + 7.5f, 0, front + o * 2.9f), 4.2f, true, (int)(x / 15)); }
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (float x = r.x0 + 9; x < r.x1 - 6; x += 15) { Agave(p, x, front + o * 3, 0.8f, (int)x); Shrub(p, x + 1.1f, front + o * 3, 0.42f, "6F8F4A", (int)x % 2 == 0 ? "#E07FA0" : "#F0B03C", (int)x); Bench(p, x + 3.2f, front + o * 2.9f, o < 0 ? 0 : 180); if (sea) Bike(d, V(x + 7.6f, 0.03f, front + o * 2.2f), 90, (int)x % 2 == 0 ? "#2F7F86" : "#E0762B"); } });
             yield return null; var close = CloseFrontsSteps(fronts, kit, lit, "Malibu row"); while (close.MoveNext()) yield return null;
         }

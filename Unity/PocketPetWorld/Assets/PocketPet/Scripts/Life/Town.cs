@@ -403,7 +403,7 @@ namespace PocketPet
             var rt = (RectTransform)cgo.transform;
             rt.sizeDelta = new Vector2(width * 100, height * 100);
             rt.localScale = Vector3.one * 0.01f;
-            rt.localPosition = V(0, 0, -0.015f);     // far enough off the board not to flicker into it
+            rt.localPosition = V(0, 0, I != null && I.parcel != null ? -0.07f : -0.015f);     // far enough off the board not to flicker into it; out west, ten kilometers from the middle of the world, that takes more
             // Every sign draws its letters at one of two sizes and scales them to its board: a size per board would fill the font's texture.
             int px = height < 1.1f ? Ui.SignSmall : Ui.SignBig;
             var label = Ui.Label("Name", rt, text, px, Color.white, true);

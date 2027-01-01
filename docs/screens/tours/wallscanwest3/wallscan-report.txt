@@ -1,21 +1,19 @@
 west3: reading the shapes; fences 0 m, walls cut to their outline: 0
-west3: 441693 shapes, 298778k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west3: 370490 shapes, 320261k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 181 s
-  edges tried: 198080 on foot, 198080 by car
+  rules known after 364 s
+  edges tried: 222627 on foot, 222396 by car
 PASS  west3, on foot: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 5 pieces over 300 m2
-    5674748 m2, x 7552..10600 z -13490..-10462, one spot (7600, -13490)
-    838692 m2, x 7400..10600 z -13490..-8300, one spot (7400, -13490)
-    295831 m2, x 8361..9730 z -10348..-10060, one spot (8361, -10347)
-    150906 m2, x 8568..9434 z -13490..-13257, one spot (8568, -13490)
+  ground you can't get to although nothing stands on it: 4 pieces over 300 m2
+    1043118 m2, x 7784..10600 z -11860..-10462, one spot (7784, -11860)
+    509273 m2, x 7400..10600 z -11860..-8300, one spot (7400, -11860)
+    294226 m2, x 8361..9730 z -10348..-10060, one spot (8361, -10347)
     85295 m2, x 9261..9730 z -10750..-10490, one spot (9261, -10749)
 PASS  west3, by car: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 5 pieces over 300 m2
-    5674748 m2, x 7552..10600 z -13490..-10462, one spot (7600, -13490)
-    838692 m2, x 7400..10600 z -13490..-8300, one spot (7400, -13490)
-    295831 m2, x 8361..9730 z -10348..-10060, one spot (8361, -10347)
-    150906 m2, x 8568..9434 z -13490..-13257, one spot (8568, -13490)
+  ground you can't get to although nothing stands on it: 4 pieces over 300 m2
+    1043118 m2, x 7784..10600 z -11860..-10462, one spot (7784, -11860)
+    509273 m2, x 7400..10600 z -11860..-8300, one spot (7400, -11860)
+    294226 m2, x 8361..9730 z -10348..-10060, one spot (8361, -10347)
     85295 m2, x 9261..9730 z -10750..-10490, one spot (9261, -10749)
 PASS  west3, rails and center barriers: 0 stretches you can't see
 ALL PASS
