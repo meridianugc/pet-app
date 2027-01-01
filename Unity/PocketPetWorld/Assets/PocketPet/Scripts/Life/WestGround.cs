@@ -217,6 +217,8 @@ namespace PocketPet
         {
             float d = c.z - West.C(c.x), x = c.x; float steep = 1 - n.y; if (West.InDesert(x, c.z)) return Mathf.PerlinNoise(x * 0.006f + 40, c.z * 0.006f + 12) > 0.6f ? WestDesertPale : WestDesertSand;
             if (West.OnOceanHill(x, c.z)) return steep > 0.16f ? WestSage : WestLawn;
+            // South of the marina the city gives way to the Ballona wetlands: low green and gold, as far as you see.
+            if (x > West.MarinaX1 + 4 && d > 17.4f && d < 480) return Mathf.PerlinNoise(x * 0.006f + 33, c.z * 0.011f + 71) > 0.52f ? WestDry : WestSage;
             if (x > 470 && d > -14 && d < 480) return WestPaved;
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
