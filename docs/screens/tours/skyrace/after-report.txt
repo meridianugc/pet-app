@@ -1,0 +1,28 @@
+PASS every picture is there
+  Boots wet: 14 rings, 1747 m, steepest 27 degrees, lowest 10, highest 104, gold 24.4 silver 30.5 bronze 40.7
+PASS   nothing stands between the rings
+PASS   every ring hangs in the open
+  Between the towers: 14 rings, 1197 m, steepest 32 degrees, lowest 24, highest 120, gold 22.6 silver 28.3 bronze 37.7
+FAIL   nothing stands between the rings: ring 4 to 5 at (421, 28, -152), 48 high
+FAIL   every ring hangs in the open: ring 5 at (417, 40, -62)
+  (410, 74, -440), (410, 36, -350), (403, 26, -262), (421, 26, -164), (417, 40, -62), (529, 40, -59), (588, 43, -78), (589, 24, -187), (580, 30, -256), (509, 34, -264), (478, 40, -240), (442, 66, -121), (470, 67, -10), (440, 120, 70)
+  Thin air: 14 rings, 2240 m, steepest 32 degrees, lowest 46, highest 173, gold 33.3 silver 41.7 bronze 55.5
+PASS   nothing stands between the rings
+PASS   every ring hangs in the open
+  The long way round: 16 rings, 6980 m, steepest 14 degrees, lowest 40, highest 150, gold 85.6 silver 107.0 bronze 142.7
+PASS   nothing stands between the rings
+PASS   every ring hangs in the open
+    picture 3900 races: draws 5916, triangles 2790k
+    picture 3901 the-radio: draws 5195, triangles 2282k
+PASS in the suit
+---- Between the towers, 2.40 GB
+    picture 3902 flying-together: draws 3428, triangles 2349k
+  17 s: Ring 2 of 14   0:00.0   4th
+    picture 3903 52-ring-2: draws 6497, triangles 4140k
+FAIL "Ring 3 of 14   1:43.5   4th" can be done: suit True at (500.0, 16.7, -277.5), goal (403.11, 26.00, -261.63), Cruise
+FAIL Between the towers finished: still going 121 s
+FAIL   a time on the board: 0:00.0, medal -1
+PASS   put away
+memory 2.42 GB before, 2.63 at most, 2.55 now
+PASS no errors
+5 FAILED
