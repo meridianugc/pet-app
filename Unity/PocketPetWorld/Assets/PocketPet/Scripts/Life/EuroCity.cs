@@ -67,7 +67,7 @@ namespace PocketPet
         protected Abroad.Land L;
         readonly Dictionary<Vector2Int, Kit> kits = new Dictionary<Vector2Int, Kit>();
         readonly List<Rect> taken = new List<Rect>();
-        readonly List<(float at, float wide)> up = new List<(float, float)>(), across = new List<(float, float)>();
+        protected readonly List<(float at, float wide)> up = new List<(float, float)>(), across = new List<(float, float)>();
         readonly List<Rect> wet = new List<Rect>();
         protected System.Random dice;
         public readonly Dictionary<string, Aurelia.DoorSpot> Doors = new Dictionary<string, Aurelia.DoorSpot>();

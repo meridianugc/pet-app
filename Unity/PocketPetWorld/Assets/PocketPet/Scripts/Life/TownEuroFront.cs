@@ -831,7 +831,8 @@ namespace PocketPet
                         if (shut) { Leaf(a, mid - 0.008f); Leaf(mid + 0.008f, z); }
                         else { Leaf(a - ring - sw, a - ring); Leaf(z + ring, z + ring + sw); }
                     }
-                    if (balcony) { Balcony(k, s, iron, e, a - ring - 0.35f, z + ring + 0.35f, y + 0.1f, dice); continue; }
+                    if (balcony && HabitGallery(k, l, e, a, z, y, r, dice)) continue; if (balcony) { Balcony(k, s, iron, e, a - ring - 0.35f, z + ring + 0.35f, y + 0.1f, dice); continue; }
+                    if (HabitWindow(k, l, e, iron, a, z, y, sill, head, r, dice)) continue;
                     dice = (dice * 37 + 11) % 100;
                     if (dice < s.Flowers * 100) FlowerBox(k, e, a, z, y + sill, dice, north ? "#4A3A2C" : "#B4623F");
                     else if (dice < s.Flowers * 100 + s.Wash * 100 && r > 0) Washing(k, e, a - 0.35f, z + 0.35f, y + sill - 0.3f, dice);
@@ -840,6 +841,7 @@ namespace PocketPet
                     if (s.Tops[0] == EuroTop.GableOut && c < n && r % 2 == 0 && c % 2 == 0) { float ax = x, ay = y - 0.05f; k.Tube(iron, e.P(ax - 0.14f, ay - 0.28f, 0.04f), e.P(ax + 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); k.Tube(iron, e.P(ax + 0.14f, ay - 0.28f, 0.04f), e.P(ax - 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); }
                 }
             if (s.Shops == 23 && n >= 3 && l.Floors > 3 && (l.L.Name == "ny brick" || l.L.Name == "ny iron" && h % 2 == 0)) NyEscape(k, e, s, foot, rows, n, pier);
+            HabitFront(k, f, l, e, iron, h);
             // Brackets under the cornice.
             float yTop = y0 + l.Tall; if (l.Top != EuroTop.GableOut && Local != "japan") { int many = Mathf.RoundToInt(e.Wide / (north ? 0.6f : 0.75f)); for (int i = 0; i <= many; i++) { float x = Mathf.Lerp(0.12f, e.Wide - 0.12f, i / (float)many); e.Box(k, s.Stone, x - 0.07f, x + 0.07f, yTop - 0.32f, yTop - 0.1f, 0.34f, 0); } }
             // Rain pipes at the ends, green or copper, with their collars.
