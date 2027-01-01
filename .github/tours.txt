@@ -1,2 +1,5 @@
-westlamore
-# [alongside] Market tower
+weststeps
+wallscanwest4
+wallscanwest5
+westinside
+# [alongside] New insides: steps, unseen blocks
