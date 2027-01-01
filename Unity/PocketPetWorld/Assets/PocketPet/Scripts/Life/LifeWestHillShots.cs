@@ -30,11 +30,12 @@ namespace PocketPet
                 Ride("3742-entrada-start", West.Entrada, -850, 392), Foot("3743-canyon-school", -848, 412, -815, 4, 428), Ride("3744-rustic-canyon", West.Entrada, -896, 510), Foot("3745-rustic-park", -890, 560, -840, 3, 530), Foot("3746-rustic-pool", -884, 536, -850, 1, 545),
                 Ride("3747-entrada-homes", West.Entrada, -905, 640), Ride("3748-sunset-from-the-palisades", West.SunsetOn, -1100, 341), Ride("3749-sunset-bend", West.SunsetOn, -1060, 474), Foot("3750-polo-field", -1018, 640, -1090, 3, 645), Ride("3751-sunset-to-los-angeles", West.SunsetOn, -1006, 860), Ride("3752-sunset-back", West.SunsetOn, -1045, 985, true),
                 Ride("3757-topanga-up-from-the-beach", West.TopangaOn, -2340, 145), Ride("3758-topanga-top", West.TopangaOn, -2300, 385), Ride("3759-topanga-homes", West.TopangaOn, -2385, 515), Ride("3760-topanga-down-to-the-valley", West.TopangaOn, -2280, 612), Foot("3761-topanga-overlook", -2424, 459, -2700, 20, 300), Up("3762-topanga-from-above", -2190, 130, 420, -2370, 50, 420),
+                Ride("3763-malibu-canyon-up", West.MulHwy, -4535, -180), Ride("3764-hwy-first-homes", West.MulHwy, -4308, -170), Ride("3765-hwy-ridge", West.MulHwy, -3708, -60), Ride("3766-hwy-down", West.MulHwy, -3050, -20), Ride("3767-hwy-to-topanga", West.MulHwy, -2530, 180), Foot("3768-hwy-overlook", -4143, -236, -4150, -90, -700), Up("3769-hwy-from-above", -3700, 230, -420, -3450, 90, 40),
                 Foot("3753-long-stairs-top", -801.5f, 297, -822, -5, 293.5f), Up("3754-long-stairs-bottom", -829, -5.8f, 294, -806, -1, 294), Foot("3755-adelaide", -797, 240, -802, 1.5f, 300), Up("3756-canyon-from-above", -770, 60, 330, -900, 5, 560)
             };
         }
 
-        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn;
+        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn || r == West.MulHwy;
 
         IEnumerator HillRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {

@@ -46,7 +46,7 @@ namespace PocketPet
                     Pads.Add((Rect.MinMaxRect(e > 0 ? at.x - 2.5f : at.x - 28, z - 11, e > 0 ? at.x + 28 : at.x + 2.5f, z + 11), m.y));
                 }
             foreach (var m in Mouth) Pads.Add((m.Pad, m.Y));      // the shops at the canyon's mouth
-            PlanVillageHomes(); PlanDumeHomes(); PlanLaHomes(); PlanHillHomes(); PlanMarinaHomes(); PlanEdges();
+            PlanVillageHomes(); PlanDumeHomes(); PlanLaHomes(); PlanHillHomes(); PlanMarinaHomes(); PlanHighwayHomes(); PlanEdges();
         }
 
         static void PlanEdges()
@@ -94,7 +94,7 @@ namespace PocketPet
                 // Its garden is made of small things: they're there well before you could make them out.
                 Vector3 c = h.At + turn * V(-11.5f, 0, -2); p = Put((h.City ? "LA garden " : "Garden ") + n++, Mathf.Min(c.x, b.x), Mathf.Min(c.z, b.z), Mathf.Max(c.x, b.x), Mathf.Max(c.z, b.z), 260, h.At.y, t => t.WestHillHomeSteps(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn;
             }
-            foreach (var r in new[] { West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Ocean, West.Incline, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Pass, West.Newhall, West.Cahuenga, West.SunlandRoad, West.VerdugoRoad, West.Mulholland, West.Laurel, West.Coldwater, West.Glen, West.SunsetOn, West.Entrada, West.Adelaide, West.TopangaOn })
+            foreach (var r in new[] { West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Ocean, West.Incline, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Pass, West.Newhall, West.Cahuenga, West.SunlandRoad, West.VerdugoRoad, West.Mulholland, West.Laurel, West.Coldwater, West.Glen, West.SunsetOn, West.Entrada, West.Adelaide, West.TopangaOn, West.MulHwy })
                 for (float s = r == West.Ocean ? 850 : 0; s < Mathf.Min(r.Len, r.Stop) - 1; s += 100) { float a = s, b = Mathf.Min(s + 100, Mathf.Min(r.Len, r.Stop)); var road = r; var m = r.At((a + b) / 2, out _); Put("Roadside " + n++, m.x - 54, m.z - 54, m.x + 54, m.z + 54, 380, 0, t => t.WestRoadsideSteps(road, a, b)).Hi = 1e5f; }
             Put("Palisades corner park", -1096, 55, -1035, 118, 380, 0, t => t.WestCornerParkSteps()).Hi = 1e5f;
             for (int i = 0; i < 55; i++) for (int j = 0; j < 4; j++) { float x1 = -780 - i * 100, x0 = x1 - 100, z0 = West.C(x0 + 50) + 60 + j * 100; int seed = i * 4 + j; Put("Hillside " + seed, x0, z0, x1, z0 + 100, 420, 0, t => t.WestHillSteps(x0, z0, seed)).Hi = 1e5f; }

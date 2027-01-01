@@ -31,7 +31,14 @@ namespace PocketPet
             {
                 Wide = wide; float reach = wide * wide * 1.156f; Of = of; Box = box; Town = town; var at = new List<Vector3>(); foreach (var r in of) for (float s = 0; s < r.Len; s += 9) { var p = r.At(s, out _); if (town(p.x, p.z) > 0) at.Add(p); }
                 lie = new float[(int)(box.width / Step) + 2, (int)(box.height / Step) + 2];
-                for (int i = 0; i < lie.GetLength(0); i++) for (int j = 0; j < lie.GetLength(1); j++) { float x = box.xMin + i * Step, z = box.yMin + j * Step, sum = 0, all = 0; foreach (var p in at) { float d = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z); if (d > reach) continue; d = 1 / ((d + 30) * (d + 30)); sum += d * p.y; all += d; } lie[i, j] = all > 0 ? sum / all : TownY; }
+                // Every point of the roads tells the squares round it, so a long road costs no more than it has to.
+                int W = lie.GetLength(0), H = lie.GetLength(1); var all = new float[W, H]; float far = Mathf.Sqrt(reach);
+                foreach (var p in at)
+                {
+                    int i0 = Mathf.Max(0, Mathf.CeilToInt((p.x - far - box.xMin) / Step)), i1 = Mathf.Min(W - 1, Mathf.FloorToInt((p.x + far - box.xMin) / Step)), j0 = Mathf.Max(0, Mathf.CeilToInt((p.z - far - box.yMin) / Step)), j1 = Mathf.Min(H - 1, Mathf.FloorToInt((p.z + far - box.yMin) / Step));
+                    for (int i = i0; i <= i1; i++) for (int j = j0; j <= j1; j++) { float x = box.xMin + i * Step, z = box.yMin + j * Step, d = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z); if (d > reach) continue; d = 1 / ((d + 30) * (d + 30)); lie[i, j] += d * p.y; all[i, j] += d; }
+                }
+                for (int i = 0; i < W; i++) for (int j = 0; j < H; j++) lie[i, j] = all[i, j] > 0 ? lie[i, j] / all[i, j] : TownY;
             }
             public float On(float x, float z, float h)
             {
@@ -40,7 +47,7 @@ namespace PocketPet
             }
         }
         static readonly List<Fit> fits = new List<Fit>();
-        static float LieOfHills(float x, float z, float h) { if (!topangaBox.Contains(new Vector2(x, z)) && (x > -740 || x < -1710 || z > 2230 || z < 380)) return h; foreach (var f in fits) h = f.On(x, z, h); return h; }
+        static float LieOfHills(float x, float z, float h) { if (!topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z)) && (x > -740 || x < -1710 || z > 2230 || z < 380)) return h; foreach (var f in fits) h = f.On(x, z, h); return h; }
         /// A road climbs evenly between the heights it has to reach (metres over the sea).
         static void Even(Road r, params (float x, float y, float z)[] a)
         {
@@ -70,23 +77,27 @@ namespace PocketPet
         {
             (-1402.1f, 2073.7f, -1369.1f, 2098.1f, 29.2f, 1, 0, false), (-1402.0f, 2042.3f, -1369.0f, 2066.7f, 33.1f, 1, 0, true), (-1540.2f, 1971.2f, -1507.2f, 1995.6f, 47.0f, -1, 0, false), (-1387.0f, 1829.4f, -1354.0f, 1853.8f, 61.2f, 1, 0, false), (-1387.4f, 1798.5f, -1354.4f, 1822.9f, 64.1f, 1, 0, false), (-1506.8f, 1531.5f, -1473.8f, 1555.9f, 81.0f, -1, 0, true), (-1372.9f, 1031.2f, -1339.9f, 1055.6f, 27.9f, 1, 0, false), (-1372.8f, 1000.5f, -1339.8f, 1024.9f, 32.0f, 1, 0, false), (-1497.0f, 941.2f, -1464.0f, 965.6f, 43.9f, -1, 0, false), (-1386.2f, 859.6f, -1353.2f, 884.0f, 48.5f, 1, 0, true), (-1455.8f, 759.5f, -1431.4f, 792.5f, 44.6f, 0, -1, false), (-1621.5f, 769.5f, -1597.1f, 802.5f, 6.0f, 0, -1, false), (-1641.2f, 817.8f, -1616.8f, 850.8f, 3.3f, 0, 1, false), (-1151.9f, 1945.3f, -1127.5f, 1978.3f, 3.0f, 0, 1, false), (-1638.6f, 1797.5f, -1614.2f, 1830.5f, 4.0f, 0, 1, false), (-1150.8f, 1699.4f, -1126.4f, 1732.4f, 4.0f, 0, 1, false), (-1370.2f, 1677.2f, -1345.8f, 1710.2f, 57.2f, 0, 1, false), (-1151.7f, 1242.7f, -1127.3f, 1275.7f, 3.4f, 0, -1, false), (-1356.0f, 1232.6f, -1331.6f, 1265.6f, 43.5f, 0, -1, false), (-1360.0f, 1282.3f, -1335.6f, 1315.3f, 44.1f, 0, 1, false),
         };
-        static void PlanShelves() { Shelves.Clear(); foreach (var q in shelfAt) Shelves.Add(new Shelf { R = Rect.MinMaxRect(q.x0, q.z0, q.x1, q.z1), Y = TownY + q.y, Out = new Vector2(q.ox, q.oz), View = q.view, N = Shelves.Count }); foreach (var (n, x0, z0, x1, z1, y) in CanyonPlaces) Shelves.Add(new Shelf { R = Rect.MinMaxRect(x0, z0, x1, z1), Y = y, Place = n, N = Shelves.Count }); foreach (var q in topangaAt) Shelves.Add(new Shelf { R = Rect.MinMaxRect(q.x0, q.z0, q.x1, q.z1), Y = TownY + q.y, Out = new Vector2(q.ox, q.oz), View = q.view, N = Shelves.Count }); }
+        static void PlanShelves() { Shelves.Clear(); foreach (var q in shelfAt) Shelves.Add(new Shelf { R = Rect.MinMaxRect(q.x0, q.z0, q.x1, q.z1), Y = TownY + q.y, Out = new Vector2(q.ox, q.oz), View = q.view, N = Shelves.Count }); foreach (var (n, x0, z0, x1, z1, y) in CanyonPlaces) Shelves.Add(new Shelf { R = Rect.MinMaxRect(x0, z0, x1, z1), Y = y, Place = n, N = Shelves.Count }); foreach (var q in topangaAt) Shelves.Add(new Shelf { R = Rect.MinMaxRect(q.x0, q.z0, q.x1, q.z1), Y = TownY + q.y, Out = new Vector2(q.ox, q.oz), View = q.view, N = Shelves.Count }); foreach (var q in highwayAt) Shelves.Add(new Shelf { R = Rect.MinMaxRect(q.x0, q.z0, q.x1, q.z1), Y = TownY + q.y, Out = new Vector2(q.ox, q.oz), View = q.view, N = Shelves.Count }); }
 
+        static void HillHome(Shelf s)
+        {
+            if (s.View || s.Place != null) return; var at = new Vector2(s.R.center.x, s.R.center.y) - s.Out * 16.5f + s.Out * 5; Homes.Add(new Home { At = new Vector3(at.x, s.Y, at.y), Turn = Mathf.Atan2(-s.Out.x, -s.Out.y) * Mathf.Rad2Deg, Gap = 5, N = s.N * 5 + 3, Hill = true });
+        }
         static void PlanHillHomes()
         {
-            foreach (var s in Shelves) { if (s.View || s.Place != null) continue; var at = new Vector2(s.R.center.x, s.R.center.y) - s.Out * 16.5f + s.Out * 5; Homes.Add(new Home { At = new Vector3(at.x, s.Y, at.y), Turn = Mathf.Atan2(-s.Out.x, -s.Out.y) * Mathf.Rad2Deg, Gap = 5, N = s.N * 5 + 3, Hill = true }); }
+            foreach (var s in Shelves) if (!OnHighway(s)) HillHome(s);
         }
         /// The land on and round a level place.
         static float OnShelf(float x, float z, float h)
         {
-            if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z))) return h;
+            if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return h;
             foreach (var s in Shelves)
             {
                 var r = s.R; float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); if (dx > 60 || dz > 60) continue; float e = Mathf.Sqrt(dx * dx + dz * dz); if (e < 60) h = Mathf.Clamp(h, s.Y - Mathf.Max(0, e - 1) * 0.85f, s.Y + Mathf.Max(0, e - 1) * 1.25f);
             }
             return h;
         }
-        public static bool AtShelf(float x, float z, float pad) { if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z))) return false; foreach (var s in Shelves) if (x > s.R.xMin - pad && x < s.R.xMax + pad && z > s.R.yMin - pad && z < s.R.yMax + pad) return true; return false; }
+        public static bool AtShelf(float x, float z, float pad) { if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return false; foreach (var s in Shelves) if (x > s.R.xMin - pad && x < s.R.xMax + pad && z > s.R.yMin - pad && z < s.R.yMax + pad) return true; return false; }
 
         // ---------- Where you can go ----------
 

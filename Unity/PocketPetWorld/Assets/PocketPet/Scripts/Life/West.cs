@@ -165,7 +165,7 @@ namespace PocketPet
             Fourth = Lay("4th St", 7, 3, 2, false, new Vector3(100, TownY, 292), new Vector3(-790, TownY, 292)); Fifth = Lay("5th St", 6, 3, 2, false, new Vector3(100, TownY, 370), new Vector3(-790, TownY, 370));
             foreach (var r in new[] { Second, Third, ThirdSouth, Fourth, Fifth }) r.Flat = true;
             for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, LincolnZ));
-            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanMarinaRoads(); PlanLaCells(); PlanGas();
+            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanMarinaRoads(); PlanHighway(); PlanLaCells(); PlanGas();
             foreach (var r in new[] { Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean, Topanga, MalibuCanyon, Tyler, Westward }) r.Verge = true;
             Canyon.Onto = Sunset.Onto = new[] { Pch }; Chautauqua.Onto = Ocean.Onto = new[] { Canyon }; Bluffs.Onto = new[] { Sunset };
             PlanHomes();
@@ -233,6 +233,8 @@ namespace PocketPet
             {
                 if (r == Pch || r.Flat || r.Lanes == 0 || r == Neilson && x < 252 && CutSide(x, z) < 34) continue;
                 float reach = r.Half + r.Walk + r.Bank; if (x < r.Box.xMin - reach || x > r.Box.xMax + reach || z < r.Box.yMin - reach || z > r.Box.yMax + reach) continue;
+                // Behind the spot where a road takes over from another one, that other one says how high the ground is.
+                if (r.Prev != null && r.Country) { Vector3 p0 = r.P[0], p1 = r.P[1]; if ((x - p0.x) * (p1.x - p0.x) + (z - p0.z) * (p1.z - p0.z) < 0 && (x - p0.x) * (x - p0.x) + (z - p0.z) * (z - p0.z) < 400) continue; }
                 float lat = r.Off(x, z, out float y, out _), edge = lat - r.Half - r.Walk - 0.4f;
                 if (edge <= 0) { h = r.Lie(x, z, y); on = true; continue; } if (on) continue; y = r.Lie(x, z, y);
                 // A flat strip beside the sidewalk, so no bank ever leans over it. Then steep cut banks above the road, a little less steep below it.

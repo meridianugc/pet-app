@@ -21,7 +21,7 @@ namespace PocketPet
 
         /// A road over the hills with land of its own made to fit it: from where to where along the coast, how wide the valley it lies in,
         /// how far to each side the land is cut to its shape.
-        public class HillRoad { public Road R; public float X0, X1, Wide, Cut, Z0 = -1e9f, Z1 = 1e9f; public bool Has(float x, float z) => x <= X0 && x >= X1 && z >= Z0 && z <= Z1; }
+        public class HillRoad { public Road R; public float X0, X1, Wide, Cut, Z0 = -1e9f, Z1 = 1e9f; public System.Func<float, float, bool> Only; public bool Has(float x, float z) => x <= X0 && x >= X1 && z >= Z0 && z <= Z1 && (Only == null || Only(x, z)); }
         public static readonly List<HillRoad> HillRoads = new List<HillRoad>();
         public static Road Newhall, Cahuenga, SunlandRoad, VerdugoRoad;
         static void Hill(Road r, float x0, float x1, float wide, float cut) { r.City = r.Country = true; HillRoads.Add(new HillRoad { R = r, X0 = x0, X1 = x1, Wide = wide, Cut = cut }); }

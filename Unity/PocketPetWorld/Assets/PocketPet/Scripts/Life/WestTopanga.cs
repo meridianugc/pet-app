@@ -27,16 +27,22 @@ namespace PocketPet
             fits.Add(new Fit(new[] { TopangaOn }, topangaBox, (x, z) => Mathf.Min((z - 66) * 0.5f, Mathf.Max(-2286 - x, 666 - z)), 260));
         }
 
+        /// From an old gate's posts to where the new fences begin, so nobody slips through between the two.
+        static void Posts(EdgeAdd add, Road r, Vector2 east, Vector2 west)
+        {
+            var p = r.At(2, out _); var d = r.Dir(2); d.y = 0; d.Normalize(); foreach (var (post, e) in new[] { (east, 1), (west, -1) }) { var q = new Vector2(p.x + d.z * e * (r.Half + 4), p.z - d.x * e * (r.Half + 4)); if ((q - post).magnitude > 12) q = new Vector2(p.x - d.z * e * (r.Half + 4), p.z + d.x * e * (r.Half + 4)); add(Rim.Fence, null, new[] { post, q }); }
+        }
+
         static void PlanTopangaEdges(EdgeAdd add, Vector2 east, Vector2 west)
         {
-            // From the old gate's posts to where the new fences begin, so nobody slips through between the two.
+            Posts(add, TopangaOn, east, west);
             var p = TopangaOn.At(2, out _); var d = TopangaOn.Dir(2); d.y = 0; d.Normalize(); foreach (var (post, e) in new[] { (east, 1), (west, -1) }) { var q = new Vector2(p.x + d.z * e * (TopangaOn.Half + 4), p.z - d.x * e * (TopangaOn.Half + 4)); if ((q - post).magnitude > 12) q = new Vector2(p.x - d.z * e * (TopangaOn.Half + 4), p.z + d.x * e * (TopangaOn.Half + 4)); add(Rim.Fence, null, new[] { post, q }); }
-            Rims(add, new[] { TopangaOn }, Shelves.FindAll(s => s.R.xMax < -2200), q => Mathf.Min(q.y - topangaFrom, Mathf.Max(-2284 - q.x, 677.5f - q.y)));
+            Rims(add, new[] { TopangaOn, MulHwy }, Shelves.FindAll(s => s.R.xMax < -2200), q => q.x < -4400 ? q.y - MulHwy.P[0].z - 0.2f : Mathf.Min(q.y - topangaFrom, Mathf.Max(-2284 - q.x, 677.5f - q.y)));
         }
         /// For the test that walks the edge: between the fences of the roads laid over the hills, or on a level place beside one.
         public static bool OnHillRoad(float x, float z)
         {
-            foreach (var r in new[] { Mulholland, Laurel, Coldwater, Glen, Entrada, SunsetOn, TopangaOn }) if (r.Near(x, z, r.Half + 6) && r.Off(x, z, out _, out _) < r.Half + 5.5f) return true;
+            foreach (var r in new[] { Mulholland, Laurel, Coldwater, Glen, Entrada, SunsetOn, TopangaOn, MulHwy }) if (r.Near(x, z, r.Half + 6) && r.Off(x, z, out _, out _) < r.Half + 5.5f) return true;
             return AtShelf(x, z, 1.5f);
         }
         static float topangaFrom => TopangaOn.P[0].z + 0.2f;
