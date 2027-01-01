@@ -62,10 +62,8 @@ ok    Dre is a dealer, for $15,000
 ok    tap "Let's go"
 ok    back on Crew
 ok    tap "Hire a runner"
-WRONG a finger reaches "Hire a runner", but it lands on Box in Page
-WRONG the reason shows over the page
+ok    the reason shows over the page
 ok    tap "Claim a block"
-WRONG a finger reaches "Claim a block", but it lands on Box in Page
 ok    a third block: the page closes and the line is on
 ok    tap "Runners"
 ok    tap "Palm Shores"
