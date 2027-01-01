@@ -1,0 +1,3 @@
+ALL PASS
+3496 kits, 15292 shapes the same bit for bit, 0 not
+
