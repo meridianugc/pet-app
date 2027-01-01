@@ -1,4 +1,4 @@
-Las Vegas built in 49.6 s, longest frame 1477 ms, 2.42 GB used, 761 MB reserved
+Las Vegas built in 61.7 s, longest frame 1895 ms, 2.33 GB used, 692 MB reserved
     24 of 24 doors, counters and map spots can be reached
     spot The fountains: 62,-30
     spot Belvedere Hotel: -58,-30
@@ -17,13 +17,13 @@ Las Vegas built in 49.6 s, longest frame 1477 ms, 2.42 GB used, 761 MB reserved
     spot Nelson ghost town: 606,-326
     spot The Little Chapel of Burning Love: -240,-58
     spot Las Vegas: 50,-1012
-ok    The Little Chapel of Burning Love: you can stand there (0.0)
+ok    The Little Chapel of Burning Love: you can stand there (0.0, level 0.0, aloft False)
 ok    roof 1: room at the edge (88 m)
 ok    you jumped
-FAIL  you came down somewhere you can stand ((-18498.90, 0.00, -48229.95), feet 0.0)
+ok    you came down somewhere you can stand ((-18441.23, 0.00, -48229.95), feet 0.0)
 ok    roof 2: room at the edge (62 m)
 ok    you jumped
-ok    you came down somewhere you can stand ((-18281.90, 0.00, -48246.00), feet 0.0)
+ok    you came down somewhere you can stand ((-18246.29, 0.00, -48246.00), feet 0.0)
 ok    the water show's on
 ok    the volcano goes off
 ok    the Orb has a face
@@ -43,9 +43,7 @@ ok    a way to ecards
 ok    a way to ewheel
 ok    a way to eslots
 ok    The day pool that goes on all night is open at 23.5
-ok    The day pool that goes on all night: 30 people after 30 s, 3 lights
+ok    The day pool that goes on all night: 30 people after 29 s, 3 lights
 ok    The day pool that goes on all night: you move to the beat
 ok    The day pool that goes on all night: nobody has grown (1.63 m to the head)
 ok    the party stays behind
-4.80 GB used, 1600 MB reserved at the end, worst street step 967 ms
-FAILED: 1
