@@ -110,6 +110,17 @@ namespace PocketPet
                     Check(name + ": " + kind + ", they know you again", recalls > 0 && seen == (kind == "angry" ? "March" : kind == "scared" ? "Avoid" : "Wave"), seen + (BrawlOf(m.Who) != null ? ", and a fight" : "")); foreach (var b in brawls.ToArray()) Release(b, Scared.Doing.Watch, 0); fistsOn = false; yield return Play(0.5f);
                 }
             }
+            {
+                // Shoved, and at that very moment switched off and on, or given a new movement: that bent people for good.
+                int tried = 0, straight = 0; string left = "";
+                foreach (var p in passers)
+                {
+                    var a = p.Look; if (tried >= 8 || a == null || a.Limp || a.Floored || !a.isActiveAndEnabled) continue; tried++; WoundPose.On(a).Jolt(a.transform.forward * (tried % 2 == 0 ? 1 : -1), 1.4f); yield return null; yield return new WaitForEndOfFrame();
+                    a.gameObject.SetActive(false); a.gameObject.SetActive(true); if (tried > 4) { WoundPose.On(a).Jolt(a.transform.right, 1.4f); yield return null; a.Play("Film"); a.Play("idle"); }
+                    yield return Play(1.6f); float t = BodyParts.Of(a).Tilt; if (t < 24) straight++; else left += " " + t.ToString("0");
+                }
+                Check("shoved at a bad moment they still stand straight", tried >= 4 && straight == tried, straight + " of " + tried + left);
+            }
             Check("nobody stays folded", bentOnes.Count == 0, string.Join(", ", bentOnes));
             Application.logMessageReceived -= hook; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL PASS" : bad + " FAILED");
         }

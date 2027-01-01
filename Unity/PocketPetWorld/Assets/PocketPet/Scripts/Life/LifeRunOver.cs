@@ -21,7 +21,7 @@ namespace PocketPet
             if ((runClock -= dt) <= 0)
             {
                 runClock = 0.25f; GatherStreet(t.position, 20 + speed); inWay.Clear();
-                foreach (var a in street) if (!inWay.Contains(a) && !townies.Exists(x => x.Is(a)) && !(StreetCrowd.PasserOf(a) is { } p && p.Pram != null)) inWay.Add(a);
+                foreach (var a in street) if (!inWay.Contains(a) && !townies.Exists(x => x.Is(a)) && !WithPram(a)) inWay.Add(a);
                 if (hitWhen.Count > 40) hitWhen.Clear();
             }
             // Where the car went since the last picture counts too, or a fast one would jump over people.
@@ -47,6 +47,9 @@ namespace PocketPet
                 if (f.Active) { Topple(f, BodyParts.Part.Chest, way, 130); } else StartCoroutine(ThrowSoon(f.Body, way, speed)); lastShotFrom = from; lastShotPower = power; car.Slow(0.93f); Knocked(f.Pos, speed);
             }
         }
+
+        /// Somebody with a stroller, or walking next to one: the car never touches them, at home or out west.
+        bool WithPram(Avatar a) => StreetCrowd.PasserOf(a) is { } p && (p.Pram != null || p.With.Exists(w => w.Pram != null)) || passers.Exists(q => q.Look == a && (q.Pram != null || q.Friend != null && q.Friend.Pram != null));
 
         void Knocked(Vector3 at, float speed) { Sfx("impactSoft_heavy_000", 0.7f); Sfx("body_fall", Mathf.Clamp01(speed / 14)); Rig.Knock(Mathf.Min(speed, 14) * 0.5f); Haptics.Hit(Mathf.Clamp01(speed / 18)); }
 
