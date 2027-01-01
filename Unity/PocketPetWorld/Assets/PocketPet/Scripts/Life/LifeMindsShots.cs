@@ -32,7 +32,7 @@ namespace PocketPet
                 foreach (var p in passers)
                 {
                     var a = p.Look; if (a == null || a.Limp || a.Floored || !a.Real || a.Asleep || Flat(a.transform.position - YouAt).magnitude > 25) continue;
-                    float tilt = BodyParts.Of(a).Tilt; bool ok = tilt < 27 || a.Current == "Dance" && tilt < 45 || BrawlOf(a) != null || GunPose.On(a).Crouch > 0.1f || a.TryGetComponent<WoundPose>(out var w) && !w.Idle; folded[a] = ok ? 0 : (folded.TryGetValue(a, out float had) ? had : 0) + dt;
+                    float tilt = BodyParts.Of(a).Tilt; bool ok = tilt < 27 || (a.Current == "Dance" || Acting.Of(a) is var mv && mv != null && (mv.Now == Acting.Doing.Dance || mv.Now == Acting.Doing.Sway)) && tilt < 45 || BrawlOf(a) != null || GunPose.On(a).Crouch > 0.1f || a.TryGetComponent<WoundPose>(out var w) && !w.Idle; folded[a] = ok ? 0 : (folded.TryGetValue(a, out float had) ? had : 0) + dt;
                     if (folded[a] > 1 && folded[a] - dt <= 1) bent = a; if (folded[a] > 1 && folded[a] - dt <= 1) bentOnes.Add(MindOf(a).High.ToString("0.0") + " high, wound " + a.TryGetComponent<WoundPose>(out _) + ", " + BodyParts.Of(a).Head.y.ToString("0.00") + " at " + a.transform.position.ToString("0.0") + ": " + a.Current + (Scared.On(a) ? " scared" : "") + (Acting.Of(a) is var x && x != null ? " " + x.Now : "") + " " + tilt.ToString("0"));
                     bool close = false; foreach (var q in passers) if (q != p && q.Look != null && q.Rest < 50 && p.Rest < 50 && !q.Look.Limp && Flat(q.Look.transform.position - a.transform.position).sqrMagnitude < 0.3f * 0.3f) close = true; looked += dt; if (close) inside += dt;
                 }
@@ -70,7 +70,7 @@ namespace PocketPet
                 List<Mind> Gather(int n, float from, float gap, bool coming)
                 {
                     foreach (var p in passers) if (p.Look != null) { Acting.Drop(p.Look, out _, out _); if (p.Look.TryGetComponent<Scared>(out var sc)) Destroy(sc); WoundPose.Off(p.Look); if (p.Look.TryGetComponent<PocketPet.Gesture>(out var g)) g.Clear(); } foreach (var b in brawls.ToArray()) Release(b, Scared.Doing.Watch, 0); fistsOn = false; bumps.Clear(); minds.Clear(); mindSayAt = chatAt = aidAt = 0; alarmAt = firedAt = -99; var l = new List<Mind>();
-                    for (int i = 0; i < passers.Count; i++) { var p = passers[i]; if (p.Look == null || p.Look.Limp) continue; bool used = l.Count < n; p.Walk = walk; p.S = used ? s0 + from + l.Count * gap : i * 0.6f; p.Aside = p.Want = p.Blocked = p.Through = 0; p.Back = coming; p.Rest = used ? 0 : 99; p.Side = i % 2 == 0 ? 1 : 0.2f; p.Y = mid.y + 0.4f; if (used) l.Add(MindOf(p.Look)); }
+                    for (int i = 0; i < passers.Count; i++) { var p = passers[i]; if (p.Look == null || p.Look.Limp || !p.Look.isActiveAndEnabled) continue; bool used = l.Count < n; p.Walk = walk; p.S = used ? s0 + from + l.Count * gap : i * 0.6f; p.Aside = p.Want = p.Blocked = p.Through = 0; p.Back = coming; p.Rest = used ? 0 : 99; p.Side = i % 2 == 0 ? 1 : 0.2f; p.Y = mid.y + 0.4f; if (used) l.Add(MindOf(p.Look)); }
                     roundClock = 0; cast = l; along = way; return l;
                 }
                 string Did(Mind m) => m.Who == null ? "gone" : m.Who.TryGetComponent<Scared>(out var s) ? s.Now.ToString() : Acting.Of(m.Who) is var a && a != null ? a.Now.ToString() : "";
@@ -131,7 +131,7 @@ namespace PocketPet
                 var face = Save.faces.FindLast(f => f.deed == "car"); foreach (var (kind, temper, nerve, like) in new[] { ("angry", 0.9f, 0.9f, -60f), ("scared", 0.2f, 0.2f, -60f), ("grateful", 0.5f, 0.5f, 60f) })
                 {
                     people = Gather(1, 8, 1, true); Look(mid, yaw); var m = people[0]; Recall(m.Who, face); m.Temper = temper; m.Nerve = nerve; m.Like = like; m.Deed = like > 0 ? "helped" : "car"; recalls = 0; kinds.Clear(); string seen = ""; fistsOn = false; yield return Play(3.2f, true, () => { var d = Did(m); if (d != "" && d != "Back" && seen == "") seen = d; }); if (kind == "angry") yield return Still(pic++ + "-" + name + "-remembers-you"); yield return Play(2.5f, true);
-                    Check(name + ": " + kind + ", they know you again", recalls > 0 && seen == (kind == "angry" ? "March" : kind == "scared" ? "Avoid" : "Wave"), seen + (BrawlOf(m.Who) != null ? ", and a fight" : "")); foreach (var b in brawls.ToArray()) Release(b, Scared.Doing.Watch, 0); fistsOn = false; yield return Play(0.5f);
+                    Check(name + ": " + kind + ", they know you again", recalls > 0 && seen == (kind == "angry" ? "March" : kind == "scared" ? "Avoid" : "Wave"), seen + (BrawlOf(m.Who) != null ? ", and a fight" : "") + (seen == "" ? recalls + " recalls, " + Flat(m.Who.transform.position - YouAt).magnitude.ToString("0.0") + " m off, taken " + Taken.On(m.Who) + ", cornered " + cornered.Exists(c => c.Who == m.Who) + ", on " + m.Who.isActiveAndEnabled + ", in the round " + round.Contains(m) + ", friend " + (passers.Find(p => p.Look == m.Who)?.Friend != null) + ", fight " + InFight + ", foes " + foes.Count + ", like " + m.Like.ToString("0") + ", face " + (face != null) : "")); foreach (var b in brawls.ToArray()) Release(b, Scared.Doing.Watch, 0); fistsOn = false; yield return Play(0.5f);
                 }
             }
             if (cities) { Check("Los Angeles makes more noise than Breckenridge", loud["los-angeles"] > loud["breckenridge"] * 1.4f, loud["los-angeles"].ToString("0") + "% and " + loud["breckenridge"].ToString("0") + "%"); Check("and Breckenridge stays calmer", calm["breckenridge"] > calm["los-angeles"] * 1.5f, calm["breckenridge"].ToString("0") + "% and " + calm["los-angeles"].ToString("0") + "%"); }
@@ -144,6 +144,13 @@ namespace PocketPet
                     a.gameObject.SetActive(false); a.gameObject.SetActive(true); if (tried > 4) { WoundPose.On(a).Jolt(a.transform.right, 1.4f); yield return null; a.Play("pickup"); a.Play("idle"); }
                     yield return Play(1.6f); float t = BodyParts.Of(a).Tilt; if (t < 24) straight++; else left += " " + t.ToString("0");
                 }
+                int danced = 0, up = 0; string bentBy = "";
+                foreach (var p in passers)
+                {
+                    var a = p.Look; if (danced >= 6 || a == null || a.Limp || a.Floored || !a.isActiveAndEnabled) continue; Acting.Drop(a, out _, out _); if (a.TryGetComponent<Scared>(out var sc)) Destroy(sc); yield return null; var s = Acting.Start(a, danced % 2 == 0 ? Acting.Doing.Dance : Acting.Doing.Yell, 9, You.transform); if (s == null) continue; danced++; yield return Play(0.6f + danced * 0.13f); yield return new WaitForEndOfFrame();
+                    a.gameObject.SetActive(false); a.gameObject.SetActive(true); yield return null; Acting.Drop(a, out _, out _); a.Play("idle"); yield return Play(1.6f); float t = BodyParts.Of(a).Tilt; if (t < 20) up++; else bentBy += " " + t.ToString("0");
+                }
+                Check("and so do dancers and shouters", danced >= 4 && up == danced, up + " of " + danced + bentBy);
                 Check("shoved at a bad moment they still stand straight", tried >= 4 && straight == tried, straight + " of " + tried + left);
             }
             Check("nobody stays folded", bentOnes.Count == 0, string.Join(", ", bentOnes));
