@@ -1,4 +1,4 @@
-Bucharest built in 138.8 s, longest frame 2730 ms, 2.47 GB used, 745 MB reserved
+Bucharest built in 121.3 s, longest frame 2698 ms, 2.41 GB used, 681 MB reserved
     48 of 48 doors, counters and map spots can be reached
     spot Union Square fountains: -144,-108
     spot Caru' cu Bere: -52,-68
@@ -50,29 +50,32 @@ ok    the red one's there
 ok    you're in it
 ok    the clock runs
 ok    up at the lake in 1:25.9
-FAIL  the boat's there
-FAIL  the fountains dance
+ok    the boat's there
+ok    aboard
+ok    ashore on the island
+ok    the fountains dance
 ok    2677-off-the-palace has a deck
-FAIL  there's room at the edge
-FAIL  you jumped
-ok    you came down somewhere you can stand ((16.60, 0.00, -3.50), feet 0.0)
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand ((-26890.97, 50.00, -34742.00), feet 0.0)
 ok    2678-off-the-hotel has a deck
-FAIL  there's room at the edge
-FAIL  you jumped
-ok    you came down somewhere you can stand ((16.60, 0.00, -3.50), feet 0.0)
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand ((-26371.30, 4.66, -34710.14), feet 0.0)
 ok    2679-off-the-press-house has a deck
-FAIL  there's room at the edge
-FAIL  you jumped
-ok    you came down somewhere you can stand ((16.60, 0.00, -3.50), feet 0.0)
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand ((-26407.50, 24.05, -33892.53), feet 0.0)
 ok    Lipscani, the corner is open at 23.5
-FAIL  Lipscani, the corner: 0 people after 60 s, 0 lights
-FAIL  Lipscani, the corner: you move to the beat (you at (16.60, 0.00, -3.50), floor (-26455.00, 0.05, -34616.00), still 0.0 s)
-FAIL  Lipscani, the corner: nobody has grown (0.00 m to the head)
+ok    Lipscani, the corner: 30 people after 30 s, 3 lights
+ok    Lipscani, the corner: you move to the beat
+ok    Lipscani, the corner: nobody has grown (1.64 m to the head)
 ok    Island of Roses is open at 23.5
-FAIL  Island of Roses: 0 people after 60 s, 0 lights
-FAIL  Island of Roses: you move to the beat (you at (16.60, 0.00, -3.50), floor (-26640.00, 0.05, -34034.00), still 0.0 s)
-FAIL  Island of Roses: nobody has grown (0.00 m to the head)
+ok    Island of Roses: 36 people after 36 s, 3 lights
+ok    Island of Roses: you move to the beat
+ok    Island of Roses: nobody has grown (1.64 m to the head)
 ok    Night under the palms is open at 23.5
-FAIL  Night under the palms: 0 people after 60 s, 0 lights
-FAIL  Night under the palms: you move to the beat (you at (16.60, 0.00, -3.50), floor (-25966.00, 0.05, -34420.00), still 0.0 s)
-FAIL  Night under the palms: nobody has grown (0.00 m to the head)
+ok    Night under the palms: 40 people after 40 s, 3 lights
+ok    Night under the palms: you move to the beat
+ok    Night under the palms: nobody has grown (1.63 m to the head)
+ok    the party stays behind
