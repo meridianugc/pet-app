@@ -60,7 +60,7 @@ namespace PocketPet
                 if (f.Y1 - f.Y0 < 0.3f && !f.Wet) continue;
                 // Giant merged meshes (highway decks, forests, terrain) cover everything by their box,
                 // so look at their actual upright faces instead.
-                if (f.R.width > 150 && f.R.height > 150 && !f.Wet && mesh.isReadable) { MarkUpright(mesh, m); continue; }
+                if (f.R.width > 150 && f.R.height > 150 && !f.Wet && KitLater.Readable(mesh)) { MarkUpright(mesh, m); continue; }
                 int i = feet.Count;
                 feet.Add(f);
                 int x0 = Mathf.FloorToInt(f.R.xMin / FootCell), x1 = Mathf.FloorToInt(f.R.xMax / FootCell);

@@ -65,7 +65,7 @@ namespace PocketPet
             if (OnlyShots == "fieldmem") { var own = new BizState { id = "eastgate", bought = Save.day, visit = Save.day, week = Save.day, prices = new int[Ceo.Def("eastgate").Items.Length], stars = 3.2f }; for (int i = 0; i < own.prices.Length; i++) own.prices[i] = 100; Save.empire.owned.Add(own); Save.fieldTier = 3; }
             awayFrom = Save.lastSeen; if (!Shooting) AskComeBack();
             if (!Shooting) StartCoroutine(AwayCheck(4f));
-            ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true;
+            ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true; KitLater.Check = OnlyShots == "kitsame";
             Town.GrowAhead();
             Launch.Did("your save");
             Home = Home.Build(transform);
@@ -89,11 +89,11 @@ namespace PocketPet
                 SetUpStreetSales, SetUpFlats, SetUpPolice, SetUpClub, SetUpLounge, SetUpCeo, SetUpDunes, SetUpPalm, SetUpPalmLife, SetUpPinecrest, SetUpCoop,
                 SetUpCottage, SetUpBowl, SetUpTowers, SetUpSniper, SetUpCooking, SetUpAirport, SetUpPhoneApps, SetUpStrip, SetUpSlide, SetUpCircuit, SetUpGarages, SetUpBasements,
                 SetUpLegends, SetUpAutoWorld, SetUpWeather, SetUpQuickCash, SetUpGlimmer, SetUpDesign, SetUpHarbor2, SetUpFun, SetUpAuto, SetUpField, SetUpMotoShop, SetUpScores, SetUpCrowd, SetUpStory, SetUpHigh);
-            CleanUpWorld();     // last: more gas stations, then clear out invisible walls
+            KitLater.All(); Launch.Did("the last kits"); CleanUpWorld();     // last: more gas stations, then clear out invisible walls
             Launch.Did("CleanUpWorld");
-            Town.Wild();        // trees and bushes on whatever land is still empty
+            KitLater.All(); Town.Wild();        // trees and bushes on whatever land is still empty
             Launch.Did("Wild");
-            Town.MountainPainted();
+            KitLater.All(); Town.MountainPainted();
             Town.Bundle();
             Launch.Did("Bundle");
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
@@ -1001,6 +1001,7 @@ namespace PocketPet
             if (OnlyShots == "sharp") { yield return SharpShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "closeshade") { yield return CloseShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "farshadows") { yield return FarShadowsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "kitsame") { File.WriteAllText(Path.Combine(folder, "kitsame-report.txt"), KitLater.Report()); yield return Snap("2798-kits-made-both-ways", 1f); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "comeback") { yield return ComeBackShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "halfcorners" || OnlyShots == "smallshadows") { yield return HalfCornersShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "onepass") { yield return OnePassShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
