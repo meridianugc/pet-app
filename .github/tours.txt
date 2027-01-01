@@ -1,5 +1,7 @@
 westhills
 westhillroads
+westpierstairs
 westclosed
-wallscanwest2
-# the hills and the canyon
+autoworldcars
+parked
+# trucks again, hills with the fixes, Topanga
