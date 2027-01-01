@@ -94,7 +94,7 @@ namespace PocketPet
                 var town = FarTownFor("homes" + Mathf.FloorToInt(h.At.x / 500), row); FarGrow(town, new Rect(c.x - 7, c.z - 6, 14, 12));
                 foreach (var (q, o) in new[] { (k, c), (town.Kit, c + Vector3.up * h.At.y) }) { q.Block(Pt(wall[s % 4], 0.2f), o, V(13, high, 11), 0, 0.5f, false); q.Block(Pt(tile[s % 3], 0.15f), o + Vector3.up * high, V(13.8f, 0.6f, 11.8f)); q.Box(FarPane, o + Vector3.up * 2.4f, V(9, 1.5f, 11.06f)); }
             }
-            foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }
+            { var hills = HillFar(holder); while (hills.MoveNext()) yield return null; } foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }
         }
 
         IEnumerator VillageBlockSteps(int b, int row)

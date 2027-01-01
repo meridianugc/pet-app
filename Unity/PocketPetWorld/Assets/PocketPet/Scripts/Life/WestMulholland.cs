@@ -95,9 +95,9 @@ namespace PocketPet
             {
                 var r = s.R; float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); if (dx > 60 || dz > 60) continue; float e = Mathf.Sqrt(dx * dx + dz * dz); if (e < 60) h = Mathf.Clamp(h, s.Y - Mathf.Max(0, e - 1) * 0.85f, s.Y + Mathf.Max(0, e - 1) * 1.25f);
             }
-            return h;
+            return UnderHung(x, z, h);
         }
-        public static bool AtShelf(float x, float z, float pad) { if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return false; foreach (var s in Shelves) if (x > s.R.xMin - pad && x < s.R.xMax + pad && z > s.R.yMin - pad && z < s.R.yMax + pad) return true; return false; }
+        public static bool AtShelf(float x, float z, float pad) { if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return false; foreach (var s in Shelves) if (x > s.R.xMin - pad && x < s.R.xMax + pad && z > s.R.yMin - pad && z < s.R.yMax + pad) return true; return HungNear(x, z, pad) != null; }
 
         // ---------- Where you can go ----------
 

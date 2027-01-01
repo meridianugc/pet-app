@@ -35,6 +35,20 @@ namespace PocketPet
             };
         }
 
+        /// The houses themselves: one of each kind on the slope from its gate and from over the view, some on level ground, the road at dusk. Tour "hillhouses", 3850 on.
+        static (string, float, bool, Vector3, Vector3, float)[] HillHouseViews()
+        {
+            var l = new List<(string, float, bool, Vector3, Vector3, float)>(); int n = 3850; string[] kind = { "glass", "rainbow", "spanish", "boxes", "beams" };
+            for (int q = 0; q < 5; q++)
+            {
+                West.HungHome h = null; int want = q; foreach (var o in West.Hung) if (o.Kind == want && o.Lift < 0.1f && (o.R == West.Mulholland || h == null)) { h = o; if (o.R == West.Mulholland && o.N > 6 + q * 2) break; } if (h == null) continue;
+                Vector3 At(float x, float y, float z) { var o = h.Out(x, z); return new Vector3(o.x, h.At.y + y, o.y); } l.Add(($"{n++}-{kind[q]}-street", 13, true, At(-11, 1.9f, h.Reach + 8), At(1.5f, 2.2f, -4), 70)); l.Add(($"{n++}-{kind[q]}-view", q == 0 || q == 4 ? 19.5f : 13, true, At(-24, 2.5f, -36), At(0, 0, -8), 62));
+            }
+            { var h = West.Hung.Find(o => o.Lift > 0.1f); if (h != null) { Vector3 At(float x, float y, float z) { var o = h.Out(x, z); return new Vector3(o.x, h.At.y + y, o.y); } l.Add(($"{n++}-over-its-garage", 13, true, At(-11, 1.9f, h.Reach + 8), At(1.5f, 3, -4), 70)); } }
+            for (int q = 0; q < 5; q++) foreach (var h in West.Homes) if (Town.HillKindOf(h) == q) { var t = Quaternion.Euler(0, h.Turn, 0); l.Add(($"{n++}-level-{kind[q]}", 13, true, h.At + t * new Vector3(-9, 2, 13.5f), h.At + t * new Vector3(1, 2, -4), 72)); break; }
+            foreach (var v in HillViews()) foreach (var w in new[] { "3721", "3722", "3724", "3726", "3728", "3730", "3731", "3735", "3738", "3740", "3764", "3765", "3766", "3769" }) if (v.Item1.StartsWith(w)) l.Add(v); return l.ToArray();
+        }
+
         static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn || r == West.MulHwy;
 
         IEnumerator HillRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
