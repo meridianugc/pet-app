@@ -20,7 +20,7 @@ namespace PocketPet
             void Check(string what, bool ok, string more = "") => note($"{(ok ? "PASS" : "FAIL")}  {what}{(more == "" ? "" : ": " + more)}");
             IEnumerator Wait(int n) { for (int i = 0; i < n; i++) yield return null; }
             var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
-            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; Save.garage = 2; Save.money = 0; Save.dirty = 0; note($"{HeldMB()} MB held to begin with");
+            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; Save.garage = 2; Save.money = 0; Save.dirty = 0; Stand(WestEstate.Homes[0].Stand, WestEstate.Homes[0].Face); note($"{HeldMB()} MB held to begin with");
             // Three turns each: "westhomes", "westhomes2" and "westhomes3" (the Valley), the businesses the same way.
             int Turn = OnlyShots.EndsWith("2") ? 2 : OnlyShots.EndsWith("3") ? 3 : 1; int Part(int i, int a, int b) => i < a ? 1 : i < b ? 2 : 3;
             foreach (var key in new[] { "west1" }) Check("homes in the list", Homes.Count(h => h.Kind == "west") == WestEstate.Homes.Length + 1 && Save.westHomes.Length == WestEstate.Homes.Length + 1); foreach (var p in EveryPlace) if (p.Land == "west" && !DoorOf(p, out _, out _)) Check("a door for " + p.Key, false);

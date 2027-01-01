@@ -244,7 +244,7 @@ namespace PocketPet
         {
             Dictionary<string, string> paint = null; if (lot.Paint != null && lot.Paint.Length > 0) { paint = new Dictionary<string, string>(); for (int i = 0; i + 1 < lot.Paint.Length; i += 2) paint[lot.Paint[i]] = lot.Paint[i + 1]; }
             var h = Malibu(lot.Model + "-" + kind, root, at, yaw, lot.Flip, paint); if (h == null) return; var (half, top) = HouseSize[lot.Model];
-            var far = Deep(h.transform, "Far"); if (far != null) { far.SetParent(root, true); parcel?.Swaps.Add((h, far.gameObject, at, 105)); }
+            var far = Deep(h.transform, "Far"); if (far != null) { far.SetParent(root, true); if (parcel != null) { /* only one of the two at a time, also when you turn up right in front of it */ far.gameObject.SetActive(false); parcel.Swaps.Add((h, far.gameObject, at, 105)); } }
             if (kind == "beach") Slats(root, at, half, BeachDeck[lot.Model].deck);
             float z0 = yaw < 90 ? at.z - 25.5f : at.z - 0.2f, z1 = yaw < 90 ? at.z + 0.2f : at.z + 25.5f;
             // Some are shallower than their lot: what stops you ends where the house does.

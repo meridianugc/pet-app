@@ -60,7 +60,7 @@ namespace PocketPet
                 if (ParcelRegion(p) != region || p.Name.StartsWith("LA far") || wallsOnly != null && !p.Name.StartsWith(wallsOnly)) continue; if (++done % 150 == 0) yield return snap($"1796-walls-{done / 150:00}", 1);
                 if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); if (p.Solids.Count == 0) { Town.ParcelDown(p); continue; }
                 var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.Lo < -20 || p.Name.StartsWith("Ski ") || p.Name == "Boreas Pass" ? Abroad.H(x, z) : p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
-                void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + 0.3f || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
+                void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + (p.Name.StartsWith("Garage court") ? 0.19f : 0.3f) || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
                 void Read(Transform under)
                 {
                 foreach (var r in under.GetComponentsInChildren<Renderer>(true))
@@ -71,7 +71,7 @@ namespace PocketPet
                 }
                 }
                 // Pumps, signs and the small things of shops and stands only go up when you're near: put them all out for the look.
-                Read(p.Root); { var cars = ParkedCars.StandAll(p.Root); Read(cars); Destroy(cars.gameObject); } if (p.Name.StartsWith("Gas ")) for (var e = Town.GasEach(p.Root, Read, _ => { }); e.MoveNext();) { } else if (p.Name.StartsWith("Pier")) for (var e = Town.FrontsNear(p.Box, Read, _ => { }); e.MoveNext();) { }
+                Read(p.Root); { var cars = ParkedCars.StandAll(p.Root); Read(cars); Destroy(cars.gameObject); } if (p.Name.StartsWith("Gas ")) for (var e = Town.GasEach(p.Root, Read, _ => { }); e.MoveNext();) { } else if (p.Name.StartsWith("Pier") || p.Name.StartsWith("Garage court")) for (var e = Town.FrontsNear(p.Box, Read, _ => { }); e.MoveNext();) { }
                 foreach (var local in p.Solids)
                 {
                     if (local.width < 1 && local.height < 1) continue; all++; var r = p.W(local); float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
