@@ -1,0 +1,49 @@
+prague: AUTOSALON VLTAVA, 13 of 13 cars out: Octavia 1.5 TSI, Golf R, Duster 4x4, RS 6 Avant, M3 Competition xDrive, Beetle 1967, V60 Polestar Engineered, Yaris Hybrid, Ioniq 5 N, Stinger GT, John Cooper Works, 208 GT, S 580 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+budapest: DUNA AUTÓHÁZ, 13 of 13 cars out: Octavia 1.5 TSI, Duster 4x4, Golf R, Yaris Hybrid, S 580, RS 6 Avant, Stinger GT, M3 E46 2004, 208 GT, Hilux Invincible, Jimny, Clio, Beetle 1967 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+warsaw: SALON WISŁA, 13 of 13 cars out: Octavia 1.5 TSI, Yaris Hybrid, Golf R, Duster 4x4, M3 E46 2004, V60 Polestar Engineered, RS 6 Avant, Stinger GT, Hilux Invincible, Nuova 500 1968, Clio, S 580, Defender 110 P400 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+krakow: AUTO WAWEL, 13 of 13 cars out: Octavia 1.5 TSI, Yaris Hybrid, Golf R, Duster 4x4, M3 E46 2004, V60 Polestar Engineered, RS 6 Avant, Stinger GT, Hilux Invincible, Nuova 500 1968, Clio, S 580, Defender 110 P400 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+newyork: MANHATTAN MOTOR CARS, 15 of 15 cars out: Escalade-V, Model 3 Performance, Model Y Long Range, M3 Competition xDrive, 300 SRT8, Grand Wagoneer, Tahoe RST, Charger SRT Hellcat, Corvette Sting Ray 1963, S 580, Wrangler Rubicon 392, Model S Plaid, Chevelle SS 454, Range Rover P530, Corvette Z06 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Navigator PASS
+  test drive PASS, you stand at (0.93, 0.00, 4.40)
+  bought Escalade-V PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+vegas: HIGH ROLLER MOTORS, 15 of 15 cars out: Corvette Z06, Aventador SVJ, Huracan EVO, Hummer EV Pickup, Escalade-V, Challenger SRT Demon 170, Ghost, Corvette Sting Ray 1963, F-150 Raptor R, Cybertruck Cyberbeast, 300 SRT8, Firebird Trans Am 1977, Model S Plaid, Wrangler Rubicon 392, Charger SRT Hellcat PASS
+  on foot from the street to the desk and every car PASS
+  next one: Aventador SVJ PASS
+  test drive PASS, you stand at (0.93, 0.00, 4.40)
+  bought Corvette Z06 PASS at (0.00, 0.00, 4.40)
+  drove 10.7 m off the lot PASS
+dubai: FALCON MOTORS, 15 of 15 cars out: Land Cruiser 300 GR Sport, G 63, Armada PRO-4X, Ghost, Urus Performante, Aventador SVJ, G 63 4x4 Squared, Chiron, LX 600, Range Rover P530, Continental GT Speed, Escalade-V, LaFerrari, Jesko, Hilux Invincible PASS
+  on foot from the street to the desk and every car PASS
+  next one: G 63 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Land Cruiser 300 GR Sport PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+barcelona: AUTOMÒBILS DIAGONAL, 14 of 14 cars out: Leon FR, Golf R, 500 Abarth, Clio, 208 GT, Octavia 1.5 TSI, Duster 4x4, Yaris Hybrid, M3 Competition xDrive, John Cooper Works, Defender 110 P400, Beetle 1967, Sandero Stepway, 2CV6 Charleston PASS
+  on foot from the street to the desk and every car PASS
+  next one: Golf R PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Leon FR PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+done
