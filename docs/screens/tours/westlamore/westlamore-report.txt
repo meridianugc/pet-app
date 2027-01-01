@@ -1,90 +1,82 @@
-land and horizon: 9.1 s, 2298 MB held
-3580-bowl-gate: draws 2504, triangles 2226537, 2676 MB held, 481 pieces up (9.1 s)
-3581-bowl-stage: draws 1778, triangles 2000464, 2535 MB held, 506 pieces up (0.2 s)
-3582-bowl-above: draws 3818, triangles 3250060, 2605 MB held, 519 pieces up (0.1 s)
-      / The West's land: 34 shapes, 105 draws, 259k triangles
-     City shops / Wall parts: 23 shapes, -48 draws, 244k triangles
-     LA block / LA block: 338 shapes, 243 draws, 67k triangles
-      / Parked cars: 58 shapes, 81 draws, 251k triangles
-      / Bowl: 38 shapes, 90 draws, 378k triangles
-      / Hills: 6 shapes, 53 draws, 174k triangles
-      / Ballpark: 11 shapes, 64 draws, 77k triangles
-     LA block / Wall parts: 30 shapes, 29 draws, -48k triangles
-     LA far - / LA far: 135 shapes, 220 draws, 96k triangles
-      / bl-taxi: 18 shapes, 205 draws, 76k triangles
-      / Dome life: 10 shapes, 91 draws, 68k triangles
-     LA block / Post: 292 shapes, 429 draws, 75k triangles
-     City to the horizon / City to the horizon: 1 shapes, 70 draws, 35k triangles
-      / Near grass: 9 shapes, 84 draws, 48k triangles
-     all the shadows: 1337 draws, 1062k triangles
-     every tree by itself: 1136 more draws, 302k more triangles
-     all the trees together: 139 draws, 349k triangles
-3583-bowl-night: draws 3152, triangles 2763314, 2623 MB held, 519 pieces up (0.0 s)
-3584-market: draws 3733, triangles 3237822, 2692 MB held, 610 pieces up (5.6 s)
-     City shops / Wall parts: 102 shapes, 160 draws, 748k triangles
-      / The West's land: 62 shapes, 672 draws, 355k triangles
-     LA far wide - / LA far: 87 shapes, 35 draws, 127k triangles
-     LA block / Wall parts: 127 shapes, 168 draws, 256k triangles
-     LA block / LA block: 318 shapes, 358 draws, 232k triangles
-      / Parked cars: 31 shapes, -116 draws, -58k triangles
-      / Hills: 6 shapes, 25 draws, 138k triangles
-      / Ballpark: 15 shapes, 34 draws, 30k triangles
-      / Near grass: 41 shapes, 60 draws, 78k triangles
-      / Grown: 54 shapes, 73 draws, 33k triangles
-     Texas / The West's land: 14 shapes, -47 draws, -205k triangles
-     LA far - / LA far: 98 shapes, -38 draws, -194k triangles
-      / Far grass: 7 shapes, -181 draws, -230k triangles
-     LA block / Post: 205 shapes, 233 draws, -19k triangles
-     all the shadows: 663 draws, 785k triangles
-     every tree by itself: 1004 more draws, 341k more triangles
-     all the trees together: 91 draws, 221k triangles
-3585-market-aisle: draws 2985, triangles 3097739, 2718 MB held, 618 pieces up (0.9 s)
-     City shops / Wall parts: 104 shapes, 162 draws, 947k triangles
-      / The West's land: 59 shapes, 439 draws, 369k triangles
-     LA block / Wall parts: 161 shapes, 173 draws, 184k triangles
-     LA block / LA block: 283 shapes, 241 draws, 109k triangles
-     LA far wide - / LA far: 48 shapes, 66 draws, 143k triangles
-      / Hills: 6 shapes, 23 draws, 141k triangles
-      / Ballpark: 15 shapes, 30 draws, 48k triangles
-     LA far wide / LA far: 25 shapes, 40 draws, 94k triangles
-      / Parked cars: 30 shapes, -81 draws, -10k triangles
-      / Near grass: 38 shapes, -227 draws, -72k triangles
-     LA block / Room: 37 shapes, 29 draws, 25k triangles
-     Texas / The West's land: 14 shapes, 152 draws, 40k triangles
-     LA far - / LA far: 131 shapes, 146 draws, 34k triangles
-     City to the horizon / City to the horizon: 1 shapes, 16 draws, 24k triangles
-     all the shadows: 448 draws, 814k triangles
-     every tree by itself: 697 more draws, 184k more triangles
-     all the trees together: 15 draws, 13k triangles
-3586-mosaic-towers: draws 2646, triangles 1955614, 2628 MB held, 516 pieces up (3.9 s)
-3587-big-donut: draws 3558, triangles 2149832, 2567 MB held, 519 pieces up (5.1 s)
-3588-chinatown-gate: draws 2023, triangles 2010472, 2697 MB held, 377 pieces up (7.1 s)
-3589-chinatown-plaza: draws 1752, triangles 1949802, 2721 MB held, 381 pieces up (0.2 s)
-3590-chinatown-night: draws 1848, triangles 2003087, 2711 MB held, 381 pieces up (0.0 s)
-3591-olvera: draws 1629, triangles 1782572, 2692 MB held, 391 pieces up (0.3 s)
-3592-olvera-plaza: draws 1988, triangles 1994760, 2773 MB held, 397 pieces up (1.1 s)
-3593-angels-flight: draws 3143, triangles 2413821, 2832 MB held, 446 pieces up (2.4 s)
-3594-central-market: draws 2966, triangles 2321064, 2840 MB held, 447 pieces up (0.1 s)
-3595-market-night: draws 4258, triangles 2939665, 2815 MB held, 447 pieces up (0.0 s)
-      / The West's land: 60 shapes, 610 draws, 330k triangles
-     LA block / LA block: 302 shapes, 391 draws, 364k triangles
-     LA block / Post: 248 shapes, 327 draws, 76k triangles
-     LA block / Front: 235 shapes, 286 draws, 87k triangles
-     LA block / Wall parts: 220 shapes, 274 draws, 326k triangles
-     Texas / The West's land: 16 shapes, 219 draws, 117k triangles
-     LA block / Glare: 128 shapes, 209 draws, 68k triangles
-     LA block / Bulb: 122 shapes, 190 draws, 47k triangles
-     LA block / palm: 34 shapes, 211 draws, 113k triangles
-      / Parked cars: 90 shapes, 140 draws, 235k triangles
-      / Casual: 11 shapes, 163 draws, 109k triangles
-     LA block / Grown: 57 shapes, 90 draws, 136k triangles
-      / Grown: 52 shapes, 64 draws, 101k triangles
-     LA far wide - / LA far: 47 shapes, 60 draws, 322k triangles
-     all the shadows: 943 draws, 684k triangles
-     every tree by itself: 638 more draws, 19k more triangles
-     all the trees together: 422 draws, 477k triangles
-3596-ballpark-above: draws 3315, triangles 2559623, 2679 MB held, 546 pieces up (3.3 s)
-3597-ballpark-plate: draws 3273, triangles 2413689, 2802 MB held, 580 pieces up (2.1 s)
-3598-chateau: draws 2840, triangles 2699097, 2858 MB held, 626 pieces up (4.6 s)
-3599-strip-above: draws 3845, triangles 2789888, 2902 MB held, 663 pieces up (0.9 s)
+land and horizon: 10.2 s, 2310 MB held
+3580-bowl-gate: draws 2418, triangles 1985821, 2718 MB held, 481 pieces up (6.9 s)
+3581-bowl-stage: draws 1832, triangles 2018164, 2534 MB held, 506 pieces up (0.2 s)
+3582-bowl-above: draws 3730, triangles 3079577, 2607 MB held, 519 pieces up (0.1 s)
+     City shops / Wall parts: 23 shapes, 18 draws, 260k triangles
+         biggest:  Chart 0.15 30k at -1211,2430  Chart 0.15 30k at -1221,2432  Chart 0.15 30k at -1231,2436  Leaf#5B8B45 30k at -1231,2436  Leaf#5B8B45 23k at -1211,2430  Leaf#5B8B45 21k at -1221,2432
+     LA block / LA block: 338 shapes, 379 draws, 278k triangles
+         biggest:  Chart 0.38 8k at -1114,2711  Chart 0.38 7k at -1115,2570  Chart 0.38 6k at -1237,2290  Chart 0.38 6k at -1236,2711  Chart 0.15 5k at -986,2290  Chart 0.15 4k at -1114,2702
+      / Parked cars: 58 shapes, -14 draws, 34k triangles
+         biggest:  Parked cars joined 23k at -1116,2577  Parked cars joined 17k at -1116,2728  Parked cars joined 16k at -978,2421  Parked cars joined 14k at -978,2264  Parked cars joined 12k at -1115,2325  Parked cars joined 11k at -977,2325
+      / Bowl: 38 shapes, 54 draws, 354k triangles
+      / The West's land: 34 shapes, 141 draws, 195k triangles
+      / Hills: 6 shapes, -38 draws, 118k triangles
+      / Ballpark: 11 shapes, -22 draws, 27k triangles
+     LA block / Wall parts: 30 shapes, -60 draws, -99k triangles
+     LA far - / LA far: 135 shapes, 105 draws, 31k triangles
+      / bl-wagon-lo: 18 shapes, -6 draws, -28k triangles
+      / Dome life: 10 shapes, -117 draws, -29k triangles
+     LA block / Post: 292 shapes, 194 draws, -30k triangles
+     City to the horizon / City to the horizon: 1 shapes, -154 draws, -36k triangles
+      / Near grass: 9 shapes, -154 draws, -58k triangles
+     all the shadows: 1175 draws, 974k triangles
+     every tree by itself: 1532 more draws, 549k more triangles
+     all the trees together: -212 draws, 102k triangles
+3583-bowl-night: draws 2506, triangles 2277185, 2537 MB held, 519 pieces up (0.0 s)
+3584-market: draws 3939, triangles 3269333, 2707 MB held, 610 pieces up (4.4 s)
+     City shops / Wall parts: 102 shapes, 147 draws, 742k triangles
+         biggest:  Chart 0.15 29k at -745,2295  Leaf#4E7A3C 21k at -745,2299  Chart 0.15 20k at -687,2312  Chart 0.15 20k at -677,2309  Chart 0.38 20k at -732,2266  Chart 0.38 20k at -732,2298
+      / The West's land: 62 shapes, 595 draws, 297k triangles
+         biggest:  Coast -8840 11k at -8450,1422  Coast -8060 11k at -7670,1422  Coast -7280 11k at -6890,1422  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 7k at -1550,1729
+     LA far wide - / LA far: 87 shapes, -17 draws, 109k triangles
+         biggest:  Chart 0.15 29k at -1977,4651  Chart 0.15 29k at -455,4652  Chart 0.15 29k at -462,5447  Chart 0.15 29k at -3777,1320  Chart 0.15 26k at -1261,5451  Chart 0.15 25k at -3776,2056
+     LA block / Wall parts: 127 shapes, 145 draws, 246k triangles
+     LA block / LA block: 318 shapes, 329 draws, 219k triangles
+      / Parked cars: 31 shapes, 20 draws, 139k triangles
+      / Hills: 6 shapes, -53 draws, 130k triangles
+      / Ballpark: 15 shapes, -167 draws, -94k triangles
+      / Near grass: 41 shapes, -53 draws, 93k triangles
+      / Grown: 54 shapes, -46 draws, 42k triangles
+     Texas / The West's land: 14 shapes, 34 draws, 24k triangles
+     LA far - / LA far: 98 shapes, 6 draws, 10k triangles
+      / bl-hatch-lo: 9 shapes, -1 draws, -2k triangles
+      / Far grass: 7 shapes, -65 draws, 30k triangles
+     all the shadows: 785 draws, 878k triangles
+     every tree by itself: 848 more draws, 184k more triangles
+     all the trees together: 169 draws, 290k triangles
+3585-market-aisle: draws 3045, triangles 3101203, 2758 MB held, 618 pieces up (0.5 s)
+     City shops / Wall parts: 104 shapes, 286 draws, 1071k triangles
+         biggest:  Chart 0.15 29k at -745,2295  Leaf#4E7A3C 21k at -745,2299  Chart 0.15 20k at -677,2309  Chart 0.15 20k at -687,2312  Chart 0.38 20k at -762,2290  Chart 0.38 20k at -747,2286
+      / The West's land: 59 shapes, 463 draws, 392k triangles
+         biggest:  Coast 1825 11k at 2188,1775  Coast 1100 11k at 1463,1775  Coast 2550 11k at 2913,1775  Coast -900 9k at -850,1774  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704
+     LA block / LA block: 258 shapes, 389 draws, 329k triangles
+         biggest:  Chart 0.38 7k at -854,2431  Chart 0.38 7k at -467,2431  Chart 0.38 6k at -595,2431  Chart 0.38 6k at -595,2290  Chart 0.38 5k at -854,2290  Chart glow 5k at -854,2435
+     LA block / Wall parts: 120 shapes, 295 draws, 335k triangles
+     LA far wide - / LA far: 48 shapes, 85 draws, 175k triangles
+      / Hills: 6 shapes, 164 draws, 302k triangles
+      / Ballpark: 15 shapes, 173 draws, 208k triangles
+     LA far wide / LA far: 25 shapes, -98 draws, 81k triangles
+      / Parked cars: 30 shapes, 188 draws, 265k triangles
+      / Near grass: 38 shapes, 59 draws, 120k triangles
+     Texas / The West's land: 14 shapes, 169 draws, 53k triangles
+      / bl-van: 18 shapes, -47 draws, 0k triangles
+     LA far - / LA far: 131 shapes, 289 draws, 199k triangles
+     LA block / Room: 14 shapes, 172 draws, 190k triangles
+     all the shadows: 449 draws, 817k triangles
+     every tree by itself: 600 more draws, 77k more triangles
+     all the trees together: 167 draws, 298k triangles
+3586-mosaic-towers: draws 2525, triangles 1815058, 2562 MB held, 516 pieces up (3.1 s)
+3587-big-donut: draws 3475, triangles 2089234, 2616 MB held, 519 pieces up (3.8 s)
+3588-chinatown-gate: draws 1893, triangles 1907097, 2733 MB held, 377 pieces up (5.3 s)
+3589-chinatown-plaza: draws 1573, triangles 1866013, 2715 MB held, 381 pieces up (0.1 s)
+3590-chinatown-night: draws 1716, triangles 1852146, 2712 MB held, 381 pieces up (0.0 s)
+3591-olvera: draws 1455, triangles 1725253, 2734 MB held, 391 pieces up (0.3 s)
+3592-olvera-plaza: draws 2105, triangles 1926140, 2779 MB held, 397 pieces up (0.7 s)
+3593-angels-flight: draws 3082, triangles 2272794, 2774 MB held, 446 pieces up (1.8 s)
+3594-central-market: draws 2956, triangles 2158815, 2712 MB held, 447 pieces up (0.0 s)
+3595-market-night: draws 3679, triangles 2562772, 2757 MB held, 447 pieces up (0.0 s)
+3596-ballpark-above: draws 3205, triangles 2451488, 2765 MB held, 546 pieces up (2.6 s)
+3597-ballpark-plate: draws 3414, triangles 2377028, 2789 MB held, 580 pieces up (1.6 s)
+3598-chateau: draws 2938, triangles 2781680, 2784 MB held, 626 pieces up (3.5 s)
+3599-strip-above: draws 3990, triangles 2688222, 2790 MB held, 663 pieces up (0.6 s)
 no errors
