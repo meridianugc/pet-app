@@ -46,7 +46,7 @@ namespace PocketPet
                     Pads.Add((Rect.MinMaxRect(e > 0 ? at.x - 2.5f : at.x - 28, z - 11, e > 0 ? at.x + 28 : at.x + 2.5f, z + 11), m.y));
                 }
             foreach (var m in Mouth) Pads.Add((m.Pad, m.Y));      // the shops at the canyon's mouth
-            PlanVillageHomes(); PlanDumeHomes(); PlanLaHomes(); PlanHillHomes(); PlanEdges();
+            PlanVillageHomes(); PlanDumeHomes(); PlanLaHomes(); PlanHillHomes(); PlanMarinaHomes(); PlanEdges();
         }
 
         static void PlanEdges()
@@ -61,7 +61,7 @@ namespace PocketPet
             Add(Rim.Fence, null, Arc(112, -45.6f, 0, new[] { V(478, 15.5f), V(199, 15) }, V(232, 103.9f))); Add(Rim.Fence, null, Arc(78, -90, 0, new[] { V(106, 17) }, V(198, 103.9f)));
             // The town: garden walls, and hoardings where its streets are still being built.
             const float End = InlandEnd + 1;
-            Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(106, 127)); Add(Rim.Wall, null, V(106, 78), V(112.2f, 78.8f)); PlanVeniceEdges(Add); Add(Rim.Works, "2ND ST CLOSED", V(106, 127), V(106, 149)); Add(Rim.Wall, null, V(106, 149), V(106, 203)); Add(Rim.Works, "3RD ST CLOSED", V(106, 203), V(106, 225)); Add(Rim.Wall, null, V(106, 225), V(106, 280)); Add(Rim.Works, "4TH ST CLOSED", V(106, 280), V(106, 304)); Add(Rim.Wall, null, V(106, 304), V(106, 359)); Add(Rim.Works, "5TH ST CLOSED", V(106, 359), V(106, 381)); Add(Rim.Wall, null, V(106, 381), V(106, End));
+            Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(112.2f, 78.8f)); PlanVeniceEdges(Add); PlanMarinaEdges(Add);
             PlanLaEdges(Add); PlanDesertEdges(Add); PlanValleyEdges(Add); PlanTexasEdges(Add); PlanMountainEdges(Add); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225));
             // The canyon and the Palisades: ranch fence behind the last gardens. From its last home on the road runs on between the hills (WestCanyon.cs).
             PlanCanyonEdges(Add, can0, can1, sun0, sun1);

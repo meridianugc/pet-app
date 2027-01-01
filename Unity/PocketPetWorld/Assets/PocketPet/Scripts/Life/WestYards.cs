@@ -14,8 +14,8 @@ namespace PocketPet
             {
                 var c = cell; var r = c.R; if (c.Name == "Beverly Hills golf course") for (int i = 0; i < 7; i++) { int h = i; var (a, b) = GolfHole(r, h); float x0 = Mathf.Min(a.x, b.x) - 30, x1 = Mathf.Max(a.x, b.x) + 30; Put("Golf hole " + h, x0, r.yMin, x1, r.yMax, 170, West.TownY, t => t.GolfLifeSteps(r, h)); }
                 if (West.InMountains(r.center.x, r.yMin) || c.Kind == West.Lot.Keep) continue;
-                if (c.Kind == West.Lot.Homes) { if (r.height < 82 || r.width < 40) continue; float x0 = r.xMin + (c.Busy ? 16 : 1), x1 = r.xMax - (c.Busy ? 16 : 1); int parts = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / 72)); for (int i = 0; i < parts; i++) { var part = Rect.MinMaxRect(Mathf.Lerp(x0, x1, i / (float)parts), r.yMin + 33, Mathf.Lerp(x0, x1, (i + 1f) / parts), r.yMax - 33); int n = c.N * 5 + i; Put("Back yards " + n, part.xMin, part.yMin, part.xMax, part.yMax, 190, West.TownY, t => t.BackYardSteps(part, n)); } }
-                else if (c.Kind == West.Lot.Flats) Put("Court life " + c.N, r.xMin, r.yMin, r.xMax, r.yMax, 150, West.TownY, t => t.CourtLifeSteps(c));
+                if (c.Kind == West.Lot.Homes) { if (r.height < 82 || r.width < 40) continue; float x0 = r.xMin + (c.Busy ? 16 : 1), x1 = r.xMax - (c.Busy ? 16 : 1); int parts = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / 72)); for (int i = 0; i < parts; i++) { var part = Rect.MinMaxRect(Mathf.Lerp(x0, x1, i / (float)parts), r.yMin + 33, Mathf.Lerp(x0, x1, (i + 1f) / parts), r.yMax - 33); int n = c.N * 5 + i; Put("Back yards " + n, part.xMin, part.yMin, part.xMax, part.yMax, 190, c.Y, t => t.BackYardSteps(part, n)).AllHigh(c.Y < 3); } }
+                else if (c.Kind == West.Lot.Flats) Put("Court life " + c.N, r.xMin, r.yMin, r.xMax, r.yMax, 150, c.Y, t => t.CourtLifeSteps(c)).AllHigh(c.Y < 3);
             }
         }
 

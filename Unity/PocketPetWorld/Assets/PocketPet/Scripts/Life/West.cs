@@ -165,7 +165,7 @@ namespace PocketPet
             Fourth = Lay("4th St", 7, 3, 2, false, new Vector3(100, TownY, 292), new Vector3(-790, TownY, 292)); Fifth = Lay("5th St", 6, 3, 2, false, new Vector3(100, TownY, 370), new Vector3(-790, TownY, 370));
             foreach (var r in new[] { Second, Third, ThirdSouth, Fourth, Fifth }) r.Flat = true;
             for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, LincolnZ));
-            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanLaCells(); PlanGas();
+            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanMarinaRoads(); PlanLaCells(); PlanGas();
             foreach (var r in new[] { Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean, Topanga, MalibuCanyon, Tyler, Westward }) r.Verge = true;
             Canyon.Onto = Sunset.Onto = new[] { Pch }; Chautauqua.Onto = Ocean.Onto = new[] { Canyon }; Bluffs.Onto = new[] { Sunset };
             PlanHomes();
@@ -209,7 +209,7 @@ namespace PocketPet
                 if (d > 1700) h += Smooth(1700, 3000, d) * (1 - north) * Smooth(900, -500, x) * hills * 0.8f;
             }
             if (x < -2100) foreach (var p in Pads0) { float w = PadIn(p, x, d); if (w > 0) h = Mathf.Lerp(h, p.At(d), w); }
-            return DzGround(x, z, VaGround(x, z, LaGround(x, z, h)));
+            return DzGround(x, z, VaGround(x, z, OceanPark(x, z, LaGround(x, z, h))));
         }
 
         /// Metres from the middle of the highway where it runs in its cut, from the last bend to the tunnel; far away anywhere else.
@@ -321,7 +321,7 @@ namespace PocketPet
         {
             l.Decks.Add(Deck("Pier bridge", 6, 0, PierRamp));
             foreach (var r in PierDecks) l.Decks.Add(Deck("Santa Monica Pier", r.width / 2, 0, new[] { new Vector3(r.center.x, PierY, r.yMax + (r.yMax < -40 ? 0.4f : 0)), new Vector3(r.center.x, PierY, r.yMin) }));
-            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); PlanPierStairs(l); l.Decks.Add(Deck("Santa Monica Stairs", LongHalf, 0, LongStairs)); if (Pace.Long) yield return null; PlanVenice(l); if (Pace.Long) yield return null; var part = PlanFreewayDecks(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null; PlanTexas(l); if (Pace.Long) yield return null; part = PlanMountains(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null;
+            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); PlanPierStairs(l); l.Decks.Add(Deck("Santa Monica Stairs", LongHalf, 0, LongStairs)); if (Pace.Long) yield return null; PlanVenice(l); PlanMarina(l); if (Pace.Long) yield return null; var part = PlanFreewayDecks(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null; PlanTexas(l); if (Pace.Long) yield return null; part = PlanMountains(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null;
             Tube = Deck("I-10 tunnel", Town.WestTubeHalf, 8.2f, TubeLine()); l.Decks.Add(Tube);
             foreach (var r in Roads)
             {
@@ -332,10 +332,10 @@ namespace PocketPet
                 w.Close(); l.Ways.Add(w); if (Pace.Long) yield return null;
             }
             // The sea stops you, so it's only ever where you see it: farther up, the shore and its highway bend out to the west.
-            l.Water.Add(W(Rect.MinMaxRect(-800, -1000, 1200, SeaEdge)));
+            l.Water.Add(W(Rect.MinMaxRect(-800, -1000, 1500, SeaEdge)));
             for (float x = -800; x > -6700; x -= 20) l.Water.Add(W(Rect.MinMaxRect(x - 20, -1900, x, (x < DumeX1 + 40 && x > DumeX0 - 20 ? -248 : SeaEdge) + C(x - 10)))); if (Pace.Long) yield return null; PlanMalibu(l); if (Pace.Long) yield return null;
             void D(string n, float x0, float z0, float x1, float z1) => l.Districts.Add((W(Rect.MinMaxRect(x0, z0, x1, z1)), n));
-            MalibuDistricts(D); LaDistricts(D); ValleyDistricts(D); if (Pace.Long) yield return null; DesertDistricts(D); TexasDistricts(D); MountainDistricts(D); if (Pace.Long) yield return null; D("Santa Monica Pier", -40, -900, 40, 30); D("Venice Beach", 480, -900, 1190, -14); D("Ocean Front Walk", 480, -14, 1190, 16); D("Venice Canals", 911, 78, 1190, 900); D("Abbot Kinney", 480, 118, 911, 900); D("Venice", 480, 16, 1190, 900); D("Santa Monica State Beach", -860, -900, 480, -30); D("Ocean Park", 180, 15, 480, 900); D("Will Rogers State Beach", -2600, -900, -860, 15); D("Palisades Park", -790, 17, 60, 55);
+            MalibuDistricts(D); LaDistricts(D); ValleyDistricts(D); if (Pace.Long) yield return null; DesertDistricts(D); TexasDistricts(D); MountainDistricts(D); if (Pace.Long) yield return null; D("Marina del Rey", WashX, 15, MarinaX1, 900); D("Santa Monica Pier", -40, -900, 40, 30); D("Venice Beach", 480, -900, 1190, -14); D("Ocean Front Walk", 480, -14, 1190, 16); D("Venice Canals", 911, 78, 1190, 900); D("Abbot Kinney", 480, 118, 911, 900); D("Venice", 480, 16, 1190, 900); D("Santa Monica State Beach", -860, -900, 480, -30); D("Ocean Park", 180, 15, 480, 900); D("Will Rogers State Beach", -2600, -900, -860, 15); D("Palisades Park", -790, 17, 60, 55);
             D("Will Rogers Ranch", -1160, 588, -1020, 696); D("Rustic Canyon", -960, 450, -745, 900); D("Santa Monica Canyon", -1000, 15, -800, 900); D("Palisades Village", -1565, 205, -1130, 335); D("Pacific Palisades", -1700, 15, -1000, 900); D("Third Street Promenade", -392, 203, -108, 225); D("Santa Monica Place", -90, 147, -10, 282); D("Santa Monica", -800, 17, 900, 900); D("Pacific Coast Highway", -2600, -900, 900, 17); D("Sunset", -2600, 15, -1700, 900);
             void M(string hex, int layer, float x0, float z0, float x1, float z1) => l.Map.Add((W(Rect.MinMaxRect(x0, z0, x1, z1)), Shapes.Hex(hex), layer));
             M("#C9CFA8", 0, -6400, -900, 1190, 4100); PlanLaMap(M); PlanValleyMap(M); if (Pace.Long) yield return null; PlanDesertMap(M); if (Pace.Long) yield return null; PlanTexasMap(M); if (Pace.Long) yield return null; PlanMountainMap(M); if (Pace.Long) yield return null; for (float x = -800; x > -6400; x -= 40) M("#6FA8BC", 0, x - 40, -1900, x, SeaEdge + C(x - 20)); M("#B08B5E", 4, MalibuPierX - 5, MalibuK - 300, MalibuPierX + 5, MalibuK - 13); M("#6FA8BC", 0, -800, -1900, 1190, SeaEdge); M("#9BB77C", 1, -6400, 260, -790, 900); M("#D9D3C6", 1, -780, 74, 330, 900); M("#D9D3C6", 1, 478, -14, 1190, 900); M("#8FB36B", 1, -780, 26, 60, 54);

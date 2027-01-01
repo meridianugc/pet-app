@@ -46,7 +46,7 @@ namespace PocketPet
         /// The bank lies under the stairs, not over them.
         static float UnderSteps(float x, float z, float h)
         {
-            float lat = Mathf.Abs(z - 294) - LongHalf - 0.25f; if (x > LongStairs[0].x - 1.5f) return h; var p = LongStairs; float y = p[p.Length - 1].y; for (int i = 0; i + 1 < p.Length; i++) if (x <= p[i].x && x >= p[i + 1].x) y = Mathf.Lerp(p[i].y, p[i + 1].y, (p[i].x - x) / (p[i].x - p[i + 1].x));
+            float lat = Mathf.Abs(z - 294) - LongHalf - 0.25f; if (x > LongStairs[0].x - 1.5f) return h; var p = LongStairs; float y = p[p.Length - 1].y; /* the land's squares are four metres wide: it has to be down before the steps are */ x -= 3.2f; for (int i = 0; i + 1 < p.Length; i++) if (x <= p[i].x && x >= p[i + 1].x) y = Mathf.Lerp(p[i].y, p[i + 1].y, (p[i].x - x) / (p[i].x - p[i + 1].x));
             return lat > 8 ? h : Mathf.Min(h, y - 0.14f + Mathf.Max(0, lat) * 1.3f);
         }
         public static bool AtLongStairs(float x, float z, float pad) => x < -800 && x > -856 && Mathf.Abs(z - 294) < LongHalf + pad;

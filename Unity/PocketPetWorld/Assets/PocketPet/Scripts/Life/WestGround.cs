@@ -216,6 +216,7 @@ namespace PocketPet
         static Material WestLand(Vector3 c, Vector3 n)
         {
             float d = c.z - West.C(c.x), x = c.x; float steep = 1 - n.y; if (West.InDesert(x, c.z)) return Mathf.PerlinNoise(x * 0.006f + 40, c.z * 0.006f + 12) > 0.6f ? WestDesertPale : WestDesertSand;
+            if (West.OnOceanHill(x, c.z)) return steep > 0.16f ? WestSage : WestLawn;
             if (x > 470 && d > -14 && d < 480) return WestPaved;
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
@@ -248,7 +249,7 @@ namespace PocketPet
             westFar.Clear(); westAfar.Clear(); farTowns.Clear(); farTownOf.Clear(); farRows.Clear(); farRowOf.Clear(); WestStage = "ground"; foreach (var m in new[] { WestDry, WestSage, TxGrass, TxGreen, TxStraw, PoppyGround }) if (m != null) Meadow.Country.Add(m); const float x0 = -2100;
             // (from, to, step): fine along the city, coarse beyond it. Malibu's fine ground goes up piece by piece (WestMalibuGround).
             var strips = new List<(float a, float b, float step)>();
-            for (float x = -9620; x < West.GroundX0 - 1; x += 780) strips.Add((x, Mathf.Min(x + 780, West.GroundX0), 60)); for (float x = West.GroundX0; x < x0 - 1; x += 200) strips.Add((x, x + 200, 25)); for (float x = x0; x < 1100; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1100; x < 3900; x += 725) strips.Add((x, x + 725, 29));
+            for (float x = -9620; x < West.GroundX0 - 1; x += 780) strips.Add((x, Mathf.Min(x + 780, West.GroundX0), 60)); for (float x = West.GroundX0; x < x0 - 1; x += 200) strips.Add((x, x + 200, 25)); for (float x = x0; x < 1300; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1300; x < 3900; x += 725) strips.Add((x, x + 725, 29));
             foreach (var (a, b, step) in strips)
             {
                 var made = new GameObject[1]; var one = WestStrip(holder, a, b, step, made); while (one.MoveNext()) yield return null; if (b <= x0 + 1 && a >= West.GroundX0 - 1) westFar["ground" + Mathf.RoundToInt(a)] = made[0]; yield return null;
@@ -288,7 +289,7 @@ namespace PocketPet
                         // The last rows straighten out and end where the net of the east begins (WestTexasBuild.cs), the very last one under its edge.
                         float z = rows[j] < 3000 ? c + rows[j] : rows[j] + c * Mathf.Clamp01((West.TxFrom - rows[j]) / (West.TxFrom - 3000)), y = j == h - 1 ? West.NetX0 < x && x < West.NetX1 ? West.East(x, West.TxFrom) - 6 : West.East(x, West.TxFrom) - 0.06f : West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
-                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
+                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800 || West.InOceanPark(x, z)) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
                         // Its first row lies on the edge of the coarse land, straight from point to point.
                         if (fine > 0 && j == 0) { float x0 = a + Mathf.Floor((x - a) / 25 + 0.001f) * 25, u = (x - x0) / 25; y = Mathf.Lerp(West.Ground(x0, West.C(x0) + rows[0]), West.Ground(x0 + 25, West.C(x0 + 25) + rows[0]), u); z = Mathf.Lerp(West.C(x0), West.C(x0 + 25), u) + rows[0]; }
                         p[i, j] = V(x, y, z);
@@ -296,7 +297,7 @@ namespace PocketPet
                     if (i % 3 == 2) yield return null;
                 }
                 var skin = new LandSkin { Twin = step < 5 && (a >= -2101 || fine > 0) };
-                var lay = skin.AddSteps(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassCut(c.x, c.z) ? null : fine < 0 && c.x > ValleyA && c.x < ValleyB && rows[j] >= ValleyD - 1 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n)); while (lay.MoveNext()) yield return null;
+                var lay = skin.AddSteps(p, (i, j, c, n) => c.x > 900 && (West.InCanal(c.x, c.z) || West.InBasin(c.x, c.z)) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassCut(c.x, c.z) ? null : fine < 0 && c.x > ValleyA && c.x < ValleyB && rows[j] >= ValleyD - 1 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n)); while (lay.MoveNext()) yield return null;
                 lay = skin.BuildSteps(holder, "Coast " + a, true); while (lay.MoveNext()) yield return null; made[0] = skin.Built; if (skin.Twin) { yield return null; var afar = skin.BuildAfar(holder, "Coast afar " + a); if (afar != null) westAfar.Add((made[0], afar, a, b)); }
             }
         }
