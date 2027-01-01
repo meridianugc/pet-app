@@ -46,7 +46,7 @@ namespace PocketPet
 
         void Harbor()
         {
-            Sea(Rect.MinMaxRect(Shore, -800, 800, 872), Sea0); Quay(Shore, -800, 872, 1, Sea0, true, (CanS, CanN), (552, 568)); Ship(P(520, Sea0, 240), 0, "#F4F4F0", "#1F4E8C", 92); Ship(P(600, Sea0, 120), 178, "#F4F4F0", "#C8322E", 74); TallShip(466, Sea0, 60, 0, "#2B2F36", "#F0E6D0", 52, 3);
+            Sea(Rect.MinMaxRect(Shore, -800, 800, 872), Sea0); Quay(Shore, -800, 872, 1, Sea0, true, (CanS, CanN), (552, 568)); Ship(P(480, Sea0, 486), 0, "#F4F4F0", "#1F4E8C", 92); Ship(P(600, Sea0, 120), 178, "#F4F4F0", "#C8322E", 74); TallShip(466, Sea0, 60, 0, "#2B2F36", "#F0E6D0", 52, 3);
             for (int i = 0; i < 10; i++) { int n = i; Town.EuroThing(L, P(500 + i * 29 % 150, Sea0 + 0.2f, -500 + i * 88), 6, 12, (k, p) => Town.EuroYacht(k, p, n * 53, true)); }
             for (float z = -540; z < 430; z += 24) if (z < CanS - 8 || z > CanN + 8) { Town.EuroLamp(L, P(436.4f, z), 2, 0); if (Mathf.RoundToInt(z / 24) % 3 == 0) Town.EuroBenchAt(L, P(436.8f, z + 8), -90, false); } Stroll(436, -540, 436, CanS - 4); Stroll(436, CanN + 4, 436, 430);
         }

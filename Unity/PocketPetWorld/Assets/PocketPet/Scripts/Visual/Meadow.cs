@@ -38,6 +38,7 @@ namespace PocketPet
             var trees = Trees.Material; if (wide.Count > 0) wide.RemoveAll(q => q.R == null);
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
+                if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) continue;      // a block's shade holds its own lawn once more: that would count as a lid on it
                 if (r.sharedMaterial == trees && trees != null || !known.Add(r)) continue;
                 var b = Reach.Bounds(r);
                 if (b.size.x < 0.35f && b.size.z < 0.35f) continue;
