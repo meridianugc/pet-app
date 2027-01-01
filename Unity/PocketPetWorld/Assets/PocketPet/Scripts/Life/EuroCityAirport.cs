@@ -35,7 +35,8 @@ namespace PocketPet
             Town.EuroAirport(l, Q, AirTimber, AirPaint); l.Solid(l.R(-2300.5f, -1086, -1999.5f, -1020)); yield return null;
             // Its name over the roof, and what's behind the doors.
             Town.EuroRoofSign(l, Q(-2150, -1020), A(-2150, AirTimber ? 14.6f : 18.6f, AirTimber ? -1011.6f : -1008.8f), port.Style.Name, "#F6F4EE", AirPaint, 100, 3.5f, true);
-            Jet.Letters(L.Root, A(-2150, 5.95f, -1017.6f), 0, port.Style.Departures + " · " + port.Style.Arrivals, AirPaint, 16, 0.9f);
+            Q(-2150, -1018).Box(band, A(-2150, 6.0f, -1017.8f), new Vector3(18, 1.35f, 0.16f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) Q(-2150, -1018).Box(white, A(-2150, 6.0f + e * 0.72f, -1017.76f), new Vector3(18.2f, 0.09f, 0.26f), 0, 0.5f, true, true);
+            Jet.Letters(L.Root, A(-2150, 5.95f, -1017.66f), 0, port.Style.Departures + " · " + port.Style.Arrivals, "#FFFFFF", 16, 0.9f);
             // The road past the doors and the parking lot over it.
             for (float x = -2420; x < -1880; x += 180) Q(x + 90, -1000).Ground(asphalt, l.R(x, -1006, x + 180, -994), 0.022f, 0.25f); L.Roads.Add(l.R(-2420, -1006, -1880, -994));
             for (float x = -2400; x < -1900; x += 125) Q(x + 62, -960).Ground(asphalt, l.R(x, -990, x + 125, -930), 0.02f, 0.25f); L.Parking.Add(l.R(-2400, -990, -1900, -930));
