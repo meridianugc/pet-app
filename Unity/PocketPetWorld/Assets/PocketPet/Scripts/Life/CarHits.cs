@@ -15,6 +15,8 @@ namespace PocketPet
         public void Slow(float k) => Speed *= k;
         /// How fast your own driving went into it: nothing when they ran into you.
         public float HitMine { get; private set; }
+        /// Touched another car, too softly to count as a crash.
+        public System.Action<Car, float> Nudged;
 
         Vector3 recoil;            // the little roll back after a crash, fading out
         Vector2 jolt, joltV;       // the body rocking on its springs: x nose down, y roll
@@ -247,8 +249,9 @@ namespace PocketPet
                 if (square) recoil += n * Mathf.Min(took * 0.16f, 3f);
                 float ahead = Vector3.Dot(n, transform.forward), side = Vector3.Dot(n, transform.right);
                 joltV += new Vector2(-ahead, -side) * Mathf.Min(took * 5f, 75f);
-                if (took > (gives ? 2 : 4)) { scrape = 0; BumpedInto = other; Bumped?.Invoke(took); }
+                if (took > (gives ? 2 : 4)) { scrape = 0; BumpedInto = other; Bumped?.Invoke(took); } else if (other != null) Nudged?.Invoke(other, into);
             }
+            else if (fresh && other != null && into > 1) Nudged?.Invoke(other, into);
             else
             {
                 scrape += dt;

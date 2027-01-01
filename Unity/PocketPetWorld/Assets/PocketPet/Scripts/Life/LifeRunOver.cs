@@ -95,7 +95,7 @@ namespace PocketPet
 
         void HitPolice(Car cop, float v)
         {
-            if (v < 2 || OnContract || Time.time - ramAt < 0.7f) return;
+            if (v < 1.5f || OnContract || Time.time - ramAt < 0.7f) return;
             ramSum = Mathf.Max(0, ramSum - (Time.time - ramSeen) * 0.015f); ramSeen = ramAt = Time.time; ramSum += RamWorth(v); ramsCounted++;
             if (Save.wanted > 0) { if (ramSum < 4 || Save.wanted >= 3) return; ramSum = 0; Save.wanted++; Toast("You keep ramming them. Wanted level " + Save.wanted + ".", true); return; }
             if (ramSum < 3)

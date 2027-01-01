@@ -82,7 +82,7 @@ namespace PocketPet
             MyCar.Fuel = Save.carFuel;
             MyCar.SetUpSound();
             MyCar.Running = false;
-            MyCar.Bumped += v => Crash(MyCar, v);
+            MyCar.Bumped += v => Crash(MyCar, v); MyCar.Nudged += (c, v) => { if (IsPolice(c)) HitPolice(c, MyCar.HitMine); };
             carThing = MyCar.gameObject.AddComponent<Thing>();
             carThing.Id = "car";
             carThing.Title = spec.Full;

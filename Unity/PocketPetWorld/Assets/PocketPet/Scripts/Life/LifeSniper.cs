@@ -904,7 +904,7 @@ namespace PocketPet
                     continue;
                 }
                 if (Mathf.Max(p0.x, p1.x) < r.foot.xMin || Mathf.Min(p0.x, p1.x) > r.foot.xMax || Mathf.Max(p0.z, p1.z) < r.foot.yMin || Mathf.Min(p0.z, p1.z) > r.foot.yMax) continue;
-                if (SegBox(p0, p1, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t) && t < bestT) { bestT = t; kind = 3; }
+                if (SegBox(p0, p1, new Vector3(r.foot.xMin, r.floor, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t) && t < bestT) { bestT = t; kind = 3; }
             }
             // The ground.
             float g1 = Town.GroundY(p1.x, p1.z, p1.y + 1) + 0.02f;
@@ -1034,7 +1034,7 @@ namespace PocketPet
                     continue;
                 }
                 if (Mathf.Max(a.x, b.x) < r.foot.xMin || Mathf.Min(a.x, b.x) > r.foot.xMax || Mathf.Max(a.z, b.z) < r.foot.yMin || Mathf.Min(a.z, b.z) > r.foot.yMax) continue;
-                if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out _)) return true;
+                if (SegBox(a, b, new Vector3(r.foot.xMin, r.floor, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out _)) return true;
             }
             return false;
         }
@@ -1585,7 +1585,7 @@ namespace PocketPet
                     if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, perch.Roof.y - 0.05f, r.foot.yMax), out float to)) { float d = to * 700; if (best < 0 || d < best) best = d; }
                     continue;
                 }
-                if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t)) { float d = t * 700; if (best < 0 || d < best) best = d; }
+                if (SegBox(a, b, new Vector3(r.foot.xMin, r.floor, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t)) { float d = t * 700; if (best < 0 || d < best) best = d; }
             }
             if (cam.forward.y < -0.001f)
             {
