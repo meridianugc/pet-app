@@ -89,13 +89,10 @@ namespace PocketPet
         }
         public static bool Open(Vector3 p)
         {
-            var m = Mine(p); if ((Cell(m) & 1) == 0) return false; if (Stands && m.x < P.x && m.y < P.y) for (int i = 0; i < 4; i++) if ((m - StandMine(i)).sqrMagnitude < 0.75f * 0.75f) return false; if (Cars && m.x > 21.6f) foreach (var c in Rounds) if ((m - c).sqrMagnitude < 2.35f * 2.35f) return false; return true;
+            var m = Mine(p); if ((Cell(m) & 1) == 0) return false; if (Cars && m.x > 21.6f) foreach (var c in Rounds) if ((m - c).sqrMagnitude < 2.35f * 2.35f) return false; return true;
         }
         /// The three cars are on their turntables.
         public static bool Cars;
-        /// The four stands with the parts you can bolt on, along the rock west of the wide stair.
-        public static bool Stands; static Vector2 StandMine(int i) { float a = (199 + i * 9.4f) * Mathf.Deg2Rad; return P + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 13.5f; }
-        public static Vector3 Stand4(int i) { var m = StandMine(i); return Manor.At(m.x, m.y, Hall); }
         public static Vector3 Round(int i) => Manor.At(Rounds[i].x, Rounds[i].y, Hall + 0.14f);
         /// In the round hall or on the way out, where there's room to fly.
         public static bool InHall(Vector3 p) { var m = Mine(p); return At == Level.Below && m.y > South + 6.2f; }

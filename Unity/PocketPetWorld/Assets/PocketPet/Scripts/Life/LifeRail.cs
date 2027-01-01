@@ -24,7 +24,7 @@ namespace PocketPet
 
         void RailTick()
         {
-            float dt = Time.deltaTime; var me = InCar ? MePos : suitOn ? suitFly.Pos : You.transform.position; bool home = Abroad.Here == null && ShopIn == null && me.z > -5000 && me.z < Workplace.From;
+            float dt = Time.deltaTime; var me = InCar ? MePos : You.transform.position; bool home = Abroad.Here == null && ShopIn == null && me.z > -5000 && me.z < Workplace.From;
             float far = home ? new Vector2(PocketPet.Num.Max(0, Town.RailW - me.x, me.x - Town.RailE), me.z - Town.RailZ).magnitude : 99999;
             if (railRoot == null) { if (far > 560 && !TrainRun) return; railRoot = new GameObject("Maple & Western").transform; railRoot.SetParent(Town.transform, false); railSteps = RailBuild(); }
             else if (far > 900 && !TrainRun) { RailGone(); return; }
@@ -59,8 +59,8 @@ namespace PocketPet
         void TrainRolls(float dt, Vector3 me)
         {
             // It isn't going to run you over: it stops, and it lets you know how it feels about that.
-            float ahead = railNose - me.x; bool onLine = railRush == 0 && trainFloor < 0 && trainHop < 0 && Mathf.Abs(me.z - Town.RailZ) < (InCar ? 3.1f : 2.1f) && me.y < 3 && ahead > -1 && ahead < 60; if (onLine && (railToot -= dt) <= 0) { railToot = 4; RailBlow("train_toot"); }
-            float goal = CasingTrain ? 6 : RailCruise, brake = 1.1f; if (railRush == 1) goal = 25; else if (railRush == 2) { goal = 0; brake = suitPush ? 3.6f : 0.9f; } else if (railRush == 3) { goal = 0; brake = 9; } else if (onLine) { goal = 0; brake = 3.4f; } else if (railStop.HasValue) { float left = railNose - railStop.Value; goal = Mathf.Min(goal, left <= 0.02f ? 0 : Mathf.Max(0.25f, Mathf.Sqrt(2 * 0.95f * left))); brake = 2.2f; }
+            float ahead = railNose - me.x; bool onLine = trainFloor < 0 && trainHop < 0 && Mathf.Abs(me.z - Town.RailZ) < (InCar ? 3.1f : 2.1f) && me.y < 3 && ahead > -1 && ahead < 60; if (onLine && (railToot -= dt) <= 0) { railToot = 4; RailBlow("train_toot"); }
+            float goal = CasingTrain ? 6 : RailCruise, brake = 1.1f; if (onLine) { goal = 0; brake = 3.4f; } else if (railStop.HasValue) { float left = railNose - railStop.Value; goal = Mathf.Min(goal, left <= 0.02f ? 0 : Mathf.Max(0.25f, Mathf.Sqrt(2 * 0.95f * left))); brake = 2.2f; }
             railV = Mathf.MoveTowards(railV, goal, (goal < railV ? brake : 0.75f) * dt); if (railStop.HasValue && railNose - railV * dt < railStop.Value) { railNose = railStop.Value; railV = 0; } else railNose -= railV * dt;
             if (railCut < 99) { railTailV = Mathf.MoveTowards(railTailV, 0, 0.85f * dt); railTail -= railTailV * dt; }
             if (!railBlown && railNose < Town.RailCrossX + 168) { railBlown = true; RailBlow("train_horn"); }
@@ -72,7 +72,7 @@ namespace PocketPet
             float loud = Mathf.Clamp01(railV / RailCruise); railNear.transform.position = new Vector3(railNose + 9, 2, Town.RailZ); railNear.volume = railCars[0].gameObject.activeSelf ? 0.35f + 0.6f * loud : 0; railNear.pitch = 0.82f + 0.18f * loud; if (!railNear.isPlaying) railNear.Play(); railRoll.transform.position = nearest < 1e8f ? at : railNear.transform.position; float rolls = nearest < 1e8f ? Mathf.Clamp01(Mathf.Max(railV, railCut < 99 ? railTailV : 0) / RailCruise) : 0; railRoll.volume = 0.95f * rolls; railRoll.pitch = 0.7f + 0.3f * rolls; if (!railRoll.isPlaying) railRoll.Play();
             bool dark = Save.minute > 18.6f * 60 || Save.minute < 6.5f * 60; if (railBeam != null && railBeam.enabled != dark) railBeam.enabled = dark; bool inside = (OnCar(Town.TrainMail, Vector3.zero) - me).sqrMagnitude < 45 * 45; foreach (var l in railInside) if (l != null && l.enabled != inside) l.enabled = inside;
             // Nobody walks through a train.
-            if (trainFloor < 0 && trainHop < 0 && !InCar && !suitOn && Town.OnRailBody(me.x, me.z, 0.12f)) { var p = me; p.z = Town.RailZ + (me.z >= Town.RailZ ? 1.78f : -1.78f); You.transform.position = p; if (railV > 3) { Hurt(18, p); Haptics.Hit(0.8f); } }
+            if (trainFloor < 0 && trainHop < 0 && !InCar && Town.OnRailBody(me.x, me.z, 0.12f)) { var p = me; p.z = Town.RailZ + (me.z >= Town.RailZ ? 1.78f : -1.78f); You.transform.position = p; if (railV > 3) { Hurt(18, p); Haptics.Hit(0.8f); } }
             bool gone = railNose + Town.TrainOff(Mathf.Min(railCut, railCars.Length) - 1) < Town.RailW - 22; if (gone) { if (railCut >= 99) TrainEnds(); else { railV = 0; if (!TrainRun && Flat(me - OnCar(Town.TrainMail, Vector3.zero)).magnitude > 260) TrainEnds(); } }
         }
 

@@ -35,7 +35,7 @@ namespace PocketPet
 
         void Arrested()
         {
-            if (cuffed || InLockup || InPrison || WingsOn || StoryCaught("The police got you")) return; ScoreLost();
+            if (cuffed || InLockup || InPrison || StoryCaught("The police got you")) return; ScoreLost();
             int level = Mathf.Max(1, Save.wanted); RapTick(); unproven.Clear(); if (Save.rapDay < Save.day - 3) System.Array.Clear(Save.raps, 0, Save.raps.Length);
             if (Save.trunkBodies > 0) { Save.raps[(int)Crime.Murder] += Save.trunkBodies; Save.trunkBodies = 0; }
             int held = Stock(); if (held > 0) Save.raps[(int)Crime.Drugs] += held > 25 ? 2 : 1; if (level >= 3) Save.raps[(int)Crime.Running]++;

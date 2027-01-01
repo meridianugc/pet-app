@@ -19,7 +19,6 @@ namespace PocketPet
         string PlaneState()
         {
             if (flyRide) return "|" + RideKind + "|0|0|0|0|0|0|0";
-            if (suitOn) return SuitState();
             if (!InPlane || flyBail || flyCrashed || fieldPlane == null || flyer == null) return null;
             var p = flyer.Pos; return "|" + (PlaneKind + (PlaneBig ? 3 : PlaneDark ? 2 : PlaneTwin ? 1 : 0)) + "|" + F(p.x) + "|" + F(p.z) + "|" + F(flyer.Yaw) + "|" + F(p.y) + "|" + F(flyer.Pitch) + "|" + F(flyer.Bank) + "|" + F(flySky.Rpm) + (PlaneBig ? PlaneLook() : "");
         }
@@ -34,7 +33,6 @@ namespace PocketPet
         /// True if they're in the air (or beside you), so there's no car and nobody on foot to show.
         bool MatePlaneHeard(string[] p, int kind)
         {
-            if (kind >= SuitSky && kind < SuitSky + 20 && p.Length >= 19) { mateRides = false; MatePlaneGone(); MateSuitHeard(p, kind - SuitSky); return true; } MateSuitGone();
             mateRides = kind == RideKind; if (kind < PlaneKind || kind >= RideKind || p.Length < 19) { MatePlaneGone(); return mateRides; }
             var at = new Vector3(Pf(p[12]), Pf(p[15]), Pf(p[13])); float since = Mathf.Clamp(Time.unscaledTime - matePlaneHeard, 0.05f, 1);
             if (matePlane == null || matePlaneKind != kind || matePlaneId != (p.Length > 19 ? p[19] : ""))

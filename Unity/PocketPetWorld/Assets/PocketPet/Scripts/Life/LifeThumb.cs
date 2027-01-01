@@ -30,10 +30,10 @@ namespace PocketPet
         /// While a story tour runs: every button that shows has to be free to press.
         void ThumbTick()
         {
-            if (!ThumbWatch || Time.unscaledTime < thumbAt || Hud.Busy || Hud.Covered || curtain != null && curtain.gameObject.activeInHierarchy && curtain.color.a > 0.05f) { thumbOnce.Clear(); return; } thumbAt = Time.unscaledTime + 0.5f; if (!(InMine || workOn || StoryOn || WingsOn || suitOn)) return;
+            if (!ThumbWatch || Time.unscaledTime < thumbAt || Hud.Busy || Hud.Covered || curtain != null && curtain.gameObject.activeInHierarchy && curtain.color.a > 0.05f) return; thumbAt = Time.unscaledTime + 0.5f; if (!(InMine || workOn || StoryOn)) return;
             foreach (var b in Hud.Safe.GetComponentsInChildren<Selectable>(false))
             {
-                var img = b.targetGraphic as Image; if (img == null || !img.raycastTarget || !b.IsInteractable()) continue; var bad = ThumbBlocked(img); if (bad == null || bad.StartsWith("Notification")) { thumbOnce.Remove(img.name); continue; }
+                var img = b.targetGraphic as Image; if (img == null || !img.raycastTarget || !b.IsInteractable()) continue; var bad = ThumbBlocked(img); if (bad == null) { thumbOnce.Remove(img.name); continue; }
                 // Something passing by is all right. Something that stays there is not.
                 if (!thumbOnce.TryGetValue(img.name, out float since)) { thumbOnce[img.name] = Time.unscaledTime; continue; } if (Time.unscaledTime - since > 1.4f && thumbSaid.Add(img.name + bad)) Debug.LogError("Button \"" + img.name + "\" is covered by " + bad + " at \"" + (chipText != null ? chipText.text : "") + "\"");
             }

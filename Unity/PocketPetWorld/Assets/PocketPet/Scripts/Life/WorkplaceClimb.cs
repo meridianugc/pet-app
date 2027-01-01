@@ -16,7 +16,7 @@ namespace PocketPet
         /// How high the ground is here.
         public float MineFloor(Vector3 p)
         {
-            if (Id == "ice") return IceFloor(p); if (Id == "aloft") return ShipFloor(p); if (mineRise == null) return O.y; int w = System.BitConverter.ToInt32(mineRise, 0), d = System.BitConverter.ToInt32(mineRise, 4); float x = Mathf.Clamp((p.x - O.x) * 2, 0, w - 1.001f), z = Mathf.Clamp((p.z - O.z) * 2, 0, d - 1.001f); int i = (int)x, j = (int)z; x -= i; z -= j;
+            if (mineRise == null) return O.y; int w = System.BitConverter.ToInt32(mineRise, 0), d = System.BitConverter.ToInt32(mineRise, 4); float x = Mathf.Clamp((p.x - O.x) * 2, 0, w - 1.001f), z = Mathf.Clamp((p.z - O.z) * 2, 0, d - 1.001f); int i = (int)x, j = (int)z; x -= i; z -= j;
             float At(int a, int b) => System.BitConverter.ToInt16(mineRise, 8 + (b * w + a) * 2) * 0.01f; return O.y + Mathf.Lerp(Mathf.Lerp(At(i, j), At(i + 1, j), x), Mathf.Lerp(At(i, j + 1), At(i + 1, j + 1), x), z);
         }
 
@@ -73,8 +73,6 @@ namespace PocketPet
         /// 0 whole, 1 about to give. The seam glows where it was cut.
         public void GateBend(int i, float bend, float hot) { var g = climbGates[i]; g.Bend = bend; g.Hot.color = Color.Lerp(new Color(0.03f, 0.02f, 0.015f), new Color(1, 0.62f, 0.25f), hot); }
         public void GateBreaks(int i, bool now = false) { var g = climbGates[i]; if (g.Open) return; g.Open = true; g.Flew = now ? 1 : 0; Leaves(g); ClimbEdges(); }
-        /// Hung to be broken from the far side.
-        public void GateFlips(int i) { var g = climbGates[i]; g.Root.rotation = Quaternion.LookRotation(-g.Ahead); }
         public void LastGate(float high, float turn) { lastHigh = high; lastGate.position = new Vector3(lastGate.position.x, MineFloor(P(62, 0, 113.8f)) + high, lastGate.position.z); lastWheel.localRotation = Quaternion.Euler(0, 0, turn); bool shut = high < 2.3f; if (shut != lastShut) { lastShut = shut; ClimbEdges(); } }
         public float LastHigh => lastHigh;
         /// The steel nearest you, to be lit like people are: gate i, or the last one.

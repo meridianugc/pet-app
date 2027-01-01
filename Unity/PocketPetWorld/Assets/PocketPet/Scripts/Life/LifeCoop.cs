@@ -280,13 +280,13 @@ namespace PocketPet
 
         void CoopTick()
         {
-            MateSuitTick(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); if (link == null) return;
+            if (link == null) return;
             link.Tick();
             while (link != null && link.Inbox.Count > 0) Heard(link.Inbox.Dequeue());
             if (!Linked) { if (mate != null && Time.unscaledTime - mateHeard > 45) CoopEnd(); ExtrasTick(); return; }
 
             sendClock += Time.unscaledDeltaTime;
-            if (sendClock >= 0.1f) { sendClock = 0; link.Send(StateLine(), false); SendHound(); extrasClock++; if (extrasClock % 2 == 0) SendExtras(); }
+            if (sendClock >= 0.1f) { sendClock = 0; link.Send(StateLine(), false); extrasClock++; if (extrasClock % 2 == 0) SendExtras(); }
             ExtrasTick();
             if (link.IsHost)
             {
@@ -411,7 +411,6 @@ namespace PocketPet
                 case "G": if (p.Length >= 2) MateGesture(p[1]); break;
                 case "E": if (p.Length >= 13) MirrorSeen(p); break;
                 case "B": if (p.Length >= 2) MateBowl(p); break;
-                case "J": SuitTalk(p); break;
                 case "K": if (p.Length >= 2) MateCook(p); break;
                 case "R": PrankHeard(p); break;
                 case "W": TalkHeard(p); break;
@@ -456,7 +455,7 @@ namespace PocketPet
 
         void DropMate()
         {
-            ClearExtras(); MatePlaneGone(); MateSuitGone(); mateJoined = false; mateRides = false;
+            ClearExtras(); MatePlaneGone(); mateRides = false;
             PranksEnd();
             if (mate != null) Destroy(mate.gameObject);
             mate = null; mateThing = null; mateHello = ""; matePlace = "off"; mateShown = false;
@@ -622,7 +621,6 @@ namespace PocketPet
             list.Add(new Hud.Choice { Title = "Kiss on the cheek", Enabled = close, Pick = () => StartCoroutine(Gesture("kiss")) });
             list.Add(new Hud.Choice { Title = holdHands ? "Let go of their hand" : "Hold hands", Sub = holdHands ? null : "Walk side by side", Enabled = close || holdHands, Pick = () => { holdHands = !holdHands; link?.Send("G|" + (holdHands ? "hand" : "nohand"), true); if (holdHands) Burst(You.Head, Pink); } });
             list.Add(new Hud.Choice { Title = "Prank them", Icon = "face-with-tears-of-joy", Sub = "Water balloon, scare, TP, steal their car", Pick = OpenPranks });
-            if (SuitCallable && suitLent == 0) list.Add(new Hud.Choice { Title = "Lend them a suit", Icon = "shield", Sub = "So you can fly together", Pick = Lend });
             list.Add(new Hud.Choice { Title = "Plan something together", Pick = OpenTogether });
             return list;
         }

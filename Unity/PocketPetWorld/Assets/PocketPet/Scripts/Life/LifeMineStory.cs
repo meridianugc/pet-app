@@ -50,7 +50,7 @@ namespace PocketPet
         /// Stand somewhere and do something with the button, so many times.
         IEnumerator PitWork(string goalIcon, string goal, Vector3 at, float reach, string icon, string word, int hits, Action<int> each = null)
         {
-            Goal(goalIcon, goal); goalAt = at; workAt = at; workReach = InMine || Lab.At != Lab.Level.Below ? reach : Mathf.Min(reach, 1.5f); workIcon = icon; workWord = word; workHits = hits; workDone = 0; workEach = each; workOn = true; while (workDone < hits && !mineCaught) yield return null; workOn = false; workSee = null;
+            Goal(goalIcon, goal); goalAt = at; workAt = at; workReach = reach; workIcon = icon; workWord = word; workHits = hits; workDone = 0; workEach = each; workOn = true; while (workDone < hits && !mineCaught) yield return null; workOn = false; workSee = null;
         }
 
         void CutSparks(Vector3 at) { Bullets.Burst(at, Flat(You.transform.position - at).normalized + Vector3.up * 0.4f, Vector3.down, Bullets.Kind.Metal, 1.9f); WarLight.Flash(at, 6, 5, 0.12f); Sfx(Random_(0.5f) ? "metal_hit" : "shop_wrench", 0.4f); AirSounds.Under("hiss", 0.25f); }

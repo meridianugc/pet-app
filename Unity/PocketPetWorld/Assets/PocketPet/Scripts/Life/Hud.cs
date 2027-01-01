@@ -501,19 +501,12 @@ namespace PocketPet
             toasts.Enqueue((text, bad));
         }
 
-        /// A bubble as tall as what's said in it, however many lines that takes.
-        static void Fits(RectTransform box, Text said, float most)
-        {
-            box.sizeDelta = new Vector2(Mathf.Clamp(said.text.Length * 12.5f + 70, 180, most), 66);
-            box.sizeDelta = new Vector2(box.sizeDelta.x, Mathf.Max(66, Mathf.Ceil(said.preferredHeight) + 24));
-        }
-
         /// Someone else talking: a bubble that follows a point above their head.
         public void Reply(Func<Vector3> at, string text, float seconds = 4f)
         {
             replyAt = at;
             replyText.text = text;
-            Fits(reply, replyText, 620);
+            reply.sizeDelta = new Vector2(Mathf.Clamp(text.Length * 12.5f + 70, 180, 620), text.Length > 44 ? 96 : 66);
             replyLeft = seconds;
             bubbleLeft = 0;   // they answer after you, so your line gives way
         }
@@ -523,7 +516,7 @@ namespace PocketPet
             bubbleText.text = text;
             bubbleDot.gameObject.SetActive(dot.HasValue);
             if (dot.HasValue) bubbleDot.color = dot.Value;
-            Fits(bubble, bubbleText, 560);
+            bubble.sizeDelta = new Vector2(Mathf.Clamp(text.Length * 12.5f + 70, 180, 560), 66);
             bubbleLeft = seconds;
         }
 
