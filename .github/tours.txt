@@ -1,7 +1,3 @@
-westvalley
-westlamore
-westfreeways
-wallscanwest8
-wallscanwest3
-wallscanwest2
-# [alongside] filled squares, freeways, edges
+westlots
+westlook
+# [alongside] lighter streets
