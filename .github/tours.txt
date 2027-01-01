@@ -1,3 +1,7 @@
-westtexas3
-westla2
-# [alongside] Downtown squares
+westpierstairs
+wallscanwest
+wallscanwest3
+wallscanwest4
+wallscanwest5
+westclosed
+# Pier stairs, walls [alongside]
