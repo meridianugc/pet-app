@@ -1,0 +1,73 @@
+      money: Maple Trust Bank (Bank), Lumen Labs (Tech startup), Keystone Construction (Construction), Channel 9 News (TV station), Lockbox Self-Storage (Self-storage), Ridgeline Lumber Co. (Logging and sawmill)
+      wheels: Brightline Logistics (Trucking), Coastal Air Tours (Helicopter tours), Ride and Roll (Bike and scooter rentals), Gondole Serena (Gondola company), Skärgårdsbåtar (Archipelago boats), Eastgate Field (Airfield), Ironside Auto & Body (Auto repair and body shop), Bayside Yachts (Yacht brokerage), Reel Deal Charters (Sport fishing charters)
+      fun: Maple City Hawks (Pro basketball team), Neon Records (Record label and studio), Ironworks Gym (Gym chain), Fairway Country Club (Golf and country club), Thunder Alley (Go-karts and mini-golf), Sunset Pier (Amusement pier), Golden Ace Casino (Casino and resort), Pinline Lanes (Bowling alley and arcade), Silver Screen Cinema (Movie theater)
+      food: Bolt Burger (Burger chain), Two Barrels Brewery (Brewery and distillery), Slice Society Pizza (Pizzeria and delivery), Daily Grind Coffee (Coffee roaster and cafe), Tiki Tide (Beach bar), Trattoria da Nonna Rosa (Family trattoria), Gelateria del Ponte (Gelato shop), Cantina Val d'Oro (Winery), Fikabaren Kanel (Café and bakery), Gamla Krogen (Old-town restaurant), Bryggeri Söder (Craft brewery), Black Bear Brewing Co. (Mountain brewpub), Harbor Fish Co. (Seafood shack and fish market)
+      shops: Greenleaf Dispensary (Legal weed shop), Gold Coast Pawn (Pawn shop), Bloom & Co. (Flower shop), Serenity Spa & Salon (Spa and salon), Paws & Claws (Pet shop and grooming), Swell Surf (Surf shop and school), Moda Aurelia (Fashion house), Norrsken Design (Design house), Pinecrest Outfitters (Gear and rentals), Nest & Nook Interiors (Interior design studio), Thread & Hem (Clothing boutique)
+      stays: Shoreline Resort (Beach resort hotel), Hotel Fontana (Boutique hotel), Hotell Nordstjärnan (Grand hotel), Summit Ski Resort (Ski resort), Timber Lodge (Mountain hotel and spa), Glamp Hollow (Cabins and glamping), Starlite Motel (Motel)
+ok    every business has a sector
+ok    no sector is empty
+ok    Food & drink: three people want the job
+ok    Hotels & stays: three people want the job
+ok    Fun & sports: three people want the job
+ok    Shops & style: three people want the job
+ok    Cars, boats & planes: three people want the job
+ok    Banks, tech & building: three people want the job
+ok    Real estate: three people want the job
+ok    owns every business: 55 of 55
+      28 days with nobody in charge: $22,900,637 in the bank, $960,285 on the last day, 2.72 stars, mood 58, 110 decisions waiting
+      28 days with agents: $44,741,349 in the bank, $2,674,778 on the last day before their pay of $117,439, 4.00 stars, mood 92
+      food: Ava Wolfe, level 10, 110 decisions, 57 hired, made you $5,849,657, $33,973 set aside
+      stays: Ava Ruiz, level 8, 64 decisions, 56 hired, made you $15,585,110, $2,986 set aside
+      fun: Omar Price, level 8, 91 decisions, 55 hired, made you $14,408,379, $33,961 set aside
+      shops: Rosa Grant, level 9, 96 decisions, 38 hired, made you $5,524,463, $5,169 set aside
+      wheels: Rosa Novak, level 8, 109 decisions, 41 hired, made you $7,880,862, $28,870 set aside
+      money: Ava Fox, level 7, 80 decisions, 27 hired, made you $3,245,821, $42,017 set aside
+      weakest: Gelateria del Ponte +$4,183, 4 staff, 3.8 stars
+      weakest: Bloom & Co. +$5,731, 4 staff, 3.9 stars
+      weakest: Fikabaren Kanel +$6,115, 4 staff, 3.8 stars
+      weakest: Ride and Roll +$6,485, 6 staff, 4.2 stars
+      weakest: Slice Society Pizza +$7,035, 6 staff, 4.2 stars
+      weakest: Daily Grind Coffee +$7,295, 8 staff, 4.4 stars
+ok    no decision ever waited for you
+ok    the money never ran out
+ok    agents are worth their pay by the last day
+ok    the staff is happier with an agent
+ok    no agent sold or lost a business
+ok    nobody works for less than they ask
+ok    their level and skills stay in range
+ok    agents survive saving and loading
+ok    a save from before agents opens
+ok    with $2,500 left they keep $2,000 for you: $2,500
+      10 decisions waiting
+ok    tap "Agents"
+ok    the Agents page opens
+ok    tap "Sector food"
+ok    a sector with nobody goes to the three candidates
+ok    tap "Hire 1"
+ok    hired in one tap
+ok    food had 4 waiting, now 0
+ok    tap "Style 2"
+ok    grow fast
+ok    tap "Style 1"
+ok    grow steadily
+ok    tap "Who runs coffee"
+ok    you run one yourself
+ok    they leave yours alone
+ok    tap "Who runs coffee"
+ok    handed back, and the decision is made
+ok    tap "Agent strip"
+ok    Take over
+ok    tap "Agent strip"
+ok    and back to them
+ok    tap "Agent strip"
+ok    nobody yet: straight to the candidates
+ok    tap "Hire all"
+ok    all seven sectors have somebody
+ok    nothing is waiting any more: 0
+ok    tap "Sector food"
+ok    a business you buy next goes straight to the sector's agent
+ok    tap "Let go"
+ok    one tap doesn't let anyone go
+ok    tap "Let go"
+ok    two do
+done
