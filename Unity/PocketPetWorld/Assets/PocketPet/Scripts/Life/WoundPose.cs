@@ -87,23 +87,34 @@ namespace PocketPet
             }
             for (int s = 0; s < 2; s++) if (thigh[s] == null || shin[s] == null || foot[s] == null || upper[s] == null || lower[s] == null || fist[s] == null) root = null;
             if (abdomen == null || torso == null || head == null) root = null;
+            bones = root == null ? null : new[] { abdomen, torso, neck != null ? neck : torso, head, thigh[0], thigh[1], shin[0], shin[1], foot[0], foot[1], upper[0], upper[1], lower[0], lower[1], fist[0], fist[1] };
             return root != null;
+        }
+
+        // Every bone this turns goes back before the animator looks again. It sometimes takes the shape it finds for how
+        // the body is built (switched on again, a new movement), and then a shove bent them for good.
+        Transform[] bones; readonly Quaternion[] plain = new Quaternion[16], bent = new Quaternion[16];
+        void Unbend(bool keep) { if (bones == null) return; for (int i = 0; i < 16; i++) if (bones[i] != null) { if (keep) bent[i] = bones[i].localRotation; bones[i].localRotation = plain[i]; } }
+
+        void OnDisable()
+        {
+            if (moved && root != null && body != null && !body.Limp) { Unbend(false); root.localPosition = wasAt; root.localRotation = wasTurn; moved = undone = false; }
         }
 
         /// Clips that don't move the hips would let them creep: put back what was changed last frame.
         void Update()
         {
             if (!moved || root == null || body.Limp) return;
-            moved = false; undone = true;
+            moved = false; undone = true; Unbend(true);
             if (root.localPosition == setAt) root.localPosition = wasAt;
             if (root.localRotation == setTurn) root.localRotation = wasTurn;
         }
 
         bool undone;
         /// Going limp right now: the body falls from the shape it's in, not from standing.
-        public void Keep() { if (root != null && undone) { root.localPosition = setAt; root.localRotation = setTurn; moved = true; undone = false; } }
+        public void Keep() { if (root != null && undone) { root.localPosition = setAt; root.localRotation = setTurn; if (bones != null) for (int i = 0; i < 16; i++) if (bones[i] != null) bones[i].localRotation = bent[i]; moved = true; undone = false; } }
         /// Back on their feet after lying there.
-        public void Stand() { if (root != null && moved) { root.localPosition = wasAt; root.localRotation = wasTurn; } moved = undone = false; amount = 0; shown = Shape.None; }
+        public void Stand() { if (root != null && moved) { Unbend(false); root.localPosition = wasAt; root.localRotation = wasTurn; } moved = undone = false; amount = 0; shown = Shape.None; }
 
         void LateUpdate()
         {
@@ -120,7 +131,7 @@ namespace PocketPet
             if (amount <= 0.001f && Limp < 0.01f && Bend < 0.01f && jolt < 0.02f && Droop < 0.01f && Arch < 0.01f) return;
 
             var fwd = transform.forward; var right = transform.right; var up = Vector3.up; float ground = transform.position.y;
-            wasAt = root.localPosition; wasTurn = root.localRotation;
+            wasAt = root.localPosition; wasTurn = root.localRotation; for (int i = 0; i < 16; i++) if (bones[i] != null) plain[i] = bones[i].localRotation;
             float k = K;
 
             if (Limp > 0.01f && shown == Shape.None)
