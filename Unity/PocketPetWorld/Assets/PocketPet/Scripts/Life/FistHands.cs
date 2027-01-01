@@ -111,7 +111,7 @@ namespace PocketPet
         {
             if (!Bind() || !body.Real || body.Limp || body.Body.localRotation != Quaternion.identity && Now == Move.None) { if (held != null) held.Show(body != null && !body.Limp); return; }
             float dt = Time.deltaTime;
-            bool away = body.Current == "roll" || body.Current == "jump" && Now == Move.None;
+            bool away = body.Current == "roll" || (body.Current == "jump" || body.Current == "climb") && Now == Move.None;
             ready = Mathf.MoveTowards(ready, Ready && !away ? 1 : 0, dt * 5);
             busy = Mathf.MoveTowards(busy, Now != Move.None ? 1 : 0, dt * 9);
             if (Now != Move.None) { last = Now; lastT = T; }

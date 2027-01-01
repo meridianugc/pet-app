@@ -112,7 +112,7 @@ namespace PocketPet
             vaultFrom = You.transform.position; vaultTo = p - cover.Out * (cover.Deep + 0.95f); vaultTo.y = y; vaultHigh = cover.Top; vaultTime = 0.55f + cover.Deep * 0.15f;
             LeaveCover();
             vaultAt = 0; crouched = true;
-            You.Look.Play("jump", true); You.Look.SetRate(0.85f / vaultTime);
+            You.Look.Play("climb", true); if (You.Look.Current != "climb") You.Look.Play("jump", true); You.Look.SetRate((You.Look.Current == "climb" ? 0.73f : 0.85f) / vaultTime);
             Sfx("impactGeneric_light_000", 0.4f);
         }
 

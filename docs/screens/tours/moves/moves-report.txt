@@ -1,0 +1,42 @@
+PASS  the movements are there  (27 and 27)
+MOVE  3300-aim              head 1.50 m, lowest ankle 0.08, planted foot slides 0.00 m/s at 0.0, crouch shown 0.00
+PASS  3300-aim: nobody sinks into the street  (0.08)
+MOVE  3301-forward          head 1.50 m, lowest ankle 0.06, planted foot slides 0.21 m/s at 1.6, crouch shown 0.00
+PASS  3301-forward: feet stay where they're put  (0.21 m/s)
+PASS  3301-forward: nobody sinks into the street  (0.06)
+MOVE  3302-back             head 1.51 m, lowest ankle 0.07, planted foot slides 0.45 m/s at 1.5, crouch shown 0.00
+PASS  3302-back: feet stay where they're put  (0.45 m/s)
+PASS  3302-back: nobody sinks into the street  (0.07)
+MOVE  3303-left             head 1.48 m, lowest ankle 0.08, planted foot slides 0.46 m/s at 1.4, crouch shown 0.00
+PASS  3303-left: feet stay where they're put  (0.46 m/s)
+PASS  3303-left: nobody sinks into the street  (0.08)
+MOVE  3304-right            head 1.50 m, lowest ankle 0.06, planted foot slides 0.51 m/s at 1.4, crouch shown 0.00
+FAIL  3304-right: feet stay where they're put  (0.51 m/s)
+PASS  3304-right: nobody sinks into the street  (0.06)
+MOVE  3305-crouch           head 1.01 m, lowest ankle 0.04, planted foot slides 0.00 m/s at 0.0, crouch shown 1.00
+PASS  3305-crouch: nobody sinks into the street  (0.04)
+PASS  a crouch is really low  (0.55 m lower)
+MOVE  3306-crouch-forward   head 1.05 m, lowest ankle 0.08, planted foot slides 0.92 m/s at 1.5, crouch shown 1.00
+FAIL  3306-crouch-forward: feet stay where they're put  (0.92 m/s)
+PASS  3306-crouch-forward: nobody sinks into the street  (0.08)
+MOVE  3307-crouch-left      head 1.12 m, lowest ankle 0.07, planted foot slides 0.56 m/s at 1.1, crouch shown 1.00
+FAIL  3307-crouch-left: feet stay where they're put  (0.56 m/s)
+PASS  3307-crouch-left: nobody sinks into the street  (0.07)
+MOVE  3308-crouch-right     head 1.12 m, lowest ankle 0.05, planted foot slides 0.46 m/s at 1.1, crouch shown 1.00
+FAIL  3308-crouch-right: feet stay where they're put  (0.46 m/s)
+PASS  3308-crouch-right: nobody sinks into the street  (0.05)
+MOVE  3309-kneel            head 1.18 m, lowest ankle 0.05, planted foot slides 0.00 m/s at 0.0, crouch shown 0.85
+PASS  3309-kneel: nobody sinks into the street  (0.05)
+MOVE  3310-run              head 1.34 m, lowest ankle -0.04, planted foot slides 2.92 m/s at 3.8, crouch shown 0.00
+FAIL  3310-run: nobody sinks into the street  (-0.04)
+FIGHT they spend 18% behind something, 24% on a knee, 57% moving, 2% standing still in the open
+PASS  nobody just stands there  (2%)
+PASS  they get down  (41%)
+COST  40 behind you, all awake    a frame 943.1 ms, animation 0.00 ms, asleep 4
+COST  40 behind you, resting      a frame 939.4 ms, animation 0.00 ms, asleep 81
+PASS  people nobody sees rest  (40 of 40)
+COST  all awake again             a frame 940.3 ms, animation 0.00 ms, asleep 6
+COST  resting again               a frame 931.8 ms, animation 0.00 ms, asleep 79
+PASS  they're moving the moment you look  (40 of 40)
+PASS  no errors  (0)
+5 FAILED
