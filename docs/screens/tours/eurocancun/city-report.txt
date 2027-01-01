@@ -1,4 +1,4 @@
-Cancún built in 124.5 s, longest frame 2351 ms, 2.38 GB used, 682 MB reserved
+Cancún built in 93.1 s, longest frame 1458 ms, 2.40 GB used, 679 MB reserved
     24 of 24 doors, counters and map spots can be reached
     spot The hotel beach: -410,-190
     spot Coral Negro beach club: -396,-104
@@ -17,7 +17,7 @@ Cancún built in 124.5 s, longest frame 2351 ms, 2.38 GB used, 682 MB reserved
     spot Church of the wings: -110,26
     spot Swim in the cave pool: 430,341
     spot Cancún: 50,-1012
-ok    Swim in the cave pool: you can stand there (0.0, level 0.0, aloft False)
+ok    Swim in the cave pool: you can stand there (0.0, level 0.0, aloft False, you 430.0,0.00,347.0, keeping to 0.0, decks 14, hilly True, in the air False, aboard False, roof False)
 ok    on the plank (10.3)
 ok    you jumped
 ok    out on the raft (0.6)
@@ -25,9 +25,11 @@ ok    Chuy and his plane are there
 ok    you're in the seat
 ok    off the ground before the trees
 ok    seven lamps (7 of 7 in the air)
-FAIL  home, and paid
+FAIL  home, and paid (back)
 ok    Coral Negro, sunset till late is open at 23.5
 ok    Coral Negro, sunset till late: 30 people after 29 s, 3 lights
 ok    Coral Negro, sunset till late: you move to the beat
-ok    Coral Negro, sunset till late: nobody has grown (1.64 m to the head)
+ok    Coral Negro, sunset till late: nobody has grown (1.63 m to the head)
 ok    the party stays behind
+2.10 GB used, 708 MB reserved at the end, worst street step 1220 ms
+FAILED: 1
