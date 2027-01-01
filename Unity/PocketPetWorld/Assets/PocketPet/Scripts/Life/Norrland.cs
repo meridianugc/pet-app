@@ -47,11 +47,11 @@ namespace PocketPet
         {
             float rail = RailGround(x, z); if (rail >= 0) return rail; if (Mathf.Abs(z - TrackZ) < 14 && x < 1100) return 0;
             float dx = Mathf.Max(Valley.xMin - x, 0, x - Valley.xMax), dz = Mathf.Max(Valley.yMin - z, 0, z - Valley.yMax);
-            float outside = Mathf.Sqrt(dx * dx + dz * dz);
+            float outside = Mathf.Sqrt(dx * dx + dz * dz), crest = Crest(x, z);
             float hills = 26 + 18 * Mathf.Sin(x / 230f) * Mathf.Cos(z / 190f) + 8 * Mathf.Sin(x / 77f + z / 93f);
             float north = 320 * S01((z - 700) / 700f) * (0.75f + 0.25f * Mathf.Sin(x / 380f));
             float trackFade = x < 1100 ? S01((Mathf.Abs(z - TrackZ) - 14) / 120f) : 1;      // the ore line lies west, the trains east go into the fell
-            return (hills * S01(outside / 260f) + north) * trackFade;
+            return (hills * S01(outside / 260f) + north) * trackFade + crest;
         }
 
         public static IEnumerator Build(Abroad.Land land)
@@ -70,7 +70,7 @@ namespace PocketPet
             L.Arrive = P(600, -322); L.ArriveYaw = 0;
             L.Door = P(600, -312); L.DoorStand = P(600, -314.4f);
             L.Taxi = P(640, -318); L.Rental = P(560, -322);
-            L.Hours = 0; PlanRail();
+            L.Hours = 0; PlanRail(); PlanRally();
             L.Districts.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), "Kiruna"));
             L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Norrland"));
             L.Spots.Add(("Kiruna station", P(600, -322), 0));
@@ -91,6 +91,7 @@ namespace PocketPet
                     float h00 = Height(x, z), h01 = Height(x, z + 20), h11 = Height(x + 20, z + 20), h10 = Height(x + 20, z);
                     float slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / 28f;
                     var m = slope > 0.7f ? rock : snow;
+                    if (NearCrest(x + 10, z + 10)) { for (float a = x; a < x + 19; a += 5) for (float b = z; b < z + 19; b += 5) K(x + 10, z + 10).Hill(snow, P(a, Height(a, b), b), P(a, Height(a, b + 5), b + 5), P(a + 5, Height(a + 5, b + 5), b + 5), P(a + 5, Height(a + 5, b), b), new Vector2(a, b) * 0.05f, new Vector2(a, b + 5) * 0.05f, new Vector2(a + 5, b + 5) * 0.05f, new Vector2(a + 5, b) * 0.05f); continue; }
                     K(x + 10, z + 10).Hill(m, P(x, h00, z), P(x, h01, z + 20), P(x + 20, h11, z + 20), P(x + 20, h10, z), new Vector2(x, z) * 0.05f, new Vector2(x, z + 20) * 0.05f, new Vector2(x + 20, z + 20) * 0.05f, new Vector2(x + 20, z) * 0.05f);
                 }
                 if (++n % 10 == 0) yield return null;
@@ -101,7 +102,7 @@ namespace PocketPet
             for (float x = Lake.xMin; x < Lake.xMax; x += 200)
                 for (float z = Lake.yMin; z < Lake.yMax; z += 200)
                     K(x + 100, z + 100).Ground(ice, L.R(x, z, Mathf.Min(x + 200, Lake.xMax), Mathf.Min(z + 200, Lake.yMax)), 0.04f, 0.05f);
-            for (int d = 0; d < 40; d++) { float x = R(Lake.xMin, Lake.xMax), z = R(Lake.yMin, Lake.yMax); K(x, z).Dome(snow, P(x, 0, z), R(2, 6), R(0.3f, 0.8f), 8, 2); }
+            for (int d = 0; d < 40; d++) { float x = R(Lake.xMin, Lake.xMax), z = R(Lake.yMin, Lake.yMax), wide = R(2, 6), high = R(0.3f, 0.8f); if (!OnRally(x, z, 7) && Mathf.Abs(z - TrackZ) > 9) K(x, z).Dome(snow, P(x, 0, z), wide, high, 8, 2); }
             yield return null;
 
             Railway(); yield return null;
@@ -110,7 +111,7 @@ namespace PocketPet
             StationHouse(); yield return null; yield return Trains();
             IceHotelBuild(); yield return null;
             KennelAndSnowmobiles(); yield return null;
-            Reindeer(); yield return null;
+            Reindeer(); yield return null; yield return Rally();
             yield return Abroad.FlushKits(L, kits, "Norrland");
             yield return PocketPet.Town.EuroRoads(L, K, Height, new PocketPet.Town.EuroRoadLook { Asphalt = packed, Shoulder = snow, Line = snow, Gravel = packed, Snow = packed, Tracks = Shapes.Mat(Shapes.Hex("#6F7A87"), 0.6f), Post = Shapes.Mat(Shapes.Hex("#E2762E"), 0.4f), Glint = white, Pole = Look.Wood("#6E5B48"), Wire = dark, Sign = white, Yellow = true });
             yield return Forest();
@@ -165,9 +166,8 @@ namespace PocketPet
             void Road(string name, float w, bool main, params Vector2[] p) => PocketPet.Town.EuroRoad(L, name, PocketPet.Town.WaySnow, w, main, p);
             Vector2 V(float x, float z) => new Vector2(x, z);
             Road("Isvägen", 7.2f, true, V(250, -220), V(120, -224), V(-40, -262), V(-190, -270), V(-232, -240));
-            Road("Sjövägen", 6, false, V(250, 20), V(80, 10), V(-120, -10), V(-420, -78), V(-640, -84));
+            Road("Sjövägen", 6, false, V(250, 20), V(80, 10), V(-120, -10), V(-400, ShoreZ), V(-640, ShoreZ));
             Road("Hundspannsvägen", 6.6f, true, V(950, -160), V(1010, -156), V(1068, -128), V(1160, -120), V(1300, -60), V(1310, 120), V(1160, 176), V(1010, 176), V(950, 140));
-            Road("Fjällvägen norrut", 6.4f, false, V(600, 320), V(604, 430), V(520, 560), V(300, 640), V(40, 600), V(-220, 520), V(-520, 380), V(-760, 180), V(-960, -100), V(-960, -262), V(-640, -84));
             L.Map.Add((L.R(Lake.xMin, Lake.yMin, Lake.xMax, Lake.yMax), Shapes.Hex("#B8DDF0"), 1)); L.Map.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), Shapes.Hex("#F1EDE6"), 1)); L.Map.Add((L.R(-3000, TrackZ - 2, OreEnd, TrackZ + 2), Shapes.Hex("#8A93A3"), 3));
             foreach (var z in zs) { for (float x = Town.xMin; x < Town.xMax; x += 100) K(x + 50, z).Ground(packed, L.R(x, z - 4, x + 100, z + 4), 0.035f, 0.5f); L.Roads.Add(L.R(Town.xMin, z - 4, Town.xMax, z + 4)); }
             K(600, -310).Ground(packed, L.R(Town.xMin, -330, Town.xMax, Town.yMin), 0.03f, 0.5f);
@@ -348,7 +348,7 @@ namespace PocketPet
         static void People()
         {
             string[] models = { "Casual2_Female", "Casual_Male", "Casual3_Female", "Casual2_Male", "OldClassy_Female", "Casual_Bald" };
-            var walks = new List<(Vector3, Vector3)> { (P(260, -300), P(940, -300)), (P(600, -270), P(600, 310)), (P(320, 0), P(940, 0)), (P(-700, -200), P(-400, -500)), (P(-280, -298), P(-120, -298)) };
+            var walks = new List<(Vector3, Vector3)> { (P(260, -300), P(940, -300)), (P(600, -270), P(600, 310)), (P(320, 0), P(940, 0)), (P(-700, -400), P(-400, -560)), (P(-660, -160), P(-450, -160)), (P(-280, -298), P(-120, -298)) };
             foreach (var (pa, pb) in walks)
                 for (int c = 0; c < 4; c++)
                 {

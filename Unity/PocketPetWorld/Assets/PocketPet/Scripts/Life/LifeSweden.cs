@@ -90,6 +90,7 @@ namespace PocketPet
         /// the church and a lookout for the northern lights.
         void WireNorrlandLife(Abroad.Land land)
         {
+            WireRally(land);
             var root = land.Root;
             if (Norrland.Doors.TryGetValue("home5", out var h5) && h5.Ok) SwedenHomeDoor(land, 5, h5);
             if (Norrland.Doors.TryGetValue("cafe", out var cf) && cf.Ok)
@@ -225,7 +226,7 @@ namespace PocketPet
 
         void SwedenTick()
         {
-            FarHomesTick(); ParisTick(); CityLiftTick(); LapTick(); ForestTick(); TougeTick(); HakoneTick(); AlpsTick(); ZermattTick(); LondonTick(); TokyoTick(); AlbionTick(); HighlandTick(); ScotlandTick(); VaultTick(); ViennaTick(); SalzburgTick(); PragueTick(); BudapestTick(); WarsawTick(); KrakowTick(); NewYorkTick(); DubaiTick(); BarcelonaTick(); MadridTick(); SevilleTick(); IbizaTick(); LisbonTick(); PortoTick(); OsloTick(); BergenTick(); HelsinkiTick(); ReykjavikTick(); AthensTick(); SantoriniTick(); DubrovnikTick(); BelgradeTick(); BucharestTick(); IstanbulTick(); VesuviusTick(); ModenaTick(); CapitalTick(); KyivTick(); RioTick(); VegasTick(); CancunTick(); BangkokTick(); SydneyTick();
+            FarHomesTick(); ParisTick(); RallyTick(); CityLiftTick(); LapTick(); ForestTick(); TougeTick(); HakoneTick(); AlpsTick(); ZermattTick(); LondonTick(); TokyoTick(); AlbionTick(); HighlandTick(); ScotlandTick(); VaultTick(); ViennaTick(); SalzburgTick(); PragueTick(); BudapestTick(); WarsawTick(); KrakowTick(); NewYorkTick(); DubaiTick(); BarcelonaTick(); MadridTick(); SevilleTick(); IbizaTick(); LisbonTick(); PortoTick(); OsloTick(); BergenTick(); HelsinkiTick(); ReykjavikTick(); AthensTick(); SantoriniTick(); DubrovnikTick(); BelgradeTick(); BucharestTick(); IstanbulTick(); VesuviusTick(); ModenaTick(); CapitalTick(); KyivTick(); RioTick(); VegasTick(); CancunTick(); BangkokTick(); SydneyTick();
             if (Save.swedenHomes != null && Save.minute >= 9 * 60 + 2 && Save.swedenPaidDay != Save.day) SwedenHomesPayout();
         }
 

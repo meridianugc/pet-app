@@ -30,13 +30,13 @@ namespace PocketPet
         /// The same lap alone: no fee, no others, only the clock (gold, silver, bronze).
         static readonly LapPlace lapCollaudo = new LapPlace
         {
-            Land = "modena", Title = "Test drive", Act = "", Shut = "", Won = "", Car = "F40", Paint = "#C8101A", Where = "Modena", Start = lapModena.Start, Desk = lapModena.Desk, Yaw = -90, Laps = 1, Fee = 0, From = 0, To = 24, Prize = new int[0], Round = ModenaRound, Field = new (string, string, string, string, float)[0]
+            Land = "modena", Title = "Test drive", Act = "", Shut = "", Won = "", Car = "F40", Paint = "#C8101A", Where = "Modena", Start = lapModena.Start, Desk = lapModena.Desk, Yaw = -90, Laps = 1, Fee = 0, From = 0, To = 24, Prize = new int[0], Round = ModenaRound, Solo = true, Says = new[] { "Gold. The stopwatch man takes off his hat.", "Silver. He nods, once.", "Bronze. He shrugs in a friendly way.", "He's seen faster. Go again." }, Field = new (string, string, string, string, float)[0]
         };
         static IEnumerable<Vector3> ModenaRound() { var p = Modena.Ring.P; for (int i = 1; i < p.Count - 1; i++) yield return new Vector3(p[i].x, 0, p[i].y); }
         static readonly (string model, string paint, string say)[] valenteCars = { ("F40", "#C8101A", "No carpet, no radio, a string to open the door. It's perfect."), ("Testarossa", "#C4101A", "Wide as a bed, loud as a wedding."), ("Countach LP5000 QV", "#F1F0EC", "You don't get in. You lower yourself, like into a bath."), ("Huracan EVO", "#8CC63F", "It starts like somebody's been insulted."), ("LaFerrari", "#C4101A", "They only let you buy one if they like you. They like you."), ("Huayra", "#8A9099", "Every screw has a name on it. There are fourteen hundred screws.") };
 
         bool lapKeep; float lapPar; readonly Car[] valente = new Car[6]; float valenteNext; Transform lineRoot; readonly List<(Transform root, GameObject[] stage)> lineCars = new List<(Transform, GameObject[])>(); readonly List<(Transform turn, Transform low, Transform hand, GameObject spark)> lineArms = new List<(Transform, Transform, Transform, GameObject)>();
-        bool LapSolo => lapOf == lapCollaudo; int ValentePrice(int i) { int m = ValenteModel(i); return m < 0 ? 0 : Mathf.RoundToInt(Car.Lineup[m].Price * (FarHome("biz-valente") > 0 ? 0.7f : 1)); } static int ValenteModel(int i) => Array.FindIndex(Car.Lineup, c => c.Name == valenteCars[i].model);
+        bool LapSolo => lapOf.Solo; float LapRecord { get => lapOf.Open ? Save.rallyBest : Save.modenaBest; set { if (lapOf.Open) Save.rallyBest = value; else Save.modenaBest = value; } } int LapSoloDay { get => lapOf.Open ? Save.rallyDay : Save.modenaDay; set { if (lapOf.Open) Save.rallyDay = value; else Save.modenaDay = value; } } int LapTook { get => lapOf.Open ? Save.rallyMedal : Save.modenaMedal; set { if (lapOf.Open) Save.rallyMedal = value; else Save.modenaMedal = value; } } int ValentePrice(int i) { int m = ValenteModel(i); return m < 0 ? 0 : Mathf.RoundToInt(Car.Lineup[m].Price * (FarHome("biz-valente") > 0 ? 0.7f : 1)); } static int ValenteModel(int i) => Array.FindIndex(Car.Lineup, c => c.Name == valenteCars[i].model);
 
         void ModenaTick()
         {
@@ -62,9 +62,9 @@ namespace PocketPet
         void ValenteTest(int i) { if (LapOn || ValenteModel(i) < 0) return; LapClear(); lapCollaudo.Car = valenteCars[i].model; lapCollaudo.Paint = valenteCars[i].paint; lapOf = lapCollaudo; lapKeep = true; LapGo(); if (!LapOn) { lapKeep = false; return; } lapPar = LapPar(lapLine, MyCar.Spec); Toast("Gold is " + LapText(lapPar * 1.06f) + ". The man with the stopwatch has never given one to a tourist."); }
 
         /// What a good driver would need for the lap in that car: as fast as each bend allows, braking in time, pulling as hard as it can.
-        static float LapPar(RaceLine line, Car.Model car)
+        static float LapPar(RaceLine line, Car.Model car, float grip = 1)
         {
-            int n = line.Bend.Count; var v = new float[n]; float top = car.TopSpeed, pull = car.Accel; for (int i = n - 1; i >= 0; i--) { v[i] = Mathf.Min(top, Mathf.Sqrt(9.5f * line.Bend[i])); if (i < n - 1) v[i] = Mathf.Min(v[i], Mathf.Sqrt(v[i + 1] * v[i + 1] + 18 * RaceLine.Gap)); }
+            int n = line.Bend.Count; var v = new float[n]; float top = car.TopSpeed, pull = car.Accel; for (int i = n - 1; i >= 0; i--) { v[i] = Mathf.Min(top, Mathf.Sqrt(9.5f * grip * line.Bend[i])); if (i < n - 1) v[i] = Mathf.Min(v[i], Mathf.Sqrt(v[i + 1] * v[i + 1] + 18 * (0.5f + grip / 2) * RaceLine.Gap)); }
             float now = 0, t = 0; for (int i = 0; i < n && i * RaceLine.Gap < line.Length - LapRunOut; i++) { float a = pull * Mathf.Clamp01(1 - now / (top * 1.02f)); now = Mathf.Min(v[i], Mathf.Sqrt(now * now + 2 * Mathf.Max(a, 0.2f) * RaceLine.Gap)); t += RaceLine.Gap / Mathf.Max(now, 2); } return t;
         }
         /// 3 gold, 2 silver, 1 bronze, 0 nothing.
@@ -72,9 +72,9 @@ namespace PocketPet
         string LapSoloText() { int m = LapMedal(lapT); float next = lapPar * (m == 3 ? 1.06f : m == 2 ? 1.16f : 1.3f); return LapText(lapT) + "   ·   " + (m == 3 ? "gold till " : m == 2 ? "silver till " : m == 1 ? "bronze till " : "over ") + LapText(next); }
         void LapSoloDone(string why)
         {
-            lapPhase = LapPhase.After; float t = lapT; lapT = 0; if (nightWay != null) nightWay.enabled = false; int m = why == null ? LapMedal(t) : 0; bool best = why == null && (Save.modenaBest <= 0 || t < Save.modenaBest); if (best) Save.modenaBest = t; if (Save.modenaDay != Save.day) { Save.modenaDay = Save.day; Save.modenaMedal = 0; }
-            lapBig.text = why != null ? "OUT" : LapText(t); lapBig.color = m == 3 ? Hud.Gold : m == 2 ? new Color(0.82f, 0.86f, 0.9f) : m == 1 ? new Color(0.85f, 0.55f, 0.3f) : why != null ? Hud.Coral : Color.white; lapMsg.color = Color.white; lapMsg.text = why ?? (m == 3 ? "Gold. The stopwatch man takes off his hat." : m == 2 ? "Silver. He nods, once." : m == 1 ? "Bronze. He shrugs in a friendly way." : best ? "Your best so far." : "He's seen faster. Go again.");
-            Sfx(m > 0 ? "jingle_skill" : "ui_error_004", 0.7f); Haptics.Hit(m > 0 ? 0.6f : 0.3f); GainXp(Skill.Driving, 12 + m * 14); Save[Need.Fun] += 8 + m * 6; var pay = new[] { 0, 800, 2500, 6000 }; if (m > Save.modenaMedal) { Earn(pay[m] - pay[Save.modenaMedal], "Test driver's bonus"); Save.modenaMedal = m; Burst(MyCar.transform.position + Vector3.up * 1.6f, Hud.Gold); } if (!Shooting) Save.Write();
+            lapPhase = LapPhase.After; float t = lapT; lapT = 0; if (nightWay != null) nightWay.enabled = false; int m = why == null ? LapMedal(t) : 0; bool best = why == null && (LapRecord <= 0 || t < LapRecord); if (best) LapRecord = t; if (LapSoloDay != Save.day) { LapSoloDay = Save.day; LapTook = 0; }
+            lapBig.text = why != null ? "OUT" : LapText(t); lapBig.color = m == 3 ? Hud.Gold : m == 2 ? new Color(0.82f, 0.86f, 0.9f) : m == 1 ? new Color(0.85f, 0.55f, 0.3f) : why != null ? Hud.Coral : Color.white; lapMsg.color = Color.white; lapMsg.text = why ?? (m > 0 ? lapOf.Says[3 - m] : best ? "Your best so far." : lapOf.Says[3]);
+            Sfx(m > 0 ? "jingle_skill" : "ui_error_004", 0.7f); Haptics.Hit(m > 0 ? 0.6f : 0.3f); GainXp(Skill.Driving, 12 + m * 14); Save[Need.Fun] += 8 + m * 6; var pay = new[] { 0, 800, 2500, 6000 }; if (m > LapTook) { Earn(pay[m] - pay[LapTook], lapOf.Open ? "Rally stage" : "Test driver's bonus"); LapTook = m; Burst(MyCar.transform.position + Vector3.up * 1.6f, Hud.Gold); } if (!Shooting) Save.Write();
         }
 
         void ModenaLine(Abroad.Land land, float far)
