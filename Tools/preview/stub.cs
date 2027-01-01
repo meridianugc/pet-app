@@ -4,7 +4,7 @@ namespace PocketPet {
   public class StubParam { public float value; public void Override(float v) => value = v; }
   public class StubColor { public Color value; public void Override(Color v) => value = v; }
   public class ColorAdjustments { public StubParam postExposure = new StubParam(), saturation = new StubParam(), contrast = new StubParam(); public StubColor colorFilter = new StubColor(); }
-  public static class Lighting { public static bool FarInTurn { get; set; } public static float FarKept => 0; public static void Phosphor(bool on) { } public static void SliceFor(float room, float own) { }
+  public static class Lighting { public static int SmallDots = 3072; public static bool FarInTurn { get; set; } public static float FarKept => 0; public static void Phosphor(bool on) { } public static void SliceFor(float room, float own) { }
     public static Light Sun { get; private set; }
     public static ColorAdjustments Grade { get; private set; }
     public static readonly List<Light> Lamps = new List<Light>();

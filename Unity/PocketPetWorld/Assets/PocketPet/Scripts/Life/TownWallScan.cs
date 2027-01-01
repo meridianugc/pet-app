@@ -61,6 +61,7 @@ namespace PocketPet
                 return false;
             }
 
+            readonly HashSet<(Vector3, Vector3, int, byte, string)> again = new HashSet<(Vector3, Vector3, int, byte, string)>();
             void Mark(float x, float z, byte what) { int i = Index(x, z); if (i >= 0) See[i] |= what; }
 
             /// Reads every shape under 'root' that hasn't been read yet.
@@ -82,6 +83,8 @@ namespace PocketPet
                     byte what = Seen;
                     if (!f.gameObject.activeInHierarchy) { string why = hidden(f.transform); if (why != null) what = why == "far" ? Distant : Hidden; }
                     else if (hidden(f.transform) == "far") what = Distant;
+                    // A wood or a street that came back as you walked round: the same shape in the same place, read before.
+                    if (Land != null && !again.Add((box.center, box.extents, m.vertexCount, what, f.name))) continue;
                     try { Draw(m, to, box, what, IsWet(f, r)); } catch (Exception e) { Log.AppendLine("couldn't read " + f.name + " in " + (f.transform.parent != null ? f.transform.parent.name : "") + ": " + e.Message); }
                     Shapes++;
                     if (++n % 400 == 0 && !AtOnce) { if (n % 4000 == 0) Beat?.Invoke("shapes read: " + n); yield return null; }
@@ -159,7 +162,7 @@ namespace PocketPet
                 for (int t = 0; t + 2 < tri.Length; t += 3)
                 {
                     Vector3 a = pts[tri[t]], b = pts[tri[t + 1]], c = pts[tri[t + 2]]; if (float.IsNaN(a.x + b.x + c.x + a.z + b.z + c.z + a.y + b.y + c.y)) { Broken++; continue; }
-                    if (Sheer) { Vector3 wa = a, wb = b, wc = c; wa.y += Ground(a.x, a.z); wb.y += Ground(b.x, b.z); wc.y += Ground(c.x, c.z); if (Steep(wa, wb, wc)) { Split(wa, wb, wc, what, 0); continue; } }
+                    if (Sheer) { Vector3 wa = a, wb = b, wc = c; wa.y += Ground(a.x, a.z); wb.y += Ground(b.x, b.z); wc.y += Ground(c.x, c.z); if (Relief(wa, wb, wc, out float low, out float top)) { if (!wet && (Mathf.Min(wa.y, Mathf.Min(wb.y, wc.y)) > top + High + 0.5f || Mathf.Max(wa.y, Mathf.Max(wb.y, wc.y)) < low - 5)) continue; } if (Steep(wa, wb, wc)) { Split(wa, wb, wc, what, 0); continue; } }
                     float lo = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), hi = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
                     if (wet && lo < 1.5f && hi > -9) Fill(a, b, c, -9, 1.5f, Wet, wetTop);
                     else if (!wet && what == Seen && lo < Low && hi > -4) { var up = Vector3.Cross(b - a, c - a); if (Mathf.Abs(up.y) > 0.5f * up.magnitude) Fill(a, b, c, -4, Low, 0, landTop); }
@@ -170,7 +173,20 @@ namespace PocketPet
 
             /// Where the ground drops off a rampart, a wall's corners can stand over ground of very different heights: such a triangle is cut small and each piece measured from its own ground.
             bool Sheer => Land != null && (sheer ??= Land.Decks.Exists(d => d.Fill)); bool? sheer;
-            bool Steep(Vector3 a, Vector3 b, Vector3 c) { if (Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude)) < 0.5f) return false; float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x)), z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z)); if (x1 < Area.xMin || x0 > Area.xMax || z1 < Area.yMin || z0 > Area.yMax || x1 - x0 > 300 || z1 - z0 > 300) return false; float lo = 1e9f, hi = -1e9f; for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) { float g = Ground(Mathf.Lerp(x0, x1, i / 4f), Mathf.Lerp(z0, z1, j / 4f)); lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); } return hi - lo > 2; }
+            /// The lowest and highest ground under a triangle of up to 16 m, from a list of 4 m squares measured once: most of a wood hangs well over it, or stands on even ground.
+            bool Relief(Vector3 a, Vector3 b, Vector3 c, out float lo, out float hi)
+            {
+                lo = 1e9f; hi = -1e9f; int x0 = Mathf.FloorToInt((Mathf.Min(a.x, Mathf.Min(b.x, c.x)) - Area.xMin) / 4), x1 = Mathf.FloorToInt((Mathf.Max(a.x, Mathf.Max(b.x, c.x)) - Area.xMin) / 4), z0 = Mathf.FloorToInt((Mathf.Min(a.z, Mathf.Min(b.z, c.z)) - Area.yMin) / 4), z1 = Mathf.FloorToInt((Mathf.Max(a.z, Mathf.Max(b.z, c.z)) - Area.yMin) / 4), w = Mathf.CeilToInt(Area.width / 4), h = Mathf.CeilToInt(Area.height / 4);
+                if (x0 < 0 || z0 < 0 || x1 >= w || z1 >= h || x1 - x0 > 4 || z1 - z0 > 4) return false; if (reliefLo == null) { reliefLo = new float[w * h]; reliefHi = new float[w * h]; for (int i = 0; i < reliefLo.Length; i++) reliefLo[i] = float.NaN; }
+                for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
+                {
+                    int i = z * w + x; if (float.IsNaN(reliefLo[i])) { float l = 1e9f, t = -1e9f; for (int j = 0; j <= 8; j++) for (int k = 0; k <= 8; k++) { float g = Ground(Area.xMin + (x + j / 8f) * 4, Area.yMin + (z + k / 8f) * 4); if (g < l) l = g; if (g > t) t = g; } reliefLo[i] = l; reliefHi[i] = t; }
+                    if (reliefLo[i] < lo) lo = reliefLo[i]; if (reliefHi[i] > hi) hi = reliefHi[i];
+                }
+                return true;
+            }
+            float[] reliefLo, reliefHi;
+            bool Steep(Vector3 a, Vector3 b, Vector3 c) { if (Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude)) < 0.5f || Relief(a, b, c, out float even, out float over) && over - even <= 2) return false; float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x)), z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z)); if (x1 < Area.xMin || x0 > Area.xMax || z1 < Area.yMin || z0 > Area.yMax || x1 - x0 > 300 || z1 - z0 > 300) return false; float lo = 1e9f, hi = -1e9f; for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) { float g = Ground(Mathf.Lerp(x0, x1, i / 4f), Mathf.Lerp(z0, z1, j / 4f)); lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); } return hi - lo > 2; }
             void Split(Vector3 a, Vector3 b, Vector3 c, byte what, int deep)
             {
                 if (deep < 14 && Steep(a, b, c)) { float ab = (a - b).sqrMagnitude, bc = (b - c).sqrMagnitude, ca = (c - a).sqrMagnitude; if (ab >= bc && ab >= ca) { var m = (a + b) / 2; Split(a, m, c, what, deep + 1); Split(m, b, c, what, deep + 1); } else if (bc >= ca) { var m = (b + c) / 2; Split(a, b, m, what, deep + 1); Split(a, m, c, what, deep + 1); } else { var m = (c + a) / 2; Split(a, b, m, what, deep + 1); Split(m, b, c, what, deep + 1); } return; }
