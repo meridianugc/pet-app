@@ -71,6 +71,7 @@ namespace PocketPet
             if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet && (!InPlane || muleOn) && !bullOn)
             {
                 var c = InCar && MyCar != null ? MyCar.transform.position : YouAt;
+                FightMap.Focus = FoesMiddle();
                 FightMap.Tick(c, InKarsaCity ? SandFeet.Ground(Flat(c)) : c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar && c.z > -5000 ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);
                 Bullets.Floor(FightMap.Ground);
             }
@@ -141,7 +142,7 @@ namespace PocketPet
         void DropMagazine(GunHold hold)
         {
             var gun = Arms.Guns[GunNow];
-            float floor = FightMap.On ? FightMap.Ground : YouAt.y;
+            float floor = FightMap.On ? FightMap.GroundAt(YouAt) : YouAt.y;
             if (gun.Type == Arms.Revolver) { for (int i = 0; i < Mathf.Min(6, gun.Mag); i++) Bullets.Case(hold.Port, hold.transform.right * 0.3f - Vector3.up * 0.4f, false); return; }
             if (gun.Type == Arms.Shotgun && gun.Key != "saiga12") return;
             if (gun.Key == "garand" || gun.Key == "win94" || gun.Key == "mosin") return;
@@ -149,7 +150,7 @@ namespace PocketPet
         }
 
         /// How high the gun is, for where a bullet starts.
-        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (FightMap.On ? FightMap.Ground - YouAt.y : 0);
+        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (FightMap.On ? FightMap.GroundAt(YouAt) - YouAt.y : 0);
 
         /// Where your bullets start. Through your own eyes that's the eye itself, so whatever the crosshair can see, you can hit.
         /// The rifle with its own scope taken off at the bench takes a new one like any other.
@@ -435,7 +436,7 @@ namespace PocketPet
             if (f.Down || f.Body == null) return;
             float hurts = gun.Damage * (f.Team == 1 ? 0.5f : f.Team == 2 ? 0.3f : 0.45f);
             var hold = f.Held != null ? f.Held.GetComponent<GunHold>() : null;
-            var start = f.Pos + Vector3.up * ((FightMap.On ? FightMap.Ground - f.Pos.y : 0) + 1.42f - f.CrouchNow * 0.52f);
+            var start = f.Pos + Vector3.up * ((FightMap.On ? FightMap.GroundAt(f.Pos) - f.Pos.y : 0) + 1.42f - f.CrouchNow * 0.52f);
             var muzzle = Muzzle(f.Held, start);
             var b = BodyParts.Of(ally != null ? ally.Body : You.Look);
             var goal = b.Chest;

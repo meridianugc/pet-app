@@ -1,2 +1,6 @@
-eurotirana
-ladderplanbergen
+boss
+agents
+memory
+comeback
+awaymem
+euroathens

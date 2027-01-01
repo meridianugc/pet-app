@@ -44,7 +44,7 @@ namespace PocketPet
         int raidTarget = -1, raidMuscle;
         Vector3 raidAt, raidMeet;
         long raidUntil;
-        GameObject raidCamp;
+        readonly List<Rect> campSolids = new List<Rect>(); GameObject raidCamp;
         float raidChatter, raidStageAt;
         bool raidSpawned;
 
@@ -334,10 +334,11 @@ namespace PocketPet
                 var off = Quaternion.Euler(0, i * 90 + 45, 0) * Vector3.forward * 5.5f;
                 if (!Town.Walkable(raidAt + off)) continue;
                 var b = Shapes.RoundedBox(raidCamp.transform, off + new Vector3(0, 0.45f, 0), new Vector3(1.3f, 0.9f, 0.9f), crate, "Crate", false, 0.04f);
-                b.transform.localRotation = Quaternion.Euler(0, i * 23, 0);
+                b.transform.localRotation = Quaternion.Euler(0, i * 23, 0); campSolids.Add(new Rect(raidAt.x + off.x - 0.6f, raidAt.z + off.z - 0.5f, 1.2f, 1.0f)); campSolids.Add(new Rect(raidAt.x + off.x + 0.95f, raidAt.z + off.z + 0.25f, 0.3f, 0.3f));
                 Shapes.Cylinder(raidCamp.transform, off + new Vector3(1.1f, 0.5f, 0.4f), new Vector3(0.34f, 0.5f, 0.34f), barrel, "Barrel");
             }
-            // Their flag and the stash table.
+            // Their flag and the stash table. All of it stops bullets, and people.
+            campSolids.Add(new Rect(raidAt.x + 0.55f, raidAt.z - 0.35f, 1.3f, 0.7f)); Town.Solids.AddRange(campSolids); FightMap.Stale();
             Shapes.Cylinder(raidCamp.transform, new Vector3(-1.2f, 1.1f, 0), new Vector3(0.07f, 1.1f, 0.07f), Shapes.Mat(Shapes.Hex("#2C2F36"), 0.4f), "Pole");
             Shapes.RoundedBox(raidCamp.transform, new Vector3(-0.88f, 1.85f, 0), new Vector3(0.6f, 0.4f, 0.03f), Shapes.Mat(c, 0.3f), "Bandana", false, 0.02f);
             Shapes.Ball(raidCamp.transform, new Vector3(-1.2f, 2.3f, 0), 0.16f, Shapes.Glow(c), "Glow");
@@ -639,7 +640,7 @@ namespace PocketPet
             foreach (var a in allies.ToArray()) RemoveAlly(a);
             allies.Clear();
             if (raidCamp != null) Destroy(raidCamp);
-            raidCamp = null;
+            raidCamp = null; foreach (var r in campSolids) Town.Solids.Remove(r); campSolids.Clear(); FightMap.Stale();
             if (raidTarget >= 0 && raidSpawned) Town.Pins.RemoveAll(pin => pin.label == Rivals[raidTarget].Name);
             foreach (var f in foes) if (f.Raid && f.Active) GiveUp(f);
             gaveUpToast = false;

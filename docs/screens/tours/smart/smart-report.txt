@@ -1,0 +1,21 @@
+PASS  nobody starts inside a crate  (0)
+FIGHT camp: 19% behind something, 4% on a knee, 49% moving, 27% standing still in the open; 4 used cover (up to 24 m off), 2 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 2.8
+PASS  camp: nobody just stands in the open  (27%)
+PASS  the camp's crates count as cover  (38 sides)
+PASS  and they're gone with the camp  (18 left)
+FIGHT far-street: 33% behind something, 0% on a knee, 64% moving, 2% standing still in the open; 6 used cover (up to 17 m off), 3 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.00 ms, most 0.7
+PASS  far-street: nobody just stands in the open  (2%)
+FAIL  they don't know you moved  (0 of 222)
+PASS  they shoot at where you were  (7 shots)
+PASS  then they come looking  (6 of them)
+INFO  found you after 9 s
+INFO  los-angeles: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 0
+FIGHT los-angeles: 0% behind something, 24% on a knee, 51% moving, 25% standing still in the open; 0 used cover (up to 0 m off), 3 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 0.6
+PASS  los-angeles: nobody just stands in the open  (25%)
+PASS  los-angeles: they look and shoot from their own height  (0.00 m off)
+INFO  breckenridge: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 0
+FIGHT breckenridge: 0% behind something, 20% on a knee, 55% moving, 25% standing still in the open; 0 used cover (up to 0 m off), 0 came round the side, 1 rushed, 0 grenades, 1 fell back; the plan took 0.01 ms, most 0.7
+PASS  breckenridge: nobody just stands in the open  (25%)
+PASS  breckenridge: they look and shoot from their own height  (0.00 m off)
+PASS  no errors  (0)
+1 FAILED

@@ -57,7 +57,7 @@ namespace PocketPet
         {
             // How far from the enemy, and from where they were told to be.
             var me = Flat(You.transform.position); var anchor = order == CrewOrder.Hold ? Flat(orderSpot) : me; float want = order == CrewOrder.Push ? 8 : order == CrewOrder.Back ? 22 : Mathf.Clamp(gun.Range * 0.55f, 9, 16), best = float.MaxValue; var p = Flat(a.Pos); bool any = false;
-            FightMap.Faces(p, order == CrewOrder.Push ? 16 : 12, foeFaces); FightMap.Face face = default; Vector3 hide = default, peek = default; var up = Vector3.up * FightMap.Ground; float far = (foe - p).magnitude, gain = Mathf.Clamp(Vector3.Dot(foe - p, pushWay) - 7, 0, 4);
+            FightMap.Faces(p, order == CrewOrder.Push ? 16 : 12, foeFaces); FightMap.Face face = default; Vector3 hide = default, peek = default; var up = Vector3.up * FightMap.GroundAt(p); float far = (foe - p).magnitude, gain = Mathf.Clamp(Vector3.Dot(foe - p, pushWay) - 7, 0, 4);
             foreach (var c in foeFaces)
                 for (int s = 0; s < 2; s++)
                 {
