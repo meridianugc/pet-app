@@ -1,14 +1,24 @@
-FAIL  home: people can be run over  (2 of 12, 2 knocked down, 0 dead)
-PASS  home: some get out of the way, some don't  (2 of 12)
-FAIL  home: a hard hit can kill  (0)
-PASS  home: a slow one doesn't always  (2)
-INFO  4.5 m/s: 0 hits counted, wanted 0
+INFO  missed: the car never got there, it stands at (84, 0, -8) and they at (75, 0, -5)
+INFO  missed: the car never got there, it stands at (126, 0, -56) and they at (107, 0, -59)
+INFO  missed: 2.7 m to the side at 16 m/s, idle
+INFO  missed: 1.6 m to the side at 7 m/s, run
+INFO  missed: the car never got there, it stands at (81, 0, -67) and they at (72, 0, -64)
+INFO  missed: the car never got there, it stands at (107, 0, -27) and they at (110, 0, -44)
+PASS  home: people can be run over  (6 of 12, 8 knocked down, 2 dead)
+PASS  home: some get out of the way, some don't  (6 of 12)
+PASS  home: a hard hit can kill  (2)
+PASS  home: a slow one doesn't always  (8)
+INFO  4.5 m/s: 6 hits counted, wanted 1
 INFO  10 m/s: 2 hits counted, wanted 1
 INFO  19 m/s: 1 hits counted, wanted 2
-FAIL  bumping a police car gets you chased in the end  (99 taps)
-PASS  harder hits get there sooner  (1 hard, 2 medium, 99 soft)
+PASS  bumping a police car gets you chased in the end  (6 taps)
+PASS  harder hits get there sooner  (1 hard, 2 medium, 6 soft)
 PASS  one real ram is enough  (1)
-FAIL  Los Angeles: people can be run over  (0 of 5, 0 knocked down, 0 dead)
-PASS  Los Angeles: some get out of the way, some don't  (0 of 5)
+INFO  missed: 2.2 m to the side at 7 m/s, Back
+INFO  missed: the car never got there, it stands at (8644, 18, -13438) and they at (8644, 18, -13429)
+INFO  missed: 1.8 m to the side at 15 m/s, Leap
+INFO  missed: 1.9 m to the side at 7 m/s, Yell
+PASS  Los Angeles: people can be run over  (8 of 12, 6 knocked down, 5 dead)
+PASS  Los Angeles: some get out of the way, some don't  (8 of 12)
 PASS  no errors  (0)
-4 FAILED
+ALL PASS
