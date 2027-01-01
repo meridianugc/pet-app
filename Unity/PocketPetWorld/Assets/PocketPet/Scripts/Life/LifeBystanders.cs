@@ -32,7 +32,7 @@ namespace PocketPet
                 if (d < close) { close = d; loud = a; }
                 if (a.TryGetComponent<Scared>(out var s)) { s.Again(at, Quiet); continue; }
                 if (d > Earshot) continue;
-                float roll = Random.value; var what = Scared.Doing.Run; var goal = Vector3.zero;
+                float roll = Random.value; if (Abroad.Here != null) { scareAt = at; var m = MindOf(a); m.Fear = Mathf.Min(1, m.Fear + 0.3f); roll = d < 19 ? Mathf.Lerp(roll, m.Nerve, 0.6f) : Mathf.Lerp(roll, 1 - m.Nosy, 0.5f); } var what = Scared.Doing.Run; var goal = Vector3.zero;
                 if (d < 9) what = roll < 0.3f ? Scared.Doing.Freeze : roll < 0.45f ? Scared.Doing.Hide : Scared.Doing.Run;
                 else if (d < 19) what = roll < 0.5f ? Scared.Doing.Run : roll < 0.8f ? Scared.Doing.Hide : Scared.Doing.Film;
                 else what = roll < 0.4f ? Scared.Doing.Run : roll < 0.72f ? Scared.Doing.Film : Scared.Doing.Call;
@@ -56,6 +56,8 @@ namespace PocketPet
                 if (a == null || !a.isActiveAndEnabled || a == You.Look || a.Limp || (a.transform.position - at).sqrMagnitude > reach * reach) continue;
                 if (a.GetComponent<Stroller>() != null) street.Add(a);
             }
+            foreach (var p in passers) Out(p.Look); foreach (var p in resters) if (p.Out) Out(p.Look);
+            void Out(Avatar a) { if (a != null && a.isActiveAndEnabled && !a.Limp && (a.transform.position - at).sqrMagnitude < reach * reach) street.Add(a); }
             if (Traffic != null) foreach (var a in Traffic.People) if (a != null && a.isActiveAndEnabled && !a.Limp && (a.transform.position - at).sqrMagnitude < reach * reach) street.Add(a);
         }
 
@@ -111,15 +113,15 @@ namespace PocketPet
             return true;
         }
 
-        void DropPasserby(Avatar a, Vector3 at, Vector3 dir, float power)
+        void DropPasserby(Avatar a, Vector3 at, Vector3 dir, float power, Vector3 thrown = default)
         {
             var body = Avatar.Spawn(Town.transform, a.Model, a.Skin, a.Hair, a.Top, a.Bottom, "Passer-by");
             body.Mirror = a.Mirror; body.transform.SetPositionAndRotation(a.transform.position, a.transform.rotation); body.Play("idle", true, true);
             a.gameObject.SetActive(false); street.Remove(a); away.Add((a, Time.time + 240));
             Gore.Hit(at, dir, body.transform.position.y, power); Gore.Wound(body, at);
             cryAt = -9; Cry(body, "die", 0.9f);
-            StartCoroutine(FallSoon(body, at, dir, power));
-            if (quietShot) Witnessed(at, NoiseKnife, true);          // nobody saw it, nobody calls
+            StartCoroutine(FallSoon(body, at, dir, power, thrown));
+            if (thrown != default) { } else if (quietShot) Witnessed(at, NoiseKnife, true);          // nobody saw it, nobody calls
             else if (Save.wanted < 2) { Save.wanted = 2; Toast("You shot a bystander. The police are coming for you.", true); }
             else if (Random.value < 0.5f) Save.wanted = Mathf.Min(5, Save.wanted + 1);
             Save.heat = Mathf.Min(100, Save.heat + 10); Rap(Crime.Murder); FirstOne();
@@ -127,11 +129,11 @@ namespace PocketPet
             if (a.TryGetComponent<Keeper>(out var till)) { cornered.RemoveAll(c => c.Who == a); string place = PlaceOf(a); if (RobbedDaysAgo(place) > 3) { Save.robbed.Add(place); Save.robbedDay.Add(Save.day); int cash = till.Bank ? 2600 : 180 + Mathf.RoundToInt(Nature(a, 25) * 420); Haul.Make(ShopIn != null ? ShopIn.transform : Town.transform, "bag", body.transform.position + body.transform.forward * 0.5f + Vector3.up * 0.005f, 40, cash); Rap(Crime.Robbery); } }
         }
 
-        System.Collections.IEnumerator FallSoon(Avatar body, Vector3 at, Vector3 dir, float power)
+        System.Collections.IEnumerator FallSoon(Avatar body, Vector3 at, Vector3 dir, float power, Vector3 thrown = default)
         {
             yield return null; yield return null;          // the clip has to pose them once before they can fall out of it
             if (body == null) yield break;
-            Gore.Ragdoll(body, at, dir, power, 0.6f); Gore.Pool(body); Gore.Corpse(body);
+            Gore.Ragdoll(body, at, dir, power, thrown == default ? 0.6f : 0); if (thrown != default && body.TryGetComponent<Ragdoll>(out var rig)) rig.Throw(thrown, MyCar != null ? MyCar.transform.position : default); Gore.Pool(body); Gore.Corpse(body);
         }
 
         // ---------- Afterward ----------

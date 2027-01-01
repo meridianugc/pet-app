@@ -1,4 +1,4 @@
-MEM   before any gun                492 MB, objects 81729, materials 6307, meshes 24317
+MEM   before any gun                492 MB, objects 81800, materials 6308, meshes 24153
 PASS  the ground check works on this machine  (works)
 PASS  the map of solid things is up  (155 things, 50 measured)
 INFO  heights of what's near: 1.1 1.1 2.0 2.0 1.0 1.0 1.0 1.0 1.1 1.1 1.0 1.0 8.4 8.4 1.1 1.1 0.9 0.9 5.4 5.4 1.8 1.8 1.8 1.8 5.4 5.4 1.7 1.7 5.4 5.4 5.8 5.8 5.8 5.8 11.5 11.5 11.5 11.5 8.0 8.0 8.0 8.0 8.0 8.0 8.0 8.0 11.5 11.5 11.5 11.5 car 1.4 car 1.4 car 1.0 car 1.0 car 1.7 car 1.7 car 1.2 car 1.2 
@@ -14,14 +14,14 @@ PASS  the crosshair knows who it's on  (on somebody True)
 PASS  a chest shot hurts  (60 to 38)
 PASS  a shot beside them misses  (38 to 38)
 PASS  a head shot drops them  (health 0)
-MEM   before the shootout           503 MB, objects 83845, materials 6452, meshes 24727
+MEM   before the shootout           503 MB, objects 83847, materials 6454, meshes 24543
 PASS  they take cover  (up to 9 of 9 at once)
-PASS  they shoot back  (142 shots, 518 health lost in 26 s)
-INFO  down: 3, marks 187, slowest frame 1319 ms over 133 frames (this machine has no graphics card)
-MEM   after the shootout            506 MB, objects 84405, materials 6472, meshes 24718
+PASS  they shoot back  (147 shots, 594 health lost in 26 s)
+INFO  down: 2, marks 173, slowest frame 1077 ms over 133 frames (this machine has no graphics card)
+MEM   after the shootout            506 MB, objects 84381, materials 6466, meshes 24525
 PASS  the shootout stays light  (+3 MB with nine more people)
-PASS  everything's back once the gun's away  (map True, view False)
-MEM   put away                      505 MB, objects 84154, materials 6478, meshes 24719
+PASS  everything's back once the gun's away  (map False, view False)
+MEM   put away                      506 MB, objects 84154, materials 6482, meshes 24522
 PASS  no errors  (0
 )
 ALL PASS

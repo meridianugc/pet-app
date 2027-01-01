@@ -182,7 +182,8 @@ namespace PocketPet
         public static bool Take(Mesh m, KitLater.Piece p)
         {
             if (!Taking || Off || broken || !p.Keyed || taken.ContainsKey(m)) return false; if (!started) Start();
-            var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = p.Points, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new[] { m.GetSubMesh(0) }, IndexBytes = p.Corners * 2, Indexes = p.Corners, Key = p.Key };
+            // Its name as it was made: whoever copies it has given it another since, and that is how Open knows.
+            var s = new Shape { Mesh = m, Name = Kit.KitMesh, Points = m.GetVertexAttributes(), Count = p.Points, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new[] { m.GetSubMesh(0) }, IndexBytes = p.Corners * 2, Indexes = p.Corners, Key = p.Key };
             s.PointBytes = p.All.Length - s.IndexBytes; if (s.Bytes < Smallest) s.Small = true; else PerfLog.ComesAndGoes(s.PointBytes, s.IndexBytes);
             taken[m] = s; return Keep(s, p.All);
         }

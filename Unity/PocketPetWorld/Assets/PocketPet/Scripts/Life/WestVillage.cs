@@ -90,9 +90,9 @@ namespace PocketPet
                 }
             var kits = new Dictionary<string, Kit>(); var level = new Dictionary<string, float>(); foreach (var h in West.Homes)
             {
-                if (!h.Village || h.City || WestEstate.CourtAt(h.At) != null) continue; string row = VillageHomeRow(h); if (!kits.TryGetValue(row, out var k)) kits[row] = k = new Kit { Chart = true }; level[row] = h.At.y; int s = h.N; float back = h.Turn == 0 ? -1 : 1, high = 4.6f + s % 3 * 0.8f; var c = V(h.At.x, 0, h.At.z + back * 9);
+                if (!h.Village || h.City || WestEstate.CourtAt(h.At) != null) continue; string row = VillageHomeRow(h); if (!kits.TryGetValue(row, out var k)) kits[row] = k = new Kit { Chart = true }; level[row] = h.At.y; int s = h.N; float back = h.Turn == 0 ? -1 : 1, high = 4.6f + s % 3 * 0.8f; float deep = FarSetBack(h) ? 14.5f - FarBehind : 11; var c = V(h.At.x, 0, h.At.z + back * (14.5f - deep / 2));
                 var town = FarTownFor("homes" + Mathf.FloorToInt(h.At.x / 500), row); FarGrow(town, new Rect(c.x - 7, c.z - 6, 14, 12));
-                foreach (var (q, o) in new[] { (k, c), (town.Kit, c + Vector3.up * h.At.y) }) { q.Block(Pt(wall[s % 4], 0.2f), o, V(13, high, 11), 0, 0.5f, false); q.Block(Pt(tile[s % 3], 0.15f), o + Vector3.up * high, V(13.8f, 0.6f, 11.8f)); q.Box(FarPane, o + Vector3.up * 2.4f, V(9, 1.5f, 11.06f)); }
+                foreach (var (q, o) in new[] { (k, c), (town.Kit, c + Vector3.up * h.At.y) }) { q.Block(Pt(wall[s % 4], 0.2f), o, V(13, high, deep), 0, 0.5f, false); q.Block(Pt(tile[s % 3], 0.15f), o + Vector3.up * high, V(13.8f, 0.6f, deep + 0.8f)); q.Box(FarPane, o + Vector3.up * 2.4f, V(9, 1.5f, deep + 0.06f)); }
             }
             foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }
         }

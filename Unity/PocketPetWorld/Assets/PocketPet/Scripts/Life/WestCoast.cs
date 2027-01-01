@@ -250,24 +250,25 @@ namespace PocketPet
         static float HomeZ(int i) => i < 28 ? 0 : West.C(-4000);
         static HomeLot ShoreLot(int i) => i % 3 == 0 ? HillLots[0][(i * 7 + 2) % 10] : i % 3 == 1 ? HillLots[1][(i * 3 + 1) % 10] : HillLots[2][(i * 5 + 4) % 10];
 
-        void WestHouse(HomeLot lot, string kind, Vector3 at, float yaw)
+        FrontGarage WestHouse(HomeLot lot, string kind, Vector3 at, float yaw, WestEstate.House own = null)
         {
             Dictionary<string, string> paint = null; if (lot.Paint != null && lot.Paint.Length > 0) { paint = new Dictionary<string, string>(); for (int i = 0; i + 1 < lot.Paint.Length; i += 2) paint[lot.Paint[i]] = lot.Paint[i + 1]; }
-            var h = Malibu(lot.Model + "-" + kind, root, at, yaw, lot.Flip, paint); if (h == null) return; var (half, top) = HouseSize[lot.Model];
+            var h = Malibu(lot.Model + "-" + kind, root, at, yaw, lot.Flip, paint); if (h == null) return null; var (half, top) = HouseSize[lot.Model];
             var far = Deep(h.transform, "Far"); if (far != null) { far.SetParent(root, true); if (parcel != null) { /* only one of the two at a time, also when you turn up right in front of it */ far.gameObject.SetActive(false); parcel.Swaps.Add((h, far.gameObject, at, 105)); } }
             if (kind == "beach") Slats(root, at, half, BeachDeck[lot.Model].deck); else if (yaw < 90) BackSlats(root, at, half, BeachDeck[lot.Model].deck);
             float z0 = yaw < 90 ? at.z - 25.5f : at.z - 0.2f, z1 = yaw < 90 ? at.z + 0.2f : at.z + 25.5f;
             // Some are shallower than their lot: what stops you ends where the house does.
             float b0 = 1e9f, b1 = -1e9f; foreach (var f in h.GetComponentsInChildren<MeshFilter>(true)) { if (f.sharedMesh == null) continue; var m = root.worldToLocalMatrix * f.transform.localToWorldMatrix; var b = f.sharedMesh.bounds; for (int i = 0; i < 8; i++) { float z = m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, V((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))).z; b0 = Mathf.Min(b0, z); b1 = Mathf.Max(b1, z); } }
             if (b1 > b0) { z0 = Mathf.Max(z0, b0); z1 = Mathf.Min(z1, b1); }
+            FrontGarage garage = null;
             if (kind == "beach" || yaw < 90)
             {
                 // What stops you ends with the deck; only its stairs come further out onto the sand.
                 var (deck, stairs) = BeachDeck[lot.Model]; float sx = at.x + (lot.Flip ? -stairs : stairs);
-                Solids.Add(Rect.MinMaxRect(sx - 1.1f, z0, sx + 1.1f, at.z - deck)); Solids.Add(Rect.MinMaxRect(at.x - half, at.z - deck, at.x + half, z1));
+                Solids.Add(Rect.MinMaxRect(sx - 1.1f, z0, sx + 1.1f, at.z - deck)); if (own != null) { garage = OpenGarage(own, lot, h, at, half, at.z - deck, z1, kind == "beach" ? 0.095f : 0.125f); } else Solids.Add(Rect.MinMaxRect(at.x - half, at.z - deck, at.x + half, z1));
             }
             else Solids.Add(Rect.MinMaxRect(at.x - half, z0, at.x + half, z1));
-            Roofs.Add((Rect.MinMaxRect(at.x - half, z0, at.x + half, z1), at.y + top)); Map.Add((Rect.MinMaxRect(at.x - half, z0, at.x + half, z1), Shapes.Hex("#EFE9DD"), 3));
+            Roofs.Add((Rect.MinMaxRect(at.x - half, z0, at.x + half, z1), at.y + top)); Map.Add((Rect.MinMaxRect(at.x - half, z0, at.x + half, z1), Shapes.Hex("#EFE9DD"), 3)); return garage;
         }
 
         IEnumerator WestHomeSteps(int from)
@@ -276,7 +277,7 @@ namespace PocketPet
             for (int i = from; i < Mathf.Min(from + 4, WestHomes); i++)
             {
                 float x = HomeX(i); if (Mathf.Abs(x + 300) < 12) { for (int j = 0; j < 14; j++) k.Box(Sf("timber", "#A8906F"), V(x + 5, 0.05f, -20 - j * 2), V(2.4f, 0.06f, 1.8f)); continue; }
-                float hz = HomeZ(i); if (WestEstate.CourtAt(V(x, 0, hz - 17)) != null) continue; WestHouse(ShoreLot(i), "beach", V(x, 0, hz - 17), 0); yield return null;
+                float hz = HomeZ(i); if (WestEstate.CourtAt(V(x, 0, hz - 17)) != null) continue; var garage = WestHouse(ShoreLot(i), "beach", V(x, 0, hz - 17), 0, WestEstate.ForSale(V(x, 0, hz - 17))); yield return null; if (garage != null) { var inside = FrontGarageSteps(garage, ShoreLot(i).Model); while (inside.MoveNext()) yield return null; }
                 k.Box(Sf("slabs", "#D8D2C6"), V(x, 0.05f, hz - 16), V(18.6f, 0.08f, 2.1f));
             }
             var steps = k.BuildSteps(root, "Aprons", false, true); while (steps.MoveNext()) yield return null;

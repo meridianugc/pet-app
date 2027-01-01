@@ -42,13 +42,15 @@ namespace PocketPet
         /// Whether the hands may do something: the pose has a say in them.
         internal float K => Mathf.SmoothStep(0, 1, amount);
         internal Shape Shown => shown;
+        /// Nothing left to hold: they may rest while nobody looks.
+        public bool Idle => Now == Shape.None && shown == Shape.None && Arms == Hands.Free && jolt < 0.02f && Limp < 0.01f && Bend < 0.01f && Droop < 0.01f && Arch < 0.01f && !moved;
         internal float Crawled { get; private set; }
 
         public static WoundPose On(Avatar a)
         {
             var p = a.GetComponent<WoundPose>();
             if (p == null) { p = a.gameObject.AddComponent<WoundPose>(); p.body = a; p.last = a.transform.position; a.gameObject.AddComponent<WoundHands>().Pose = p; }
-            return p;
+            a.Rouse(); return p;
         }
 
         public static void Off(Avatar a)
@@ -114,7 +116,7 @@ namespace PocketPet
             else amount = Mathf.MoveTowards(amount, shown == Shape.None ? 0 : 1, dt * Speed);
             jolt *= Mathf.Exp(-dt * 7);
             Crawled = Mathf.Repeat(Crawled + (shown == Shape.Crawl ? speed * dt / 0.62f : 0), 1);
-            if (!Real || !Bind() || body.Body.localRotation != Quaternion.identity) return;
+            if (!Real || body.Asleep || !Bind() || body.Body.localRotation != Quaternion.identity) return;
             if (amount <= 0.001f && Limp < 0.01f && Bend < 0.01f && jolt < 0.02f && Droop < 0.01f && Arch < 0.01f) return;
 
             var fwd = transform.forward; var right = transform.right; var up = Vector3.up; float ground = transform.position.y;
