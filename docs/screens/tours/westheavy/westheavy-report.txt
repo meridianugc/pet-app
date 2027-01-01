@@ -1,83 +1,83 @@
-land and horizon: 5.4 s, 2218 MB held
-3313-dome-doors: draws 2942, triangles 2231367, 2622 MB held, 489 pieces up (6.7 s)
-     over four pictures: 2946 draws, 2156k triangles; the heaviest 3070 and 2328k
-      / The West's land: 71 shapes, 639 draws, 339k triangles
+land and horizon: 9.2 s, 2248 MB held
+3313-dome-doors: draws 2817, triangles 2050625, 2645 MB held, 489 pieces up (9.2 s)
+     over four pictures: 2817 draws, 2050k triangles; the heaviest 2817 and 2050k
+      / The West's land: 71 shapes, 622 draws, 337k triangles
          biggest:  Coast -1200 13k at -1150,1764  Coast -8840 11k at -8450,1422  Coast -8060 11k at -7670,1422  Coast -9620 11k at -9230,1422  Coast -7280 11k at -6890,1422  Coast -1100 10k at -1050,1769
-     LA far wide - / LA far: 84 shapes, 95 draws, 113k triangles
+     LA far wide - / LA far: 84 shapes, 56 draws, 56k triangles
          biggest:  Chart 0.15 30k at -4592,1320  Chart 0.15 29k at -3777,1320  Chart 0.15 28k at -526,1251  Chart 0.15 25k at -3776,2056  Chart 0.15 18k at -4592,2095  Chart 0.15 15k at -3802,2947
-     LA block / Wall parts: 97 shapes, 148 draws, 278k triangles
+     LA block / Wall parts: 102 shapes, 78 draws, 175k triangles
          biggest:  Shade 17k at -1028,2385  Chart 0.38 15k at -1028,2385  Chart 0.38 15k at -985,2430  Chart 0.38 11k at -1115,2290  Chart 0.38 11k at -985,2290  Chart 0.38 9k at -1115,2420
-      / Bowl: 30 shapes, 66 draws, 202k triangles
-         biggest:  Chart 0.38 30k at -1265,2429  Chart 0.15 30k at -1259,2430  Chart 0.15 29k at -1241,2431  Chart 0.38 29k at -1235,2431  Shade 18k at -1243,2429  Chart 0.15 11k at -1259,2430
-      / Hills: 6 shapes, 47 draws, 201k triangles
-     LA block / LA block: 165 shapes, 210 draws, 184k triangles
-      / Near grass: 40 shapes, 81 draws, 165k triangles
-     cars: 55 shapes, 100 draws, 149k triangles
-     people: 17 shapes, 291 draws, 196k triangles
-      / Chateau: 18 shapes, 59 draws, 98k triangles
-     LA block / Front: 356 shapes, 398 draws, 98k triangles
-      / Parked cars: 9 shapes, 50 draws, 111k triangles
-      / Dome life: 13 shapes, 59 draws, 132k triangles
-      / Far town: 37 shapes, 78 draws, 85k triangles
-     LA freeway Ventura Fwy / Freeway: 30 shapes, 71 draws, 77k triangles
-      / Far grass: 6 shapes, 47 draws, 74k triangles
-     all the shadows: 395 draws, 391k triangles
-     the trees without their shadows: 36 draws, 81k triangles
-     all the trees together: 130 draws, 181k triangles
-     trees: 38 x Near thin 6 204 ; 37 x Near thin 6 204 ; 19 x Linden 0 2 340 ; 5 x Near 1224 ; 17 x Linden 2 2 340 ; 17 x Linden 1 2 340 ; 38 x Near thin 6 144 ; 37 x Near thin 6 144 ; 12 x Near thin 3 408 ; 19 x Near thin 6 204 shadow only; 8 x Near thin 3 408 ; 14 x Near thin 6 204 
-     and whole again: 2905 draws, 2099k triangles
-3412-korea-neon: draws 2678, triangles 2331664, 2584 MB held, 626 pieces up (4.3 s)
-     over four pictures: 2545 draws, 2154k triangles; the heaviest 2545 and 2154k
-     LA far wide - / LA far: 44 shapes, 44 draws, 195k triangles
-         biggest:  Chart 0.15 29k at -1261,6253  Chart 0.15 29k at -455,4652  Chart 0.15 29k at -1977,4651  Chart 0.15 29k at -462,5447  Chart 0.15 29k at -434,6271  Chart 0.15 26k at -1261,5451
-     LA block / Wall parts: 184 shapes, 219 draws, 315k triangles
-         biggest:  Chart 0.15 13k at -751,2713  Chart 0.38 13k at -726,2711  Chart 0.38 9k at -595,2711  Chart 0.38 9k at -734,2708  Chart 0.38 6k at -726,2710  Chart 0.38 6k at -721,2707
-      / The West's land: 47 shapes, 185 draws, 210k triangles
-         biggest:  Coast 1825 11k at 2188,1775  Coast 1100 11k at 1463,1775  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 7k at -1550,1729  Coast -800 7k at -750,1775
-     LA block / LA block: 224 shapes, 233 draws, 192k triangles
-         biggest:  Chart 0.38 9k at -594,2849  Chart 0.38 7k at -726,2711  Chart 0.38 7k at -726,2850  Chart 0.38 6k at -467,2849  Chart 0.38 6k at -855,2849  Chart 0.38 5k at -595,2711
+      / Bowl: 30 shapes, 25 draws, 145k triangles
+         biggest:  Chart 0.15 30k at -1259,2430  Chart 0.38 30k at -1265,2429  Chart 0.15 29k at -1241,2431  Chart 0.38 29k at -1235,2431  Shade 18k at -1243,2429  Chart 0.15 11k at -1259,2430
       / Hills: 6 shapes, 6 draws, 143k triangles
-      / Ballpark: 15 shapes, 15 draws, 123k triangles
-     cars: 59 shapes, 77 draws, 131k triangles
-      / Near grass: 34 shapes, 34 draws, 91k triangles
-      / Grown: 72 shapes, 72 draws, 86k triangles
-     people: 22 shapes, 196 draws, 107k triangles
-     Texas / The West's land: 16 shapes, 149 draws, 48k triangles
-      / Parked cars: 12 shapes, 12 draws, 44k triangles
-     LA block / Room: 47 shapes, 47 draws, 41k triangles
-     City to the horizon / City to the horizon: 1 shapes, 1 draws, 26k triangles
-     LA block / Front: 169 shapes, 172 draws, 24k triangles
-     LA home / casa-hill: 1 shapes, 21 draws, 20k triangles
-     all the shadows: 298 draws, 321k triangles
+     LA block / LA block: 167 shapes, 169 draws, 127k triangles
+      / Near grass: 40 shapes, 40 draws, 108k triangles
+     cars: 55 shapes, 59 draws, 92k triangles
+      / Chateau: 18 shapes, 18 draws, 40k triangles
+     LA block / Front: 356 shapes, 357 draws, 41k triangles
+      / Parked cars: 9 shapes, 9 draws, 54k triangles
+      / Dome life: 13 shapes, 18 draws, 75k triangles
+     people: 11 shapes, 167 draws, 95k triangles
+      / Far town: 37 shapes, 37 draws, 27k triangles
+     LA freeway Ventura Fwy / Freeway: 30 shapes, 30 draws, 20k triangles
+      / Far grass: 6 shapes, 6 draws, 17k triangles
+     all the shadows: 309 draws, 310k triangles
+     the trees without their shadows: 36 draws, 81k triangles
+     all the trees together: 89 draws, 124k triangles
+     trees: 38 x Near thin 6 204 ; 37 x Near thin 6 204 ; 19 x Linden 0 2 340 ; 5 x Near 1224 ; 17 x Linden 2 2 340 ; 17 x Linden 1 2 340 ; 38 x Near thin 6 144 ; 37 x Near thin 6 144 ; 12 x Near thin 3 408 ; 19 x Near thin 6 204 shadow only; 8 x Near thin 3 408 ; 14 x Near thin 6 204 
+     and whole again: 2817 draws, 2050k triangles
+3412-korea-neon: draws 2543, triangles 2236228, 2534 MB held, 626 pieces up (6.0 s)
+     over four pictures: 2489 draws, 2144k triangles; the heaviest 2575 and 2237k
+     LA block / Wall parts: 198 shapes, 247 draws, 346k triangles
+         biggest:  Chart 0.15 13k at -751,2713  Chart 0.38 13k at -726,2711  Chart 0.38 9k at -595,2711  Chart 0.38 9k at -734,2708  Chart 0.15 8k at -724,2685  Chart 0.38 6k at -726,2710
+     LA far wide - / LA far: 44 shapes, 72 draws, 226k triangles
+         biggest:  Chart 0.15 29k at -455,4652  Chart 0.15 29k at -1977,4651  Chart 0.15 29k at -1261,6253  Chart 0.15 29k at -462,5447  Chart 0.15 29k at -434,6271  Chart 0.15 26k at -1261,5451
+      / The West's land: 47 shapes, 213 draws, 241k triangles
+         biggest:  Coast 1825 11k at 2188,1775  Coast 1100 11k at 1463,1775  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 7k at -1550,1729  Coast -800 7k at -750,1775
+     LA block / LA block: 230 shapes, 261 draws, 223k triangles
+         biggest:  Chart 0.38 9k at -594,2849  Chart 0.38 7k at -726,2711  Chart 0.38 7k at -726,2850  Chart 0.38 6k at -467,2849  Chart 0.38 6k at -855,2849  Chart 0.38 5k at -595,2711
+      / Hills: 6 shapes, 34 draws, 174k triangles
+      / Ballpark: 15 shapes, 43 draws, 154k triangles
+     cars: 60 shapes, 105 draws, 162k triangles
+      / Near grass: 38 shapes, 62 draws, 122k triangles
+     people: 19 shapes, 225 draws, 189k triangles
+     LA block / Room: 68 shapes, 75 draws, 72k triangles
+     Texas / The West's land: 16 shapes, 177 draws, 79k triangles
+      / Parked cars: 12 shapes, 40 draws, 75k triangles
+     City to the horizon / City to the horizon: 1 shapes, 29 draws, 57k triangles
+     LA block / Front: 185 shapes, 200 draws, 55k triangles
+     LA home / casa-hill: 1 shapes, 49 draws, 51k triangles
+     LA far - / LA far: 68 shapes, 96 draws, 50k triangles
+     all the shadows: 348 draws, 395k triangles
      the trees without their shadows: 30 draws, 76k triangles
-     all the trees together: 40 draws, 62k triangles
+     all the trees together: 66 draws, 92k triangles
      trees: 7 x Near 1224 ; 34 x Near thin 6 204 ; 20 x Linden 2 2 340 ; 19 x Linden 0 2 340 ; 34 x Near thin 6 144 ; 5 x Linden 1 1 976 ; 11 x Near thin 3 408 ; 4 x Linden 2 1 976 ; 19 x Near thin 6 204 ; 11 x Linden 1 2 340 ; 19 x Near thin 6 144 ; 13 x Near thin 6 204 
-     and whole again: 2545 draws, 2154k triangles
-3423-hollywood-above: draws 4298, triangles 3107028, 2530 MB held, 567 pieces up (2.4 s)
-     over four pictures: 4171 draws, 2999k triangles; the heaviest 4319 and 3118k
-     LA block / Wall parts: 211 shapes, 291 draws, 464k triangles
+     and whole again: 2461 draws, 2113k triangles
+3423-hollywood-above: draws 3769, triangles 2883840, 2611 MB held, 567 pieces up (3.6 s)
+     over four pictures: 3557 draws, 2538k triangles; the heaviest 3779 and 2716k
+     LA block / Wall parts: 200 shapes, 290 draws, 464k triangles
          biggest:  Chart 0.38 19k at -966,2148  Chart 0.38 13k at -1115,2150  Leaf#4E7A3C 12k at -985,2158  Chart 0.38 11k at -1115,2290  Chart 0.38 11k at -985,2290  Chart 0.38 10k at -979,2290
-     LA block / LA block: 405 shapes, 472 draws, 357k triangles
+     LA block / LA block: 401 shapes, 324 draws, 238k triangles
          biggest:  Chart 0.38 7k at -854,2431  Chart 0.38 7k at -854,2150  Chart 0.38 7k at -985,2150  Chart 0.38 5k at -854,2290  Chart glow 5k at -854,2435  Chart glow 5k at -854,2150
-      / The West's land: 31 shapes, 270 draws, 243k triangles
+      / The West's land: 31 shapes, 196 draws, 184k triangles
          biggest:  Coast -1400 15k at -1350,1749  Coast -1300 13k at -1250,1757  Coast -1200 13k at -1150,1764  Coast 1825 11k at 2188,1775  Coast 3275 11k at 3638,1775  Coast 1100 11k at 1463,1775
-      / Grown: 120 shapes, 194 draws, 204k triangles
-         biggest:  Near 2k at -616,3227  Near 2k at -551,3227  Near 2k at -590,3314  Near 2k at -689,2287  Near 2k at -747,2333  Near 2k at -687,2332
-      / Ballpark: 15 shapes, 162 draws, 168k triangles
-     LA far wide - / LA far: 31 shapes, 105 draws, 171k triangles
-      / Parked cars: 30 shapes, 30 draws, 127k triangles
-     LA far wide / LA far: 26 shapes, 100 draws, 167k triangles
-     cars: 78 shapes, 83 draws, 126k triangles
-      / Hills: 5 shapes, 152 draws, 232k triangles
-     LA block / palm: 79 shapes, 311 draws, 171k triangles
-     LA block / Grown: 78 shapes, 78 draws, 94k triangles
-     people: 23 shapes, 416 draws, 254k triangles
-     LA block / Front: 420 shapes, 478 draws, 109k triangles
-     LA far - / LA far: 170 shapes, 317 draws, 168k triangles
-      / palm: 28 shapes, 213 draws, 149k triangles
-     all the shadows: 608 draws, 664k triangles
-     the trees without their shadows: -46 draws, 17k triangles
-     all the trees together: 5 draws, 194k triangles
+      / Ballpark: 15 shapes, 88 draws, 109k triangles
+         biggest:  Chart 0.38 30k at -600,2976  Chart 0.15 30k at -603,2976  Chart 0.15 29k at -595,2986  Chart 0.38 29k at -595,2985  Chart 0.15 13k at -603,2976  Chart 0.38 6k at -640,2990
+     LA far wide - / LA far: 31 shapes, 104 draws, 171k triangles
+      / Parked cars: 30 shapes, 103 draws, 186k triangles
+     LA far wide / LA far: 26 shapes, 26 draws, 107k triangles
+     cars: 78 shapes, 9 draws, 67k triangles
+      / Hills: 5 shapes, 5 draws, 113k triangles
+     people: 19 shapes, 391 draws, 239k triangles
+     LA block / Front: 404 shapes, 477 draws, 109k triangles
+     LA far - / LA far: 170 shapes, 243 draws, 108k triangles
+     Texas / The West's land: 10 shapes, 149 draws, 89k triangles
+     LA block / Post: 271 shapes, 295 draws, 29k triangles
+     City to the horizon / City to the horizon: 1 shapes, 1 draws, 26k triangles
+     LA freeway I- / Freeway: 35 shapes, 35 draws, 22k triangles
+     all the shadows: 522 draws, 599k triangles
+     the trees without their shadows: 27 draws, 76k triangles
+     all the trees together: 18 draws, 201k triangles
      trees: 72 x Near thin 6 204 shadow only; 72 x Near thin 6 144 shadow only; 44 x Near thin 6 204 ; 43 x Near thin 6 204 shadow only; 35 x Near thin 6 204 ; 19 x Linden 0 2 340 ; 44 x Near thin 6 144 ; 31 x Near thin 6 204 shadow only; 43 x Near thin 6 144 shadow only; 15 x Linden 2 2 340 ; 35 x Near thin 6 144 ; 5 x Linden 1 1 976 
-     and whole again: 4024 draws, 2881k triangles
+     and whole again: 3557 draws, 2538k triangles
 no errors
