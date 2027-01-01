@@ -1,5 +1,5 @@
-before: 2.285 GB, vehicles 128
-lobby up: 2.300 GB, out 9
+before: 2.276 GB, vehicles 151
+lobby up: 2.290 GB, out 9
 Ford F-150 Lariat PowerBoost: 2.43 x 6.31, wheels 4, plate True, 430 hp  ·  570 lb-ft, 107 mph (real 107), 0-60 5.3 (real 5.3)
 Ford F-150 Raptor R: 2.46 x 6.33, wheels 4, plate True, 720 hp  ·  640 lb-ft, 114 mph (real 114), 0-60 3.6 (real 3.6)
 Ford F-250 Super Duty King Ranch: 2.51 x 6.82, wheels 4, plate True, 500 hp  ·  1,200 lb-ft, 98 mph (real 98), 0-60 6.6 (real 6.6)
@@ -128,5 +128,28 @@ DeLorean DMC-12: 2.27 x 4.55, wheels 4, plate True, 130 hp  ·  153 lb-ft, 110 m
 Lucid Air Sapphire: 2.20 x 5.28, wheels 4, plate True, 1,234 hp  ·  1,430 lb-ft, 205 mph (real 205), 0-60 1.9 (real 1.9)
 Tesla Model S Plaid: 2.20 x 5.25, wheels 4, plate True, 1,020 hp  ·  1,050 lb-ft, 200 mph (real 200), 0-60 2.1 (real 2.1)
 Tesla Model 3 Performance: 2.10 x 5.01, wheels 4, plate True, 510 hp  ·  554 lb-ft, 163 mph (real 163), 0-60 2.9 (real 2.9)
-after all: 2.254 GB
+Skoda Octavia 1.5 TSI: 1.98 x 4.72, wheels 4, plate True, 148 hp  ·  184 lb-ft, 144 mph (real 144), 0-60 8.0 (real 8)
+Dacia Duster 4x4: 2.05 x 4.43, wheels 4, plate True, 128 hp  ·  170 lb-ft, 112 mph (real 112), 0-60 10.8 (real 10.8)
+Peugeot 208 GT: 1.88 x 4.12, wheels 4, plate True, 128 hp  ·  170 lb-ft, 129 mph (real 129), 0-60 8.5 (real 8.5)
+Renault Clio: 1.93 x 4.09, wheels 4, plate True, 128 hp  ·  177 lb-ft, 124 mph (real 124), 0-60 8.8 (real 8.8)
+Toyota Yaris Hybrid: 1.88 x 3.97, wheels 4, plate True, 114 hp  ·  120 lb-ft, 109 mph (real 109), 0-60 9.4 (real 9.4)
+Tesla Model Y Long Range: 2.07 x 4.76, wheels 4, plate True, 384 hp  ·  376 lb-ft, 135 mph (real 135), 0-60 4.8 (real 4.8)
+Toyota Hilux Invincible: 2.05 x 5.46, wheels 4, plate True, 201 hp  ·  369 lb-ft, 109 mph (real 109), 0-60 9.8 (real 9.8)
+Fiat Nuova 500 1968: 1.41 x 3.05, wheels 4, plate True, 18 hp  ·  22 lb-ft, 59 mph (real 59), 0-60 99.0 (real 45)
+Citroën 2CV6 Charleston: 1.68 x 3.93, wheels 4, plate True, 29 hp  ·  29 lb-ft, 71 mph (real 71), 0-60 26.9 (real 27)
+Lada Niva 4x4: 1.95 x 3.90, wheels 4, plate True, 82 hp  ·  95 lb-ft, 88 mph (real 88), 0-60 16.5 (real 16.5)
+Volvo XC90 B6: 2.12 x 5.04, wheels 4, plate True, 295 hp  ·  310 lb-ft, 112 mph (real 112), 0-60 6.4 (real 6.4)
+Fiat Panda 4x4 1984: 1.76 x 3.46, wheels 4, plate True, 48 hp  ·  50 lb-ft, 83 mph (real 83), 0-60 16.5 (real 16.5)
+Volvo 240 GL Estate: 1.97 x 4.99, wheels 4, plate True, 114 hp  ·  136 lb-ft, 106 mph (real 106), 0-60 11.0 (real 11)
+Honda N-Box Custom: 1.79 x 3.46, wheels 4, plate True, 63 hp  ·  77 lb-ft, 87 mph (real 87), 0-60 13.5 (real 13.5)
+Toyota Prius: 1.94 x 4.64, wheels 4, plate True, 194 hp  ·  150 lb-ft, 112 mph (real 112), 0-60 7.0 (real 7)
+Toyota Alphard: 2.10 x 5.05, wheels 4, plate True, 247 hp  ·  176 lb-ft, 112 mph (real 112), 0-60 8.5 (real 8.5)
+Toyota Crown Crossover RS: 1.99 x 4.95, wheels 4, plate True, 341 hp  ·  400 lb-ft, 130 mph (real 130), 0-60 5.1 (real 5.1)
+Dacia Logan: 1.99 x 4.45, wheels 4, plate True, 90 hp  ·  118 lb-ft, 113 mph (real 113), 0-60 11.4 (real 11.4)
+Dacia Sandero Stepway: 1.98 x 4.13, wheels 4, plate True, 109 hp  ·  147 lb-ft, 114 mph (real 114), 0-60 10.2 (real 10.2)
+SEAT Leon FR: 1.93 x 4.42, wheels 4, plate True, 148 hp  ·  184 lb-ft, 135 mph (real 135), 0-60 8.4 (real 8.4)
+Fiat Egea: 1.93 x 4.57, wheels 4, plate True, 94 hp  ·  93 lb-ft, 115 mph (real 115), 0-60 12.0 (real 12)
+Fiat Strada Volcano: 1.99 x 4.57, wheels 4, plate True, 105 hp  ·  101 lb-ft, 104 mph (real 104), 0-60 11.8 (real 11.8)
+Citroën DS 21 Pallas 1968: 1.87 x 4.96, wheels 4, plate True, 109 hp  ·  125 lb-ft, 111 mph (real 111), 0-60 13.5 (real 13.5)
+after all: 2.251 GB
 done
