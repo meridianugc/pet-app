@@ -1,27 +1,27 @@
 PASS  nobody starts inside a crate  (0)
-FIGHT camp: 20% behind something, 4% on a knee, 52% moving, 24% standing still in the open; 7 used cover (up to 27 m off), 2 came round the side, 1 rushed, 1 grenades, 4 fell back; the plan took 0.01 ms, most 3.7
-PASS  camp: nobody just stands in the open  (24%)
+FIGHT camp: 15% behind something, 2% on a knee, 55% moving, 27% standing still in the open; 3 used cover (up to 24 m off), 3 came round the side, 1 rushed, 1 grenades, 2 fell back; the plan took 0.01 ms, most 3.1
+PASS  camp: nobody just stands in the open  (27%)
 PASS  the camp's crates count as cover  (38 sides)
 PASS  and they're gone with the camp  (18 left)
-FIGHT far-street: 51% behind something, 2% on a knee, 46% moving, 1% standing still in the open; 6 used cover (up to 17 m off), 4 came round the side, 1 rushed, 1 grenades, 2 fell back; the plan took 0.01 ms, most 2.5
-PASS  far-street: nobody just stands in the open  (1%)
-PASS  they don't know you moved  (185 of 222)
-PASS  they shoot at where you were  (21 shots)
-PASS  then they come looking  (5 of them)
+FIGHT far-street: 41% behind something, 1% on a knee, 56% moving, 2% standing still in the open; 6 used cover (up to 16 m off), 3 came round the side, 1 rushed, 2 grenades, 1 fell back; the plan took 0.01 ms, most 0.8
+PASS  far-street: nobody just stands in the open  (2%)
+PASS  they don't know you moved  (193 of 195)
+PASS  they shoot at where you were  (15 shots)
+PASS  then they come looking  (4 of them)
 INFO  found you after 6 s
-INFO  los-angeles: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 0
-FIGHT los-angeles: 0% behind something, 23% on a knee, 51% moving, 27% standing still in the open; 0 used cover (up to 0 m off), 2 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 0.9
-PASS  los-angeles: nobody just stands in the open  (27%)
-FAIL  los-angeles: there are things to hide behind  (0 sides)
+INFO  los-angeles: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 140
+FIGHT los-angeles: 63% behind something, 1% on a knee, 33% moving, 3% standing still in the open; 5 used cover (up to 24 m off), 2 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 1.3
+PASS  los-angeles: nobody just stands in the open  (3%)
+PASS  los-angeles: there are things to hide behind  (40 sides)
 PASS  los-angeles: they look and shoot from their own height  (0.00 m off)
-INFO  breckenridge: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 0
-FIGHT breckenridge: 0% behind something, 10% on a knee, 56% moving, 34% standing still in the open; 0 used cover (up to 0 m off), 0 came round the side, 1 rushed, 0 grenades, 1 fell back; the plan took 0.01 ms, most 1.1
-PASS  breckenridge: nobody just stands in the open  (34%)
-FAIL  breckenridge: there are things to hide behind  (0 sides)
+INFO  breckenridge: you stand at 18.0 m, they at 18.0 to 18.0, open for 32 m, map boxes 70
+FIGHT breckenridge: 64% behind something, 0% on a knee, 35% moving, 1% standing still in the open; 5 used cover (up to 25 m off), 0 came round the side, 1 rushed, 0 grenades, 1 fell back; the plan took 0.00 ms, most 0.8
+PASS  breckenridge: nobody just stands in the open  (1%)
+PASS  breckenridge: there are things to hide behind  (48 sides)
 PASS  breckenridge: they look and shoot from their own height  (0.00 m off)
 INFO  ski-slope: you stand at 21.3 m, they at 21.8 to 22.1, open for 32 m, map boxes 0
-FIGHT ski-slope: 0% behind something, 21% on a knee, 52% moving, 27% standing still in the open; 0 used cover (up to 0 m off), 3 came round the side, 1 rushed, 1 grenades, 2 fell back; the plan took 0.01 ms, most 0.7
-PASS  ski-slope: nobody just stands in the open  (27%)
+FIGHT ski-slope: 0% behind something, 17% on a knee, 54% moving, 28% standing still in the open; 0 used cover (up to 0 m off), 2 came round the side, 1 rushed, 1 grenades, 1 fell back; the plan took 0.01 ms, most 1.0
+PASS  ski-slope: nobody just stands in the open  (28%)
 PASS  ski-slope: they look and shoot from their own height  (0.00 m off)
 PASS  no errors  (0)
-2 FAILED
+ALL PASS
