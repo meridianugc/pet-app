@@ -47,7 +47,7 @@ namespace PocketPet
                 Vector3 From(float d, Vector3 w) { var p = bag + w * d; p.y = Abroad.Level(p.x, p.z, p.y + 3); return p; }
                 List<Foe> Guards(bool calm) { ClearFoes(); var l = new List<Foe>(); int[] guns = { 5, 6, 5 }; for (int i = 0; i < 3; i++) { var f = Bad(bag + Quaternion.Euler(0, i * 120 + 20, 0) * Vector3.forward * (i < 2 ? 3.4f : 8.5f), guns[i], 62, calm, "Crane's man", bag); f.Body.transform.position = StandsAt(f.Pos); f.NextShot = f.Think = Time.time + 9999; l.Add(f); } return l; }
                 Vector3 StandsAt(Vector3 p) { p.y = Abroad.Level(p.x, p.z, p.y + 3); return p; }
-                var spots = new (string name, Func<BodyParts, Vector3> at)[] { ("forehead", b => b.Head + Vector3.up * 0.17f), ("head", b => b.Head + Vector3.up * 0.09f), ("chin", b => b.Head + Vector3.up * 0.01f), ("chest", b => b.Chest) };
+                var spots = new (string name, Func<BodyParts, Vector3> at)[] { ("forehead", b => b.Head + Vector3.up * 0.085f), ("head", b => b.Head), ("chin", b => b.Head - Vector3.up * 0.075f), ("chest", b => b.Chest) };
                 Foe Outside(List<Foe> l, Vector3 me) { Foe best = null; float far = 1e9f; foreach (var f in l) { float d = Flat(f.Pos - me).magnitude; if (d < far) { far = d; best = f; } } return best; }
 
                 // ---------- Flat on the sand with a sniper ----------
@@ -108,9 +108,9 @@ namespace PocketPet
                 IEnumerator Drive(Avatar who, float speed, Action<bool> done, bool film)
                 {
                     var ahead = Flat(who.transform.forward).normalized; var p = who.transform.position; MyCar.gameObject.SetActive(true); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(p - ahead * (speed * 0.9f + 3) + Vector3.up * 0.1f, Quaternion.LookRotation(ahead)); if (!InCar) { You.Place(MyCar.transform.position, 0); EnterCar(); }
-                    Rig.Snap(); int down = ranDown + ranDead; MyCar.Launch(speed); bool got = false; float end = Time.time + 2.2f;
-                    while (Time.time < end) { if (who == null) break; if (!got && MyCar.Speed < speed * 0.9f) MyCar.Launch(speed); Hold(); yield return null; if (!got && ranDown + ranDead > down) { got = true; if (film) { yield return Play(0.15f); yield return Still(pic++ + "-hit"); yield return Play(0.35f); yield return Still(pic++ + "-thrown"); } } }
-                    MyCar.Stop(); done(got);
+                    Rig.Snap(); int down = ranDown + ranDead; MyCar.Launch(speed); bool got = false; float end = Time.time + 2.2f, near = 9, nearV = 0; string doing = "";
+                    while (Time.time < end) { if (who == null) break; if (!got && MyCar.Speed < speed * 0.9f) MyCar.Launch(speed); Hold(); yield return null; if (who != null) { var at2 = MyCar.transform.InverseTransformPoint(who.transform.position); if (Mathf.Abs(at2.z) < 2.6f && Mathf.Abs(at2.x) < near) { near = Mathf.Abs(at2.x); nearV = MyCar.Speed; doing = Acting.Of(who) is { } ac ? ac.Now.ToString() : who.TryGetComponent<Scared>(out _) ? "scared" : who.Current; } } if (!got && ranDown + ranDead > down) { got = true; if (film) { yield return Play(0.15f); yield return Still(pic++ + "-hit"); yield return Play(0.35f); yield return Still(pic++ + "-thrown"); } } }
+                    MyCar.Stop(); if (!got) Note("INFO  missed: " + (near < 9 ? near.ToString("0.0") + " m to the side at " + nearV.ToString("0") + " m/s, " + doing : "the car never got there, it stands at " + MyCar.transform.position.ToString("0") + (who != null ? " and they at " + who.transform.position.ToString("0") : ""))); done(got);
                 }
                 int ran = 0, knocked = 0; ranDown = ranDead = 0; var used2 = new HashSet<Avatar>(); var people = Traffic.Crowd; yield return Play(20);
                 for (int i = 0; i < 20 && ran < 12; i++)
@@ -135,7 +135,7 @@ namespace PocketPet
                 var near0 = West.W(-1189.5f, 0, 2120); GoWest(near0); promenades ??= WestWalks(); int walk = 0; float s0 = 0, best = 1e9f; for (int i = 0; i < promenades.Count; i++) { var w = promenades[i]; for (float s = 20; s < w.L[w.L.Count - 1] - 20; s += 6) { float d = Flat(PasserAt(w, s, out _) - near0).sqrMagnitude; if (d < best) { best = d; walk = i; s0 = s; } } }
                 var la = PasserAt(promenades[walk], s0, out var along); la.y = Abroad.Level(la.x, la.z, 400); yield return Settle(la, Quaternion.LookRotation(along).eulerAngles.y); float t0 = Time.time; while (passers.Count < WestCrowd && Time.time - t0 < 30) yield return Play(0.5f);
                 ran = knocked = 0; ranDown = ranDead = 0; used2.Clear();
-                for (int i = 0; i < 12; i++) { var p = passers.Find(q => q.Look != null && !q.Look.Limp && !q.Look.Floored && q.Rest <= 0 && q.Look.isActiveAndEnabled && !used2.Contains(q.Look) && Flat(q.Look.transform.position - la).magnitude < 70); if (p == null) { yield return Play(3); continue; } used2.Add(p.Look); ran++; yield return Drive(p.Look, i % 2 == 0 ? 7 : 17, ok => { if (ok) knocked++; }, i < 2); }
+                for (int i = 0; i < 12; i++) { var p = passers.Find(q => q.Look != null && !q.Look.Limp && !q.Look.Floored && q.Rest <= 0 && q.Look.isActiveAndEnabled && !used2.Contains(q.Look) && Flat(q.Look.transform.position - la).magnitude < 130); if (p == null) { yield return Play(3); continue; } used2.Add(p.Look); ran++; yield return Drive(p.Look, i % 2 == 0 ? 7 : 17, ok => { if (ok) knocked++; }, i < 2); }
                 Check("Los Angeles: people can be run over", knocked >= ran * 0.4f && ran >= 6, knocked + " of " + ran + ", " + ranDown + " knocked down, " + ranDead + " dead"); Check("Los Angeles: some get out of the way, some don't", knocked < ran || ran < 6, knocked + " of " + ran);
             }
             Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count.ToString()); foreach (var e in errors) Note(e); Note(bad == 0 ? "ALL PASS" : bad + " FAILED"); Time.captureDeltaTime = 0;

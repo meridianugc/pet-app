@@ -17,8 +17,8 @@ namespace PocketPet
             if (PlainCities) return default;
             switch (land)
             {
-                case 0: case 1: return new Ways { Temper = 0.24f, Nerve = 0.04f, Social = 0.08f, Nosy = 0.3f, High = 0.14f };
-                case 4: return new Ways { Temper = -0.42f, Nerve = 0.18f, Social = 0.25f, Nosy = -0.3f, High = 0.52f };
+                case 0: case 1: return new Ways { Temper = 0.3f, Nerve = 0.08f, Social = 0.1f, Nosy = 0.36f, High = 0.1f };
+                case 4: return new Ways { Temper = -0.45f, Nerve = 0.32f, Social = 0.25f, Nosy = -0.32f, High = 0.6f };
                 case 3: return new Ways { Temper = 0.02f, Nerve = 0.3f, Social = 0.3f, Nosy = -0.05f };
                 case 9: return Abroad.Here == Abroad.Italy ? new Ways { Temper = 0.16f, Social = 0.3f } : new Ways { Temper = -0.25f, Nerve = 0.05f, Social = -0.25f, Nosy = -0.1f };
                 default: return default;

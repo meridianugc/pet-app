@@ -179,7 +179,7 @@ namespace PocketPet
                 if (act != null && act.Now == Acting.Doing.Leap || a.TryGetComponent<Scared>(out _) || m.Sits) continue;
                 float side = off >= 0 ? 1 : -1; Vector3 to = default; bool ok = false; for (int k = 0; k < 4 && !ok; k++) { float far = k < 2 ? 2.6f : 1.9f; to = a.transform.position + t.right * (side * (half + far) - off); ok = StreetOk(to); side = -side; }
                 if (!ok) to = a.transform.position + t.right * ((off >= 0 ? 1 : -1) * (half + 1.5f) - off);
-                var s = Acting.Start(a, Acting.Doing.Leap, 1.1f, null, to); if (s == null) continue; leaps++; s.To(to); bool faces = Vector3.Angle(a.transform.forward, Flat(-d)) < 95; s.Late(Random.value < 0.12f ? 1.2f : faces ? Random.Range(0, 0.3f) : Random.Range(0.1f, 0.65f) * (1.2f - m.Nosy) + m.High * 0.15f);
+                var s = Acting.Start(a, Acting.Doing.Leap, 1.1f, null, to); if (s == null) continue; leaps++; s.To(to); bool faces = Vector3.Angle(a.transform.forward, Flat(-d)) < 95; s.Late(Random.value < 0.18f ? 1.4f : faces ? Random.Range(0, 0.8f) : Random.Range(0.3f, 1.25f) * (1.2f - m.Nosy * 0.5f) + m.High * 0.15f);
                 Feel(m, "car", 0.22f + speed * 0.008f); StartCoroutine(AfterLeap(m));
             }
         }
