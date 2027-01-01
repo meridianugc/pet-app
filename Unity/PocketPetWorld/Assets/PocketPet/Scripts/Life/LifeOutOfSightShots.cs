@@ -21,11 +21,11 @@ namespace PocketPet
                 var on = RenderTexture.active; RenderTexture.active = rt; read.ReadPixels(new Rect(0, 0, W, H), 0, 0); RenderTexture.active = on; return read.GetPixels32();
             }
             int Apart(Color32 p, Color32 q) => Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b);
-            // Whole, hidden, whole again, hidden again: a dot counts when both whole ones agree, both hidden ones agree, and the two kinds don't.
+            // Whole, hidden, hidden, whole (some effects take every other picture, so each kind gets one of both): a dot counts when both whole ones agree, both hidden ones agree, and the two kinds don't.
             void Same(string what)
             {
                 int hid = OutOfSight.Hidden; OutOfSight.Hold = true; Lighting.FarInTurn = false;
-                OutOfSight.ShowAll(); Shot(); var b = Shot(); OutOfSight.HideAgain(); var a = Shot(); OutOfSight.ShowAll(); var c = Shot(); OutOfSight.HideAgain(); var d = Shot();
+                OutOfSight.ShowAll(); Shot(); var b = Shot(); OutOfSight.HideAgain(); var a = Shot(); var d = Shot(); OutOfSight.ShowAll(); var c = Shot(); OutOfSight.HideAgain();
                 Lighting.FarInTurn = true; OutOfSight.Hold = false; checks++;
                 var odd = new bool[a.Length]; int off = 0; for (int i = 0; i < a.Length; i++) if (Apart(b[i], c[i]) < 12 && Apart(a[i], d[i]) < 12 && Apart(a[i], b[i]) > 30) { off++; odd[i] = true; }
                 int patch = 0, px = 0, py = 0; var heap = new Stack<int>();
