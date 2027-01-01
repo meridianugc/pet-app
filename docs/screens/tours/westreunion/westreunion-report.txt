@@ -1,26 +1,26 @@
-from-the-street: draws 1561, triangles 957355
-front-doors: draws 1020, triangles 758835
+from-the-street: draws 1659, triangles 978183
+front-doors: draws 1057, triangles 751075
 PASS  in through the front doors
-lobby: draws 2573, triangles 1280388
-lobby-desk: draws 1320, triangles 1062634
+lobby: draws 2595, triangles 1286366
+lobby-desk: draws 1309, triangles 948590
 PASS  into the elevator
-riding-up: draws 2079, triangles 1181145
+riding-up: draws 1961, triangles 1165893
 PASS  up to the ball: feet at 164.80, wanted 164.80, 23.3 s
 PASS  out onto the deck
-deck-from-the-elevator: draws 1197, triangles 1303789
-over-downtown: draws 1840, triangles 1073073
-over-uptown: draws 1643, triangles 1087913
-over-the-range: draws 1380, triangles 1228309
-over-fort-worth: draws 754, triangles 1199583
-over-the-river: draws 606, triangles 1047824
-deck-along-the-rail: draws 1124, triangles 1467738
-sky-bar: draws 710, triangles 833654
-night-downtown: draws 1839, triangles 1010369
+deck-from-the-elevator: draws 1237, triangles 1311282
+over-downtown: draws 1686, triangles 1044660
+over-uptown: draws 1718, triangles 1075594
+over-the-range: draws 1298, triangles 1202108
+over-fort-worth: draws 755, triangles 1233943
+over-the-river: draws 611, triangles 1008096
+deck-along-the-rail: draws 1034, triangles 1451868
+sky-bar: draws 697, triangles 828357
+night-downtown: draws 1960, triangles 998848
 PASS  to the rail
 PASS  right round the ball
 PASS  nobody walks out through the glass: 72 of 72 ways shut
 PASS  back to the elevator
-riding-down: draws 1665, triangles 1043517
+riding-down: draws 1683, triangles 1053097
 PASS  down to the street: feet at 18.05, wanted 18.05, 23.3 s
 PASS  out of the front doors
 feet on the sidewalk at 18.00
