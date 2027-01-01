@@ -97,13 +97,13 @@ namespace PocketPet
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
                 ShadeFoot(kit, foot); at++; yield return null;
             }
-            ShopsPutOut(fronts); BlockMural(kit, list, i + row);
+            ShopsPutOut(fronts); BlockMural(kit, list, i + row); DowntownLife(kit, list, i, row); yield return null;
             // Behind the fronts: their parking and a service lane.
             (float a, float b) lot = row == 0 ? (101, 113.5f) : row == 1 ? (166, 186) : row == 2 ? i % 2 == 0 ? (241.5f, 257.5f) : (242, 263) : i % 2 == 1 ? (326.5f, 342.5f) : (321, 342);
             if (!mall && row < 4) { PalmLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, lot.a, x1 - 2, lot.b)); yield return null; }
             // Street trees, lamps, benches and bins on both sides. The Promenade has its own.
             float zs = new[] { 74.2f, 146.2f, 222.2f, 301.2f, 378.2f }[row], zn = new[] { 130.3f, 205.8f, 282.8f, 361.8f, 0 }[row]; bool south = row != 2 || !(strip || mall), north = row < 4 && !(row == 1 && (strip || mall));
-            for (float x = x0 + 6; x < x1; x += 15) { if (south) { Palm(V(x, 0, zs), 10 + (int)Mathf.Abs(x) % 3); GlobeLamp(kit, V(x + 7.5f, 0, zs), 4.6f); } if (north) StreetTree(V(x + 5, 0, zn), (int)x); }
+            for (float x = x0 + 6; x < x1; x += 15) { if (south) { Palm(V(x, 0, zs), 10 + (int)Mathf.Abs(x) % 3); CityLamp(kit, V(x + 7.5f, 0, zs), 4.6f, true, (int)(x / 15)); } if (north) StreetTree(V(x + 5, 0, zn), (int)x); }
             fronts.Details.Add(d =>
             {
                 var p = PenAt(d, Vector3.zero);
@@ -158,7 +158,7 @@ namespace PocketPet
             for (int j = 0; j < 5; j++)
             {
                 float x = x0 + 8 + j * 16; foreach (int e in new[] { -1, 1 }) { var at = V(x, 0, Z + e * 5.4f); if ((j + (e > 0 ? 1 : 0)) % 2 == 0) StreetTree(at, i * 10 + j * 2 + e); else Palm(at, 9 + (i + j) % 3); k.Ring(Pt("#3A3F42", 0.5f), at + Vector3.up * 0.02f, 0.72f, 0.05f, 20); k.Disc(Sf("gravel", "#8A7A62"), at + Vector3.up * 0.045f, 0.7f, 18); }
-                if (j < 4) foreach (int e in new[] { -1, 1 }) GlobeLamp(k, V(x + 8, 0, Z + e * 5.4f), 4.2f);
+                if (j < 4) foreach (int e in new[] { -1, 1 }) CityLamp(k, V(x + 8, 0, Z + e * 5.4f), 4.2f, true, j + e + 4);
             }
             // Carts in the middle, one to each half, and low planters where the cross streets come.
             string[] cloth = { "#C8452F", "#2F7F86", "#E3A13C", "#5B5FC7", "#4C8B3B", "#C2567E" }; string[] sells = { "SUNGLASSES", "HOT PRETZELS", "BEACH HATS", "FRESH LEMONADE", "SILVER & SHELL", "KETTLE CORN" };
@@ -191,6 +191,7 @@ namespace PocketPet
                 // The street plan on its post.
                 float mx = x0 + 5; d.Cyl(Pt("#2F4A52", 0.5f), V(mx, 0, Z + 2.4f), 0.07f, 2.3f, 10); d.Box(Pt("#2F4A52", 0.5f), V(mx, 1.55f, Z + 2.4f), V(0.12f, 1.3f, 1.0f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { d.Box(Pt("#EFE8D6", 0.6f), V(mx + e * 0.065f, 1.55f, Z + 2.4f), V(0.01f, 1.16f, 0.86f)); for (int j = 0; j < 5; j++) d.Box(Pt(j % 2 == 0 ? "#C98A4B" : "#4FB3BF", 0.4f), V(mx + e * 0.072f, 1.15f + j * 0.19f, Z + 2.4f), V(0.005f, 0.1f, 0.7f - j * 0.07f)); }
             });
+            PromenadeLife(k, fronts, i, x0, x1); yield return null;
             var close = CloseFrontsSteps(fronts, k, lit, "Promenade"); while (close.MoveNext()) yield return null;
         }
 

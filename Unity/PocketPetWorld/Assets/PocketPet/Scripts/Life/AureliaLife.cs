@@ -61,7 +61,8 @@ namespace PocketPet
             House(Rect.MinMaxRect(2040, 728, 2062, 740), "tuscan", 2, 5, false);
             House(Rect.MinMaxRect(2062, 730, 2070, 738), "tuscan", 3, 5, false);
             Doors["home4"] = FrontDoor(2050, 724, HomeNames[4], "#F2F0EA", "#5B4A3A", true);
-            Doors["home5"] = FrontDoor(2240, -572, HomeNames[5], "#E9C46A", "#3A2A1A", true);
+            // On the grand canal, as it was sold: from any further back the nearest wall is the one in the yard behind.
+            Doors["home5"] = FrontDoor(2240, -560.6f, HomeNames[5], "#E9C46A", "#3A2A1A", true);
 
             // Counters: an espresso bar, gelato, pizza al taglio and a spritz bar around town.
             Counters.Add(("espresso", FrontDoor(-40, -96, "Bar Centrale", "#F2F0EA", "#2B2723")));

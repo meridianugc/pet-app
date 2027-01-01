@@ -15,12 +15,13 @@ namespace PocketPet
 
         void OpenForSale()
         {
-            if (saleLand == null) saleLand = Nation(Save.abroad);
+            if (saleLand == null || saleLand == "west") saleLand = RegionHere;
             var body = PhonePage("For Sale", "house-with-garden");
-            List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => Nation(p.Land) == land && (group == null || p.Group == group) && !Owns(p));
+            List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => RegionOf(p) == land && p.Key != "west0" && (group == null || p.Group == group) && !Owns(p));
             float x = 0;
-            float chips = PhoneW - (saleLand == "" ? 606 : 404) - 10; var offers = NationIds.FindAll(l => l == "" || l == saleLand || Open(l, null).Count > 0); float all = 0; foreach (var l in offers) all += LandChipWide(LandName(l), 1); var strip = all > chips ? Drag(body, 0, 0, chips, 66, new Vector2(all, 66), "salelands") : body;
-            foreach (var land in offers) { var l = land; x += LandChip(strip, x, 0, l, LandName(l), Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
+            // Only the one you are looking at says its name: the others are flags.
+            string Says(string l) => saleLand == l ? RegionName(l) : ""; float chips = PhoneW - (saleLand == "" ? 606 : 404) - 10; var regions = new List<string>(NationIds); regions.InsertRange(1, new[] { WestEstate.CA, WestEstate.TX, WestEstate.CO }); var offers = regions.FindAll(l => l == "" || l == saleLand || Open(l, null).Count > 0); float all = 0; foreach (var l in offers) all += LandChipWide(Says(l), 1); var strip = all > chips ? Drag(body, 0, 0, chips, 66, new Vector2(all, 66), "salelands") : body;
+            foreach (var land in offers) { var l = land; x += LandChip(strip, x, 0, l, Says(l), Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
             if (saleLand != "" && saleGroup == "Offices") saleGroup = "Homes";
             x = PhoneW;
             foreach (var (g, icon) in new[] { ("Offices", "office-building"), ("Business", "briefcase"), ("Homes", "house-with-garden") })

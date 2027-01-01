@@ -9,7 +9,7 @@ namespace PocketPet
     {
         void PlanTexasFair()
         {
-            const float y = West.TownY; Put("Fair rides west", -130, 9280, -24, 9440, 420, y, t => t.FairWestSteps()); Put("Fair rides east", 24, 9280, 126, 9460, 420, y, t => t.FairEastSteps());
+            const float y = West.TownY; Put("Fair rides west", -130, 9280, -24, 9440, 420, y, t => t.FairWestSteps()); Put("Fair rides east", 24, 9280, 126, 9460, 420, y, t => t.FairEastSteps()); PlanFairGrounds(); PlanFairLife();
         }
 
         IEnumerator FairWestSteps()
@@ -83,7 +83,7 @@ namespace PocketPet
         /// The edges of a block of towers: raised beds of hedge and flowers, café tables under umbrellas, a cart, a place to lock bikes.
         void TowerYards(Kit k, CityFronts fronts, West.Cell c, West.Plot plot)
         {
-            var r = c.R; bool Free(float x, float z, float pad) { foreach (var s in plot.Shells) if (x > s.Foot.xMin - pad && x < s.Foot.xMax + pad && z > s.Foot.yMin - pad && z < s.Foot.yMax + pad) return false; foreach (var q in plot.Cars) if (x > q.xMin - 3 && x < q.xMax + 3 && z > q.yMin - 3 && z < q.yMax + 3) return false; return !LaOnSlant(new Vector2(x, z), 4) && !West.Roofed(x, z, 3); }
+            var r = c.R; bool Free(float x, float z, float pad) { foreach (var s in plot.Shells) if (x > s.Foot.xMin - pad && x < s.Foot.xMax + pad && z > s.Foot.yMin - pad && z < s.Foot.yMax + pad) return false; foreach (var q in plot.Cars) if (x > q.xMin - 3 && x < q.xMax + 3 && z > q.yMin - 3 && z < q.yMax + 3) return false; return !West.AtGas(x, z, pad) && !LaOnSlant(new Vector2(x, z), 4) && !West.Roofed(x, z, 3); }
             var stone = Sf("ashlar", "#CFC6B6"); var soil = Sf("dirt", "#5A4634"); int n = c.N; for (int side = 0; side < 4; side++)
             {
                 bool alongX = side < 2; float at = side == 0 ? r.yMin + 1.5f : side == 1 ? r.yMax - 1.5f : side == 2 ? r.xMin + 1.5f : r.xMax - 1.5f, a = alongX ? r.xMin : r.yMin, b = alongX ? r.xMax : r.yMax; float yaw = side == 0 ? 0 : side == 1 ? 180 : side == 2 ? 90 : 270;

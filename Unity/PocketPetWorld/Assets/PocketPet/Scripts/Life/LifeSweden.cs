@@ -228,6 +228,7 @@ namespace PocketPet
         {
             FarHomesTick(); ParisTick(); RallyTick(); CityLiftTick(); LapTick(); ForestTick(); TougeTick(); HakoneTick(); AlpsTick(); ZermattTick(); LondonTick(); TokyoTick(); AlbionTick(); HighlandTick(); ScotlandTick(); VaultTick(); ViennaTick(); SalzburgTick(); PragueTick(); BudapestTick(); WarsawTick(); KrakowTick(); NewYorkTick(); DubaiTick(); BarcelonaTick(); MadridTick(); SevilleTick(); IbizaTick(); LisbonTick(); PortoTick(); OsloTick(); BergenTick(); HelsinkiTick(); ReykjavikTick(); AthensTick(); SantoriniTick(); DubrovnikTick(); BelgradeTick(); BucharestTick(); IstanbulTick(); VesuviusTick(); ModenaTick(); CapitalTick(); KyivTick(); RioTick(); VegasTick(); CancunTick(); BangkokTick(); SydneyTick();
             if (Save.swedenHomes != null && Save.minute >= 9 * 60 + 2 && Save.swedenPaidDay != Save.day) SwedenHomesPayout();
+            WestHomesTick();
         }
 
         // ---------- Boats and snowmobiles ----------

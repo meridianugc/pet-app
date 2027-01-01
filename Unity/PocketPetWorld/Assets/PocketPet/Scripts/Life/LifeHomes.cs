@@ -42,6 +42,7 @@ namespace PocketPet
                 for (int i = 0; i < Norrhamn.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "sweden" + i, Name = Norrhamn.HomeNames[i], Kind = "sweden", K = i, Land = Norrhamn.HomeLand(i) });
                 foreach (var e in EuroHome.All) homes.Add(new HomePlace { Key = e.Key, Name = e.Name, Kind = "euro", K = EuroHome.All.IndexOf(e), Land = e.Land });
                 homes.Add(new HomePlace { Key = "west0", Name = "Point Dume cliff house", Kind = "west", Land = "west" });
+                foreach (var w in WestEstate.Homes) homes.Add(new HomePlace { Key = w.Key, Name = w.Name, Kind = "west", K = w.K, Land = "west" });
                 return homes;
             }
         }
@@ -85,7 +86,7 @@ namespace PocketPet
                 case "beach": stand = Town.BeachHomeStand(h.K); return true;
                 case "cabin": if (h.K >= Town.CabinStands.Count) return false; stand = Town.CabinStands[h.K]; face = Town.CabinFaces[h.K]; return true;
                 case "italy": case "sweden": case "euro": if (!DoorsOf(h.Land).TryGetValue(DoorKey(h), out d) || !d.Ok) return false; stand = d.Stand; face = d.Face; return true;
-                case "west": stand = CliffDoor; face = 270; return true;
+                case "west": var wh = WestEstate.Home(h.K); stand = wh?.Stand ?? CliffDoor; face = wh?.Face ?? 270; return true;
             }
             return false;
         }

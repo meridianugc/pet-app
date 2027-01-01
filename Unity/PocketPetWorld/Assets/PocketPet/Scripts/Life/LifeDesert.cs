@@ -42,10 +42,10 @@ namespace PocketPet
         {
             const float T = West.TownY; (string, float, bool, Vector3, Vector3, float) At(string name, float x, float z, float tx, float ty, float tz, float fov = 68, float y = 1.7f, float hour = 13) => (name, hour, false, new Vector3(x, y, z), new Vector3(tx, ty, tz), fov);
             (string, float, bool, Vector3, Vector3, float) Up(string name, float x, float y, float z, float tx, float ty, float tz, float hour = 13) => (name, hour, true, new Vector3(x, y, z), new Vector3(tx, ty, tz), 62);
-            (string, float, bool, Vector3, Vector3, float) On(string name, float s, float ahead) { var p = West.Pass.At(s, out _); var q = West.Pass.At(s + ahead, out _); return (name, 13, true, p + Vector3.up * 2.2f, q + Vector3.up * 1.6f, 68); }
+            (string, float, bool, Vector3, Vector3, float) On(string name, float s, float ahead) { var r = s < 700 ? West.Pass : West.Newhall; if (s >= 700) s -= 700; var p = r.At(s, out _); var q = r.At(s + ahead, out _); return (name, 13, true, p + Vector3.up * 2.2f, q + Vector3.up * 1.6f, 68); }
             return tour == "westdesert" ? new[]
             {
-                On("2300-pass-start", 20, 70), On("2301-pass-climb", 420, 90), On("2302-pass-top", 960, 90), On("2303-pass-down", 1560, 120), Up("2304-pass-from-above", -1500, 190, 900, -2000, 60, 1080), At("2305-freeway-into-desert", -3080, 1305, -3300, 3, 1300), At("2306-palmdale-blvd", -3499.5f, 1480, -3506, 5, 1640), At("2307-palmdale-homes", -3210, 1652, -3300, 4, 1622),
+                On("2300-pass-start", 20, 70), On("2301-pass-climb", 420, 90), On("2302-pass-top", 1000, 90), On("2303-pass-down", 1260, 120), Up("2304-pass-from-above", -2200, 190, 900, -2700, 40, 1180), At("2305-freeway-into-desert", -3080, 1305, -3300, 3, 1300), At("2306-palmdale-blvd", -3499.5f, 1480, -3506, 5, 1640), At("2307-palmdale-homes", -3210, 1652, -3300, 4, 1622),
                 At("2308-sierra-highway", -3560, 1769, -3700, 5, 1782), At("2309-end-of-town", -3510, 2246, -3513, 3, 2420), At("2310-joshua-trees", -4000, 1604, -4060, 3, 1640), At("2311-joshua-close", -4420, 1560, -4432, 3, 1570, 60), At("2312-airpark", -4158, 1880, -4210, 4, 1886, 74), At("2313-airpark-close", -4186, 1903, -4206, 3, 1886, 74), At("2314-plant-fence", -4240, 2300, -4420, 10, 2330),
                 At("2315-inn", -4640, 1440, -4668, 6, 1360, 74), At("2316-lancaster-blvd", -5471, 1500, -5478, 5, 1650), At("2317-lancaster-homes", -5160, 1800, -5120, 4, 1850), Up("2318-palmdale-above", -3080, 120, 1500, -3500, 18, 1800), Up("2319-lancaster-above", -5020, 120, 1500, -5400, 18, 1750),
             } : new[]
@@ -68,7 +68,7 @@ namespace PocketPet
         {
             var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; var at = West.W(-3500, West.TownY, 1700); Abroad.Feet = at.y; You.Place(at, 0); Rig.Mode = CameraRig.View.Overview; Rig.Snap();
             yield return snap("2340-start", 1); yield return WestWalls(land, note, snap, 2); yield return snap("2341-walls-checked", 1); WestLanes(land, note, 2); yield return snap("2342-lanes-checked", 1); WestClosed(land, note, 2); yield return snap("2343-edges-checked", 1);
-            Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; yield return WestDrives(snap, note, r => r == West.Pass || r == West.Highway || r.Country && r.Main && r.Len > 1000); note(WestWhole());
+            Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; yield return WestDrives(snap, note, r => r == West.Pass || r == West.Newhall || r == West.Highway || r.Country && r.Main && r.Len > 1000); note(WestWhole());
         }
     }
 }

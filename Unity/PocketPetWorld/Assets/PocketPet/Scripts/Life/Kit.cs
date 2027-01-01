@@ -458,6 +458,13 @@ namespace PocketPet
 
         /// Everything in the kit as a single shape that is never seen and only casts the shadow. The sun
         /// draws its shadows up to four times over, so one shape instead of a dozen saves a lot.
+        /// A corner of something no bigger than a fist (a bulb, a bolt, a leaf of trim): too small to throw a shadow anyone could see.
+        internal static bool Speck(List<Vector3> v, List<int> t, int i)
+        {
+            Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]]; const float S = 0.13f;
+            return Mathf.Abs(a.x - b.x) < S && Mathf.Abs(a.x - c.x) < S && Mathf.Abs(b.x - c.x) < S && Mathf.Abs(a.y - b.y) < S && Mathf.Abs(a.y - c.y) < S && Mathf.Abs(b.y - c.y) < S && Mathf.Abs(a.z - b.z) < S && Mathf.Abs(a.z - c.z) < S && Mathf.Abs(b.z - c.z) < S;
+        }
+
         void Shade(Transform root, bool release) { var b = Borrow(); var all = ShadeSteps(root, release, b); while (all.MoveNext()) { } Return(b); }
         System.Collections.IEnumerator ShadeSteps(Transform root, bool release, Bench bench)
         {
@@ -467,7 +474,7 @@ namespace PocketPet
                 if (m.renderQueue > 2500) continue;
                 var p = parts[m]; int at = v.Count; if (p.V.Count == 0) continue;
                 any = true;
-                v.AddRange(p.V); n.AddRange(p.N); for (int i = 0; i < p.T.Count; i++) { t.Add(at + p.T[i]); if ((i & 4095) == 4095 && Pace.Long) yield return null; }
+                v.AddRange(p.V); n.AddRange(p.N); for (int i = 0; i + 2 < p.T.Count; i += 3) { if (!Speck(p.V, p.T, i)) { t.Add(at + p.T[i]); t.Add(at + p.T[i + 1]); t.Add(at + p.T[i + 2]); } if (i % 4095 == 0 && Pace.Long) yield return null; }
             }
             if (!any) yield break;
             // A whole block in one shape would be drawn into every one of the sun's four rings, however small the ring:
@@ -644,6 +651,19 @@ namespace PocketPet
         public bool OverRamps;
         /// On while a piece of the West is made: round zero, where the garages at home are, before it goes to its own place.
         public static bool Elsewhere;
+        /// The ramps out west that go down through the piece being made, as holes round its own zero, and the height of their street there.
+        public static List<(Rect hole, float y)> Cuts;
+
+        void OpenCuts(Transform parent)
+        {
+            if (parent != null && parent.up.y < 0.999f) return; bool plain = parent == null || parent.localToWorldMatrix.isIdentity; Vector3 At(Vector3 p) => plain ? p : parent.TransformPoint(p);
+            foreach (var m in order)
+            {
+                var p = parts[m]; float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+                for (int i = 0; i < p.V.Count; i++) { if (p.N[i].y < 0.999f) continue; var w = At(p.V[i]); x0 = Mathf.Min(x0, w.x); x1 = Mathf.Max(x1, w.x); z0 = Mathf.Min(z0, w.z); z1 = Mathf.Max(z1, w.z); }
+                if (x1 < x0) continue; foreach (var (hole, y) in Cuts) if (x0 < hole.xMax && x1 > hole.xMin && z0 < hole.yMax && z1 > hole.yMin) Open(p, hole, y - 0.6f, y + 0.19f, At);
+            }
+        }
 
         /// At home, whatever lies flat on the street (a lot's paving, dirt, painted lines) is left open where a ramp goes
         /// down to a garage. Done here, where it's known at last where in the world the pieces end up.
@@ -660,22 +680,22 @@ namespace PocketPet
                     flat++; x0 = Mathf.Min(x0, w.x); x1 = Mathf.Max(x1, w.x); z0 = Mathf.Min(z0, w.z); z1 = Mathf.Max(z1, w.z);
                 }
                 if (flat == 0) continue; var all = Rect.MinMaxRect(x0, z0, x1, z1);
-                foreach (var b in Basement.All) if (!b.Far && b.Cut.Overlaps(all)) Open(p, b, World);
+                foreach (var b in Basement.All) if (!b.Far && b.Cut.Overlaps(all)) Open(p, b.Cut, b.Origin.y - 0.2f, b.Origin.y + 0.2f, World);
             }
         }
 
         struct Corner { public Vector3 W, V; public Vector2 U; }
 
-        static void Open(Part p, Basement b, System.Func<Vector3, Vector3> World)
+        static void Open(Part p, Rect cut, float lo, float hi, System.Func<Vector3, Vector3> World)
         {
-            var cut = b.Cut; int n = p.T.Count, kept = 0; var add = new List<int>();
+            int n = p.T.Count, kept = 0; var add = new List<int>();
             for (int t = 0; t < n; t += 3)
             {
                 int i0 = p.T[t], i1 = p.T[t + 1], i2 = p.T[t + 2]; bool hit = p.N[i0].y > 0.999f; Vector3 a = default, c = default, d = default;
                 if (hit)
                 {
                     a = World(p.V[i0]); c = World(p.V[i1]); d = World(p.V[i2]);
-                    hit = Mathf.Abs(a.y - b.Origin.y) < 0.2f && Mathf.Min(a.x, Mathf.Min(c.x, d.x)) < cut.xMax - 0.005f && Mathf.Max(a.x, Mathf.Max(c.x, d.x)) > cut.xMin + 0.005f
+                    hit = a.y > lo && a.y < hi && Mathf.Min(a.x, Mathf.Min(c.x, d.x)) < cut.xMax - 0.005f && Mathf.Max(a.x, Mathf.Max(c.x, d.x)) > cut.xMin + 0.005f
                         && Mathf.Min(a.z, Mathf.Min(c.z, d.z)) < cut.yMax - 0.005f && Mathf.Max(a.z, Mathf.Max(c.z, d.z)) > cut.yMin + 0.005f;
                 }
                 if (!hit) { p.T[kept++] = i0; p.T[kept++] = i1; p.T[kept++] = i2; continue; }
@@ -712,7 +732,7 @@ namespace PocketPet
             long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; if (Pace.Long) yield return null; }
             LeaveOutSpoilt(name, parent); if (Pace.Aside && Pace.Long) yield return null;
-            if (!OverRamps && !Elsewhere) OpenRamps(parent);
+            if (!OverRamps) { if (!Elsewhere) OpenRamps(parent); else if (Cuts != null) OpenCuts(parent); }
             bool one = Chart && shadows && order.Count > 2;
             // A big one, while you play: another core does the counting. A small one is done before that has even begun.
             if (Pace.Aside && Verts > 1500 && !ShapeShelf.Taking && !MeshDiet.Off && !MeshPack.Keep)

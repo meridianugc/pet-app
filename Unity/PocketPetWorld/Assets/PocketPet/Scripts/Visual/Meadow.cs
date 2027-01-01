@@ -28,7 +28,8 @@ namespace PocketPet
         readonly Dictionary<Material, Material> lawns = new Dictionary<Material, Material>(), wilds = new Dictionary<Material, Material>();
         Transform nearSheet, farSheet, clumpSheet;
         Vector3 drawnAt = Vector3.one * 1e6f; float nextDraw; Vector3 before; float speed; bool any; int waiting;
-        static readonly int MapAt = Shader.PropertyToID("_GrassMapAt"), At = Shader.PropertyToID("_GrassAt"), Map = Shader.PropertyToID("_GrassMap");
+        static readonly int MapAt = Shader.PropertyToID("_GrassMapAt"), At = Shader.PropertyToID("_GrassAt"), Map = Shader.PropertyToID("_GrassMap"), Slope = Shader.PropertyToID("_GrassSlope");
+        Vector2 lean;
 
         /// Files the ground and whatever stands on it. Called with everything Reach sorts.
         public static void Learn(Transform root, bool park = false)
@@ -140,7 +141,7 @@ namespace PocketPet
             float step = Time.unscaledDeltaTime; var move = at - before; before = at; move.y = 0;
             if (step > 0) speed = Mathf.Lerp(speed, Mathf.Min(move.magnitude / step, 90), 1 - Mathf.Exp(-step * 4));
             // At speed the map is drawn farther ahead and less often.
-            var off = at - drawnAt; bool high = Mathf.Abs(off.y) > 1.2f; off.y = 0;
+            var off = at - drawnAt; bool high = Mathf.Abs(off.y - off.x * lean.x - off.z * lean.y) > 1.2f; off.y = 0;
             if (much > 0 && (off.magnitude > (speed > 13 ? Redraw * 2 : Redraw) || high || waiting > 0) && Time.unscaledTime > nextDraw) Draw(at + (speed > 8 && step > 0 ? move / step * 0.35f : Vector3.zero));
             bool show = much > 0 && any;
             if (nearSheet.gameObject.activeSelf != (show && speed < 16)) nearSheet.gameObject.SetActive(show && speed < 16);
@@ -153,22 +154,30 @@ namespace PocketPet
 
         static void Snap(Transform t, float tile, Vector3 at) => t.position = new Vector3(Mathf.Round(at.x / tile) * tile, at.y, Mathf.Round(at.z / tile) * tile);
 
+        /// On a hillside in the big lands the map leans with the ground, or the grass would stop a few steps uphill. Level ground beside a bank stays level.
+        static Vector2 Leans(Vector3 at)
+        {
+            if (at.z > -5000) return Vector2.zero; const float D = 14; float y = Abroad.Level(at.x, at.z, at.y); if (Mathf.Abs(y - at.y) > 3) return Vector2.zero;
+            float One(float dx, float dz) { float a = Abroad.Level(at.x + dx, at.z + dz, at.y + 3) - y, b = y - Abroad.Level(at.x - dx, at.z - dz, at.y + 3); return a * b <= 0 ? 0 : Mathf.Clamp((Mathf.Abs(a) < Mathf.Abs(b) ? a : b) / D, -0.6f, 0.6f); }
+            return new Vector2(One(D, 0), One(0, D));
+        }
+
         /// The ground from above. Lawn writes its color and height, everything else writes nothing over it.
         void Draw(Vector3 at)
         {
-            nextDraw = Time.unscaledTime + 0.4f; drawnAt = at; stamp++; any = false; waiting = Mathf.Max(0, waiting - 1);
+            nextDraw = Time.unscaledTime + 0.4f; drawnAt = at; lean = Leans(at); stamp++; any = false; waiting = Mathf.Max(0, waiting - 1);
             float bottom = at.y - Deep + 0.8f, half = Wide / 2;
-            var area = new Bounds(new Vector3(at.x, at.y + 0.8f - Deep / 2, at.z), new Vector3(Wide, Deep, Wide));
+            var area = new Bounds(new Vector3(at.x, at.y + 0.8f - Deep / 2, at.z), new Vector3(Wide, Deep + (Mathf.Abs(lean.x) + Mathf.Abs(lean.y)) * Wide, Wide));
             cmd.Clear(); cmd.SetRenderTarget(map); cmd.ClearRenderTarget(true, true, Color.clear);
             var spot = new Vector4(at.x, at.z, 1 / Wide, bottom);
-            cmd.SetGlobalVector(MapAt, spot);
+            cmd.SetGlobalVector(MapAt, spot); cmd.SetGlobalVector(Slope, lean);
             foreach (var p in wide) Add(p, area);
             for (int x = Mathf.FloorToInt((at.x - half) / Cell); x <= Mathf.FloorToInt((at.x + half) / Cell); x++)
                 for (int z = Mathf.FloorToInt((at.z - half) / Cell); z <= Mathf.FloorToInt((at.z + half) / Cell); z++)
                     if (near.TryGetValue((x, z), out var list)) foreach (var p in list) Add(p, area);
             if (!any) return;
             Graphics.ExecuteCommandBuffer(cmd);
-            Shader.SetGlobalVector(MapAt, spot); Shader.SetGlobalTexture(Map, map);
+            Shader.SetGlobalVector(MapAt, spot); Shader.SetGlobalVector(Slope, lean); Shader.SetGlobalTexture(Map, map);
         }
 
         static readonly List<Material> mats = new List<Material>();
@@ -176,6 +185,10 @@ namespace PocketPet
 
         static readonly Dictionary<Material, bool> paved = new Dictionary<Material, bool>();
         static bool Paved(Material m) { if (!paved.TryGetValue(m, out bool yes)) paved[m] = yes = m.name.StartsWith("Surf asphalt") || m.name.StartsWith("Surf concrete") || m.name.StartsWith("Surf paving") || m.name.StartsWith("Surf slabs"); return yes; }
+
+        /// Where two grounds meet on the big lands the second lies over the first once more, fading out (LandSkin.Blend). It's no lid: the ground under it says what grows.
+        static readonly Dictionary<Material, bool> fades = new Dictionary<Material, bool>();
+        static bool Fades(Material m) { if (!fades.TryGetValue(m, out bool yes)) fades[m] = yes = m.name.StartsWith("Soil "); return yes; }
 
         void Add(Piece p, Bounds area)
         {
@@ -186,7 +199,7 @@ namespace PocketPet
             for (int i = 0; i < mats.Count; i++)
             {
                 var m = mats[i];
-                if (m == null) continue;
+                if (m == null || Fades(m)) continue;
                 var with = none;
                 if (!grassy.TryGetValue(m, out bool grass)) grassy[m] = grass = m.name.StartsWith("Surf grass");
                 if (grass)

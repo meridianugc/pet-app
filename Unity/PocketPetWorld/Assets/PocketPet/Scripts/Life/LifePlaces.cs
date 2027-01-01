@@ -37,7 +37,7 @@ namespace PocketPet
                         case "cabin": p.What = h.K < 4 ? "A-frame cabin" : "Mountain lodge"; p.Price = CabinPrice[h.K]; break;
                         case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal", "Palace rooms by the river", "Rooftop penthouse", "House over the bay", "Farmhouse on the volcano", "Farmhouse with a vinegar attic" }.ElementAtOrDefault(h.K) ?? "House in Italy"; p.Price = Aurelia.HomePrice[h.K]; break;
                         case "euro": p.What = EuroHome.Of(h.Key).What; p.Price = EuroHome.Of(h.Key).Price; break;
-                        case "west": p.What = "Cliff house over the sea"; break;
+                        case "west": var wh = WestEstate.Home(h.K); p.What = wh?.What ?? "Cliff house over the sea"; p.Price = wh?.Price ?? 0; break;
                         default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin", "Old wooden town house", "Apartment by the sound", "Gable house on the canal" }.ElementAtOrDefault(h.K) ?? "House in Scandinavia"; p.Price = Norrhamn.HomePrice[h.K]; break;
                     }
                     everyPlace.Add(p);
@@ -45,7 +45,7 @@ namespace PocketPet
                 everyPlace.Add(new OwnPlace { Key = "halden", Name = "Halden Tower", What = "Office tower", Group = "Offices", Price = OfficePrice });
                 for (int i = 0; i < Shops.Length; i++) everyPlace.Add(new OwnPlace { Key = Shops[i].id, Name = Shops[i].name, What = Shops[i].kind, Group = "Business", Price = Shops[i].price, Shop = i });
                 foreach (var d in Ceo.Defs)
-                    everyPlace.Add(new OwnPlace { Key = d.Id, Name = d.Name, What = d.Kind, Group = "Business", Price = d.Price, Biz = d, Land = Array.IndexOf(ItalyBiz, d.Id) >= 0 ? "italy" : Array.IndexOf(SwedenBiz, d.Id) >= 0 ? "sweden" : "" });
+                    everyPlace.Add(new OwnPlace { Key = d.Id, Name = d.Name, What = d.Kind, Group = "Business", Price = d.Price, Biz = d, Land = Array.IndexOf(ItalyBiz, d.Id) >= 0 ? "italy" : Array.IndexOf(SwedenBiz, d.Id) >= 0 ? "sweden" : WestBiz(d.Id) ? "west" : "" });
                 foreach (var b in EuroBiz.All) everyPlace.Add(new OwnPlace { Key = b.Key, Name = b.Name, What = b.What, Group = "Business", Price = b.Price, Far = b, Land = b.Land });
                 return everyPlace;
             }
@@ -75,6 +75,7 @@ namespace PocketPet
             if (p.Land != "")
             {
                 if (p.Home != null && HomeDoor(p.Home, out stand, out face)) return true;
+                if (WestEstate.Biz(p.Key) is WestEstate.Front w) { stand = w.Stand; face = w.Face; return true; }
                 var d = LandMap.Of(p.Land)?.DoorOf(p.Home != null ? DoorKey(p.Home) : p.Key);
                 if (d == null) return false;
                 stand = d.Stand; face = d.face; return true;
@@ -89,7 +90,7 @@ namespace PocketPet
         string WhereOf(OwnPlace p)
         {
             if (p.Home != null && p.Home.Kind == "sweden") return Norrhamn.HomeWhere[p.Home.K] + ", " + LandName(p.Land);
-            if (p.Land == "west") return "Point Dume, Malibu";
+            if (p.Land == "west") return WestCity(p) + ", " + RegionName(RegionOf(p));
             if (!DoorOf(p, out var at, out _)) return p.Land == "" ? "Maple City" : CityOf(p.Land) + ", " + LandName(p.Land);
             if (p.Land == "") return Town.District(at);
             string part = LandMap.Of(p.Land)?.DistrictAt(at);
@@ -172,7 +173,7 @@ namespace PocketPet
             var body = PhonePage(p.Name, "round-pushpin", back ?? OpenPhone);
             bool own = Owns(p);
             var big = PhotoCard(body, 0, 0, 520, PhoneH, PhotoOf(p), ArtOf(p), ColorOf(p), false, null);
-            FlagTag(big, p.Land, p.Land == "" ? "Home" : CityOf(p.Land) + ", " + LandName(p.Land), 20, 20);
+            FlagTag(big, RegionOf(p), p.Land == "" ? "Home" : p.Land == "west" ? RegionName(RegionOf(p)) : CityOf(p.Land) + ", " + LandName(p.Land), 20, 20);
             Words(big, WhereOf(p), 24, PhoneH - 104, 470, 80, 28, Color.white, TextAnchor.LowerLeft);
             const float x0 = 540, w = PhoneW - x0, third = (w - 28) / 3;
             void Stat(int k, string icon, string value, string label)
@@ -224,6 +225,7 @@ namespace PocketPet
                 int tab = p.Home.Kind == "beach" ? 3 : p.Home.Kind == "italy" ? 4 : p.Home.Kind == "sweden" ? 5 : p.Home.Kind == "cabin" ? 6 : -1;
                 if (p.Home.Kind == "euro" && Owns(p)) acts.Add(("luggage", OwnsHome(p.Home) == 2 ? "Move back in" : "Rent it out", () => { LetFarHome(EuroHome.Of(p.Key)); OpenPlace(p, back); }));
                 if (tab > 0) acts.Add(("luggage", OwnsHome(p.Home) == 2 ? "Move back in" : "Rent it out", () => OpenFrom(self, () => OpenRealtyApp(tab))));
+                if (WestEstate.Home(p.Key) != null) acts.Add(("luggage", OwnsHome(p.Home) == 2 ? "Move back in" : "Rent it out", () => { LetWestHome(p.Home.K, OwnsHome(p.Home) == 1); self(); }));
                 if (p.Key == "maple") acts.Add(("couch-and-lamp", "Rooms", () => OpenFrom(self, OpenUpgrades)));
             }
             float aw = (w - 14 * (acts.Count - 1)) / acts.Count;
@@ -272,6 +274,7 @@ namespace PocketPet
                 case "italy": BuyItalyHome(p.Home.K); break;
                 case "sweden": BuySwedenHome(p.Home.K); break;
                 case "euro": BuyFarHome(EuroHome.Of(p.Key)); break;
+                case "west": BuyWestHome(p.Home.K); break;
             }
         }
 
@@ -305,7 +308,7 @@ namespace PocketPet
             var box = Ui.Rect("Words", layer); Ui.Place(box, Center, Center, Vector2.zero, new Vector2(PageW, PageH));
             Pic(box, "party-popper", 60, 56, 86); Words(box, "It's yours", 166, 62, 500, 74, 40, Hud.Gold);
             Words(box, p.Name, 60, 158, 900, 100, 82, Color.white);
-            Flag(box, p.Land, 60, 282, 74); Words(box, p.Land == Save.abroad && p.Land == "" ? "It's in " + WhereOf(p) : "It's in " + CityOf(p.Land) + ", " + LandName(p.Land), 154, 276, 800, 62, 40, Color.white);
+            Flag(box, RegionOf(p), 60, 282, 74); Words(box, p.Land == "west" || p.Land == Save.abroad && p.Land == "" ? "It's in " + WhereOf(p) : "It's in " + CityOf(p.Land) + ", " + LandName(p.Land), 154, 276, 800, 62, 40, Color.white);
             bool far = p.Land != Save.abroad;
             Words(box, far ? "You're in " + (Save.abroad == "" ? "Maple City" : LandName(Save.abroad)) + " right now. We'll get you there step by step." : p.Biz != null ? p.Biz.Boss + " left the keys at the front desk." : "The keys are under the mat.", 60, 346, 880, 50, 26, Hud.Muted, TextAnchor.MiddleLeft, false);
             IconButton(box, 60, 540, 450, 130, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 36);

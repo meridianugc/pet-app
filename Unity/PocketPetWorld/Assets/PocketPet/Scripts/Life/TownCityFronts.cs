@@ -114,7 +114,7 @@ namespace PocketPet
                 float door = UnitDoor(id);
                 var frame = Pt(s.Frame, 0.55f);
                 StoreFront(s, k, glass, frame, Surf.Get("brushed", "#B8925A"), -half, half, door, id, g);
-                Letters(g, V(0, 3.61f, -0.075f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
+                Letters(g, V(0, 3.61f, -0.1f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
                 var iron = Pt("#25272B", 0.5f);
                 for (int i = -1; i <= 1; i++)
                 {
@@ -261,6 +261,7 @@ namespace PocketPet
                 {
                     float x = spots[j];
                     int unit = named != null && i == main && j < named.Length ? named[j] : fronts.Pick != null ? fronts.Pick[(seed * 5 + i * 7 + j * 11) % fronts.Pick.Length] : (seed * 5 + i * 7 + j * 11) % CityPick;
+                    if (fronts.Frame != null) unit = WestEstate.UnitAt(fronts.Frame.At + Quaternion.Euler(0, fronts.Frame.Yaw, 0) * (e.P(x + ShopWide / 2, 0, 0) + fronts.Shift), unit);
                     bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
                     string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : ShopOf(unit).Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);
@@ -481,8 +482,8 @@ namespace PocketPet
                 if (inside != null) { f.Insides.Add(inside.gameObject); f.Lamps.AddRange(inside.GetComponentsInChildren<Light>(true)); inside.gameObject.SetActive(false); }
                 yield break;
             }
-            // Out on the big map four walls' worth go into one piece: as many things to see, a third of the pieces to draw.
-            int first = i - f.Shops.Count, batch = f.Frame != null ? 4 : 1; if (first % batch != 0) yield break;
+            // Out on the big map eight walls' worth go into one piece: as many things to see, a third of the pieces to draw.
+            int first = i - f.Shops.Count, batch = f.Frame != null ? 8 : 1; if (first % batch != 0) yield break;
             var k = new Kit { Chart = true };
             for (int n = first; n < first + batch && n < f.Details.Count; n++)
             {

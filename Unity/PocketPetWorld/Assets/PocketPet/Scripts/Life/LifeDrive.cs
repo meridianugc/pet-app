@@ -64,7 +64,7 @@ namespace PocketPet
             // Parked in a city garage, it's still in its bay.
             if (keepSpot) Save.carBelow = false;
             var garage = Save.carBelow ? null : CarBays.ById(Save.carGarage);
-            if (garage == null || !garage.Valid(Save.carBay)) { garage = null; Save.carGarage = 0; }
+            if (garage == null || !garage.Valid(Save.carBay) || garage is Basement deep && deep.West && Save.abroad != "west") { garage = null; Save.carGarage = 0; }
             if (garage != null && !keepSpot)
             {
                 var bay = garage.BaySpot(Save.carBay);
