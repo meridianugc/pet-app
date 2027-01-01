@@ -196,6 +196,7 @@ namespace PocketPet
             }
             if (leg < 0) return;
             if (euroTrip == null) euroLeft = Mathf.Max(0, euroLeft - EuroSpend(dt, EuroBeyond(line, euroTrain) ? EuroToVeil(line, d) + Mathf.Clamp(euroLeft / 3, 35, 150) + 22 : d.Left));
+            if (flightUi != null) flightUi.localScale = Hud.Dial != null ? Vector3.zero : Vector3.one;      // the wheel's top slice needs the room
             int left = Mathf.Max(1, Mathf.CeilToInt(euroLeft)); string text = euroTrip != null && euroTrip.Skip ? "Next stop   ·   " + to : to + "   ·   " + (left >= 60 ? left / 60 + " h " : "") + (left % 60) + " min   ·   " + Mathf.RoundToInt(d.V * 4.2f) + " km/h"; text = EuroCabText() ?? text; if (text != euroSign) { euroSign = text; ShowFlightUi(true, text); }
         }
 
