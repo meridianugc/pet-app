@@ -29,6 +29,8 @@ namespace PocketPet
 
         static void PlanTopangaEdges(EdgeAdd add, Vector2 east, Vector2 west)
         {
+            // From the old gate's posts to where the new fences begin, so nobody slips through between the two.
+            var p = TopangaOn.At(2, out _); var d = TopangaOn.Dir(2); d.y = 0; d.Normalize(); foreach (var (post, e) in new[] { (east, 1), (west, -1) }) { var q = new Vector2(p.x + d.z * e * (TopangaOn.Half + 4), p.z - d.x * e * (TopangaOn.Half + 4)); if ((q - post).magnitude > 12) q = new Vector2(p.x - d.z * e * (TopangaOn.Half + 4), p.z + d.x * e * (TopangaOn.Half + 4)); add(Rim.Fence, null, new[] { post, q }); }
             Rims(add, new[] { TopangaOn }, Shelves.FindAll(s => s.R.xMax < -2200), q => Mathf.Min(q.y - topangaFrom, Mathf.Max(-2284 - q.x, 677.5f - q.y)));
         }
         /// For the test that walks the edge: between the fences of the roads laid over the hills, or on a level place beside one.
