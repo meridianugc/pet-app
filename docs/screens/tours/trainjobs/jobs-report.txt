@@ -7,10 +7,10 @@ ok    the case is there
 ok    swapped while they looked away (4 s)
 ok    paid for it
 ok    the strongbox is there
-ok    open, drilling only when it's loud (42 s, heard 0.00)
+ok    open, drilling only when it's loud (39 s, heard 0.00)
 ok    in Florence
 ok    the stranger pays
-2.17 GB in Florence
+2.16 GB in Florence
 a roof 88 m from the station, 14 m up
 FAIL  lying on the roof
 FAILED: 1
