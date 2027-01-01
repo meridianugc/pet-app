@@ -1,13 +1,9 @@
 florence: reading the shapes; fences 6384 m, walls cut to their outline: 0
-florence: 67403 shapes, 58048k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+florence: 67405 shapes, 58048k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 21 s
   edges tried: 101923 on foot, 101923 by car
-FAIL  florence, on foot: 4 spots, about 8 m, where nothing you can see stops you
-  2.5 m at (-59.8, -12871.8), x -61..-59 z -12872..-12872, by box [-62.4,-12872.0 8.8x5.0]
-  2.5 m at (-59.8, -12792.3), x -61..-59 z -12793..-12792, by box [-62.4,-12797.0 8.8x5.0]
-  1.5 m at (-60.3, -12837.3), x -61..-60 z -12838..-12837, by box [-62.4,-12842.0 8.8x5.0]
-  1.5 m at (-60.3, -12826.8), x -61..-60 z -12827..-12827, by box [-62.4,-12827.0 8.8x5.0]
+PASS  florence, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 109 pieces over 300 m2
     5758 m2, x -46..40 z -13131..-13063, one spot (-45, -13130)
     5608 m2, x 81..165 z -13130..-13063, one spot (81, -13130)
@@ -69,11 +65,7 @@ FAIL  florence, on foot: 4 spots, about 8 m, where nothing you can see stops you
     1585 m2, x -138..-93 z -13015..-12979, one spot (-137, -13015)
     1577 m2, x -530..-491 z -13017..-12977, one spot (-530, -13017)
     1576 m2, x -230..-180 z -12503..-12471, one spot (-230, -12502)
-FAIL  florence, by car: 4 spots, about 6 m, where nothing you can see stops you
-  1.5 m at (-60.3, -12871.8), x -61..-60 z -12872..-12872, by box [-62.4,-12872.0 8.8x5.0]
-  1.5 m at (-60.3, -12837.3), x -61..-60 z -12838..-12837, by box [-62.4,-12842.0 8.8x5.0]
-  1.5 m at (-60.3, -12826.8), x -61..-60 z -12827..-12827, by box [-62.4,-12827.0 8.8x5.0]
-  1.5 m at (-60.3, -12792.3), x -61..-60 z -12793..-12792, by box [-62.4,-12797.0 8.8x5.0]
+PASS  florence, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 109 pieces over 300 m2
     5758 m2, x -46..40 z -13131..-13063, one spot (-45, -13130)
     5608 m2, x 81..165 z -13130..-13063, one spot (81, -13130)
@@ -136,13 +128,5 @@ FAIL  florence, by car: 4 spots, about 6 m, where nothing you can see stops you
     1577 m2, x -530..-491 z -13017..-12977, one spot (-530, -13017)
     1576 m2, x -230..-180 z -12503..-12471, one spot (-230, -12502)
 PASS  florence, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: car spot 1
-  picture 2105: car spot 2
-  picture 2106: car spot 3
-  picture 2107: car spot 4
-8 FAILED
+ALL PASS
 done
