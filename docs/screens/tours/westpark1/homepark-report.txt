@@ -1,0 +1,2 @@
+31 garages, longest step 11.1 ms (Garage 216 step 6), memory 2217 before and 2152 MB after putting up and taking down every one
+181 Adelaide Overlook garage, ground over the hall 0.0 to 0.0
