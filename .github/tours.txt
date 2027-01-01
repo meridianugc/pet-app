@@ -1,7 +1,2 @@
-westlots
-westlook
-wallscanwest2
-westtexas
-westdesert
-westdesert2
-# [alongside] brush, lighter streets
+westreunion
+# [alongside] Reunion Tower
