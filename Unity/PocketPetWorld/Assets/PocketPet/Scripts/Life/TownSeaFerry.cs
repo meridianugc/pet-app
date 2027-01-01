@@ -43,6 +43,8 @@ namespace PocketPet
         {
             if (b.Plank == null) return; var v = b.V; TakeIn(b.Plank.gameObject); b.Plank = null; foreach (var f in b.Floors) v.Floors.Remove(f); foreach (var r in b.Rails) v.Blocks.Remove(r); foreach (var r in b.Bars) if (!v.Blocks.Contains(r)) v.Blocks.Add(r); b.Floors.Clear(); b.Rails.Clear(); v.Gates.Clear(); b.Low.gameObject.SetActive(true); b.High.gameObject.SetActive(true); v.Ready();
         }
+        /// Where the gangway leads, for looking at: AboardSpot puts you there.
+        public static Vector3 AboardAim(SeaBoat b) => b.V.World(0, 0, FerGate);
         public static Vector3 AboardSpot(SeaBoat b) => b.V.Board(new Vector2(0, FerGate), FerA);
     }
 }
