@@ -583,6 +583,7 @@ namespace PocketPet
 
         void ShowFlightUi(bool on, string text)
         {
+            if (flightUi != null) flightUi.localScale = Vector3.one;
             if (flightUi == null)
             {
                 var panel = Ui.Panel("Flight", Hud.Root, new Color(0.05f, 0.08f, 0.14f, 0.72f), false, 2.5f);

@@ -1,8 +1,8 @@
 munich: reading the shapes; fences 8544 m, walls cut to their outline: 0
-munich: 52902 shapes, 54930k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+munich: 52905 shapes, 54973k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 27 s
-  edges tried: 126123 on foot, 126123 by car
+  rules known after 29 s
+  edges tried: 126757 on foot, 126757 by car
 PASS  munich, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 55 pieces over 300 m2
     9394 m2, x -25693..-25595 z -12571..-12475, one spot (-25693, -12570)

@@ -1,8 +1,8 @@
 budapest: reading the shapes; fences 8032 m, walls cut to their outline: 0
-budapest: 37284 shapes, 40133k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+budapest: 37277 shapes, 40165k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 31 s
-  edges tried: 116024 on foot, 116024 by car
+  rules known after 24 s
+  edges tried: 116428 on foot, 116428 by car
 PASS  budapest, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     8667 m2, x -26284..-26192 z -21048..-20954, one spot (-26283, -21048)

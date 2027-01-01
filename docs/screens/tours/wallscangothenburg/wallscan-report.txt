@@ -1,8 +1,8 @@
 gothenburg: reading the shapes; fences 4138 m, walls cut to their outline: 0
-gothenburg: 63727 shapes, 61506k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+gothenburg: 63733 shapes, 61554k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 17 s
-  edges tried: 93784 on foot, 93784 by car
+  rules known after 18 s
+  edges tried: 94630 on foot, 94630 by car
 PASS  gothenburg, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 105 pieces over 300 m2
     5554 m2, x -2884..-2797 z -13129..-13065, one spot (-2883, -13128)

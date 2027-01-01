@@ -18,19 +18,21 @@ namespace PocketPet
 
         /// Light on the ground (Pool) and in the air (Halo). Only there after dark.
         static readonly Dictionary<int, Material> pools = new Dictionary<int, Material>(), halos = new Dictionary<int, Material>(); static Shader haloShader;
-        static Material Spill(int n) { n = ((n % 8) + 8) % 8; if (pools.TryGetValue(n, out var m) && m != null) return m; var t = Resources.Load<Material>("PocketPet/Pool"); if (t == null) return pools[n] = Lit(n); m = new Material(t) { name = "Neon pool" }; Shapes.SetColor(m, Shapes.Hex(Ink[n])); m.SetFloat("_Strength", 5); return pools[n] = m; }
+        static Material Spill(int n) { n = ((n % 8) + 8) % 8; if (pools.TryGetValue(n, out var m) && m != null) return m; var t = Resources.Load<Material>("PocketPet/Pool"); if (t == null) return pools[n] = Lit(n); m = new Material(t) { name = "Neon pool" }; Shapes.SetColor(m, Shapes.Hex(Ink[n])); m.SetFloat("_Strength", 2.6f); return pools[n] = m; }
         public static Material Halo(string hex, float strong, bool ghost) { if (haloShader == null) haloShader = Resources.Load<Shader>("PocketPet/Halo"); if (haloShader == null) return Shapes.Glow(Shapes.Hex(hex)); var m = new Material(haloShader) { name = ghost ? "Neon ghost" : "Neon halo" }; m.SetColor("_BaseColor", Shapes.Hex(hex)); m.SetFloat("_Strength", strong); m.SetFloat("_Flat", ghost ? 1 : 0); return m; }
         static Material Shine(int n) { n = ((n % 8) + 8) % 8; return halos.TryGetValue(n, out var m) && m != null ? m : halos[n] = Halo(Ink[n], 0.34f, false); }
 
         readonly Dictionary<Vector2Int, Kit> dusk = new Dictionary<Vector2Int, Kit>(); public static readonly List<Renderer> NightOnly = new List<Renderer>();
         Kit N(Vector3 at) { var key = new Vector2Int(Mathf.FloorToInt(at.x / 90), Mathf.FloorToInt(at.z / 90)); if (!dusk.TryGetValue(key, out var k)) dusk[key] = k = new Kit(); return k; }
+        readonly List<Vector3> spilled = new List<Vector3>();
         void Dusk() { NightOnly.Clear(); foreach (var k in dusk.Values) foreach (var r in k.Build(L.Root, "Night light", false, true).GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; r.enabled = false; NightOnly.Add(r); } dusk.Clear(); }
 
         /// Colored light on the walk in front of a wall, and the shine round a sign on it.
         void Glowing(Site s, float u, float y, float wide, float high, int ink, bool air = true)
         {
             var c = s.W(u, 0, -3); var k = N(c); float w = wide * 0.5f + 1.6f; Vector3 A(float a, float b) { var p = s.W(u + a * w, 0, b); p.y = s.O.y - 0 + 0.05f; return p; }
-            k.Quad(Spill(ink), A(-1, -8.5f), A(-1, 0.6f), A(1, 0.6f), A(1, -8.5f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            // One pool to a spot: light falling on light turns a narrow lane white.
+            var mid = A(0, -4); bool taken = false; foreach (var q in spilled) taken |= (q - mid).sqrMagnitude < 5.5f * 5.5f; if (!taken) { spilled.Add(mid); k.Quad(Spill(ink), A(-1, -8.5f), A(-1, 0.6f), A(1, 0.6f), A(1, -8.5f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
             if (!air) return; float h = high * 0.85f + 1; w = wide * 0.85f + 1; k.Quad(Shine(ink), s.W(u - w, y - h, -0.55f), s.W(u - w, y + h, -0.55f), s.W(u + w, y + h, -0.55f), s.W(u + w, y - h, -0.55f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
         }
 

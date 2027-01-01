@@ -1,148 +1,152 @@
 PASS  amsterdam: there are boats of the kind -home  (103 of them)
 PASS  DE ZWAAN: you can stand at the foot of the gangway  (-18388.0,-12925.0)
 PASS  DE ZWAAN: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  DE ZWAAN from the quay: draws 1343, triangles 723559
+INFO  DE ZWAAN from the quay: draws 1369, triangles 764896
 PASS  DE ZWAAN: aboard
 PASS  DE ZWAAN bed-under-the-window  (at 0.5,0.3,-4.2)
-INFO  bed-under-the-window: draws 381, triangles 414189, 2.08 GB
+INFO  bed-under-the-window: draws 381, triangles 414189, 2.04 GB
 PASS  DE ZWAAN sofa-by-the-stove  (at 0.3,0.3,0.8)
-INFO  sofa-by-the-stove: draws 1479, triangles 1093615, 2.07 GB
+INFO  sofa-by-the-stove: draws 1563, triangles 1106886, 2.08 GB
 PASS  DE ZWAAN kitchen  (at -0.6,0.3,-1.6)
-INFO  kitchen: draws 491, triangles 472949, 2.04 GB
+INFO  kitchen: draws 413, triangles 436056, 2.04 GB
 PASS  DE ZWAAN: back on the quay  (height 0.00)
-INFO  longest step putting things up: 4.0 ms, rooms of DE ZWAAN
+INFO  longest step putting things up: 21.4 ms, rooms of DE ZWAAN
+INFO  steps over 15 ms: 21.4 rooms part 1
 PASS  NOORDERLICHT: you can stand at the foot of the gangway  (-17661.0,-12972.0)
 PASS  NOORDERLICHT: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  NOORDERLICHT from the quay: draws 1404, triangles 740769
+INFO  NOORDERLICHT from the quay: draws 1364, triangles 734298
 PASS  NOORDERLICHT: aboard
 PASS  NOORDERLICHT bed-under-the-window  (at 0.5,0.3,-4.2)
-INFO  bed-under-the-window: draws 298, triangles 422251, 2.11 GB
+INFO  bed-under-the-window: draws 298, triangles 422251, 2.12 GB
 PASS  NOORDERLICHT sofa-by-the-stove  (at 0.3,0.3,0.7)
-INFO  sofa-by-the-stove: draws 1312, triangles 837644, 2.13 GB
+INFO  sofa-by-the-stove: draws 1219, triangles 835578, 2.15 GB
 PASS  NOORDERLICHT kitchen  (at -0.6,0.3,-1.7)
-INFO  kitchen: draws 341, triangles 415402, 2.08 GB
+INFO  kitchen: draws 295, triangles 380050, 2.12 GB
 PASS  NOORDERLICHT sun-lounger  (at -1.3,3.1,-3.7)
 INFO  sun-lounger: draws 448, triangles 625937, 2.09 GB
 PASS  NOORDERLICHT: back on the quay  (height 0.00)
-INFO  longest step putting things up: 1.6 ms, rooms of NOORDERLICHT
+INFO  longest step putting things up: 1.5 ms, deck things of STILLE WATER
 PASS  amsterdam: there are boats of the kind -tour  (18 of them)
 PASS  OLD FAITHFUL: you can stand at the foot of the gangway  (-18180.0,-12592.5)
 PASS  OLD FAITHFUL: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  OLD FAITHFUL from the quay: draws 2204, triangles 1236308
+INFO  OLD FAITHFUL from the quay: draws 2226, triangles 1252496
 PASS  OLD FAITHFUL: aboard
 PASS  OLD FAITHFUL stern  (at 0.3,0.9,-7.6)
-INFO  stern: draws 2436, triangles 1319798, 2.33 GB
+INFO  stern: draws 2462, triangles 1346973, 2.27 GB
 PASS  OLD FAITHFUL bar  (at 0.0,0.2,-5.2)
-INFO  bar: draws 2253, triangles 1554523, 2.33 GB
+INFO  bar: draws 2249, triangles 1544829, 2.27 GB
 PASS  OLD FAITHFUL saloon  (at 0.0,0.2,-0.6)
-INFO  saloon: draws 2275, triangles 1552645, 2.32 GB
+INFO  saloon: draws 2278, triangles 1569774, 2.25 GB
 PASS  OLD FAITHFUL wheel  (at 0.0,0.2,4.5)
-INFO  wheel: draws 2123, triangles 1380187, 2.30 GB
+INFO  wheel: draws 2119, triangles 1382982, 2.29 GB
 PASS  OLD FAITHFUL: back on the quay  (height 0.00)
-INFO  longest step putting things up: 3.5 ms, rooms of OLD FAITHFUL
+INFO  longest step putting things up: 2.8 ms, rooms of OLD FAITHFUL
 PASS  athens: there are boats of the kind -yacht  (14 of them)
 PASS  MISS PALOMA: you can stand at the foot of the gangway  (-18795.5,-31863.2)
 PASS  MISS PALOMA: the ground there is level with the quay  (feet 0.02, quay 0.02)
-INFO  MISS PALOMA from the quay: draws 478, triangles 477602
+INFO  MISS PALOMA from the quay: draws 477, triangles 477132
 PASS  MISS PALOMA: aboard
 PASS  MISS PALOMA the-wheel  (at 0.4,0.5,-3.7)
-INFO  the-wheel: draws 251, triangles 413184, 2.14 GB
+INFO  the-wheel: draws 245, triangles 409221, 2.17 GB
 PASS  MISS PALOMA galley  (at 0.2,-0.4,-0.8)
-INFO  galley: draws 179, triangles 257558, 2.14 GB
+INFO  galley: draws 179, triangles 257558, 2.15 GB
 PASS  MISS PALOMA settee-berth  (at 0.2,-0.4,-0.7)
-INFO  settee-berth: draws 228, triangles 356737, 2.14 GB
+INFO  settee-berth: draws 228, triangles 356737, 2.15 GB
 PASS  MISS PALOMA: back on the quay  (height 0.00)
-INFO  longest step putting things up: 3.9 ms, deck things of MISS PALOMA
+INFO  longest step putting things up: 5.7 ms, deck things of MISS PALOMA
 PASS  DORADO: you can stand at the foot of the gangway  (-18724.6,-31896.3)
 PASS  DORADO: the ground there is level with the quay  (feet 0.02, quay 0.02)
-INFO  DORADO from the quay: draws 963, triangles 489724
+INFO  DORADO from the quay: draws 924, triangles 476585
 PASS  DORADO: aboard
 PASS  DORADO flybridge-wheel  (at 0.5,3.1,0.3)
-INFO  flybridge-wheel: draws 185, triangles 257870, 2.14 GB
+INFO  flybridge-wheel: draws 185, triangles 257870, 2.15 GB
 PASS  DORADO bow-cabin  (at 0.3,-0.2,2.1)
-INFO  bow-cabin: draws 1045, triangles 548206, 2.15 GB
+INFO  bow-cabin: draws 1127, triangles 577011, 2.14 GB
 PASS  DORADO galley  (at 0.7,1.0,-1.7)
 INFO  galley: draws 171, triangles 247549, 2.13 GB
 PASS  DORADO saloon-sofa  (at 0.2,1.0,-2.0)
 INFO  saloon-sofa: draws 254, triangles 281326, 2.13 GB
 PASS  DORADO: back on the quay  (height 0.00)
-INFO  longest step putting things up: 5.6 ms, rooms of BLUE HOUR
+INFO  longest step putting things up: 3.7 ms, rooms of BLUE HOUR
 PASS  bergen: there are boats of the kind -yacht  (3 of them)
 PASS  WANDERER: you can stand at the foot of the gangway  (-26552.8,-27692.3)
 PASS  WANDERER: the ground there is level with the quay  (feet 0.00, quay 0.04)
-INFO  WANDERER from the quay: draws 928, triangles 1139934
+INFO  WANDERER from the quay: draws 968, triangles 1146405
 PASS  WANDERER: aboard
 PASS  WANDERER bow-cabin  (at 0.3,-0.3,1.7)
-INFO  bow-cabin: draws 282, triangles 795847, 2.23 GB
+INFO  bow-cabin: draws 263, triangles 777744, 2.23 GB
 PASS  WANDERER galley  (at 0.3,1.0,-1.1)
-INFO  galley: draws 354, triangles 846338, 2.22 GB
+INFO  galley: draws 420, triangles 888323, 2.22 GB
 PASS  WANDERER saloon-sofa  (at 0.3,1.0,-1.6)
-INFO  saloon-sofa: draws 340, triangles 864341, 2.22 GB
+INFO  saloon-sofa: draws 346, triangles 867538, 2.22 GB
 PASS  WANDERER flybridge-wheel  (at 0.3,3.1,-0.2)
 INFO  flybridge-wheel: draws 290, triangles 794822, 2.22 GB
 PASS  WANDERER: back on the quay  (height 0.00)
-INFO  longest step putting things up: 2.1 ms, deck things of MARGIT
+INFO  longest step putting things up: 2.1 ms, deck things of NORDLYS
 PASS  DORADO: you can stand at the foot of the gangway  (-26558.6,-27779.8)
 PASS  DORADO: the ground there is level with the quay  (feet 0.00, quay 0.04)
-INFO  DORADO from the quay: draws 1665, triangles 1425493
+INFO  DORADO from the quay: draws 1836, triangles 1963854
 PASS  DORADO: aboard
 PASS  DORADO flybridge-wheel  (at 0.3,3.1,0.0)
-INFO  flybridge-wheel: draws 248, triangles 770821, 2.24 GB
+INFO  flybridge-wheel: draws 254, triangles 774473, 2.26 GB
 PASS  DORADO bow-cabin  (at 0.3,-0.1,1.7)
-INFO  bow-cabin: draws 291, triangles 740682, 2.24 GB
+INFO  bow-cabin: draws 242, triangles 717582, 2.27 GB
 PASS  DORADO galley  (at 0.3,1.0,-1.4)
-INFO  galley: draws 342, triangles 832027, 2.23 GB
+INFO  galley: draws 324, triangles 823062, 2.25 GB
 PASS  DORADO saloon-sofa  (at 0.3,1.0,-1.7)
-INFO  saloon-sofa: draws 288, triangles 801854, 2.23 GB
+INFO  saloon-sofa: draws 256, triangles 787708, 2.25 GB
 PASS  DORADO: back on the quay  (height 0.00)
-INFO  longest step putting things up: 1.5 ms, deck things of TWO BROTHERS
+INFO  longest step putting things up: 2.1 ms, deck things of DORADO
 PASS  bergen: there are boats of the kind -smack  (7 of them)
 PASS  NORDLYS: you can stand at the foot of the gangway  (-26516.9,-27692.1)
 PASS  NORDLYS: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  NORDLYS from the quay: draws 1605, triangles 1339703
+INFO  NORDLYS from the quay: draws 1566, triangles 1347654
 PASS  NORDLYS: aboard
 PASS  NORDLYS deck  (at 0.7,0.6,1.7)
-INFO  deck: draws 1979, triangles 1630555, 2.30 GB
+INFO  deck: draws 2105, triangles 1618374, 2.34 GB
 PASS  NORDLYS wheelhouse  (at 0.5,0.6,-3.2)
-INFO  wheelhouse: draws 1661, triangles 1498564, 2.31 GB
+INFO  wheelhouse: draws 1769, triangles 1497889, 2.34 GB
 PASS  NORDLYS nets  (at 1.3,0.6,-4.4)
-INFO  nets: draws 1077, triangles 1365500, 2.28 GB
+INFO  nets: draws 1131, triangles 1359911, 2.27 GB
 PASS  NORDLYS: back on the quay  (height 0.00)
 INFO  longest step putting things up: 1.8 ms, rooms of NORDLYS
 PASS  hamburg: there are boats of the kind -cargo  (3 of them)
 PASS  Santa Rufina: you can stand at the foot of the gangway  (-22807.0,-18576.3)
 PASS  Santa Rufina: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  Santa Rufina from the quay: draws 873, triangles 503407
+INFO  Santa Rufina from the quay: draws 913, triangles 508172
 PASS  Santa Rufina: aboard
 PASS  Santa Rufina engine-controls  (at 3.8,1.8,-24.2)
-INFO  engine-controls: draws 659, triangles 437911, 2.15 GB
-FAIL  Santa Rufina ships-radio: the walk there  (stuck at 0.5,7.4,-19.7 going to 0.8,-19.7)
+INFO  engine-controls: draws 663, triangles 444974, 2.17 GB
+FAIL  Santa Rufina ships-radio: the walk there  (stuck at 0.5,7.4,-19.7 going to 0.75,-19.65)
+  why: at 0.471,7.40,-19.664 yaw 270, aboard True, mover CoverMove, fight False, cap 99.0, pace 0.00; to 1.0,0.1:.x...... slides 0.002; to 0.0,1.0:........ slides 0.030; to 0.0,-1.0:........ slides 0.030; to 1.0,0.0:.xxxxxxx slides 0.030; to -1.0,0.0:........ slides 0.030; wall [0.65..0.67 -23.21..-19.79] 
 FAIL  Santa Rufina ships-radio  (at 0.5,7.4,-19.7)
-INFO  ships-radio: draws 199, triangles 316937, 2.06 GB
+INFO  ships-radio: draws 199, triangles 316937, 2.07 GB
 PASS  Santa Rufina bunk  (at 4.7,7.4,-18.3)
-INFO  bunk: draws 195, triangles 308749, 2.06 GB
+INFO  bunk: draws 195, triangles 308749, 2.07 GB
 PASS  Santa Rufina bunk  (at -4.7,7.4,-23.7)
-INFO  bunk: draws 485, triangles 564145, 2.05 GB
+INFO  bunk: draws 485, triangles 564145, 2.06 GB
 PASS  Santa Rufina bunk  (at -4.7,7.4,-18.3)
-INFO  bunk: draws 323, triangles 364304, 2.05 GB
+INFO  bunk: draws 323, triangles 364304, 2.06 GB
 PASS  Santa Rufina day-room  (at 4.4,4.6,-19.3)
-INFO  day-room: draws 225, triangles 330509, 2.06 GB
+INFO  day-room: draws 225, triangles 330509, 2.07 GB
 PASS  Santa Rufina galley  (at -6.1,4.6,-23.8)
-INFO  galley: draws 546, triangles 735353, 2.06 GB
+INFO  galley: draws 547, triangles 735685, 2.03 GB
 PASS  Santa Rufina crew-mess  (at -4.8,4.6,-18.4)
-INFO  crew-mess: draws 360, triangles 554614, 2.05 GB
-FAIL  Santa Rufina chart-table: the walk there  (stuck at -0.5,13.0,-19.7 going to -0.8,-19.7)
+INFO  crew-mess: draws 360, triangles 554614, 2.04 GB
+FAIL  Santa Rufina chart-table: the walk there  (stuck at -0.5,13.0,-19.7 going to -0.75,-19.65)
+  why: at -0.471,13.00,-19.664 yaw 270, aboard True, mover CoverMove, fight False, cap 99.0, pace 0.00; to -1.0,0.1:.x...... slides 0.002; to 0.0,1.0:........ slides 0.030; to 0.0,-1.0:........ slides 0.030; to 1.0,0.0:........ slides 0.030; to -1.0,0.0:.xxxxxxx slides 0.030; wall [-0.67..-0.65 -23.21..-19.79] 
 FAIL  Santa Rufina chart-table  (at -0.5,13.0,-19.7)
-INFO  chart-table: draws 346, triangles 505511, 2.04 GB
+INFO  chart-table: draws 346, triangles 505511, 2.03 GB
 PASS  Santa Rufina the-wheel  (at -0.2,13.0,-18.9)
-INFO  the-wheel: draws 418, triangles 318221, 2.04 GB
+INFO  the-wheel: draws 380, triangles 321045, 2.02 GB
 PASS  Santa Rufina the-captains-bed  (at 4.4,10.2,-18.0)
-INFO  the-captains-bed: draws 756, triangles 439102, 2.05 GB
+INFO  the-captains-bed: draws 789, triangles 454334, 2.03 GB
 PASS  Santa Rufina ships-gym  (at 4.1,7.4,-23.6)
-INFO  ships-gym: draws 207, triangles 333869, 2.04 GB
-FAIL  Santa Rufina off: the walk there  (stuck at 0.9,7.4,-19.7 going to 0.6,-19.7)
-FAIL  Santa Rufina down the gangway: the walk there  (stuck at -1.5,7.4,-19.7 going to -1.7,-19.7)
+INFO  ships-gym: draws 207, triangles 333869, 2.03 GB
+FAIL  Santa Rufina off: the walk there  (stuck at 0.9,7.4,-19.7 going to 0.60,-19.65)
+  why: at 0.900,7.40,-19.666 yaw 270, aboard True, mover CoverMove, fight False, cap 99.0, pace 0.00; to -1.0,0.1:..x..... slides 0.030; to 0.0,1.0:........ slides 0.030; to 0.0,-1.0:........ slides 0.030; to 1.0,0.0:........ slides 0.030; to -1.0,0.0:..xxxxxx slides 0.030; wall [0.65..0.67 -23.21..-19.79] 
+FAIL  Santa Rufina down the gangway: the walk there  (stuck at -1.5,7.4,-19.7 going to -1.65,-19.67)
+  why: at -1.516,7.40,-19.662 yaw 270, aboard True, mover CoverMove, fight False, cap 99.0, pace 0.00; to -1.0,0.0:..xxxxxx slides 0.001; to 0.0,1.0:........ slides 0.030; to 0.0,-1.0:........ slides 0.030; to 1.0,0.0:........ slides 0.030; to -1.0,0.0:..xxxxxx slides 0.000; wall [-1.85..-1.75 -23.93..-18.48] loose [-2.40..-1.90 -19.63..-19.18] loose [-2.40..-1.90 -20.13..-19.68] 
 FAIL  Santa Rufina: back on the quay  (height 4.60)
-INFO  longest step putting things up: 24.2 ms, rooms of Santa Rufina
-INFO  steps over 15 ms: 24.2 rooms part 1
+INFO  longest step putting things up: 14.4 ms, rooms of Santa Rufina
 7 FAILED

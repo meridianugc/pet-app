@@ -68,7 +68,7 @@ namespace PocketPet
 
         void TokyoCrowd(Vector3 me, float dt, bool night, float hour)
         {
-            using var part = FrameParts.In("tokyo crowd"); float far = Flat(Tokyo.Cross - me).magnitude; bool quiet = hour > 1.5f && hour < 6.5f; int most = PerfLog.OlderPhone ? 26 : 42, lanes = PerfLog.OlderPhone ? 8 : 14; if (quiet) most /= 3;
+            using var part = FrameParts.In("tokyo crowd"); float far = Flat(Tokyo.Cross - me).magnitude; bool quiet = hour > 1.5f && hour < 6.5f; int most = PerfLog.OlderPhone ? 26 : 42, lanes = PerfLog.OlderPhone ? 10 : 20; if (quiet) most /= 3;
             int atCross = 0, inLanes = 0; for (int i = tokyoCrowd.Count - 1; i >= 0; i--)
             {
                 var w = tokyoCrowd[i]; if (w.A == null) { tokyoCrowd.RemoveAt(i); continue; } float off = Flat(w.A.transform.position - me).magnitude; if (w.Lane ? off > 95 || !night : far > 120) { Destroy(w.A.gameObject); tokyoCrowd.RemoveAt(i); continue; }
@@ -79,8 +79,11 @@ namespace PocketPet
             {
                 int c = Random.Range(0, 4); var w = TokyoOne(TokyoSpot(c)); w.Corner = c; w.Wait = Random.Range(0f, 4f); var d = Flat(Tokyo.Cross - w.A.transform.position); w.A.transform.rotation = Quaternion.LookRotation(d); return;
             }
-            if (!night || inLanes >= lanes || Tokyo.NightWalks.Count == 0) return; int line = Random.Range(0, Tokyo.NightWalks.Count); var (p0, p1) = Tokyo.NightWalks[line]; var at = Vector3.Lerp(p0, p1, Random.value); float o = Flat(at - me).magnitude; if (o > 80 || o < 14) return;
-            { var w = TokyoOne(at); w.Lane = true; w.Line = line; w.Back = Random.value < 0.5f; w.Corner = Random.Range(-10, 11); w.Way.Add(w.Back ? p0 : p1); }
+            if (!night || inLanes >= lanes || Tokyo.NightWalks.Count == 0) return; for (int go = 0; go < 6; go++)
+            {
+                int line = Random.Range(0, Tokyo.NightWalks.Count); var (p0, p1) = Tokyo.NightWalks[line]; var at = Vector3.Lerp(p0, p1, Random.value); float o = Flat(at - me).magnitude; if (o > 80 || o < 14) continue;
+                var w = TokyoOne(at); w.Lane = true; w.Line = line; w.Back = Random.value < 0.5f; w.Corner = Random.Range(-10, 11); w.Way.Add(w.Back ? p0 : p1); return;
+            }
         }
 
         TokyoWalker TokyoOne(Vector3 at)
@@ -114,9 +117,12 @@ namespace PocketPet
         void TokyoPeople(Vector3 me, float hour)
         {
             if (Time.time >= tokyoSlow) { tokyoSlow = Time.time + 0.6f; tokyoGone.Clear(); foreach (var (i, a) in tokyoCast) if (a == null || Flat(Tokyo.Cast[i].at - me).sqrMagnitude > 68 * 68) tokyoGone.Add(i); foreach (int i in tokyoGone) { if (tokyoCast[i] != null) Destroy(tokyoCast[i].gameObject); tokyoCast.Remove(i); } }
-            if (Time.frameCount % 3 != 1) return; int most = PerfLog.OlderPhone ? 16 : 28; if (tokyoCast.Count >= most) return; int best = -1; float near = 44 * 44;
+            if (Time.frameCount % 3 != 1) return; int most = PerfLog.OlderPhone ? 16 : 28; int best = -1; float near = 44 * 44;
             for (int i = 0; i < Tokyo.Cast.Count; i++) { if (tokyoCast.ContainsKey(i)) continue; float d = Flat(Tokyo.Cast[i].at - me).sqrMagnitude; if (d < near) { near = d; best = i; } }
-            if (best < 0) return; var (at, yaw, kind, sit) = Tokyo.Cast[best]; var r = new System.Random(best * 977 + 5); string body = kind is "serve" or "guard" ? "Suit_Male" : TokyoBodies[r.Next(TokyoBodies.Length)];
+            if (best < 0) return;
+            // A full house: whoever is farthest goes home for somebody a good deal nearer, or the next hall stays empty.
+            if (tokyoCast.Count >= most) { int out1 = -1; float far = 0; foreach (var (i, a) in tokyoCast) { float d = Flat(Tokyo.Cast[i].at - me).magnitude; if (d > far) { far = d; out1 = i; } } if (out1 < 0 || far < Mathf.Sqrt(near) + 9) return; if (tokyoCast[out1] != null) Destroy(tokyoCast[out1].gameObject); tokyoCast.Remove(out1); }
+            var (at, yaw, kind, sit) = Tokyo.Cast[best]; var r = new System.Random(best * 977 + 5); string body = kind is "serve" or "guard" ? "Suit_Male" : TokyoBodies[r.Next(TokyoBodies.Length)];
             var who = Avatar.Spawn(tokyoNight, body, r.Next(0, 3), r.Next(8), kind == "guard" ? 1 : r.Next(12), kind == "guard" ? 1 : r.Next(8), "Night owl"); who.transform.SetPositionAndRotation(at + Vector3.up * (sit ? Sim.SitLift : 0), Quaternion.Euler(0, yaw, 0)); who.Play(sit ? "sitdown" : "idle", false, !sit); tokyoCast[best] = who; var fwd = who.transform.forward;
             void Moves(Groove.Mode m, float energy) { var g = who.gameObject.AddComponent<Groove>(); g.Now = m; g.Style = r.Next(6); g.Energy = energy; }
             void Does(Gesture.Kind k, Vector3? where = null) => who.gameObject.AddComponent<Gesture>().Set(k, where);
@@ -159,13 +165,13 @@ namespace PocketPet
         {
             var r = new TokyoRobot { Home = at, Yaw = yaw, Seed = yaw * 0.01f }; var chrome = Shapes.Mat(Shapes.Hex("#DDE2E8"), 0.9f); var dark = Shapes.Mat(Shapes.Hex("#1C1E26"), 0.6f); var glow = Shapes.Glow(Shapes.Hex(hex)); var eye = Shapes.Glow(Shapes.Hex("#E8FBFF"));
             r.Root = new GameObject("Show robot").transform; r.Root.SetParent(tokyoNight, false); r.Root.position = at;
-            r.Chest = Joint(r.Root, "Chest", new Vector3(0, 1.02f, 0), k => { k.Dome(dark, new Vector3(0, 0, 0), 0.19f, 0.16f, 14, 4); k.Tube(chrome, new Vector3(0, 0.14f, 0), new Vector3(0, 0.56f, 0), 0.17f, 16, true, 1.5f); k.Dome(chrome, new Vector3(0, 0.56f, 0), 0.255f, 0.12f, 16, 4); k.Tube(glow, new Vector3(0, 0.4f, 0.2f), new Vector3(0, 0.4f, 0.245f), 0.075f, 16); foreach (int e in new[] { -1, 1 }) k.Tube(glow, new Vector3(e * 0.12f, 0.2f, 0.16f), new Vector3(e * 0.17f, 0.55f, 0.2f), 0.012f, 5, false); });
+            r.Chest = Joint(r.Root, "Chest", new Vector3(0, 1.02f, 0), k => { k.Dome(dark, new Vector3(0, 0, 0), 0.19f, 0.16f, 14, 4); k.Tube(chrome, new Vector3(0, 0.14f, 0), new Vector3(0, 0.56f, 0), 0.17f, 16, true, 0.255f); k.Dome(chrome, new Vector3(0, 0.56f, 0), 0.255f, 0.12f, 16, 4); k.Tube(glow, new Vector3(0, 0.4f, 0.2f), new Vector3(0, 0.4f, 0.245f), 0.075f, 16); foreach (int e in new[] { -1, 1 }) k.Tube(glow, new Vector3(e * 0.12f, 0.2f, 0.16f), new Vector3(e * 0.17f, 0.55f, 0.2f), 0.012f, 5, false); });
             r.Head = Joint(r.Chest, "Head", new Vector3(0, 0.72f, 0), k => { k.Tube(dark, new Vector3(0, -0.08f, 0), new Vector3(0, 0.02f, 0), 0.06f, 10, false); k.Tube(chrome, new Vector3(0, 0, 0), new Vector3(0, 0.2f, 0), 0.14f, 18); k.Dome(chrome, new Vector3(0, 0.2f, 0), 0.14f, 0.13f, 18, 5); k.Box(dark, new Vector3(0, 0.05f, 0.11f), new Vector3(0.24f, 0.13f, 0.07f)); foreach (int e in new[] { -1, 1 }) { k.Box(eye, new Vector3(e * 0.055f, 0.09f, 0.148f), new Vector3(0.05f, 0.05f, 0.01f)); k.Tube(glow, new Vector3(e * 0.14f, 0.11f, 0), new Vector3(e * 0.17f, 0.11f, 0), 0.05f, 12); k.Tube(chrome, new Vector3(e * 0.15f, 0.14f, 0), new Vector3(e * 0.19f, 0.36f, 0), 0.01f, 5, false); } });
             for (int i = 0; i < 2; i++)
             {
                 int e = i == 0 ? -1 : 1; r.Arm[i] = Joint(r.Chest, "Arm", new Vector3(e * 0.31f, 0.55f, 0), k => { k.Dome(glow, Vector3.zero, 0.085f, 0.085f, 12, 4); k.Tube(chrome, Vector3.zero, new Vector3(0, -0.32f, 0), 0.055f, 10); k.Tube(dark, new Vector3(0, -0.3f, 0), new Vector3(0, -0.36f, 0), 0.05f, 10); });
-                r.Fore[i] = Joint(r.Arm[i], "Forearm", new Vector3(0, -0.34f, 0), k => { k.Tube(chrome, Vector3.zero, new Vector3(0, -0.27f, 0), 0.05f, 10, true, 1.25f); k.Tube(glow, new Vector3(0, -0.2f, 0), new Vector3(0, -0.22f, 0), 0.066f, 12); k.Box(dark, new Vector3(0, -0.38f, 0), new Vector3(0.07f, 0.12f, 0.09f)); });
-                r.Leg[i] = Joint(r.Root, "Leg", new Vector3(e * 0.12f, 1, 0), k => { k.Tube(chrome, Vector3.zero, new Vector3(0, -0.45f, 0), 0.085f, 12, true, 0.75f); k.Tube(glow, new Vector3(0, -0.44f, 0), new Vector3(0, -0.5f, 0), 0.07f, 12); k.Tube(chrome, new Vector3(0, -0.5f, 0), new Vector3(0, -0.92f, 0), 0.065f, 12, true, 1.2f); k.Box(dark, new Vector3(0, -1, 0.05f), new Vector3(0.14f, 0.09f, 0.28f)); });
+                r.Fore[i] = Joint(r.Arm[i], "Forearm", new Vector3(0, -0.34f, 0), k => { k.Tube(chrome, Vector3.zero, new Vector3(0, -0.27f, 0), 0.05f, 10, true, 0.063f); k.Tube(glow, new Vector3(0, -0.2f, 0), new Vector3(0, -0.22f, 0), 0.066f, 12); k.Box(dark, new Vector3(0, -0.38f, 0), new Vector3(0.07f, 0.12f, 0.09f)); });
+                r.Leg[i] = Joint(r.Root, "Leg", new Vector3(e * 0.12f, 1, 0), k => { k.Tube(chrome, Vector3.zero, new Vector3(0, -0.45f, 0), 0.085f, 12, true, 0.064f); k.Tube(glow, new Vector3(0, -0.44f, 0), new Vector3(0, -0.5f, 0), 0.07f, 12); k.Tube(chrome, new Vector3(0, -0.5f, 0), new Vector3(0, -0.92f, 0), 0.065f, 12, true, 0.078f); k.Box(dark, new Vector3(0, -1, 0.05f), new Vector3(0.14f, 0.09f, 0.28f)); });
             }
             return r;
         }

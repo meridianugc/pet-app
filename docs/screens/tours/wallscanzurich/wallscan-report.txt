@@ -1,8 +1,8 @@
 zurich: reading the shapes; fences 8496 m, walls cut to their outline: 0
-zurich: 48776 shapes, 49759k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+zurich: 48778 shapes, 49818k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 34 s
-  edges tried: 108806 on foot, 108806 by car
+  edges tried: 109872 on foot, 109872 by car
 PASS  zurich, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 42 pieces over 300 m2
     9295 m2, x -6693..-6603 z -20976..-20872, one spot (-6693, -20975)

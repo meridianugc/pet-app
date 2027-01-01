@@ -22,8 +22,8 @@ namespace PocketPet
 
         void EuroCabIn()
         {
-            var c = euroCab = new EuroCabin0 { Way = EuroWayNext(), Car = euroCar, View = Rig.Mode, Follow = Rig.FollowTarget, Fov = Rig.Cam.fieldOfView, Near = Rig.Cam.nearClipPlane }; c.Room = Town.EuroCab(euroCars[euroTrain, euroCar].T, out c.Needles, out c.Lever).transform;
-            You.ResetAll(); You.Mover = RailHold; euroLocal = new Vector3(0, EuroRail.FloorY, 12.3f); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 64; Rig.Cam.nearClipPlane = 0.12f; Sfx("cloth1", 0.4f);
+            var c = euroCab = new EuroCabin0 { Way = EuroWayNext(), Car = euroCar, View = Rig.Mode, Follow = Rig.FollowTarget, Fov = Rig.Cam.fieldOfView, Near = Rig.Cam.nearClipPlane }; Town.Heron = IsHeron(euroTrain); Town.HeronStyle = HeronStyleOf(euroCar); c.Room = Town.EuroCab(euroCars[euroTrain, euroCar].T, out c.Needles, out c.Lever).transform; Town.Heron = false;
+            You.ResetAll(); You.Mover = RailHold; euroLocal = new Vector3(0, EuroRail.FloorY, 12.3f); euroLast = You.transform.position = euroCars[euroTrain, euroCar].T.TransformPoint(euroLocal); /* ResetAll puts your feet at zero, and on a viaduct that's a fall off the train */ Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 64; Rig.Cam.nearClipPlane = 0.12f; Sfx("cloth1", 0.4f);
             Hud.Say("Up is power, down is brake. Nose at the yellow board.", Hud.Gold, 4.5f);
         }
 
