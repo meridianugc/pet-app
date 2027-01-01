@@ -1,18 +1,18 @@
-warsaw: reading the shapes; fences 8076 m, walls cut to their outline: 0
-warsaw: 157145 shapes, 136405k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+warsaw: reading the shapes; fences 8128 m, walls cut to their outline: 0
+warsaw: 39234 shapes, 37342k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 19 s
-  edges tried: 109552 on foot, 109552 by car
+  rules known after 30 s
+  edges tried: 113577 on foot, 113577 by car
 PASS  warsaw, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 26 pieces over 300 m2
     14697 m2, x -7375..-7256 z -24008..-23884, one spot (-7374, -24007)
-    7649 m2, x -6611..-6514 z -24715..-24636, one spot (-6611, -24715)
+    7643 m2, x -6611..-6514 z -24715..-24636, one spot (-6611, -24715)
     6772 m2, x -6470..-6383 z -24715..-24637, one spot (-6469, -24714)
     3905 m2, x -5740..-5661 z -24120..-24070, one spot (-5739, -24119)
-    3798 m2, x -6017..-5943 z -24115..-24063, one spot (-6017, -24114)
-    3658 m2, x -6016..-5944 z -24210..-24159, one spot (-6016, -24209)
-    2792 m2, x -6335..-6305 z -24448..-24354, one spot (-6335, -24447)
-    2604 m2, x -6337..-6303 z -24714..-24637, one spot (-6337, -24714)
+    3768 m2, x -6017..-5943 z -24115..-24063, one spot (-6017, -24114)
+    3628 m2, x -6016..-5944 z -24210..-24159, one spot (-6016, -24209)
+    2784 m2, x -6335..-6305 z -24448..-24354, one spot (-6335, -24447)
+    2590 m2, x -6337..-6303 z -24714..-24637, one spot (-6337, -24714)
     1955 m2, x -7094..-7044 z -24316..-24276, one spot (-7093, -24315)
     1368 m2, x -5893..-5855 z -24115..-24079, one spot (-5893, -24115)
     391 m2, x -6802..-6779 z -24962..-24945, one spot (-6801, -24961)
@@ -34,13 +34,13 @@ PASS  warsaw, on foot: 0 spots, about 0 m, where nothing you can see stops you
 PASS  warsaw, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 26 pieces over 300 m2
     14697 m2, x -7375..-7256 z -24008..-23884, one spot (-7374, -24007)
-    7649 m2, x -6611..-6514 z -24715..-24636, one spot (-6611, -24715)
+    7643 m2, x -6611..-6514 z -24715..-24636, one spot (-6611, -24715)
     6772 m2, x -6470..-6383 z -24715..-24637, one spot (-6469, -24714)
     3905 m2, x -5740..-5661 z -24120..-24070, one spot (-5739, -24119)
-    3798 m2, x -6017..-5943 z -24115..-24063, one spot (-6017, -24114)
-    3658 m2, x -6016..-5944 z -24210..-24159, one spot (-6016, -24209)
-    2792 m2, x -6335..-6305 z -24448..-24354, one spot (-6335, -24447)
-    2604 m2, x -6337..-6303 z -24714..-24637, one spot (-6337, -24714)
+    3768 m2, x -6017..-5943 z -24115..-24063, one spot (-6017, -24114)
+    3628 m2, x -6016..-5944 z -24210..-24159, one spot (-6016, -24209)
+    2784 m2, x -6335..-6305 z -24448..-24354, one spot (-6335, -24447)
+    2590 m2, x -6337..-6303 z -24714..-24637, one spot (-6337, -24714)
     1955 m2, x -7094..-7044 z -24316..-24276, one spot (-7093, -24315)
     1368 m2, x -5893..-5855 z -24115..-24079, one spot (-5893, -24115)
     391 m2, x -6802..-6779 z -24962..-24945, one spot (-6801, -24961)
