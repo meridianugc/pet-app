@@ -517,7 +517,8 @@ namespace PocketPet
                 }
                 at += later[at].Own ? 2 : 1;
             }
-            KitLater.Start(held, shades, later); foreach (var m in order) if (parts[m].V.Count == 0) Spare(parts[m]);
+            // The empty ones first: Start may finish this very kit and hand its parts on, and then they'd look empty too.
+            foreach (var m in order) if (parts[m].V.Count == 0) Spare(parts[m]); KitLater.Start(held, shades, later);
             return true;
         }
 
