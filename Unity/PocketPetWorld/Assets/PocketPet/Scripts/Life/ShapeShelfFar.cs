@@ -17,7 +17,10 @@ namespace PocketPet
     /// own shapes are put away while a piece stands in for them, so it costs no extra memory either.
     public static partial class ShapeShelf
     {
-        const float FarSquare = 320, FarFrom = 350, FarBack = 290, FarFetch = 420, FarDrop = 230;
+        static float FarSquare = 320, FarFrom = 350, FarBack = 290, FarFetch = 420, FarDrop = 230;
+        /// Tests: joined from this far off, in squares this big. Only while there is no far view.
+        public static void FarTry(float square, float from) { FarSquare = square; FarFrom = from; FarBack = from - 60; FarFetch = from + 70; FarDrop = from - 120; From[0] = from - 70; }
+        public static bool FarGone => farRoot == null;
 
         /// Working room that's used over and over: the pieces are put together in it and copied to the graphics chip
         /// from it, so a flight doesn't leave a trail of big empty blocks behind.
@@ -90,6 +93,18 @@ namespace PocketPet
             if (farPlanned < stands.Count) return;
             squares.AddRange(bySquare.Values); squares.RemoveAll(s => s.Of.Count < 3); bySquare.Clear(); farPlanned = -1; FarSquares = squares.Count;
         }
+
+        /// Tests: why this is drawn on its own in the view from the air, and not in a joined piece.
+        public static string FarWhy(MeshRenderer r, Vector3 eye)
+        {
+            if (farRoot != null && r.transform.IsChildOf(farRoot)) return "joined"; if (Beyond.Owns(r.transform)) return "past the edge";
+            if (whySquare == null) { whySquare = new Dictionary<MeshRenderer, Square>(); foreach (var s in squares) foreach (var x in s.Of) if (x.R != null) whySquare[x.R] = s; whyStand = new Dictionary<MeshRenderer, Stand>(); foreach (var x in stands) if (x.R != null) whyStand[x.R] = x; }
+            if (whySquare.TryGetValue(r, out var sq)) { float a = sq.Away(eye); return sq.Broken ? "square given up" : sq.Shown ? "square shown?" : a < FarFrom ? "square too near" : "square not ready"; }
+            if (r.GetComponentInParent<LODGroup>() != null) return "tree"; if (r.gameObject.layer != 0) return "layer " + r.gameObject.layer; if (!whyStand.TryGetValue(r, out var st)) return "not in the file"; if (!st.S.Saved) return "not saved"; if (r.HasPropertyBlock()) return "own colors";
+            if (comes != null && Limit(r.transform, null, comes) > 0) return "comes and goes"; if (FarAway.Owns(r.transform)) return "far copy"; foreach (var m in r.sharedMaterials) if (m == null || m.renderQueue > 2500 || m == Trees.Material) return "see-through";
+            var e = r.bounds.extents; return e.x > 260 || e.z > 260 ? "too big" : "other";
+        }
+        static Dictionary<MeshRenderer, Square> whySquare; static Dictionary<MeshRenderer, Stand> whyStand; public static void FarWhyAgain() { whySquare = null; whyStand = null; }
 
         static bool Drawn(MeshRenderer r) => r.enabled && r.gameObject.activeInHierarchy;
 

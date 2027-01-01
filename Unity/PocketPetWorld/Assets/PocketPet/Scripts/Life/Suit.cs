@@ -59,6 +59,9 @@ namespace PocketPet
             else
             {
                 m = name.StartsWith("Metal") ? Lit(Color.white, old ? 0.5f : 0.72f, 0.85f) : Lit(Color.white, old ? 0.34f : 0.56f, 0.08f); var tex = Resources.Load<Texture2D>(old ? sheet + "-worn" : sheet);
+                // A suit with its bolts and seams pressed in has two sheets more: bumps, and where it's bare metal and how much it shines.
+                var bumps = sheet.EndsWith("/suitparts") ? null : Resources.Load<Texture2D>(sheet + "-n"); var plated = bumps != null ? Resources.Load<Material>("PocketPet/Plated") : null;
+                if (plated != null) { m = new Material(plated); m.SetTexture("_BumpMap", bumps); m.SetTexture("_MetallicGlossMap", Resources.Load<Texture2D>(sheet + "-m")); m.SetFloat("_Smoothness", old ? 0.74f : 1); }
                 if (tex != null) { if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex); m.mainTexture = tex; }
                 if (Sprayed != null && number > 0) Shapes.SetColor(m, Sprayed(number, old ? name.Substring(0, name.Length - 4) : name));
             }

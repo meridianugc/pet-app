@@ -1,0 +1,49 @@
+riga: RĪGAS AUTO, 13 of 13 cars out: Octavia 1.5 TSI, Yaris Hybrid, Golf R, V60 Polestar Engineered, Model Y Long Range, Duster 4x4, RS 6 Avant, Land Cruiser 250, M3 Competition xDrive, Stinger GT, John Cooper Works, Niva 4x4, XC90 B6 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+vilnius: VILNIAUS AUTO, 13 of 13 cars out: Octavia 1.5 TSI, Yaris Hybrid, Golf R, V60 Polestar Engineered, Model Y Long Range, Duster 4x4, RS 6 Avant, Land Cruiser 250, M3 Competition xDrive, Stinger GT, John Cooper Works, Niva 4x4, XC90 B6 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+luxembourg: GARAGE GRAND-DUCAL, 13 of 13 cars out: 911 GT3 RS, M3 Competition xDrive, Golf R, Model Y Long Range, Taycan Turbo S, RS 6 Avant, S 580, 208 GT, Clio, V60 Polestar Engineered, Continental GT Speed, Octavia 1.5 TSI, G 63 PASS
+  on foot from the street to the desk and every car PASS
+  next one: M3 Competition xDrive PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought 911 GT3 RS PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+bern: AARE GARAGE, 14 of 14 cars out: 911 GT3 RS, Taycan Turbo S, Octavia 1.5 TSI, Sport quattro S1, Golf R, RS 6 Avant, Continental GT Speed, S 580, G 63, Ghost, Model Y Long Range, M3 Competition xDrive, Urus Performante, V60 Polestar Engineered PASS
+  on foot from the street to the desk and every car PASS
+  next one: Taycan Turbo S PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought 911 GT3 RS PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+vaduz: GARAGE RHEINTAL, 14 of 14 cars out: 911 GT3 RS, Taycan Turbo S, Octavia 1.5 TSI, Sport quattro S1, Golf R, RS 6 Avant, Continental GT Speed, S 580, G 63, Ghost, Model Y Long Range, M3 Competition xDrive, Urus Performante, V60 Polestar Engineered PASS
+  on foot from the street to the desk and every car PASS
+  next one: Taycan Turbo S PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought 911 GT3 RS PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+bratislava: AUTOSALÓN DUNAJ, 13 of 13 cars out: Octavia 1.5 TSI, Stinger GT, Golf R, 208 GT, Duster 4x4, RS 6 Avant, M3 Competition xDrive, Yaris Hybrid, Beetle 1967, Ioniq 5 N, S 580, Urus Performante, Clio PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+ljubljana: AVTOHIŠA ZMAJ, 12 of 12 cars out: Clio, Octavia 1.5 TSI, Golf R, Duster 4x4, 208 GT, V60 Polestar Engineered, Jimny, M3 Competition xDrive, Yaris Hybrid, RS 6 Avant, Beetle 1967, John Cooper Works PASS
+  on foot from the street to the desk and every car PASS
+  next one: Yaris Hybrid PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Clio PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+zagreb: AUTO ZAGREB, 13 of 13 cars out: Octavia 1.5 TSI, Golf R, Clio, Duster 4x4, Jimny, Nevera, Yaris Hybrid, 208 GT, M3 E46 2004, RS 6 Avant, Beetle 1967, 500 Abarth, S 580 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.93, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+done

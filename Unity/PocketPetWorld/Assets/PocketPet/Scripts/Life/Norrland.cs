@@ -177,10 +177,11 @@ namespace PocketPet
                 {
                     float x0 = xs[i] + 6, x1 = xs[i + 1] - 6, z0 = zs[j] + 6, z1 = zs[j + 1] - 6;
                     var cell = Rect.MinMaxRect(x0, z0, x1, z1);
+                    var lot = CityLots.Take(L, "norrland", i, j, cell, false); bool Sold(float ax, float az, float pad) => PocketPet.Town.OnLot(L.Origin.x + ax, L.Origin.y + az, pad);      // the car dealership
                     // Banks the plow threw up along the streets, with gaps at the houses' paths.
                     void Bank(float bx, float bz, bool alongX)
                     {
-                        if (Basement.Driveway(L.Origin.x + bx, L.Origin.y + bz)) return;      // the way down to a garage is kept clear
+                        if (Basement.Driveway(L.Origin.x + bx, L.Origin.y + bz) || Sold(bx, bz, 2.5f)) return;      // the way down to a garage is kept clear
                         int seed = n; Vector3 Along(float t) => alongX ? new Vector3(t, 0, 0) : new Vector3(0, 0, t);
                         PocketPet.Town.EuroSwap(L, P(bx, bz), 3.4f, 1, (k, p) => k.Tube(snow, p + Along(-3.4f) + Vector3.up * 0.05f, p + Along(3.4f) + Vector3.up * 0.05f, 0.6f, 6),
                             (k, p) => { for (int q = 0; q < 4; q++) k.Dome(snow, p + Along(q * 1.8f - 2.7f) + new Vector3(0, -0.08f, 0) + (alongX ? Vector3.forward : Vector3.right) * (q % 2 * 0.3f), 1.1f + (q * 7 + seed) % 3 * 0.25f, 0.5f + (q * 5 + seed) % 4 * 0.12f, 9, 3); });
@@ -189,12 +190,13 @@ namespace PocketPet
                     if (cell.Overlaps(Rect.MinMaxRect(560, 20, 660, 110))) continue;   // the church
                     for (float hx = x0 + 2; hx < x1 - 9; hx += R(14, 18))
                     {
-                        House(Rect.MinMaxRect(hx, z0 + 2.4f, hx + R(9, 12), z0 + R(9.6f, 11)), HouseWalls[RI(0, HouseWalls.Length)], 0, n++);
+                        var south = Rect.MinMaxRect(hx, z0 + 2.4f, hx + R(9, 12), z0 + R(9.6f, 11)); string wall = HouseWalls[RI(0, HouseWalls.Length)]; bool sold = Sold(south.xMin, south.yMax, 1) || Sold(south.xMax, south.yMax, 1) || Sold(south.center.x, south.yMax, 1); if (!sold) House(south, wall, 0, n); n++;
                         House(Rect.MinMaxRect(hx, z1 - R(9.6f, 11), hx + R(9, 12), z1 - 2.4f), HouseWalls[RI(0, HouseWalls.Length)], 1, n++);
-                        float mid = (z0 + z1) / 2; PocketPet.Town.EuroTree(L, P(hx + 12.6f, z0 + 7), n % 4 < 2 ? PocketPet.Town.EuroPlant.BareBirch : PocketPet.Town.EuroPlant.SnowSpruce, R(6, 9)); if (n % 3 == 0) PocketPet.Town.EuroTree(L, P(hx + 5, mid), PocketPet.Town.EuroPlant.SnowSpruce, R(7, 10)); PocketPet.Town.EuroFence(L, P(hx - 1, mid), P(hx + 11, mid), n % 4 == 0 ? "#8E2A20" : "#E9E5DB", true);
+                        float mid = (z0 + z1) / 2, high = R(6, 9); if (!Sold(hx + 12.6f, z0 + 7, 1.5f)) PocketPet.Town.EuroTree(L, P(hx + 12.6f, z0 + 7), n % 4 < 2 ? PocketPet.Town.EuroPlant.BareBirch : PocketPet.Town.EuroPlant.SnowSpruce, high); if (n % 3 == 0) { high = R(7, 10); if (!Sold(hx + 5, mid, 1.5f)) PocketPet.Town.EuroTree(L, P(hx + 5, mid), PocketPet.Town.EuroPlant.SnowSpruce, high); } if (!Sold(hx - 1, mid, 0.5f) && !Sold(hx + 5, mid, 0.5f) && !Sold(hx + 11, mid, 0.5f)) PocketPet.Town.EuroFence(L, P(hx - 1, mid), P(hx + 11, mid), n % 4 == 0 ? "#8E2A20" : "#E9E5DB", true);
                     }
-                    if (n % 3 != 0) { float cx = x0 + 9 + n % 5 * 7; PocketPet.Town.EuroCar(L, P(cx, z0 - 3.4f), 90, 1); Solid(cx - 2.3f, z0 - 4.4f, cx + 2.3f, z0 - 2.4f); }
-                    for (float lx = x0; lx < x1; lx += 24) Lamp(K(lx, z0 - 0.5f), P(lx, z0 - 0.5f));
+                    if (n % 3 != 0 && !Sold(x0 + 9 + n % 5 * 7, z0 - 3.4f, 3)) { float cx = x0 + 9 + n % 5 * 7; PocketPet.Town.EuroCar(L, P(cx, z0 - 3.4f), 90, 1); Solid(cx - 2.3f, z0 - 4.4f, cx + 2.3f, z0 - 2.4f); }
+                    for (float lx = x0; lx < x1; lx += 24) if (!Sold(lx, z0 - 0.5f, 0.5f)) Lamp(K(lx, z0 - 0.5f), P(lx, z0 - 0.5f));
+                    if (lot != null) CityLots.Raise(L, K((x0 + x1) / 2, (z0 + z1) / 2), lot, "kiruna", 2, CityLots.Letters(L), 4713);
                 }
         }
 
