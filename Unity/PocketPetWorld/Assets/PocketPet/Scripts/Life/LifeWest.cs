@@ -46,14 +46,14 @@ namespace PocketPet
             if (!land.Built) { if (gap > WestNear) return false; westSteps.Clear(); westWhole = false; westSteps.Push(BuildWest(land)); }
             bool moved = false;
             if (!there && gap < 260 && WestDive.InTube(me.x, me.z, out _) && WestDive.In(me) > WestDive.Out && me.y < 2) { while (!westWhole && Advance(westSteps)) { } CrossOver(land, WestDive.By); moved = there = true; me += WestDive.By; }
-            else if (there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); WestPeopleTick(false, me); WestSittersTick(false, me); WestSkiTick(false, me); StudioTick(false, me); OddJobsTick(false, me); BallTick(false, me); return true; }
+            else if (there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); WestPeopleTick(false, me); WestSittersTick(false, me); WestSkiTick(false, me); StudioTick(false, me); OddJobsTick(false, me); BallTick(false, me); WestRideTick(false, me); return true; }
             // Coming up to the tunnel, what stands at its far end goes up first.
             var at = there ? me : West.W(West.TubeX, 0, West.PortalZ - 20); float budget = there ? westWhole ? 2.6f : 8 : gap < 350 ? 7 : 3;
             westClock.Restart(); float t0 = Time.realtimeSinceStartup;
             while (westSteps.Count > 0 && westClock.Elapsed.TotalMilliseconds < budget) { double was = westClock.Elapsed.TotalMilliseconds; Advance(westSteps); if (Shooting) SlowStep("land: " + Town.WestStage, (float)(westClock.Elapsed.TotalMilliseconds - was)); }
             if (westWhole || there) WestParcelsTick(at, there, budget);
             WestWorst = Mathf.Max(WestWorst, (float)westClock.Elapsed.TotalMilliseconds);
-            if (there) { Town.WestTick(Rig.Cam.transform.position); MileTick(); } WestPeopleTick(there, me); WestSittersTick(there, me); WestSkiTick(there, me); StudioTick(there, me); OddJobsTick(there, me); BallTick(there, me);
+            if (there) { Town.WestTick(Rig.Cam.transform.position); MileTick(); } WestPeopleTick(there, me); WestSittersTick(there, me); WestSkiTick(there, me); StudioTick(there, me); OddJobsTick(there, me); BallTick(there, me); WestRideTick(there, me);
             return moved;
         }
 

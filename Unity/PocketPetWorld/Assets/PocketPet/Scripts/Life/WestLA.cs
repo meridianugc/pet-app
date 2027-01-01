@@ -23,7 +23,7 @@ namespace PocketPet
         {
             public Rect R;                      // between the sidewalks
             public Lot Kind; public int N, Least, Most; public string Name;   // Name: what a Keep block is
-            public bool Busy, Valley;           // shops on its boulevards; over the hills
+            public bool Busy, Valley, Late;           // shops on its boulevards; over the hills
             public float X0, X1, Z0, Z1;        // how wide the sidewalk is on each side
             public Vector2 Mid => R.center; public bool Green => Kind == Lot.Homes || Name != null && (Name.Contains("Park") || Name.Contains("golf") || Name.Contains("campus"));
         }
@@ -121,7 +121,7 @@ namespace PocketPet
             // Echo Park, under the 101: gardens between Vermont, Sunset where it runs aslant, and Beverly.
             foreach (var (x0, z0, x1, z1, near) in new[] { (-1036f, 2931f, -672f, 3040f, 3f), (-881, 3060, -672, 3198, 3) }) Cells.Add(new Cell { N = Cells.Count, R = Rect.MinMaxRect(x0, z0, x1, z1), Kind = Lot.Homes, Least = 1, Most = 1, Z0 = near });
             PlanLaMore();
-            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block); PlanValleyCells(Block);
+            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block); PlanValleyCells(Block); PlanArlingtonCells(Block);
 
             void Block(float x0, float z0, float x1, float z1)
             {
@@ -262,16 +262,16 @@ namespace PocketPet
         {
             int n = 0; const float Gap = 4.4f, U = 23.4f; void Add(float x, float z, float turn) { var front = new Vector2(Mathf.Sin(turn * Mathf.Deg2Rad), Mathf.Cos(turn * Mathf.Deg2Rad)); var a = new Vector2(x, z) + front * Gap; var b = new Vector2(x, z) - front * 27; var side = new Vector2(Mathf.Abs(front.y), Mathf.Abs(front.x)) * 11.4f; var lo = Vector2.Min(a, b) - side; var hi = Vector2.Max(a, b) + side; n++; if (LaFree(Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y))) Homes.Add(new Home { At = new Vector3(x, TownY, z), Turn = turn, Gap = Gap, N = n, Village = true, City = true }); }
             // The Valley's come last, so that every other house keeps its number, and with it its looks.
-            void Quiet(bool valley) { foreach (var c in Cells)
+            void Quiet(int stage) { foreach (var c in Cells)
             {
-                if (c.Kind != Lot.Homes || c.Valley != valley) continue; float a = c.R.xMin + (c.Busy ? 15 : 0), b = c.R.xMax - (c.Busy ? 15 : 0); int m = Mathf.Max(1, Mathf.FloorToInt((b - a) / U)); float u = (b - a) / m; for (int j = 0; j < m; j++) { float x = a + (j + 0.5f) * u; Add(x, c.R.yMin + Gap, 180); Add(x, c.R.yMax - Gap, 0); }
+                if (c.Kind != Lot.Homes || (c.Late ? 2 : c.Valley ? 1 : 0) != stage) continue; float a = c.R.xMin + (c.Busy ? 15 : 0), b = c.R.xMax - (c.Busy ? 15 : 0); int m = Mathf.Max(1, Mathf.FloorToInt((b - a) / U)); float u = (b - a) / m; for (int j = 0; j < m; j++) { float x = a + (j + 0.5f) * u; Add(x, c.R.yMin + Gap, 180); Add(x, c.R.yMax - Gap, 0); }
             } }
-            Quiet(false);
+            Quiet(0);
             // One row behind Adams, Idaho, Sunset's hill side and Franklin, looking at the street.
             void Fringe(float street, float half, bool south, float z0, float z1) { int m = Mathf.FloorToInt((z1 - z0) / U); float u = (z1 - z0) / m, x = street + (south ? 1 : -1) * (half + Gap); for (int j = 0; j < m; j++) { float z = z0 + (j + 0.5f) * u; Add(x, z, south ? -90 : 90); } }
             void Fringes(float street, float half, bool south, float z0, float z1, float[] cross) { float a = z0; foreach (float q in cross) if (q > z0 + 1 && q < z1 - 1) { Fringe(street, half, south, a, q - 12); a = q + 12; } Fringe(street, half, south, a, z1); }
             Fringes(430, 10, true, LaZ0 + 14, LaZ1 - 12, new[] { 1140f, 1280, 1430, 1570, 1680, 1800, 1940, 2080, 2220, 2360, 2500, 2640, 2780, 2920, 3050, 3210, 3330, 3440, 3550, 3670 }); Fringes(290, 12, true, LincolnZ + 14, LaZ0 - 12, new[] { 625f, 760, 895 }); Fringes(-700, 9, false, LincolnZ + 14, LaZ0 - 12, new[] { 625f, 760, 895 });
-            Fringe(-700, 9, false, 402, LincolnZ - 12); Fringes(-1050, 12, false, LaZ0 + 14, 2064, new[] { 1140f, 1280, 1570, 1680, 1800, 1940 }); Fringes(-1290, 9, false, 2094, 2904, new[] { 2220f, 2360, 2500, 2640, 2780 }); PlanDesertHomes(Fringes); PlanTexasHomes(Fringes); PlanMountainHomes(Fringes); Quiet(true); PlanValleyHomes(Fringes);
+            Fringe(-700, 9, false, 402, LincolnZ - 12); Fringes(-1050, 12, false, LaZ0 + 14, 2064, new[] { 1140f, 1280, 1570, 1680, 1800, 1940 }); Fringes(-1290, 9, false, 2094, 2904, new[] { 2220f, 2360, 2500, 2640, 2780 }); PlanDesertHomes(Fringes); PlanTexasHomes(Fringes); PlanMountainHomes(Fringes); Quiet(1); PlanValleyHomes(Fringes); Quiet(2); Fringes(-780, 11, false, 6974, 7286, new[] { 7075f, 7185 });
         }
 
         static void PlanLaEdges(EdgeAdd add)

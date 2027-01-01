@@ -74,7 +74,7 @@ namespace PocketPet
             var steps = k.BuildSteps(root, "Pier", true, true); while (steps.MoveNext()) yield return null;
         }
 
-        IEnumerator WestCoasterSteps() { int s = Solids.Count; var steps = CoasterSteps(root, true); while (steps.MoveNext()) yield return null; while (Solids.Count > s) Solids.RemoveAt(Solids.Count - 1); Solids.Add(new Rect(CoasterStop.x - 1.4f, CoasterStop.z - 8, 4.2f, 12)); yield return null; }
+        IEnumerator WestCoasterSteps() { int s = Solids.Count; var steps = CoasterSteps(root, true); while (steps.MoveNext()) yield return null; while (Solids.Count > s) Solids.RemoveAt(Solids.Count - 1); Solids.Add(new Rect(CoasterStop.x - 1.4f, CoasterStop.z - 8, 4.2f, 12)); yield return null;var ride = new WestRide { Name = "Pacific Plunge", Rail = CoasterTrack.Rail, Gap = 2.5f, Gate = V(CoasterStop.x + 3.9f, 0, CoasterStop.z), Exit = V(CoasterStop.x + 6.4f, 0, CoasterStop.z + 3) }; var cars = RideTrain(ride, RideCar.Steel, 3, "#E2463F", "#C9CCD2"); while (cars.MoveNext()) yield return null; var k = new Kit { Chart = true }; var lit = new Kit(); RideGate(k, lit, ride.Gate, 90, "PACIFIC PLUNGE", "#E2463F"); k.Build(root, "Ride gate", true, true); yield return null; lit.Build(root, "Bulbs", false, true); OpenRide(ride); }
 
         /// The Pacific Wheel: nine storeys of white steel, twenty bright gondolas, lights that chase round it at night.
         IEnumerator WestWheelSteps()
