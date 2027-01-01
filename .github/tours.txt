@@ -1,7 +1,6 @@
-westmarina
-westmarinaroads
 westclosed
-wallscanwest
-story14
-roadside
-# Ocean Park to the marina, edges, walls, trucks in the chase
+wallscanwest1
+wallscanwest2
+wallscanwest8
+westpierstairs
+# Edges, walls, Topanga, the Valley, pier arrow
