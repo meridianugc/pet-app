@@ -75,10 +75,10 @@ namespace PocketPet
             int n = Array.FindIndex(All, s => s.Id == sector);
             for (int i = 0; i < 3; i++)
             {
-                var rng = new System.Random(day / 7 * 1009 + n * 97 + i * 13 + 5);
+                // Close seeds give look-alikes, so they are spread far apart first.
+                int week = day / 7; var rng = new System.Random((int)(((uint)(week * 64 + n * 4 + i + 1) * 2654435761u) >> 1));
                 for (int k = 0; k < 8; k++) rng.Next();
-                var a = new BizAgent { sector = sector, name = Ceo.Name(rng), model = rng.Next(1000), eye = 3 + rng.Next(4), calm = 3 + rng.Next(4), deal = 3 + rng.Next(4) };
-                while (l.Exists(o => o.name.Split(' ')[0] == a.name.Split(' ')[0])) a.name = Ceo.Name(rng);
+                var a = new BizAgent { sector = sector, name = Ceo.Name(n * 3 + i + week * 5, rng.Next(1000)), model = rng.Next(100000), eye = 3 + rng.Next(4), calm = 3 + rng.Next(4), deal = 3 + rng.Next(4) };
                 if (i == 0) a.eye = 7 + rng.Next(3); else if (i == 1) a.calm = 7 + rng.Next(3); else a.deal = 7 + rng.Next(3);
                 a.pay = Mathf.RoundToInt((150 + a.Total * 20) / 10f) * 10;
                 a.cut = a.Total >= 20 ? 5 : a.Total >= 17 ? 4 : 3;
