@@ -63,6 +63,8 @@ namespace PocketPet
         public static void Tick(Vector3 me, float groundY, bool town, System.Func<Vector3, bool> canStand)
         {
             walkable = canStand;
+            // A big land goes up block by block: new walls since the last look mean a new map.
+            if (On && town && hills && Time.time > nextCount) { nextCount = Time.time + 1; var l = Abroad.At(new Vector2(me.x, me.z)); if (l != null && l.Solids.Count != counted) center.y = -1000; }
             if (!On || center.y < -999 || Mathf.Abs(groundY - ground) > 1.2f || (new Vector2(me.x - center.x, me.z - center.z)).sqrMagnitude > 12 * 12) Build(me, groundY, town);
             // Two looks from above, a frame apart: under the awnings and trees first, then over everything.
             if (step == 1)
@@ -82,6 +84,8 @@ namespace PocketPet
             }
         }
 
+        static int counted; static float nextCount;
+
         public static void Stop()
         {
             if (!On) return;
@@ -98,6 +102,7 @@ namespace PocketPet
             var land = town && hills ? Abroad.At(new Vector2(me.x, me.z)) : null;
             if (land != null)
             {
+                counted = land.Solids.Count;
                 // Another country or the West: its own walls, each on its own piece of ground. Some only stand between two heights.
                 for (int i = 0; i < land.Solids.Count; i++)
                 {

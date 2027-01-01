@@ -83,7 +83,7 @@ namespace PocketPet
             foreach (var (name, x, z, picture) in new[] { ("los-angeles", -1189.5f, 2120f, 3365), ("breckenridge", -4170f, 8009f, 3370), ("ski-slope", -4196f, 7690f, 3375) })
             {
                 var at = West.W(x, 0, z); at.y = Abroad.Level(at.x, at.z, 400); Abroad.Feet = at.y; for (int k = 0; k < 60 && !WalkableHere(at); k++) { at = West.W(x + k % 8 - 4, 0, z + k / 8 * 2); at.y = Abroad.Level(at.x, at.z, 400); }
-                Stand(at, 0); yield return Play(4); gunOut = true; yield return Play(1); var best = Vector3.forward; float room = -1;
+                Stand(at, 0); yield return Play(4); for (int w = 0, had = -1; w < 30 && (w < 4 || had != land.Solids.Count); w++) { had = land.Solids.Count; yield return Play(2); } gunOut = true; yield return Play(1); var best = Vector3.forward; float room = -1;
                 for (int a = 0; a < 360; a += 30) { var w = Quaternion.Euler(0, a, 0) * Vector3.forward; int free = 0; for (float m = 4; m < 36; m += 2) { var q = at + w * m; q.y = PocketPet.Town.GroundY(q.x, q.z, at.y); if (!WalkableHere(q)) break; free++; } if (free > room) { room = free; best = w; } }
                 Stand(at, Quaternion.LookRotation(best).eulerAngles.y); gunOut = true; yield return Play(1); Team(at + best * Mathf.Min(24, room * 2), best, 5, name == "breckenridge" ? Manner.Street : Manner.Jacks);
                 float low = 999, high = -999; foreach (var f in foes) { low = Mathf.Min(low, f.Pos.y); high = Mathf.Max(high, f.Pos.y); } Note("INFO  " + name + ": you stand at " + YouAt.y.ToString("0.0") + " m, they at " + low.ToString("0.0") + " to " + high.ToString("0.0") + ", open for " + room * 2 + " m, map boxes " + FightMap.Count);
