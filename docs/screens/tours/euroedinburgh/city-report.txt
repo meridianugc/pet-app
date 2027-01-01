@@ -1,4 +1,4 @@
-Edinburgh built in 55.2 s, longest frame 596 ms, 2.06 GB used, 697 MB reserved
+Edinburgh built in 57.8 s, longest frame 1765 ms, 2.12 GB used, 659 MB reserved
     27 of 27 doors, counters and map spots can be reached
     spot Edinburgh Castle: -270,-145
     spot Castle courtyard: -350,-145
@@ -19,5 +19,5 @@ Edinburgh built in 55.2 s, longest frame 596 ms, 2.06 GB used, 697 MB reserved
     spot Edinburgh Airport: 50,-1012
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.09 GB used, 737 MB reserved at the end, worst street step 998 ms
+2.10 GB used, 722 MB reserved at the end, worst street step 934 ms
 PASS

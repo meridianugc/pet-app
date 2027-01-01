@@ -35,9 +35,10 @@ namespace PocketPet
             if (euroRoot == null) { euroRoot = new GameObject("Trains").transform; euroRoot.SetParent(transform, false); euroRoot.position = Vector3.zero; euroSteps = EuroBuild(); }
             if (euroStand == null && !line.Open) euroStand = EuroStandUp(land, line);
             if (!EuroReady && !line.Open) { var clock = System.Diagnostics.Stopwatch.StartNew(); while (!EuroReady && clock.Elapsed.TotalMilliseconds < 3) { if (euroSteps != null) { if (!euroSteps.MoveNext()) euroSteps = null; } else if (!euroStand.Steps.MoveNext()) euroStand.Steps = null; } if (!EuroReady) return; }
-            float dt = Time.deltaTime; euroTime += dt; EuroBeyondTick(line); EuroTripTick(dt); line = euroLine; if (line == null) return; if (EuroAboard && skipFlight && euroTrip == null && euroDo[euroTrain].Stop < 0) EuroSkip(line);
+            float dt = Time.deltaTime; euroTime += dt; EuroBeyondTick(line); EuroTripTick(dt); line = euroLine; if (line == null) return; if (skipFlight && euroCab != null) EuroCabOut(); if (EuroAboard && skipFlight && euroTrip == null && euroDo[euroTrain].Stop < 0) EuroSkip(line);
+            EuroCabTick(line, dt);
             EuroMove(line, dt); if (!EuroAboard) EuroOutside(line); else EuroRide(line, dt);
-            EuroGateTick(line, dt); EuroSounds(line); EuroFolkTick(line, dt); EuroBoardTick(line); EuroButtons(line, dt);
+            EuroGateTick(line, dt); EuroSounds(line); EuroFolkTick(line, dt); EuroOddTick(line, dt); EuroBoardTick(line); EuroButtons(line, dt); EuroCabLook(line);
         }
 
         /// The two trains. They stay as long as you're in countries with rails, and carry you from one to the next.
@@ -165,7 +166,7 @@ namespace PocketPet
         /// Off it: onto the platform where you stand, or (put: false) somebody else has already moved you.
         void EuroOff(bool put = true)
         {
-            bool sat = euroSeat >= 0; euroTrain = -1; euroSeat = -1; Town.RailAboard = false; Town.RailStep = null; CameraRig.Cabin = null; if (sat) { You.Mover = null; You.ResetAll(); } euroSaid = -1; Abroad.Sight = Abroad.ShowRadius; if (flightUi != null && flightUi.gameObject.activeSelf && !flying) ShowFlightUi(false, ""); skipFlight = false; euroSign = "";
+            if (euroCab != null) EuroCabOut(); bool sat = euroSeat >= 0; euroTrain = -1; euroSeat = -1; Town.RailAboard = false; Town.RailStep = null; CameraRig.Cabin = null; if (sat) { You.Mover = null; You.ResetAll(); } euroSaid = -1; Abroad.Sight = Abroad.ShowRadius; if (flightUi != null && flightUi.gameObject.activeSelf && !flying) ShowFlightUi(false, ""); skipFlight = false; euroSign = "";
             if (put) { var p = You.transform.position; Abroad.Feet = Abroad.H(p.x, p.z); p.y = 0; You.transform.position = p; }
         }
 
@@ -188,17 +189,17 @@ namespace PocketPet
                 if (leg >= 0)
                 {
                     var hop = EuroNet.Between(euroFrom, to); int fare = hop != null ? hop.Fare : line.Fare; euroLeft = hop != null ? hop.Minutes : line.RealMinutes;
-                    if (CanBuy(Save, fare)) Spend(fare, "Train to " + to); else Hud.Say("The conductor looks at your empty wallet and walks on.", Hud.Gold, 3.4f); skipFlight = false; Abroad.Sight = 560;
+                    if (Knows(hop != null ? EuroNet.Of(to)?.Land ?? "" : Save.abroad)) Hud.Say("The conductor nods. You know somebody.", Hud.Gold, 3.4f); else if (CanBuy(Save, fare)) Spend(fare, "Train to " + to); else Hud.Say("The conductor looks at your empty wallet and walks on.", Hud.Gold, 3.4f); skipFlight = false; Abroad.Sight = 560;
                 }
                 else if (euroSaid >= 0) { Abroad.Sight = Abroad.ShowRadius; ShowFlightUi(false, ""); euroSign = ""; if (d.Stop >= 0) { Hud.Say(line.Stops[d.Stop].Name, Hud.Gold, 4); EuroStamp(line.Stops[d.Stop].City); } }
                 euroSaid = leg;
             }
             if (leg < 0) return;
             if (euroTrip == null) euroLeft = Mathf.Max(0, euroLeft - EuroSpend(dt, EuroBeyond(line, euroTrain) ? EuroToVeil(line, d) + Mathf.Clamp(euroLeft / 3, 35, 150) + 22 : d.Left));
-            int left = Mathf.Max(1, Mathf.CeilToInt(euroLeft)); string text = euroTrip != null && euroTrip.Skip ? "Next stop   ·   " + to : to + "   ·   " + (left >= 60 ? left / 60 + " h " : "") + (left % 60) + " min   ·   " + Mathf.RoundToInt(d.V * 4.2f) + " km/h"; if (text != euroSign) { euroSign = text; ShowFlightUi(true, text); }
+            int left = Mathf.Max(1, Mathf.CeilToInt(euroLeft)); string text = euroTrip != null && euroTrip.Skip ? "Next stop   ·   " + to : to + "   ·   " + (left >= 60 ? left / 60 + " h " : "") + (left % 60) + " min   ·   " + Mathf.RoundToInt(d.V * 4.2f) + " km/h"; text = EuroCabText() ?? text; if (text != euroSign) { euroSign = text; ShowFlightUi(true, text); }
         }
 
-        void EuroStamp(string city) { Haptics.Hit(0.2f); Save.Write(); }
+        void EuroStamp(string city) { EuroTubeTick(city); Haptics.Hit(0.2f); Save.Write(); }
 
         /// Straight to the platform at the other end; the clock goes on by what was left of the trip.
         void EuroSkip(EuroRail line)
@@ -220,6 +221,12 @@ namespace PocketPet
         {
             "Sit on the left side. You'll see the lagoon first.", "My nonna says the train is the only honest way to arrive in Venice.", "I do this every Friday. I still look out of the window.", "Three hours. In a car it's five, and you'd miss the coffee.", "Is this seat taken? No? Then I'm keeping it.",
             "You dress like someone who tips well.", "In Venice, never eat where the menu has pictures.", "The man in the bar car knows everybody from here to the border.", "Rome is for lunch. Venice is for getting lost.", "They clean these trains twice a day. Romans, eh?", "If anyone asks, I was asleep the whole way.", "My brother drives one of these. He says the hills are the best part.",
+        };
+
+        static readonly string[] EuroSmallAny =
+        {
+            "I do this every Friday. I still look out of the window.", "Is this seat taken? No? Then I'm keeping it.", "You dress like someone who tips well.", "In {city}, never eat where the menu has pictures.", "The one in the bar car knows everybody from here to the border.", "If anyone asks, I was asleep the whole way.",
+            "My brother drives one of these. He says the hills are the best part.", "By plane you'd still be taking your shoes off.", "First time in {city}? Walk everywhere. Then walk home another way.", "I left {city} with one suitcase. I'm coming back with the same one.", "They clean these trains twice a day. I've seen why.", "My daughter's meeting me in {city}. She's bringing the dog. I'm mostly here for the dog.",
         };
 
         void EuroFolkTick(EuroRail line, float dt)
@@ -245,19 +252,22 @@ namespace PocketPet
                 return;
             }
             var car = euroCars[euroTrain, euroCar]; EuroFolk near = null; float best = 2.1f * 2.1f; foreach (var f in euroFolk) { if (f.A == null || f.Train != euroTrain || f.Bar) continue; float d = (f.A.transform.position - me).sqrMagnitude; if (d < best) { best = d; near = f; } }
+            if (euroCab != null) { if (!euroCab.Easing) JobButton("man-standing", EuroCabOut, 0); return; }
+            if (EuroAtCab(line)) { JobButton("locomotive", EuroCabIn, 0, Hud.Gold); return; }
+            if (EuroOddButton()) return;
             if (car.Kind == 2 && euroSeat < 0 && Mathf.Abs(euroLocal.z) < 3.5f && euroLocal.x < 0.75f)
             {
                 if (Time.time < euroBarAt) return; bool hungry = Save.needs[(int)Need.Hunger] < 70; int cost = hungry ? 7 : 3;
                 JobButton(hungry ? "sandwich" : "hot-beverage", () =>
                 {
                     if (!CanBuy(Save, cost)) { Hud.Say("You need $" + cost, Hud.Coral, 2); return; } Spend(cost, "Bar car"); euroBarAt = Time.time + 7; int need = (int)(hungry ? Need.Hunger : Need.Energy); Save.needs[need] = Mathf.Min(100, Save.needs[need] + (hungry ? 28 : 14)); Sfx("cloth1", 0.3f); if (You.Hands != null) You.Hands.Set(PocketPet.Gesture.Kind.Sip);
-                    var b = euroFolk.Find(f => f.Bar); if (b != null) NpcLine(b.A, hungry ? "Prosciutto e mozzarella. Mind the bends." : "Un caffè. Drink it standing, like a Roman.", 3);
+                    var b = euroFolk.Find(f => f.Bar); if (b != null) { bool rome = Nation(EuroLandAhead()) == "italy"; NpcLine(b.A, hungry ? rome ? "Prosciutto e mozzarella. Mind the bends." : "Toasted, both sides. Mind the bends." : rome ? "Un caffè. Drink it standing, like a Roman." : "Careful, it's hot. And we lean to the left in a minute.", 3); }
                 }, 0, Hud.Mint); return;
             }
             if (euroBarAt > 0 && Time.time > euroBarAt - 3) { euroBarAt = 0; if (You.Hands != null) You.Hands.Set(PocketPet.Gesture.Kind.None); }
             if (near != null && Time.time > euroChat)
             {
-                JobButton("speech-balloon", () => { euroChat = Time.time + 9; near.A.LookAt = You.Head; Save.needs[(int)Need.Social] = Mathf.Min(100, Save.needs[(int)Need.Social] + 6); NpcLine(near.A, EuroSmall[(near.Seat * 7 + euroServedNext()) % EuroSmall.Length], 4); }, 0, Hud.Mint); return;
+                JobButton("speech-balloon", () => { euroChat = Time.time + 9; near.A.LookAt = You.Head; Save.needs[(int)Need.Social] = Mathf.Min(100, Save.needs[(int)Need.Social] + 6); var lines = Nation(EuroLandAhead()) == "italy" ? EuroSmall : EuroSmallAny; NpcLine(near.A, lines[(near.Seat * 7 + euroServedNext()) % lines.Length].Replace("{city}", euroTrip != null ? euroTrip.To : EuroHeading(line, euroTrain)), 4); }, 0, Hud.Mint); return;
             }
             if (euroSeat >= 0) { JobButton("man-standing", EuroStand, 0); return; }
             int seat = EuroFreeSeat(car); if (seat >= 0) JobButton("chair", () => { int now = EuroAboard ? EuroFreeSeat(euroCars[euroTrain, euroCar]) : -1; if (now >= 0) EuroSit(now); }, 0, Hud.Mint);
@@ -267,7 +277,7 @@ namespace PocketPet
         /// The nearest seat to you that nobody has, window seats first.
         int EuroFreeSeat(EuroCar car)
         {
-            var seats = Town.TrainPlans[car.Kind].Seats; int at = -1; float best = 1.5f * 1.5f; for (int i = 0; i < seats.Count; i++) { var d = seats[i].At - euroLocal; d.y = 0; float far = d.sqrMagnitude - (Mathf.Abs(seats[i].At.x) > 1 ? 0.75f : 0); if (d.sqrMagnitude > 1.7f * 1.7f || far >= best || euroFolk.Exists(f => f.Train == euroTrain && f.Car == euroCar && f.Seat == i)) continue; best = far; at = i; } return at;
+            var seats = Town.TrainPlans[car.Kind].Seats; int at = -1; float best = 1.5f * 1.5f; for (int i = 0; i < seats.Count; i++) { var d = seats[i].At - euroLocal; d.y = 0; float far = d.sqrMagnitude - (Mathf.Abs(seats[i].At.x) > 1 ? 0.75f : 0); if (d.sqrMagnitude > 1.7f * 1.7f || far >= best || euroFolk.Exists(f => f.Train == euroTrain && f.Car == euroCar && f.Seat == i) || euroOdd != null && euroOdd.Car == euroCar && euroOdd.Seat == i) continue; best = far; at = i; } return at;
         }
 
         // ---------- Gates, sounds, boards ----------
