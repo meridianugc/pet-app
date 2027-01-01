@@ -65,7 +65,7 @@ namespace PocketPet
         static void PlanMalibuEdges(EdgeAdd add, System.Func<Road, float, Vector2> post)
         {
             Vector2 S(float x, float d) => new Vector2(x, C(x) + d); (Vector2 a, Vector2 b) Gate(Road r) { var a = post(r, 1); var b = post(r, -1); return a.x > b.x ? (a, b) : (b, a); } var (t0, t1) = Gate(Topanga); var (m0, m1) = Gate(MalibuCanyon);
-            add(Rim.Fence, null, S(-1836, 150), S(-1950, 118), S(-2100, 112), S(-2215, 116), S(-2262, 135), S(-2240, 240), S(-2252, 335), t0); add(Rim.Gate, "TOPANGA CANYON CLOSED", t0, t1);
+            add(Rim.Fence, null, S(-1836, 150), S(-1950, 118), S(-2100, 112), S(-2215, 116), S(-2262, 135), S(-2240, 240), S(-2252, 335), t0); PlanTopangaEdges(add, t0, t1);
             var l = new List<Vector2> { t1, S(-2320, 335), S(-2306, 240), S(-2332, 140) }; for (float x = -2400; x > -3380; x -= 70) l.Add(S(x, 112)); l.Add(S(-3420, 84)); l.Add(S(-4090, 84)); l.Add(S(-4124, 120)); l.Add(S(-4150, 200)); l.Add(S(-4165, 345)); l.Add(S(-4585, 345)); l.Add(m0); add(Rim.Fence, null, l.ToArray());
             add(Rim.Gate, "CANYON RD CLOSED", m0, m1); l = new List<Vector2> { m1, S(-4650, 345), S(-5062, 345), S(-5098, 250), S(-5102, 130) }; for (float x = -5140; x > -6236; x -= 80) l.Add(S(x, 96)); l.Add(S(-6236, 96)); l.Add(S(-6236, 17)); add(Rim.Fence, null, l.ToArray());
             add(Rim.Rocks, null, S(-6236, 18), S(-6236, 15)); add(Rim.Rocks, null, S(-6236, -15), S(-6236, -152));

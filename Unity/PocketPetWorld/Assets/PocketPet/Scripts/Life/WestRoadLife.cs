@@ -9,7 +9,7 @@ namespace PocketPet
     {
         void PlanRoadLife()
         {
-            foreach (var r in new[] { West.Incline, West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Neilson, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Entrada, West.SunsetOn, West.Mulholland, West.Laurel, West.Coldwater, West.Glen })
+            foreach (var r in new[] { West.Incline, West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Neilson, West.Topanga, West.TopangaOn, West.MalibuCanyon, West.Tyler, West.Westward, West.Entrada, West.SunsetOn, West.Mulholland, West.Laurel, West.Coldwater, West.Glen })
             {
                 if (r == null) continue; for (float s = 0; s < r.Len - 5; s += 70) { var road = r; float a = s, b = Mathf.Min(s + 70, r.Len); var m = r.At((a + b) / 2, out _); Put("Verge " + r.Name, m.x - 40, m.z - 40, m.x + 40, m.z + 40, 230, 0, t => t.VergeSteps(road, a, b)); }
             }
@@ -34,7 +34,7 @@ namespace PocketPet
                 yield return null;
             }
             // Wires on wooden poles along the longer roads, a bend sign where it turns.
-            if (r == West.Sunset || r == West.Topanga || r == West.Mulholland || r == West.Laurel || r == West.SunsetOn || r == West.MalibuCanyon || r == West.Canyon)
+            if (r == West.Sunset || r == West.Topanga || r == West.TopangaOn || r == West.Mulholland || r == West.Laurel || r == West.SunsetOn || r == West.MalibuCanyon || r == West.Canyon)
             {
                 const float U = 38, High = 9; var wood = Sf("timber", "#6E5540"); var wire = Pt("#1B1D1F", 0.2f); bool At(int j, out Vector3 at, out Quaternion q) { float s = j * U + 14; at = Vector3.zero; q = Quaternion.identity; if (s > r.Len - 8) return false; at = Beside(s, edge + 1.3f, out var dir); q = Quaternion.LookRotation(dir); return Open(at.x, at.z, 0.8f); }
                 for (int j = Mathf.Max(0, Mathf.CeilToInt((s0 - 14) / U)); j * U + 14 < s1; j++)

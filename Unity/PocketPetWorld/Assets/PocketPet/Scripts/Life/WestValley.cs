@@ -139,7 +139,7 @@ namespace PocketPet
             Vector2 V(float x, float z) => new Vector2(x, z); const float S = -1666, M = -1812, N = -2284, W = 677.5f, C = 2062.5f, E = 3492.5f, F0 = -2491, F1 = -2719, A = 1627.5f, B = 3362.5f, Big = PassHalf + 4, Small = 11;
             // Round the Valley's floor, open where the roads leave it, then round the shelf under the mountains.
             add(Rim.Wall, null, V(S, W), V(N, W)); Gapped(add, S, W, FourOhFiveZ - Big, (810, Mulholland.Half)); Gapped(add, S, FourOhFiveZ + Big, CahuengaZ - 12, (1270, Glen.Half), (1660, Coldwater.Half), (1790, Laurel.Half)); add(Rim.Wall, null, V(S, C), V(M, C), V(M, E), V(N, E));
-            add(Rim.Fence, null, V(N, W), V(N, FourOhFiveZ - Big)); add(Rim.Fence, null, V(N, FourOhFiveZ + Big), V(N, SunlandZ - Small)); add(Rim.Fence, null, V(N, SunlandZ + Small), V(N, VerdugoZ - Small)); add(Rim.Fence, null, V(N, VerdugoZ + Small), V(N, E));
+            add(Rim.Fence, null, V(N, W), V(N, 690 - TopangaOn.Half - 4)); add(Rim.Fence, null, V(N, 690 + TopangaOn.Half + 4), V(N, FourOhFiveZ - Big)); add(Rim.Fence, null, V(N, FourOhFiveZ + Big), V(N, SunlandZ - Small)); add(Rim.Fence, null, V(N, SunlandZ + Small), V(N, VerdugoZ - Small)); add(Rim.Fence, null, V(N, VerdugoZ + Small), V(N, E));
             add(Rim.Fence, null, V(F0, SunlandZ - Small), V(F0, A), V(F1, A), V(F1, B), V(F0, B), V(F0, VerdugoZ + Small)); add(Rim.Fence, null, V(F0, VerdugoZ - Small), V(F0, SunlandZ + Small));
             PlanHillRims(add); HillFence(add, SunlandRoad, N, SunlandZ, F0, SunlandZ); HillFence(add, VerdugoRoad, N, VerdugoZ, F0, VerdugoZ); HillFence(add, Newhall, N, FourOhFiveZ, DzX1, HighwayZ);
         }

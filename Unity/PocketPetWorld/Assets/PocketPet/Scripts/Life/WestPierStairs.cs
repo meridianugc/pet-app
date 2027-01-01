@@ -47,7 +47,7 @@ namespace PocketPet
         public static bool FootWay(Vector3 me, Vector3 goal, bool goalUp, out Vector3 next, out float left)
         {
             next = goal; left = 0; var ways = new List<(Vector3[] p, Floor top, Floor low)> { (new[] { new Vector3(0, TownY, 52), new Vector3(0, PierY, PierFoot - 3) }, Floor.Town, Floor.Pier), (FootBridge, Floor.Town, Floor.Sand) };
-            foreach (var s in PierStairs) { var p = (Vector3[])s.Clone(); p[0] = Mathf.Abs(s[0].z - s[1].z) > 1 ? new Vector3(8.5f, PierY, StairTurn.center.y) : p[0]; ways.Add((p, Floor.Pier, Floor.Sand)); }
+            foreach (var s in PierStairs) { var p = (Vector3[])s.Clone(); p[0] = Mathf.Abs(s[0].z - s[1].z) > 1 ? new Vector3(8.5f, PierY, StairTurn.center.y) : p[0]; /* and out between the posts at the bottom before you turn */ var e = p[p.Length - 1]; var on = e - p[p.Length - 2]; on.y = 0; Array.Resize(ref p, p.Length + 1); p[p.Length - 1] = e + on.normalized * 1.6f; ways.Add((p, Floor.Pier, Floor.Sand)); }
             float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude; float Long(Vector3[] p, int from) { float d = 0; for (int i = from; i + 1 < p.Length; i++) d += Flat(p[i], p[i + 1]); return d; }
             var end = FloorAt(goal.x, goal.z, goalUp ? PierY : goal.z > 30 ? TownY : 0); if (end == Floor.None) return false; float best = 1e9f; var aim = goal;
             // What's left from a spot on a floor: straight, or over one or two of the ways.
@@ -57,20 +57,22 @@ namespace PocketPet
                 foreach (var (p, top, low) in ways)
                 {
                     if (top != f && low != f) continue; bool down = top == f; var q = down ? p : Turned(p); float d = Flat(at, q[0]) + Long(q, 0) + From(q[q.Length - 1], down ? low : top, deep - 1, out _);
-                    if (d < min) { min = d; to = Flat(at, q[0]) < 2.2f ? q[1] : q[0]; }
+                    if (d < min) { min = d; to = Flat(at, q[0]) < (down ? 2.2f : 0.8f) ? q[1] : q[0]; }
                 }
                 return min;
             }
             // Part of the way along one of them already?
+            bool amid = false;
             foreach (var (p, top, low) in ways)
                 for (int i = 0; i + 1 < p.Length; i++)
                 {
-                    Vector3 a = p[i], b = p[i + 1]; float len = Flat(a, b), t = ((me.x - a.x) * (b.x - a.x) + (me.z - a.z) * (b.z - a.z)) / (len * len); if (t < 0 || t > 1 || Mathf.Abs(a.y - b.y) < 0.1f && i == 0) continue; var on = Vector3.Lerp(a, b, t);
-                    if (Flat(on, me) > (p[0].x == 0 ? 6 : 2.2f) || Mathf.Abs(on.y - me.y) > 1.5f) continue;
-                    float d0 = Flat(me, a) + Long(Turned(p), p.Length - 1 - i) + From(p[0], top, 2, out _), d1 = Flat(me, b) + Long(p, i + 1) + From(p[p.Length - 1], low, 2, out _);
-                    if (d0 < best) { best = d0; aim = Flat(me, a) < 1.2f && i > 0 ? p[i - 1] : a; } if (d1 < best) { best = d1; aim = Flat(me, b) < 1.2f && i + 2 < p.Length ? p[i + 2] : b; }
+                    Vector3 a = p[i], b = p[i + 1]; float len = Flat(a, b), t = ((me.x - a.x) * (b.x - a.x) + (me.z - a.z) * (b.z - a.z)) / (len * len); if (t < 0 || t > 1) continue; var on = Vector3.Lerp(a, b, t);
+                    if (Flat(on, me) > (p[0].x == 0 ? 6 : PierStairHalf + 0.15f) || Mathf.Abs(on.y - me.y) > (p[0].x == 0 ? 2.5f : 0.8f)) continue; amid |= Flat(on, p[0]) > (p[0].x == 0 ? 9 : 2.2f) && Flat(on, p[p.Length - 1]) > (top == Floor.Pier ? 1.4f : 0.3f);
+                    float d0 = Flat(me, a) + Long(Turned(p), p.Length - 1 - i) + From(p[0], top, 2, out var then), d1 = Flat(me, b) + Long(p, i + 1) + From(p[p.Length - 1], low, 2, out var after);
+                    if (d0 < best) { best = d0; aim = Flat(me, a) < (i > 0 ? 1.2f : 0.35f) ? i > 0 ? p[i - 1] : then : a; } if (d1 < best) { best = d1; aim = Flat(me, b) < (i + 2 < p.Length ? 1.2f : 0.35f) ? i + 2 < p.Length ? p[i + 2] : after : b; }
                 }
-            if (best > 1e8f) { var f = FloorAt(me.x, me.z, me.y); if (f == Floor.None || f == end) return false; best = From(me, f, 2, out aim); if (best > 1e8f) return false; }
+            // On a floor, the shorter of the two counts; in the middle of a flight only the flight.
+            var f = amid ? Floor.None : FloorAt(me.x, me.z, me.y); if (f != Floor.None) { float d = From(me, f, 2, out var first); if (d <= best) { if (f == end) return false; best = d; aim = first; } } if (best > 1e8f) return false;
             next = aim; left = best; return true;
         }
         static Vector3[] Turned(Vector3[] p) { var q = (Vector3[])p.Clone(); Array.Reverse(q); return q; }

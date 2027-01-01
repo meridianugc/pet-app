@@ -14,14 +14,16 @@ namespace PocketPet
         /// Level places beside the two roads: name, from, to, how high.
         static readonly (string name, float x0, float z0, float x1, float z1, float y)[] CanyonPlaces = { ("Canyon School", -841.5f, 404, -797, 446, 18), ("Rustic Canyon Park", -888, 496, -798, 588, 26), ("Polo Field", -1158, 590, -1021, 694, 33) };
 
+        /// The rest of a road that was shut, under a name of its own.
+        static Road Rest(Road r, string name, int from, params Vector3[] on)
+        {
+            var n = new Road { Name = name, Half = r.Half, Walk = 1.4f, Lanes = r.Lanes, Main = true }; var line = new List<Vector3>(); Curve(line, on); n.P.AddRange(line); r.P.RemoveRange(from + 1, r.P.Count - from - 1); r.L.RemoveRange(from + 1, r.L.Count - from - 1);
+            float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; foreach (var p in r.P) { x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z); } r.Box = Rect.MinMaxRect(x0, z0, x1, z1); r.Next = n; n.Prev = r; return n;
+        }
+
         static void PlanSplits()
         {
             // The road up the canyon and Sunset go on under the same line where they used to be shut.
-            Road Rest(Road r, string name, int from, params Vector3[] on)
-            {
-                var n = new Road { Name = name, Half = r.Half, Walk = 1.4f, Lanes = r.Lanes, Main = true }; var line = new List<Vector3>(); Curve(line, on); n.P.AddRange(line); r.P.RemoveRange(from + 1, r.P.Count - from - 1); r.L.RemoveRange(from + 1, r.L.Count - from - 1);
-                float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; foreach (var p in r.P) { x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z); } r.Box = Rect.MinMaxRect(x0, z0, x1, z1); r.Next = n; n.Prev = r; return n;
-            }
             int a = Canyon.P.FindLastIndex(p => p.z <= 386), b = Sunset.P.FindIndex(p => p.x >= -1121.5f && p.z > 300); var c = Canyon.P[a]; var d = Sunset.P[b];
             canyonOn = () => Close(Rest(Canyon, "Entrada Dr", a, c, new Vector3(-850.6f, 18, 404), new Vector3(-853, 18, 426), new Vector3(-861, 18.6f, 450), new Vector3(-880, 22, 482), new Vector3(-896, 25, 516), new Vector3(-900, 26, 548), new Vector3(-899, 27, 592), new Vector3(-905, 29, 640), new Vector3(-922, 31, 690), new Vector3(-952, 32, 735), new Vector3(-990, 32, 757), new Vector3(-1037, 31, 764)));
             sunsetOn = () => Close(Rest(Sunset, "Sunset Blvd", b, d, new Vector3(-1096, 36, 341), new Vector3(-1066, 36, 352), new Vector3(-1042, 36, 380), new Vector3(-1040, 36, 424), new Vector3(-1060, 35, 474), new Vector3(-1058, 34, 528), new Vector3(-1028, 33, 576), new Vector3(-1008, 33, 630), new Vector3(-1012, 32, 690), new Vector3(-1036, 31, 750), new Vector3(-1036, 30, 806), new Vector3(-1006, 27, 860), new Vector3(-1000, 24, 912), new Vector3(-1026, 21, 962), new Vector3(-1049, 18.4f, 1000), new Vector3(-1050, 18, LaZ0)));
@@ -38,6 +40,7 @@ namespace PocketPet
             fits.Add(new Fit(new[] { Entrada, SunsetOn }, Rect.MinMaxRect(-1290, 384, -740, 1034), (x, z) => Mathf.Min(-756 - x, 1024 - z, z - 388, z - 404 + Mathf.Max(0, x + 1110) * 1.5f)));
             // Along the edge of the town's bluff, from Ocean Avenue past the ends of its streets.
             Adelaide = Lay("Adelaide Dr", 4.2f, 1.7f, 2, false, new Vector3(-800, 13.6f, 66), new Vector3(-800, 14.4f, 80), new Vector3(-800, 17, 108), new Vector3(-800, TownY, 130), new Vector3(-800, TownY, 180), new Vector3(-800, TownY, 300), new Vector3(-800, TownY, 375)); Adelaide.Onto = new[] { Ocean }; Adelaide.Verge = true;
+            PlanTopanga();
         }
 
         /// The bank lies under the stairs, not over them.
@@ -95,7 +98,7 @@ namespace PocketPet
             var k = new Kit { Chart = true }; var p = West.LongStairs; var fly = FlightSteps(k, p, West.LongHalf, 1); while (fly.MoveNext()) yield return null; var slabs = Sf("slabs", "#CFC6B4"); var steel = Pt("#4A5257", 0.5f); float G(float x) => West.Ground(x, 294) + 0.05f;
             for (float x = p[p.Length - 1].x + 0.4f; x > -853.4f; x -= 1.5f) { float b = Mathf.Max(x - 1.5f, -853.6f); k.Quad(slabs, V(b, G(b), 292.9f), V(b, G(b), 295.1f), V(x, G(x), 295.1f), V(x, G(x), 292.9f), V2(b, 0), V2(b, 1), V2(x, 1), V2(x, 0)); }
             // Two posts at the top, so that nobody drives down them.
-            foreach (int e in new[] { -1, 1 }) { k.Cyl(steel, V(-805.9f, West.TownY, 294 + e * 0.55f), 0.08f, 0.95f, 10); SolidRound(V2(-805.9f, 294 + e * 0.55f), 0.1f, 0.1f); foreach (float y in new[] { 0f, 2.2f }) { } }
+            foreach (int e in new[] { -1, 1 }) { k.Cyl(steel, V(-805.9f, West.TownY, 294 + e * 0.75f), 0.08f, 0.95f, 10); SolidRound(V2(-805.9f, 294 + e * 0.75f), 0.1f, 0.1f); foreach (float y in new[] { 0f, 2.2f }) { } }
             foreach (int e in new[] { -1, 1 }) k.Box(Pt("#F1EDE2", 0.3f), V(-806.6f, West.TownY + 1.4f, 294 + e * 1.34f), V(0.14f, 2.9f, 0.14f)); k.Box(Sf("timber", "#6E5A45"), V(-806.6f, West.TownY + 2.66f, 294), V(0.1f, 0.5f, 2.9f), 0, 0.5f, true, true); Sign(V(-806.53f, West.TownY + 2.66f, 294), 90, "SANTA MONICA STAIRS", "#1F5FA8", 2.7f, 0.42f, root); Sign(V(-806.67f, West.TownY + 2.66f, 294), 270, "ADELAIDE DRIVE", "#1F5FA8", 2.7f, 0.42f, root);
             foreach (float x in new[] { -829f, -846 }) GlobeLamp(k, V(x, G(x) - 0.05f, 296), 3.4f); var steps = k.BuildSteps(root, "Long stairs", true, true); while (steps.MoveNext()) yield return null;
         }

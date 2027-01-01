@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// Mulholland Drive, the canyon roads under it, Santa Monica Canyon and Sunset: tour "westhills", pictures 3720-3759; "westhillroads" drives them.
+    /// Mulholland Drive, the canyon roads under it, Santa Monica Canyon and Sunset: tour "westhills", pictures 3720-3762; "westhillroads" drives them.
     public partial class Life
     {
         static (string, float, bool, Vector3, Vector3, float)[] HillViews()
@@ -29,16 +29,17 @@ namespace PocketPet
                 Ride("3737-laurel-from-sunset", West.Laurel, -1104, 1940), Ride("3738-laurel-bend", West.Laurel, -1240, 1895), Ride("3739-coldwater", West.Coldwater, -1215, 1655), Ride("3740-beverly-glen", West.Glen, -1230, 1332), Ride("3741-laurel-down-to-the-valley", West.Laurel, -1520, 1752),
                 Ride("3742-entrada-start", West.Entrada, -850, 392), Foot("3743-canyon-school", -848, 412, -815, 4, 428), Ride("3744-rustic-canyon", West.Entrada, -896, 510), Foot("3745-rustic-park", -890, 560, -840, 3, 530), Foot("3746-rustic-pool", -884, 536, -850, 1, 545),
                 Ride("3747-entrada-homes", West.Entrada, -905, 640), Ride("3748-sunset-from-the-palisades", West.SunsetOn, -1100, 341), Ride("3749-sunset-bend", West.SunsetOn, -1060, 474), Foot("3750-polo-field", -1018, 640, -1090, 3, 645), Ride("3751-sunset-to-los-angeles", West.SunsetOn, -1006, 860), Ride("3752-sunset-back", West.SunsetOn, -1045, 985, true),
+                Ride("3757-topanga-up-from-the-beach", West.TopangaOn, -2340, 145), Ride("3758-topanga-top", West.TopangaOn, -2300, 385), Ride("3759-topanga-homes", West.TopangaOn, -2385, 515), Ride("3760-topanga-down-to-the-valley", West.TopangaOn, -2280, 612), Foot("3761-topanga-overlook", -2424, 459, -2700, 20, 300), Up("3762-topanga-from-above", -2190, 130, 420, -2370, 50, 420),
                 Foot("3753-long-stairs-top", -801.5f, 297, -822, -5, 293.5f), Up("3754-long-stairs-bottom", -829, -5.8f, 294, -806, -1, 294), Foot("3755-adelaide", -797, 240, -802, 1.5f, 300), Up("3756-canyon-from-above", -770, 60, 330, -900, 5, 560)
             };
         }
 
-        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide;
+        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn;
 
         IEnumerator HillRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {
             var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
-            var top = West.LongStairs[0]; var at = West.W(top); Abroad.Feet = top.y; You.Place(at, 0); Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds; WestRush(at, 200); Rig.Snap(); yield return snap("3760-start", 1);
+            var top = West.LongStairs[0]; var at = West.W(top); Abroad.Feet = top.y; You.Place(at, 0); Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds; WestRush(at, 200); Rig.Snap(); yield return snap("3770-start", 1);
             // The long stairs, down and up, in a person's steps, and nobody steps off their sides.
             foreach (bool down in new[] { true, false })
             {
@@ -46,7 +47,7 @@ namespace PocketPet
                 for (int i = 1; i < line.Count && stuck == ""; i++) { var to = West.W(line[i]); to.y = 0; for (int n = 0; n < 900; n++) { var d = to - me; if (d.magnitude < 0.12f) break; var next = me + d.normalized * 0.12f; if (!Town.Walkable(next) || !Abroad.StepsTo(me, next, Abroad.Feet)) { var s = West.S(me.x, me.z); stuck = $" stuck at {s.x:0.0},{s.y:0.0}, feet {Abroad.Feet:0.0}"; break; } me = next; Abroad.Feet = Abroad.Level(me.x, me.z, Abroad.Feet); } }
                 note($"{(stuck == "" && Mathf.Abs(Abroad.Feet - line[line.Count - 1].y) < 0.3f ? "PASS" : "FAIL")}  long stairs {(down ? "down" : "up")}{stuck}, feet end at {Abroad.Feet:0.0}");
             }
-            WestLanes(land, note, r => HillRoad(r)); yield return snap("3761-lanes-checked", 1);
+            WestLanes(land, note, r => HillRoad(r)); yield return snap("3771-lanes-checked", 1);
             Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; yield return WestDrives(snap, note, HillRoad); note(WestWhole());
         }
     }

@@ -94,7 +94,7 @@ namespace PocketPet
                 // Its garden is made of small things: they're there well before you could make them out.
                 Vector3 c = h.At + turn * V(-11.5f, 0, -2); p = Put((h.City ? "LA garden " : "Garden ") + n++, Mathf.Min(c.x, b.x), Mathf.Min(c.z, b.z), Mathf.Max(c.x, b.x), Mathf.Max(c.z, b.z), 260, h.At.y, t => t.WestHillHomeSteps(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn;
             }
-            foreach (var r in new[] { West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Ocean, West.Incline, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Pass, West.Newhall, West.Cahuenga, West.SunlandRoad, West.VerdugoRoad, West.Mulholland, West.Laurel, West.Coldwater, West.Glen, West.SunsetOn, West.Entrada, West.Adelaide })
+            foreach (var r in new[] { West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Ocean, West.Incline, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Pass, West.Newhall, West.Cahuenga, West.SunlandRoad, West.VerdugoRoad, West.Mulholland, West.Laurel, West.Coldwater, West.Glen, West.SunsetOn, West.Entrada, West.Adelaide, West.TopangaOn })
                 for (float s = r == West.Ocean ? 850 : 0; s < Mathf.Min(r.Len, r.Stop) - 1; s += 100) { float a = s, b = Mathf.Min(s + 100, Mathf.Min(r.Len, r.Stop)); var road = r; var m = r.At((a + b) / 2, out _); Put("Roadside " + n++, m.x - 54, m.z - 54, m.x + 54, m.z + 54, 380, 0, t => t.WestRoadsideSteps(road, a, b)).Hi = 1e5f; }
             Put("Palisades corner park", -1096, 55, -1035, 118, 380, 0, t => t.WestCornerParkSteps()).Hi = 1e5f;
             for (int i = 0; i < 55; i++) for (int j = 0; j < 4; j++) { float x1 = -780 - i * 100, x0 = x1 - 100, z0 = West.C(x0 + 50) + 60 + j * 100; int seed = i * 4 + j; Put("Hillside " + seed, x0, z0, x1, z0 + 100, 420, 0, t => t.WestHillSteps(x0, z0, seed)).Hi = 1e5f; }
@@ -222,12 +222,13 @@ namespace PocketPet
             Vector3 P(float s, float lat, out Vector3 right) { var p = r.At(Mathf.Clamp(s, 0, r.Len - 0.01f), out var d); d.y = 0; d.Normalize(); right = V(d.z, 0, -d.x); return p + right * lat; }
             bool Clear(Vector3 q, float pad) { foreach (var o in West.Roads) if (o != r && o != r.Prev && o != r.Next && o.Near(q.x, q.z, o.Half + o.Walk + pad) && o.Off(q.x, q.z, out _, out _) < o.Half + o.Walk + pad) return false; return true; }
             bool Garden(Vector3 q, float pad) { foreach (var h in West.Homes) { var l = Quaternion.Euler(0, -h.Turn, 0) * (q - h.At); if (Mathf.Abs(l.x) < 11.2f + pad && l.z > -27 && l.z < h.Gap + 0.3f) return true; } return false; }
-            // Wooden poles with their wires, on the left going up.
+            // Wooden poles with their wires, on the left going up; never right before the stairs.
+            Vector3 Foot(float s, out Vector3 right) { var p = P(s, -H + 0.35f, out right); return West.AtLongStairs(p.x, p.z, 2.5f) ? P(s + 6, -H + 0.35f, out right) : p; }
             if (r != West.Incline && r != West.Ocean)
                 for (float s = Mathf.Ceil(s0 / 32) * 32 + 6; s < s1; s += 32)
                 {
-                    if (Pace.Long) yield return null; var a = P(s, -H + 0.35f, out var ra); if (!Clear(a, 0.5f)) continue; k.Tube(wood, a - Vector3.up * 0.4f, a + Vector3.up * 9.6f, 0.15f, 9, true, 0.1f); foreach (float y in new[] { 8.3f, 9.1f }) k.Tube(wood, a + ra * 1.1f + Vector3.up * y, a - ra * 1.1f + Vector3.up * y, 0.06f, 6); if (((int)s / 32) % 3 == 1) k.Cyl(steel, a + ra * 0.38f + Vector3.up * 6.6f, 0.24f, 0.9f, 12);
-                    var b = P(s + 32, -H + 0.35f, out var rb); if (s + 32 > Mathf.Min(r.Len, r.Stop) || !Clear(b, 0.5f)) continue;
+                    if (Pace.Long) yield return null; var a = Foot(s, out var ra); if (!Clear(a, 0.5f)) continue; k.Tube(wood, a - Vector3.up * 0.4f, a + Vector3.up * 9.6f, 0.15f, 9, true, 0.1f); foreach (float y in new[] { 8.3f, 9.1f }) k.Tube(wood, a + ra * 1.1f + Vector3.up * y, a - ra * 1.1f + Vector3.up * y, 0.06f, 6); if (((int)s / 32) % 3 == 1) k.Cyl(steel, a + ra * 0.38f + Vector3.up * 6.6f, 0.24f, 0.9f, 12);
+                    var b = Foot(s + 32, out var rb); if (s + 32 > Mathf.Min(r.Len, r.Stop) || !Clear(b, 0.5f)) continue;
                     foreach (var (o, y) in new[] { (-1f, 9.2f), (0f, 9.2f), (1f, 9.2f), (0.9f, 8.4f) }) { Vector3 u = a + ra * o + Vector3.up * y, v = b + rb * o + Vector3.up * y, was = u; for (int i = 1; i <= 5; i++) { float t = i / 5f; var q = Vector3.Lerp(u, v, t) - Vector3.up * 4 * 0.55f * t * (1 - t); k.Tube(wire, was, q, 0.014f, 3, false); was = q; } }
                 }
             yield return null;
@@ -244,7 +245,10 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
                 for (float s = s0; s < s1 - 0.5f; s += 2)
                 {
-                    if (Pace.Long) yield return null; if (!Rail(s, e) || !Rail(Mathf.Min(s + 2, s1), e)) continue; var a = P(s, e * (H + 0.9f), out var ra); var b = P(Mathf.Min(s + 2, s1), e * (H + 0.9f), out _); var up = Vector3.up; k.Block(wood, a - up * 0.4f, V(0.16f, 1.12f, 0.16f)); var f = ra * -e * 0.1f;
+                    if (Pace.Long) yield return null; if (!Rail(s, e) || !Rail(Mathf.Min(s + 2, s1), e)) continue; var a = P(s, e * (H + 0.9f), out var ra); var b = P(Mathf.Min(s + 2, s1), e * (H + 0.9f), out _); var up = Vector3.up;
+                    // Open where the long stairs go down.
+                    if (West.AtLongStairs(a.x, a.z, 0.15f) && West.AtLongStairs(b.x, b.z, 0.15f)) continue; const float G0 = 294 - West.LongHalf - 0.15f, G1 = 294 + West.LongHalf + 0.15f; if (a.x < -800 && a.x > -856 && a.z < G1 && b.z > G0) { if (a.z < G0) b = Vector3.Lerp(a, b, (G0 - a.z) / (b.z - a.z)); else a = Vector3.Lerp(a, b, (G1 - a.z) / (b.z - a.z)); if ((b - a).magnitude < 0.2f) continue; }
+                    k.Block(wood, a - up * 0.4f, V(0.16f, 1.12f, 0.16f)); var f = ra * -e * 0.1f;
                     foreach (var (y0, y1, o0, o1) in new[] { (0.42f, 0.5f, 0f, 0.06f), (0.5f, 0.56f, 0.06f, 0.02f), (0.56f, 0.64f, 0.02f, 0.06f), (0.64f, 0.72f, 0.06f, 0f) })
                     {
                         Vector3 f0 = f + ra * -e * o0, f1 = f + ra * -e * o1; k.Quad(steel, a + f0 + up * y0, b + f0 + up * y0, b + f1 + up * y1, a + f1 + up * y1, Vector2.zero, Vector2.right, Vector2.one, Vector2.up); k.Quad(steel, a + f1 + up * y1, b + f1 + up * y1, b + f0 + up * y0, a + f0 + up * y0, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
