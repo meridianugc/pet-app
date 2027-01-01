@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 707434464
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 405024896
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,85 +26,175 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.108 seconds
+52-- Loaded All Assemblies, in  0.083 seconds
 53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
-70:[PocketPet] Catalog has 814 models.
-71-SPOILT PIECE in Lumen Labs (Town), Chart 0.15: point 608 of 14208 is (NaN, NaN, NaN), the last good one (1171.89, 43.76, 166.90), paint (0.79, 0.20)
-72-SPOILT PIECE in Maple Trust Bank (Town), Chart 0.15: point 800 of 3328 is (NaN, NaN, NaN), the last good one (1260.08, 2.24, 160.78), paint (0.77, 0.20)
-73:[PocketPet] Northfield: 301 groves
-74-[nests] bay_fin on roof (x:1337.50, y:163.50, width:40.00, height:21.00) top 11.0 at (1357.50, 11.00, 164.90) yaw 180
-75-[nests] bay_old on roof (x:994.83, y:18.50, width:11.33, height:13.00) top 18.7 at (1000.50, 18.70, 30.10) yaw 0
-76-[nests] palm_strip on roof (x:685.75, y:-632.10, width:28.25, height:18.00) top 9.7 at (712.60, 9.65, -623.10) yaw 90
-77-[nests] palm_surf on roof (x:249.00, y:-632.30, width:10.40, height:11.00) top 7.1 at (254.20, 7.10, -630.90) yaw 180
-78-[nests] pine_main on roof (x:-1432.30, y:309.50, width:17.80, height:13.70) top 7.3 at (-1430.90, 7.30, 316.35) yaw 270
-79-[nests] flats on roof (x:181.20, y:-129.20, width:9.60, height:9.00) top 7.4 at (186.00, 7.40, -121.60) yaw 0
+70:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+71-Parameter name: index
+72-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+73-  at PocketPet.Kit.Speck (System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] t, System.Int32 i) [0x00008] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+74-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x00037] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+75-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+76-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
 --
-81:[PocketPet] Groves on open land: 303
-82:[PocketPet] Street paint: 17079 pieces into 722
-83:[PocketPet] Sorted by size: 21089 and 3823
-84:[PocketPet] Spare mesh copies freed: 195 meshes, 0 MB
-85:[PocketPet] Town shapes: 11683 shapes, 569 MB, can come and go; 1329k of 1922k kit triangles are fine; file 582 MB, 18863 written so far. Staying put, used for copies 12 MB, off: Elevator cab 1 MB, off: Winter Festival 0 MB, off: Elevator door 0 MB, off: Jet plate 0 MB, off: Halcyon shutter 0 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
-86:[PocketPet] 11:52:29 0 fps of 60, 0% uneven, slowest 0 ms, 2.14 GB used, 0.00 GB left (engine 482 of 639 MB, scripts 229 of 291 MB, graphics 0 MB, town shapes 569 of 569 MB), cool, look 0, home on foot (5, 0, 2)
-87-  processor, ms a frame (longest): physics 16.4 (16) | in scripts: ControlsTick 491.9 (492), MovesTick 397.7 (398), HustleTick 299.5 (299), near and far town 214.6 (215), main street rooms 118.5 (116), shop fronts 92.8 (93), CombatTick 79.8 (80), AirportTick 68.1 (68), DayLight 62.7 (63), FlyTick 52.5 (52), HomeLotTick 36.9 (37), what's in view 34.1 (34)
-88:[PocketPet] LAUNCH 49.5 s: 7.8 s before the game's code ran (engine 4.5), 41.7 s building the world, script memory cleaned 188 times. Shared jobs: filling kits (with packing) 17.2 s (4256), packing 3.6 s (26201), mountain cuts 0.7 s (1), saving shapes 0.6 s (26201), to the graphics chip 0.1 s (26201), waiting for the file 0.0 s (18863), waiting for mountain heights 0.0 s (1), waiting for mountain paint 0.0 s (1), waiting for groves 0.0 s (1). Slowest steps: CleanUpWorld 3.15 (cleaned 10), PalmShores 2.94 (cleaned 16), WorldEdge 2.84, SilverBay 2.63 (cleaned 8), StreetLife 2.38, PineTown 2.18 (cleaned 6), rest 1.86, SetUpCars 1.64, BeltwayDressing 1.53, MountainGround 1.29 (cleaned 5), road plan 1.29 (cleaned 16), FarPlaces 1.18 (cleaned 5), home, people and screens 1.12 (cleaned 43), street things 1.02 (cleaned 21)
-89:[PocketPet] Launch steps: your save 13, home, people and screens 1124 (43), SetUpMochi 1, SetUpShower 7, SetUpOutside 0, SetUpPhone 1, road plan 1287 (16), PlanOverpasses 4, PlanI10 7, PlanI35 16, PlanDiagonals 42, PlanBeltway 27 (2), PlanI10West 6, I10WestBeltCuts 1, PlanUS287 4, PlanCargo 1, mountains begun 5, first road 7, roads 587 (2), Houses 361 (4), Shops 866 (9), Park 22, GasStation 1, Dealer 5, Willow 202 (2), Highway 9, Flats 198 (1), LoopHighway 82, City 897 (3), Skyline 775 (2), Overpasses 175 (5), boards and billboards 36, StackDressing 9, WorldEdge 2843 (1), HighwayExtras 0, DuneLand 32, CottageLand 51, SilverBay 2628 (8), I10Dressing 272, I35Dressing 149, DiagonalDressing 501, BeltwayDressing 1531 (2), I-10 West road 130, I-10 West piers 707, I-10 West tunnel 13, I10WestDressing 21, US287Dressing 58, PalmShores 2939 (16), Pinecrest heights 1, MountainGround 1293 (5), mountain roads 126 (1), SnowShed 11, Lookouts 17, PassSigns 22, CrystalLake 178, PineTown 2180 (6), PinecrestMountain 310, PinecrestBiz 249 (1), Forest 313 (6), Pinecrest 0, Airport 773 (2), Northfield 393 (1), DragStrip 190 (1), Legends 34, IronHorse 127, DriftPark 144 (1), F1Circuit 448, EastgateField 113, FarPlaces 1176 (5), HomeDriveways 16, Lamps 1, street things 1019 (21), street names 14, StreetLife 2377 (1), HomeLots 1, HideBehind 7, town, the rest 1, traffic 55, driving screen 206 (1), your car 42, SetUpTown 78, SetUpWork 226, SetUpHustles 197 (1), SetUpPeople 221 (1), SetUpCapybaras 61 (1), SetUpCars 1641, SetUpGigs 180 (1), SetUpRooms 0, SetUpEstate 0, SetUpMap 3, SetUpCombat 418 (1), SetUpMoves 10, SetUpControls 12, SetUpWillow 2, SetUpGarage 102, SetUpGunRoom 113, SetUpSuperCar 15, RestoreOldCars 0, RefreshFleet 2, SetUpLiftRide 8, SetUpStreetSales 1, SetUpFlats 18, SetUpPolice 12, SetUpClub 21, SetUpLounge 1, SetUpCeo 16, SetUpDunes 28, SetUpPalm 64, SetUpPalmLife 53, SetUpPinecrest 35, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 228, SetUpSniper 318, SetUpCooking 2, SetUpAirport 47, SetUpPhoneApps 0, SetUpStrip 40, SetUpSlide 7, SetUpCircuit 0, SetUpGarages 1, SetUpBasements 2, SetUpLegends 0, SetUpAutoWorld 2, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 30, SetUpFun 10, SetUpAuto 63 (1), SetUpField 96, SetUpMotoShop 1, SetUpScores 0, SetUpCrowd 32, SetUpStory 2, SetUpHigh 1, CleanUpWorld 3151 (10), Wild 21, Bundle 320 (1), Sort 148, MeshDiet 130, ShapeShelf.Open 120 (1), rest 1863 (2), first pictures 1004. Script memory asked for: box object 1492 KB in 29383, box shape 9308 KB in 29383, box surface 1224 KB in 29384, sheet 1100 KB in 1416, road 2360 KB in 141, crossing 3396 KB in 352
-90-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-91-Unloading 4552 unused Assets to reduce memory usage. Loaded Objects now: 322333.
-92-Total: 193.605697 ms (FindLiveObjects: 30.427935 ms CreateObjectMapping: 3.782059 ms MarkObjects: 148.619028 ms  DeleteObjects: 10.776124 ms)
-93-
-94:[PocketPet] cleaning all script memory once: 42 ms, 117 MB held
-95:[PocketPet] DRAWN Together (1 looks a dot), checked in 11125 ms: Together matches (1.2 of 255, 0.3% of dots far off), up in one step DIFFERS (21.9 of 255, spots 5.4, 16.1% of dots far off)
-96:[PocketPet] Gun probe: works
-97:[PocketPet] 11:52:53 0 fps of 60, 0% uneven, slowest 0 ms, 2.37 GB used, 0.00 GB left (engine 485 of 643 MB, scripts 120 of 291 MB, graphics 0 MB, town shapes 566 of 569 MB), cool, look 0, home on foot (3, 0, 2)
-98-  processor, ms a frame (longest): drawing 3831.4 (10528), coroutines 3737.8 (11204), updates 642.1 (1736), loading 64.6 (194), late updates 29.8 (81), screen layout 6.7 (10), screen shapes 2.4 (4), physics 1.7 (4), movers 0.6 (1) | in scripts: HustleTick 25.3 (54), SlideTick 18.7 (55), your car 11.2 (10), gas stations 8.9 (18), switching town parts 6.6 (18), ShapeShelf 5.1 (13), shop fronts 4.8 (8), DayLight 3.9 (9), main street rooms 3.6 (8), CombatTick 3.4 (9), traffic 2.8 (6), camera 2.3 (7)
-99:[PocketPet] World built, holding 2.37 GB (engine 485 of 643 MB, scripts 120 of 291 MB, graphics 0 MB, town shapes 566 of 569 MB)
-100:[PocketPet] 11:53:08 1 fps of 60, 0% uneven, slowest 908 ms, game 861 ms, draw calls 1120 ms, graphics chip 0 ms, 2.36 GB used, 0.00 GB left (engine 484 of 643 MB, scripts 121 of 291 MB, graphics 0 MB, town shapes 525 of 569 MB), cool, look 1, home on foot (3, 0, 2)
-101-  processor, ms a frame (longest): drawing 886.9 (1864), updates 11.6 (14), screen shapes 3.9 (5), physics 3.4 (7), screen layout 1.9 (3), late updates 1.3 (2), movers 0.8 (2), animation end 0.1 (0), animation 0.1 (0) | in scripts: your car 8.1 (1), traffic 1.9 (4), ShapeShelf 0.8 (1), people 0.3 (0), street lights 0.2 (1), people late 0.1 (0), capybaras 0.1 (0)
-102:[PocketPet] 11:53:23 1 fps of 60, 0% uneven, slowest 882 ms, game 79 ms, draw calls 490 ms, graphics chip 0 ms, 2.35 GB used, 0.00 GB left (engine 483 of 646 MB, scripts 121 of 291 MB, graphics 0 MB, town shapes 485 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-103-  processor, ms a frame (longest): drawing 769.4 (854), updates 11.5 (18), screen shapes 4.6 (8), physics 3.6 (7), screen layout 2.1 (3), late updates 1.3 (2), movers 0.8 (1), coroutines 0.2 (3), animation end 0.2 (0) | in scripts: your car 8.2 (2), traffic 1.4 (3), ShapeShelf 0.8 (1), people 0.3 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0)
-104:[PocketPet] 11:53:38 1 fps of 60, 0% uneven, slowest 877 ms, game 80 ms, draw calls 488 ms, graphics chip 0 ms, 2.31 GB used, 0.00 GB left (engine 482 of 646 MB, scripts 121 of 291 MB, graphics 0 MB, town shapes 448 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-105-  processor, ms a frame (longest): drawing 780.6 (852), updates 11.5 (15), screen shapes 4.2 (5), physics 3.2 (8), screen layout 2.1 (3), late updates 1.3 (2), movers 0.8 (2), animation end 0.2 (0), coroutines 0.2 (3) | in scripts: your car 8.4 (2), traffic 1.5 (4), ShapeShelf 0.8 (1), people 0.3 (0), people late 0.1 (0), street lights 0.1 (0), capybaras 0.1 (0)
-106:[PocketPet] 11:53:54 1 fps of 60, 0% uneven, slowest 903 ms, game 81 ms, draw calls 494 ms, graphics chip 0 ms, 2.25 GB used, 0.00 GB left (engine 480 of 646 MB, scripts 121 of 291 MB, graphics 0 MB, town shapes 422 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-107-  processor, ms a frame (longest): drawing 778.7 (880), updates 11.7 (19), screen shapes 4.8 (7), screen layout 2.1 (3), physics 1.7 (5), late updates 1.3 (2), movers 1.0 (4), animation end 0.2 (0), coroutines 0.1 (2) | in scripts: your car 7.9 (2), traffic 1.7 (4), ShapeShelf 0.8 (1), people 0.3 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0)
-108:[PocketPet] 11:54:09 1 fps of 60, 0% uneven, slowest 872 ms, game 81 ms, draw calls 494 ms, graphics chip 0 ms, 2.24 GB used, 0.00 GB left (engine 480 of 646 MB, scripts 121 of 291 MB, graphics 0 MB, town shapes 401 of 569 MB), cool, look 2, home on foot (3, 0, 2)
-109-  processor, ms a frame (longest): drawing 778.1 (848), updates 11.3 (15), screen shapes 4.8 (8), physics 3.2 (6), screen layout 2.3 (4), late updates 1.2 (2), movers 0.7 (1), coroutines 0.2 (3), animation end 0.2 (0) | in scripts: your car 8.1 (3), traffic 1.5 (5), ShapeShelf 0.7 (1), people 0.3 (1), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0)
-110:[PocketPet] 11:54:25 1 fps of 60, 0% uneven, slowest 798 ms, game 658 ms, draw calls 825 ms, graphics chip 0 ms, 2.44 GB used, 0.00 GB left (engine 491 of 685 MB, scripts 140 of 255 MB, graphics 0 MB, town shapes 388 of 569 MB), cool, look 2, home on foot (20, 0, -56)
-111-  processor, ms a frame (longest): drawing 685.8 (1791), updates 529.6 (4275), coroutines 129.7 (1265), physics 6.5 (57), screen layout 3.3 (6), late updates 2.8 (16), screen shapes 2.3 (5), movers 0.8 (1), animation end 0.2 (0) | in scripts: ControlsTick 292.3 (2894), DayLight 94.0 (902), MovesTick 72.1 (704), HustleTick 58.7 (459), near and far town 43.3 (431), main street rooms 40.5 (340), shop fronts 12.0 (90), your car 6.4 (1), gas stations 3.9 (6), SlideTick 2.0 (16), ShapeShelf 2.0 (14), DoorsTick 1.2 (3)
-112:[PocketPet] 11:54:40 1 fps of 60, 0% uneven, slowest 0 ms, game 92 ms, draw calls 1253 ms, graphics chip 0 ms, 2.40 GB used, 0.00 GB left (engine 491 of 685 MB, scripts 143 of 255 MB, graphics 0 MB, town shapes 372 of 569 MB), cool, look 2, home on foot (20, 0, -56)
-113-  processor, ms a frame (longest): drawing 996.1 (1704), coroutines 326.6 (1235), updates 29.6 (43), screen layout 2.0 (2), screen shapes 1.9 (2), late updates 1.6 (2), physics 0.8 (2), movers 0.6 (1), animation end 0.2 (0) | in scripts: HustleTick 10.2 (17), your car 7.2 (1), DayLight 3.8 (10), shop fronts 3.6 (4), main street rooms 3.0 (6), MovesTick 2.3 (12), gas stations 1.8 (5), sidewalks 1.2 (2), DoorsTick 1.2 (4), traffic 1.1 (1), ShapeShelf 0.6 (1), camera 0.5 (1)
-114-[Voice] M2: Big Reggie on your dial. Turn it up, let the neighbors know.
-115:[PocketPet] 11:54:55 1 fps of 60, 0% uneven, slowest 73 ms, game 351 ms, draw calls 1105 ms, graphics chip 0 ms, 2.42 GB used, 0.00 GB left (engine 503 of 686 MB, scripts 131 of 252 MB, graphics 0 MB, town shapes 371 of 569 MB), cool, look 2, home driving (60, 0, -61)
-116-  processor, ms a frame (longest): drawing 670.1 (1477), coroutines 408.2 (2154), updates 194.2 (1278), screen layout 5.8 (30), late updates 3.4 (10), screen shapes 2.1 (3), movers 0.9 (3), physics 0.8 (3), animation end 0.2 (0) | in scripts: RadioTick 111.0 (1218), HustleTick 39.1 (312), gas stations 28.2 (298), your car 12.7 (19), WarmTick 12.5 (66), DayLight 7.2 (23), main street rooms 4.7 (19), shop fronts 4.4 (10), TownTick 2.4 (24), ShapeShelf 2.2 (10), traffic 1.4 (3), SlideTick 1.3 (11)
-117:[PocketPet] 11:55:11 1 fps of 60, 0% uneven, slowest 0 ms, game 66 ms, draw calls 1154 ms, graphics chip 0 ms, 2.34 GB used, 0.00 GB left (engine 501 of 686 MB, scripts 138 of 181 MB, graphics 0 MB, town shapes 362 of 569 MB), cool, look 2, home driving (60, 0, -61)
-118-  processor, ms a frame (longest): drawing 1009.8 (1307), coroutines 210.1 (1279), updates 39.2 (85), screen layout 2.3 (3), screen shapes 2.0 (3), late updates 1.3 (1), physics 0.6 (1), movers 0.6 (1), animation end 0.1 (0) | in scripts: HustleTick 10.3 (16), WarmTick 9.1 (51), your car 8.7 (3), DayLight 5.2 (11), main street rooms 4.5 (11), shop fronts 3.9 (5), sidewalks 1.3 (2), traffic 1.1 (1), ShapeShelf 0.6 (1), near and far town 0.3 (0), camera 0.3 (0), HomesTick 0.3 (1)
-119:[PocketPet] 27 town shapes late at (-1094.13, 2.70, -104.50), moved 0.0 m, view ends at 1100, lens 58, zoom 1.00, nearest 202 m inside
-120-[Voice] M2: Big Reggie on your dial. Turn it up, let the neighbors know.
-121:[PocketPet] 11:55:26 1 fps of 60, 0% uneven, slowest 866 ms, game 163 ms, draw calls 822 ms, graphics chip 0 ms, 2.36 GB used, 0.00 GB left (engine 498 of 702 MB, scripts 158 of 184 MB, graphics 0 MB, town shapes 397 of 569 MB), cool, look 2, home driving (-1100, 0, -105)
-122-  processor, ms a frame (longest): drawing 753.7 (1267), updates 71.9 (200), late updates 6.7 (48), screen layout 3.5 (8), screen shapes 2.2 (3), coroutines 2.1 (24), movers 0.9 (2), physics 0.6 (1), animation end 0.1 (0) | in scripts: AirportTick 16.0 (59), your car 13.7 (12), PlaceTick 13.7 (47), HustleTick 11.4 (84), FlyTick 7.6 (49), shop fronts 5.8 (82), ShapeShelf 5.4 (44), near and far town 5.3 (83), gas stations 3.5 (9), traffic 1.9 (5), PinecrestTick 1.6 (19), TownTick 1.5 (23)
-123:[PocketPet] 44 town shapes late at (-1094.13, 2.70, -104.50), moved 0.0 m, view ends at 1100, lens 58, zoom 1.00, nearest 200 m inside
-124:[PocketPet] 11:55:42 1 fps of 60, 0% uneven, slowest 969 ms, game 100 ms, draw calls 774 ms, graphics chip 0 ms, 2.37 GB used, 0.00 GB left (engine 500 of 702 MB, scripts 122 of 179 MB, graphics 0 MB, town shapes 390 of 569 MB), cool, look 2, home on foot (-35, 0, -63)
-125-  processor, ms a frame (longest): drawing 772.6 (1000), updates 37.3 (67), screen layout 2.8 (7), late updates 2.7 (12), screen shapes 2.0 (4), movers 0.8 (1), physics 0.6 (1), coroutines 0.6 (8), animation end 0.1 (0) | in scripts: your car 13.7 (11), HustleTick 7.0 (28), AirportTick 5.9 (25), shop fronts 2.8 (21), gas stations 2.5 (8), DayLight 2.2 (10), traffic 1.9 (5), ShapeShelf 1.6 (11), near and far town 1.5 (22), sidewalks 1.1 (2), MovesTick 0.8 (3), HomesTick 0.8 (6)
-126:[PocketPet] 11:55:57 1 fps of 60, 0% uneven, slowest 970 ms, game 101 ms, draw calls 806 ms, graphics chip 0 ms, 2.29 GB used, 0.00 GB left (engine 502 of 702 MB, scripts 131 of 181 MB, graphics 0 MB, town shapes 373 of 569 MB), cool, look 2, home on foot (22, 0, -63)
-127-  processor, ms a frame (longest): drawing 853.3 (1225), updates 35.3 (134), late updates 2.7 (14), screen layout 2.3 (4), screen shapes 2.1 (5), movers 0.8 (1), physics 0.6 (1), coroutines 0.3 (4), animation end 0.2 (0) | in scripts: HustleTick 11.6 (71), your car 9.1 (6), shop fronts 7.3 (60), WarmTick 4.4 (44), near and far town 4.0 (60), DayLight 3.1 (18), gas stations 2.4 (6), MovesTick 1.9 (10), ShapeShelf 1.5 (12), sidewalks 1.4 (5), traffic 1.2 (4), DoorsTick 0.9 (3)
-128:[PocketPet] 11:56:12 1 fps of 60, 0% uneven, slowest 0 ms, game 56 ms, draw calls 1092 ms, graphics chip 0 ms, 2.33 GB used, 0.00 GB left (engine 502 of 702 MB, scripts 127 of 181 MB, graphics 0 MB, town shapes 366 of 569 MB), cool, look 2, home on foot (22, 0, -63)
-129-  processor, ms a frame (longest): drawing 1116.5 (1223), updates 34.5 (45), screen layout 2.1 (2), screen shapes 1.8 (2), late updates 1.8 (2), movers 0.7 (1), physics 0.6 (1), animation end 0.2 (0), animation 0.1 (0) | in scripts: HustleTick 10.7 (14), your car 8.4 (3), gas stations 4.5 (6), shop fronts 4.3 (6), DayLight 4.1 (8), WarmTick 3.6 (11), MovesTick 2.0 (9), sidewalks 1.3 (2), traffic 1.1 (1), HomesTick 0.9 (9), DoorsTick 0.9 (4), ShapeShelf 0.7 (1)
-130:[PocketPet] 11:56:27 1 fps of 60, 0% uneven, slowest 78 ms, game 160 ms, draw calls 1053 ms, graphics chip 0 ms, 2.36 GB used, 0.00 GB left (engine 503 of 702 MB, scripts 136 of 178 MB, graphics 0 MB, town shapes 375 of 569 MB), cool, look 2, home on foot (78, 0, -63)
-131-  processor, ms a frame (longest): drawing 1104.4 (1288), updates 34.0 (70), late updates 3.8 (26), screen layout 2.4 (5), screen shapes 1.9 (2), physics 0.7 (2), movers 0.7 (1), coroutines 0.7 (4), animation end 0.2 (0) | in scripts: HustleTick 13.8 (51), your car 7.5 (2), shop fronts 6.8 (41), gas stations 4.6 (6), DayLight 4.2 (8), near and far town 3.8 (43), ShapeShelf 2.7 (24), MovesTick 2.1 (13), sidewalks 1.7 (6), ControlsTick 1.5 (18), DoorsTick 1.5 (5), traffic 1.0 (1)
-132:[PocketPet] 11:56:42 1 fps of 60, 0% uneven, slowest 889 ms, game 170 ms, draw calls 1009 ms, graphics chip 0 ms, 2.36 GB used, 0.00 GB left (engine 507 of 702 MB, scripts 120 of 178 MB, graphics 0 MB, town shapes 373 of 569 MB), cool, look 2, home on foot (58, 0, -113)
-133-  processor, ms a frame (longest): drawing 546.1 (1309), coroutines 239.5 (1145), updates 135.0 (1270), late updates 123.1 (840), screen layout 2.0 (3), screen shapes 1.9 (3), physics 0.6 (1), movers 0.5 (1), animation end 0.2 (0) | in scripts: gun shine 119.7 (839), MovesTick 97.3 (1241), HustleTick 15.5 (46), shop fronts 9.1 (40), your car 8.9 (3), WarmTick 6.7 (46), near and far town 6.0 (42), DayLight 4.4 (9), gas stations 4.2 (8), ShapeShelf 2.5 (13), HomesTick 1.6 (15), DoorsTick 1.3 (4)
-134:[PocketPet] 11:57:04 0 fps of 60, 0% uneven, slowest 980 ms, game 73 ms, draw calls 929 ms, graphics chip 0 ms, 2.41 GB used, 0.00 GB left (engine 535 of 702 MB, scripts 145 of 223 MB, graphics 0 MB, town shapes 1 of 569 MB), cool, look 2, west on foot (6557, 0, -14614)
-135-  processor, ms a frame (longest): coroutines 2169.5 (15169), drawing 726.4 (1093), late updates 155.4 (1023), updates 39.0 (107), screen layout 2.9 (5), screen shapes 2.2 (3), movers 1.3 (3), physics 0.9 (3), animation end 0.2 (0) | in scripts: gun shine 145.8 (1021), AirportTick 41.9 (293), ControlsTick 12.6 (83), HustleTick 9.2 (31), your car 8.9 (2), shop fronts 7.0 (28), near and far town 4.8 (29), WarmTick 3.8 (5), ShapeShelf 3.5 (13), DayLight 2.4 (6), CombatTick 2.1 (13), DoorsTick 1.6 (4)
-136:[PocketPet] 11:57:27 0 fps of 60, 0% uneven, slowest 811 ms, game 2854 ms, draw calls 1085 ms, graphics chip 0 ms, 2.37 GB used, 0.00 GB left (engine 575 of 766 MB, scripts 192 of 232 MB, graphics 0 MB, town shapes 1 of 569 MB), cool, look 2, west on foot (6714, 0, -14480)
-137-  processor, ms a frame (longest): coroutines 2431.2 (14545), drawing 811.1 (2055), updates 346.0 (755), late updates 27.1 (94), screen layout 5.6 (13), screen shapes 3.1 (7), movers 2.8 (11), physics 1.4 (5), animation end 0.2 (0) | in scripts: HustleTick 119.0 (509), MovesTick 118.5 (708), shop fronts 114.7 (508), near and far town 112.2 (508), ShapeShelf 19.1 (93), ControlsTick 15.5 (87), AirportTick 14.0 (28), FlyTick 9.6 (46), your car 8.9 (5), SniperTick 7.2 (16), WarmTick 5.4 (9), gas stations 1.9 (5)
-138-[nests] sm_canyon no roof yet: 204 roofs, size 0, height 0 (1000000000--1000000000 m), district 204 (Santa Monica, Santa Monica Place), near 0, street 0
-139:[PocketPet] 11:57:42 1 fps of 60, 0% uneven, slowest 999 ms, game 1017 ms, draw calls 916 ms, graphics chip 0 ms, 2.34 GB used, 0.00 GB left (engine 535 of 766 MB, scripts 148 of 237 MB, graphics 0 MB, town shapes 24 of 569 MB), cool, look 2, west on foot (6714, 0, -14480)
-140-  processor, ms a frame (longest): drawing 792.9 (1216), coroutines 128.7 (1085), updates 57.1 (224), late updates 7.3 (28), screen layout 2.7 (6), screen shapes 2.3 (5), movers 1.4 (4), physics 0.7 (2), animation 0.2 (0) | in scripts: HustleTick 12.7 (30), AirportTick 12.5 (18), your car 11.5 (5), shop fronts 7.0 (26), gas stations 4.2 (8), ShapeShelf 2.4 (4), MovesTick 1.7 (5), DayLight 1.7 (4), traffic 1.4 (4), sidewalks 1.2 (3), DoorsTick 0.9 (4), camera 0.8 (2)
-141-[Voice] M2: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
-142:[PocketPet] 11:58:12 0 fps of 60, 0% uneven, slowest 992 ms, game 216 ms, draw calls 738 ms, graphics chip 0 ms, 2.52 GB used, 0.00 GB left (engine 573 of 786 MB, scripts 144 of 238 MB, graphics 0 MB, town shapes 1 of 569 MB), cool, look 2, west driving (6564, 18, -14400)
-143-  processor, ms a frame (longest): coroutines 961.7 (14162), drawing 471.7 (954), updates 109.6 (1048), late updates 15.7 (112), screen layout 3.4 (10), screen shapes 2.6 (6), movers 1.2 (4), physics 0.8 (5), animation end 0.2 (0) | in scripts: MovesTick 53.9 (936), AirportTick 14.1 (39), SniperTick 13.6 (42), HustleTick 12.5 (39), your car 10.3 (8), shop fronts 10.2 (36), ShapeShelf 8.4 (110), near and far town 6.8 (37), TownTick 4.1 (72), FlyTick 2.5 (23), RadioTick 1.8 (21), DayLight 1.5 (4)
-144-[Voice] M2: Big Reggie on your dial. Turn it up, let the neighbors know.
-145:[PocketPet] 11:58:27 1 fps of 60, 0% uneven, slowest 694 ms, game 714 ms, draw calls 617 ms, graphics chip 0 ms, 2.41 GB used, 0.00 GB left (engine 536 of 786 MB, scripts 161 of 239 MB, graphics 0 MB, town shapes 15 of 569 MB), cool, look 2, west driving (6564, 18, -14400)
-146-  processor, ms a frame (longest): drawing 496.6 (613), coroutines 75.1 (587), updates 69.5 (251), late updates 4.0 (16), screen layout 2.8 (8), screen shapes 2.4 (6), movers 1.1 (4), physics 0.6 (1), animation end 0.2 (0) | in scripts: your car 16.2 (11), SniperTick 15.1 (21), AirportTick 14.1 (19), HustleTick 9.5 (24), shop fronts 5.9 (23), gas stations 2.1 (7), traffic 1.8 (4), ShapeShelf 1.7 (5), sidewalks 1.2 (2), DayLight 1.1 (3), WarmTick 0.6 (14), MovesTick 0.5 (2)
+80:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+81-Parameter name: index)
+82:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+83-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+84-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+85-  at PocketPet.KitLater.Next () [0x00022] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+86:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+87:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+88:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+89:UnityEngine.Logger:LogException(Exception, Object)
+90:UnityEngine.Debug:LogException(Exception)
+91-PocketPet.KitLater:Next()
+92-PocketPet.KitLater:Start(List`1, List`1, List`1)
+93-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+94-PocketPet.<BuildSteps>d__91:MoveNext()
+95-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+96-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+109:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+110-Parameter name: index
+111-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+112-  at PocketPet.Kit.Speck (System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] t, System.Int32 i) [0x00008] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+113-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x00037] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+114-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+115-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+--
+119:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+120-Parameter name: index)
+121:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+122-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+123-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+124-  at PocketPet.KitLater.Next () [0x00022] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+125:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+126:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+127:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+128:UnityEngine.Logger:LogException(Exception, Object)
+129:UnityEngine.Debug:LogException(Exception)
+130-PocketPet.KitLater:Next()
+131-PocketPet.KitLater:Start(List`1, List`1, List`1)
+132-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+133-PocketPet.<BuildSteps>d__91:MoveNext()
+134-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+135-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+148:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+149-Parameter name: index
+150-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+151-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+152-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+153-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+154-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+--
+157:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+158-Parameter name: index)
+159:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+160-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+161-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+162-  at PocketPet.KitLater.Next () [0x00022] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+163:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+164:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+165:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+166:UnityEngine.Logger:LogException(Exception, Object)
+167:UnityEngine.Debug:LogException(Exception)
+168-PocketPet.KitLater:Next()
+169-PocketPet.KitLater:Start(List`1, List`1, List`1)
+170-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+171-PocketPet.<BuildSteps>d__91:MoveNext()
+172-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+173-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+186:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+187-Parameter name: index
+188-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+189-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+190-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x00024] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+191-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+192-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+--
+195:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+196-Parameter name: index)
+197:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+198-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+199-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+200-  at PocketPet.KitLater.Next () [0x00022] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+201:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+202:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+203:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+204:UnityEngine.Logger:LogException(Exception, Object)
+205:UnityEngine.Debug:LogException(Exception)
+206-PocketPet.KitLater:Next()
+207-PocketPet.KitLater:Start(List`1, List`1, List`1)
+208-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+209-PocketPet.<BuildSteps>d__91:MoveNext()
+210-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+211-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+224:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+225-Parameter name: index
+226-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+227-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x000ff] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+228-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+229-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+230-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+--
+233:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+234-Parameter name: index)
+235:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+236-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+237-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+238-  at PocketPet.KitLater.Next () [0x00022] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+239:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+240:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+241:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+242:UnityEngine.Logger:LogException(Exception, Object)
+243:UnityEngine.Debug:LogException(Exception)
+244-PocketPet.KitLater:Next()
+245-PocketPet.KitLater:Start(List`1, List`1, List`1)
+246-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+247-PocketPet.<BuildSteps>d__91:MoveNext()
+248-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+249-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+262:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+263-Parameter name: index
+264-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+265-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x002a5] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+266-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+267-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+268-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+--
+271:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+272-Parameter name: index)
+273:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+274-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+275-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+276-  at PocketPet.KitLater.Next () [0x00022] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+277:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+278:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+279:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+280:UnityEngine.Logger:LogException(Exception, Object)
+281:UnityEngine.Debug:LogException(Exception)
+282-PocketPet.KitLater:Next()
+283-PocketPet.KitLater:Start(List`1, List`1, List`1)
+284-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+285-PocketPet.<BuildSteps>d__91:MoveNext()
+286-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+287-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+300:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+301-Parameter name: index
+302-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+303-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+304-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x00024] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+305-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+306-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <9dd862b3cb484f8fb9e7a544c932cdf9>:0 
+--
+309:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+310-Parameter name: index)
+311:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
