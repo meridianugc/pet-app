@@ -1,0 +1,49 @@
+berlin: AUTOHAUS MITTE, 15 of 15 cars out: 911 GT3 RS, Golf R, M3 Competition xDrive, RS 6 Avant, S 580, G 63, Taycan Turbo S, GT R, R8 V10 Performance, M3 E46 2004, Beetle 1967, 911 Turbo 930, 300 SL Gullwing, Sport quattro S1, i8 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Golf R PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought 911 GT3 RS PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+hamburg: AUTOHAUS HANSE, 13 of 13 cars out: S 580, G 63, GT R, Golf R, Taycan Turbo S, 911 GT3 RS, RS 6 Avant, Octavia 1.5 TSI, M3 Competition xDrive, Beetle 1967, 300 SL Gullwing, Model Y Long Range, 911 Turbo 930 PASS
+  on foot from the street to the desk and every car PASS
+  next one: G 63 PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought S 580 PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+munich: AUTOHAUS ISAR, 13 of 13 cars out: M3 Competition xDrive, M3 GTR, i8, M3 E46 2004, RS 6 Avant, Golf R, R8 V10 Performance, Sport quattro S1, 911 GT3 RS, S 580, Octavia 1.5 TSI, Beetle 1967, G 63 PASS
+  on foot from the street to the desk and every car PASS
+  next one: M3 E46 2004 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought M3 Competition xDrive PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+garmisch: AUTOHAUS ZUGSPITZE, 12 of 12 cars out: G 63, Sport quattro S1, RS 6 Avant, Golf R, Octavia 1.5 TSI, Defender 110 P400, M3 Competition xDrive, Beetle 1967, Taycan Turbo S, Duster 4x4, Jimny, V60 Polestar Engineered PASS
+  on foot from the street to the desk and every car PASS
+  next one: Sport quattro S1 PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought G 63 PASS at (0.00, 0.00, 4.40)
+  drove 10.5 m off the lot PASS
+zurich: LIMMAT AUTOMOBILE, 14 of 14 cars out: 911 GT3 RS, Taycan Turbo S, Octavia 1.5 TSI, Sport quattro S1, Golf R, RS 6 Avant, Continental GT Speed, S 580, G 63, Ghost, Model Y Long Range, M3 Competition xDrive, Urus Performante, V60 Polestar Engineered PASS
+  on foot from the street to the desk and every car PASS
+  next one: Taycan Turbo S PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought 911 GT3 RS PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+zermatt: MATTERHORN GARAGE, 12 of 12 cars out: Model Y Long Range, Jimny, Taycan Turbo S, Duster 4x4, Sport quattro S1, G 63, Octavia 1.5 TSI, Ioniq 5 N, Defender 110 P400, Model 3 Performance, John Cooper Works, V60 Polestar Engineered PASS
+  on foot from the street to the desk and every car PASS
+  next one: Jimny PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought Model Y Long Range PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+vienna: AUTOHAUS RINGSTRASSE, 13 of 13 cars out: 911 GT3 RS, G 63, Golf R, Octavia 1.5 TSI, 911 Turbo 930, RS 6 Avant, Taycan Turbo S, Sport quattro S1, M3 Competition xDrive, Beetle 1967, Duster 4x4, S 580, i8 PASS
+  on foot from the street to the desk and every car PASS
+  next one: G 63 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought 911 GT3 RS PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+salzburg: AUTOHAUS SALZACH, 13 of 13 cars out: 911 GT3 RS, G 63, Golf R, Octavia 1.5 TSI, 911 Turbo 930, RS 6 Avant, Taycan Turbo S, Sport quattro S1, M3 Competition xDrive, Beetle 1967, Duster 4x4, S 580, i8 PASS
+  on foot from the street to the desk and every car PASS
+  next one: G 63 PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought 911 GT3 RS PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+done
