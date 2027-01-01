@@ -21,7 +21,7 @@ namespace PocketPet
             for (float s = 4; s <= Long; s += 4) Line.Add(new Vector3(Mouth.x - s, West.TubeY(s), Mouth.z));
             deck = new Abroad.Deck { Name = "I-10 West", Half = Town.WestTubeHalf }; deck.P.AddRange(Line); deck.Close();
             float a = deck.S[22]; Mtn.AddCut("West tunnel", Line, 11.5f, a, a + Long + 60, Town.WestTubeHalf);
-            Town.ValleyClear.Add(Rect.MinMaxRect(-1352, -166, -1254, -92));
+            Town.ValleyClear.Add(Rect.MinMaxRect(-1352, -166, -1254, -92)); Town.ValleyClear.Add(Rect.MinMaxRect(-1306, -192, -1270, -162));      // and the clearing by it where a suit comes down
         }
 
         /// How far in from the mouth (below zero: still outside).

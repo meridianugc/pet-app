@@ -136,7 +136,7 @@ namespace PocketPet
                 else
                 {
                     if (!suitOn || suitFly.Locked || suitFly.Stagger > 0) { under = suitPinned = false; if (suit != null) suitLifts = false; Goal("warning", "Get back under it"); continue; }
-                    suitLifts = true; bool push = suitUpNow; p = Mathf.Max(0, p + dt * (push ? 0.075f : -0.03f)); suitFly.Add(dt * (push ? 0.022f : 0.004f)); suitFly.Throw(grip + Vector3.down * 2.25f, Vector3.zero); suitFly.Thrust = push ? 1 : 0.6f; suitYaw = Mathf.MoveTowardsAngle(suitYaw, Yaw(suitFly.Pos, edge), dt * 90); flyShake = Mathf.Max(flyShake, push ? 0.2f : 0.08f); GoalBar(p, Hud.Mint);
+                    suitLifts = true; bool push = suitUpNow; p = Mathf.Max(0, p + dt * (push ? 0.075f : -0.03f)); if (push) suitFly.Add(dt * 0.022f); else suitFly.Heat = Mathf.Max(0.1f, suitFly.Heat - dt * 0.07f); suitFly.Throw(grip + Vector3.down * 2.25f, Vector3.zero); suitFly.Thrust = push ? 1 : 0.6f; suitYaw = Mathf.MoveTowardsAngle(suitYaw, Yaw(suitFly.Pos, edge), dt * 90); flyShake = Mathf.Max(flyShake, push ? 0.2f : 0.08f); GoalBar(p, Hud.Mint);
                     // Once it's nearly level they start climbing out at the back.
                     if (p > 0.55f && off_ < 6 && Time.time > outAt) { outAt = Time.time + 0.7f; var a = Passerby(off_, edge - off * (7 + off_ * 1.1f) + Right(off) * (off_ % 2 - 0.5f) * 2, Yaw(edge, edge + off)); a.Play("run", true, true); a.Play("victory", true, true); off_++; if (off_ == 1) Aside(Me, "Out the back. One at a time. Walk."); }
                     if (p > 0.3f && p < 0.3f + dt * 0.08f) Aside(Ines, "The cell's at the edge. If it locks, you drop it. Breathe, then push.");

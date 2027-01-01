@@ -94,7 +94,7 @@ namespace PocketPet
         }
 
         /// Is this somewhere you can get out? On the ground, not on a roof or in the water.
-        bool SuitDoorOk() => !InMine && suitFly.Now == SuitFlight.Way.Stand && !suitOnDeck && !suitAfloat && suitFly.Speed < 1 && Town.World.Contains(new Vector2(suitFly.Pos.x, suitFly.Pos.z)) && Town.Walkable(suitFly.Pos);
+        bool SuitDoorOk() => !InMine && suitFly.Now == SuitFlight.Way.Stand && (!suitOnDeck || suitOnRoad) && !suitAfloat && suitFly.Speed < 1 && Town.World.Contains(new Vector2(suitFly.Pos.x, suitFly.Pos.z)) && Town.Walkable(suitFly.Pos);
 
         // ---------- What's under you and in the way ----------
 
@@ -104,14 +104,14 @@ namespace PocketPet
             if (InMine) { wet = false; if (OnHold(p, out float hold)) { deck = false; return hold; } float rock = mine.MineFloor(p), on = mine.TopUnder(p, p.y + 0.45f); if (InTruck(new Vector3(p.x, rock + 1, p.z)) != null && p.y > rock + 2) on = Mathf.Max(on, rock + 2.5f); deck = on > rock + 0.3f; return Mathf.Max(rock, on); }
             if (Lab.GroundY(p, out float low)) { wet = deck = false; return low; }
             float g = Town.World.Contains(new Vector2(p.x, p.z)) || Mtn.In(p.x, p.z) ? PocketPet.Town.GroundY(p.x, p.z, p.y + (suitFly.Aloft ? -0.3f : 0.4f)) : Beyond.H(p.x, p.z);
-            wet = suitWet && g < 0.5f; deck = false; if (wet) g = PocketPet.Town.OceanY;
+            wet = suitWet && g < 0.5f; deck = g > 1.5f && flyAir.Hit(new Vector3(p.x, g + 0.05f, p.z)); suitOnRoad = deck; if (wet) g = PocketPet.Town.OceanY;      // a road deck fills its block too
             if (suitDeck.Knows(p))
             {
                 float d = suitDeck.Floor(p); if (d <= g + 0.03f || d > p.y + 0.55f) return g;
-                deck = d > g + 0.45f; if (d > g + 0.3f) wet = false; return d;
+                if (d > g + 0.45f) { deck = true; suitOnRoad = false; } if (d > g + 0.3f) wet = false; return d;
             }
             // Too fast or too high for the picture: the tops of the 2 m blocks.
-            float top = flyAir.Top(p.x, p.z); if (top > g + 2 && top <= p.y + 0.4f) { deck = true; wet = false; return top; }
+            float top = flyAir.Top(p.x, p.z); if (top > g + 2 && top <= p.y + 0.4f) { deck = true; suitOnRoad = false; wet = false; return top; }
             return g;
         }
 
@@ -132,7 +132,7 @@ namespace PocketPet
             if (p.z < -5000) return false; if (suitTowers == null || Flat(p - suitTowersAt).sqrMagnitude > 2500) { suitTowersAt = p; suitTowers ??= new System.Collections.Generic.List<(Rect, float)>(); suitTowers.Clear(); foreach (var (f, top) in Town.Roofs) if (top > 14 && f.width > 8 && f.height > 8 && p.x > f.xMin - 60 && p.x < f.xMax + 60 && p.z > f.yMin - 60 && p.z < f.yMax + 60 && !ParkingGarage.InKeep(new Vector3(f.center.x, 0, f.center.y), 0)) suitTowers.Add((Rect.MinMaxRect(f.xMin + 2.5f, f.yMin + 2.5f, f.xMax - 2.5f, f.yMax - 2.5f), top - 4)); }
             foreach (var (f, top) in suitTowers) if (p.y > 2.5f && p.y < top && f.Contains(new Vector2(p.x, p.z))) return true; return false;
         }
-        System.Collections.Generic.List<(Rect, float)> suitTowers; Vector3 suitTowersAt;
+        bool suitOnRoad; System.Collections.Generic.List<(Rect, float)> suitTowers; Vector3 suitTowersAt;
 
         /// The manor isn't in the map of solid things. Its glass and its roofs stop you in the air; on foot you use the doors.
         static bool SuitInManor(Vector3 p) => p.y > Manor.Top - 1 && p.y < Manor.Top + 6 && Manor.Indoors(p) && p.y < Manor.Top + (Flat(p - Manor.Rotunda).magnitude < 13 ? 5.5f : 4);
