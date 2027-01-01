@@ -24,13 +24,8 @@ namespace PocketPet
 
         void RailTick()
         {
-<<<<<<< HEAD
             float dt = Time.deltaTime; var me = InCar ? MePos : suitOn ? suitFly.Pos : You.transform.position; bool home = Abroad.Here == null && ShopIn == null && me.z > -5000 && me.z < Workplace.From;
-            float far = home ? new Vector2(Mathf.Max(0, Town.RailW - me.x, me.x - Town.RailE), me.z - Town.RailZ).magnitude : 99999;
-=======
-            float dt = Time.deltaTime; var me = InCar ? MePos : You.transform.position; bool home = Abroad.Here == null && ShopIn == null && me.z > -5000 && me.z < Workplace.From;
             float far = home ? new Vector2(PocketPet.Num.Max(0, Town.RailW - me.x, me.x - Town.RailE), me.z - Town.RailZ).magnitude : 99999;
->>>>>>> 3165aaf9a2b35cd2241cfe139db847ce16a16c73
             if (railRoot == null) { if (far > 560 && !TrainRun) return; railRoot = new GameObject("Maple & Western").transform; railRoot.SetParent(Town.transform, false); railSteps = RailBuild(); }
             else if (far > 900 && !TrainRun) { RailGone(); return; }
             if (railSteps != null) { var clock = System.Diagnostics.Stopwatch.StartNew(); while (railSteps != null && clock.Elapsed.TotalMilliseconds < 3) if (!railSteps.MoveNext()) railSteps = null; if (railSteps != null) return; }
