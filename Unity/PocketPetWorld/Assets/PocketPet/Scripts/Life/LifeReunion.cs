@@ -51,7 +51,7 @@ namespace PocketPet
             var start = West.W(here.x, T, here.y); Abroad.Feet = T; You.Place(start, 0); Rig.Bounds = Town.CamBounds; WestRush(start, 200); Town.FrontsNow(start); for (int i = 0; i < 40; i++) yield return null; foreach (var r in You.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = true;
             IEnumerator Look(string name, Vector2 at, float eye, Vector3 target, float fov = 74)
             {
-                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; var e = West.W(at.x, eye, at.y); var to = West.W(target); Rig.Focus = to; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.1f; Rig.Cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(to - e)); for (int i = 0; i < 20; i++) yield return null;
+                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; var e = West.W(at.x, eye, at.y); var to = West.W(target); Rig.Focus = to; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.3f; Rig.Cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(to - e)); for (int i = 0; i < 20; i++) yield return null;
                 yield return snap(pic++ + "-" + name, 1); note($"{name}: draws {draws.LastValue}, triangles {tris.LastValue}"); if (draws.LastValue > 4200 || tris.LastValue > 2850000) yield return WestWeigh(note, draws, tris);
             }
             bool Step(Vector2 to, out bool there) { var d = to - here; there = d.magnitude < 0.13f; var n = there ? to : here + d.normalized * 0.12f; Vector3 a = West.W(here.x, 0, here.y), b = West.W(n.x, 0, n.y); a.y = b.y = 0; if (!Town.Walkable(b) || !Abroad.StepsTo(a, b, Abroad.Feet)) return false; Put(n); return true; }

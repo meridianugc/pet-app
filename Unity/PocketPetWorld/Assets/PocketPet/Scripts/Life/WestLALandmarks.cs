@@ -41,6 +41,9 @@ namespace PocketPet
 
         static void Wide(Kit k, Material m, float x, float y, float z, float w, float h, float d) => k.Box(m, V(x, y + h / 2, z), V(w, h, d), 0, 0.5f, true, true);
         IEnumerator Done(Kit k, Kit lit, CityFronts fronts, string name) { var close = CloseFrontsSteps(fronts, k, lit, name); while (close.MoveNext()) yield return null; }
+        /// The same for a room: its lamps, neon and lit shelves burn by day too.
+        IEnumerator DoneInside(Kit k, Kit lit, CityFronts fronts, string name) { lit.Build(root, name + " lamps", false, true); return Done(k, new Kit(), fronts, name); }
+        void RoomLight(Vector3 at, float range, float power, string hex) { var l = new GameObject("Room light").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.localPosition = at; l.type = LightType.Point; l.range = range; l.intensity = power; l.color = Shapes.Hex(hex); l.shadows = LightShadows.None; }
         /// A sheet of metal, stone or cloth you can see from both sides.
         static void Sheet(Kit k, Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d) { float w = (b - a).magnitude / 2, h = (d - a).magnitude / 2; k.Quad(m, a, b, c, d, Vector2.zero, new Vector2(w, 0), new Vector2(w, h), new Vector2(0, h)); k.Quad(m, d, c, b, a, new Vector2(0, h), new Vector2(w, h), new Vector2(w, 0), Vector2.zero); }
 
