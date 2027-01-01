@@ -546,7 +546,7 @@ namespace PocketPet
             var output = AnimationPlayableOutput.Create(graph, "Avatar", animator);
             mixer = AnimationMixerPlayable.Create(graph, 1);
             output.SetSourcePlayable(mixer);
-            own = clips;
+            own = clips; Learn(model);
             if (Slot("idle") < 0) { graph.Destroy(); return; }
             mixer.SetInputWeight(0, 1); shown[0] = 1;
             current = "idle";
