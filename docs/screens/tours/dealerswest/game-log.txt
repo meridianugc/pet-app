@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 701182656
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 227913520
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,175 +26,175 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.082 seconds
+52-- Loaded All Assemblies, in  0.098 seconds
 53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
-70:[PocketPet] Catalog has 814 models.
-71:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
-72-Parameter name: index
-73-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
-74-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x000ab] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-75-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-76-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-77-  at System.Threading.Tasks.Task.InnerInvoke () [0x0000f] in <5f09107de5d04cda937f8be8ae65a848>:0 
+70:[PocketPet] Catalog has 837 models.
+71-SPOILT PIECE in Lumen Labs (Town), Chart 0.15: point 608 of 14208 is (NaN, NaN, NaN), the last good one (1171.89, 43.76, 166.90), paint (0.99, 0.20)
+72-SPOILT PIECE in Maple Trust Bank (Town), Chart 0.15: point 800 of 3328 is (NaN, NaN, NaN), the last good one (1260.08, 2.24, 160.78), paint (0.98, 0.20)
+73:[PocketPet] Northfield: 301 groves
+74-[nests] bay_fin on roof (x:1337.50, y:163.50, width:40.00, height:21.00) top 11.0 at (1357.50, 11.00, 164.90) yaw 180
+75-[nests] bay_old on roof (x:994.83, y:18.50, width:11.33, height:13.00) top 18.7 at (1000.50, 18.70, 30.10) yaw 0
+76-[nests] palm_strip on roof (x:685.75, y:-632.10, width:28.25, height:18.00) top 9.7 at (712.60, 9.65, -623.10) yaw 90
+77-[nests] palm_surf on roof (x:249.00, y:-632.30, width:10.40, height:11.00) top 7.1 at (254.20, 7.10, -630.90) yaw 180
+78-[nests] pine_main on roof (x:-1432.30, y:309.50, width:17.80, height:13.70) top 7.3 at (-1430.90, 7.30, 316.35) yaw 270
+79-[nests] flats on roof (x:181.20, y:-129.20, width:9.60, height:9.00) top 7.4 at (186.00, 7.40, -121.60) yaw 0
 --
-79:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
-80-Parameter name: index)
-81:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
-82-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
-83-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
-84-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-85:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
-86:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
-87:UnityEngine.DebugLogHandler:LogException(Exception, Object)
-88:UnityEngine.Logger:LogException(Exception, Object)
-89:UnityEngine.Debug:LogException(Exception)
-90-PocketPet.KitLater:Next()
-91-PocketPet.KitLater:Start(List`1, List`1, List`1)
-92-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
-93-PocketPet.<BuildSteps>d__91:MoveNext()
-94-PocketPet.<BasementSteps>d__396:MoveNext()
-95-PocketPet.Town:BuildBasement(Basement, Transform)
+81:[PocketPet] Groves on open land: 303
+82:[PocketPet] Street paint: 17079 pieces into 722
+83:[PocketPet] Sorted by size: 21115 and 3823
+84:[PocketPet] Spare mesh copies freed: 195 meshes, 0 MB
+85:[PocketPet] Town shapes: 11919 shapes, 575 MB, can come and go; 1328k of 1922k kit triangles are fine; file 582 MB, 18905 written so far. Staying put, used for copies 5 MB, off: Elevator cab 1 MB, off: Winter Festival 0 MB, off: Elevator door 0 MB, off: Jet plate 0 MB, off: Halcyon shutter 0 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+86:[PocketPet] 16:02:57 0 fps of 60, 0% uneven, slowest 0 ms, 2.18 GB used, 0.00 GB left (engine 483 of 639 MB, scripts 245 of 340 MB, graphics 0 MB, town shapes 575 of 575 MB), cool, look 0, home on foot (5, 0, 2)
+87-  processor, ms a frame (longest): physics 12.6 (13) | in scripts: ControlsTick 471.4 (471), MovesTick 324.1 (324), HustleTick 230.7 (231), near and far town 173.7 (174), main street rooms 104.9 (103), DayLight 66.1 (66), shop fronts 65.4 (65), CombatTick 63.8 (64), AirportTick 52.9 (53), FlyTick 43.8 (44), HomeLotTick 31.5 (32), ScoreTick 20.7 (21)
+88:[PocketPet] LAUNCH 40.9 s: 7.1 s before the game's code ran (engine 3.9), 33.8 s building the world, script memory cleaned 217 times. Shared jobs: filling kits (with packing) 8.1 s (4271), packing 1.3 s (10939), mountain cuts 0.5 s (1), saving shapes 0.3 s (10939), filling shapes 0.3 s (3497), to the graphics chip 0.0 s (10939), waiting for other cores 0.0 s (3497), waiting for the file 0.0 s (18905), waiting for mountain heights 0.0 s (1), waiting for mountain paint 0.0 s (1), waiting for groves 0.0 s (1). Slowest steps: ShapeShelf.Open 2.87, SetUpCars 2.45, PalmShores 2.31 (cleaned 18), WorldEdge 2.23, CleanUpWorld 2.22 (cleaned 12), SilverBay 2.13 (cleaned 11), MountainGround 2.01 (cleaned 5), rest 1.59, PineTown 1.09 (cleaned 7), first pictures 0.91, home, people and screens 0.88 (cleaned 42), road plan 0.87 (cleaned 24), street things 0.84 (cleaned 21), StreetLife 0.82 (cleaned 3)
+89:[PocketPet] Launch steps: your save 16, home, people and screens 879 (42), SetUpMochi 1, SetUpShower 5, SetUpOutside 0, SetUpPhone 1, road plan 873 (24), PlanOverpasses 3, PlanI10 6, PlanI35 14, PlanDiagonals 35, PlanBeltway 22 (1), PlanI10West 9, I10WestBeltCuts 1, PlanUS287 4, PlanCargo 1, mountains begun 4 (1), first road 5, roads 585 (2), Houses 198 (5), Shops 573 (13), Park 17, GasStation 1, Dealer 5, Willow 161 (3), Highway 7, Flats 87 (1), LoopHighway 67 (1), City 646 (5), Skyline 571 (3), Overpasses 124 (5), boards and billboards 27, StackDressing 6, WorldEdge 2230 (1), HighwayExtras 0, DuneLand 27, CottageLand 40, SilverBay 2129 (11), I10Dressing 133 (1), I35Dressing 61, DiagonalDressing 207 (1), BeltwayDressing 642 (2), I-10 West road 45, I-10 West piers 467, I-10 West tunnel 7, I10WestDressing 13, US287Dressing 31, PalmShores 2305 (18), Pinecrest heights 1, MountainGround 2010 (5), mountain roads 36, SnowShed 3, Lookouts 5, PassSigns 5, CrystalLake 35, PineTown 1092 (7), PinecrestMountain 165, PinecrestBiz 136 (1), Forest 241 (6), Pinecrest 0, Airport 461 (3), Northfield 278 (2), DragStrip 103 (1), Legends 20, IronHorse 73 (1), DriftPark 57, F1Circuit 242 (2), EastgateField 36, FarPlaces 740 (4), HomeDriveways 13, Lamps 1, street things 845 (21), street names 8, StreetLife 816 (3), HomeLots 1, HideBehind 8, town, the rest 1, traffic 51, driving screen 172, your car 36, SetUpTown 62, SetUpWork 118, SetUpHustles 181 (1), SetUpPeople 225 (1), SetUpCapybaras 46 (1), SetUpCars 2450, SetUpGigs 184 (1), SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 374, SetUpMoves 11, SetUpControls 20 (1), SetUpWillow 2, SetUpGarage 52, SetUpGunRoom 67, SetUpSuperCar 13, RestoreOldCars 0, RefreshFleet 2, SetUpLiftRide 6, SetUpStreetSales 1, SetUpFlats 15, SetUpPolice 10, SetUpClub 18, SetUpLounge 1, SetUpCeo 12, SetUpDunes 23, SetUpPalm 30, SetUpPalmLife 47, SetUpPinecrest 29, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 62, SetUpSniper 291, SetUpCooking 2, SetUpAirport 34, SetUpPhoneApps 0, SetUpStrip 34, SetUpSlide 6, SetUpCircuit 0, SetUpGarages 1, SetUpBasements 2, SetUpLegends 0, SetUpAutoWorld 2, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 40, SetUpFun 14, SetUpAuto 53, SetUpField 73, SetUpMotoShop 1, SetUpScores 0, SetUpCrowd 39 (1), SetUpStory 2, SetUpHigh 1, the last kits 0, CleanUpWorld 2221 (12), Wild 16, Bundle 256, Sort 160, MeshDiet 130, ShapeShelf.Open 2869 (1), rest 1593 (2), first pictures 907. Script memory asked for: box object 2216 KB in 29405, box shape 10188 KB in 29404, box surface 1056 KB in 29404, sheet 960 KB in 1417, road 2392 KB in 141, crossing 3568 KB in 352
+90-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+91-Unloading 4552 unused Assets to reduce memory usage. Loaded Objects now: 323121.
+92-Total: 160.830898 ms (FindLiveObjects: 25.887553 ms CreateObjectMapping: 2.984785 ms MarkObjects: 124.506798 ms  DeleteObjects: 7.451151 ms)
+93-
+94:[PocketPet] cleaning all script memory once: 82 ms, 105 MB held
+95:[PocketPet] DRAWN Together (1 looks a dot), checked in 9105 ms: Together matches (1.2 of 255, 0.3% of dots far off), up in one step DIFFERS (21.9 of 255, spots 5.5, 16.1% of dots far off)
+96:[PocketPet] Gun probe: works
+97:[PocketPet] 16:03:16 0 fps of 60, 0% uneven, slowest 0 ms, 2.40 GB used, 0.00 GB left (engine 486 of 643 MB, scripts 108 of 340 MB, graphics 0 MB, town shapes 572 of 575 MB), cool, look 0, home on foot (3, 0, 2)
+98-  processor, ms a frame (longest): drawing 3182.5 (8657), coroutines 3077.5 (9224), updates 523.6 (1487), loading 53.7 (161), late updates 22.3 (58), screen layout 5.8 (8), screen shapes 2.0 (3), physics 1.6 (4), movers 0.6 (1) | in scripts: HustleTick 10.0 (18), your car 8.8 (8), SlideTick 6.7 (18), ShapeShelf 5.0 (12), gas stations 3.7 (7), shop fronts 2.7 (5), traffic 2.3 (5), hands 1.6 (3), DayLight 1.4 (3), main street rooms 1.3 (2), switching town parts 1.3 (2), Needs 1.0 (3)
+99:[PocketPet] World built, holding 2.41 GB (engine 486 of 643 MB, scripts 108 of 340 MB, graphics 0 MB, town shapes 572 of 575 MB)
+100:[PocketPet] 16:03:32 2 fps of 60, 0% uneven, slowest 694 ms, game 561 ms, draw calls 761 ms, graphics chip 0 ms, 2.41 GB used, 0.00 GB left (engine 485 of 645 MB, scripts 109 of 340 MB, graphics 0 MB, town shapes 517 of 575 MB), cool, look 1, home on foot (3, 0, 2)
+101-  processor, ms a frame (longest): drawing 632.8 (1476), updates 8.6 (12), screen shapes 3.4 (7), physics 2.9 (7), screen layout 1.8 (3), late updates 1.4 (2), movers 0.6 (1), coroutines 0.2 (5), animation end 0.1 (0) | in scripts: your car 5.7 (2), traffic 1.4 (4), ShapeShelf 0.8 (1), people 0.3 (0), street lights 0.2 (0), people late 0.1 (0), capybaras 0.1 (0)
+102:[PocketPet] 16:03:48 2 fps of 60, 0% uneven, slowest 676 ms, game 50 ms, draw calls 389 ms, graphics chip 0 ms, 2.36 GB used, 0.00 GB left (engine 483 of 647 MB, scripts 109 of 340 MB, graphics 0 MB, town shapes 458 of 575 MB), cool, look 2, home on foot (3, 0, 2)
+103-  processor, ms a frame (longest): drawing 600.7 (657), updates 8.4 (11), screen shapes 3.2 (5), screen layout 1.7 (2), physics 1.5 (5), late updates 1.4 (3), movers 0.6 (1), animation end 0.2 (0), animation 0.1 (1) | in scripts: your car 5.7 (1), traffic 1.1 (1), ShapeShelf 0.9 (3), people 0.4 (3), street lights 0.1 (0), people late 0.1 (0), capybaras 0.1 (0)
+104:[PocketPet] 16:04:03 2 fps of 60, 0% uneven, slowest 661 ms, game 52 ms, draw calls 385 ms, graphics chip 0 ms, 2.31 GB used, 0.00 GB left (engine 482 of 647 MB, scripts 109 of 340 MB, graphics 0 MB, town shapes 428 of 575 MB), cool, look 2, home on foot (3, 0, 2)
+105-  processor, ms a frame (longest): drawing 589.3 (642), updates 8.5 (12), screen shapes 3.2 (5), physics 2.5 (8), screen layout 1.9 (4), late updates 1.2 (1), movers 0.7 (2), animation end 0.2 (0), coroutines 0.1 (3) | in scripts: your car 5.9 (2), traffic 1.1 (1), ShapeShelf 0.8 (1), people 0.3 (0), street lights 0.1 (0), people late 0.1 (0), capybaras 0.1 (0)
+106:[PocketPet] 16:04:18 1 fps of 60, 0% uneven, slowest 647 ms, game 51 ms, draw calls 385 ms, graphics chip 0 ms, 2.29 GB used, 0.00 GB left (engine 482 of 647 MB, scripts 109 of 340 MB, graphics 0 MB, town shapes 393 of 575 MB), cool, look 2, home on foot (3, 0, 2)
+107-  processor, ms a frame (longest): drawing 580.6 (629), updates 8.7 (13), screen shapes 3.5 (7), screen layout 2.0 (4), physics 1.6 (6), late updates 1.2 (2), movers 0.6 (1), animation end 0.2 (0), coroutines 0.1 (3) | in scripts: your car 6.0 (3), traffic 1.2 (2), ShapeShelf 0.8 (1), people 0.3 (0), street lights 0.2 (0), people late 0.1 (0), capybaras 0.1 (0)
+108:[PocketPet] BEVERLY HILLS EXOTICS: no car called phantom
+109-[nests] sm_city no roof yet: 202 roofs, size 0, height 0 (1000000000--1000000000 m), district 202 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+110:[PocketPet] 16:04:34 0 fps of 60, 0% uneven, slowest 0 ms, game 28 ms, draw calls 410 ms, graphics chip 0 ms, 2.28 GB used, 0.00 GB left (engine 530 of 697 MB, scripts 157 of 197 MB, graphics 0 MB, town shapes 391 of 575 MB), cool, look 2, west on foot (8211, 0, -14074)
+111-  processor, ms a frame (longest): coroutines 4693.8 (9386), updates 2133.4 (4258), physics 267.2 (382), late updates 60.5 (96), screen layout 4.9 (5), drawing 2.5 (3), screen shapes 1.8 (2), movers 1.6 (3), animation end 0.1 (0) | in scripts: MovesTick 1346.0 (2692), DayLight 409.9 (816), HustleTick 237.0 (459), shop fronts 227.5 (448), near and far town 224.5 (448), AirportTick 108.1 (207), ControlsTick 27.9 (56), ShapeShelf 6.1 (11), gas stations 5.9 (6), CombatTick 5.2 (10), your car 5.0 (1), FlyTick 2.6 (5)
+112-[nests] sm_canyon no roof yet: 202 roofs, size 0, height 0 (1000000000--1000000000 m), district 202 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+113-[nests] sm_city no roof yet: 202 roofs, size 0, height 0 (1000000000--1000000000 m), district 202 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+114-[nests] sm_canyon no roof yet: 202 roofs, size 0, height 0 (1000000000--1000000000 m), district 202 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+115:[PocketPet] 16:04:49 2 fps of 60, 0% uneven, slowest 687 ms, game 511 ms, draw calls 500 ms, graphics chip 0 ms, 2.29 GB used, 0.00 GB left (engine 553 of 735 MB, scripts 139 of 205 MB, graphics 0 MB, town shapes 290 of 575 MB), cool, look 2, west on foot (8211, 0, -14074)
+116-  processor, ms a frame (longest): drawing 360.4 (1635), coroutines 60.1 (394), updates 46.0 (399), late updates 5.1 (11), screen layout 2.4 (5), screen shapes 2.0 (3), movers 0.7 (1), physics 0.5 (1), animation 0.3 (3) | in scripts: MovesTick 13.5 (372), AirportTick 10.7 (29), HustleTick 6.9 (11), your car 6.6 (3), shop fronts 4.5 (7), DayLight 2.7 (8), traffic 1.2 (3), gas stations 1.0 (5), sidewalks 0.9 (1), ShapeShelf 0.9 (4), DoorsTick 0.6 (5), near and far town 0.5 (1)
+117-[Voice] F2: Valet's out back. The fast ones are up front.
+118:[PocketPet] 16:05:04 2 fps of 60, 0% uneven, slowest 890 ms, game 70 ms, draw calls 526 ms, graphics chip 0 ms, 2.33 GB used, 0.00 GB left (engine 552 of 735 MB, scripts 144 of 206 MB, graphics 0 MB, town shapes 208 of 575 MB), cool, look 2, west on foot (8213, 0, -14090)
+119-  processor, ms a frame (longest): drawing 454.5 (855), coroutines 75.2 (673), updates 49.8 (633), late updates 4.5 (7), screen layout 2.0 (4), screen shapes 2.0 (3), physics 0.8 (6), movers 0.7 (2), animation end 0.2 (0) | in scripts: MovesTick 25.5 (611), HustleTick 6.5 (12), AirportTick 5.9 (15), your car 5.2 (1), shop fronts 5.0 (11), DayLight 2.3 (6), sidewalks 1.2 (4), traffic 1.1 (3), DoorsTick 0.8 (4), ShapeShelf 0.7 (1), CombatTick 0.6 (3), near and far town 0.5 (1)
+120-[nests] sm_city no roof yet: 202 roofs, size 0, height 0 (1000000000--1000000000 m), district 202 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+121-[nests] sm_canyon no roof yet: 202 roofs, size 0, height 0 (1000000000--1000000000 m), district 202 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+122:[PocketPet] 16:05:20 2 fps of 60, 0% uneven, slowest 976 ms, game 70 ms, draw calls 549 ms, graphics chip 0 ms, 2.27 GB used, 0.00 GB left (engine 553 of 735 MB, scripts 149 of 206 MB, graphics 0 MB, town shapes 133 of 575 MB), cool, look 2, west on foot (8194, 0, -14109)
+123-  processor, ms a frame (longest): drawing 457.2 (1026), coroutines 96.6 (631), updates 51.0 (610), late updates 5.0 (9), screen shapes 2.2 (6), screen layout 2.0 (5), movers 0.8 (4), physics 0.5 (2), animation end 0.2 (0) | in scripts: MovesTick 25.8 (585), AirportTick 6.2 (12), your car 6.0 (3), HustleTick 5.6 (9), shop fronts 4.3 (7), DayLight 1.7 (4), traffic 1.6 (9), sidewalks 1.0 (1), DoorsTick 0.9 (4), ShapeShelf 0.7 (1), near and far town 0.5 (1), people 0.4 (0)
+124-[nests] sm_city no roof yet: 203 roofs, size 0, height 0 (1000000000--1000000000 m), district 203 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+125-[nests] sm_canyon no roof yet: 203 roofs, size 0, height 0 (1000000000--1000000000 m), district 203 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+126:[PocketPet] 16:05:35 1 fps of 60, 0% uneven, slowest 699 ms, game 99 ms, draw calls 536 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 554 of 735 MB, scripts 158 of 184 MB, graphics 0 MB, town shapes 77 of 575 MB), cool, look 2, west on foot (8194, 0, -14109)
+127-  processor, ms a frame (longest): drawing 423.1 (658), coroutines 97.5 (617), updates 53.7 (607), late updates 4.6 (7), screen layout 2.0 (5), screen shapes 1.9 (3), movers 0.8 (4), physics 0.5 (1), animation end 0.2 (0) | in scripts: MovesTick 24.9 (577), AirportTick 6.5 (10), HustleTick 6.4 (12), your car 5.7 (3), shop fronts 4.9 (10), DayLight 2.8 (7), DoorsTick 1.4 (19), traffic 1.1 (1), sidewalks 1.1 (1), ShapeShelf 0.7 (1), near and far town 0.5 (1), people 0.4 (0)
+128-[nests] sm_city no roof yet: 206 roofs, size 0, height 0 (1000000000--1000000000 m), district 206 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+129-[nests] sm_canyon no roof yet: 207 roofs, size 0, height 0 (1000000000--1000000000 m), district 207 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+130:[PocketPet] 16:05:50 1 fps of 60, 0% uneven, slowest 688 ms, game 126 ms, draw calls 542 ms, graphics chip 0 ms, 2.21 GB used, 0.00 GB left (engine 553 of 735 MB, scripts 176 of 191 MB, graphics 0 MB, town shapes 35 of 575 MB), cool, look 2, west driving (8211, 18, -14084)
+131-  processor, ms a frame (longest): drawing 407.9 (968), coroutines 91.4 (617), updates 70.4 (646), late updates 4.9 (8), screen layout 2.6 (7), screen shapes 2.0 (3), physics 0.7 (3), movers 0.7 (2), animation end 0.2 (0) | in scripts: MovesTick 25.8 (620), RadioTick 16.2 (404), AirportTick 7.0 (12), HustleTick 6.9 (11), your car 6.5 (15), shop fronts 5.3 (9), DayLight 2.4 (4), traffic 1.3 (4), sidewalks 1.2 (1), ShapeShelf 0.7 (1), HomesTick 0.6 (12), people 0.6 (3)
+132-[Voice] M2: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
+133-[nests] sm_city no roof yet: 218 roofs, size 0, height 0 (1000000000--1000000000 m), district 218 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+134-[nests] sm_canyon no roof yet: 218 roofs, size 0, height 0 (1000000000--1000000000 m), district 218 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+135:[PocketPet] 16:06:06 2 fps of 60, 0% uneven, slowest 914 ms, game 99 ms, draw calls 462 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 554 of 735 MB, scripts 155 of 195 MB, graphics 0 MB, town shapes 8 of 575 MB), cool, look 2, west on foot (8210, 0, -14084)
+136-  processor, ms a frame (longest): drawing 353.6 (672), coroutines 78.7 (566), updates 71.5 (702), late updates 4.7 (18), screen layout 2.3 (4), screen shapes 2.2 (3), movers 0.8 (3), physics 0.8 (3), animation end 0.3 (0) | in scripts: MovesTick 24.5 (675), ControlsTick 19.0 (550), AirportTick 7.7 (16), your car 6.8 (4), HustleTick 6.2 (9), shop fronts 4.7 (7), DayLight 2.2 (4), traffic 1.2 (1), sidewalks 1.1 (1), near and far town 0.8 (1), ShapeShelf 0.6 (2), people 0.5 (0)
+137-[Voice] M2: Yeah, it's Big Reggie, Low End ninety-seven three.
+138-[Voice] M2: Somebody just picked up a Wagon. New car smell, new car payment. Congratulations!
+139:[PocketPet] 16:06:21 1 fps of 60, 0% uneven, slowest 712 ms, game 64 ms, draw calls 520 ms, graphics chip 0 ms, 2.18 GB used, 0.00 GB left (engine 561 of 735 MB, scripts 169 of 196 MB, graphics 0 MB, town shapes 2 of 575 MB), cool, look 2, west driving (8211, 18, -14080)
+140-  processor, ms a frame (longest): drawing 505.0 (684), updates 24.0 (36), coroutines 20.2 (520), late updates 4.3 (7), screen layout 2.6 (6), screen shapes 2.2 (5), movers 0.9 (4), physics 0.7 (3), animation end 0.4 (1) | in scripts: AirportTick 7.2 (11), HustleTick 7.1 (17), shop fronts 5.7 (15), your car 3.4 (6), DayLight 1.6 (10), traffic 1.1 (1), sidewalks 1.0 (2), near and far town 0.9 (1), MovesTick 0.6 (6), people 0.6 (3), ShapeShelf 0.5 (1), people late 0.2 (0)
+141-[nests] sm_city no roof yet: 99 roofs, size 0, height 0 (1000000000--1000000000 m), district 99 (Van Nuys, Sherman Oaks, North Hollywood, Studio City), near 0, street 0
+142-[nests] sm_canyon no roof yet: 99 roofs, size 0, height 0 (1000000000--1000000000 m), district 99 (Van Nuys, Sherman Oaks, North Hollywood, Studio City), near 0, street 0
+143:[PocketPet] 16:06:36 2 fps of 60, 0% uneven, slowest 702 ms, game 112 ms, draw calls 507 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 554 of 751 MB, scripts 175 of 205 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+144-  processor, ms a frame (longest): drawing 454.1 (665), updates 52.9 (648), coroutines 42.4 (1141), late updates 4.7 (28), screen layout 2.9 (11), screen shapes 2.3 (3), movers 0.9 (3), physics 0.6 (3), animation end 0.2 (0) | in scripts: HustleTick 29.3 (604), shop fronts 27.5 (602), near and far town 23.1 (603), AirportTick 10.7 (26), your car 6.4 (8), DayLight 1.8 (6), sidewalks 1.4 (4), traffic 1.2 (3), ShapeShelf 1.0 (9), people 0.7 (3), MovesTick 0.5 (2), CombatTick 0.3 (3)
+145-[nests] sm_city no roof yet: 99 roofs, size 0, height 0 (1000000000--1000000000 m), district 99 (Van Nuys, Sherman Oaks, North Hollywood, Studio City), near 0, street 0
+146-[nests] sm_canyon no roof yet: 99 roofs, size 0, height 0 (1000000000--1000000000 m), district 99 (Van Nuys, Sherman Oaks, North Hollywood, Studio City), near 0, street 0
+147:[PocketPet] 16:06:52 2 fps of 60, 0% uneven, slowest 544 ms, game 60 ms, draw calls 432 ms, graphics chip 0 ms, 2.23 GB used, 0.00 GB left (engine 554 of 751 MB, scripts 216 of 278 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+148-  processor, ms a frame (longest): drawing 408.1 (458), updates 47.4 (159), screen layout 2.6 (10), screen shapes 2.6 (6), late updates 2.3 (3), movers 1.1 (3), physics 0.5 (2), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 17.7 (135), shop fronts 15.9 (133), AirportTick 13.9 (36), your car 8.7 (9), DayLight 1.9 (4), sidewalks 1.5 (5), traffic 1.3 (4), ShapeShelf 0.7 (1), near and far town 0.6 (1), MovesTick 0.6 (2), people 0.6 (0), HomesTick 0.3 (5)
+149-[nests] sm_city no roof yet: 129 roofs, size 0, height 0 (1000000000--1000000000 m), district 129 (Beverly Hills, Van Nuys, Sherman Oaks, North Hollywood), near 0, street 0
+150-[nests] sm_canyon no roof yet: 129 roofs, size 0, height 0 (1000000000--1000000000 m), district 129 (Beverly Hills, Van Nuys, Sherman Oaks, North Hollywood), near 0, street 0
+151:[PocketPet] 16:07:07 2 fps of 60, 0% uneven, slowest 513 ms, game 52 ms, draw calls 440 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 556 of 751 MB, scripts 169 of 267 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+152-  processor, ms a frame (longest): drawing 424.1 (473), updates 36.4 (61), late updates 3.0 (8), screen shapes 2.6 (5), screen layout 2.6 (6), movers 1.0 (2), physics 0.6 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: AirportTick 12.8 (21), your car 9.1 (6), HustleTick 7.0 (35), shop fronts 5.5 (33), DayLight 1.7 (4), traffic 1.4 (4), sidewalks 1.2 (3), ShapeShelf 0.8 (4), near and far town 0.7 (1), MovesTick 0.6 (3), people 0.6 (0), CombatTick 0.3 (3)
+153-[nests] sm_city no roof yet: 154 roofs, size 0, height 0 (1000000000--1000000000 m), district 154 (Beverly Hills, Van Nuys, Sherman Oaks, North Hollywood), near 0, street 0
+154-[nests] sm_canyon no roof yet: 154 roofs, size 0, height 0 (1000000000--1000000000 m), district 154 (Beverly Hills, Van Nuys, Sherman Oaks, North Hollywood), near 0, street 0
+155:[PocketPet] 16:07:22 2 fps of 60, 0% uneven, slowest 525 ms, game 47 ms, draw calls 439 ms, graphics chip 0 ms, 2.23 GB used, 0.00 GB left (engine 557 of 751 MB, scripts 169 of 267 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+156-  processor, ms a frame (longest): drawing 428.4 (486), updates 32.1 (48), late updates 3.1 (5), screen layout 2.8 (14), screen shapes 2.5 (6), movers 1.1 (2), physics 0.6 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: AirportTick 10.2 (17), your car 9.0 (5), HustleTick 5.3 (14), shop fronts 3.8 (13), DayLight 1.7 (6), traffic 1.5 (4), sidewalks 1.2 (4), MovesTick 0.8 (5), people 0.8 (3), near and far town 0.7 (1), ShapeShelf 0.7 (1), street lights 0.2 (3)
+157-[nests] sm_city no roof yet: 192 roofs, size 0, height 0 (1000000000--1000000000 m), district 192 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+158-[nests] sm_canyon no roof yet: 192 roofs, size 0, height 0 (1000000000--1000000000 m), district 192 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+159-[nests] sm_city no roof yet: 193 roofs, size 0, height 0 (1000000000--1000000000 m), district 193 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+160:[PocketPet] 16:07:37 2 fps of 60, 0% uneven, slowest 522 ms, game 42 ms, draw calls 438 ms, graphics chip 0 ms, 2.23 GB used, 0.00 GB left (engine 558 of 751 MB, scripts 178 of 265 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+161-  processor, ms a frame (longest): drawing 428.7 (483), updates 28.8 (40), late updates 3.3 (6), screen layout 2.7 (8), screen shapes 2.6 (5), movers 1.0 (2), physics 0.8 (4), animation end 0.2 (0), animation 0.2 (0) | in scripts: your car 9.0 (8), AirportTick 8.2 (15), HustleTick 5.0 (9), shop fronts 3.5 (7), DayLight 1.6 (5), traffic 1.5 (4), sidewalks 1.1 (4), near and far town 0.7 (1), ShapeShelf 0.7 (1), people 0.6 (0), MovesTick 0.4 (2), CombatTick 0.2 (0)
+162-[nests] sm_canyon no roof yet: 217 roofs, size 0, height 0 (1000000000--1000000000 m), district 217 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+163-[Voice] M2: Big Reggie on your dial. Turn it up, let the neighbors know.
+164-[nests] sm_city no roof yet: 232 roofs, size 0, height 0 (1000000000--1000000000 m), district 232 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+165-[nests] sm_canyon no roof yet: 232 roofs, size 0, height 0 (1000000000--1000000000 m), district 232 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+166:[PocketPet] 16:07:52 2 fps of 60, 0% uneven, slowest 510 ms, game 47 ms, draw calls 437 ms, graphics chip 0 ms, 2.23 GB used, 0.00 GB left (engine 559 of 751 MB, scripts 187 of 257 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+167-  processor, ms a frame (longest): drawing 421.0 (474), updates 32.6 (48), late updates 3.6 (5), screen layout 2.3 (3), screen shapes 2.3 (3), movers 1.1 (3), physics 0.6 (3), animation end 0.2 (0), animation 0.2 (1) | in scripts: your car 9.8 (5), AirportTick 8.6 (14), HustleTick 7.8 (25), shop fronts 3.9 (19), sidewalks 3.6 (11), traffic 1.4 (4), DayLight 1.0 (4), people 0.7 (3), ShapeShelf 0.7 (2), near and far town 0.7 (1), MovesTick 0.5 (4), HomesTick 0.2 (2)
+168-[Voice] M2: Mattress Barn. It's a barn. It's full of mattresses. We don't know what else to tell you.
+169-[Voice] M2: Here's Slow Pour. Windows down.
+170-[nests] sm_city no roof yet: 232 roofs, size 0, height 0 (1000000000--1000000000 m), district 232 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+171-[nests] sm_canyon no roof yet: 232 roofs, size 0, height 0 (1000000000--1000000000 m), district 232 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+172:[PocketPet] 16:08:07 2 fps of 60, 0% uneven, slowest 780 ms, game 46 ms, draw calls 467 ms, graphics chip 0 ms, 2.25 GB used, 0.00 GB left (engine 560 of 751 MB, scripts 197 of 260 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+173-  processor, ms a frame (longest): drawing 466.8 (739), updates 32.3 (51), late updates 3.6 (7), screen layout 2.5 (4), screen shapes 2.4 (3), movers 0.9 (1), physics 0.7 (3), animation end 0.2 (0), coroutines 0.2 (5) | in scripts: your car 9.7 (6), AirportTick 8.5 (11), HustleTick 8.2 (15), sidewalks 4.4 (12), shop fronts 3.5 (10), traffic 1.4 (4), DayLight 1.0 (6), near and far town 0.7 (1), ShapeShelf 0.6 (1), people 0.6 (0), CombatTick 0.4 (3), HomesTick 0.3 (3)
+174-[nests] sm_city no roof yet: 233 roofs, size 0, height 0 (1000000000--1000000000 m), district 233 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+175:[PocketPet] 16:08:23 1 fps of 60, 0% uneven, slowest 699 ms, game 73 ms, draw calls 576 ms, graphics chip 0 ms, 2.25 GB used, 0.00 GB left (engine 562 of 751 MB, scripts 161 of 270 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+176-  processor, ms a frame (longest): drawing 564.7 (662), updates 35.0 (68), late updates 3.5 (6), screen layout 2.5 (6), screen shapes 2.2 (3), movers 1.1 (2), physics 0.7 (3), animation 0.3 (3), animation end 0.2 (0) | in scripts: HustleTick 11.0 (48), your car 8.6 (5), AirportTick 7.9 (16), shop fronts 6.7 (44), sidewalks 4.0 (9), traffic 1.3 (4), DayLight 1.1 (4), HomesTick 0.9 (15), near and far town 0.6 (1), people 0.6 (0), ShapeShelf 0.5 (1), MovesTick 0.3 (2)
+177-[nests] sm_canyon no roof yet: 233 roofs, size 0, height 0 (1000000000--1000000000 m), district 233 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+178:[PocketPet] 16:08:38 2 fps of 60, 0% uneven, slowest 793 ms, game 113 ms, draw calls 635 ms, graphics chip 0 ms, 2.28 GB used, 0.00 GB left (engine 562 of 751 MB, scripts 188 of 270 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+179-  processor, ms a frame (longest): drawing 624.9 (751), updates 34.8 (83), late updates 3.9 (7), screen layout 2.6 (6), screen shapes 2.2 (3), physics 0.9 (3), movers 0.9 (1), animation end 0.2 (0), animation 0.2 (0) | in scripts: AirportTick 10.9 (62), HustleTick 8.8 (18), your car 8.3 (5), sidewalks 4.4 (14), shop fronts 4.0 (10), DayLight 2.1 (6), traffic 1.5 (4), MovesTick 0.8 (4), near and far town 0.6 (1), people 0.6 (1), ShapeShelf 0.5 (1), HomesTick 0.3 (0)
+180-[nests] sm_city no roof yet: 234 roofs, size 0, height 0 (1000000000--1000000000 m), district 234 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+181-[nests] sm_canyon no roof yet: 234 roofs, size 0, height 0 (1000000000--1000000000 m), district 234 (Beverly Hills, Los Angeles, Van Nuys, Sherman Oaks), near 0, street 0
+182:[PocketPet] 16:08:54 1 fps of 60, 0% uneven, slowest 800 ms, game 82 ms, draw calls 664 ms, graphics chip 0 ms, 2.24 GB used, 0.00 GB left (engine 563 of 751 MB, scripts 199 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+183-  processor, ms a frame (longest): drawing 649.3 (764), updates 33.8 (54), late updates 3.7 (5), screen layout 2.6 (4), screen shapes 2.4 (3), movers 1.0 (2), physics 0.8 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 9.6 (29), your car 8.5 (3), AirportTick 7.3 (9), sidewalks 4.9 (17), shop fronts 4.3 (22), DayLight 1.6 (3), traffic 1.2 (1), HomesTick 1.0 (15), near and far town 0.8 (1), MovesTick 0.7 (5), people 0.6 (0), ShapeShelf 0.5 (1)
+184-[nests] sm_city no roof yet: 252 roofs, size 0, height 0 (1000000000--1000000000 m), district 252 (Beverly Hills, Los Angeles, West Hollywood, Van Nuys), near 0, street 0
+185-[nests] sm_canyon no roof yet: 252 roofs, size 0, height 0 (1000000000--1000000000 m), district 252 (Beverly Hills, Los Angeles, West Hollywood, Van Nuys), near 0, street 0
+186:[PocketPet] 16:09:09 1 fps of 60, 0% uneven, slowest 765 ms, game 52 ms, draw calls 690 ms, graphics chip 0 ms, 2.24 GB used, 0.00 GB left (engine 564 of 751 MB, scripts 162 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+187-  processor, ms a frame (longest): drawing 674.7 (728), updates 35.8 (57), late updates 3.9 (7), screen layout 2.7 (6), screen shapes 2.5 (3), movers 1.0 (1), physics 0.9 (9), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 10.3 (25), AirportTick 9.7 (33), your car 8.9 (3), sidewalks 5.1 (15), shop fronts 4.9 (19), DayLight 1.8 (6), traffic 1.2 (1), near and far town 1.0 (1), MovesTick 0.8 (4), people 0.7 (3), HomesTick 0.7 (3), ShapeShelf 0.6 (1)
+188-[Voice] M2: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
+189:[PocketPet] 16:09:24 1 fps of 60, 0% uneven, slowest 772 ms, game 49 ms, draw calls 703 ms, graphics chip 0 ms, 2.24 GB used, 0.00 GB left (engine 565 of 751 MB, scripts 172 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+190-  processor, ms a frame (longest): drawing 690.3 (731), updates 32.0 (60), late updates 4.1 (7), screen layout 2.9 (6), screen shapes 2.6 (6), movers 1.2 (4), physics 1.0 (3), animation 0.3 (3), animation end 0.2 (0) | in scripts: your car 9.5 (5), HustleTick 8.2 (18), AirportTick 6.0 (9), sidewalks 4.4 (16), shop fronts 3.5 (6), DayLight 1.8 (6), traffic 1.5 (4), near and far town 1.0 (3), people 0.6 (0), MovesTick 0.6 (2), ShapeShelf 0.5 (1), CombatTick 0.4 (3)
+191-[nests] sm_city no roof yet: 272 roofs, size 0, height 0 (1000000000--1000000000 m), district 272 (Beverly Hills, Los Angeles, West Hollywood, Van Nuys), near 0, street 0
+192-[nests] sm_canyon no roof yet: 272 roofs, size 0, height 0 (1000000000--1000000000 m), district 272 (Beverly Hills, Los Angeles, West Hollywood, Van Nuys), near 0, street 0
+193-[Voice] M2: Somebody asked me what bass is for. Bass is so you can feel the rent is paid.
+194:NullReferenceException: Object reference not set to an instance of an object.
+195:  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <d47e0e7ff55142a5937853f584f5466d>:0 
+196-  at UnityEngine.Behaviour.get_isActiveAndEnabled () [0x00006] in <d47e0e7ff55142a5937853f584f5466d>:0 
+197-  at UnityEngine.EventSystems.UIBehaviour.IsActive () [0x00000] in <9bcabc640f734f4d96ea869da67d99ff>:0 
+198-  at UnityEngine.UI.Graphic.SetVerticesDirty () [0x00000] in <9bcabc640f734f4d96ea869da67d99ff>:0 
+199-  at UnityEngine.UI.Text.set_text (System.String value) [0x0003d] in <9bcabc640f734f4d96ea869da67d99ff>:0 
+200-  at PocketPet.Life.ShowWorldCar (System.Int32 index) [0x0007d] in <5260079622134b3aa0404e1dcc134cf8>:0 
+201-  at PocketPet.Life+<DealerShots>d__2651.MoveNext () [0x00bb2] in <5260079622134b3aa0404e1dcc134cf8>:0 
 --
-108:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
-109-Parameter name: index
-110-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
-111-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-112-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-113-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-114-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
---
-117:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
-118-Parameter name: index)
-119:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
-120-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
-121-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
-122-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-123:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
-124:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
-125:UnityEngine.DebugLogHandler:LogException(Exception, Object)
-126:UnityEngine.Logger:LogException(Exception, Object)
-127:UnityEngine.Debug:LogException(Exception)
-128-PocketPet.KitLater:Next()
-129-PocketPet.KitLater:Start(List`1, List`1, List`1)
-130-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
-131-PocketPet.<BuildSteps>d__91:MoveNext()
-132-PocketPet.<BasementSteps>d__396:MoveNext()
-133-PocketPet.Town:BuildBasement(Basement, Transform)
---
-146:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
-147-Parameter name: index
-148-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
-149-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x000a8] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-150-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-151-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-152-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
---
-155:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
-156-Parameter name: index)
-157:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
-158-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
-159-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
-160-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-161:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
-162:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
-163:UnityEngine.DebugLogHandler:LogException(Exception, Object)
-164:UnityEngine.Logger:LogException(Exception, Object)
-165:UnityEngine.Debug:LogException(Exception)
-166-PocketPet.KitLater:Next()
-167-PocketPet.KitLater:Start(List`1, List`1, List`1)
-168-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
-169-PocketPet.<BuildSteps>d__91:MoveNext()
-170-PocketPet.<BasementSteps>d__396:MoveNext()
-171-PocketPet.Town:BuildBasement(Basement, Transform)
---
-184:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
-185-Parameter name: index
-186-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
-187-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x002a5] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-188-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-189-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-190-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
---
-193:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
-194-Parameter name: index)
-195:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
-196-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
-197-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
-198-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-199:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
-200:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
-201:UnityEngine.DebugLogHandler:LogException(Exception, Object)
-202:UnityEngine.Logger:LogException(Exception, Object)
-203:UnityEngine.Debug:LogException(Exception)
-204-PocketPet.KitLater:Next()
-205-PocketPet.KitLater:Start(List`1, List`1, List`1)
-206-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
-207-PocketPet.<BuildSteps>d__91:MoveNext()
-208-PocketPet.<BasementSteps>d__396:MoveNext()
-209-PocketPet.Town:BuildBasement(Basement, Transform)
---
-222:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
-223-Parameter name: index
-224-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
-225-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x000ab] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-226-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-227-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-228-  at System.Threading.Tasks.Task.InnerInvoke () [0x0000f] in <5f09107de5d04cda937f8be8ae65a848>:0 
---
-230:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
-231-Parameter name: index)
-232:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
-233-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
-234-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
-235-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-236:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
-237:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
-238:UnityEngine.DebugLogHandler:LogException(Exception, Object)
-239:UnityEngine.Logger:LogException(Exception, Object)
-240:UnityEngine.Debug:LogException(Exception)
-241-PocketPet.KitLater:Next()
-242-PocketPet.KitLater:Start(List`1, List`1, List`1)
-243-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
-244-PocketPet.<BuildSteps>d__91:MoveNext()
-245-PocketPet.<BasementSteps>d__396:MoveNext()
-246-PocketPet.Town:BuildBasement(Basement, Transform)
---
-259:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
-260-Parameter name: index
-261-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
-262-  at PocketPet.Kit.Tangents (System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] u, System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] list) [0x0005c] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-263-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0010c] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-264-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-265-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
---
-268:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
-269-Parameter name: index)
-270:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
-271-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
-272-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
-273-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-274:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
-275:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
-276:UnityEngine.DebugLogHandler:LogException(Exception, Object)
-277:UnityEngine.Logger:LogException(Exception, Object)
-278:UnityEngine.Debug:LogException(Exception)
-279-PocketPet.KitLater:Next()
-280-PocketPet.KitLater:Start(List`1, List`1, List`1)
-281-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
-282-PocketPet.<BuildSteps>d__91:MoveNext()
-283-PocketPet.<BasementSteps>d__396:MoveNext()
-284-PocketPet.Town:BuildBasement(Basement, Transform)
---
-297:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
-298-Parameter name: index
-299-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
-300-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x001fd] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-301-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-302-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
-303-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
---
-306:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
-307-Parameter name: index)
+205:[PocketPet] 16:09:40 1 fps of 60, 0% uneven, slowest 776 ms, game 84 ms, draw calls 677 ms, graphics chip 0 ms, 2.24 GB used, 0.00 GB left (engine 565 of 751 MB, scripts 182 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+206-  processor, ms a frame (longest): drawing 667.1 (730), updates 30.7 (51), late updates 4.3 (7), screen layout 2.7 (6), screen shapes 2.4 (3), movers 0.9 (2), physics 0.7 (3), animation end 0.4 (3), coroutines 0.3 (6) | in scripts: your car 8.8 (6), HustleTick 7.1 (11), AirportTick 6.6 (16), shop fronts 3.6 (5), sidewalks 3.2 (5), DayLight 2.2 (5), traffic 1.1 (1), people 1.0 (3), near and far town 0.9 (1), MovesTick 0.7 (2), ShapeShelf 0.5 (1), HomesTick 0.4 (1)
+207-[nests] sm_city no roof yet: 276 roofs, size 0, height 0 (1000000000--1000000000 m), district 276 (Beverly Hills, Los Angeles, West Hollywood, Van Nuys), near 0, street 0
+208-[nests] sm_canyon no roof yet: 276 roofs, size 0, height 0 (1000000000--1000000000 m), district 276 (Beverly Hills, Los Angeles, West Hollywood, Van Nuys), near 0, street 0
+209:[PocketPet] 16:09:55 1 fps of 60, 0% uneven, slowest 790 ms, game 50 ms, draw calls 702 ms, graphics chip 0 ms, 2.28 GB used, 0.00 GB left (engine 570 of 751 MB, scripts 185 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+210-  processor, ms a frame (longest): drawing 685.0 (739), updates 32.4 (54), late updates 4.8 (10), screen layout 3.0 (6), screen shapes 2.6 (5), physics 1.2 (3), movers 1.2 (3), animation end 0.4 (4), animation 0.2 (0) | in scripts: your car 10.9 (5), HustleTick 7.2 (12), AirportTick 6.8 (12), sidewalks 3.7 (8), shop fronts 3.2 (5), traffic 1.3 (4), DayLight 1.0 (4), people 1.0 (3), near and far town 0.9 (1), HomesTick 0.8 (9), ShapeShelf 0.7 (4), MovesTick 0.5 (4)
+211-[nests] sm_city no roof yet: 309 roofs, size 0, height 0 (1000000000--1000000000 m), district 309 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+212-[nests] sm_canyon no roof yet: 309 roofs, size 0, height 0 (1000000000--1000000000 m), district 309 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+213:[PocketPet] 16:10:11 1 fps of 60, 0% uneven, slowest 772 ms, game 48 ms, draw calls 706 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 567 of 751 MB, scripts 175 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+214-  processor, ms a frame (longest): drawing 695.3 (730), updates 32.0 (53), late updates 4.6 (7), screen layout 2.9 (6), screen shapes 2.3 (3), movers 1.3 (4), physics 0.7 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: your car 9.7 (5), HustleTick 8.6 (17), AirportTick 6.5 (19), sidewalks 4.1 (13), shop fronts 4.1 (6), DayLight 2.1 (4), traffic 1.2 (2), near and far town 1.1 (3), MovesTick 0.8 (4), people 0.7 (3), ShapeShelf 0.5 (1), HomesTick 0.4 (1)
+215:[PocketPet] 16:10:26 1 fps of 60, 0% uneven, slowest 778 ms, game 56 ms, draw calls 714 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 568 of 751 MB, scripts 184 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8211, 18, -14068)
+216-  processor, ms a frame (longest): drawing 695.3 (735), updates 36.6 (55), late updates 4.9 (10), screen layout 3.0 (6), screen shapes 2.8 (6), movers 1.2 (4), physics 1.0 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 12.1 (31), your car 9.9 (5), sidewalks 7.7 (28), AirportTick 6.4 (12), shop fronts 4.1 (7), DayLight 2.5 (5), traffic 1.4 (4), near and far town 1.2 (1), MovesTick 0.7 (2), people 0.7 (3), ShapeShelf 0.5 (1), HomesTick 0.4 (0)
+217-[nests] sm_city no roof yet: 316 roofs, size 0, height 0 (1000000000--1000000000 m), district 316 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+218-[nests] sm_canyon no roof yet: 316 roofs, size 0, height 0 (1000000000--1000000000 m), district 316 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+219:[PocketPet] 16:10:41 1 fps of 60, 0% uneven, slowest 793 ms, game 50 ms, draw calls 716 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 570 of 751 MB, scripts 175 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8209, 18, -14067)
+220-  processor, ms a frame (longest): drawing 704.5 (752), updates 34.0 (55), late updates 4.5 (8), screen layout 2.7 (6), screen shapes 2.6 (6), movers 1.1 (2), physics 0.7 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 10.3 (17), your car 9.7 (8), AirportTick 6.2 (10), sidewalks 6.2 (11), shop fronts 3.7 (5), DayLight 2.2 (6), MovesTick 1.4 (11), traffic 1.3 (3), near and far town 1.2 (1), ShapeShelf 0.6 (3), HomesTick 0.6 (3), people 0.6 (0)
+221-[nests] sm_city no roof yet: 320 roofs, size 0, height 0 (1000000000--1000000000 m), district 320 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+222-[nests] sm_canyon no roof yet: 322 roofs, size 0, height 0 (1000000000--1000000000 m), district 322 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+223:[PocketPet] 16:10:56 1 fps of 60, 0% uneven, slowest 781 ms, game 49 ms, draw calls 714 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 571 of 751 MB, scripts 184 of 232 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8209, 18, -14067)
+224-  processor, ms a frame (longest): drawing 705.3 (740), updates 33.9 (63), late updates 4.1 (5), screen layout 2.4 (3), screen shapes 2.2 (3), movers 0.9 (2), physics 0.6 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 10.9 (19), your car 8.7 (3), sidewalks 6.2 (16), AirportTick 6.2 (10), shop fronts 4.4 (8), DayLight 2.0 (3), near and far town 1.1 (2), traffic 1.1 (1), MovesTick 0.7 (2), people 0.6 (3), ShapeShelf 0.5 (1), HomesTick 0.3 (0)
+225-[Voice] M2: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
+226-[Voice] M2: Mattress Barn. It's a barn. It's full of mattresses. We don't know what else to tell you.
+227-[nests] sm_city no roof yet: 326 roofs, size 0, height 0 (1000000000--1000000000 m), district 326 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+228-[Voice] M2: Let it ride. Funky Jam.
+229-[nests] sm_canyon no roof yet: 326 roofs, size 0, height 0 (1000000000--1000000000 m), district 326 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+230:[PocketPet] 16:11:12 1 fps of 60, 0% uneven, slowest 791 ms, game 50 ms, draw calls 716 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 581 of 760 MB, scripts 180 of 224 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8208, 18, -14067)
+231-  processor, ms a frame (longest): drawing 700.2 (753), updates 33.7 (59), late updates 4.3 (5), screen layout 2.6 (5), screen shapes 2.5 (7), movers 1.4 (3), physics 0.9 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 11.0 (20), your car 8.9 (5), AirportTick 6.9 (14), sidewalks 6.5 (15), shop fronts 4.2 (7), DayLight 2.0 (4), traffic 1.1 (2), near and far town 1.1 (1), MovesTick 0.8 (5), ShapeShelf 0.5 (1), people 0.5 (0), HomesTick 0.4 (1)
+232:[PocketPet] 16:11:27 1 fps of 60, 0% uneven, slowest 789 ms, game 50 ms, draw calls 719 ms, graphics chip 0 ms, 2.26 GB used, 0.00 GB left (engine 581 of 760 MB, scripts 186 of 224 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8208, 18, -14067)
+233-  processor, ms a frame (longest): drawing 704.7 (743), updates 32.7 (47), late updates 4.4 (7), screen layout 2.5 (3), screen shapes 2.3 (3), movers 1.4 (4), physics 0.7 (2), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 10.0 (13), your car 9.4 (5), sidewalks 6.5 (8), AirportTick 6.2 (9), shop fronts 3.2 (5), DayLight 2.0 (4), traffic 1.2 (1), near and far town 1.1 (1), MovesTick 0.8 (2), people 0.5 (0), ShapeShelf 0.5 (1), HomesTick 0.4 (0)
+234-[nests] sm_city no roof yet: 326 roofs, size 0, height 0 (1000000000--1000000000 m), district 326 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+235-[nests] sm_canyon no roof yet: 326 roofs, size 0, height 0 (1000000000--1000000000 m), district 326 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
+236:[PocketPet] 16:11:42 1 fps of 60, 0% uneven, slowest 800 ms, game 57 ms, draw calls 723 ms, graphics chip 0 ms, 2.28 GB used, 0.00 GB left (engine 581 of 760 MB, scripts 200 of 227 MB, graphics 0 MB, town shapes 1 of 575 MB), cool, look 2, west driving (8208, 18, -14067)
+237-  processor, ms a frame (longest): drawing 703.4 (753), updates 41.3 (74), late updates 4.3 (5), screen layout 2.6 (3), screen shapes 2.3 (3), movers 1.3 (2), physics 0.9 (3), animation end 0.2 (0), animation 0.2 (0) | in scripts: HustleTick 18.4 (43), sidewalks 14.2 (39), your car 8.3 (2), AirportTick 6.5 (11), shop fronts 3.9 (7), DayLight 2.9 (12), traffic 1.3 (3), near and far town 1.1 (2), MovesTick 0.7 (2), ShapeShelf 0.5 (1), HomesTick 0.5 (3), people 0.5 (0)
+238-[nests] sm_city no roof yet: 326 roofs, size 0, height 0 (1000000000--1000000000 m), district 326 (Century City, Beverly Hills, Los Angeles, West Hollywood), near 0, street 0
