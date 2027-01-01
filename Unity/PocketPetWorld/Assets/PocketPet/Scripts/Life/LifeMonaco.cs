@@ -31,7 +31,7 @@ namespace PocketPet
         };
         static IEnumerable<Vector3> MonacoRound() { for (int i = 1; i < Riviera.Lap.Length - 1; i++) yield return Riviera.LapAt(i); }
         LapPlace lapOf = lapMonaco; LapPlace[] lapPlaces; int LapCount => lapOf.Laps; int LapFee => lapOf.Fee; int[] LapPrize => lapOf.Prize; (string name, string tint, string car, string paint, float edge)[] LapField => lapOf.Field; int LapDay { get => lapOf.Ring ? Save.ringDay : Save.lapDay; set { if (lapOf.Ring) Save.ringDay = value; else Save.lapDay = value; } }
-        bool LapHere() { if (Abroad.Here == null) return false; foreach (var p in lapPlaces ??= new[] { lapMonaco, lapForest, lapDunes }) if (p.Land == Abroad.Here.Id) { lapOf = p; return true; } return false; }
+        bool LapHere() { if (Abroad.Here == null) return false; if (lapKeep && lapOf.Land == Abroad.Here.Id) return true; foreach (var p in lapPlaces ??= new[] { lapMonaco, lapForest, lapDunes, lapModena }) if (p.Land == Abroad.Here.Id) { lapOf = p; return true; } return false; }
         Vector3 LapStart => lapOf.Start;
         bool LapHours => Save.minute >= lapOf.From * 60 && Save.minute < lapOf.To * 60 || Save.minute < (lapOf.To - 24) * 60;
         string LapBlocked(LifeSave s) => LapOn ? "You're in it" : !LapHours ? lapOf.Shut : LapDay == s.day ? "One race a day. Come back tomorrow" : lapRivals.Count < LapField.Length ? "They're still rolling onto the grid" : null;
@@ -94,7 +94,7 @@ namespace PocketPet
             if (InCar) { MyCar.Stop(); lapFrom = MyCar.transform.position; lapTurn = MyCar.transform.rotation; ExitCar(); if (InCar) return; } else { lapFrom = Vector3.zero; }
             lapOld = MyCar; lapRent = renting; if (lapOld != null && lapFrom != Vector3.zero) lapOld.gameObject.SetActive(false);
             lapCar = LapSpawn(lapOf.Car, lapOf.Paint, LapMySlot); lapCar.Fuel = 100; lapCar.Bumped += v => { Sfx("ui_error_004", 0.4f); Buzz(); }; MyCar = lapCar; renting = true; EnterCar(); MyCar.Stop(); MyCar.NitroLeft = MyCar.NitroCap; reverseGear = false;
-            LapSlot(LapMySlot, out lapMine, out _); lapPhase = LapPhase.Line; lapT = lapAway = 0; lapCount = 4; lapPlace = LapMySlot + 1; LapDay = Save.day; var mine = MyCar.Spec;
+            LapSlot(LapMySlot, out lapMine, out _); lapPhase = LapPhase.Line; lapT = lapAway = 0; lapCount = 4; lapPlace = LapMySlot + 1; if (!LapSolo) LapDay = Save.day; var mine = MyCar.Spec;
             for (int i = 0; i < lapRivals.Count; i++) { var r = lapRivals[i]; float edge = LapField[i].edge; LapSlot(r.Slot, out float s, out float lat); r.Home = false; float accel = Mathf.Lerp(r.Car.Spec.Accel, mine.Accel * edge, 0.8f), fast = Mathf.Lerp(r.Car.Spec.TopSpeed, mine.TopSpeed * edge, 0.8f); var pull = RacePull(mine, accel, ref fast); r.Car.Running = true; r.At = new RaceDriver(r.Car, lapLine, accel, fast, Mathf.Lerp(0.7f, 1.05f, Mathf.InverseLerp(0.9f, 1, edge)), lat, pull) { S = s }; }
             lapBot = LapBot ? new RaceDriver(MyCar, lapLine, mine.Accel, mine.TopSpeed, 1.15f, 2.6f, mine.Real ? mine.Power : null) { S = lapMine } : null; LapBar(); LapWay();
         }
@@ -128,7 +128,7 @@ namespace PocketPet
             if (lapBot != null && !lapBot.Done) lapBot.Step(dt, true); lapMine = Mathf.Max(lapMine, lapLine.Find(MyCar.transform.position, lapMine, out float off)); lapAway = off > 24 ? lapAway + dt : 0; int place = 1; foreach (var r in lapRivals) if (r.At.S > lapMine) place++; lapPlace = place; float whole = flag - LapRunIn; int lap = Mathf.Clamp(1 + Mathf.FloorToInt((lapMine - LapRunIn) / whole * LapCount), 1, LapCount);
             if (lapMsg != null)
             {
-                string say = lapAway > 1.5f ? "Back to the track!  " + Mathf.CeilToInt(16 - lapAway) : LapNth(place) + (LapCount > 1 ? "   ·   Lap " + lap + " of " + LapCount : "   ·   " + ((flag - lapMine) / 1000).ToString("0.0") + " km to go"); if (lapMsg.text != say) { lapMsg.text = say; lapMsg.color = lapAway > 1.5f ? Hud.Coral : place == 1 ? Hud.Mint : place < 4 ? Hud.Gold : Color.white; } if (lapT > 1 && lapBig.text != "") lapBig.text = "";
+                string say = lapAway > 1.5f ? "Back to the track!  " + Mathf.CeilToInt(16 - lapAway) : LapSolo ? LapSoloText() : LapNth(place) + (LapCount > 1 ? "   ·   Lap " + lap + " of " + LapCount : "   ·   " + ((flag - lapMine) / 1000).ToString("0.0") + " km to go"); if (lapMsg.text != say) { lapMsg.text = say; lapMsg.color = lapAway > 1.5f ? Hud.Coral : place == 1 ? Hud.Mint : place < 4 ? Hud.Gold : Color.white; } if (lapT > 1 && lapBig.text != "") lapBig.text = "";
                 float X(float s) => 18 + 524 * Mathf.Clamp01((s - LapRunIn) / whole); lapMe.anchoredPosition = new Vector2(X(lapMine), 0); for (int i = 0; i < lapDots.Count; i++) lapDots[i].anchoredPosition = new Vector2(X(lapRivals[i].At.S), i % 2 == 0 ? 11 : -11);
             }
             if (Time.time > nightWayAt) { nightWayAt = Time.time + 0.15f; LapWay(); }
@@ -137,6 +137,7 @@ namespace PocketPet
 
         void LapDone(int place, string why)
         {
+            if (LapSolo) { LapSoloDone(why); return; }
             lapPhase = LapPhase.After; lapT = 0; if (nightWay != null) nightWay.enabled = false; bool paid = place > 0 && place <= LapPrize.Length; lapBig.text = place == 0 ? "OUT" : LapNth(place); lapBig.color = place == 1 ? Hud.Mint : paid ? Hud.Gold : Hud.Coral; lapMsg.text = why ?? (place == 1 ? lapOf.Won : paid ? "On the podium!" : "Faster tomorrow."); lapMsg.color = Color.white;
             Sfx(paid ? "jingle_skill" : "ui_error_004", 0.7f); Haptics.Hit(paid ? 0.6f : 0.3f); GainXp(Skill.Driving, place == 1 ? 80 : paid ? 45 : 18); Save[Need.Fun] += paid ? 25 : 10; if (paid) { Earn(LapPrize[place - 1], lapOf.Title); Burst(MyCar.transform.position + Vector3.up * 1.6f, Hud.Gold); } if (place == 1) { if (lapOf.Ring) Save.ringWins++; else Save.lapWins++; RadioHears("won a race", lapOf.Where ?? (lapOf.Ring ? "the Bavarian Alps" : "Monaco")); } if (!Shooting) Save.Write();
         }
