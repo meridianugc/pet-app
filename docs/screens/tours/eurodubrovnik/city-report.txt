@@ -1,4 +1,4 @@
-Dubrovnik built in 109.4 s, longest frame 1494 ms, 2.22 GB used, 745 MB reserved
+Dubrovnik built in 159.1 s, longest frame 2180 ms, 2.16 GB used, 682 MB reserved
     41 of 41 doors, counters and map spots can be reached
     spot Stradun: -100,100
     spot Luža square: -100,-128
@@ -28,7 +28,7 @@ Dubrovnik built in 109.4 s, longest frame 1494 ms, 2.22 GB used, 745 MB reserved
     spot Dubrovnik: 50,-1012
 ok    the cable car's there
 ok    you walk in
-FAIL  out at the top (0)
+ok    out at the top (150)
 ok    off you go
 ok    down in 42.8 s, never nearer than 1.5 m to the hill
 ok    on your feet
@@ -48,22 +48,20 @@ ok    action
 ok    cut! 8 of 10
 ok    every pigeon in Dalmatia
 ok    the bronze men
-ok    all the way round the walls, 14 of 17
+ok    all the way round the walls, 11 of 17
 ok    on the edge at Buža (6.1)
 ok    you jumped
 ok    in clean, 53, and out on the rocks (2.0)
 ok    Revelin is open at 23.5
-ok    Revelin: 56 people after 55 s, 3 lights
+ok    Revelin: 56 people after 56 s, 3 lights
 ok    Revelin: you move to the beat
-ok    Revelin: nobody has grown (1.65 m to the head)
+ok    Revelin: nobody has grown (1.64 m to the head)
 ok    Banje Beach Club is open at 23.5
-ok    Banje Beach Club: 26 people after 20 s, 3 lights
-FAIL  Banje Beach Club: you move to the beat (you at (-10537.20, 0.00, -31690.54), floor (-10532.00, 0.06, -31700.00), still 0.0 s)
+ok    Banje Beach Club: 26 people after 26 s, 3 lights
+ok    Banje Beach Club: you move to the beat
 ok    Banje Beach Club: nobody has grown (1.63 m to the head)
 ok    Luža square is open at 23.5
-ok    Luža square: 24 people after 23 s, 3 lights
+ok    Luža square: 24 people after 24 s, 3 lights
 ok    Luža square: you move to the beat
 ok    Luža square: nobody has grown (1.63 m to the head)
 ok    the party stays behind
-2.22 GB used, 838 MB reserved at the end, worst street step 1094 ms
-FAILED: 2

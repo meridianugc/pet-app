@@ -1,0 +1,35 @@
+Sydney built in 178.0 s, longest frame 2677 ms, 2.39 GB used, 722 MB reserved
+    31 of 31 doors, counters and map spots can be reached
+    spot Opera House: 20,-376
+    spot Harbour Bridge: 176,-386
+    spot The bridge climb: 206,-366
+    spot The Rocks: 134,-304
+    spot Finger wharf: -307,-392
+    spot Botanic Garden: -176,-306
+    spot Queen Victoria Building: 10,-72
+    spot Sydney Tower: 120,-72
+    spot Hyde Park: -110,-72
+    spot St Mary's Cathedral: -110,26
+    spot Aquarium: -240,-72
+    spot Cricket ground: 132,26
+    spot Martin Place: 10,-178
+    spot Bondi Beach: -404,-20
+    spot Icebergs pool: -404,-292
+    spot Luna Park: 172,-650
+    spot Taronga Zoo: -110,-782
+    spot Three Sisters: -160,414
+    spot Uluru: 470,140
+    spot The roadhouse: 440,-36
+    spot Opal town: 560,516
+    spot The cattle station: 880,-190
+    spot Learn to stand up: -404,54
+    spot Sydney: 50,-1012
+ok    Learn to stand up: you can stand there (0.0, level 0.0, aloft False)
+ok    roof 1: room at the edge (53 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-6203.28, 0.00, -48723.30), feet 0.0)
+ok    roof 2: room at the edge (88 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-6199.24, 17.63, -48240.00), feet 0.0)
+ok    Kirra's on the sand
+ok    you're up
