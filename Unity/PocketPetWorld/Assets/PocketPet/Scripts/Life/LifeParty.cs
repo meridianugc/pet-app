@@ -32,7 +32,7 @@ namespace PocketPet
             if (Time.time >= partyNext)
             {
                 partyNext = Time.time + 0.5f; PartyPlace best = null; float near = 80;
-                foreach (var p in city.Parties) { float far = PartyFar(p, me); if (far < near && p.Open(Save.day % 7, hour)) { near = far; best = p; } }
+                foreach (var p in city.Parties) { float far = PartyFar(p, me); if (p == party) far -= 10; if (far < near && p.Open(Save.day % 7, hour)) { near = far; best = p; } }
                 if (best != party && (best != null || party == null || PartyFar(party, me) > 95 || !party.Open(Save.day % 7, hour))) { PartyEnd(); party = best; if (party != null) { partyHall = new GameObject("Party").transform; partyHall.SetParent(land.Root, true); } }
             }
             if (party == null || partyHall == null || clubBeat == null) return false;
