@@ -19,7 +19,7 @@ namespace PocketPet
             var rng = new System.Random(seed * 71 + 5); float R() => (float)rng.NextDouble(); int n = Mathf.Max(1, Mathf.FloorToInt(r.width / grid)), m = Mathf.Max(1, Mathf.FloorToInt(r.height / grid)); float u = r.width / n, v = r.height / m; const float y = 0.03f;
             bool Free(Vector3 at, float half)
             {
-                if (at.x - half < r.xMin || at.x + half > r.xMax || at.z - half < r.yMin || at.z + half > r.yMax || no != null && no(at)) return false; var q = new Rect(at.x - half - keep, at.z - half - keep, 2 * (half + keep), 2 * (half + keep)); foreach (var s in Solids) if (s.Overlaps(q)) return false;
+                if (at.x - half < r.xMin || at.x + half > r.xMax || at.z - half < r.yMin || at.z + half > r.yMax || no != null && no(at) || West.AtGas(at.x, at.z, half + 1.5f)) return false; var q = new Rect(at.x - half - keep, at.z - half - keep, 2 * (half + keep), 2 * (half + keep)); foreach (var s in Solids) if (s.Overlaps(q)) return false;
                 foreach (var t in trunks) if (Mathf.Abs(t.x - at.x) < half + 1 && Mathf.Abs(t.y - at.z) < half + 1) return false; if (seating != null) foreach (var s in seating) if (Mathf.Abs(s.At.x - at.x) < half + 1.1f && Mathf.Abs(s.At.z - at.z) < half + 1.1f) return false; return true;
             }
             // Bands of darker stone from side to side, a square of it where they cross.
