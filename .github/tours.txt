@@ -1,4 +1,6 @@
-photosagain2
-westpark1
-westpark2
-westpark4
+westhomes
+westhomes2
+westhomes3
+westbiz
+westbiz2
+agents
