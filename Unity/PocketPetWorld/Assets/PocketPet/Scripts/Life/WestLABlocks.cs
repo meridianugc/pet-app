@@ -105,21 +105,21 @@ namespace PocketPet
 
         IEnumerator LaBlockSteps(West.Cell c)
         {
-            var r = c.R; var plot = West.PlotOf(c); if (Pace.Long) yield return null; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1)); fronts.Pick = LaShops(r.center); var lawn = Sf("grass", "#7B9E4B"); var slabs = Sf("slabs", c.Kind == West.Lot.Tall ? "#D6CFC2" : "#C6BFB2"); var gravel = Sf("gravel", "#A79C88"); bool snowy = West.InMountains(r.center.x, r.center.y); var snow = new SnowPile();
+            var r = c.R; var plot = West.PlotOf(c); if (Pace.Long) yield return null; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1)); fronts.Pick = LaShops(r.center); var lawn = Sf("grass", "#7B9E4B"); var slabs = Sf("slabs", c.Kind == West.Lot.Tall ? "#D6CFC2" : "#C6BFB2"); var gravel = Sf("gravel", "#A79C88"); if (Pace.Long) yield return null; bool snowy = West.InMountains(r.center.x, r.center.y); var snow = new SnowPile();
             var floor = LaFloorSteps(kit, snowy ? PineSnow : c.Kind == West.Lot.Under ? gravel : c.Green ? lawn : Sf("concrete", "#C9C2B4"), Rect.MinMaxRect(r.xMin - 0.05f, r.yMin - 0.05f, r.xMax + 0.05f, r.yMax + 0.05f), 0.004f); while (floor.MoveNext()) yield return null;
-            foreach (var (q, green) in plot.Open) { if (snowy) { if (c.Kind != West.Lot.Homes) SnowGap(kit, snow, fronts, q, c.N); continue; } if (c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under) continue; floor = LaFloorSteps(kit, green ? lawn : slabs, q, green ? 0.03f : 0.025f); while (floor.MoveNext()) yield return null; } yield return null;
+            foreach (var (q, green) in plot.Open) { if (snowy) { if (c.Kind != West.Lot.Homes) SnowGap(kit, snow, fronts, q, c.N); if (Pace.Long) yield return null; continue; } if (c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under) continue; floor = LaFloorSteps(kit, green ? lawn : slabs, q, green ? 0.03f : 0.025f); while (floor.MoveNext()) yield return null; } yield return null;
             foreach (var s in plot.Shells) { CityBuilding(kit, fronts, s.Foot, s.Look, s.Floors, s.Streets, s.Joined, s.Seed); ShadeFoot(kit, s.Foot); yield return null; }
-            if (!snowy) ShopsPutOut(fronts);
+            if (!snowy) ShopsPutOut(fronts); if (Pace.Long) yield return null;
             foreach (var q in plot.Cars) { if (snowy) SnowLot(kit, snow, q); else CoastLot(kit, lit, fronts, q); yield return null; }
             // A lot between the shops: a few cars' room, open to the sidewalk.
             foreach (var (q, green) in plot.Open)
             {
-                if (green && c.Kind == West.Lot.Flats && r.xMax > West.DzFrom) { int i = 0; for (float x = q.xMin + 2; x < q.xMax - 1; x += 13.5f) { if (Pace.Long) yield return null; bool low = q.center.y < r.center.y; var at = V(x, 0, low ? q.yMin + 1.8f : q.yMax - 1.8f); if (West.Cells.Count > 0 && !LaOnSlant(new Vector2(at.x, at.z), 6) && !West.Roofed(at.x, at.z, 3)) { if (r.yMin < West.TxFrom && (c.N + i++) % 3 == 0) Palm(at, 9 + (c.N + i) % 4); else StreetTree(at, c.N * 3 + i); } } }
+                if (green && c.Kind == West.Lot.Flats && r.xMax > West.DzFrom) { int i = 0; for (float x = q.xMin + 2; x < q.xMax - 1; x += 13.5f) { if (Pace.Long) yield return null; bool low = q.center.y < r.center.y; var at = V(x, 0, low ? q.yMin + 1.8f : q.yMax - 1.8f); if (Pace.Long) yield return null; if (West.Cells.Count > 0 && !LaOnSlant(new Vector2(at.x, at.z), 6) && !West.Roofed(at.x, at.z, 3)) { if (r.yMin < West.TxFrom && (c.N + i++) % 3 == 0) Palm(at, 9 + (c.N + i) % 4); else StreetTree(at, c.N * 3 + i); } } }
                 if (c.Kind == West.Lot.Tall && !snowy) LaPlaza(kit, lit, fronts, q, plot, c.N); if (Pace.Long) yield return null;
             }
-            if (c.Kind == West.Lot.Tall && !snowy) TowerYards(kit, fronts, c, plot);
+            if (c.Kind == West.Lot.Tall && !snowy) TowerYards(kit, fronts, c, plot); if (Pace.Long) yield return null;
             if (!snowy) { var life = BlockLifeSteps(kit, fronts, c, plot); while (life.MoveNext()) yield return null; }
-            yield return null; if (snowy) { var walks = MountainSidewalks(kit, snow, fronts, c); while (walks.MoveNext()) yield return null; yield return null; snow.Build(root, PineSnow, "Street snow"); } else { var walks = r.yMin > West.TxFrom ? TexasSidewalks(kit, fronts, c) : r.xMax < West.DzFrom ? DesertSidewalks(kit, fronts, c) : LaSidewalks(kit, lit, fronts, c); while (walks.MoveNext()) yield return null; } yield return null;
+            yield return null; if (snowy) { var walks = MountainSidewalks(kit, snow, fronts, c); while (walks.MoveNext()) yield return null; yield return null; snow.Build(root, PineSnow, "Street snow"); } else { var walks = r.yMin > West.TxFrom ? TexasSidewalks(kit, fronts, c) : r.xMax < West.DzFrom ? DesertSidewalks(kit, fronts, c) : LaSidewalks(kit, lit, fronts, c); if (Pace.Long) yield return null; while (walks.MoveNext()) yield return null; } yield return null;
             var close = CloseFrontsSteps(fronts, kit, lit, "LA block"); while (close.MoveNext()) yield return null;
         }
 
