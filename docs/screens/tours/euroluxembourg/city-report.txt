@@ -1,4 +1,4 @@
-Luxembourg built in 85.1 s, longest frame 1913 ms, 2.20 GB used, 729 MB reserved
+Luxembourg built in 92.5 s, longest frame 1937 ms, 2.14 GB used, 682 MB reserved
     17 of 17 doors, counters and map spots can be reached
     spot Grand Ducal Palace: 10,-66
     spot Notre-Dame Cathedral: -110,28
@@ -10,19 +10,15 @@ Luxembourg built in 85.1 s, longest frame 1913 ms, 2.20 GB used, 729 MB reserved
     spot Europe's prettiest balcony: 334,-26
     spot Lëtzebuerg Gare: -240,-20
     spot Luxembourg: 50,-1012
-ok    Europe's prettiest balcony: you can stand there (0.0)
+ok    Europe's prettiest balcony: you can stand there (0.0, level 0.0, aloft False)
 ok    roof 1: room at the edge (81 m)
 ok    you jumped
-FAIL  you came down somewhere you can stand ((-5710.90, 0.00, -34658.00), feet 6.0)
+ok    you came down somewhere you can stand ((-5675.21, 0.00, -34658.00), feet 6.0)
 ok    roof 2: room at the edge (81 m)
 ok    you jumped
-FAIL  you came down somewhere you can stand ((-5710.90, 0.00, -34568.00), feet 6.0)
+ok    you came down somewhere you can stand ((-5675.21, 0.00, -34568.00), feet 6.0)
 ok    Eve of the national day is open at 23.5
-ok    Eve of the national day: 30 people after 29 s, 3 lights
+ok    Eve of the national day: 30 people after 30 s, 3 lights
 ok    Eve of the national day: you move to the beat
 ok    Eve of the national day: nobody has grown (1.64 m to the head)
 ok    the party stays behind
-ok    walked from the square to platform 1
-ok    walked from the square to platform 2
-2.19 GB used, 789 MB reserved at the end, worst street step 997 ms
-FAILED: 2
