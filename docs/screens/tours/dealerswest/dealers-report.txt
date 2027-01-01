@@ -4,15 +4,46 @@ west: BEVERLY HILLS EXOTICS, 15 of 15 cars out: LaFerrari, P1, 918 Spyder, Huayr
   test drive PASS, you stand at (-0.92, -18.01, -4.40)
   bought LaFerrari PASS at (0.00, -0.01, -4.40)
   drove 10.7 m off the lot PASS
-west: VAN NUYS AUTO ROW, 15 of 15 cars out: LaFerrari, P1, 918 Spyder, Huayra, Chiron, Aventador SVJ, 720S, SF90 Stradale, Huracan EVO, Urus Performante, F40, Countach LP5000 QV, Testarossa, 911 Turbo 930, Ghost GLITCH
+west: VAN NUYS AUTO ROW, 15 of 15 cars out: Model 3 Performance, Model Y Long Range, Tacoma TRD Off-Road, 4Runner TRD Pro, Prius, Model S Plaid, Cybertruck Cyberbeast, R1S Quad Motor, G70 3.3T Sport, Golf R, FJ Cruiser, Mustang Dark Horse, Bronco Badlands 2-Door, Wrangler Rubicon 392, Ioniq 5 N PASS
   on foot from the street to the desk and every car PASS
-GLITCH Exception: NullReferenceException: Object reference not set to an instance of an object.
-UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-UnityEngine.Behaviour.get_isActiveAndEnabled () (at <d47e0e7ff55142a5937853f584f5466d>:0)
-UnityEngine.EventSystems.UIBehaviour.IsActive () (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-UnityEngine.UI.Graphic.SetVerticesDirty () (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-UnityEngine.UI.Text.set_text (System.String value) (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-PocketPet.Life.ShowWorldCar (System.Int32 index) (at <5260079622134b3aa0404e1dcc134cf8>:0)
-PocketPet.Life+<DealerShots>d__2651.MoveNext () (at <5260079622134b3aa0404e1dcc134cf8>:0)
-UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-
+  next one: Model Y Long Range PASS
+  test drive PASS, you stand at (-4.40, -18.01, 0.92)
+  bought Model 3 Performance PASS at (-4.40, -0.01, 0.00)
+  drove 10.4 m off the lot PASS
+west: LITTLE TOKYO IMPORTS, 15 of 15 cars out: Skyline GT-R R34, Supra RZ, RX-7 FD, NSX, Silvia S15, Sprinter Trueno AE86, 240Z 1971, Lancer Evolution IX, WRX STI, S2000, Civic Type R EK9, Eclipse GSX 1995, MX-5 Miata 1990, Z Performance, GT-R Nismo PASS
+  on foot from the street to the desk and every car PASS
+  next one: RX-7 FD PASS
+  test drive PASS, you stand at (4.40, -18.01, -0.91)
+  bought Skyline GT-R R34 PASS at (4.40, -0.01, 0.00)
+  drove 10.0 m off the lot PASS
+west: HIGH DESERT OFF-ROAD, 14 of 14 cars out: Bronco Raptor, Wrangler Rubicon 392, CJ-7 Renegade 1980, Land Cruiser FJ40 1977, F-150 Raptor R, Gladiator Rubicon, Bronco 1969, Scout II 1979, 4Runner TRD Pro, Tacoma TRD Off-Road, Willys MB 1943, 1500 TRX, H1 Alpha, Cherokee Sport 1998 PASS
+  on foot from the street to the desk and every car GLITCH, no way: F-150 Raptor R at (11.69, 0.00, 9.08)
+  next one: Wrangler Rubicon 392 PASS
+  test drive PASS, you stand at (-0.91, -18.01, -4.40)
+  bought Bronco Raptor PASS at (0.00, -0.01, -4.40)
+  drove 10.3 m off the lot PASS
+west: COWTOWN TRUCKS, 15 of 15 cars out: F-250 Super Duty King Ranch, F-150 Raptor R, 1500 TRX, F-150 Lariat PowerBoost, Silverado 1500 ZR2, Sierra 1500 Denali, Tundra TRD Pro, 2500 Power Wagon, Titan PRO-4X, Ranger Lariat, Colorado ZR2, Canyon AT4X, C10 1970, Maverick Tremor, Hauler PASS
+  on foot from the street to the desk and every car GLITCH, no way: 1500 TRX at (5.78, 0.00, 9.07) Silverado 1500 ZR2 at (11.68, 0.00, 9.07) Tundra TRD Pro at (17.58, 0.00, 9.07) C10 1970 at (19.47, 0.00, 1.11)
+  next one: Ranger Lariat PASS
+  test drive PASS, you stand at (4.40, -18.01, -0.91)
+  bought F-250 Super Duty King Ranch PASS at (4.40, -0.01, 0.00)
+  drove 10.4 m off the lot PASS
+west: BIG D MOTORS, 15 of 15 cars out: Escalade-V, F-150 Lariat PowerBoost, Tahoe RST, Navigator, Challenger SRT Demon 170, Charger SRT Hellcat, Camaro Z/28 1969, GT500 1967, Chevelle SS 454, Hemi 'Cuda 1970, Silverado 1500 ZR2, Sequoia Capstone, Viper GTS, Corvette Z06, CT5-V Blackwing PASS
+  on foot from the street to the desk and every car GLITCH, no way: Viper GTS at (19.38, 0.00, 1.40)
+  next one: Navigator PASS
+  test drive PASS, you stand at (-4.40, -18.01, 0.91)
+  bought Escalade-V PASS at (-4.40, -0.01, 0.00)
+  drove 10.1 m off the lot PASS
+west: YAMPA VALLEY 4X4, 14 of 14 cars out: 4Runner TRD Pro, Defender 110 P400, WRX STI, Land Cruiser 250, Tacoma TRD Off-Road, Wrangler Rubicon 392, Grand Wagoneer, GX 460, V60 Polestar Engineered, R1T Quad Motor, Bronco 1996 Eddie Bauer, Land Cruiser 80 1994, Ridgeline Sport, Sport quattro S1 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Defender 110 P400 PASS
+  test drive PASS, you stand at (-4.40, -18.01, 0.91)
+  bought 4Runner TRD Pro PASS at (-4.40, -0.01, 0.00)
+  drove 10.3 m off the lot PASS
+west: TEN MILE MOTORS, 14 of 14 cars out: R1S Quad Motor, G 63, Range Rover P530, Grenadier, WRX STI, GX 550 Overtrail, Wrangler Rubicon 392, Bronco Badlands 2-Door, Defender 90 1997, RS 6 Avant, Land Cruiser FJ40 1977, Jimny, Taycan Turbo S, F-150 Lariat PowerBoost PASS
+  on foot from the street to the desk and every car PASS
+  next one: G 63 PASS
+  test drive PASS, you stand at (-0.91, -18.01, -4.40)
+  bought R1S Quad Motor PASS at (0.00, -0.01, -4.40)
+  drove 10.1 m off the lot PASS
+done

@@ -4,15 +4,16 @@ home: SILVER BAY IMPORTS, 15 of 15 cars out: Taycan Turbo S, M3 Competition xDri
   test drive PASS, you stand at (0.91, -0.01, 4.40)
   bought Taycan Turbo S PASS at (0.00, -0.01, 4.40)
   drove 10.4 m off the lot PASS
-home: PALM SHORES MOTORS, 15 of 15 cars out: Taycan Turbo S, M3 Competition xDrive, S 580, Golf R, Model S Plaid, Ioniq 5 N, RS 6 Avant, GT R, G 63, John Cooper Works, Civic Type R, Integra Type S, G70 3.3T Sport, Stinger GT, K5 Blazer 1972 GLITCH
-  on foot from the street to the desk and every car GLITCH, no way: -0.25 0 0.25 0.5 0.75 1 1.25
-GLITCH Exception: NullReferenceException: Object reference not set to an instance of an object.
-UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-UnityEngine.Behaviour.get_isActiveAndEnabled () (at <d47e0e7ff55142a5937853f584f5466d>:0)
-UnityEngine.EventSystems.UIBehaviour.IsActive () (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-UnityEngine.UI.Graphic.SetVerticesDirty () (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-UnityEngine.UI.Text.set_text (System.String value) (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-PocketPet.Life.ShowWorldCar (System.Int32 index) (at <5260079622134b3aa0404e1dcc134cf8>:0)
-PocketPet.Life+<DealerShots>d__2651.MoveNext () (at <5260079622134b3aa0404e1dcc134cf8>:0)
-UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-
+home: PALM SHORES MOTORS, 15 of 15 cars out: 300 SL Gullwing, MX-5 Miata 1990, Mustang Dark Horse, Wrangler Rubicon 2-Door, Beetle 1967, Bronco 1969, Corvette Z06, Spyder, DB5, Corvette Sting Ray 1963, Grand Wagoneer 1989, LC 500, Z Performance, 500 Abarth, Continental GT Speed PASS
+  on foot from the street to the desk and every car PASS
+  next one: MX-5 Miata 1990 PASS
+  test drive PASS, you stand at (0.91, -0.01, 4.40)
+  bought 300 SL Gullwing PASS at (0.00, -0.01, 4.40)
+  drove 10.3 m off the lot PASS
+home: PINECREST 4X4, 14 of 14 cars out: Land Cruiser 250, WRX STI, Wrangler Rubicon 392, 4Runner TRD Pro, Defender 90 1997, Tacoma TRD Off-Road, F-250 Super Duty King Ranch, Bronco 1996 Eddie Bauer, Cherokee Sport 1998, Land Cruiser 80 1994, Grenadier, GX 470, Sport quattro S1, Sequoia Capstone PASS
+  on foot from the street to the desk and every car PASS
+  next one: WRX STI PASS
+  test drive PASS, you stand at (-4.40, -0.01, 0.91)
+  bought Land Cruiser 250 PASS at (-4.40, -0.01, 0.00)
+  drove 10.2 m off the lot PASS
+done

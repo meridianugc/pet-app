@@ -4,15 +4,46 @@ florence: FIORENTINA AUTO, 15 of 15 cars out: Giulia Quadrifoglio, 500 Abarth, M
   test drive PASS, you stand at (-0.91, 0.00, -4.40)
   bought Giulia Quadrifoglio PASS at (0.00, 0.00, -4.40)
   drove 10.3 m off the lot PASS
-milan: AUTOSALONE DUOMO, 0 of 0 cars out:  GLITCH
+milan: AUTOSALONE DUOMO, 15 of 15 cars out: Urus Performante, MC20, Giulia Quadrifoglio, Huracan EVO, LaFerrari, 500 Abarth, Nuova 500 1968, Panda 4x4 1984, SF90 Stradale, Taycan Turbo S, RS 6 Avant, Countach LP5000 QV, Huayra, S 580, Golf R PASS
   on foot from the street to the desk and every car PASS
-GLITCH Exception: NullReferenceException: Object reference not set to an instance of an object.
-UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-UnityEngine.Behaviour.get_isActiveAndEnabled () (at <d47e0e7ff55142a5937853f584f5466d>:0)
-UnityEngine.EventSystems.UIBehaviour.IsActive () (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-UnityEngine.UI.Graphic.SetVerticesDirty () (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-UnityEngine.UI.Graphic.set_color (UnityEngine.Color value) (at <9bcabc640f734f4d96ea869da67d99ff>:0)
-PocketPet.Life.ShowWorldCar (System.Int32 index) (at <5260079622134b3aa0404e1dcc134cf8>:0)
-PocketPet.Life+<DealerShots>d__2651.MoveNext () (at <5260079622134b3aa0404e1dcc134cf8>:0)
-UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-
+  next one: Huayra PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought Urus Performante PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+naples: VESUVIO MOTORI, 13 of 13 cars out: 500 Abarth, Giulia Quadrifoglio, Nuova 500 1968, Panda 4x4 1984, Renegade Trailhawk, Beetle 1967, John Cooper Works, Golf R, E-Type 1961, MC20, Testarossa, Jimny, Clio PASS
+  on foot from the street to the desk and every car PASS
+  next one: MC20 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.09)
+  bought 500 Abarth PASS at (0.00, 0.00, 4.09)
+  drove 10.2 m off the lot PASS
+vesuvius: POMPEI AUTO, 13 of 13 cars out: 500 Abarth, Giulia Quadrifoglio, Nuova 500 1968, Panda 4x4 1984, Renegade Trailhawk, Beetle 1967, John Cooper Works, Golf R, E-Type 1961, MC20, Testarossa, Jimny, Clio PASS
+  on foot from the street to the desk and every car PASS
+  next one: MC20 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought 500 Abarth PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+modena: EMILIA AUTO, 15 of 15 cars out: Giulia Quadrifoglio, 500 Abarth, MC20, Huracan EVO, F40, Testarossa, Golf R, Beetle 1967, Panda 4x4 1984, Nuova 500 1968, M3 Competition xDrive, Urus Performante, Defender 110 P400, SF90 Stradale, John Cooper Works PASS
+  on foot from the street to the desk and every car PASS
+  next one: 500 Abarth PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought Giulia Quadrifoglio PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+gothenburg: BILHUSET GÖTEBORG, 15 of 15 cars out: V60 Polestar Engineered, 240 GL Estate, XC90 B6, Taycan Turbo S, Golf R, Model Y Long Range, RS 6 Avant, Model 3 Performance, Defender 110 P400, Beetle 1967, M3 E46 2004, Sport quattro S1, Ioniq 5 N, Octavia 1.5 TSI, Jesko PASS
+  on foot from the street to the desk and every car PASS
+  next one: 240 GL Estate PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought V60 Polestar Engineered PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+malmo: ÖRESUNDS BIL, 15 of 15 cars out: V60 Polestar Engineered, 240 GL Estate, XC90 B6, Taycan Turbo S, Golf R, Model Y Long Range, RS 6 Avant, Model 3 Performance, Defender 110 P400, Beetle 1967, M3 E46 2004, Sport quattro S1, Ioniq 5 N, Octavia 1.5 TSI, Jesko PASS
+  on foot from the street to the desk and every car PASS
+  next one: 240 GL Estate PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought V60 Polestar Engineered PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+copenhagen: KØBENHAVNS BILHUS, 14 of 14 cars out: Golf R, V60 Polestar Engineered, Model Y Long Range, Model 3 Performance, Octavia 1.5 TSI, 208 GT, John Cooper Works, Taycan Turbo S, Ioniq 5 N, RS 6 Avant, Beetle 1967, Clio, Cooper S 1964, M3 Competition xDrive PASS
+  on foot from the street to the desk and every car PASS
+  next one: Beetle 1967 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.22)
+  bought Golf R PASS at (0.00, 0.00, 4.22)
+  drove 10.5 m off the lot PASS
+done
