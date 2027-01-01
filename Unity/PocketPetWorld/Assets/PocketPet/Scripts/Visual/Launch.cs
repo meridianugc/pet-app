@@ -32,8 +32,17 @@ namespace PocketPet
         {
             on = true; steps.Clear(); jobs.Clear(); gcWas = GC.CollectionCount(0);
             before = PocketPetSinceStart(); engine = UnityEngine.Time.realtimeSinceStartupAsDouble;
-            cleaned = GC.CollectionCount(0); from = Now;
+            Room(); cleaned = GC.CollectionCount(0); from = Now;
             // (Cleaning script memory by hand while building saved 1 second in 34 and left the game 400 MB bigger. Don't.)
+        }
+
+        /// Script memory grows a little at a time, and each time it's full it's gone through from end to end first: 450 times in a
+        /// launch, most of them in the first few steps. It ends up near 190 MB anyway, so take a good part of that right away.
+        static void Room()
+        {
+            if (PerfLog.OlderPhone) return;
+            var hold = new byte[12][]; for (int i = 0; i < hold.Length; i++) hold[i] = new byte[8 << 20];
+            GC.KeepAlive(hold); hold = null; GC.Collect();
         }
 
         /// Everything since the last call was this step.
