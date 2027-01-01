@@ -1,0 +1,49 @@
+nicosia: APHRODITE CARS, 14 of 14 cars out: Yaris Hybrid, Hilux Invincible, Jimny, John Cooper Works, S 580, Defender 110 P400, Golf R, Civic Type R, M3 E46 2004, 208 GT, Land Cruiser 250, GX 550 Overtrail, Wrangler Rubicon 2-Door, Emira V6 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Hilux Invincible PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Yaris Hybrid PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+andorra: MOTOR PIRINEUS, 13 of 13 cars out: 2CV6 Charleston, Duster 4x4, 911 GT3 RS, Defender 110 P400, 208 GT, Leon FR, Golf R, RS 6 Avant, Octavia 1.5 TSI, Sport quattro S1, G 63, Jimny, John Cooper Works PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought 2CV6 Charleston PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+sanmarino: TITANO AUTO, 12 of 12 cars out: MC20, 500 Abarth, Giulia Quadrifoglio, Nuova 500 1968, F40, Panda 4x4 1984, Huracan EVO, Golf R, Testarossa, MX-5 Miata 1990, John Cooper Works, Urus Performante PASS
+  on foot from the street to the desk and every car PASS
+  next one: 500 Abarth PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought MC20 PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+minsk: АВТОСАЛОН НЁМАН, 12 of 12 cars out: Niva 4x4, Octavia 1.5 TSI, Golf R, Duster 4x4, Yaris Hybrid, Logan, S 580, M3 E46 2004, Land Cruiser 250, RS 6 Avant, V60 Polestar Engineered, Land Cruiser 300 GR Sport PASS
+  on foot from the street to the desk and every car PASS
+  next one: Octavia 1.5 TSI PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Niva 4x4 PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+moscow: АВТОСАЛОН САДОВОЕ, 13 of 13 cars out: Niva 4x4, G 63, LX 600, S 580, Land Cruiser 300 GR Sport, Octavia 1.5 TSI, M3 Competition xDrive, Range Rover P530, Duster 4x4, Logan, Ghost, Stinger GT, Yaris Hybrid PASS
+  on foot from the street to the desk and every car PASS
+  next one: G 63 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Niva 4x4 PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+kyiv: АВТОСАЛОН ДНІПРО, 13 of 13 cars out: Octavia 1.5 TSI, Duster 4x4, Golf R, Yaris Hybrid, Model 3 Performance, Land Cruiser 300 GR Sport, M3 E46 2004, Niva 4x4, Clio, RS 6 Avant, Hilux Invincible, Model Y Long Range, G 63 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+rio: GUANABARA VEÍCULOS, 14 of 14 cars out: Beetle 1967, Sandero Stepway, Hilux Invincible, Duster 4x4, Strada Volcano, Nuova 500 1968, Clio, Jimny, Golf R, Civic Type R, M3 Competition xDrive, Wrangler Rubicon 392, Defender 110 P400, Urus Performante PASS
+  on foot from the street to the desk and every car PASS
+  next one: Sandero Stepway PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Beetle 1967 PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+cancun: AUTOS CARIBE, 13 of 13 cars out: Beetle 1967, Tacoma TRD Off-Road, Silverado 1500 ZR2, Wrangler Rubicon 392, Hilux Invincible, Tahoe RST, Ranger Lariat, Jimny, Mustang Dark Horse, F-150 Lariat PowerBoost, Frontier PRO-4X, Golf R, CJ-7 Renegade 1980 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Tacoma TRD Off-Road PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Beetle 1967 PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+done

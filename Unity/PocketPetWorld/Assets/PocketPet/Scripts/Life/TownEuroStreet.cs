@@ -280,7 +280,7 @@ namespace PocketPet
                 }
             });
             if (bare) return;       // two thousand years old: no bins, no scooters
-            var wr = world;
+            var wr = world; var lot = SellPlot?.clear ?? new Rect(0, 0, 0, 0);       // (built later, when the next block may have none)
             b.Props.Add(k =>
             {
                 var iron = Pt("#202326", 0.45f); var dark = Pt("#0E0F10", 0.1f); var wood = Sf("timber", north ? "#6E8A6A" : "#7A5238");
@@ -295,11 +295,11 @@ namespace PocketPet
                         k.Disc(iron, e.P(x + 9, y + 0.024f, 2.4f), 0.36f, 18); k.Disc(dark, e.P(x + 9, y + 0.026f, 2.4f), 0.3f, 18); k.Disc(iron, e.P(x + 9, y + 0.028f, 2.4f), 0.28f, 18);
                     }
                     // Bollards guard the corners.
-                    foreach (float x in new[] { 1.1f, 2.5f, 3.9f, e.Wide - 3.9f, e.Wide - 2.5f, e.Wide - 1.1f }) { var c = e.P(x, top, -0.45f); k.Cyl(iron, c, 0.09f, 0.08f, 9); k.Cyl(iron, c + V(0, 0.08f, 0), 0.055f, 0.66f, 9, true, 0.5f, 0.045f); k.Cyl(iron, c + V(0, 0.74f, 0), 0.07f, 0.03f, 9); k.Dome(iron, c + V(0, 0.77f, 0), 0.058f, 0.1f, 9, 3); }
+                    foreach (float x in new[] { 1.1f, 2.5f, 3.9f, e.Wide - 3.9f, e.Wide - 2.5f, e.Wide - 1.1f }) { var c = e.P(x, top, -0.45f); if (lot.Contains(new Vector2(c.x, c.z))) continue; k.Cyl(iron, c, 0.09f, 0.08f, 9); k.Cyl(iron, c + V(0, 0.08f, 0), 0.055f, 0.66f, 9, true, 0.5f, 0.045f); k.Cyl(iron, c + V(0, 0.74f, 0), 0.07f, 0.03f, 9); k.Dome(iron, c + V(0, 0.77f, 0), 0.058f, 0.1f, 9, 3); }
                     int slot = 0;
                     for (float x = 9.5f; x < e.Wide - 9; x += 9.3f, slot++)
                     {
-                        int what = (h + slot * 5) % 7; var c = e.P(x, top, -0.62f); if (Basement.Driveway(c.x, c.z)) continue;
+                        int what = (h + slot * 5) % 7; var c = e.P(x, top, -0.62f); if (Basement.Driveway(c.x, c.z) || lot.Contains(new Vector2(c.x, c.z))) continue;
                         if (what == 0) EuroBench(k, c, yaw, wood, iron);
                         else if (what == 1) TrashCan(k, c);
                         else if (what == 2) { k.Box(Sf("concrete", north ? "#8E8A84" : "#C9A07A"), c + V(0, 0.24f, 0), V(1.5f, 0.48f, 0.55f), e.Turn, Vector2.one * 0.5f); for (int j = 0; j < 7; j++) Blooms(k, c + e.Turn * V(-0.6f + j * 0.2f, 0.5f, j % 2 * 0.16f - 0.08f), h + j); }
