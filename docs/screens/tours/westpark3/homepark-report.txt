@@ -1,0 +1,2 @@
+31 garages, longest step 19.1 ms (Garage 186 step 23), memory 2235 before and 2186 MB after putting up and taking down every one
+203 Maison Rivelle garage, ground over the hall 0.0 to 0.0
