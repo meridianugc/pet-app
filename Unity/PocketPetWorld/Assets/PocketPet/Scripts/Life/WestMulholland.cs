@@ -104,7 +104,9 @@ namespace PocketPet
         /// The rim of a whole net of roads and the places beside them, in one go, so it's open wherever two of them meet and shut everywhere else.
         static void Rims(EdgeAdd add, Road[] roads, List<Shelf> places, System.Func<Vector2, float> inside)
         {
-            const float Off = 4; float OfRoad(Road r, Vector2 q) => !r.Near(q.x, q.y, r.Half + 30) ? 26 : r.Off(q.x, q.y, out _, out _) - r.Half - Off;
+            const float Off = 4;
+            // Mulholland Highway ends in the middle of Topanga Canyon: past its end it opens nothing in the fence across from it.
+            float OfRoad(Road r, Vector2 q) { if (!r.Near(q.x, q.y, r.Half + 30)) return 26; float o = r.Off(q.x, q.y, out _, out float s); return r == MulHwy && s > r.Len - 0.05f ? 26 : o - r.Half - Off; }
             static float OfBox(Rect r, Vector2 q) { float dx = Mathf.Max(r.xMin - q.x, q.x - r.xMax), dz = Mathf.Max(r.yMin - q.y, q.y - r.yMax); return dx > 0 && dz > 0 ? Mathf.Sqrt(dx * dx + dz * dz) : Mathf.Max(dx, dz); }
             void Run(System.Func<float, Vector2> at, float len, object self, Rim kind)
             {
