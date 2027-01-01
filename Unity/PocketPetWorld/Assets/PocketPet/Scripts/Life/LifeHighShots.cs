@@ -44,7 +44,7 @@ namespace PocketPet
             yield return Still("4301-walking-up"); var bong = bongSet.Table.GetComponent<Thing>(); Check("it can be reached", CanTouch(bong)); Note("INFO  the big button says: " + (offer == null ? "nothing" : offer.Say));
             reachNow = bong; offer = WhatNow(); offer.Key = ""; DrawMain(); Check("one press, no list", offer.Say.StartsWith("Smoke"), offer.Say); Check("nothing lies over the button", ThumbBlocked(mainImg) == null, ThumbBlocked(mainImg) ?? ""); offer.Tap?.Invoke();
             var scene = BongScene.For(You.Look); yield return Until(() => scene.On, 90); Check("it starts", scene.On); float worst = 0, worstAt = 0;
-            foreach (float when in new[] { 0.5f, 1.0f, 1.5f, 2.2f, 2.7f, 3.5f, 4.2f, 5.0f, 5.5f, 6.1f, 6.95f, 7.6f, 8.2f, 8.8f, 9.6f, 10.6f, 11.2f, 12.1f, 13.1f, 13.7f, 14.3f, 14.9f, 15.6f, 16.4f, 17.3f })
+            foreach (float when in new[] { 0.5f, 1.0f, 1.5f, 1.9f, 2.2f, 2.7f, 3.5f, 4.2f, 5.0f, 5.5f, 6.1f, 6.95f, 7.6f, 8.2f, 8.8f, 9.6f, 10.6f, 11.2f, 12.1f, 13.1f, 13.7f, 14.3f, 14.9f, 15.6f, 16.1f, 16.4f, 16.7f, 17.0f, 17.3f })
             {
                 for (int i = 0; i < 200 && scene.On && scene.At < when; i++) { yield return null; if (scene.At > 1.1f && scene.At < 17 && scene.ShortBy > worst) { worst = scene.ShortBy; worstAt = scene.At; } }
                 if (scene.On) Note("INFO  at " + scene.At.ToString("0.0") + " s: the clip slumps " + scene.Slump.ToString("0") + ", leans " + scene.Leaning.ToString("0") + " degrees, hands " + (scene.ShortBy * 100).ToString("0.0") + " cm off"); if (scene.On) yield return Still("43" + (when * 10).ToString("000").PadLeft(3, '0').Insert(0, "b-"));

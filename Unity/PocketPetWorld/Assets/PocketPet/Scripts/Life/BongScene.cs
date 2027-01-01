@@ -74,7 +74,7 @@ namespace PocketPet
             // ---------- The body ----------
             var turn = Quaternion.Euler(0, transform.eulerAngles.y, 0); Vector3 up = Vector3.up, fwd = turn * Vector3.forward, right = turn * Vector3.right; Vector3 W(float x, float y, float z) => transform.position + turn * new Vector3(x, y, z);
             var table = Set.Table.TransformPoint(Set.BongAt); float side = Vector3.Dot(table - transform.position, right) >= 0 ? 1 : -1;
-            float reach = Mathf.Max(Go(0, 0.9f, t) - Go(1.5f, 2.7f, t), Mathf.Max(Go(2.8f, 3.4f, t) - Go(3.6f, 4.4f, t), Mathf.Max(Go(5.7f, 6.2f, t) - Go(7.0f, 7.6f, t), Go(14.9f, 15.5f, t) - Go(17.0f, 17.9f, t))));
+            float reach = Mathf.Max(Go(0, 0.9f, t) - Go(1.5f, 2.7f, t), Mathf.Max(Go(2.8f, 3.4f, t) - Go(3.6f, 4.4f, t), Mathf.Max(Go(5.7f, 6.2f, t) - Go(7.0f, 7.6f, t), Go(14.9f, 15.5f, t) - 0.9f * Go(15.65f, 16.1f, t) + 0.9f * Go(16.45f, 17.0f, t) - Go(17.2f, 17.95f, t))));
             float sip = Go(7.1f, 8.0f, t) - Go(11.6f, 12.3f, t), held = Go(11.4f, 11.9f, t) - Go(12.8f, 13.1f, t), blow = Go(12.9f, 13.3f, t) - Go(15.0f, 15.5f, t);
             float cough = t > 14.5f && t < 15.7f ? Mathf.Abs(Mathf.Sin((t - 14.5f) / 1.2f * Mathf.PI * 3)) * (1 - (t - 14.5f) / 1.2f) : 0;
             float want = 30 * reach + 27 * sip + 8 * (1 - reach) * (1 - sip) * Go(2, 3, t) * (1 - blow) * (1 - held) - 9 * blow - 2 * held;
@@ -88,7 +88,7 @@ namespace PocketPet
             Quaternion lapTurn = Quaternion.AngleAxis(6, right) * turn, lipTurn = Quaternion.AngleAxis(-19, right) * turn; Vector3 lap = W(0.01f * side, 0.235f, 0.305f);
             // What the eyes follow: the bong, the jar, the bowl, the lighter, the flame, then nothing at all.
             float back = Go(16.05f, 17.05f, t), lift = Go(1.5f, 2.7f, t) * (1 - back);
-            var bongAt = Vector3.Lerp(table, lap, lift) + up * 0.10f * Mathf.Sin(Mathf.PI * lift); var bongTurn = Quaternion.Slerp(Set.Table.rotation, lapTurn, lift);
+            var bongAt = Vector3.Lerp(table, lap, lift) + (up * 0.10f + right * side * 0.07f + fwd * 0.05f) * Mathf.Sin(Mathf.PI * lift); var bongTurn = Quaternion.Slerp(Set.Table.rotation, lapTurn, lift);
             Vector3 jarHome = Set.Table.TransformPoint(Set.JarAt), lighterHome = Set.Table.TransformPoint(Set.LighterAt);
             Vector3 see = bongAt + up * 0.2f; see = Vector3.Lerp(see, jarHome, Go(2.6f, 3.0f, t) - Go(3.7f, 4.3f, t)); see = Vector3.Lerp(see, lighterHome, Go(5.9f, 6.3f, t) - Go(7.0f, 7.5f, t)); see = Vector3.Lerp(see, lighterHome, Go(14.9f, 15.3f, t) - Go(15.7f, 16.1f, t));
             // Where the face should point, and as much more or less than it does now.
@@ -122,7 +122,7 @@ namespace PocketPet
             int near = side > 0 ? 1 : 0, far = 1 - near, hand = near == 1 ? 1 : -1; Quaternion Out(float k1) => Quaternion.AngleAxis(hand * 40 * k1, up);
             float open = 0.035f * (1 - Go(0.8f, 1.25f, t)) + 0.035f * Go(16.9f, 17.2f, t), openFar = 0.04f * (1 - Go(2.2f, 2.6f, t)) + 0.04f * Go(15.95f, 16.2f, t);
             Hold low = Round(bongAt + bongTurn * new Vector3(0, 0.122f, 0), Out(1 - lift) * bongTurn, 0.034f, hand, open), high = Round(bongAt + bongTurn * new Vector3(0, 0.240f, 0), bongTurn, 0.024f, -hand, openFar);
-            Hold jarHold = Round(jarAt + jarTurn * new Vector3(0, 0.034f, 0), jarTurn * Quaternion.AngleAxis(hand * 40 * (1 - jarOut), up), 0.0285f, hand), fireHold = Round(fireAt - fireTurn * Vector3.up * 0.006f, fireTurn * Quaternion.AngleAxis(hand * 40 * (1 - fireOut), up), 0.010f, hand, 0, 0.35f);
+            Hold jarHold = Round(jarAt + jarTurn * new Vector3(0, 0.034f, 0), jarTurn * Quaternion.AngleAxis(hand * (40 * (1 - jarOut) + 60 * tip), up), 0.0285f, hand), fireHold = Round(fireAt - fireTurn * Vector3.up * 0.006f, fireTurn * Quaternion.AngleAxis(hand * 40 * (1 - fireOut), up), 0.010f, hand, 0, 0.35f);
             Hold free(int s) => new Hold { Wrist = fist[s].position, Palm = s == 0 ? right : -right, Fingers = fwd - up * 0.2f };
             float from = Go(0, 1.0f, t), fromFar = Go(1.65f, 2.5f, t) * (1 - Go(15.95f, 16.7f, t)), till = 1 - Go(17.1f, 17.9f, t); var R = Mix(free(near), low, from);
             R = Mix(R, jarHold, Go(2.8f, 3.45f, t)); R = Mix(R, fireHold, Go(6.45f, 6.95f, t)); R = Mix(R, low, Go(15.7f, 16.05f, t));
@@ -211,8 +211,8 @@ namespace PocketPet
             Vector3 from, at; float fov; var bowl = Set.Bong.TransformPoint(BongArt.Bowl); float side = Vector3.Dot(Set.Table.position - transform.position, transform.right) >= 0 ? 1 : -1;
             if (t < 2.75f) { float u = t / 2.75f; from = W(side * Mathf.Lerp(-0.55f, -0.35f, u), Mathf.Lerp(0.95f, 0.85f, u), Mathf.Lerp(1.75f, 1.5f, u)); at = W(side * 0.14f, 0.38f, 0.25f); fov = 40; }
             else if (t < 7.2f) { float u = (t - 2.75f) / 4.45f; from = W(-0.55f * side, Mathf.Lerp(0.92f, 0.86f, u), Mathf.Lerp(1.30f, 1.18f, u)); at = Vector3.Lerp(bowl, W(0.08f * side, 0.54f, 0.24f), 0.65f); fov = 42; }
-            else if (t < 12.4f) { float u = (t - 7.2f) / 5.2f; from = W(side * Mathf.Lerp(-0.72f, -0.60f, u), Mathf.Lerp(0.62f, 0.66f, u), Mathf.Lerp(0.98f, 0.88f, u)); at = Vector3.Lerp(mouth, bowl, 0.48f); fov = 33; }
-            else if (t < 15.5f) { float u = (t - 12.4f) / 3.1f; from = W(side * Mathf.Lerp(-0.95f, -1.05f, u), 0.72f, Mathf.Lerp(1.05f, 1.35f, u)); at = mouth + transform.forward * 0.22f; fov = 40; }
+            else if (t < 11.9f) { float u = (t - 7.2f) / 4.7f; from = W(side * Mathf.Lerp(-0.72f, -0.60f, u), Mathf.Lerp(0.62f, 0.66f, u), Mathf.Lerp(0.98f, 0.88f, u)); at = Vector3.Lerp(mouth, bowl, 0.48f); fov = 33; }
+            else if (t < 15.5f) { float u = (t - 11.9f) / 3.6f; from = W(side * Mathf.Lerp(-0.95f, -1.05f, u), 0.72f, Mathf.Lerp(1.05f, 1.35f, u)); at = mouth + transform.forward * 0.22f; fov = 40; }
             else { float u = (t - 15.5f) / 2.5f; from = W(side * Mathf.Lerp(-0.95f, -0.85f, u), 0.85f, Mathf.Lerp(1.25f, 1.5f, u)); at = W(side * 0.10f, 0.42f, 0.22f); fov = 40; }
             // Nothing between the view and you: closer if there is.
             var d = from - at; if (Physics.Raycast(at, d.normalized, out var hit, d.magnitude + 0.12f, ~0, QueryTriggerInteraction.Ignore) && hit.distance > 0.35f && !hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(Set.Table)) from = at + d.normalized * (hit.distance - 0.12f);
