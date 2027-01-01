@@ -14,7 +14,7 @@ namespace PocketPet
 
         Avatar look;
         Vector3 home, threat, goal; Quaternion turned;
-        float calmAt, turnAt, wait; bool there; int tries;
+        float calmAt, turnAt, wait, lift; bool there; int tries;
 
         public Vector3 Home => home;
         public Quaternion Turned => turned;
@@ -22,12 +22,12 @@ namespace PocketPet
         public void Belongs(Vector3 at, Quaternion facing) { home = at; turned = facing; }
 
         /// Out of their own hands: scared, or taken hold of by somebody (Taken.cs).
-        public static bool On(Avatar a) => a != null && (a.TryGetComponent<Scared>(out _) || a.TryGetComponent<Taken>(out _));
+        public static bool On(Avatar a) => a != null && (a.TryGetComponent<Scared>(out _) || a.TryGetComponent<Taken>(out _) || Acting.On(a));
 
         public static Scared Start(Avatar a, Doing what, Vector3 threat, Vector3 goal, float quiet)
         {
             var s = a.GetComponent<Scared>();
-            if (s == null) { s = a.gameObject.AddComponent<Scared>(); s.look = a; s.home = a.transform.position; s.turned = a.transform.rotation; }
+            if (s == null) { Acting.Drop(a, out var home, out var turned); s = a.gameObject.AddComponent<Scared>(); s.look = a; s.home = home; s.turned = turned; s.lift = Abroad.Here != null ? Mathf.Clamp(home.y - Abroad.Level(home.x, home.z, home.y + 0.4f), 0, 0.3f) : 0; }
             s.Now = what; s.threat = threat; s.goal = goal; s.there = false; s.tries = 0; s.calmAt = Time.time + quiet; s.wait = Random.Range(0, 0.35f);
             s.Dress();
             return s;
@@ -107,7 +107,7 @@ namespace PocketPet
             var p = transform.position;
             foreach (float turn in Turns)
             {
-                var d = Quaternion.Euler(0, turn, 0) * way; var q = p + d * (speed * dt); var ahead = p + d * 0.6f;
+                var d = Quaternion.Euler(0, turn, 0) * way; var q = p + d * (speed * dt); if (Abroad.Here != null) q.y = Abroad.Level(q.x, q.z, q.y + 0.4f) + lift; var ahead = p + d * 0.6f;
                 if (CanStand != null && !CanStand(ahead) && CanStand(p)) continue;
                 transform.position = q; Face(d, dt); look.Play(speed > 2.5f ? "run" : "walk", false, true); return true;
             }
