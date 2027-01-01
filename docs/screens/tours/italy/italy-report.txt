@@ -1,20 +1,20 @@
-Italia built in 209 s, 2.20 GB used, 699 MB reserved
+Italia built in 270 s, 2.27 GB used, 681 MB reserved
     35 of 35 doors, counters and map spots can be reached
-1000-old-street: draws 1921, triangles 1304043, 2.64 GB, blocks 76, sides 25, hidden 56
-1001-shop-close: draws 1600, triangles 1054379, 2.58 GB, blocks 76, sides 26, hidden 54
-1002-corner: draws 2096, triangles 1311651, 2.60 GB, blocks 84, sides 37, hidden 52
-1003-avenue: draws 1379, triangles 808963, 2.49 GB, blocks 103, sides 32, hidden 82
-1004-piazza-lunga: draws 1856, triangles 858824, 2.50 GB, blocks 104, sides 30, hidden 103
-1005-rotonda: draws 1525, triangles 866130, 2.46 GB, blocks 108, sides 29, hidden 86
-1006-fontana: draws 1197, triangles 790193, 2.45 GB, blocks 94, sides 32, hidden 67
-1007-scalinata: draws 1212, triangles 680785, 2.45 GB, blocks 105, sides 29, hidden 72, nobody could stand here
-1008-arena: draws 1713, triangles 645878, 2.44 GB, blocks 98, sides 6, hidden 44
-1009-foro: draws 1607, triangles 702729, 2.46 GB, blocks 102, sides 17, hidden 46
-1010-san-aurelio: draws 1472, triangles 734402, 2.40 GB, blocks 87, sides 10, hidden 34
-1011-river-bridge: draws 1809, triangles 1074818, 2.49 GB, blocks 104, sides 36, hidden 51
-1012-villa-borghi: draws 661, triangles 172966, 2.41 GB, blocks 102, sides 18, hidden 52
-1013-stazione: draws 1629, triangles 1033131, 2.44 GB, blocks 87, sides 20, hidden 28
-1014-rooftops: draws 1920, triangles 962878, 2.49 GB, blocks 84, sides 24, hidden 0
-1015-golden-street: draws 1948, triangles 1230095, 2.51 GB, blocks 93, sides 23, hidden 71
-1016-night-street: draws 2143, triangles 1383844, 2.56 GB, blocks 91, sides 33, hidden 78
-1017-night-fontana: draws 1255, triangles 829353, 2.51 GB, blocks 91, sides 28, hidden 62
+1000-old-street: draws 1883, triangles 1299732, 2.66 GB, blocks 76, sides 25, hidden 56
+1001-shop-close: draws 1600, triangles 1054379, 2.60 GB, blocks 76, sides 26, hidden 54
+1002-corner: draws 2083, triangles 1313468, 2.57 GB, blocks 84, sides 37, hidden 52
+1003-avenue: draws 1341, triangles 805461, 2.51 GB, blocks 103, sides 32, hidden 82
+1004-piazza-lunga: draws 1699, triangles 841529, 2.51 GB, blocks 104, sides 30, hidden 71
+1005-rotonda: draws 1554, triangles 912004, 2.50 GB, blocks 108, sides 29, hidden 86
+1006-fontana: draws 1159, triangles 786691, 2.49 GB, blocks 94, sides 32, hidden 67
+1007-scalinata: draws 1120, triangles 642103, 2.47 GB, blocks 105, sides 29, hidden 72, nobody could stand here
+1008-arena: draws 1868, triangles 669713, 2.45 GB, blocks 98, sides 6, hidden 44
+1009-foro: draws 1485, triangles 688412, 2.47 GB, blocks 102, sides 17, hidden 46
+1010-san-aurelio: draws 1431, triangles 733508, 2.42 GB, blocks 87, sides 10, hidden 34
+1011-river-bridge: draws 1622, triangles 981693, 2.49 GB, blocks 104, sides 36, hidden 51
+1012-villa-borghi: draws 627, triangles 281473, 2.40 GB, blocks 102, sides 18, hidden 45
+1013-stazione: draws 1751, triangles 1041419, 2.43 GB, blocks 87, sides 20, hidden 28
+1014-rooftops: draws 1913, triangles 949079, 2.48 GB, blocks 84, sides 24, hidden 0
+1015-golden-street: draws 1897, triangles 1214948, 2.52 GB, blocks 93, sides 23, hidden 71
+1016-night-street: draws 2139, triangles 1390481, 2.57 GB, blocks 91, sides 33, hidden 78
+1017-night-fontana: draws 1334, triangles 835553, 2.52 GB, blocks 91, sides 28, hidden 62
