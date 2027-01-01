@@ -92,6 +92,10 @@ namespace PocketPet
         /// The long low boat with a glass roof that shows visitors round.
         protected void GlassBoat(float x, float level, float z, float yaw, string hull)
         {
+            if (AutoYards) { tours.Add((x, level, z, yaw, hull)); return; } GlassBoatOut(x, level, z, yaw, hull);
+        }
+        void GlassBoatOut(float x, float level, float z, float yaw, string hull)
+        {
             Town.EuroThing(L, P(x, level, z), 12, 4, (k, at) =>
             {
                 var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float a, float b, float c) => at + q * new Vector3(a, b, c); void Bx(Material m, float a, float b, float c, float sx, float sy, float sz) => k.Box(m, A(a, b, c), new Vector3(sx, sy, sz), q, Vector2.one * 0.5f, true, true); Town.EuroHull(k, at - Vector3.up * 0.3f, q, M(hull, 0.5f), PocketPet.Look.Wood("#A8814F"), 20, 4.2f, 1.3f, 0.3f, 0.1f, 0.4f);

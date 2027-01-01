@@ -8,6 +8,7 @@ namespace PocketPet
     /// walls, paper lanterns, stone lamps, lit signs, vending machines, wires. Tokyo and Hakone both build with it.
     public abstract class Japan : EuroCity
     {
+        protected override bool Lived => false;
         public override string Language => "Japanese"; public override string Hello => "いらっしゃいませ!"; public override string Thanks => "ありがとうございます!";
         protected override string Paving => "#6B6A6A"; protected override string Grass => "#6E9A48"; protected override string Awning => "#1E3A6E";
         protected override Town.EuroPlant StreetTree => Town.EuroPlant.Linden; protected override Town.EuroPlant YardTree => Town.EuroPlant.Cherry;

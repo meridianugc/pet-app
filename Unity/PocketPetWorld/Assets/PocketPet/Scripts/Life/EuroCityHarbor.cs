@@ -101,6 +101,10 @@ namespace PocketPet
         /// A wooden sloop or fishing smack with one or two masts, for the canals.
         protected void Smack(float x, float level, float z, float yaw, string hull, string trim)
         {
+            if (AutoYards) { smacks.Add((x, level, z, yaw, hull, trim)); return; } SmackOut(x, level, z, yaw, hull, trim);
+        }
+        void SmackOut(float x, float level, float z, float yaw, string hull, string trim)
+        {
             Town.EuroThing(L, P(x, level, z), 11, 16, (k, at) =>
             {
                 var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float a, float b, float c) => at + q * new Vector3(a, b, c); var deck = PocketPet.Look.Wood("#B08A5E"); var spar = PocketPet.Look.Wood("#B98A50"); var rope = M("#3A342C", 0.1f); Town.EuroHull(k, at - Vector3.up * 0.3f, q, M(hull, 0.45f), deck, 15, 4.2f, 1.7f, 0.9f, 0.4f); foreach (int e in new[] { -1, 1 }) k.Tube(M(trim, 0.4f), A(e * 2.1f, 1.35f, -5), A(e * 2.1f, 1.35f, 3), 0.09f, 6);

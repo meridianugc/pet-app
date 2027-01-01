@@ -24,6 +24,7 @@ namespace PocketPet
             }
             float dt = Time.deltaTime; if (!InCar) foreach (var l in towerLifts) LiftTick(l, dt);
             MuseumTick(dt);
+            TowerNight(land.Root);
         }
 
         // Every other city's lifts, straight up (EuroCityShapes.cs).

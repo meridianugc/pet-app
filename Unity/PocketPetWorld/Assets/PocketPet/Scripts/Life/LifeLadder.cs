@@ -60,7 +60,7 @@ namespace PocketPet
             if (on == null && (me.y > 0.05f || ParkingGarage.At(me) != null)) return;
             foreach (var c in Rooftops.Climbs)
             {
-                if (Mathf.Abs(c.A.x - me.x) > 12 || Mathf.Abs(c.A.z - me.z) > 12) continue;
+                if ((Mathf.Abs(c.A.x - me.x) > 12 || Mathf.Abs(c.A.z - me.z) > 12) && (Mathf.Abs(c.Land.x - me.x) > 3 || Mathf.Abs(c.Land.z - me.z) > 3)) continue;      // a long stair's top can be far from its foot
                 if (c.Gone || c.Into != null && Pool(c.Into) == null) continue;
                 for (int end = 0; end < 2; end++)
                 {

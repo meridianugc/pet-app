@@ -31,7 +31,7 @@ namespace PocketPet
 
         /// Two tracks in the street and the wire over them, along x or along z.
         protected void TramLine(float x0, float z0, float x1, float z1, float poles = 0)
-        {
+        { rails.Add((new Vector2(x0, z0), new Vector2(x1, z1)));
             bool alongX = Mathf.Abs(x1 - x0) > Mathf.Abs(z1 - z0); float a0 = alongX ? Mathf.Min(x0, x1) : Mathf.Min(z0, z1), a1 = alongX ? Mathf.Max(x0, x1) : Mathf.Max(z0, z1), c = alongX ? z0 : x0; var rail = M("#8E949A", 0.75f);
             for (float a = a0; a < a1 - 0.1f; a += 40)
             {

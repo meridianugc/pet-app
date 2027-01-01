@@ -315,8 +315,11 @@ namespace PocketPet
         }
 
         /// A flat ground patch with UVs in world meters times uv.
+        /// Every floor laid while this is on: a city abroad looks here for its big squares.
+        public static List<(Material m, Rect r, float y)> Laid;
         public void Ground(Material m, Rect r, float y, float uv = 0.5f)
         {
+            if (Laid != null && r.width > 0.5f && r.height > 0.5f) Laid.Add((m, r, y));
             // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
             if (r.yMax < -5000)
             {

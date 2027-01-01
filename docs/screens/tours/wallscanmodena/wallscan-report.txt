@@ -1,0 +1,42 @@
+modena: reading the shapes; fences 7744 m, walls cut to their outline: 0
+modena: 48409 shapes, 45590k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 16 s
+  edges tried: 49963 on foot, 49963 by car
+PASS  modena, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 15 pieces over 300 m2
+    14489 m2, x -22295..-22185 z -51373..-50912, one spot (-22295, -51373)
+    4835 m2, x -22286..-22190 z -51522..-51472, one spot (-22285, -51522)
+    4358 m2, x -22285..-22191 z -51610..-51563, one spot (-22284, -51609)
+    3695 m2, x -22402..-22330 z -51523..-51471, one spot (-22402, -51522)
+    3609 m2, x -22401..-22332 z -51235..-51183, one spot (-22400, -51235)
+    3470 m2, x -22400..-22333 z -51330..-51278, one spot (-22399, -51330)
+    3330 m2, x -22510..-22447 z -51236..-51182, one spot (-22509, -51235)
+    3312 m2, x -22401..-22331 z -51610..-51563, one spot (-22401, -51610)
+    3283 m2, x -22611..-22550 z -51236..-51182, one spot (-22610, -51236)
+    3257 m2, x -22610..-22551 z -51332..-51277, one spot (-22610, -51331)
+    3254 m2, x -22399..-22333 z -51424..-51375, one spot (-22399, -51424)
+    3221 m2, x -22509..-22448 z -51331..-51278, one spot (-22508, -51331)
+    3066 m2, x -22510..-22447 z -51611..-51562, one spot (-22510, -51610)
+    3030 m2, x -22611..-22550 z -51611..-51562, one spot (-22611, -51611)
+    2545 m2, x -22507..-22450 z -51519..-51475, one spot (-22507, -51519)
+PASS  modena, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 15 pieces over 300 m2
+    14489 m2, x -22295..-22185 z -51373..-50912, one spot (-22295, -51373)
+    4835 m2, x -22286..-22190 z -51522..-51472, one spot (-22285, -51522)
+    4358 m2, x -22285..-22191 z -51610..-51563, one spot (-22284, -51609)
+    3695 m2, x -22402..-22330 z -51523..-51471, one spot (-22402, -51522)
+    3609 m2, x -22401..-22332 z -51235..-51183, one spot (-22400, -51235)
+    3470 m2, x -22400..-22333 z -51330..-51278, one spot (-22399, -51330)
+    3330 m2, x -22510..-22447 z -51236..-51182, one spot (-22509, -51235)
+    3312 m2, x -22401..-22331 z -51610..-51563, one spot (-22401, -51610)
+    3283 m2, x -22611..-22550 z -51236..-51182, one spot (-22610, -51236)
+    3257 m2, x -22610..-22551 z -51332..-51277, one spot (-22610, -51331)
+    3254 m2, x -22399..-22333 z -51424..-51375, one spot (-22399, -51424)
+    3221 m2, x -22509..-22448 z -51331..-51278, one spot (-22508, -51331)
+    3066 m2, x -22510..-22447 z -51611..-51562, one spot (-22510, -51610)
+    3030 m2, x -22611..-22550 z -51611..-51562, one spot (-22611, -51611)
+    2545 m2, x -22507..-22450 z -51519..-51475, one spot (-22507, -51519)
+PASS  modena, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

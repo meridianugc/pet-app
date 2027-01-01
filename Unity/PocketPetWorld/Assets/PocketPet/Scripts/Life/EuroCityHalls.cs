@@ -51,6 +51,10 @@ namespace PocketPet
         /// A container ship, the boxes stacked high on her and the bridge near the stern. yaw 0 points north.
         protected void BoxShip(Vector3 at, float yaw, string hull, float len, int seed)
         {
+            if (AutoYards) { var o = L.W(0, 0, 0); freight.Add((new Vector3(at.x - o.x, at.y - o.y, at.z - o.z), yaw, hull, len, seed)); return; } BoxShipOut(at, yaw, hull, len, seed);
+        }
+        void BoxShipOut(Vector3 at, float yaw, string hull, float len, int seed)
+        {
             Town.EuroThing(L, at, len * 0.4f, len * 0.4f, (k, p) =>
             {
                 var q = Quaternion.Euler(0, yaw, 0); var r = new System.Random(seed); string[] c = { "#A83A2E", "#2F5D8A", "#D98A2E", "#3E7A56", "#8E9499", "#6E2F4A", "#E3DFD2" }; float wide = len * 0.15f, high = len * 0.075f; Vector3 A(float x, float y, float z) => p + q * new Vector3(x, y, z); void Bx(Material m, float x, float y, float z, float sx, float sy, float sz) => k.Box(m, A(x, y, z), new Vector3(sx, sy, sz), q, Vector2.one * 0.5f, true, true);
