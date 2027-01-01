@@ -62,7 +62,7 @@ namespace PocketPet
                     var mine = on[i + 1, j + 1]; if (Over(mine, out _) == null) return true; for (int x = i; x <= i + 2; x++) for (int z = j; z <= j + 2; z++) { var o = on[x, z]; if (o != null && o != mine && Over(o, out _) != null) return false; } return true;
                 }
                 void Long(Material m, List<int> t, int a, int b, int step) { int c = b + step, d = a + step; t.Add(a); t.Add(b); t.Add(c); t.Add(a); t.Add(c); t.Add(d); if (Twin) Afar(m, a, b, c, d, false); }
-                var under = Shade(p, on, w, h); while (under.MoveNext()) yield return null;
+                var rest = Twin ? new bool[w, h] : null; var under = Shade(p, on, w, h); while (under.MoveNext()) yield return null;
                 for (int i = 0; i + 1 < w; i++)
                     for (int j = 0; j + 1 < h; j++)
                     {
@@ -72,13 +72,26 @@ namespace PocketPet
                         bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
                         if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + h); t.Add(k + 1); t.Add(k + h + 1); t.Add(k + h); }
                         else { t.Add(k); t.Add(k + 1); t.Add(k + h + 1); t.Add(k); t.Add(k + h + 1); t.Add(k + h); }
-                        Blend(on, i, j, m, at, h, flip); if (Twin) Afar(m, k, h, flip);
+                        Blend(on, i, j, m, at, h, flip); if (rest != null) rest[i, j] = true;
+                    }
+                if (rest == null) yield break;
+                // The simple copy: four squares in a row, or two, are one wherever the land between them runs straight to within a few centimetres.
+                for (int j = 0; j + 1 < h; j++)
+                    for (int i = 0; i + 1 < w;)
+                    {
+                        if (Pace.Long) yield return null; if (!rest[i, j]) { i++; continue; } var m = on[i + 1, j + 1]; int run = 1;
+                        for (int want = 4; want > 1 && run == 1; want /= 2)
+                        {
+                            if (i % want != 0 || i + want >= w) continue; bool fits = true;
+                            for (int q = 1; q < want && fits; q++) { float f = q / (float)want; fits = rest[i + q, j] && on[i + q + 1, j + 1] == m && Mathf.Abs(Mathf.Lerp(p[i, j].y, p[i + want, j].y, f) - p[i + q, j].y) < 0.07f && Mathf.Abs(Mathf.Lerp(p[i, j + 1].y, p[i + want, j + 1].y, f) - p[i + q, j + 1].y) < 0.07f; }
+                            if (fits) run = want;
+                        }
+                        int k = at + i * h + j, e = k + run * h; Afar(m, k, k + 1, e + 1, e, Mathf.Abs(v[k].y - v[e + 1].y) > Mathf.Abs(v[k + 1].y - v[e].y)); i += run;
                     }
             }
 
             /// Also make the simple copy that stands in when you're far away: every ground in its average color, all in one go instead of a dozen.
             public bool Twin; Material ink; readonly List<Vector3> av = new List<Vector3>(), an = new List<Vector3>(); readonly List<Vector2> au = new List<Vector2>(); readonly List<int> aTri = new List<int>(); readonly Dictionary<(int, Material), int> aAt = new Dictionary<(int, Material), int>();
-            void Afar(Material m, int k, int h, bool flip) => Afar(m, k, k + 1, k + h + 1, k + h, flip);
             void Afar(Material m, int ka, int kb, int kc, int kd, bool flip)
             {
                 if (!Kit.FarInk(m, out var shared, out var dot)) return; ink = ink != null ? ink : shared;
@@ -218,7 +231,7 @@ namespace PocketPet
         {
             var s = West.S(cam.x, cam.z); float x = s.x, up = Mathf.Max(0, cam.y - West.TownY - 20);
             // Between the houses of downtown the street hides the land a few blocks on.
-            float far = s.y > 62 && s.y < West.InlandEnd && x > -1000 && x < 160 ? cam.y < West.TownY + 9 ? 110 : 190 : 300;
+            float far = s.y > 62 && s.y < West.InlandEnd && x > -1000 && x < 160 ? cam.y < West.TownY + 9 ? 110 : 190 : s.y >= West.InlandEnd && cam.y < West.TownY + 9 && West.InLA(x, s.y) ? 130 : 300;
             foreach (var (near, afar, a, b) in westAfar) { if (near == null || afar == null) continue; float d = Mathf.Max(0, Mathf.Max(a - x, x - b)) + up; bool on = near.activeSelf ? d < far : d < far - 30; if (near.activeSelf != on) { near.SetActive(on); afar.SetActive(!on); } }
         }
 
