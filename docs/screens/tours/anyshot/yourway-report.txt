@@ -1,4 +1,4 @@
-INFO  the bag is at (6416.00, 0.00, -14674.00), 3643 solids
+INFO  the bag is at (6416.00, 0.00, -14674.00), 3649 solids
 INFO  5 open lines to shoot along
 INFO  8 prone shots so far, 8 down
 INFO  16 prone shots so far, 16 down
@@ -6,12 +6,12 @@ INFO  24 prone shots so far, 24 down
 PASS  prone: every shot on them kills  (28 of 28)
 PASS  prone: a shot at the head counts as the head  (19 of 19)
 PASS  the others hear it  (2 of 2)
-MISS  standing, FN M249 SAW, 90 m, head, aimed at something else, 164 m away
-FAIL  standing and crouched: every gun hits what you aim at  (57 of 58, 11 guns)
-INFO  50 of 58 with the very first shot
+PASS  standing and crouched: every gun hits what you aim at  (58 of 58, 11 guns)
+INFO  56 of 58 with the very first shot
+INFO  more than three shots: Barrett M82 at 90 m took 4
 PASS  you hit them from behind your car  (19 of 62)
 PASS  you hit them from behind your car  (19 of 62)
 PASS  you get out on the side away from them  (4 of 4)
 PASS  and straight down behind the car  (safe side, covered; safe side, covered; safe side, covered; safe side, covered; )
 PASS  no errors  (0)
-1 FAILED
+ALL PASS
