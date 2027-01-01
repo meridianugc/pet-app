@@ -1,0 +1,27 @@
+ok    trains stand
+2.49 GB used in Tokyo
+ok    Tokyo: the phone finds a train to Hakone
+ok    Tokyo: it comes in
+ok    Tokyo: aboard
+ok    fare to Hakone taken
+into the dark after 20 s
+ok    crossing to Hakone
+Tokyo to Hakone: 77 s outside, longest frame 682 ms at 16 s, 174 over 50 ms, 2 frames a second, 2.14 GB
+ok    came out near Hakone
+ok    still in your seat
+ok    stands in Hakone
+ok    the clock moved 35 minutes, really 35
+ok    stepped off in Hakone
+ok    Hakone: the phone finds a train to Tokyo
+ok    Hakone: it comes in
+ok    Hakone: aboard
+ok    fare to Tokyo taken
+ok    crossing to Tokyo
+Hakone to Tokyo: 189 s outside, longest frame 758 ms at 59 s, 328 over 50 ms, 2 frames a second, 2.21 GB
+ok    came out near Tokyo
+ok    still in your seat
+ok    stands in Tokyo
+ok    the clock moved 35 minutes, really 35
+ok    stepped off in Tokyo
+2.16 GB used, 747 MB reserved at the end
+PASS

@@ -1,0 +1,46 @@
+chisinau: reading the shapes; fences 7952 m, walls cut to their outline: 0
+chisinau: 67079 shapes, 74656k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 16 s
+  edges tried: 85994 on foot, 85994 by car
+PASS  chisinau, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    5266 m2, x -6684..-6596 z -41564..-41504, one spot (-6684, -41564)
+    4647 m2, x -6550..-6471 z -41564..-41505, one spot (-6549, -41563)
+    4603 m2, x -6551..-6470 z -41459..-41402, one spot (-6550, -41458)
+    4450 m2, x -6189..-6117 z -41667..-41605, one spot (-6189, -41667)
+    4375 m2, x -6549..-6472 z -41665..-41608, one spot (-6548, -41664)
+    4331 m2, x -6308..-6229 z -41268..-41213, one spot (-6307, -41267)
+    4198 m2, x -6429..-6351 z -41361..-41307, one spot (-6429, -41361)
+    4147 m2, x -6305..-6232 z -41563..-41506, one spot (-6304, -41562)
+    4067 m2, x -6307..-6230 z -41361..-41308, one spot (-6306, -41360)
+    4018 m2, x -6426..-6354 z -41664..-41608, one spot (-6426, -41664)
+    3891 m2, x -6304..-6233 z -41664..-41609, one spot (-6303, -41663)
+    3874 m2, x -6189..-6117 z -41267..-41213, one spot (-6189, -41267)
+    3759 m2, x -6549..-6472 z -41265..-41216, one spot (-6548, -41264)
+    3682 m2, x -6186..-6120 z -41562..-41506, one spot (-6186, -41562)
+    3658 m2, x -6187..-6119 z -41457..-41403, one spot (-6187, -41457)
+    3626 m2, x -6188..-6118 z -41360..-41308, one spot (-6188, -41360)
+    3442 m2, x -6426..-6354 z -41264..-41216, one spot (-6426, -41264)
+PASS  chisinau, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    5266 m2, x -6684..-6596 z -41564..-41504, one spot (-6684, -41564)
+    4647 m2, x -6550..-6471 z -41564..-41505, one spot (-6549, -41563)
+    4603 m2, x -6551..-6470 z -41459..-41402, one spot (-6550, -41458)
+    4450 m2, x -6189..-6117 z -41667..-41605, one spot (-6189, -41667)
+    4375 m2, x -6549..-6472 z -41665..-41608, one spot (-6548, -41664)
+    4331 m2, x -6308..-6229 z -41268..-41213, one spot (-6307, -41267)
+    4198 m2, x -6429..-6351 z -41361..-41307, one spot (-6429, -41361)
+    4147 m2, x -6305..-6232 z -41563..-41506, one spot (-6304, -41562)
+    4067 m2, x -6307..-6230 z -41361..-41308, one spot (-6306, -41360)
+    4018 m2, x -6426..-6354 z -41664..-41608, one spot (-6426, -41664)
+    3891 m2, x -6304..-6233 z -41664..-41609, one spot (-6303, -41663)
+    3874 m2, x -6189..-6117 z -41267..-41213, one spot (-6189, -41267)
+    3759 m2, x -6549..-6472 z -41265..-41216, one spot (-6548, -41264)
+    3682 m2, x -6186..-6120 z -41562..-41506, one spot (-6186, -41562)
+    3658 m2, x -6187..-6119 z -41457..-41403, one spot (-6187, -41457)
+    3626 m2, x -6188..-6118 z -41360..-41308, one spot (-6188, -41360)
+    3442 m2, x -6426..-6354 z -41264..-41216, one spot (-6426, -41264)
+PASS  chisinau, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

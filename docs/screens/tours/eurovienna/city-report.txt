@@ -1,0 +1,48 @@
+Vienna built in 103.7 s, longest frame 2075 ms, 2.26 GB used, 713 MB reserved
+    39 of 39 doors, counters and map spots can be reached
+    spot Stephansdom: -72,-50
+    spot Graben: -140,-57
+    spot Hofburg: -168,-204
+    spot Staatsoper: -14,-214
+    spot Café Central: 102,-110
+    spot Karlskirche: 102,-234
+    spot Naschmarkt: -30,-234
+    spot Secession: 22,-232
+    spot Rathaus: -190,-46
+    spot Parlament: -190,-160
+    spot Maria-Theresien-Platz: -190,-273
+    spot Votivkirche: -124,160
+    spot Stadtpark: 226,-218
+    spot Hundertwasserhaus: 394,-222
+    spot Flakturm: 102,256
+    spot Riesenrad: 560,88
+    spot Wurstelprater: 500,-20
+    spot Belvedere: 76,-716
+    spot Schloss Schönbrunn: -720,-212
+    spot Gloriette: -720,-664
+    spot Gasometer: 548,-650
+    spot Kahlenberg: -862,758
+    spot Donauturm: 966,60
+    spot Wien Hauptbahnhof: -248,212
+    spot Vienna Airport: 50,-1012
+ok    the wheel is there
+ok    once round the wheel in 88 s, 60 m up, never more than 0.00 m off its floor
+ok    the house is full, 15 on stage
+ok    sitting in the stalls for $180
+ok    the curtain's up
+ok    music
+ok    up again, in the aisle
+ok    the box has a floor
+ok    Valerie introduces you
+ok    the ball: seats gone, seven couples (here True, mode 2, stalls False, 14 dancers, floor open True)
+ok    you're waltzing
+ok    and back on your feet
+ok    the seats are back
+ok    Druckkammer is open at 23.5
+ok    Druckkammer: 22 people after 21 s, 3 lights
+ok    Druckkammer: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.43 GB used, 811 MB reserved at the end, worst street step 1015 ms
+PASS

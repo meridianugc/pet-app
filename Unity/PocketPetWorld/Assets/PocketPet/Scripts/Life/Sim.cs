@@ -170,6 +170,8 @@ namespace PocketPet
         /// Where the walk you're on ends (the test tours look at this).
         public Vector3? PathEnd => path.Count > 0 ? path[path.Count - 1] : (Vector3?)null;
         public IReadOnlyList<Vector3> PathAhead => path;
+        /// What you're walking on moves: the way ahead moves with it.
+        public void CarryAlong(System.Func<Vector3, Vector3> by) { for (int i = 0; i < path.Count; i++) path[i] = by(path[i]); }
         /// Pushing the stick and getting nowhere.
         public bool Pushing => Driving && driveInput.sqrMagnitude > 0.02f && moveSpeed < 0.05f;
 
@@ -454,7 +456,7 @@ namespace PocketPet
         public static float Boost(Act a)
         {
             if (a == null || a.Minutes <= 0 || a.Hold) return 1;
-            float secs = Mathf.Clamp(0.9f + a.Minutes / 45f, 1.2f, 3.5f);
+            float secs = Drinks(a) ? 3.6f : Mathf.Clamp(0.9f + a.Minutes / 45f, 1.2f, 3.5f);      // long enough to lift it, drink and put it down
             return Mathf.Max(1, a.Minutes / (secs * 0.6f));
         }
 
@@ -492,7 +494,7 @@ namespace PocketPet
                 if (!job.Thing.Id.Contains("pool")) blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.11f, -0.6f), new Vector3(1.15f, 0.4f, 1.45f), Shapes.Mat(Shapes.Hex("#7F9BBF"), 0.08f), "Blanket", false, 0.17f);      // thick enough to cover your toes
             }
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
-            if (job.Act.Prop != null) Hold(job.Act.Prop);
+            if (job.Act.Prop != null) Hold(GlassFor(job.Act));
             if (job.Act.Sound != null) Life.Sfx(job.Act.Sound, 0.6f);
             StartHands(job);
         }
@@ -520,6 +522,7 @@ namespace PocketPet
             if (a == null || a.Pose == Pose.Lie || (a.Anim != null && a.Anim != "idle")) return Gesture.Kind.None;
             string n = (a.Name ?? "").ToLowerInvariant();
             if (a.Prop == "phone") return n.StartsWith("call") || n.Contains("big call") ? Gesture.Kind.Call : Gesture.Kind.Text;
+            if (Drinks(a)) return Gesture.Kind.Drink;
             if (a.Prop != null) return Gesture.Kind.None;
             if (n.Contains("lift weights")) return Gesture.Kind.Lift;
             if (n.Contains("count")) return n.Contains("log") ? Gesture.Kind.Write : Gesture.Kind.Count;
@@ -529,6 +532,16 @@ namespace PocketPet
                 return Gesture.Kind.Type;
             if (n.StartsWith("scroll") || n.StartsWith("text")) return Gesture.Kind.Text;
             return Gesture.Kind.None;
+        }
+
+        /// Something you lift to your mouth.
+        static bool Drinks(Act a) => a != null && a.Prop != null && (a.Prop == "mug" || a.Prop == "beer" || a.Prop == "whiskey" || a.Prop == "cup") && (a.Anim == null || a.Anim == "idle") && a.Pose != Pose.Lie;
+
+        /// The right glass for what was ordered.
+        static string GlassFor(Act a)
+        {
+            if (a.Prop != "mug") return a.Prop; string n = (a.Name ?? "").ToLowerInvariant();
+            return n.Contains("pint") || n.Contains("beer") ? "pint" : n.Contains("martini") ? "martini" : n.Contains("whiskey") || n.Contains("rum") || n.Contains("a drink") || n.Contains("have one") || n.Contains("toast") ? "whiskey" : a.Prop;
         }
 
         void StandUp()
@@ -722,7 +735,7 @@ namespace PocketPet
                     if (to < 0.12f) { path.RemoveAt(0); tapBest = float.MaxValue; } else if (tapStuck > 0.6f) { path.Clear(); tapped = false; }
                 }
                 else
-                if (d.magnitude <= move) { transform.position = new Vector3(target.x, Rooftops.On != null ? transform.position.y : 0, target.z); path.RemoveAt(0); step = d; }
+                if (d.magnitude <= move) { transform.position = new Vector3(target.x, Rooftops.On != null || Town.RailAboard ? transform.position.y : 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
                 // Start turning into the next leg just before the corner, so turns are curves.
                 var face = d.normalized;
@@ -815,6 +828,10 @@ namespace PocketPet
                 case "mug":
                     Shapes.Cylinder(inner, Vector3.zero, new Vector3(0.08f, 0.05f, 0.08f), Shapes.Mat(Shapes.Hex("#E9E1D3"), 0.6f), "Mug");
                     break;
+                case "beer": BarGlass.Bottle(inner); break;
+                case "pint": BarGlass.Pint(inner); break;
+                case "whiskey": BarGlass.Tumbler(inner); break;
+                case "martini": BarGlass.Martini(inner); break;
                 case "phone":
                     Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.07f, 0.14f, 0.012f), Shapes.Mat(Shapes.Hex("#1E1E24"), 0.8f), "Phone", false, 0.01f);
                     break;

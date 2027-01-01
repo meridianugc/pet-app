@@ -1,0 +1,61 @@
+Prague built in 102.7 s, longest frame 1938 ms, 2.23 GB used, 715 MB reserved
+    51 of 51 doors, counters and map spots can be reached
+    spot Karlův most: -166,-73
+    spot Staroměstské náměstí: 14,-40
+    spot Orloj: 2,-30
+    spot Týnský chrám: 34,9
+    spot Klementinum: -95,-156
+    spot Národní divadlo: -120,-271
+    spot Kafkova hlava: -95,-196
+    spot Václavské náměstí: 162,-96
+    spot Pasáž Lucerna: 2,-268
+    spot Prašná brána: 101,-50
+    spot Obecní dům: 166,-70
+    spot Staronová synagoga: -72,-46
+    spot Rudolfinum: -152,30
+    spot Malostranské náměstí: -280,-4
+    spot Lennonova zeď: -304,-150
+    spot Valdštejnská zahrada: -308,76
+    spot Zámecké schody: -379,61
+    spot Pražský hrad: -752,61
+    spot Katedrála svatého Víta: -686,60
+    spot Zlatá ulička: -540,134
+    spot Lanovka na Petřín: -388,-322
+    spot Petřínská rozhledna: -584,-352
+    spot Zrcadlové bludiště: -628,-384
+    spot Metronom: -378,474
+    spot Tančící dům: -150,-296
+    spot Vyšehrad: -36,-690
+    spot Věž s miminky: 480,-78
+    spot Vítkov: 636,182
+    spot Ateliéry Skalka: 308,-530
+    spot Kostnice: 438,474
+    spot Hrad Krkavec: -820,526
+    spot Praha hlavní nádraží: 160,132
+    spot Prague Airport: 50,-1012
+    spot Sova: -276,140
+ok    the clock's show starts on the hour
+ok    apostles at the windows
+ok    and stops
+ok    the maze has a way through
+ok    out of the maze in 36 s
+ok    Karel is on the bridge
+ok    a box to fetch
+ok    chalk mark at -120, -170 can be reached
+ok    chalk mark at -303, -103 can be reached
+ok    chalk mark at 60, -160 can be reached
+ok    chalk mark at -50, 22 can be reached
+ok    the saint can be reached
+ok    the man in a hat comes
+ok    and loses you
+ok    Karlovy lázně is open at 23.5
+ok    Karlovy lázně: 24 people after 17 s, 3 lights
+ok    Karlovy lázně: you move to the beat
+ok    Letenské sady is open at 22.5
+ok    Letenské sady: 16 people after 16 s, 3 lights
+ok    Letenské sady: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.38 GB used, 840 MB reserved at the end, worst street step 1031 ms
+PASS

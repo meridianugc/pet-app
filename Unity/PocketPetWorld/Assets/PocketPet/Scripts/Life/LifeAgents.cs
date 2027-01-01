@@ -8,21 +8,24 @@ namespace PocketPet
     /// waiting decisions, hire and pay the staff, set prices and ads, answer the rival, work the flagships' own
     /// side and put part of the profit back into upgrades. They never sell anything, never take the crooked way
     /// out, and never spend savings on growing. A business you run yourself (BizState.mine) is left alone.
-    /// A business that isn't in Ceo.Defs (no staff, no decisions of its own): agents count it, look after its money and
-    /// can pay for its next level. Add to Life.SideBizes from the file that owns it, for example:
-    /// SideBizes.Add(new SideBiz { Key = b.Key, Name = b.Name, Sector = "food", Owned = l => l.FarHome(b.Key) > 0, ... });
+    /// A business that isn't in Ceo.Defs (no staff, no surprises): agents count it, look after its money and can pay for
+    /// its next level. They come from LifeAgentsAbroad.cs and LifeAgentsStudio.cs.
     public class SideBiz
     {
-        public string Key, Name, Sector;              // Key as in EveryPlace
+        public string Key, Name, What, Land, Icon, Sector;
         public Func<Life, bool> Owned;
         public Func<Life, int> Made;                  // yesterday, or about what it makes a day
         public Func<Life, int> GrowCost = l => 0;     // 0 when there's nothing left to build
         public Action<Life> Grow;                     // only raises the level: the agent has already paid
+        public Action<Life, BizAgent> Work;           // anything of its own to do in the morning
     }
 
     public partial class Life
     {
-        public static readonly List<SideBiz> SideBizes = new List<SideBiz>();
+        static List<SideBiz> sides;
+        static List<SideBiz> SideBizes { get { if (sides == null) { sides = new List<SideBiz>(); StudioSide(sides); AbroadSides(sides); } return sides; } }
+        static partial void StudioSide(List<SideBiz> to);
+        static partial void AbroadSides(List<SideBiz> to);
         List<SideBiz> SideIn(string sector) => SideBizes.FindAll(s => s.Sector == sector && s.Owned(this));
 
         /// While this is set, what would pop up on the screen is collected here instead.
@@ -116,7 +119,7 @@ namespace PocketPet
                 Save.money -= a.lastPay; paid += a.lastPay;
                 a.made += made - a.lastPay;
                 // They may put a share of what's left back in, and it doesn't pile up forever.
-                a.fund = Mathf.Min(1000000, a.fund + Mathf.RoundToInt(Mathf.Max(0, made - a.lastPay) * Sectors.Share[a.style]));
+                a.fund = Mathf.Min(100000000, a.fund + Mathf.RoundToInt(Mathf.Max(0, made - a.lastPay) * Sectors.Share[a.style]));
                 AgentWork(a, true);
                 calls += a.calls - c0; hires += a.hires - h0;
                 if (Sectors.Learn(a, 6 + SectorCount(a.sector))) { up = a.name + " is now a level " + a.level + " agent."; AgentLog(a, "", "graduation-cap", "Reached level " + a.level); }
@@ -144,6 +147,7 @@ namespace PocketPet
                     AgentRival(a, b, d);
                     if (d.Special != null) AgentFlag(a, b, d);
                 }
+                foreach (var s in SideIn(a.sector)) s.Work?.Invoke(this, a);
                 AgentGrows(a, all);
             }
             finally { hush = was; }

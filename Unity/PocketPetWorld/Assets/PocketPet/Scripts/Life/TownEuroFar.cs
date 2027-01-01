@@ -41,7 +41,7 @@ namespace PocketPet
                 float y = top + 0.04f;
                 switch (l.Top)
                 {
-                    case EuroTop.Terrace: k.Ground(Sf("tile", s.Shops == 7 ? "#9A9A96" : "#C08A66"), l.R, y + 0.5f); break;
+                    case EuroTop.Terrace: k.Ground(Sf("tile", s.Shops == 30 ? "#E4E0D4" : s.Shops == 7 ? "#9A9A96" : "#C08A66"), l.R, y + 0.5f); break;
                     case EuroTop.Mansard:
                     {
                         var lo = Inset(l.R, -0.18f); var up = Inset(l.R, Mathf.Min(1.5f, small * 0.18f));

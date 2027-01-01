@@ -346,7 +346,7 @@ namespace PocketPet
         /// Up on a roof that was filed by hand, once it's been seen from above: its real edges count from then on.
         void KnowTheRoof(Vector3 me)
         {
-            var on = Rooftops.On; if (on == null || on.Mapped || on.Area.width < 3.2f || on.Area.height < 3.2f || !CanClimbWalls) return;
+            var on = Rooftops.On; if (on == null || on.Mapped || on.Kept || on.Area.width < 3.2f || on.Area.height < 3.2f || !CanClimbWalls) return;
             RoofMap.Look(me, true);
             if (!RoofMap.Knows(me) || !RoofMap.Land(me, out float y) || Mathf.Abs(y - on.Y) > 0.3f) return;
             Rooftops.Found.Y = on.Y; Rooftops.On = Rooftops.Found;

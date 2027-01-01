@@ -1,0 +1,20 @@
+Valletta built in 75.6 s, longest frame 1781 ms, 2.24 GB used, 729 MB reserved
+    17 of 17 doors, counters and map spots can be reached
+    spot St John's Co-Cathedral: 10,-72
+    spot Triton Fountain: 10,-178
+    spot The Carmelite dome: -110,26
+    spot Grandmaster's Palace: 132,-72
+    spot Upper Barrakka Gardens: -240,-278
+    spot Fort St Elmo: 0,222
+    spot Grand Harbour: 328,-20
+    spot Fort St Angelo: 590,-40
+    spot The Saluting Battery: -262,-246
+    spot Valletta: 50,-1012
+ok    The Saluting Battery: you can stand there (0.0)
+ok    Isle of MTV night is open at 23.5
+ok    Isle of MTV night: 30 people after 30 s, 3 lights
+ok    Isle of MTV night: you move to the beat
+ok    Isle of MTV night: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+2.13 GB used, 764 MB reserved at the end, worst street step 1057 ms
+PASS

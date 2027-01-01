@@ -135,7 +135,20 @@ namespace PocketPet
                 }
                 // Where the wheels have worn the snow down to the ice.
                 if (look.Tracks != null) foreach (int e in new[] { -1, 1 }) foreach (float wheel in new[] { -0.75f, 0.75f }) Dash(0, w.Len, e * w.Width / 4 + wheel, 0.42f, look.Tracks);
-                if (paved && w.Width >= 6.4f)
+                // A motorway: a concrete wall down the middle with a gap at every junction, lanes, and a hard shoulder.
+                if (w.Fast)
+                {
+                    for (float s = 0; s < w.Len - 0.5f; s += 5)
+                    {
+                        float t = Mathf.Min(w.Len, s + 5); var p = w.At(s, out var d0); var q = w.At(t, out var d1); bool open = Cut(p, false, 13) || Cut(q, false, 13); var k = Of((p + q) / 2);
+                        foreach (int e in new[] { -1, 1 }) { if (!open) Dash(s, t, e * 1.6f, 0.15f); if (!Cut((p + q) / 2 + Side(d0) * e * half, false, 5)) Dash(s, t, e * 10.3f, 0.3f); if (Mathf.RoundToInt(s / 5) % 3 == 0) Dash(s, t, e * 5.9f, 0.15f); }
+                        if (open) continue; var a = W(p, 0.06f); var b = W(q, 0.06f); var turn = Quaternion.LookRotation(b - a); float len = (b - a).magnitude + 0.04f; var mid = (a + b) / 2;
+                        k.Box(look.Sign, mid + Vector3.up * 0.13f, new Vector3(0.62f, 0.26f, len), turn, Vector2.one, true); k.Box(look.Sign, mid + Vector3.up * 0.58f, new Vector3(0.26f, 0.66f, len), turn, Vector2.one, true); if (Mathf.RoundToInt(s / 5) % 5 == 0) k.Box(look.Glint, mid + Vector3.up * 0.97f, new Vector3(0.1f, 0.12f, 0.14f), turn, Vector2.one, true);
+                        bool straight = Mathf.Abs(a.x - b.x) < 0.05f || Mathf.Abs(a.z - b.z) < 0.05f; int n = straight ? 1 : 6; for (int i = 0; i < n; i++) { var u = Vector3.Lerp(a, b, i / (float)n); var v = Vector3.Lerp(a, b, (i + 1) / (float)n); l.Solid(Rect.MinMaxRect(Mathf.Min(u.x, v.x) - 0.28f, Mathf.Min(u.z, v.z) - 0.28f, Mathf.Max(u.x, v.x) + 0.28f, Mathf.Max(u.z, v.z) + 0.28f)); }
+                    }
+                }
+                else if (w.Track) { foreach (int e in new[] { -1, 1 }) for (float s = 0; s < w.Len - 0.5f; s += 10) { var p = w.At(s + 5, out var d); if (!Cut(p + Side(d) * e * half, false, 4)) Dash(s, Mathf.Min(w.Len, s + 10), e * (half - 0.25f), 0.2f); } }
+                else if (paved && w.Width >= 6.4f && !(street && l.Id == "zermatt"))
                 {
                     float gap = street ? 9 : 12, on = street ? 3 : 4;
                     for (float s = 2; s + on < w.Len; s += gap)
@@ -189,7 +202,7 @@ namespace PocketPet
                 }
 
                 // Reflector posts down both sides of a country road.
-                if (w.Kind == WayCountry || w.Kind == WaySnow)
+                if ((w.Kind == WayCountry || w.Kind == WaySnow) && !w.Track)
                     for (float s = 25; s < w.Len - 20; s += 50)
                     {
                         var p = w.At(s, out var d); var n = Side(d);

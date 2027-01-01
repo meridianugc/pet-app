@@ -1,0 +1,68 @@
+Dubai built in 122.8 s, longest frame 1954 ms, 2.31 GB used, 746 MB reserved
+    can't stand at counter Beach Canteen -320.4,429.6
+    can't stand at door biz-beachclub -320.4,220.0
+    can't stand at spot Burj Khalifa 130.0,20.0
+    37 of 40 doors, counters and map spots can be reached
+    spot Burj Khalifa: 130,20
+    spot The Dancing Fountain: 190,-40
+    spot The Great Mall: 258,46
+    spot The Dubai Frame: 194,172
+    spot Museum of Tomorrow: -2,-46
+    spot The Twin Towers of Trade: -2,50
+    spot Jumeirah Mosque: -243,-46
+    spot Supercar Row: 258,-148
+    spot Snow in the Desert: 500,-46
+    spot Al Fahidi: 258,330
+    spot Gold Souk: 412,374
+    spot Spice Souk: 412,466
+    spot The Creek: 330,470
+    spot Kite Beach: -320,-80
+    spot The Sail: -350,-240
+    spot The Palm: -350,156
+    spot The Lost City: -800,156
+    spot Dubai Marina: -190,-606
+    spot The Dubai Eye: -400,-540
+    spot The Private Island: -800,-470
+    spot The drop zone: -180,-790
+    spot Bedouin camp: 830,104
+    spot Camel farm: 730,-160
+    spot The dune rally: 780,-352
+    spot Dubai International: 50,-1012
+ok    the landing can be stood on
+ok    the abra's in
+ok    you're on it
+ok    it crossed the creek
+ok    and you're ashore
+ok    the beach pontoon can be stood on
+ok    the launch is in (at 1.00, wait 30)
+ok    it reached the island
+ok    and you're on it
+ok    floor 101 can be stood on
+ok    the parachute opened
+ok    you came down
+ok    the skydive ended
+ok    the fountain dances, 13 m
+ok    ten bars bought
+ok    and sold for the same
+ok    the patrol car's yours
+ok    a speeder came by
+ok    caught in 20 s
+ok    and paid
+ok    the car went back
+ok    the wheel is there
+ok    once round the wheel in 88 s, 60 m up, never more than 0.00 m off its floor
+ok    Kite Beach sundown is open at 22.5
+ok    Kite Beach sundown: 26 people after 25 s, 3 lights
+ok    Kite Beach sundown: you move to the beat
+ok    Kite Beach sundown: nobody has grown (1.62 m to the head)
+ok    Marina deck is open at 23.5
+ok    Marina deck: 18 people after 18 s, 3 lights
+ok    Marina deck: you move to the beat
+ok    Marina deck: nobody has grown (1.64 m to the head)
+ok    Desert camp is open at 23.5
+ok    Desert camp: 12 people after 12 s, 3 lights
+ok    Desert camp: you move to the beat
+ok    Desert camp: nobody has grown (1.62 m to the head)
+ok    the party stays behind
+2.29 GB used, 870 MB reserved at the end, worst street step 2304 ms
+PASS

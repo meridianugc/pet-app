@@ -1,0 +1,35 @@
+Cancún built in 131.2 s, longest frame 2209 ms, 2.38 GB used, 678 MB reserved
+    24 of 24 doors, counters and map spots can be reached
+    spot The hotel beach: -410,-190
+    spot Coral Negro beach club: -396,-104
+    spot The big letters: -392,58
+    spot Temple over the sea: -352,372
+    spot Tulum's little beach: -430,318
+    spot Pyramid of the feathered snake: 640,196
+    spot Top of the pyramid: 640,238
+    spot Cenote Ik, the deep one: 548,-124
+    spot Cenote Dos Ojos: 430,334
+    spot The jungle airstrip: 372,-548
+    spot Arena, lucha libre: -240,26
+    spot The market of piñatas: 132,-72
+    spot The big palapa: 10,-70
+    spot Zócalo: 10,-176
+    spot Church of the wings: -110,26
+    spot Swim in the cave pool: 430,341
+    spot Cancún: 50,-1012
+ok    Swim in the cave pool: you can stand there (0.0, level 0.0, aloft False, you 430.0,0.00,347.0, keeping to 0.0, decks 14, hilly True, in the air False, aboard False, roof False)
+ok    on the plank (10.3)
+ok    you jumped
+ok    out on the raft (0.6)
+ok    Chuy and his plane are there
+ok    you're in the seat
+ok    off the ground before the trees
+ok    seven lamps (7 of 7 in the air)
+ok    home, and paid (back, $3650, how 3)
+ok    Coral Negro, sunset till late is open at 23.5
+ok    Coral Negro, sunset till late: 30 people after 29 s, 3 lights
+ok    Coral Negro, sunset till late: you move to the beat
+ok    Coral Negro, sunset till late: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+2.08 GB used, 708 MB reserved at the end, worst street step 1180 ms
+PASS

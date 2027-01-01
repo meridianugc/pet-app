@@ -7,10 +7,10 @@ namespace PocketPet
     /// One of the homes you can own, anywhere on the map or abroad.
     public class HomePlace
     {
-        public string Key, Name, Kind;      // Kind: maple, villa, cottage, beach, cabin, italy, sweden, west, tower
+        public string Key, Name, Kind;      // Kind: maple, villa, cottage, beach, cabin, italy, sweden, euro (EuroHome), west, tower
         public int K;                       // its number within its kind
         public string Land = "";            // the country it's in, "" for home
-        public bool Residence => Kind == "beach" && K != 5 || Kind == "cabin" || Kind == "italy" || Kind == "sweden" || Kind == "west";
+        public bool Residence => Kind == "beach" && K != 5 || Kind == "cabin" || Kind == "italy" || Kind == "sweden" || Kind == "euro" || Kind == "west";
         public bool Manor => Kind == "beach" && K == 5;
     }
 
@@ -38,13 +38,16 @@ namespace PocketPet
                 };
                 for (int i = 0; i < BeachHomeNames.Length; i++) homes.Add(new HomePlace { Key = "beach" + i, Name = BeachHomeNames[i], Kind = "beach", K = i });
                 for (int i = 0; i < CabinNames.Length; i++) homes.Add(new HomePlace { Key = "cabin" + i, Name = CabinNames[i], Kind = "cabin", K = i });
-                for (int i = 0; i < Aurelia.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "italy" + i, Name = Aurelia.HomeNames[i], Kind = "italy", K = i, Land = "italy" });
-                for (int i = 0; i < Norrhamn.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "sweden" + i, Name = Norrhamn.HomeNames[i], Kind = "sweden", K = i, Land = i == 5 ? "norrland" : "sweden" });
+                for (int i = 0; i < Aurelia.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "italy" + i, Name = Aurelia.HomeNames[i], Kind = "italy", K = i, Land = Aurelia.HomeLand(i) });
+                for (int i = 0; i < Norrhamn.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "sweden" + i, Name = Norrhamn.HomeNames[i], Kind = "sweden", K = i, Land = Norrhamn.HomeLand(i) });
+                foreach (var e in EuroHome.All) homes.Add(new HomePlace { Key = e.Key, Name = e.Name, Kind = "euro", K = EuroHome.All.IndexOf(e), Land = e.Land });
                 homes.Add(new HomePlace { Key = "west0", Name = "Point Dume cliff house", Kind = "west", Land = "west" });
                 foreach (var w in WestEstate.Homes) homes.Add(new HomePlace { Key = w.Key, Name = w.Name, Kind = "west", K = w.K, Land = "west" });
                 return homes;
             }
         }
+        /// What its front door is called among its city's doors.
+        static string DoorKey(HomePlace h) => h.Kind == "euro" ? h.Key : "home" + h.K;
         public HomePlace HomeOf(string key) => Homes.Find(h => h.Key == key);
 
         /// 0 not yours, 1 yours, 2 yours but rented out.
@@ -60,6 +63,7 @@ namespace PocketPet
                 case "cabin": return Save.pineCabins[h.K];
                 case "italy": return Save.italyHomes[h.K];
                 case "sweden": return Save.swedenHomes[h.K];
+                case "euro": return FarHome(h.Key);
                 case "west": return Save.westHomes[h.K];
             }
             return 0;
@@ -81,11 +85,8 @@ namespace PocketPet
                 case "tower": var t = Town.HighRises[1]; if (t == null) return false; stand = t.Stand; face = 0; return true;
                 case "beach": stand = Town.BeachHomeStand(h.K); return true;
                 case "cabin": if (h.K >= Town.CabinStands.Count) return false; stand = Town.CabinStands[h.K]; face = Town.CabinFaces[h.K]; return true;
-                case "italy": if (!Aurelia.Doors.TryGetValue("home" + h.K, out d) || !d.Ok) return false; stand = d.Stand; face = d.Face; return true;
+                case "italy": case "sweden": case "euro": if (!DoorsOf(h.Land).TryGetValue(DoorKey(h), out d) || !d.Ok) return false; stand = d.Stand; face = d.Face; return true;
                 case "west": var wh = WestEstate.Home(h.K); stand = wh?.Stand ?? CliffDoor; face = wh?.Face ?? 270; return true;
-                case "sweden":
-                    if (!(h.K == 5 ? Norrland.Doors : Norrhamn.Doors).TryGetValue("home" + h.K, out d) || !d.Ok) return false;
-                    stand = d.Stand; face = d.Face; return true;
             }
             return false;
         }
@@ -305,6 +306,7 @@ namespace PocketPet
                 foreach (var act in b.Acts)
                 {
                     if (act.Name == "Pull the red book" || a.Get(act.Name) != null) continue;
+                    if (act.Name == SmokeIt) { if (cottageRoom != null && room == cottageRoom.Things) continue; BongBeside(a); }
                     var c = (Act)act.Copy();
                     if (c.ThenThing != null)
                     {

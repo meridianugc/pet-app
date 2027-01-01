@@ -1,14 +1,16 @@
 west4: reading the shapes; fences 0 m, walls cut to their outline: 0
-west4: 311054 shapes, 251186k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west4: 311405 shapes, 266932k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 358 s
-  edges tried: 244054 on foot, 244054 by car
+  rules known after 466 s
+  edges tried: 246775 on foot, 246602 by car
 PASS  west4, on foot: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)
+    625 m2, x 13120..13139 z -14187..-14154, one spot (13124, -14187)
 PASS  west4, by car: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)
+    625 m2, x 13120..13139 z -14187..-14154, one spot (13124, -14187)
 PASS  west4, rails and center barriers: 0 stretches you can't see
 ALL PASS
 done

@@ -22,7 +22,7 @@ namespace PocketPet
         static Material Smoke => smokeMat != null ? smokeMat : smokeMat = Made(false);
 
         /// Row 0 of the sheet is smoke, row 1 is fire; from and to pick the pictures along it.
-        static ParticleSystem Puffs(Transform parent, string name, bool flame, float from, float to, int most)
+        internal static ParticleSystem Puffs(Transform parent, string name, bool flame, float from, float to, int most)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false);
             var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -34,14 +34,14 @@ namespace PocketPet
             return ps;
         }
 
-        static ParticleSystem.MinMaxCurve Two(float a, float b) => new ParticleSystem.MinMaxCurve(a, b);
-        static void Fade(ParticleSystem ps, params (float t, float a, Color c)[] keys)
+        internal static ParticleSystem.MinMaxCurve Two(float a, float b) => new ParticleSystem.MinMaxCurve(a, b);
+        internal static void Fade(ParticleSystem ps, params (float t, float a, Color c)[] keys)
         {
             var col = ps.colorOverLifetime; col.enabled = true; var g = new Gradient(); var a = new GradientAlphaKey[keys.Length]; var c = new GradientColorKey[keys.Length];
             for (int i = 0; i < keys.Length; i++) { a[i] = new GradientAlphaKey(keys[i].a, keys[i].t); c[i] = new GradientColorKey(keys[i].c, keys[i].t); }
             g.SetKeys(c, a); col.color = g;
         }
-        static void Grows(ParticleSystem ps, float from, float to) { var s = ps.sizeOverLifetime; s.enabled = true; s.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, from, 0, (to - from) * 2.4f), new Keyframe(1, to, 0, 0))); }
+        internal static void Grows(ParticleSystem ps, float from, float to) { var s = ps.sizeOverLifetime; s.enabled = true; s.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, from, 0, (to - from) * 2.4f), new Keyframe(1, to, 0, 0))); }
 
         // ---------- Explosions ----------
 
@@ -80,6 +80,20 @@ namespace PocketPet
             Go(b.Ball, 22); Go(b.Column, 24); Go(b.Dust, 18); Go(b.Sparks, 40);
             b.Glow.enabled = true; b.Glow.intensity = 16;
             Scorch(new Vector3(at.x, ground, at.z), 2.6f * size);
+        }
+
+        // ---------- A mountain at work ----------
+
+        /// Red-hot stone thrown up out of a crater and falling back, fire under it, and a column of ash above that leans with the wind. Runs until the whole thing is destroyed.
+        public static Transform Volcano(Transform parent, Vector3 at)
+        {
+            var root = new GameObject("Eruption").transform; root.SetParent(parent, false); root.position = at;
+            void Run(ParticleSystem ps, float rate, float radius, float angle) { var m = ps.main; m.loop = true; var e = ps.emission; e.rateOverTime = rate; var s = ps.shape; s.shapeType = ParticleSystemShapeType.Cone; s.angle = angle; s.radius = radius; s.rotation = new Vector3(-90, 0, 0); ps.Play(); }
+            var stones = Puffs(root, "Hot stones", true, 0.5f, 0.99f, 420); { var m = stones.main; m.startLifetime = Two(5, 9); m.startSpeed = Two(38, 74); m.startSize = Two(0.9f, 2.8f); m.gravityModifier = 1.25f; var r = stones.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.05f; r.lengthScale = 1.3f; } Fade(stones, (0, 1, Color.white), (0.5f, 1, new Color(1, 0.62f, 0.3f)), (1, 0, new Color(0.6f, 0.12f, 0.04f))); Run(stones, 52, 7, 15);
+            var fire = Puffs(root, "Fire", true, 0.5f, 0.99f, 90); { var m = fire.main; m.startLifetime = Two(0.9f, 2); m.startSpeed = Two(16, 40); m.startSize = Two(10, 20); m.startRotation = Two(0, 6.28f); } Grows(fire, 0.4f, 1.2f); Fade(fire, (0, 0.9f, Color.white), (0.4f, 0.8f, new Color(1, 0.7f, 0.35f)), (1, 0, new Color(0.55f, 0.1f, 0.03f))); Run(fire, 34, 6, 8);
+            var ash = Puffs(root, "Ash", false, 0, 0.99f, 170); { var m = ash.main; m.startLifetime = Two(14, 22); m.startSpeed = Two(13, 20); m.startSize = Two(30, 52); m.startRotation = Two(0, 6.28f); m.startColor = new ParticleSystem.MinMaxGradient(new Color(0.07f, 0.06f, 0.06f, 0.85f), new Color(0.2f, 0.17f, 0.16f, 0.75f)); var v = ash.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World; v.x = Two(3, 7); v.y = Two(0, 0); v.z = Two(-3, -1); var spin = ash.rotationOverLifetime; spin.enabled = true; spin.z = Two(-0.1f, 0.1f); } Grows(ash, 0.5f, 2.2f); Fade(ash, (0, 0, new Color(1, 0.45f, 0.2f)), (0.06f, 1, new Color(1, 0.6f, 0.4f)), (0.25f, 0.9f, Color.white), (1, 0, Color.white)); Run(ash, 8, 9, 9);
+            var glow = new GameObject("Glow").AddComponent<Light>(); glow.transform.SetParent(root, false); glow.transform.localPosition = Vector3.up * 70; glow.type = LightType.Point; glow.range = 520; glow.color = Shapes.Hex("#FF7A30"); glow.shadows = LightShadows.None; glow.intensity = 900;
+            return root;
         }
 
         // ---------- What's left on the ground ----------

@@ -70,11 +70,11 @@ namespace PocketPet
         }
 
         /// On the world page: the interstate that joins home to the West, because you drive there.
-        void WestRoadLink(Transform sea, bool mine)
+        void WestRoadLink(Transform sea, bool mine, float x, float y)
         {
-            var road = Ui.Panel("Interstate", sea, Shapes.Hex("#6E7684"), false, 8f); road.raycastTarget = false; At(road.rectTransform, 510, 303, 110, 34);
-            for (int i = 0; i < 4; i++) { var dash = Ui.Panel("Dash", road.transform, mine ? Hud.Mint : Hud.Gold, false, 8f); dash.raycastTarget = false; At(dash.rectTransform, 18 + i * 20, 15, 12, 4); }
-            Pic(sea, "automobile", 540, 256, 46);
+            var road = Ui.Panel("Interstate", sea, Shapes.Hex("#6E7684"), false, 8f); road.raycastTarget = false; At(road.rectTransform, x, y, 34, 40);
+            for (int i = 0; i < 2; i++) { var dash = Ui.Panel("Dash", road.transform, mine ? Hud.Mint : Hud.Gold, false, 8f); dash.raycastTarget = false; At(dash.rectTransform, 15, 7 + i * 16, 4, 11); }
+            Pic(sea, "automobile", x + 40, y - 2, 42);
         }
 
         // ---------- The test ----------

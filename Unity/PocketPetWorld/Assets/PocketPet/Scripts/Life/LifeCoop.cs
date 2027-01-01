@@ -377,7 +377,7 @@ namespace PocketPet
             if (InCar && MyCar != null) { car = CarKind(MyCar); cp = MyCar.transform.position; cy = MyCar.transform.eulerAngles.y; }
             var air = PlaneState();
             string line = "S|" + place + "|" + F(look.position.x) + "|" + F(look.position.y) + "|" + F(look.position.z) + "|" + F(look.eulerAngles.y) + "|" + pose + "|" + clip + "|" + dance + "|" + (int)myTouch.Now + "|" + F(myTouch.Side) ;
-            return line + (air ?? "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy));
+            return line + (air ?? "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy)) + HighState();
         }
 
         int CarKind(Car c)
@@ -467,7 +467,7 @@ namespace PocketPet
 
         void MateState(string[] p)
         {
-            if (mate == null) return;
+            if (mate == null) return; p = MateWoozy(p);
             matePlace = p[1];
             mateWant = new Vector3(Pf(p[2]), Pf(p[3]), Pf(p[4]));
             mateYaw = Pf(p[5]);

@@ -289,7 +289,7 @@ namespace PocketPet
         {
             if (palmBusy && ski != null) yield break;
             BeginPalmGame();
-            var r = Mtn.Runs[ri];
+            bool alps = ri >= AlpsRun; var r = alps ? AlpsRunOf(ri - AlpsRun) : Mtn.Runs[ri];
             var k = ski = new SkiRun { run = r, index = ri, s = 4, v = 3, board = Save.boardOn };
             // Gates down the run (not through the park).
             var red = Shapes.Mat(Shapes.Hex("#E2463F"), 0.4f); var blue = Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.4f);
@@ -304,7 +304,7 @@ namespace PocketPet
                 {
                     var q = c + side * (lat + o);
                     var f = new GameObject("Gate flag").transform; f.SetParent(transform, false);
-                    f.position = new Vector3(q.x, Mtn.Grid(q.x, q.y), q.y);
+                    f.position = new Vector3(q.x, SkiGround(k, q.x, q.y), q.y);
                     Shapes.Cylinder(f, new Vector3(0, 0.9f, 0), new Vector3(0.05f, 0.9f, 0.05f), mat, "Pole");
                     var flag = Shapes.Box(f, new Vector3(o > 0 ? -0.3f : 0.3f, 1.45f, 0), new Vector3(0.6f, 0.55f, 0.03f), mat, "Flag");
                     flag.transform.rotation = Quaternion.LookRotation(new Vector3(d.x, 0, d.y));
@@ -334,8 +334,9 @@ namespace PocketPet
             Save.skiRuns++; Save.skiGates += k.gatesHit; Save.skiTricks += k.tricks;
             // The Widowmaker was reshaped, so times from the old course don't count.
             if (Save.skiBest == null || Save.skiBest.Length < 3 || Save.skiCourse < 2) { Save.skiBest = new float[3]; Save.skiCourse = 2; }
-            bool best = Save.skiBest[ri] <= 0 || time < Save.skiBest[ri];
-            if (best) Save.skiBest[ri] = time;
+            if (Save.alpsBest == null || Save.alpsBest.Length < 4) { var had = Save.alpsBest; Save.alpsBest = new float[4]; if (had != null) System.Array.Copy(had, Save.alpsBest, had.Length); } var table = alps ? Save.alpsBest : Save.skiBest; int row = alps ? ri - AlpsRun : ri;
+            bool best = table[row] <= 0 || time < table[row];
+            if (best) table[row] = time;
             Save[Need.Fun] += 25 + score * 0.25f;
             Save[Need.Energy] -= 6;
             Save.skills[(int)Skill.Fitness] += 3 + score * 0.04f;
@@ -348,8 +349,8 @@ namespace PocketPet
             Destroy(k.gear.gameObject);
             var end = Mtn.PointAt(r, r.Total, out var de);
             ski = null;
-            EndPalmGame(new Vector3(end.x + 4, 0, end.y), 90);
-            if (Save.First("skirun")) Toast("Nice run! Ride the Summit Express again, or swap to a snowboard at Summit Rentals.");
+            EndPalmGame(new Vector3(end.x + (alps ? 0 : 4), 0, end.y), alps ? 0 : 90);
+            if (!alps && Save.First("skirun")) Toast("Nice run! Ride the Summit Express again, or swap to a snowboard at Summit Rentals.");
         }
 
         void SkiTick(float dt)
@@ -492,13 +493,15 @@ namespace PocketPet
             miniTapped = true;
         }
 
+        static float SkiGround(SkiRun k, float x, float z) => k.index >= AlpsRun ? Abroad.H(x, z) + 0.14f : Mtn.Grid(x, z);
+
         void PoseSkier(SkiRun k, float dt)
         {
             var r = k.run;
             var c = Mtn.PointAt(r, k.s, out var d);
             var side = new Vector2(d.y, -d.x);
             var q = c + side * k.lat;
-            float ground = Mtn.Grid(q.x, q.y);
+            float ground = SkiGround(k, q.x, q.y);
             float y = ground + 0.05f;
             if (k.airT > 0) y += Mathf.Sin(Mathf.Clamp01(k.airT / k.airDur) * Mathf.PI) * k.airH;
             if (k.railLeft > 0) y += 0.8f;
@@ -974,7 +977,7 @@ namespace PocketPet
                     Town.PlaceChair(Town.LiftChairs[i], p, d);
                 }
             }
-            if (ski != null) SkiTick(dt);
+            if (ski != null && ski.index < AlpsRun) SkiTick(dt);
             SledTick(dt);
             CritterTick(dt);
             // Your tent stays up through the next morning; the fire dies out when you leave.

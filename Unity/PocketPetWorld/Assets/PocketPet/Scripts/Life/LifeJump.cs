@@ -74,8 +74,8 @@ namespace PocketPet
         /// Every frame, after everything else that poses you.
         void JumpTick(bool show)
         {
-            show &= !flyRide;
-            LadderTick(show || InKarsaCity && OnFootFree && !HandsBusy && !dying && !inCover);
+            show &= !flyRide && !EuroAboard;
+            LadderTick(show || InKarsaCity && OnFootFree && !EuroAboard && !HandsBusy && !dying && !inCover);
             show |= OnLadder && OnFootFree;
             if (show && !OnLadder && !Leaping) KnowTheRoof(You.transform.position);
             ShowRing(show);

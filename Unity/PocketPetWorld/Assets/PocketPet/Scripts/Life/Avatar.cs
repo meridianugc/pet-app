@@ -240,6 +240,10 @@ namespace PocketPet
         SkinnedMeshRenderer faceSkin;
         int blinkAt = -1, talkAt = -1, smileAt = -1, gripLAt = -1, gripRAt = -1, fistLAt = -1, fistRAt = -1;
         float blinkClock, blinkT = 1, mouth, smile;
+        /// Heavy eyelids, a grin and an open mouth, 0..1, on top of the face's own life (drink, weed, smoking).
+        [System.NonSerialized] public float Lids, Grin, Gape;
+        /// No glancing about: somebody else has the head.
+        [System.NonSerialized] public bool Still;
         Gesture hands;
 
         void FindFace(GameObject model)
@@ -294,6 +298,24 @@ namespace PocketPet
             hand.rotation = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(fingers, palm) * r, k);
         }
         readonly Dictionary<Transform, Quaternion> rest = new Dictionary<Transform, Quaternion>();
+
+        /// Which way the face is turned right now: forward is out through the nose, up is the crown. From the pose the body was made in.
+        public Quaternion FaceTurn(Transform top)
+        {
+            if (top == null || faceSkin == null) return transform.rotation;
+            if (!rest.TryGetValue(top, out var r))
+            {
+                r = Quaternion.identity; var bones = faceSkin.bones; var binds = faceSkin.sharedMesh.bindposes; int at = System.Array.IndexOf(bones, top), low = -1, l = -1, rt = -1;
+                for (int i = 0; i < bones.Length; i++) if (bones[i] != null) { if (bones[i].name == "Hips") low = i; else if (bones[i].name == "UpperArm.L") l = i; else if (bones[i].name == "UpperArm.R") rt = i; }
+                if (at >= 0 && low >= 0 && l >= 0 && rt >= 0)
+                {
+                    Vector3 P(int i) => binds[i].inverse.MultiplyPoint3x4(Vector3.zero); var over = (P(rt) - P(l)).normalized; var crown = P(at) - P(low); crown = (crown - over * Vector3.Dot(crown, over)).normalized; var ahead = Vector3.Cross(over, crown);
+                    r = Quaternion.LookRotation(binds[at].MultiplyVector(ahead), binds[at].MultiplyVector(crown));
+                }
+                rest[top] = r;
+            }
+            return r == Quaternion.identity ? transform.rotation : top.rotation * r;
+        }
         const float PalmDown = -1;      // the way these bodies are made, the palms face up
 
         void Face(float dt)
@@ -316,9 +338,9 @@ namespace PocketPet
             mouth = Mathf.Lerp(mouth, open, 1 - Mathf.Exp(-dt * 22));
             bool glad = !Limp && (current == "victory" || talking && Mathf.PerlinNoise(Time.time * 0.15f, GetInstanceID() % 53) > 0.5f);
             smile = Mathf.MoveTowards(smile, glad ? 0.8f : 0.12f, dt * 1.6f);
-            if (blinkAt >= 0) faceSkin.SetBlendShapeWeight(blinkAt, lids * 100);
-            if (talkAt >= 0) faceSkin.SetBlendShapeWeight(talkAt, mouth * 55);
-            if (smileAt >= 0) faceSkin.SetBlendShapeWeight(smileAt, smile * 100);
+            if (blinkAt >= 0) faceSkin.SetBlendShapeWeight(blinkAt, Mathf.Max(lids, Lids) * 100);
+            if (talkAt >= 0) faceSkin.SetBlendShapeWeight(talkAt, Mathf.Max(mouth * 55, Gape * 100));
+            if (smileAt >= 0) faceSkin.SetBlendShapeWeight(smileAt, Mathf.Max(smile, Grin) * 100);
         }
 
         static Transform FindHand(Transform root)
@@ -749,7 +771,7 @@ namespace PocketPet
                 yaw = glanceYaw; pitch = glancePitch;
                 w = Moving ? 0.45f : 0.85f;
             }
-            if (!calm || !upright) w = 0;
+            if (!calm || !upright || Still) w = 0;
             yaw = Mathf.Clamp(yaw, -70, 70); pitch = Mathf.Clamp(pitch, -25, 28);
             var want = Quaternion.Euler(pitch * w, yaw * w, 0);
             lookOffset = Quaternion.Slerp(lookOffset, want, 1 - Mathf.Exp(-dt * 4.5f));

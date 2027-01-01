@@ -29,6 +29,7 @@ namespace PocketPet
             public Vector3 HitAt, HitDir, Post;    // where the last bullet hit them, and which way it was going
             public float HitPower = 1;
             // Cover: what they're behind, where they keep down and where they lean out from, and how they get there.
+            public Vector3 Known; public float KnownAt = -1, HpFull, LookNext; public bool Back, Searching;      // where they think you are, and since when; Back: hurt, and keeping further off
             public FightMap.Face Hide; public bool HasHide, Rush, Closer, LeanEnd, Saw;
             public Vector3 HideAt, PeekAt, StuckAt;
             public readonly List<Vector3> Way = new List<Vector3>();
@@ -460,7 +461,7 @@ namespace PocketPet
             }
             f.Held = Arms.Make(Town.transform, gun);
             var h = f.Held.AddComponent<GunHold>(); h.Hand = body.Hand; h.Owner = body.transform;
-            f.Style = team == 1 ? Manner.Cop : Manner.Street;
+            f.Style = team == 1 ? Manner.Cop : team == 2 ? Manner.Squad : Manner.Street; f.HpFull = hp;
             foes.Add(f);
             return f;
         }
@@ -543,11 +544,13 @@ namespace PocketPet
                     // Stuck behind a wall where neither of you can get a shot: they come round the corner.
                     if (job && !hidden && lost > 14f) Flank(f, me);
                 }
+                Believes(f, sees, ally != null || hidden || arresting, ref me, ref to, ref d);
                 float lo = arresting ? 0 : 5, hi = arresting ? 1.2f : gun.Range * 0.75f;
                 Vector3 move = Vector3.zero, face = to; float speed = 0; bool mayFire = true;
                 bool stacked = shooter && !hidden && Stack(f, me, d, sees, ref move, ref speed, ref face, ref mayFire);
                 bool covering = stacked || shooter && !arresting && !hidden && FoeCover(f, me, d, gun, dt, sees, out move, out speed, out face, out mayFire);
                 if (covering) { }
+                else if (shooter && !hidden && Searches(f, d, dt, out move, out speed, ref face)) { mayFire = sees; f.OnKnee = false; }
                 else if (!hidden)
                 {
                     if (Time.time > f.StrafeFlip)
@@ -594,6 +597,7 @@ namespace PocketPet
                     if (f.ArrestClock > 2.4f) { Arrested(); return; }
                 }
 
+                if (shooter && !sees && mayFire && !hidden && !InCar && ally == null) BlindFire(f, gun);
                 // Shooting back.
                 if (shooter && sees && mayFire && f.Held != null && Time.time >= f.NextShot && d <= gun.Range * 1.1f)
                 {
@@ -714,7 +718,7 @@ namespace PocketPet
         {
             float h = 1.55f;
             if (Flat(p - YouAt).sqrMagnitude < 0.02f) { h -= crouchNow * 0.55f; p += LeanOff; }
-            return new Vector3(p.x, (OnFront ? p.y > 0.3f ? p.y : SandFeet.Ground(Flat(p)) : FightMap.Ground) + h, p.z);
+            return new Vector3(p.x, (OnFront ? p.y > 0.3f ? p.y : SandFeet.Ground(Flat(p)) : FightMap.GroundAt(p)) + h, p.z);
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).

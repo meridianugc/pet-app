@@ -38,7 +38,7 @@ namespace PocketPet
         /// Crouched behind something low without taking cover: how far down you can stay and still see over it.
         float SeeOver(float down)
         {
-            var dir = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; var p = You.transform.position; p.y = FightMap.Ground;
+            var dir = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; var p = You.transform.position; p.y = FightMap.GroundAt(p);
             for (float c = down; ; c = Mathf.Max(0, c - 0.19f))
             {
                 float high = Rig.Eyes ? 1.5f - 0.5f * c : 1.28f - 0.52f * c;

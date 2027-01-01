@@ -13,6 +13,14 @@ namespace PocketPet
         public class Deck
         {
             public string Name; public float Half, Roof;
+            /// Solid under it (a wall-walk, a rampart), so nobody is ever below: the wall scan looks from its top.
+            public bool Fill; public List<Vector2> Shape;
+            /// A beach that goes on down under the sea, however low the sea is: you wade.
+            public bool Beach;
+            public bool Solidly(float x, float z)
+            {
+                if (!Fill) return false; if (Shape == null) return true; bool on = false; for (int i = 0, j = Shape.Count - 1; i < Shape.Count; j = i++) if (Shape[i].y > z != Shape[j].y > z && x < (Shape[j].x - Shape[i].x) * (z - Shape[i].y) / (Shape[j].y - Shape[i].y) + Shape[i].x) on = !on; return on;
+            }
             public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> S = new List<float>();
             public Rect Box;
             public float Len => S[S.Count - 1];
@@ -48,7 +56,10 @@ namespace PocketPet
         const float StepUp = 1.3f;      // what you roll or step up onto from below
 
         /// The height of the player's feet abroad: which level they're on.
-        public static float Feet;
+        public static float Feet { get => feetAt; set { if (FeetWatch != null && value < feetAt - 3) FeetWatch(feetAt.ToString("0.0") + " to " + value.ToString("0.0") + ": " + new System.Diagnostics.StackTrace(1, false).ToString().Replace("\n", " < ")); feetAt = value; } }
+        static float feetAt;
+        /// For the test tours: told who takes your feet down more than three meters at once.
+        public static System.Action<string> FeetWatch;
 
         /// The floor at (x, z) for someone at height fromY: the highest one they could be standing on, or the lowest
         /// there is when they're under all of them.

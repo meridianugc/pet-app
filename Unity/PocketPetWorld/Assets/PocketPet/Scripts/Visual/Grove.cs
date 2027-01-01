@@ -111,6 +111,13 @@ namespace PocketPet
             }
         }
 
+        /// How many trees there are of each version right now, and how heavy each is (tests).
+        public static string Tally()
+        {
+            var l = new List<(long all, string line)>(); foreach (var kv in batches) { var b = kv.Value; if (b.At.Count == 0 || b.Mesh == null) continue; long one = b.Mesh.GetIndexCount(b.Sub) / 3; l.Add((one * b.At.Count, $"{b.At.Count} x {b.Mesh.name} {one} {(b.Shade == ShadowCastingMode.Off ? "" : b.Shade == ShadowCastingMode.On ? "+shadow" : "shadow only")}")); }
+            l.Sort((a, b) => b.all.CompareTo(a.all)); string s = ""; for (int i = 0; i < l.Count && i < 12; i++) s += (i > 0 ? "; " : "") + l[i].line; return s;
+        }
+
         static void Put(Grove g, Part[] parts, int ring, bool shadeOnly)
         {
             foreach (var p in parts)
