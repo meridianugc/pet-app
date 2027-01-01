@@ -1,0 +1,49 @@
+italy: AUTOSALONE VIA VENETO, 13 of 13 cars out: Panda 4x4 1984, Nuova 500 1968, 500 Abarth, Giulia Quadrifoglio, Renegade Trailhawk, John Cooper Works, Huracan EVO, MC20, LaFerrari, Countach LP5000 QV, Testarossa, Golf R, Clio PASS
+  on foot from the street to the desk and every car PASS
+  next one: Nuova 500 1968 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Panda 4x4 1984 PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+sweden: STRANDVÄGENS BIL, 13 of 13 cars out: V60 Polestar Engineered, XC90 B6, 240 GL Estate, Model Y Long Range, Model 3 Performance, Ioniq 5 N, Octavia 1.5 TSI, Golf R, RS 6 Avant, Taycan Turbo S, Defender 110 P400, Sport quattro S1, Jesko PASS
+  on foot from the street to the desk and every car PASS
+  next one: XC90 B6 PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought V60 Polestar Engineered PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+norrland: KIRUNA BIL, 12 of 12 cars out: XC90 B6, V60 Polestar Engineered, Hilux Invincible, Land Cruiser 300 GR Sport, Defender 110 P400, G 63, 240 GL Estate, Jimny, F-150 Raptor R, Sport quattro S1, Wrangler Rubicon 392, Land Cruiser 250 PASS
+  on foot from the street to the desk and every car PASS
+  next one: V60 Polestar Engineered PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought XC90 B6 PASS at (0.00, 0.00, 4.40)
+  drove 10.5 m off the lot PASS
+paris: AUTOMOBILES RIVOLI, 13 of 13 cars out: Clio, 208 GT, DS 21 Pallas 1968, 2CV6 Charleston, Chiron, Golf R, Duster 4x4, John Cooper Works, 911 Turbo 930, 500 Abarth, RS 6 Avant, Yaris Hybrid, Octavia 1.5 TSI PASS
+  on foot from the street to the desk and every car PASS
+  next one: Yaris Hybrid PASS
+  test drive PASS, you stand at (0.91, 0.00, 3.60)
+  bought Clio PASS at (0.00, 0.00, 3.60)
+  drove 10.0 m off the lot PASS
+riviera: PRESTIGE AZUR, 15 of 15 cars out: Chiron, SF90 Stradale, Ghost, Continental GT Speed, Aventador SVJ, E-Type 1961, DS 21 Pallas 1968, 2CV6 Charleston, F40, Urus Performante, 300 SL Gullwing, DB5, 500 Abarth, 208 GT, 300 SRT8 PASS
+  on foot from the street to the desk and every car PASS
+  next one: SF90 Stradale PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Chiron PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+chamonix: GARAGE DU MONT-BLANC, 13 of 13 cars out: Duster 4x4, Defender 110 P400, 208 GT, 2CV6 Charleston, Jimny, Sport quattro S1, RS 6 Avant, Clio, G 63, V60 Polestar Engineered, Wrangler Rubicon 392, Octavia 1.5 TSI, Beetle 1967 PASS
+  on foot from the street to the desk and every car PASS
+  next one: 208 GT PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Duster 4x4 PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+london: MAYFAIR MOTOR HOUSE, 15 of 15 cars out: DB5, Range Rover P530, Cooper S 1964, John Cooper Works, Defender 110 P400, E-Type 1961, Vantage, Continental GT Speed, Ghost, Golf R, 208 GT, F-Type R, P1, Emira V6, 720S PASS
+  on foot from the street to the desk and every car PASS
+  next one: Vantage PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought DB5 PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+edinburgh: CALEDONIAN CARS, 13 of 13 cars out: Defender 90 1997, Defender 110 P400, Range Rover P530, Cooper S 1964, E-Type 1961, John Cooper Works, Octavia 1.5 TSI, Golf R, Grenadier, V60 Polestar Engineered, DB5, Land Cruiser 250, F-Type R PASS
+  on foot from the street to the desk and every car PASS
+  next one: Grenadier PASS
+  test drive PASS, you stand at (0.91, 0.00, 3.82)
+  bought Defender 90 1997 PASS at (0.00, 0.00, 3.82)
+  drove 10.0 m off the lot PASS
+done
