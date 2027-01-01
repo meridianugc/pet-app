@@ -1,4 +1,4 @@
-Paris built in 71.7 s, longest frame 1742 ms, 2.24 GB used, 679 MB reserved
+Paris built in 109.6 s, longest frame 2633 ms, 2.20 GB used, 681 MB reserved
     31 of 31 doors, counters and map spots can be reached
     spot Tour Eiffel: -440,-385
     spot Arc de Triomphe: -372,-4
@@ -42,5 +42,5 @@ ok    the lady sets it off
 ok    caught after 7 s standing still, and she's back
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.36 GB used, 789 MB reserved at the end, worst street step 1057 ms
+2.46 GB used, 800 MB reserved at the end, worst street step 1083 ms
 PASS
