@@ -94,7 +94,7 @@ namespace PocketPet
 
         IEnumerator HomeRide(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, string shop = null)
         {
-            if (garageRide || towerRide || InCar) yield break; if (b.West && stop == HomeStop.Garage) WestRush(b.LiftCab, 60);
+            if (garageRide || towerRide || InCar) yield break; westRide = b.West && stop == HomeStop.Garage ? b.LiftCab : (Vector3?)null; if (westRide != null) WestRush(b.LiftCab, 60);
             var v = BasementView.Of(b); if (v == null) yield break;
             garageRide = true; You.ResetAll(); You.Drive(Vector3.zero);
             bool room = at == HomeStop.Home || at == HomeStop.Shop, toRoom = stop == HomeStop.Home || stop == HomeStop.Shop;
