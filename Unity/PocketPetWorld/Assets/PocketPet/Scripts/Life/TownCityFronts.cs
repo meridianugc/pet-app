@@ -423,7 +423,7 @@ namespace PocketPet
             CityFronts next = null; float best = 1e9f;
             foreach (var f in cityFronts)
             {
-                float dx = Mathf.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
+                float dx = PocketPet.Num.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = PocketPet.Num.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
                 // How far over it you are: out of the city's own height at home, over its own street abroad, where a helicopter looks down on whole neighborhoods.
                 float over = f.Frame == null ? Mathf.Max(0, cam.y - 30) : Mathf.Max(0, cam.y - f.Frame.At.y - 14) * 2, d = Mathf.Sqrt(dx * dx + dz * dz + over * over);
                 if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
@@ -455,7 +455,7 @@ namespace PocketPet
         /// Every shop within reach of a spot at once, for tests that only stop for a picture.
         public void FrontsNow(Vector3 at)
         {
-            foreach (var f in cityFronts.ToArray()) { float dx = Mathf.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
+            foreach (var f in cityFronts.ToArray()) { float dx = PocketPet.Num.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = PocketPet.Num.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
         }
 
         /// One step more of a row: part of a shop's pattern, a shop, or part of the wall details.

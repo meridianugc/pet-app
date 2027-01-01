@@ -151,6 +151,12 @@ namespace PocketPet
         {
             if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
             if (!started) Start();
+            // Most are small ones that stay in memory: known from their size alone, before anything is made for them.
+            if (m.lodCount <= 1 && m.bounds.size.magnitude < Reach.Big)
+            {
+                long corners = 0; for (int i = 0; i < m.subMeshCount; i++) corners += m.GetIndexCount(i);
+                if ((long)m.vertexCount * m.GetVertexBufferStride(0) + corners * (m.indexFormat == IndexFormat.UInt32 ? 4 : 2) < Smallest) return;
+            }
             var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new SubMeshDescriptor[m.subMeshCount] };
             for (int i = 0; i < s.Parts.Length; i++) s.Parts[i] = m.GetSubMesh(i);
             NativeArray<byte> all;

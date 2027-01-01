@@ -30,11 +30,11 @@ namespace PocketPet
         static float TxLevel(float x, float z)
         {
             float best = 1e3f; foreach (var r in TxRoads) { if (x < r.Box.xMin - 260 || x > r.Box.xMax + 260 || z < r.Box.yMin - 260 || z > r.Box.yMax + 260) continue; best = Mathf.Min(best, r.Off(x, z, out _, out _) - r.Half); }
-            void Near(Rect r) { float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0); best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz)); } foreach (var f in Freeways) { var o = f.Mid; if (o.Box.yMax < TxFrom || x < o.Box.xMin - 260 || x > o.Box.xMax + 260 || z < o.Box.yMin - 260 || z > o.Box.yMax + 260) continue; best = Mathf.Min(best, o.Off(x, z, out _, out _) - o.Half); } Near(FiveBox); Near(WorthTown); Near(DallasTown); Near(GapTown); foreach (var (n, r) in TxPlaces) Near(r); return best;
+            void Near(Rect r) { float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz)); } foreach (var f in Freeways) { var o = f.Mid; if (o.Box.yMax < TxFrom || x < o.Box.xMin - 260 || x > o.Box.xMax + 260 || z < o.Box.yMin - 260 || z > o.Box.yMax + 260) continue; best = Mathf.Min(best, o.Off(x, z, out _, out _) - o.Half); } Near(FiveBox); Near(WorthTown); Near(DallasTown); Near(GapTown); foreach (var (n, r) in TxPlaces) Near(r); return best;
         }
         static float EastWild(float x, float z)
         {
-            float outX = Mathf.Max(TxX0 - x, x - TxX1, 0), outZ = Mathf.Max(TxZ0 - z, z - TxZ1, 0), away = Mathf.Min(Mathf.Sqrt(outX * outX + outZ * outZ), RectAway(SteamboatBox, x, z), RectAway(BreckBox, x, z)), roll = 11 * N(x * 0.0052f, z * 0.0052f) + 5 * N(x * 0.014f + 9, z * 0.014f) - 5;
+            float outX = PocketPet.Num.Max(TxX0 - x, x - TxX1, 0), outZ = PocketPet.Num.Max(TxZ0 - z, z - TxZ1, 0), away = PocketPet.Num.Min(Mathf.Sqrt(outX * outX + outZ * outZ), RectAway(SteamboatBox, x, z), RectAway(BreckBox, x, z)), roll = 11 * N(x * 0.0052f, z * 0.0052f) + 5 * N(x * 0.014f + 9, z * 0.014f) - 5;
             // Low hills all round, real mountains to the north.
             float hills = 10 + 60 * N(x * 0.0018f + 3, z * 0.0018f) + 12 * N(x * 0.009f, z * 0.009f), high = Smooth(-3000, -4500, x) * (120 + 420 * N(x * 0.0015f, z * 0.0015f + 5)); float h = TownY + roll + Smooth(0, 700, away) * (hills + high); if (z < 4560) h = Mathf.Lerp(Wild(x, z), h, Smooth(TxFrom, 4560, z));
             float level = TxLevel(x, z); h = MtWild(x, z, Mathf.Lerp(TownY, h, Smooth(66, 210, level)));

@@ -125,6 +125,8 @@ public void MainNight(float dark)
             rt.sizeDelta = new Vector2(w * 200, h * 200);
             rt.localScale = Vector3.one * 0.005f;
             rt.localPosition = at; rt.localRotation = Quaternion.Euler(0, yaw, 0);
+            // Kilometers from the middle of the world places are a few millimeters rough, and letters sink into the board behind them.
+            if (I != null && I.parcel != null || g.position.z < -5000) rt.localPosition += rt.localRotation * Vector3.back * 0.03f;
             var l = Ui.Label("Text", rt, text, Mathf.RoundToInt(h * 160), color, true);
             Ui.Stretch(l.rectTransform, 0, 0, 0, 0);
             l.alignment = TextAnchor.MiddleCenter;

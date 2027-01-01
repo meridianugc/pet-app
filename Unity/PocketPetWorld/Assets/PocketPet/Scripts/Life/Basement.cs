@@ -238,7 +238,7 @@ namespace PocketPet
             {
                 if (!b.Far || b.Away(x, z, 60)) continue;
                 var q = b.Local(x, z); if (Mathf.Abs(q.x) > 45 || q.y < -30 || q.y > 60) continue;
-                float Off(Rect r) => new Vector2(Mathf.Max(r.xMin - q.x, 0, q.x - r.xMax), Mathf.Max(r.yMin - q.y, 0, q.y - r.yMax)).magnitude;
+                float Off(Rect r) => new Vector2(PocketPet.Num.Max(r.xMin - q.x, 0, q.x - r.xMax), PocketPet.Num.Max(r.yMin - q.y, 0, q.y - r.yMax)).magnitude;
                 float level = 1 - Mathf.SmoothStep(0, 1, Off(Rect.MinMaxRect(b.RampX - b.Wall - 2, -5, b.RampX + b.Wall + 2, b.Roof + 2)) / 11);
                 h = Mathf.Lerp(h, b.Origin.y, level);
                 float over = 1 - Mathf.SmoothStep(0, 1, Off(b.Rooms[0]) / 9); if (over > 0) h = Mathf.Max(h, Mathf.Lerp(h, b.Origin.y - 0.4f, over));

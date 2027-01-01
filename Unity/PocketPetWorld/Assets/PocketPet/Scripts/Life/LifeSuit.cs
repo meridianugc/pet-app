@@ -295,7 +295,7 @@ namespace PocketPet
         /// Past the last road there are only mountains and sea: you come round by yourself.
         void SuitEdge(float dt)
         {
-            var p = suitFly.Pos; var w = Town.World; float dx = Mathf.Max(w.xMin - 380 - p.x, p.x - w.xMax - 520, 0), dz = Mathf.Max(w.yMin - 700 - p.z, p.z - w.yMax - 420, 0); if (dx <= 0 && dz <= 0) return;
+            var p = suitFly.Pos; var w = Town.World; float dx = PocketPet.Num.Max(w.xMin - 380 - p.x, p.x - w.xMax - 520, 0), dz = PocketPet.Num.Max(w.yMin - 700 - p.z, p.z - w.yMax - 420, 0); if (dx <= 0 && dz <= 0) return;
             float want = Quaternion.LookRotation(new Vector3(w.center.x - p.x, 0, w.center.y - p.z)).eulerAngles.y, k = Mathf.Clamp01((dx + dz) / 160);
             if (Mathf.Abs(Mathf.DeltaAngle(suitYaw, want)) > 35) suitYaw = Mathf.MoveTowardsAngle(suitYaw, want, dt * Mathf.Lerp(40, 170, k));
             if (suitFly.Now != SuitFlight.Way.Cruise) suitFly.Vel += Quaternion.Euler(0, want, 0) * Vector3.forward * dt * 60 * k;

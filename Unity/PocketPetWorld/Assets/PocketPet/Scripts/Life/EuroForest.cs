@@ -115,8 +115,8 @@ namespace PocketPet
             yield return null;
             void Spread()
             {
-                for (int x = 1; x < w - 1; x++) for (int z = 1; z < d - 1; z++) room[x, z] = (byte)Mathf.Min(room[x, z], 1 + Mathf.Min(Mathf.Min(room[x - 1, z], room[x, z - 1]), Mathf.Min(room[x - 1, z - 1], room[x - 1, z + 1])), 254);
-                for (int x = w - 2; x > 0; x--) for (int z = d - 2; z > 0; z--) room[x, z] = (byte)Mathf.Min(room[x, z], 1 + Mathf.Min(Mathf.Min(room[x + 1, z], room[x, z + 1]), Mathf.Min(room[x + 1, z - 1], room[x + 1, z + 1])), 254);
+                for (int x = 1; x < w - 1; x++) for (int z = 1; z < d - 1; z++) room[x, z] = (byte)PocketPet.Num.Min(room[x, z], 1 + Mathf.Min(Mathf.Min(room[x - 1, z], room[x, z - 1]), Mathf.Min(room[x - 1, z - 1], room[x - 1, z + 1])), 254);
+                for (int x = w - 2; x > 0; x--) for (int z = d - 2; z > 0; z--) room[x, z] = (byte)PocketPet.Num.Min(room[x, z], 1 + Mathf.Min(Mathf.Min(room[x + 1, z], room[x, z + 1]), Mathf.Min(room[x + 1, z - 1], room[x + 1, z + 1])), 254);
             }
             Spread(); yield return null;
 
@@ -176,7 +176,7 @@ namespace PocketPet
             if (woods.Root == null) { woods.Root = new GameObject("Woods").transform; woods.Root.SetParent(l.Root, false); woods.Up.Clear(); foreach (var c in woods.Cells.Values) for (int i = 0; i < c.Count; i++) { var w = c[i]; w.Go = null; c[i] = w; } }
             var cam = Camera.main; var at = cam != null && !now ? cam.transform.position : me; float far = Mathf.Max(WoodUp, Abroad.Sight + 60) * woods.Far;
             int cx = Mathf.FloorToInt(at.x / WoodCell), cz = Mathf.FloorToInt(at.z / WoodCell), n = Mathf.CeilToInt(far / WoodCell);
-            float Gap(Vector2Int c) { float dx = Mathf.Max(c.x * WoodCell - at.x, at.x - (c.x + 1) * WoodCell, 0), dz = Mathf.Max(c.y * WoodCell - at.z, at.z - (c.y + 1) * WoodCell, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+            float Gap(Vector2Int c) { float dx = PocketPet.Num.Max(c.x * WoodCell - at.x, at.x - (c.x + 1) * WoodCell, 0), dz = PocketPet.Num.Max(c.y * WoodCell - at.z, at.z - (c.y + 1) * WoodCell, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
             woodOut.Clear(); foreach (var c in woods.Up) if (Gap(c) > far + WoodGone - WoodUp) woodOut.Add(c);
             foreach (var c in woodOut)
             {

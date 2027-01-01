@@ -234,7 +234,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 var a = Corner(i); var b = Corner(i + 1); float x0 = Mathf.Min(a.x, b.x) - h, x1 = Mathf.Max(a.x, b.x) + h, z0 = Mathf.Min(a.z, b.z) - h, z1 = Mathf.Max(a.z, b.z) + h;
-                float off = Mathf.Max(x0 - p.x, p.x - x1, 0) + Mathf.Max(z0 - p.z, p.z - z1, 0) + Mathf.Abs(Mathf.Repeat(-feet / FlightDrop, 4) - i - 0.5f) * 0.01f;
+                float off = PocketPet.Num.Max(x0 - p.x, p.x - x1, 0) + PocketPet.Num.Max(z0 - p.z, p.z - z1, 0) + Mathf.Abs(Mathf.Repeat(-feet / FlightDrop, 4) - i - 0.5f) * 0.01f;
                 if (off < best) { best = off; r = Rect.MinMaxRect(x0, z0, x1, z1); }
             }
             return r;

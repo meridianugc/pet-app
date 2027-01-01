@@ -241,7 +241,7 @@ namespace PocketPet
             // Level ground for the canyon's homes.
             if (!on && x < -780 && x > -960) foreach (var (r, y) in Pads)
             {
-                float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0), e = Mathf.Sqrt(dx * dx + dz * dz); if (e < 30) h = Mathf.Clamp(h, y - Mathf.Max(0, e - 1) * 0.85f, y + Mathf.Max(0, e - 1) * 1.25f);
+                float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0), e = Mathf.Sqrt(dx * dx + dz * dz); if (e < 30) h = Mathf.Clamp(h, y - Mathf.Max(0, e - 1) * 0.85f, y + Mathf.Max(0, e - 1) * 1.25f);
             }
             // Nothing on the slopes falls onto the highway itself.
             if (!on && x < ArcX && Mathf.Abs(z - C(x)) < 15) h = 0;
