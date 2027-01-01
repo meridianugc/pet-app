@@ -1,66 +1,74 @@
-40 places, 1125 parked cars, 608 s
+58 places, 1122 parked cars, 607 s
   bl-bus: 1
-  bl-hatch: 196
-  bl-hauler: 62
-  bl-luxe: 78
+  bl-c10: 8
+  bl-f150: 11
+  bl-f250: 9
+  bl-hatch: 197
+  bl-hauler: 9
+  bl-luxe: 80
   bl-police: 4
-  bl-sedan: 284
+  bl-sedan: 285
   bl-semi: 13
+  bl-sierra: 8
+  bl-silverado: 13
   bl-sprint: 92
   bl-suv: 154
-  bl-tractor: 10
-  bl-van: 63
+  bl-tacoma: 5
+  bl-van: 65
   bl-wagon: 168
-77 groups
-2000: 59 cars round 1381,-76 (car 0.03, ground 0.00); shown 884, near 66; draws 2558, triangles 1817454
-2001: from 185 m; shown 857, near 1; draws 3617, triangles 2003378
-2002: 47 cars round 1075,-5 (car 0.03, ground 0.00); shown 890, near 85; draws 2974, triangles 1863567
-2003: from 185 m; shown 883, near 0; draws 4355, triangles 2371190
-2004: 46 cars round 1333,-203 (car 0.03, ground 0.00); shown 866, near 119; draws 1715, triangles 1286940
-2005: from 185 m; shown 881, near 1; draws 2938, triangles 1768914
-2006: 46 cars round 993,-95 (car 0.03, ground 0.00); shown 895, near 56; draws 2683, triangles 1649111
-2007: from 185 m; shown 890, near 0; draws 3620, triangles 2011694
-2008: 42 cars round 1427,95 (car 0.03, ground 0.00); shown 881, near 50; draws 2085, triangles 1296752
-2009: from 185 m; shown 884, near 0; draws 2662, triangles 1311896
-2010: 42 cars round 1087,95 (car 0.03, ground 0.00); shown 872, near 52; draws 2108, triangles 1472277
-2011: from 185 m; shown 880, near 0; draws 3058, triangles 1527353
-2012: 41 cars round 1002,-5 (car 0.03, ground 0.00); shown 877, near 52; draws 3332, triangles 2032511
-2013: from 185 m; shown 868, near 0; draws 4473, triangles 2275969
-2014: 40 cars round 1299,-166 (car 0.03, ground 0.00); shown 883, near 91; draws 2978, triangles 1882002
-2015: 40 cars round 1432,-339 (car 0.03, ground 0.00); shown 854, near 73; draws 1106, triangles 1088381
-2016: 39 cars round 43,658 (car 0.03, ground 0.00); shown 216, near 103; draws 3791, triangles 2001454
-2017: 39 cars round 1183,-117 (car 0.03, ground 0.00); shown 885, near 61; draws 2517, triangles 1711589
-2018: 35 cars round 528,698 (car 0.03, ground 0.00); shown 219, near 95; draws 4091, triangles 2062728
-2019: 34 cars round 1503,-339 (car 0.03, ground 0.00); shown 834, near 70; draws 1139, triangles 1116808
-2020: 33 cars round 562,716 (car 0.03, ground 0.00); shown 219, near 91; draws 815, triangles 1100488
-2021: 32 cars round 1333,-262 (car 0.03, ground 0.00); shown 864, near 121; draws 1738, triangles 1497638
-2022: 31 cars round 1415,0 (car 0.03, ground 0.00); shown 886, near 51; draws 2256, triangles 1506136
-2023: 29 cars round 77,676 (car 0.03, ground 0.00); shown 216, near 103; draws 3936, triangles 2033326
-2024: 24 cars round 1158,-341 (car 0.03, ground 0.00); shown 855, near 28; draws 874, triangles 972964
-2025: 23 cars round 1131,-180 (car 0.03, ground 0.00); shown 878, near 62; draws 2676, triangles 1780981
-2026: 19 cars round 510,752 (car 0.03, ground 0.00); shown 216, near 63; draws 4226, triangles 2197524
-2027: 16 cars round 1495,-5 (car 0.03, ground 0.00); shown 880, near 70; draws 3040, triangles 1951223
-2028: 14 cars round 1099,-249 (car 0.03, ground 0.00); shown 874, near 16; draws 3414, triangles 2043680
-2029: 8 cars round 92,730 (car 0.03, ground 0.00); shown 216, near 55; draws 3755, triangles 2030047
-2030: 6 cars round 1035,-18 (car 0.03, ground 0.00); shown 894, near 103; draws 3094, triangles 2052815
-2031: 5 cars round 1454,218 (car 0.03, ground 0.00); shown 858, near 9; draws 3258, triangles 2111867
-2032: 5 cars round 1015,242 (car 0.03, ground 0.00); shown 743, near 9; draws 1946, triangles 1356624
-2033: 4 cars round 1452,-480 (car 0.00, ground 0.00); shown 756, near 4; draws 569, triangles 861797
-2034: 4 cars round 1514,218 (car 0.03, ground 0.00); shown 844, near 7; draws 2405, triangles 1356591
-2035: 4 cars round 436,-193 (car 0.04, ground 0.00); shown 117, near 8; draws 3601, triangles 2584075
-2036: 3 cars round 1448,-128 (car 0.03, ground 0.00); shown 883, near 19; draws 1341, triangles 1126498
-2037: 3 cars round 1490,138 (car 0.03, ground 0.00); shown 883, near 40; draws 1876, triangles 1103392
-2038: 2 cars round 395,334 (car 0.04, ground 0.00); shown 256, near 2; draws 2737, triangles 1975091
-2039: 2 cars round 935,-276 (car 0.03, ground 0.00); shown 818, near 11; draws 3088, triangles 1879999
-2040: 1 cars round -762,-441 (car 0.00, ground 0.00); shown 5, near 1; draws 180, triangles 127960
-2041: 1 cars round 225,436 (car 0.03, ground 0.00); shown 221, near 1; draws 1933, triangles 1537368
-2042: 1 cars round 255,1116 (car 0.00, ground 0.00); shown 213, near 2; draws 610, triangles 1031130
-2043: 1 cars round 339,1050 (car 0.00, ground 0.00); shown 213, near 2; draws 2546, triangles 1606459
-2044: 1 cars round 201,1050 (car 0.00, ground 0.00); shown 213, near 2; draws 2558, triangles 1576022
-2045: 1 cars round 241,904 (car 0.00, ground 0.00); shown 214, near 2; draws 3431, triangles 1743892
-2046: 1 cars round 1216,-341 (car 0.03, ground 0.00); shown 857, near 26; draws 2540, triangles 1776775
-2047: 1 cars round 365,-80 (car 0.03, ground 0.00); shown 34, near 4; draws 2789, triangles 1734689
-2048: 1 cars round 1021,-18 (car 0.03, ground 0.00); shown 885, near 79; draws 2763, triangles 1627016
+70 groups
+2000: 59 cars round 1381,-76 (car 0.03, ground 0.00); shown 889, near 65; draws 2562, triangles 1500701
+2001: from 185 m; shown 862, near 0; draws 3684, triangles 2001578
+2002: 47 cars round 1075,-5 (car 0.03, ground 0.00); shown 894, near 74; draws 3013, triangles 1647782
+2003: from 185 m; shown 887, near 0; draws 4387, triangles 2197706
+2004: 46 cars round 1333,-203 (car 0.03, ground 0.00); shown 871, near 113; draws 1970, triangles 1262305
+2005: from 185 m; shown 886, near 0; draws 3074, triangles 1794601
+2006: 46 cars round 993,-95 (car 0.03, ground 0.00); shown 899, near 54; draws 2730, triangles 1453696
+2007: from 185 m; shown 894, near 0; draws 3739, triangles 2019844
+2008: 42 cars round 1087,95 (car 0.03, ground 0.00); shown 876, near 48; draws 2059, triangles 1223062
+2009: from 185 m; shown 884, near 0; draws 3227, triangles 1496492
+2010: 42 cars round 1427,95 (car 0.03, ground 0.00); shown 886, near 47; draws 2159, triangles 1113545
+2011: from 185 m; shown 889, near 0; draws 2800, triangles 1287519
+2012: 41 cars round 1002,-5 (car 0.03, ground 0.00); shown 881, near 47; draws 3361, triangles 1857397
+2013: from 185 m; shown 872, near 0; draws 4326, triangles 2127103
+2014: 40 cars round 1432,-339 (car 0.03, ground 0.00); shown 857, near 69; draws 1142, triangles 929669
+2015: 40 cars round 1299,-166 (car 0.03, ground 0.00); shown 889, near 33; draws 2812, triangles 1618609
+2016: 39 cars round 1183,-117 (car 0.03, ground 0.00); shown 887, near 42; draws 2575, triangles 1494209
+2017: 39 cars round 43,658 (car 0.03, ground 0.00); shown 206, near 25; draws 3779, triangles 1675993
+2018: 35 cars round 528,698 (car 0.03, ground 0.00); shown 209, near 16; draws 4099, triangles 1789286
+2019: 34 cars round 1503,-339 (car 0.03, ground 0.00); shown 837, near 24; draws 1164, triangles 912560
+2020: 33 cars round 562,716 (car 0.03, ground 0.00); shown 209, near 19; draws 784, triangles 807349
+2021: 32 cars round 1333,-262 (car 0.03, ground 0.00); shown 866, near 24; draws 1643, triangles 1152732
+2022: 31 cars round 1415,0 (car 0.03, ground 0.00); shown 889, near 20; draws 2115, triangles 1163092
+2023: 29 cars round 77,676 (car 0.03, ground 0.00); shown 206, near 26; draws 3914, triangles 1678651
+2024: 25 cars round 1301,-282 (car 0.03, ground 0.00); shown 864, near 13; draws 2647, triangles 1504847
+2025: 23 cars round 1131,-180 (car 0.03, ground 0.00); shown 880, near 16; draws 2496, triangles 1458849
+2026: 21 cars round 1174,-166 (car 0.03, ground 0.00); shown 889, near 23; draws 3223, triangles 1900093
+2027: 19 cars round 510,752 (car 0.03, ground 0.00); shown 206, near 20; draws 4158, triangles 1831790
+2028: 15 cars round 1276,401 (car 0.03, ground 0.00); shown 625, near 15; draws 1335, triangles 637818
+2029: 11 cars round 1451,-307 (car 0.03, ground 0.00); shown 857, near 23; draws 1304, triangles 969218
+2030: 8 cars round 578,752 (car 0.03, ground 0.00); shown 209, near 24; draws 1241, triangles 812541
+2031: 6 cars round 1123,124 (car 0.03, ground 0.00); shown 876, near 15; draws 2433, triangles 1620442
+2032: 6 cars round 1035,-18 (car 0.03, ground 0.00); shown 896, near 18; draws 3085, triangles 1706463
+2033: 5 cars round 1015,242 (car 0.03, ground 0.00); shown 745, near 7; draws 2018, triangles 1326351
+2034: 4 cars round 384,-80 (car 0.03, ground 0.00); shown 35, near 4; draws 2671, triangles 1680818
+2035: 4 cars round 499,-192 (car 0.04, ground 0.00); shown 203, near 9; draws 3442, triangles 2059990
+2036: 4 cars round -835,-465 (car 0.00, ground 0.24); shown 5, near 5; draws 198, triangles 346545
+2037: 4 cars round 1514,218 (car 0.03, ground 0.00); shown 847, near 7; draws 2305, triangles 1170891
+2038: 3 cars round 552,-191 (car 0.04, ground 0.00); shown 243, near 7; draws 2681, triangles 1445884
+2039: 3 cars round 1410,-62 (car 0.03, ground 0.00); shown 889, near 63; draws 2210, triangles 1290193
+2040: 3 cars round 1448,-213 (car 0.03, ground 0.00); shown 862, near 3; draws 2282, triangles 1147801
+2041: 2 cars round 1824,84 (car 0.03, ground 0.00); shown 475, near 2; draws 2888, triangles 1247314
+2042: 2 cars round 1333,177 (car 0.03, ground 0.00); shown 886, near 2; draws 1618, triangles 935480
+2043: 2 cars round 395,334 (car 0.04, ground 0.00); shown 246, near 2; draws 2650, triangles 1619998
+2044: 1 cars round 1533,242 (car 0.03, ground 0.00); shown 722, near 5; draws 3590, triangles 2034577
+2045: 1 cars round 1034,-339 (car 0.03, ground 0.00); shown 848, near 4; draws 3541, triangles 1611864
+2046: 1 cars round 1216,-341 (car 0.03, ground 0.00); shown 857, near 26; draws 2610, triangles 1628176
+2047: 1 cars round -762,-441 (car 0.00, ground 0.00); shown 5, near 1; draws 174, triangles 110072
+2048: 1 cars round 933,285 (car 0.03, ground 0.00); shown 690, near 5; draws 4451, triangles 1839737
+2049: 1 cars round 1208,-365 (car 0.03, ground 0.00); shown 852, near 25; draws 2607, triangles 1552647
+2050: 1 cars round 1016,-90 (car 0.03, ground 0.00); shown 899, near 46; draws 2572, triangles 1514433
+2051: 1 cars round 1002,-18 (car 0.03, ground 0.00); shown 884, near 16; draws 2605, triangles 1401872
 taxi: 2.10 wide, 5.13 long
 van: 2.45 wide, 5.19 long
 delivery: 2.60 wide, 6.29 long
