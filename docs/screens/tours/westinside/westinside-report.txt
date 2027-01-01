@@ -1,38 +1,38 @@
-big-bucks-doors: draws 1882, triangles 1179881
+big-bucks-doors: draws 1797, triangles 1126295
 PASS  into Big Buck's
-big-bucks-floor: draws 2094, triangles 1640030
-big-bucks-bar: draws 2213, triangles 1854374
-big-bucks-pool: draws 1325, triangles 1364644
-big-bucks-bull: draws 1021, triangles 1218596
+big-bucks-floor: draws 2044, triangles 1458213
+big-bucks-bar: draws 2102, triangles 1660837
+big-bucks-pool: draws 1251, triangles 1192338
+big-bucks-bull: draws 996, triangles 1118343
 PASS  out of Big Buck's
-coliseum-doors: draws 1636, triangles 1608560
+coliseum-doors: draws 1741, triangles 1638990
 PASS  into the coliseum
-coliseum-lobby: draws 1882, triangles 1720263
-coliseum-ring: draws 1735, triangles 1681694
-coliseum-crowd: draws 1467, triangles 1528883
+coliseum-lobby: draws 1785, triangles 1706237
+coliseum-ring: draws 1917, triangles 1714562
+coliseum-crowd: draws 1507, triangles 1584779
 PASS  out of the coliseum
-courthouse-steps: draws 2644, triangles 2031186
+courthouse-steps: draws 2644, triangles 2006791
 PASS  up the courthouse steps
 PASS  feet on the courthouse floor: 4.56
-courthouse-hall: draws 2950, triangles 2072673
-courtroom: draws 2577, triangles 1883846
+courthouse-hall: draws 2805, triangles 1928297
+courtroom: draws 2374, triangles 1735509
 courthouse-star: draws 224, triangles 482743
 PASS  down the courthouse steps
 PASS  feet back on the ground: 0.00
-emerald-doors: draws 1966, triangles 1448923
+emerald-doors: draws 1884, triangles 1388736
 PASS  through the Emerald Tower
-emerald-lobby: draws 2243, triangles 1701186
-emerald-sofas: draws 2398, triangles 1675562
-prism-doors: draws 2064, triangles 1427067
+emerald-lobby: draws 2305, triangles 1736747
+emerald-sofas: draws 2496, triangles 1721606
+prism-doors: draws 1962, triangles 1408004
 PASS  through the Prism Tower
-prism-lobby: draws 2158, triangles 1843883
-prism-sofas: draws 2405, triangles 1894001
-stadium-gate: draws 1613, triangles 1346115
+prism-lobby: draws 2368, triangles 1891523
+prism-sofas: draws 2515, triangles 1877281
+stadium-gate: draws 1531, triangles 1459566
 PASS  into the stadium
-stadium-tunnel: draws 1571, triangles 1505499
-stadium-from-the-tunnel: draws 1480, triangles 1487718
-stadium-midfield: draws 1251, triangles 1058253
-stadium-end-zone: draws 1368, triangles 1041151
-stadium-from-above: draws 1329, triangles 1138689
+stadium-tunnel: draws 1608, triangles 1504155
+stadium-from-the-tunnel: draws 1561, triangles 1484165
+stadium-midfield: draws 1253, triangles 1056656
+stadium-end-zone: draws 1365, triangles 1039378
+stadium-from-above: draws 1489, triangles 1160778
 PASS  out of the stadium
 no errors
