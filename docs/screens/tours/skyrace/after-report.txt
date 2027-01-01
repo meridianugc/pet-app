@@ -12,15 +12,20 @@ PASS   every ring hangs in the open
   The long way round: 16 rings, 6980 m, steepest 14 degrees, lowest 40, highest 150, gold 85.6 silver 107.0 bronze 142.7
 PASS   nothing stands between the rings
 PASS   every ring hangs in the open
-    picture 3900 races: draws 5992, triangles 2812k
-    picture 3901 the-radio: draws 5963, triangles 2797k
+    picture 3900 races: draws 5122, triangles 2228k
+    picture 3901 the-radio: draws 5114, triangles 2228k
 PASS in the suit
----- Between the towers, 2.35 GB
-    picture 3902 flying-together: draws 3420, triangles 2346k
-FAIL "Ring 1 of 14" can be done: suit True at (406.8, 30.5, -437.9), goal (410.00, 74.00, -440.00), Hover
-FAIL Between the towers finished: still going 100 s
-FAIL   a time on the board: 0:00.0, medal -1
+---- Between the towers, 2.28 GB
+    picture 3902 flying-together: draws 3421, triangles 2352k
+  22 s: Ring 2 of 14   0:00.0   4th
+    picture 3903 52-ring-2: draws 4710, triangles 2073k
+  48 s: Ring 6 of 14   0:26.7   4th
+    picture 3904 52-ring-6: draws 1505, triangles 1114k
+  75 s: Ring 10 of 14   0:53.9   4th
+    picture 3905 52-ring-10: draws 2104, triangles 1356k
+PASS Between the towers finished:  116 s
+PASS   a time on the board: 1:29.1, medal -1
 PASS   put away
-memory 2.36 GB before, 2.60 at most, 2.45 now
+memory 2.29 GB before, 2.56 at most, 2.44 now
 PASS no errors
-3 FAILED
+ALL PASSED
