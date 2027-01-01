@@ -1,74 +1,91 @@
 PASS every picture is there
 PASS a place in the snow for the plane: (-1772, 136, 572), 150
----- mission 19, The cold pass, at 0 s, 2.43 GB
+---- mission 19, The cold pass, at 0 s, 2.40 GB
   0 s: Ines is at the bench, down in the lab
-    picture 3500 ines-is-at-the-bench-down-in-the-l: draws 4533, triangles 2093k
+    picture 3500 ines-is-at-the-bench-down-in-the-l: draws 4548, triangles 2082k
   5 s: Talk to Ines
-    picture 3501 talk-to-ines: draws 6364, triangles 3251k
+    picture 3501 talk-to-ines: draws 6394, triangles 3272k
   9 s: Ring the cell with copper fins
-    picture 3502 ring-the-cell-with-copper-fins: draws 1197, triangles 1459k
-    picture 3503 fit: draws 560, triangles 1081k
-  15 s: Line the hood
+    picture 3502 ring-the-cell-with-copper-fins: draws 1198, triangles 1459k
+    picture 3503 fit: draws 557, triangles 1079k
+  16 s: Line the hood
     picture 3504 line-the-hood: draws 557, triangles 1085k
-    picture 3505 lay: draws 557, triangles 1086k
-  19 s: Put spikes in the boots
+    picture 3505 lay: draws 555, triangles 1082k
+  20 s: Put spikes in the boots
     picture 3506 put-spikes-in-the-boots: draws 559, triangles 1083k
-    picture 3507 drive: draws 560, triangles 1083k
+    picture 3507 drive: draws 557, triangles 1081k
+    at 25 s: "Put spikes in the boots" for 5 s, lab Nothing Below, pinned False, Stand at (0, 0, 0), heat 0.0, busy False, dial False, hull 100
+    at 25 s: "Put spikes in the boots" for 5 s, lab Nothing Below, pinned False, Stand at (0, 0, 0), heat 0.0, busy False, dial False, hull 100
   27 s: Take Frostline out of its case, or call it
-    picture 3508 take-frostline-out-of-its-case-or-: draws 2608, triangles 2088k
+    picture 3508 take-frostline-out-of-its-case-or-: draws 2642, triangles 2098k
   53 s: Hold the arrow. The suit knows the tunnel
-    picture 3509 hold-the-arrow-the-suit-knows-the-: draws 3004, triangles 2177k
+    picture 3509 hold-the-arrow-the-suit-knows-the-: draws 3689, triangles 2717k
   56 s: A red light, high up in the snow
-    picture 3510 a-red-light-high-up-in-the-snow: draws 2257, triangles 1802k
-    picture 3511 coming-in: draws 423, triangles 194k
-    picture 3512 coming-in-helmet: draws 267, triangles 174k
-  89 s: Set down beside the hull
-    picture 3513 set-down-beside-the-hull: draws 2058, triangles 1384k
-    picture 3514 coming-in: draws 2053, triangles 1380k
-    picture 3515 coming-in-helmet: draws 991, triangles 1013k
-  102 s: Hold the fist and burn the hold open
-    picture 3516 hold-the-fist-and-burn-the-hold-op: draws 928, triangles 544k
-    picture 3517 burning-the-hold: draws 933, triangles 544k
-    picture 3518 burning-the-hold-helmet: draws 823, triangles 536k
-  118 s: Stop it
-    picture 3519 stop-it: draws 967, triangles 564k
-    picture 3520 the-hound: draws 446, triangles 264k
-    picture 3521 the-hound-helmet: draws 271, triangles 226k
-    picture 3522 the-hound: draws 370, triangles 276k
-    picture 3523 the-hound-helmet: draws 221, triangles 252k
-  139 s: The other one
-    picture 3524 the-other-one: draws 6479, triangles 3640k
-    picture 3525 the-hound: draws 3408, triangles 2388k
-    picture 3526 the-hound-helmet: draws 3368, triangles 2419k
-    picture 3527 the-hound: draws 7339, triangles 4427k
-    picture 3528 the-hound-helmet: draws 7069, triangles 4294k
-PASS The cold pass finished: next 20, 167 s
+    picture 3510 a-red-light-high-up-in-the-snow: draws 2299, triangles 1850k
+    picture 3511 coming-in: draws 423, triangles 193k
+    picture 3512 coming-in-helmet: draws 267, triangles 172k
+  84 s: Set down beside the hull
+    picture 3513 set-down-beside-the-hull: draws 1707, triangles 1227k
+    picture 3514 coming-in: draws 642, triangles 748k
+    picture 3515 coming-in-helmet: draws 838, triangles 912k
+  99 s: Hold the fist and burn the hold open
+    picture 3516 hold-the-fist-and-burn-the-hold-op: draws 7210, triangles 4758k
+    at 100 s: "Hold the fist and burn the hold open" for 1 s, lab Nothing Up, pinned False, Stand at (-1777, 136, 572), heat 0.0, busy False, dial False, hull 16
+    picture 3517 burning-the-hold: draws 7218, triangles 4762k
+    picture 3518 burning-the-hold-helmet: draws 7068, triangles 4653k
+  114 s: Stop it
+    picture 3519 stop-it: draws 7210, triangles 4758k
+    picture 3520 the-hound: draws 412, triangles 254k
+    picture 3521 the-hound-helmet: draws 280, triangles 225k
+    picture 3522 the-hound: draws 374, triangles 285k
+    picture 3523 the-hound-helmet: draws 225, triangles 256k
+    at 125 s: "Stop it" for 11 s, lab Nothing Up, pinned False, Stand at (-1778, 136, 573), heat 0.0, busy False, dial False, hull 40
+    at 125 s: "Stop it" for 11 s, lab Nothing Up, pinned False, Stand at (-1778, 136, 573), heat 0.0, busy False, dial False, hull 40
+  135 s: The other one
+    picture 3524 the-other-one: draws 6812, triangles 3890k
+    picture 3525 the-hound: draws 2519, triangles 1993k
+    picture 3526 the-hound-helmet: draws 2414, triangles 1991k
+    picture 3527 the-hound: draws 1090, triangles 1105k
+    picture 3528 the-hound-helmet: draws 916, triangles 1071k
+    at 150 s: "The other one" for 15 s, lab Nothing Up, pinned False, Stand at (-1771, 135, 563), heat 0.0, busy False, dial False, hull 40
+    at 150 s: "The other one" for 15 s, lab Nothing Up, pinned False, Stand at (-1771, 135, 563), heat 0.0, busy False, dial False, hull 40
+PASS The cold pass finished: next 20, 164 s
 PASS   without help: 0 lost, 0 falls, 0 times helped along
 PASS   everything's put away after it: mine False, trucks 0, foes 0
-    picture 3529 after-19: draws 7041, triangles 4084k
----- mission 20, Heavy lifting, at 170 s, 2.34 GB
+    picture 3529 after-19: draws 1053, triangles 1075k
+---- mission 20, Heavy lifting, at 167 s, 2.32 GB
   0 s: Ines is at the bench, down in the lab
-    picture 3530 ines-is-at-the-bench-down-in-the-l: draws 7062, triangles 4086k
+    picture 3530 ines-is-at-the-bench-down-in-the-l: draws 1074, triangles 1076k
   5 s: Talk to Ines
-    picture 3531 talk-to-ines: draws 888, triangles 1325k
-  10 s: Hang the arms on it
-    picture 3532 hang-the-arms-on-it: draws 772, triangles 1212k
-    picture 3533 bolt: draws 564, triangles 1087k
+    picture 3531 talk-to-ines: draws 6269, triangles 3201k
+  9 s: Hang the arms on it
+    picture 3532 hang-the-arms-on-it: draws 6528, triangles 3354k
+    picture 3533 bolt: draws 563, triangles 1087k
   17 s: Three cells instead of one
-    picture 3534 three-cells-instead-of-one: draws 549, triangles 1081k
-    picture 3535 pour: draws 554, triangles 1083k
-  21 s: Load the boxes on its shoulders
-    picture 3536 load-the-boxes-on-its-shoulders: draws 552, triangles 1079k
-    picture 3537 load: draws 555, triangles 1082k
-  29 s: Take Anvil out of its case, or call it
-    picture 3538 take-anvil-out-of-its-case-or-call: draws 2639, triangles 2096k
-  59 s: Hold the arrow. One long jump
-    picture 3539 hold-the-arrow-one-long-jump: draws 7121, triangles 4212k
-    picture 3540 the-jump: draws 7448, triangles 4467k
-    picture 3541 the-jump-helmet: draws 7330, triangles 4319k
-  68 s: Four trucks, no drivers
-    picture 3542 four-trucks-no-drivers: draws 7522, triangles 4611k
-    picture 3543 the-trucks: draws 7429, triangles 4687k
-    picture 3544 the-trucks-helmet: draws 7275, triangles 4630k
-    picture 3545 holding-a-truck: draws 1962, triangles 1452k
-    picture 3546 holding-a-truck-helmet: draws 1927, triangles 1522k
+    picture 3534 three-cells-instead-of-one: draws 552, triangles 1083k
+    picture 3535 pour: draws 553, triangles 1083k
+  20 s: Load the boxes on its shoulders
+    picture 3536 load-the-boxes-on-its-shoulders: draws 555, triangles 1082k
+    picture 3537 load: draws 554, triangles 1082k
+    at 25 s: "Load the boxes on its shoulders" for 5 s, lab Nothing Below, pinned False, Stand at (-1771, 135, 563), heat 0.0, busy False, dial False, hull 100
+  28 s: Take Anvil out of its case, or call it
+    picture 3538 take-anvil-out-of-its-case-or-call: draws 2595, triangles 2083k
+    at 50 s: "Take Anvil out of its case, or call it" for 0 s, lab Dress Below, pinned False, Stand at (-1771, 135, 563), heat 0.0, busy False, dial False, hull 100
+  58 s: Hold the arrow. One long jump
+    picture 3539 hold-the-arrow-one-long-jump: draws 4053, triangles 2583k
+    picture 3540 the-jump: draws 7464, triangles 4472k
+    picture 3541 the-jump-helmet: draws 7374, triangles 4325k
+  67 s: Four trucks, no drivers
+    picture 3542 four-trucks-no-drivers: draws 7533, triangles 4615k
+    picture 3543 the-trucks: draws 7445, triangles 4691k
+    picture 3544 the-trucks-helmet: draws 7277, triangles 4632k
+    at 75 s: "Four trucks, no drivers" for 8 s, lab Nothing Up, pinned False, Stand at (-359, 7, -261), heat 0.0, busy False, dial False, hull 43
+    picture 3545 holding-a-truck: draws 1980, triangles 1448k
+    picture 3546 holding-a-truck-helmet: draws 1974, triangles 1528k
+  the suit gives out here, on purpose
+  lost it at 81 s
+  81 s: Once more, from the start
+    picture 3547 once-more-from-the-start: draws 1081, triangles 1207k
+    at 100 s: "Four trucks, no drivers" for 2 s, lab Nothing Up, pinned False, Stand at (-358, 7, -261), heat 0.0, busy False, dial False, hull 35
+    at 125 s: "Four trucks, no drivers" for 27 s, lab Nothing Up, pinned False, Stand at (-358, 7, -260), heat 0.0, busy False, dial False, hull 34
+    at 150 s: "Four trucks, no drivers" for 52 s, lab Nothing Up, pinned False, Stand at (-357, 6, -258), heat 0.0, busy False, dial False, hull 35
