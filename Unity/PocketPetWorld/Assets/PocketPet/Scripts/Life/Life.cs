@@ -924,6 +924,7 @@ namespace PocketPet
             if (OnlyShots == "jump") { yield return JumpShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("autoworld")) { yield return AutoWorldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots.StartsWith("dealers")) { int from = OnlyShots.Length > 7 ? OnlyShots[7] - 'a' : 0; yield return DealerShots((n, w) => Snap(n, w), folder, from * 8, 8, 2990 + from * 8); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "nightmeet" || OnlyShots == "nightrace" || OnlyShots == "westrace") { yield return NightShots((n, w) => Snap(n, w), folder, OnlyShots != "nightmeet"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "radio") { yield return RadioShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

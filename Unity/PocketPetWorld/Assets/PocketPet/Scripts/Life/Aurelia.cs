@@ -346,6 +346,7 @@ namespace PocketPet
             const float Walk = 2.6f; int seed = i * 101 + j * 13 + 7;
             x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
             Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), 0.06f);
+            var lot = CityLots.Take(L, "italy", i, j, Rect.MinMaxRect(x0, z0, x1, z1));      // the car dealership (the dice are thrown all the same)
             Town.EuroWalk(L, block, Walk, 0, false, seed);
             float dist = new Vector2((x0 + x1) / 2 + 150, (z0 + z1) / 2 - 100).magnitude;
             int fMin = dist < 700 ? 4 : 3, fMax = dist < 700 ? 6 : 5;
@@ -359,16 +360,17 @@ namespace PocketPet
             {
                 Row(z0 + d, z1 - d, x0, x0 + d, false, Grand(xs[i]), fMin, fMax);
                 Row(z0 + d, z1 - d, x1 - d, x1, false, Grand(xs[i + 1]), fMin, fMax);
-                for (int t = 0; t < 3; t++) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? Town.EuroPlant.Plane : t == 1 ? Town.EuroPlant.Lemon : Town.EuroPlant.Olive, t == 0 ? R(8, 11) : R(3, 4.5f));
+                for (int t = 0; t < 3; t++) { var at = P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)); float high = t == 0 ? R(8, 11) : R(3, 4.5f); if (!Town.OnLot(at.x, at.z, 1.5f)) Town.EuroTree(L, at, t == 0 ? Town.EuroPlant.Plane : t == 1 ? Town.EuroPlant.Lemon : Town.EuroPlant.Olive, high); }
             }
             // Parked cars along the curb and a lamp now and then; two-armed ones on the avenues.
             for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (rnd.NextDouble() < 0.3f) ParkedCar(K(x, z0 - Walk - 1.4f), P(x, z0 - Walk - 1.3f), 90);
             bool wideZ = StreetW(zs[j]) > 15, wideX = StreetW(xs[i]) > 15;
-            for (float x = x0 + 6; x < x1; x += 28) Town.EuroLamp(L, P(x, 0.09f, z0 - Walk + 0.4f), wideZ ? 1 : 0, 90);
+            for (float x = x0 + 6; x < x1; x += 28) { var at = P(x, 0.09f, z0 - Walk + 0.4f); if (!Town.OnLot(at.x, at.z, 0.2f)) Town.EuroLamp(L, at, wideZ ? 1 : 0, 90); }
             for (float z = z0 + 10; z < z1; z += 28) Town.EuroLamp(L, P(x0 - Walk + 0.4f, 0.09f, z), wideX ? 1 : 0, 0);
             // Pines down the avenues.
             if (wideX) for (float z = z0 + 24; z < z1 - 8; z += 28) UmbrellaPine(k, P(x0 - Walk + 0.5f, z), 0.95f);
-            if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) UmbrellaPine(k, P(x, z0 - Walk + 0.5f), 0.95f);
+            if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) { var at = P(x, z0 - Walk + 0.5f); if (!Town.OnLot(at.x, at.z, 1)) UmbrellaPine(k, at, 0.95f); }
+            if (lot != null) CityLots.Raise(L, k, lot, "roman", 3, CityLots.Letters(L), 4711);
         }
 
         /// A wall face from p0 to p1 (local, outside on the left as you walk p0 -> p1... the
@@ -391,7 +393,7 @@ namespace PocketPet
 
         static void ParkedCar(Kit k, Vector3 at, float yaw)
         {
-            int kind = RI(0, 4) == 0 ? 1 : 0; if (Basement.Driveway(at.x, at.z)) return;
+            int kind = RI(0, 4) == 0 ? 1 : 0; if (Basement.Driveway(at.x, at.z) || Town.OnLot(at.x, at.z, 3)) return;
             Town.EuroCar(L, at, yaw, kind);
             var q = Quaternion.Euler(0, yaw, 0);
             var c = at - new Vector3(L.Origin.x, 0, L.Origin.y);

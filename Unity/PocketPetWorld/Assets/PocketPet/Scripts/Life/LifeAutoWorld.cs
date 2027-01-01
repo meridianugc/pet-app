@@ -162,7 +162,7 @@ namespace PocketPet
 
         Car DisplayCar(int index, Vector3 at)
         {
-            var c = Car.Spawn(worldRoot, Car.Lineup[index], at, 0);
+            var c = Car.Spawn(lotRoot != null ? lotRoot : worldRoot, Car.Lineup[index], at, 0);
             c.Running = false; c.Player = false; c.Stop(); c.enabled = false; Car.All.Remove(c);
             return c;
         }
@@ -177,14 +177,7 @@ namespace PocketPet
                 w.Solid = true; float l = c.Length / 2, h = (c.Spec.Width > 0 ? c.Spec.Width - 0.12f : c.Width) / 2; var r = Rect.MinMaxRect(w.At.x - l, w.At.z - h, w.At.x + l, w.At.z + h); Town.Solids.Add(r); Car.Solids.Add(r);
             }
             int index = w.Index; var spec = c.Spec; var nose = w.Turn * Vector3.forward;
-            // A lit card on a post by the nose: what it is, what it makes, what it does, what it costs.
-            var card = new GameObject("Card").transform; card.SetParent(c.transform, false); card.position = w.At + nose * (c.Length / 2 + 0.25f) + Vector3.Cross(Vector3.up, nose) * 1.25f - Vector3.up * 0.03f; card.rotation = w.Turn;
-            Shapes.Box(card, new Vector3(0, 0.5f, 0), new Vector3(0.05f, 1.0f, 0.05f), Shapes.Mat(Shapes.Hex("#17191D"), 0.6f), "Post"); var plate = Shapes.Box(card, new Vector3(0, 1.14f, 0), new Vector3(0.84f, 0.56f, 0.04f), Shapes.Mat(Shapes.Hex("#17191D"), 0.6f), "Plate"); plate.transform.localRotation = Quaternion.Euler(-24, 0, 0);
-            var cv = new GameObject("Text", typeof(RectTransform)); cv.transform.SetParent(plate.transform.parent, false); cv.transform.localPosition = new Vector3(0, 1.14f, 0) + Quaternion.Euler(-24, 0, 0) * new Vector3(0, 0, 0.025f); cv.transform.localRotation = Quaternion.Euler(-24, 0, 0) * Quaternion.Euler(0, 180, 0);
-            cv.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace; var rt = (RectTransform)cv.transform; rt.sizeDelta = new Vector2(800, 520); rt.localScale = Vector3.one * 0.001f;
-            var name = Ui.Label("Name", rt, spec.Full, 64, Color.white, true); name.resizeTextForBestFit = true; name.resizeTextMinSize = 24; name.resizeTextMaxSize = 64; Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(740, 150));
-            Ui.Place(Ui.Label("Power", rt, spec.HorsesNow + " hp   ·   " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", 58, Shapes.Hex(w.Hall.Hex), true).rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -200), new Vector2(760, 90));
-            Ui.Place(Ui.Label("Price", rt, "$" + spec.Price.ToString("N0"), 84, Shapes.Hex("#FFC94A"), true).rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(760, 130));
+            PriceCard(c, w.At, w.Turn, w.Hall.Hex);
             NoShadow(c);
 
             var t = c.gameObject.AddComponent<Thing>(); t.Id = "world" + index; t.Title = spec.Full;
@@ -192,6 +185,20 @@ namespace PocketPet
             t.Add(new Act { Name = "Look it over", Minutes = 0, Line = "Ooh, look at this one.", OnDone = l => l.OpenWorldCar(index) });
             t.Add(new Act { Name = "Test drive", Minutes = 0, Line = "Mind if I take it for a spin?", Blocked = s => testing ? "Already test driving" : null, OnDone = l => l.StartTestDrive(index) });
             t.Add(new Act { Name = "Make a deal", Minutes = 0, Line = "Let's talk numbers.", Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : null, OnDone = l => { l.legendWant = null; l.OpenDeal(index); } });
+        }
+
+        /// What it is, what it makes and does, and what it costs.
+        static void PriceCard(Car c, Vector3 at, Quaternion turn, string hex)
+        {
+            var spec = c.Spec; var nose = turn * Vector3.forward;
+            // A lit card on a post by the nose: what it is, what it makes, what it does, what it costs.
+            var card = new GameObject("Card").transform; card.SetParent(c.transform, false); card.position = at + nose * (c.Length / 2 + 0.25f) + Vector3.Cross(Vector3.up, nose) * 1.25f - Vector3.up * 0.03f; card.rotation = turn;
+            Shapes.Box(card, new Vector3(0, 0.5f, 0), new Vector3(0.05f, 1.0f, 0.05f), Shapes.Mat(Shapes.Hex("#17191D"), 0.6f), "Post"); var plate = Shapes.Box(card, new Vector3(0, 1.14f, 0), new Vector3(0.84f, 0.56f, 0.04f), Shapes.Mat(Shapes.Hex("#17191D"), 0.6f), "Plate"); plate.transform.localRotation = Quaternion.Euler(-24, 0, 0);
+            var cv = new GameObject("Text", typeof(RectTransform)); cv.transform.SetParent(plate.transform.parent, false); cv.transform.localPosition = new Vector3(0, 1.14f, 0) + Quaternion.Euler(-24, 0, 0) * new Vector3(0, 0, 0.025f); cv.transform.localRotation = Quaternion.Euler(-24, 0, 0) * Quaternion.Euler(0, 180, 0);
+            cv.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace; var rt = (RectTransform)cv.transform; rt.sizeDelta = new Vector2(800, 520); rt.localScale = Vector3.one * 0.001f;
+            var name = Ui.Label("Name", rt, spec.Full, 64, Color.white, true); name.resizeTextForBestFit = true; name.resizeTextMinSize = 24; name.resizeTextMaxSize = 64; Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(740, 150));
+            Ui.Place(Ui.Label("Power", rt, spec.HorsesNow + " hp   ·   " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", 58, Shapes.Hex(hex), true).rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -200), new Vector2(760, 90));
+            Ui.Place(Ui.Label("Price", rt, "$" + spec.Price.ToString("N0"), 84, Shapes.Hex("#FFC94A"), true).rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(760, 130));
         }
 
         void TakeIn(WorldCar w)
@@ -282,7 +289,7 @@ namespace PocketPet
         void OpenWorldCar(int index)
         {
             if (InCar) return;
-            worldUi = Hud.OpenOverlay("Turntable"); worldUi.gameObject.AddComponent<UiGone>().Gone = WorldCarGone; Hud.SetGameUi(true);
+            worldUi = Hud.OpenOverlay("Turntable"); worldUi.gameObject.AddComponent<UiGone>().Gone = WorldCarGone; Hud.SetGameUi(true); LotAside(true);
             Sfx("ui_maximize_003", 0.45f);
             var head = Hud.Card("Head", worldUi, Hud.Glass); Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -150), new Vector2(620, 400));
             worldTag = Ui.Panel("Brand", head.transform, Color.white, false, 2f); Ui.Place(worldTag.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -22), new Vector2(330, 38));
@@ -305,7 +312,7 @@ namespace PocketPet
                 int n = worldNow; if (Save.car == n && Save.carClaimed) { Toast("You already drive one of these.", true); return; }
                 legendWant = worldPaint; Hud.CloseModal(); OpenDeal(n);
             });
-            Do(315, "automobile", "All brands", Hud.Glass, () => { Hud.CloseModal(); OpenWorldBrands(); });
+            Do(315, "automobile", lotNow != null ? "All cars" : "All brands", Hud.Glass, () => { Hud.CloseModal(); if (lotNow != null) OpenLotWall(); else OpenWorldBrands(); });
             Do(525, "right-arrow", "Next one", Hud.Glass, () => ShowWorldCar(worldNow + 1), 100);
             worldNow = -1;
             ShowWorldCar(index);
@@ -313,10 +320,10 @@ namespace PocketPet
 
         void ShowWorldCar(int index)
         {
-            int n = Car.BrandCount; index = Car.BrandFirst + ((index - Car.BrandFirst) % n + n) % n;
+            index = StageStep(index);
             worldNow = index; worldPaint = null; worldLit = false;
-            var spec = Car.Lineup[index]; var hall = HallOf(index);
-            worldTag.color = Shapes.Hex(hall.Hex); worldTagText.text = spec.Brand.ToUpperInvariant(); worldName.text = spec.Full; worldPrice.text = "$" + spec.Price.ToString("N0") + "   ·   " + PowerLine(spec);
+            var spec = Car.Lineup[index];
+            worldTag.color = Shapes.Hex(lotNow != null ? lotNow.Who.Hex : HallOf(index).Hex); worldTagText.text = spec.Brand.ToUpperInvariant(); worldName.text = spec.Full; worldPrice.text = "$" + spec.Price.ToString("N0") + "   ·   " + PowerLine(spec);
             foreach (Transform t in worldBars) Destroy(t.gameObject);
             MiniBar(worldBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(20, 125, spec.TopSpeed));
             MiniBar(worldBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(14f, 1.8f, ZeroToSixty(spec)));
@@ -325,13 +332,13 @@ namespace PocketPet
             MiniBar(worldBars, 0, 132, 268, "Grip in corners", Mathf.InverseLerp(0.6f, 1.34f, spec.Grip));
             MiniBar(worldBars, 300, 132, 268, "Off-road", spec.OffRoad ? Mathf.InverseLerp(1.1f, 0.68f, spec.Grip) * 0.5f + 0.5f : 0.08f);
             WorldDots(spec);
-            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.PanOnDrag = false; Rig.Yaw = 325; Rig.Pitch = 11; Rig.Distance = 9.4f; FrameWorldCar(); Rig.Snap();
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.PanOnDrag = false; Rig.Yaw = 325; Rig.Pitch = 11; Rig.Distance = 9.4f; if (lotNow != null) { Rig.Yaw = lotNow.Yaw + 325; Rig.Distance = Mathf.Min(9.4f, (lotNow.Deep - lotNow.Fore) * 0.44f - 0.9f); } FrameWorldCar(); Rig.Snap();
             worldWant = index; if (worldLoading != null) { worldLoading = null; worldLoad = null; }      // this one first
             Sfx("ui_click_002", 0.4f);
         }
 
         /// Beside the numbers and above the buttons, whichever side you look from.
-        void FrameWorldCar() => Rig.Focus = Town.WorldStage + new Vector3(0, -0.3f, 0) - Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.right * 1.5f;
+        void FrameWorldCar() => Rig.Focus = TurntableAt + new Vector3(0, -0.3f, 0) - Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.right * 1.5f;
 
         void PutOnStage()
         {
@@ -339,7 +346,7 @@ namespace PocketPet
             var old = worldStage; worldStage = null;
             if (old != null) { string kit = old.Spec.Kit; Destroy(old.gameObject); if (index < 0 || Car.Lineup[index].Kit != kit) LetGoOfKit(kit); }
             if (worldUi == null || index < 0) return;
-            worldStage = DisplayCar(index, Town.WorldStage); worldStage.transform.rotation = Quaternion.Euler(0, 180, 0); worldStage.SetLights(true);
+            worldStage = DisplayCar(index, TurntableAt); worldStage.transform.rotation = Quaternion.Euler(0, 180, 0); worldStage.SetLights(true);
             if (worldPaint != null) BlenderCar.SetPaint(worldStage.Body.gameObject, Shapes.Hex(worldPaint));
         }
 
@@ -363,7 +370,7 @@ namespace PocketPet
         void WorldCarGone()
         {
             if (this == null || Rig == null) return;
-            worldUi = null; worldNow = -1; worldPaint = null; worldWant = -1; if (worldLoading == null) worldLoad = null;
+            LotAside(false); worldUi = null; worldNow = -1; worldPaint = null; worldWant = -1; if (worldLoading == null) worldLoad = null;
             if (worldStage != null) { string kit = worldStage.Spec.Kit; Destroy(worldStage.gameObject); worldStage = null; LetGoOfKit(kit); }
             Hud.SetGameUi(false);
             if (InCar) return;

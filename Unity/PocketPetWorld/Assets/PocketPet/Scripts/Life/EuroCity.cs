@@ -297,7 +297,7 @@ namespace PocketPet
         {
             float x0 = up[i].at + up[i].wide / 2, x1 = up[i + 1].at - up[i + 1].wide / 2, z0 = across[j].at + across[j].wide / 2, z1 = across[j + 1].at - across[j + 1].wide / 2; const float Walk = 2.6f;
             var block = Rect.MinMaxRect(x0, z0, x1, z1); if (block.width < 14 || block.height < 14 || Taken(block) || IsWet(block)) return;
-            dice = new System.Random(i * 1009 + j * 9176 + Name.Length * 77); int seed = i * 101 + j * 13 + 7; x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
+            dice = new System.Random(i * 1009 + j * 9176 + Name.Length * 77); int seed = i * 101 + j * 13 + 7; x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk; bool sells = PlanLot(i, j, Rect.MinMaxRect(x0, z0, x1, z1));       // (CityDealer.cs)
             Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), 0.06f); Town.EuroWalk(L, block, Walk, 0, false, seed);
             var (low, high) = Floors(block.center.x, block.center.y); string look = LookAt(block.center.x, block.center.y); float d = Mathf.Min(R(12, 16), Mathf.Min(x1 - x0, z1 - z0) / 2);
             K(block.center.x, block.center.y).Ground(lawn, L.R(x0, z0, x1, z1), 0.01f, 0.1f);
@@ -312,13 +312,15 @@ namespace PocketPet
             else
             {
                 Row(x0, x1, z0, z0 + d, true, Chance(across[j].wide)); Row(x0, x1, z1 - d, z1, true, Chance(across[j + 1].wide)); Row(z0 + d, z1 - d, x0, x0 + d, false, Chance(up[i].wide)); Row(z0 + d, z1 - d, x1 - d, x1, false, Chance(up[i + 1].wide));
-                for (int t = 0; t < 3; t++) if (x1 - x0 > 2 * d + 9 && z1 - z0 > 2 * d + 9) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? StreetTree : t == 1 && YardTree == Town.EuroPlant.Olive ? Town.EuroPlant.Lemon : YardTree, t == 0 ? R(8, 11) : R(3, 4.5f));
-                if (x1 - x0 > 2 * d + 14 && z1 - z0 > 2 * d + 14) Yard(Rect.MinMaxRect(x0 + d, z0 + d, x1 - d, z1 - d), seed);
+                if (!sells) for (int t = 0; t < 3; t++) if (x1 - x0 > 2 * d + 9 && z1 - z0 > 2 * d + 9) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? StreetTree : t == 1 && YardTree == Town.EuroPlant.Olive ? Town.EuroPlant.Lemon : YardTree, t == 0 ? R(8, 11) : R(3, 4.5f));
+                if (!sells && x1 - x0 > 2 * d + 14 && z1 - z0 > 2 * d + 14) Yard(Rect.MinMaxRect(x0 + d, z0 + d, x1 - d, z1 - d), seed);
             }
-            if (!CarFree) for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (dice.NextDouble() < 0.3f) { var at = P(x, z0 - Walk - 1.3f); if (Basement.Driveway(at.x, at.z)) continue; Town.EuroCar(L, at, 90, RI(0, 4) == 0 ? 1 : 0); Solid(x - 1.8f, z0 - Walk - 2.1f, x + 1.8f, z0 - Walk - 0.5f); }
+            if (!CarFree) for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (dice.NextDouble() < 0.3f) { var at = P(x, z0 - Walk - 1.3f); if (Basement.Driveway(at.x, at.z) || Town.OnLot(at.x, at.z, 3)) continue; Town.EuroCar(L, at, 90, RI(0, 4) == 0 ? 1 : 0); Solid(x - 1.8f, z0 - Walk - 2.1f, x + 1.8f, z0 - Walk - 0.5f); }
+            void Lamp(Vector3 at, int kind, float yaw) { if (!Town.OnLot(at.x, at.z, 0.2f)) Town.EuroLamp(L, at, kind, yaw); } void Tree(Vector3 at, float high) { if (!Town.OnLot(at.x, at.z, 1.5f)) Town.EuroTree(L, at, StreetTree, high); }
             bool wideZ = across[j].wide > 13, wideX = up[i].wide > 13;
-            for (float x = x0 + 6; x < x1; x += 28) Town.EuroLamp(L, P(x, 0.09f, z0 - Walk + 0.4f), wideZ ? 1 : 0, 90); for (float z = z0 + 10; z < z1; z += 28) Town.EuroLamp(L, P(x0 - Walk + 0.4f, 0.09f, z), wideX ? 1 : 0, 0);
-            if (wideX) for (float z = z0 + 24; z < z1 - 8; z += 28) Town.EuroTree(L, P(x0 - Walk + 0.5f, z), StreetTree, 9.5f); if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) Town.EuroTree(L, P(x, z0 - Walk + 0.5f), StreetTree, 9.5f);
+            for (float x = x0 + 6; x < x1; x += 28) Lamp(P(x, 0.09f, z0 - Walk + 0.4f), wideZ ? 1 : 0, 90); for (float z = z0 + 10; z < z1; z += 28) Lamp(P(x0 - Walk + 0.4f, 0.09f, z), wideX ? 1 : 0, 0);
+            if (wideX) for (float z = z0 + 24; z < z1 - 8; z += 28) Tree(P(x0 - Walk + 0.5f, z), 9.5f); if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) Tree(P(x, z0 - Walk + 0.5f), 9.5f);
+            if (sells) { BuildLot(look, Mathf.Clamp(low - 1, 2, 4)); }
         }
 
         // ---------- What squares and sights share ----------

@@ -226,6 +226,8 @@ namespace PocketPet
                 Cell = new Vector4(2.9f, 3.4f, 1, 4.6f), Win = new Vector4(0.6f, 1.2f, 2.4f, 0.18f), Bars = new Vector4(2, 3, 0.05f, 0.05f), Life = new Vector4(0.55f, 0.5f, 0.07f, 0), Shut = new Vector4(0, 0, 0, 0), Tops = new[] { EuroTop.Mansard, EuroTop.GableOut, EuroTop.Low }, Balconies = 0.24f, Flowers = 0.16f },
             ["helsinki senaatti"] = new EuroLook { Walls = new[] { "#EBCF7A", "#F0DDA0", "#E4C06A", "#F2EAD0", "#D9C9A2" }, Trim = "#F8F6F0", Frame = "#F8F6F0", Foot = "#9A948C", Set = "stucco", Floor = 3.9f, RoofSet = "corrugated", RoofHex = "#5E8A7A", Shops = 28, Iron = "#22262A", Shutters = new[] { "#5A6A66" },
                 Cell = new Vector4(3.1f, 3.5f, 1, 4.6f), Win = new Vector4(0.62f, 1.2f, 2.4f, 0.2f), Bars = new Vector4(2, 3, 0.05f, 0.05f), Life = new Vector4(0.55f, 0.5f, 0.05f, 0), Shut = new Vector4(0, 0, 0, 0), Tops = new[] { EuroTop.Low, EuroTop.Low, EuroTop.Mansard }, Balconies = 0.1f, Flowers = 0.1f },
+            ["kiruna"] = new EuroLook { Walls = new[] { "#8E2A20" }, Trim = "#F6F6F2", Frame = "#F6F6F2", Foot = "#6E7072", Set = "siding", Floor = 3.1f, RoofSet = "snow", RoofHex = "#F4F7FA", Shops = 29, Iron = "#22262A", Shutters = new[] { "#5A6A66" },
+                Cell = new Vector4(2.8f, 3.2f, 1, 4.4f), Win = new Vector4(0.56f, 1.0f, 2.2f, 0.12f), Bars = new Vector4(2, 2, 0.06f, 0.05f), Life = new Vector4(0.6f, 0.55f, 0.07f, 0), Shut = new Vector4(0, 0, 0, 0), Tops = new[] { EuroTop.GableOut, EuroTop.Gable, EuroTop.GableOut, EuroTop.Mansard }, Balconies = 0.08f, Flowers = 0.2f },
             ["reykjavik"] = new EuroLook { Walls = new[] { "#C8322E", "#F2F0E8", "#2E6EA8", "#F2C230", "#3F7A5A", "#E88A3A", "#8EB4C8", "#22303E", "#D86A5A" }, Trim = "#F6F6F2", Frame = "#F6F6F2", Foot = "#6E7072", Set = "corrugated", Floor = 3.1f, RoofSet = "corrugated", RoofHex = "#7A3A34", Shops = 29, Iron = "#22262A", Shutters = new[] { "#5A6A66" },
                 Cell = new Vector4(2.8f, 3.2f, 1, 4.4f), Win = new Vector4(0.56f, 1.0f, 2.2f, 0.12f), Bars = new Vector4(2, 2, 0.06f, 0.05f), Life = new Vector4(0.6f, 0.55f, 0.07f, 0), Shut = new Vector4(0, 0, 0, 0), Tops = new[] { EuroTop.GableOut, EuroTop.Gable, EuroTop.GableOut, EuroTop.Mansard }, Balconies = 0.08f, Flowers = 0.2f },
             ["reykjavik hofn"] = new EuroLook { Walls = new[] { "#22303E", "#F2F0E8", "#2E5E6E", "#8E979C", "#C8322E", "#3A3E44" }, Trim = "#F6F6F2", Frame = "#F6F6F2", Foot = "#6E7072", Set = "corrugated", Floor = 3.1f, RoofSet = "corrugated", RoofHex = "#4A5258", Shops = 29, Iron = "#22262A", Shutters = new[] { "#5A6A66" },
@@ -467,7 +469,7 @@ namespace PocketPet
         /// One building of a block. R is measured from the middle of its block.
         class EuroLot
         {
-            public Rect R; public float Y, Deep; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof; public bool Closed;     // Closed: no shops in it
+            public Rect R; public float Y, Deep; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof; public bool Aloft /* stands on something, no doors */, Closed;     // Closed: no shops in it
             public string Sign, SignInk, SignBoard; public int SignSide = -1; public float SignAt; public bool Home;     // somebody's own front door
             public readonly float[] Next = new float[4];                                         // how high the neighbor stands on each side
             public readonly float[] From = new float[4], To = new float[4];                      // and the stretch of the side it covers
@@ -560,6 +562,8 @@ namespace PocketPet
                     else { if (gap.yMin - o.yMin > least) left.Add(Rect.MinMaxRect(o.xMin, o.yMin, o.xMax, gap.yMin)); if (o.yMax - gap.yMax > least) left.Add(Rect.MinMaxRect(o.xMin, gap.yMax, o.xMax, o.yMax)); }
                 }
             }
+            // A car dealership takes its piece out of the houses on its street; the ones round the corner end where it begins (CityDealer.cs).
+            if (SellPlot is (Rect plot, Rect _, float look) && world.Overlaps(plot)) { bool northSouth = Mathf.Abs(Mathf.DeltaAngle(look, 0)) % 180 < 1, row = look < 90 ? Mathf.Abs(world.yMin - plot.yMin) < 0.3f : look < 200 && Mathf.Abs(world.yMax - plot.yMax) < 0.3f; Open(plot, northSouth ? row : !row); }
             foreach (var b in Basement.All) if (b.Far) Open(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 0.7f, b.RampA - 1, b.RampX + b.Wall + 0.7f, b.Roof + 1.5f)), Mathf.Abs(Mathf.DeltaAngle(b.Yaw, 0)) % 180 < 1);
             // The home on Gamla Öya has its door on the yard: this is the way out to the lane.
             Open(Rect.MinMaxRect(157.5f, -21108, 162.5f, -21097), true);
@@ -577,7 +581,7 @@ namespace PocketPet
             var s = euroLooks[look]; int h = Mathf.Abs(seed * 7919 + 13);
             var lot = new EuroLot
             {
-                R = new Rect(world.x - b.At.x, world.y - b.At.z, r.width, r.height), Y = y - b.At.y, L = s, Floors = Mathf.Max(1, floors), Seed = h, Deep = deep, Closed = !shops,
+                R = new Rect(world.x - b.At.x, world.y - b.At.z, r.width, r.height), Y = y - b.At.y, L = s, Floors = Mathf.Max(1, floors), Seed = h, Deep = deep, Closed = !shops, Aloft = euroOver,
                 Id = paint >= 0 ? paint : h % 32, Streets = streets, Top = top >= 0 ? (EuroTop)top : s.Tops[h / 7 % s.Tops.Length],
             };
             if (roof != null) lot.Roof = EuroRoofing(roof.Split('|')[0], roof.Split('|')[1]);
@@ -594,6 +598,7 @@ namespace PocketPet
             }
             b.Lots.Add(lot);
             var lo = new Vector3(world.xMin, y, world.yMin); Grow(b, lo); Grow(b, lo + new Vector3(r.width, lot.Tall + 5, r.height));
+            if (euroOver) { l.Solid(world, y, 1e6f); return; }
             l.Solid(world); euroByWall[world] = (b, lot);
         }
 
@@ -610,6 +615,14 @@ namespace PocketPet
                 a.From[i] = Mathf.Max(0, i == 0 ? o.R.xMin - a.R.xMin : i == 1 ? a.R.xMax - o.R.xMax : i == 2 ? a.R.yMax - o.R.yMax : o.R.yMin - a.R.yMin); a.To[i] = a.From[i] + lap;
             }
         }
+
+        /// The plot of the dealership in the block that's being filled, the same with its piece of sidewalk, and which way it looks.
+        public static (Rect plot, Rect clear, float yaw)? SellPlot;
+        public static bool OnLot(float x, float z, float pad) { if (SellPlot == null) return false; var r = SellPlot.Value.clear; return x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad; }
+
+        /// Floors on top of a hall: a building in the city's own look that starts at height y, with nothing under it to bump into.
+        public static void EuroOver(Abroad.Land l, Rect r, float y, string look, int floors, int seed) { euroOver = true; try { EuroAdd(Loose(l, l.W(r.center.x, 0, r.center.y)), l, r, y, look, floors, seed, 15, -1, -1, null, 0.6f, false); } finally { euroOver = false; } }
+        static bool euroOver;
 
         /// A cottage or villa made of house parts: at is the middle of its front wall (world), yaw 0 looks south.
         static void EuroHome(Abroad.Land l, Vector3 at, float yaw, HousePaint paint, int seed, float reach, float high, System.Action<Plot> make)

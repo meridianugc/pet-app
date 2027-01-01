@@ -150,7 +150,7 @@ namespace PocketPet
         void StartTestDrive(int index)
         {
             if (InCar || testing) return;
-            testOld = MyCar;
+            lotTest = lotNow; testOld = MyCar;
             testIndex = index;
             var spec = Car.Lineup[index];
             var car = Car.Spawn(transform, spec, LotExit(index), LotYaw(index));
@@ -179,14 +179,14 @@ namespace PocketPet
         {
             if (!testing) return;
             var test = MyCar;
-            bool back = LotOf(testIndex).Contains(new Vector2(test.transform.position.x, test.transform.position.z));
-            testing = false;
+            string lot = LotName(testIndex); bool back = LotOf(testIndex).Contains(new Vector2(test.transform.position.x, test.transform.position.z));
+            testing = false; lotTest = null;
             MyCar = testOld; testOld = null;
             Destroy(test.gameObject);
             Save.parkedOnStreetAt = -1;
             SaveCar();
             PlaceCarThing();
-            if (!back) { Spend(50, "Car pickup"); Toast(LotName(testIndex) + " had to fetch the car. That's a $50 pickup fee.", true); }
+            if (!back) { Spend(50, "Car pickup"); Toast(lot + " had to fetch the car. That's a $50 pickup fee.", true); }
             else Toast("Thanks for bringing it back! Tap the car and pick \"Make a deal\" when you're ready.");
         }
 
@@ -203,7 +203,7 @@ namespace PocketPet
             // The car itself, what Rory wants for it, and three ways to answer.
             var show = Hud.Card("Car", body, new Color(1, 1, 1, 0.1f));
             Ui.Place(show.rectTransform, TopLeft, TopLeft, Vector2.zero, new Vector2(400, 220));
-            Photo.Into(show.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(388, 208), "deal" + index + (IsLegend(index) || IsBrand(index) ? legendWant : ""), Shapes.Hex("#2B3350"), r => CarForPhoto(r, new OwnedCar { model = index, paint = (IsLegend(index) || IsBrand(index)) && legendWant != null ? legendWant : "" }));
+            Photo.Into(show.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(388, 208), "deal" + index + (IsLegend(index) || IsBrand(index) || lotNow != null ? legendWant : ""), Shapes.Hex("#2B3350"), r => CarForPhoto(r, new OwnedCar { model = index, paint = (IsLegend(index) || IsBrand(index) || lotNow != null) && legendWant != null ? legendWant : "" }));
             PicStat(body, new Vector2(412, 0), new Vector2(160, 168), "automobile", "$" + Sticker(index).ToString("N0"), "Sticker price");
             PicStat(body, new Vector2(584, 0), new Vector2(160, 168), "handshake", Discount(index) > 0 ? "-$" + Discount(index).ToString("N0") : "$0", "Haggled off", Discount(index) > 0 ? Hud.Mint : (Color?)null);
             PicStat(body, new Vector2(756, 0), new Vector2(160, 168), "money-bag", "$" + total.ToString("N0"), TradeIn() > 0 ? "You pay, trade-in off" : "You pay", Hud.Gold);
@@ -217,7 +217,7 @@ namespace PocketPet
             PicCard(body, 0, 234, 298, 282, ActIcons.Art("dollar-banknote"), "Pay cash", "All yours today", "$" + total.ToString("N0"), !owned && CanBuy(Save, total), false, () => { Hud.CloseModal(); BuyCarFor(index, total, 0, 0); });
             PicCard(body, 309, 234, 298, 282, ActIcons.Art("credit-card"), "Finance", loan ? "Finish your loan first, $" + Save.loanLeft.ToString("N0") + " left" : "then $" + weekly.ToString("N0") + " a week for 10 weeks", "$" + down.ToString("N0") + " down", !owned && CanBuy(Save, down) && !loan, false, () => { Hud.CloseModal(); BuyCarFor(index, down, weekly, weekly * 10); });
             bool talk = !haggleDone && haggleTries > 0;
-            PicCard(body, 618, 234, 298, 282, ActIcons.Art("speech-balloon"), "Haggle", talk ? "Talk the price down" : "He won't go lower", talk ? haggleTries + (haggleTries == 1 ? " try left" : " tries left") : "Done", talk, false, () => Haggle(index));
+            PicCard(body, 618, 234, 298, 282, ActIcons.Art("speech-balloon"), "Haggle", talk ? "Talk the price down" : SellerName(index) + " won't go lower", talk ? haggleTries + (haggleTries == 1 ? " try left" : " tries left") : "Done", talk, false, () => Haggle(index));
         }
 
         void Haggle(int index)
@@ -244,6 +244,7 @@ namespace PocketPet
         void BuyCarFor(int index, int payNow, int weekly, int owed)
         {
             if (superOut) { Toast("Park the Phantom first.", true); return; }
+            if (renting) ReturnRental();                   // the rental goes back, your own car joins the others at home
             int trade = TradeIn();
             PayBusiness(payNow, "Car");   // dirty cash works (25% extra under the table)
             UnblockCar();
@@ -255,16 +256,17 @@ namespace PocketPet
             Save.carFuel = 100;
             Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0; Save.carLook = new CarLook();
             Save.carX = LotExit(index).x; Save.carZ = LotExit(index).z; Save.carYaw = LotYaw(index);
-            if ((IsLegend(index) || IsBrand(index)) && !string.IsNullOrEmpty(legendWant)) Save.carPaint = legendWant;   // the color you left it in
+            if ((IsLegend(index) || IsBrand(index) || lotNow != null) && !string.IsNullOrEmpty(legendWant)) Save.carPaint = legendWant;   // the color you left it in
             legendWant = null;
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
             haggleCar = -1;
-            SpawnMyCar(true);   // the new car waits on the lot, ready to drive off
+            if (lotNow != null) { carSpot = null; Save.carGarage = 0; spawnY = lotNow.O.y; }      // drive it over there; once you fly home it stands in your driveway
+            SpawnMyCar(true); spawnY = 0;   // the new car waits on the lot, ready to drive off
             RefreshFleet();
             Sfx("jingle_money", 0.7f);
             Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
-            Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in: $" + trade.ToString("N0") + "." : "") + (weekly > 0 ? " $" + weekly + " a week goes on your bills." : ""));
+            Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in: $" + trade.ToString("N0") + "." : "") + (weekly > 0 ? " $" + weekly + " a week goes on your bills." : "") + (lotNow != null ? " Drive it here as long as you like. They ship it home for you when you leave." : ""));
         }
 
         void CarsNewDay()
