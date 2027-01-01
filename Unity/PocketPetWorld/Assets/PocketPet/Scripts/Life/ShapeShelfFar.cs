@@ -67,7 +67,7 @@ namespace PocketPet
         public static void FarView(bool on)
         {
             if (Off || broken || !started || stands.Count == 0) return;
-            farOn = on; if (on) Horizon.Off = true;
+            farOn = on; if (on) Horizon.Off = true; if (!on && farPlanned >= 0) { farPlanned = -1; bySquare.Clear(); FarClear(); }      // down again before it was worked out
             if (!on || squares.Count > 0 || farPlanned >= 0) return;
             farPlanned = 0; farRoot = new GameObject("Far view").transform; joining = new BlockingCollection<Square>();
             var jobs = joining; new Thread(() => Join(jobs)) { IsBackground = true, Name = "Far view" }.Start();
