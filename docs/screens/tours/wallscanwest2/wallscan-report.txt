@@ -1,18 +1,28 @@
 west2: reading the shapes; fences 0 m, walls cut to their outline: 0
-west2: 2179849 shapes, 1617176k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west2: 2120354 shapes, 1823558k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 23 s
-  edges tried: 594776 on foot, 594776 by car
-PASS  west2, on foot: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 3 pieces over 300 m2
-    376140 m2, x 6970..7612 z -13852..-13200, one spot (6970, -13851)
+  rules known after 27 s
+  edges tried: 665313 on foot, 665313 by car
+FAIL  west2, on foot: 2 spots, about 1 m, where nothing you can see stops you
+  0.5 m at (8667.3, -14137.3), x 8667..8668 z -14138..-14137, by box [8666.1,-14137.4 1.3x2.8]
+  0.5 m at (8663.8, -14134.8), x 8664..8664 z -14135..-14135, by box [8663.6,-14137.4 1.3x2.8]
+  ground you can't get to although nothing stands on it: 4 pieces over 300 m2
+    378538 m2, x 6970..7616 z -13852..-13200, one spot (6970, -13851)
+    294335 m2, x 7600..8849 z -13496..-13200, one spot (7600, -13495)
     5503 m2, x 9435..9529 z -15017..-14906, one spot (9484, -15016)
-    621 m2, x 8670..8699 z -14168..-14139, one spot (8685, -14167)
-PASS  west2, by car: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 3 pieces over 300 m2
-    376140 m2, x 6970..7612 z -13852..-13200, one spot (6970, -13851)
+    617 m2, x 8670..8699 z -14168..-14139, one spot (8685, -14167)
+FAIL  west2, by car: 2 spots, about 1 m, where nothing you can see stops you
+  0.5 m at (8667.3, -14137.3), x 8667..8668 z -14138..-14137, by box [8666.1,-14137.4 1.3x2.8]
+  0.5 m at (8663.8, -14134.8), x 8664..8664 z -14135..-14135, by box [8663.6,-14137.4 1.3x2.8]
+  ground you can't get to although nothing stands on it: 4 pieces over 300 m2
+    378538 m2, x 6970..7616 z -13852..-13200, one spot (6970, -13851)
+    294335 m2, x 7600..8849 z -13496..-13200, one spot (7600, -13495)
     5503 m2, x 9435..9529 z -15017..-14906, one spot (9484, -15016)
-    621 m2, x 8670..8699 z -14168..-14139, one spot (8685, -14167)
+    617 m2, x 8670..8699 z -14168..-14139, one spot (8685, -14167)
 PASS  west2, rails and center barriers: 0 stretches you can't see
-ALL PASS
+  picture 2100: foot spot 1
+  picture 2101: foot spot 2
+  picture 2102: car spot 1
+  picture 2103: car spot 2
+4 FAILED
 done
