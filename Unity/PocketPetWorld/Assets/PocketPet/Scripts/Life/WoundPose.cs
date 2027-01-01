@@ -49,7 +49,7 @@ namespace PocketPet
         public static WoundPose On(Avatar a)
         {
             var p = a.GetComponent<WoundPose>();
-            if (p == null) { p = a.gameObject.AddComponent<WoundPose>(); p.body = a; p.last = a.transform.position; a.gameObject.AddComponent<WoundHands>().Pose = p; }
+            if (p == null) { p = a.gameObject.AddComponent<WoundPose>(); p.body = a; p.last = a.transform.position; a.gameObject.AddComponent<WoundHands>().Pose = p; BonesBack.On(a.gameObject); }
             a.Rouse(); return p;
         }
 
@@ -98,7 +98,7 @@ namespace PocketPet
 
         void OnDisable()
         {
-            if (moved && root != null && body != null && !body.Limp) { Unbend(false); root.localPosition = wasAt; root.localRotation = wasTurn; moved = undone = false; }
+            if (moved && root != null && body != null && !body.Limp) { Unbend(false); if (TryGetComponent<BonesBack>(out var all)) all.Restore(); root.localPosition = wasAt; root.localRotation = wasTurn; moved = undone = false; }
         }
 
         /// Clips that don't move the hips would let them creep: put back what was changed last frame.

@@ -1,22 +1,28 @@
-INFO  missed: 2.7 m to the side at 7 m/s, idle
-INFO  missed: the car never got there, it stands at (-39, 0, -56) and they at (-35, 0, -54)
-INFO  missed: the car never got there, it stands at (-21, 0, -67) and they at (-12, 0, -65)
-INFO  missed: 1.4 m to the side at 7 m/s, run
-PASS  home: people can be run over  (8 of 12, 4 knocked down, 8 dead)
+INFO  missed: 2.7 m to the side at 0 m/s, idle
+INFO  missed: the car never got there, it stands at (70, 0, -67) and they at (67, 0, -65)
+INFO  missed: the car never got there, it stands at (55, 0, -118) and they at (46, 0, -120)
+INFO  missed: 2.3 m to the side at 0 m/s, idle
+PASS  home: people can be run over  (8 of 12, 6 knocked down, 7 dead)
 PASS  home: some get out of the way, some don't  (8 of 12)
-PASS  home: a hard hit can kill  (8)
-PASS  home: a slow one doesn't always  (4)
+PASS  home: a hard hit can kill  (7)
+PASS  home: a slow one doesn't always  (6)
 INFO  4.5 m/s: 6 hits counted, wanted 1
 INFO  10 m/s: 2 hits counted, wanted 1
 INFO  19 m/s: 1 hits counted, wanted 2
 PASS  bumping a police car gets you chased in the end  (6 taps)
 PASS  harder hits get there sooner  (1 hard, 2 medium, 6 soft)
 PASS  one real ram is enough  (1)
-INFO  missed: 1.2 m to the side at 6 m/s, Leap
-INFO  missed: the car never got there, it stands at (8623, 18, -13391) and they at (8624, 18, -13409)
-INFO  missed: the car never got there, it stands at (8707, 18, -13435) and they at (8699, 18, -13430)
-INFO  missed: the car never got there, it stands at (8634, 18, -13444) and they at (8622, 18, -13430)
-PASS  Los Angeles: people can be run over  (8 of 12, 11 knocked down, 6 dead)
-PASS  Los Angeles: some get out of the way, some don't  (8 of 12)
+INFO  missed: 0.0 m to the side at 7 m/s, Back
+INFO  missed: 1.6 m to the side at 7 m/s, Leap
+INFO  missed: the car never got there, it stands at (8648, 18, -13394) and they at (8635, 18, -13411)
+INFO  missed: the car never got there, it stands at (8598, 18, -13385) and they at (8590, 18, -13379)
+INFO  missed: the car never got there, it stands at (8597, 18, -13418) and they at (8595, 18, -13421)
+INFO  missed: the car never got there, it stands at (8649, 18, -13440) and they at (8631, 18, -13436)
+INFO  missed: 2.2 m to the side at 17 m/s, Yell
+INFO  missed: 0.0 m to the side at 16 m/s, Leap
+INFO  missed: the car never got there, it stands at (8613, 18, -13391) and they at (8615, 18, -13405)
+PASS  Los Angeles: nobody with a stroller is ever hit  (0 of 8)
+PASS  Los Angeles: people can be run over  (7 of 12, 19 knocked down, 12 dead)
+PASS  Los Angeles: some get out of the way, some don't  (7 of 12)
 PASS  no errors  (0)
 ALL PASS
