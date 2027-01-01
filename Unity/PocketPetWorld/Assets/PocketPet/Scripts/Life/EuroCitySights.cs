@@ -27,10 +27,8 @@ namespace PocketPet
             int n = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / step)); float w = (u1 - u0) / n, f = (high - 2.4f) / floors; s.Box(k, trim, u0, u1, 0, 1.1f, -0.3f, 0); Town.EuroLedge(k, trim, s.W(u0, high - 1.2f, 0), s.W(u1, high - 1.2f, 0), 0.8f, 0.7f);
             for (int i = 0; i <= n; i++) { float u = u0 + i * w; s.Box(k, wall, Mathf.Max(u0, u - 0.4f), Mathf.Min(u1, u + 0.4f), 1.1f, high - 1.2f, -0.26f, 0); if (i < n) for (int j = 0; j < floors; j++) Opening(k, s, u + w / 2, 1.5f + j * f, Mathf.Min(w * 0.42f, f * 0.5f), f * 0.7f, pointed, trim, dark, 0.2f); }
             for (int j = 1; j < floors; j++) s.Box(k, trim, u0, u1, 1.1f + j * f - 0.12f, 1.1f + j * f + 0.12f, -0.32f, 0);
-            WallLife(k, s, u0, n, w, high, floors, f, trim);
+            if (!pointed) WallLife(k, s, u0, n, w, high, floors, f, trim);
         }
-        /// What hangs on a wall with windows once people have lived behind it for a while.
-        protected virtual void WallLife(Kit k, Site s, float u0, int n, float w, float high, int floors, float f, Material trim) { }
 
         /// The same round a box on the ground: sides 1 south, 2 north, 4 west, 8 east.
         protected void Rows(float x0, float z0, float x1, float z1, float high, Material wall, Material trim, int floors, int sides, float step = 4.6f, bool pointed = false)

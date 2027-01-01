@@ -49,6 +49,34 @@ namespace PocketPet
             var q = new Plaza { R = Rect.MinMaxRect(x0, z0, x1, z1), M = m, Y = y, Green = green, Stone = inlay != null, Inlay = inlay };
             q.Nx = Mathf.Max(1, Mathf.RoundToInt((x1 - x0 - 5) / 8)); q.Nz = Mathf.Max(1, Mathf.RoundToInt((z1 - z0 - 5) / 8)); q.Px = (x1 - x0 - 5) / q.Nx; q.Pz = (z1 - z0 - 5) / q.Nz; yards.Add(q);
         }
+        /// Do the big buildings' walls get lanterns, flower boxes and the rest? The older cities only with the squares.
+        protected virtual bool Lived => AutoYards;
+        /// Hoods over the first-floor windows, flower boxes, bars on the ground floor, lanterns, rain pipes, plaques, air vents and now and then a flag.
+        protected virtual void WallLife(Kit k, Site s, float u0, int n, float w, float high, int floors, float f, Material trim)
+        {
+            if (!Lived || n < 2 || f < 2.2f) return; var foot = s.W(u0, 0, 0); if (foot.y - L.W(0, 0, 0).y > 30) return; if (AutoYards) { var c = s.W(u0 + n * w / 2, 0, -13) - L.W(0, 0, 0); var d = s.W(u0 + n * w / 2, 0, 0) - L.W(0, 0, 0); Debug.Log($"wall {c.x:0.0} {c.y + 1.8f:0.0} {c.z:0.0} {d.x:0.0} {d.y + 4:0.0} {d.z:0.0} {n} windows"); } int seed = Mathf.Abs(Mathf.RoundToInt(foot.x * 3 + foot.z * 7)); float half = Mathf.Min(w * 0.42f, f * 0.5f) / 2; bool bars = seed % 3 == 0, boxes = seed % 3 != 1;
+            for (int i = 0; i <= n; i++)
+            {
+                float u = u0 + i * w; int h = seed + i * 13;
+                if (i > 0 && i < n)
+                {
+                    if (i % 2 == 1) { var a = s.W(u, 3.1f, -0.26f); var b = s.W(u, 3.25f, -0.62f); k.Tube(iron, a, b, 0.025f, 4); k.Cyl(iron, s.W(u, 2.72f, -0.62f), 0.11f, 0.05f, 6); k.Cyl(warm, s.W(u, 2.77f, -0.62f), 0.09f, 0.3f, 6, false, 0.5f, 0.13f); k.Cyl(iron, s.W(u, 3.07f, -0.62f), 0.17f, 0.16f, 6, true, 0.5f, 0.02f); }
+                    else if (i % 4 == 0) { k.Tube(leadG, s.W(u, 0.2f, -0.32f), s.W(u, high - 1.2f, -0.32f), 0.06f, 6, false); for (float y = 1.4f; y < high - 1.4f; y += 2.6f) k.Tube(iron, s.W(u, y, -0.32f), s.W(u, y + 0.08f, -0.32f), 0.085f, 6); k.Cyl(leadG, s.W(u, high - 1.7f, -0.34f), 0.08f, 0.4f, 6, true, 0.5f, 0.17f); }
+                    else if (h % 3 == 0) { s.Box(k, brassy, u - 0.24f, u + 0.24f, 1.5f, 1.85f, -0.285f, -0.26f); s.Box(k, yBlack, u - 0.17f, u + 0.17f, 1.6f, 1.63f, -0.29f, -0.28f); s.Box(k, yBlack, u - 0.17f, u + 0.12f, 1.69f, 1.72f, -0.29f, -0.28f); }
+                    if (i % 4 == 2 && n > 6 && high > 8) { var a = s.W(u, 1.5f + f + 0.6f, -0.26f); var b = s.W(u, 1.5f + f + 2.2f, -1.7f); k.Tube(white, a, b, 0.035f, 5); var c = Vector3.Lerp(a, b, 0.35f); var m = M(FlagHex(h), 0.06f); k.Quad(m, c, b, b + Vector3.down * 1.5f, c + Vector3.down * 1.5f, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, b, c, c + Vector3.down * 1.5f, b + Vector3.down * 1.5f, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
+                }
+                if (i == n) break; float x = u + w / 2; if (h % 4 == 0) { s.Box(k, iron, x - 0.35f, x + 0.35f, 0.35f, 0.75f, -0.33f, -0.3f); for (int j = 0; j < 4; j++) s.Box(k, yBlack, x - 0.3f, x + 0.3f, 0.41f + j * 0.08f, 0.44f + j * 0.08f, -0.34f, -0.33f); }
+                if (bars && f > 2.6f) { float top = 1.5f + f * 0.62f; for (int j = 0; j < 6; j++) { float b = x - half + (j + 0.5f) * half / 3; k.Tube(iron, s.W(b, 1.5f, -0.3f), s.W(b, top, -0.3f), 0.018f, 4, false); } for (int j = 0; j < 3; j++) { float y = Mathf.Lerp(1.6f, top - 0.1f, j / 2f); s.Box(k, iron, x - half, x + half, y - 0.02f, y + 0.02f, -0.315f, -0.285f); } }
+                if (floors > 1)
+                {
+                    float y = 1.5f + f, up = y + f * 0.7f + 0.28f; if (f > 3) { s.Box(k, trim, x - half - 0.5f, x + half + 0.5f, up, up + 0.16f, -0.42f, 0); if (seed % 2 == 0) { var a = s.W(x - half - 0.5f, up + 0.16f, -0.36f); var b = s.W(x, up + 0.16f + half * 0.55f, -0.36f); var c = s.W(x + half + 0.5f, up + 0.16f, -0.36f); k.Tri(trim, a, b, c, Vector2.zero, Vector2.up, Vector2.right); var back = s.W(0, 0, 0) - s.W(0, 0, -0.36f); k.Face(trim, a, a + back, b + back, b, 0.5f * Vector2.one); k.Face(trim, b, b + back, c + back, c, 0.5f * Vector2.one); } }
+                    if (boxes && h % 5 != 0) { s.Box(k, clayPot, x - half * 0.9f, x + half * 0.9f, y - 0.02f, y + 0.24f, -0.56f, -0.26f); for (int j = 0; j < 4; j++) k.Dome(j % 2 == 0 ? green : M(BloomHex(h + j), 0.1f), s.W(x - half * 0.66f + j * half * 0.44f, y + 0.2f, -0.41f), half * 0.27f, 0.24f, 6, 2); }
+                }
+            }
+        }
+        static string FlagHex(int h) => new[] { "#B8322E", "#2A5A9E", "#E8C23A", "#2E7A4E", "#7A2E5E" }[Mathf.Abs(h) % 5];
+        static string BloomHex(int h) => new[] { "#D8433A", "#E87AA8", "#F2C84A", "#F4F1E8", "#9A5AC8" }[Mathf.Abs(h) % 5];
+        Material leadG => M("#6E7672", 0.4f); Material brassy => M("#B8923E", 0.7f); protected Material clayPot => M("#9A5236", 0.06f);
         protected virtual void YardKiosk(float x, float z, float yaw, string hex, string name)
         {
             var k = K(x, z); var m = M(hex, 0.5f); k.Cyl(m, P(x, 0, z), 1.5f, 1.05f, 8, false); k.Cyl(BedStone, P(x, 1.05f, z), 1.72f, 0.07f, 8); for (int i = 0; i < 8; i++) { float a = (i + 0.5f) * Mathf.PI / 4; k.Tube(m, P(x + Mathf.Cos(a) * 1.42f, 1.1f, z + Mathf.Sin(a) * 1.42f), P(x + Mathf.Cos(a) * 1.42f, 2.7f, z + Mathf.Sin(a) * 1.42f), 0.05f, 5); }

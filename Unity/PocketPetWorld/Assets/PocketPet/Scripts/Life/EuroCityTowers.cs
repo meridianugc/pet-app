@@ -7,6 +7,7 @@ namespace PocketPet
     /// blocks of tower, the list of what stands how high for whoever comes past on a parachute, and the roofs you jump from.
     public abstract class TowerCity : HillCity
     {
+        protected override bool Lived => false;
         protected Material lime, gilt, black, chrome, paveG, neon, cream;
         /// The tall ones, where they stand (world) and how high.
         public static readonly List<(Rect r, float top)> Towers = new List<(Rect, float)>();
