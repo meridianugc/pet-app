@@ -1,7 +1,3 @@
-westpierstairs
-wallscanwest
-wallscanwest3
-wallscanwest4
-wallscanwest5
-westclosed
-# Pier stairs, walls [alongside]
+story4
+story8
+# Dash and the other cars you follow
