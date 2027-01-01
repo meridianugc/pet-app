@@ -1,5 +1,3 @@
-westhills
-westhillroads
-westclosed
-wallscanwest1
-# Mulholland Highway: pictures, drive, edges, walls
+westpierstairs
+wallscanwest8
+# Pier arrow, the Valley's walls
