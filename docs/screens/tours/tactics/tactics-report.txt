@@ -10,7 +10,7 @@ PASS  they tell you to drop it  (told True)
 PASS  and don't shoot yet  (shot False)
 PASS  put it away and they don't shoot  (shot False, giving up True)
 PASS  shoot and they shoot back  (yes)
-PASS  a door stops a pistol  (0.00 m from the panel)
+PASS  a door stops a pistol  (0.48 m from the panel)
 PASS  they come slowly behind the shield  (19.0 to 13.8 m)
 PASS  close together  (3.0 m)
 PASS  the shield stops bullets  (shield 420 to 390)
@@ -22,7 +22,7 @@ PASS  you're out of the window  (gun True)
 PASS  tires go flat  (flat 2)
 PASS  you can shoot from it  (5 rounds)
 PASS  ducking hides you  (up False)
-PASS  the police car is gone and a wreck is left  (1 wrecks)
+PASS  the police car is gone and a wreck is left  (1 wrecks; a car passing close by can go up with it)
 PASS  a warning to get out  (yes)
 PASS  the same car comes back  (Brook Wagon, was Brook Wagon)
 MEM   before the shootout           516 MB, objects 85772
@@ -31,4 +31,4 @@ MEM   after the shootout            519 MB, objects 86211
 PASS  the shootout stays light  (+3 MB)
 PASS  no errors  (0
 )
-ALL PASS
+1 FAILED

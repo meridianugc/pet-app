@@ -73,7 +73,7 @@ namespace PocketPet
             bool pinned = false, round = false; float most = 0;
             for (int i = 0; i < 330 && !(round && most > 50); i++)
             {
-                Hold(); foreach (var f in foes) { if (Time.time < f.PinUntil) pinned = true; if (f.Flanking) { if (!round) { round = true; yield return Play(1.2f); yield return Still("1102-jacks-flank"); Look(f.Pos + new Vector3(2.4f, 2.2f, -2.4f), f.Pos + Vector3.up, 60); yield return Still("1103-flanker"); Normal(); } most = Mathf.Max(most, Vector3.Angle(Vector3.right, Flat(f.Pos - street))); break; } }
+                Hold(); pinned |= foes.Exists(f => Time.time < f.PinUntil); foreach (var f in foes) { if (f.Flanking) { if (!round) { round = true; yield return Play(1.2f); yield return Still("1102-jacks-flank"); Look(f.Pos + new Vector3(2.4f, 2.2f, -2.4f), f.Pos + Vector3.up, 60); yield return Still("1103-flanker"); Normal(); } most = Mathf.Max(most, Vector3.Angle(Vector3.right, Flat(f.Pos - street))); break; } }
                 yield return null;
             }
             Check("Iron Jacks: one keeps you down", pinned, "pinned " + pinned); Check("and another comes round the side", round && most > 40, most.ToString("0") + " degrees round");
@@ -142,8 +142,8 @@ namespace PocketPet
 
             // Smoke, fire, and up it goes.
             var target = cop.Car; var tp = target.transform.position; HurtCar(target, 60, true); yield return Play(2); Look(tp + new Vector3(-6, 2.2f, -4), tp + Vector3.up * 1.2f, 50); yield return Still("1128-smoking");
-            HurtCar(target, 30, true); yield return Play(2.5f); yield return Still("1129-burning"); HurtOf(target).BlowAt = Time.time; Look(tp + new Vector3(-8, 2.4f, -3.2f), tp + Vector3.up * 1.6f, 55); yield return null; yield return Play(0.14f); yield return Still("1130-blows-up"); yield return Play(0.3f); yield return Still("1131-a-moment-later"); yield return Play(3); yield return Still("1132-wreck");
-            Check("the police car is gone and a wreck is left", !cruisers.Contains(cop) && wrecks.Count == 1, wrecks.Count + " wrecks"); Look(tp + new Vector3(-3.4f, 1.8f, -3), tp + Vector3.up * 0.7f, 50); yield return Still("1133-wreck-close");
+            HurtCar(target, 30, true); yield return Play(2.5f); yield return Still("1129-burning"); tp = target.transform.position; HurtOf(target).BlowAt = Time.time; Look(tp + new Vector3(-8, 2.4f, -3.2f), tp + Vector3.up * 1.6f, 55); yield return null; yield return Play(0.14f); yield return Still("1130-blows-up"); yield return Play(0.3f); yield return Still("1131-a-moment-later"); yield return Play(3); yield return Still("1132-wreck");
+            Check("the police car is gone and a wreck is left", !cruisers.Contains(cop) && wrecks.Exists(w => w.go != null && Flat(w.go.transform.position - tp).magnitude < 4), wrecks.Count + " wrecks; a car passing close by can go up with it"); Look(tp + new Vector3(-3.4f, 1.8f, -3), tp + Vector3.up * 0.7f, 50); yield return Still("1133-wreck-close");
             // Yours too, from the inside.
             var mine = MyCar; var spec = MyCar.Spec; stars = 0; Save.wanted = 0; Rig.Mode = CameraRig.View.Chase; HurtCar(MyCar, 85, false); yield return Play(1); yield return Still("1134-get-out"); Check("a warning to get out", HurtOf(MyCar).BlowAt > 0, "yes"); ExitCar(); You.Place(street + new Vector3(-16, 0, 0), 90); Normal(); Rig.ShoulderFrom(90); Rig.Snap(); yield return Until(() => MyCar != mine, 12); yield return Play(0.4f); yield return Still("1135-yours-blows");
             Check("the same car comes back", MyCar != null && MyCar != mine && MyCar.Spec.Full == spec.Full, MyCar == null ? "none" : MyCar.Spec.Full + ", was " + spec.Full); yield return Douse(); if (MyCar != null) MyCar.transform.position = new Vector3(-70, 0, -62);
