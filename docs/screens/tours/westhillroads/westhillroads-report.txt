@@ -8,21 +8,24 @@ PASS  Entrada Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked
 PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Adelaide Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Topanga Canyon Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.14 m off the road at most at -2370,683
-PASS  drive Mulholland Dr: 2071 m in 171 s, stuck 0, bumps 0, 11 m short of the end
-FAIL  drive Mulholland Dr back: 2078 m in 172 s, stuck 0, bumps 1 -1447,1186, 11 m short of the end
-PASS  drive Laurel Canyon Blvd: 796 m in 67 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Laurel Canyon Blvd back: 794 m in 70 s, stuck 0, bumps 0, 11 m short of the end
+PASS  Mulholland Hwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.07 m off the road at most 
+PASS  drive Mulholland Dr: 2069 m in 170 s, stuck 0, bumps 0, 11 m short of the end
+FAIL  drive Mulholland Dr back: 2077 m in 172 s, stuck 0, bumps 1 -1447,1186, 11 m short of the end
+PASS  drive Laurel Canyon Blvd: 795 m in 67 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Laurel Canyon Blvd back: 793 m in 73 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Coldwater Canyon Dr: 739 m in 62 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Coldwater Canyon Dr back: 739 m in 62 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Beverly Glen Blvd: 705 m in 59 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Beverly Glen Blvd back: 703 m in 66 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Entrada Dr: 444 m in 39 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Beverly Glen Blvd: 706 m in 59 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Beverly Glen Blvd back: 704 m in 59 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrada Dr: 443 m in 39 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Entrada Dr back: 436 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Sunset Blvd: 766 m in 64 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sunset Blvd: 766 m in 64 s, stuck 0, bumps 0, 10 m short of the end
 PASS  drive Sunset Blvd back: 754 m in 62 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Adelaide Dr: 281 m in 25 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Adelaide Dr: 281 m in 26 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Adelaide Dr back: 281 m in 25 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Topanga Canyon Blvd: 1075 m in 90 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Topanga Canyon Blvd back: 1083 m in 89 s, stuck 0, bumps 0, 11 m short of the end
-PASS  0 of 8526 shapes missing 
+PASS  drive Topanga Canyon Blvd: 1076 m in 90 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Topanga Canyon Blvd back: 1081 m in 102 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mulholland Hwy: 2762 m in 223 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mulholland Hwy back: 2769 m in 235 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  0 of 6030 shapes missing 
 no errors
