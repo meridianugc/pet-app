@@ -1,0 +1,17 @@
+53 countries in the passport
+ok    one empty page left
+ok    no letter yet
+ok    the letter comes
+ok    trains stand
+ok    tonight's the night
+ok    aboard
+ok    the last trip
+ok    you know everybody
+11 people, 412 minutes to go
+FAIL  the conductor stops at your seat
+ok    the golden ticket
+ok    and he walks on
+ok    morning in Florence (6.4)
+ok    only once
+2.06 GB used
+FAILED: 1
