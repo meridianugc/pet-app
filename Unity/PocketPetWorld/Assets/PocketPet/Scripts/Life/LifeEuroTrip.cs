@@ -81,7 +81,7 @@ namespace PocketPet
         {
             var p = euroTrip; if (p == null) return; if (Abroad.Here != p.Way.Road || !EuroAboard) { EuroTripOff(); return; } p.Clock += dt;
             if (p.Ready && p.Way.End == int.MaxValue && p.Gone + 960 > p.Whole) p.Way.End = Mathf.CeilToInt((p.Gone + 900) / EuroCross.Long);
-            float end = p.Way.End == int.MaxValue ? Mathf.Max(p.Whole + 240, p.Gone + 1400) : (p.Way.End + 1) * EuroCross.Long, slow = Mathf.Max(12, p.Slow), most = Mathf.Min(64, Mathf.Sqrt(slow * slow + 2 * 2 * Mathf.Max(0, end - p.Gone))); p.V = Mathf.MoveTowards(p.V, most, dt * 2.4f); if (p.V > most) p.V = most; p.Gone += p.V * dt; p.Way.Move(p.Gone);
+            float end = p.Way.End == int.MaxValue ? Mathf.Max(p.Whole + 240, p.Gone + 1400) : (p.Way.End + 1) * EuroCross.Long, slow = Mathf.Max(12, p.Slow), most = Mathf.Min(64, Mathf.Sqrt(slow * slow + 2 * 2 * Mathf.Max(0, end - p.Gone))); if (euroCab != null && p.Gone + 700 < end) p.V = Mathf.Clamp(p.V + EuroPush(euroCab.Hand) * dt, 16, most); else p.V = Mathf.MoveTowards(p.V, most, dt * 2.4f); if (p.V > most) p.V = most; p.Gone += p.V * dt; p.Way.Move(p.Gone);
             // Another train comes the other way now and then.
             p.Other -= (p.V + 60) * dt; if (p.Other < -900) p.Other = 2400 + p.Whole * 0.4f;
             if (skipFlight) { skipFlight = false; p.Skip = true; }
@@ -91,7 +91,7 @@ namespace PocketPet
         /// What the two trains are doing: by the timetable, or out in the open country.
         EuroRail.Doing EuroNow(EuroRail line, int t)
         {
-            var p = euroTrip; if (p == null) return line.Train(t, euroTime); float mid = line.Length / 2; if (t == euroTrain) return new EuroRail.Doing { S = mid, V = p.V, Way = 1, Stop = -1, Left = 99 };
+            var p = euroTrip; if (p == null) { var c = euroCab; if (c == null || !c.On || t != euroTrain) return line.Train(t, euroTime); float to = float.IsNaN(c.Mark) ? line.Veil : c.Mark; return new EuroRail.Doing { S = c.S, V = c.V, Way = c.Way, Stop = -1, Left = Mathf.Max(1, Mathf.Abs(to - c.S) / Mathf.Max(6, c.V)) }; } float mid = line.Length / 2; if (t == euroTrain) return new EuroRail.Doing { S = mid, V = p.V, Way = 1, Stop = -1, Left = 99 };
             return new EuroRail.Doing { S = Mathf.Clamp(mid + p.Other, 90, line.Length - 90), V = 60, Way = -1, Stop = -1, Left = 99, Gone = Mathf.Abs(p.Other) > 600 };
         }
 

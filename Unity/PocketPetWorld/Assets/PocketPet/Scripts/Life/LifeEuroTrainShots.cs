@@ -78,7 +78,19 @@ namespace PocketPet
                 if (kind == 0) { int had = Save.money; SharkCut(odd, 50); Check("the first cut is yours", Save.money == had + 50); } if (kind == 4) { string there = Nation(EuroLandAhead()); EuroMeet(there, odd.Name); Check("you know somebody there now", Save.knows.Contains(there)); Save.knows.Remove(there); }
             }
             EuroOddGone(); euroOddIn = 999;
-            EuroStand(); yield return null; Check("stood up in the aisle", EuroAboard && euroSeat < 0);
+            // ----- The seat at the front: power, brake, and a stop at the yellow board.
+            {
+                euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * 0.45f; yield return null; EuroStand(); euroCar = EuroWayNext() < 0 != euroFlip[first] ? 0 : EuroRail.Cars - 1; euroLocal = new Vector3(0, EuroRail.FloorY, 12); euroLast = You.transform.position = euroCars[first, euroCar].T.TransformPoint(euroLocal); yield return null; Check("you're at the cab door", EuroAtCab(line)); EuroCabIn(); yield return null; yield return null; Check("your hand's on the lever", euroCab != null && euroCab.On);
+                if (euroCab != null)
+                {
+                    Rush(You.transform.position); yield return snap("2793-the-cab", 0.3f); float v = euroCab.V; Time.captureDeltaTime = 0.05f; Hud.Stick.ShotPush = new Vector2(0, -1); for (int i = 0; i < 30; i++) yield return null; Check($"it brakes ({v:0.0} to {euroCab.V:0.0} m/s)", euroCab.V < v - 1);
+                    euroCab.S = euroCab.Mark - euroCab.Way * 420; euroCab.V = 24; yield return null; Time.captureDeltaTime = 0; Rush(You.transform.position); yield return snap("2794-coming-in", 0.1f); Time.captureDeltaTime = 0.05f; bool shot = false;
+                    for (int i = 0; i < 3000 && euroCab != null && !euroCab.Easing; i++) { float gap = (euroCab.Mark - euroCab.S) * euroCab.Way, need = euroCab.V * euroCab.V / (2 * Mathf.Max(0.3f, gap)); Hud.Stick.ShotPush = new Vector2(0, euroCab.V < 1.2f && gap > 1 ? 0.3f : Mathf.Clamp(-need / 3.1f / 1.15f * (need > 0.9f ? 1.1f : 0.6f), -1, 0)); if (!shot && gap < 9) { shot = true; Time.captureDeltaTime = 0; yield return snap("2795-at-the-board", 0.1f); Time.captureDeltaTime = 0.05f; } yield return null; }
+                    Hud.Stick.ShotPush = Vector2.zero; Check("stopped at the board, " + Save.railStop + " cm off", Save.railStop >= 0 && Save.railStop < 1200); for (int i = 0; i < 300 && euroCab != null; i++) yield return null; Time.captureDeltaTime = 0; Check("the seat's given back at the platform", euroCab == null && EuroAboard && euroDo[first].Stop >= 0);
+                }
+                euroTime = first * line.Round / 2 + EuroRail.Dwell + line.Ride * 0.4f; yield return null; euroSeat = -1;
+            }
+            if (euroSeat >= 0) EuroStand(); yield return null; Check("stood up in the aisle", EuroAboard && euroSeat < 0);
             euroCar = 2; euroLocal = new Vector3(0.45f, EuroRail.FloorY, 1.5f); euroLast = You.transform.position = euroCars[first, 2].T.TransformPoint(euroLocal); yield return null; Rig.Yaw = euroCars[first, 2].T.eulerAngles.y + 200; Rig.Snap(); yield return snap("1426-bar-car", 1.2f);
             Check("still aboard in the bar car", EuroAboard && euroCar == 2); CameraRig.ThirdPerson = true;
 
