@@ -80,7 +80,7 @@ namespace PocketPet
                     int spot = tried % 2 == 0 ? 1 : 3; int used = 0; float hp = f.Hp;
                     for (int i = 0; i < 8 && f.Active && f.Hp >= hp; i++)
                     {
-                        for (int k = 0; k < 14; k++) { var to = spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position; var q = Quaternion.LookRotation(to).eulerAngles; var now = Rig.Cam.transform.eulerAngles; Rig.Yaw += Mathf.DeltaAngle(now.y, q.y); Rig.ShoulderPitch += Mathf.DeltaAngle(now.x, q.x); aimOn = true; Hold(); yield return null; }
+                        for (int k = 0; k < 14 || k < 70 && !aimOnFoe; k++) { var to = spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position; var q = Quaternion.LookRotation(to).eulerAngles; var now = Rig.Cam.transform.eulerAngles; Rig.Yaw += Mathf.DeltaAngle(now.y, q.y); Rig.ShoulderPitch += Mathf.DeltaAngle(now.x, q.x); aimOn = true; Hold(); yield return null; }
                         bloom = 0; nextShot = 0; reloadUntil = 0; TryFire(); used++; yield return null;
                     }
                     tried++; bool ok = !f.Active || f.Hp < hp; if (ok && used == 1) firsts++; if (ok) hit++; else Note("MISS  " + (low ? "crouched" : "standing") + ", " + Arms.Guns[g].Name + ", " + d + " m, " + spots[spot].name + ", aimed at " + (aimOnFoe ? "them" : "something else, " + (aimPoint - Rig.Cam.transform.position).magnitude.ToString("0") + " m away")); if (ok && used > 3) poor.Add(Arms.Guns[g].Name + " at " + d + " m took " + used);
