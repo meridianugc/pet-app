@@ -11,13 +11,13 @@ namespace PocketPet
         /// Every country with a page in the passport. Yours doesn't need a stamp.
         static List<string> PassportPages { get { var l = NationIds; l.Remove(""); l.Add("norrland"); return l; } }
         int PassportLeft { get { int n = 0; foreach (var p in PassportPages) if (!Save.stamps.Contains(p)) n++; return n; } }
-        bool midnightFull; float midnightLook; internal bool midnightForce;
+        bool midnightFull; float midnightLook; internal bool midnightForce; internal float midnightLong = 230;
 
         bool MidnightHour => Save.minute >= 23 * 60 || Save.minute < 4 * 60;
         /// The next train you board tonight is that one.
         bool MidnightDue => Save.midnight < 2 && (midnightForce || midnightFull) && MidnightHour;
         bool MidnightOn => midnightRide != null && euroTrip == midnightRide;
-        EuroTrip midnightRide; Avatar conductor; float conductorZ, conductorNext; int conductorStep; Aurora midnightSky;
+        EuroTrip midnightRide; Avatar conductor; float conductorZ, conductorNext; int conductorStep; Aurora midnightSky, midnightSky2;
 
         static readonly string[] MidnightLooks = { "coast", "hills", "peaks", "woods", "fells" };
 
@@ -32,7 +32,7 @@ namespace PocketPet
         {
             if ((midnightLook -= dt) < 0) { midnightLook = 5; midnightFull = Save.midnight < 2 && PassportLeft == 0; if (midnightFull && Save.midnight == 0 && !Hud.Busy && !InFight) { Save.midnight = 1; Notify("midnight", "No sender", "Every page is full. We noticed. Take any train after eleven at night. You won't need a ticket.", null, null, 9); Save.Write(); } }
             var p = midnightRide; if (p == null) return; if (euroTrip != p) { MidnightOver(); return; }
-            if (midnightSky != null) midnightSky.Strength = Mathf.MoveTowards(midnightSky.Strength, p.Way.Dark(p.Gone) ? 0 : 1, dt * 0.35f);
+            if (midnightSky != null) midnightSky.Strength = Mathf.MoveTowards(midnightSky.Strength, p.Way.Dark(p.Gone) ? 0 : 1, dt * 0.35f); if (midnightSky2 != null && midnightSky != null) midnightSky2.Strength = midnightSky.Strength;
             // The conductor: in at the end of your car, as far as you, and on through the next.
             float share = p.Gone / Mathf.Max(1, p.Whole); if (conductorStep == 0) { if (share < 0.45f && !p.Skip || Hud.Busy) return; conductorStep = 1; conductorZ = euroLocal.z > 0 ? -9.6f : 9.6f; conductor = Avatar.Spawn(euroCars[euroTrain, euroCar].T, "OldClassy_Male", 2, 0, 1, 1, "The conductor"); conductor.Play("walk"); }
             if (conductor == null) return; if (conductor.transform.parent != euroCars[euroTrain, euroCar].T) { if (conductorStep > 1) { Destroy(conductor.gameObject); conductor = null; return; } conductor.transform.SetParent(euroCars[euroTrain, euroCar].T, false); conductorZ = euroLocal.z > 0 ? -9.6f : 9.6f; }
@@ -52,14 +52,15 @@ namespace PocketPet
         /// You've left the station on it: the long way round, and it'll be morning when you get there.
         void MidnightLeaves()
         {
-            var p = euroTrip; midnightRide = p; conductorStep = 0; p.Whole = 64 * 230; float now = Save.minute >= 23 * 60 ? Save.minute - 24 * 60 : Save.minute; euroLeft = 6 * 60 + 25 - now; Hud.Say("You know everybody on this train", Hud.Gold, 5);
+            var p = euroTrip; midnightRide = p; conductorStep = 0; float now = Save.minute >= 23 * 60 ? Save.minute - 24 * 60 : Save.minute; euroLeft = 6 * 60 + 25 - now; Hud.Say("You know everybody on this train", Hud.Gold, 5);
             if (!euroFolk.Exists(f => f.Say != null)) { foreach (var f in euroFolk) if (f.A != null) Destroy(f.A.gameObject); euroFolk.Clear(); }      // it's dark in the tunnel: when it's light again they're somebody else
-            var sky = new GameObject("Northern lights"); sky.transform.SetParent(p.Way.Road.Root, false); midnightSky = sky.AddComponent<Aurora>(); midnightSky.Build(new Vector3(0, 0, EuroCross.MidZ)); midnightSky.Strength = 0;
+            // Low enough to see from a seat, on both sides of the train.
+            for (int i = 0; i < 2; i++) { var sky = new GameObject("Northern lights"); sky.transform.SetParent(p.Way.Road.Root, false); var a = sky.AddComponent<Aurora>(); a.Build(new Vector3(0, -150, EuroCross.MidZ)); sky.transform.rotation = Quaternion.Euler(0, i * 180, 0); a.Strength = 0; if (i == 0) midnightSky = a; else midnightSky2 = a; }
         }
 
         void MidnightOver()
         {
-            midnightRide = null; midnightSky = null; if (conductor != null) Destroy(conductor.gameObject); conductor = null; if (Save.midnight < 2 && EuroAboard) MidnightGift(); foreach (var f in euroFolk) f.Say = null;
+            midnightRide = null; midnightSky = midnightSky2 = null; if (conductor != null) Destroy(conductor.gameObject); conductor = null; if (Save.midnight < 2 && EuroAboard) MidnightGift(); foreach (var f in euroFolk) f.Say = null;
         }
     }
 }

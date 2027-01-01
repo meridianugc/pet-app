@@ -19,7 +19,7 @@ namespace PocketPet
             var land = Abroad.Lands.Find(l => l.Id == "italy"); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); var line = land.Line; Check("the country has its railway", line != null); if (line == null) yield break;
             void Rush(Vector3 at) { Abroad.Stream(at, true); PocketPet.Town.EuroRush = true; for (int i = 0; i < 400; i++) { PocketPet.Town.EuroTick(land, at, false); if (!PocketPet.Town.EuroBusy) break; } PocketPet.Town.EuroRush = false; }
             float standing = line.Round / 2 + 6; void Hold() => euroTime = standing;      // she's in Rome, with her doors open
-            void Be(int car, float x, float z, float yaw, float pitch = 4) { euroCar = car; euroLocal = new Vector3(x, EuroRail.FloorY, z); var t = euroCars[HeronTrack, car].T; euroLast = You.transform.position = t.TransformPoint(euroLocal); Rig.Yaw = t.eulerAngles.y + yaw; Rig.Pitch = pitch; Rig.Snap(); }
+            void Be(int car, float x, float z, float yaw, float pitch = 4) { euroCar = car; euroLocal = new Vector3(x, EuroRail.FloorY, z); var t = euroCars[HeronTrack, car].T; euroLast = You.transform.position = t.TransformPoint(euroLocal); You.transform.rotation = Quaternion.Euler(0, t.eulerAngles.y + yaw, 0); Rig.Yaw = t.eulerAngles.y + yaw; Rig.Pitch = pitch; Rig.Snap(); }
             // ----- The trader with the handcart, and what the same thing costs in two countries.
             bool cart = PocketPet.Town.TraderSpot(land, out var cartAt, out float cartYaw); Check("the trader has a place in Rome", cart); if (cart)
             {

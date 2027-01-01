@@ -61,7 +61,7 @@ namespace PocketPet
         void EuroTripStart(EuroRail line, string from, string to, EuroRail.Doing d)
         {
             int t = euroTrain; var hop = EuroNet.Between(from, to); if (renting) ReturnRental();
-            var p = euroTrip = new EuroTrip { From = from, To = to, Land = LandOf(EuroNet.Of(to).Land), Way = euroNext, V = Mathf.Max(24, d.V), Whole = Mathf.Clamp(hop.Minutes / 60 * 20, 35, 150) * 64, Skip = skipFlight }; euroNext = null; skipFlight = false;
+            var p = euroTrip = new EuroTrip { From = from, To = to, Land = LandOf(EuroNet.Of(to).Land), Way = euroNext, V = Mathf.Max(24, d.V), Whole = (MidnightDue ? midnightLong : Mathf.Clamp(hop.Minutes / 60 * 20, 35, 150)) * 64, Skip = skipFlight }; euroNext = null; skipFlight = false;
             if (d.Way < 0) euroFlip[t] = !euroFlip[t]; Abroad.Crumb("train to " + to); euroFog0 = RenderSettings.fogStartDistance; euroFog1 = RenderSettings.fogEndDistance; euroFar = Rig.Cam.farClipPlane; RenderSettings.fogStartDistance = 260; RenderSettings.fogEndDistance = 2100; Rig.Cam.farClipPlane = 2300;
             p.Way.Begin(p.Whole); var old = Abroad.Here; Abroad.Here = p.Way.Road; if (old != null && old.Root != null) old.Root.gameObject.SetActive(false); euroLine = p.Way.Line; EuroStandDown(euroStand); euroStand = null; euroPicks.Clear(); Rig.Bounds = Town.CamBounds;
             if (MidnightDue) MidnightLeaves(); StartCoroutine(EuroTripBuild(p));

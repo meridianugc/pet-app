@@ -38,7 +38,7 @@ namespace PocketPet
             float dt = Time.deltaTime; euroTime += dt; EuroBeyondTick(line); EuroTripTick(dt); line = euroLine; if (line == null) return; if (skipFlight && euroCab != null) EuroCabOut(); if (EuroAboard && skipFlight && euroTrip == null && euroDo[euroTrain].Stop < 0) EuroSkip(line);
             EuroCabTick(line, dt); HeronTick(line, dt); TrainRunTick(dt);
             EuroMove(line, dt); if (!EuroAboard) EuroOutside(line); else EuroRide(line, dt);
-            EuroGateTick(line, dt); EuroSounds(line); MateRail(dt); EuroFolkTick(line, dt); EuroOddTick(line, dt); EuroBoardTick(line); EuroButtons(line, dt); EuroCabLook(line);
+            EuroGateTick(line, dt); EuroSounds(line); MateRail(dt); EuroEyes(); EuroFolkTick(line, dt); EuroOddTick(line, dt); EuroBoardTick(line); EuroButtons(line, dt); EuroCabLook(line);
         }
 
         /// The two trains. They stay as long as you're in countries with rails, and carry you from one to the next.
@@ -274,6 +274,13 @@ namespace PocketPet
             if (euroSeat >= 0) { JobButton("man-standing", EuroStand, 0); return; }
             int seat = EuroFreeSeat(car); if (seat >= 0) JobButton("chair", () => { int now = EuroAboard ? EuroFreeSeat(euroCars[euroTrain, euroCar]) : -1; if (now >= 0) EuroSit(now); }, 0, Hud.Mint);
         }
+        /// Whoever's looking at you aboard keeps looking at your eyes, at any speed: a spot in the world is a kilometer behind a moment later.
+        void EuroEyes()
+        {
+            if (!EuroAboard) return; var eye = CameraRig.ThirdPerson ? You.transform.position + Vector3.up * (euroSeat >= 0 ? 0.8f : 1.62f) : Rig.Cam.transform.position; if ((eye - You.transform.position).sqrMagnitude > 9) eye = You.transform.position + Vector3.up * (euroSeat >= 0 ? 0.8f : 1.62f);
+            void At(Avatar a) { if (a != null && a.LookAt.HasValue) a.LookAt = eye; } foreach (var f in euroFolk) At(f.A); if (euroOdd != null) { At(euroOdd.A); At(euroOdd.Coat); } At(borderCop); At(conductor); if (dateRide != null && dateRide.Sat && TripLove is Townie t && t.Made) { t.Look.LookAt = eye; }
+        }
+
         int euroTalks; int euroServedNext() => euroTalks++;
 
         /// The nearest seat to you that nobody has, window seats first.
