@@ -1,6 +1,3 @@
-hillhouses
-westclosed
-westhillroads
-wallscanwest8
+westpierstairs
 wallscanwest1
-# Mulholland's houses and the highway's fences: pictures, walls, edges, drive
+# Malibu walls and pier arrow again
