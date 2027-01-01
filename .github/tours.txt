@@ -1,4 +1,2 @@
 minds
 cities
-tactics
-living4
