@@ -20,14 +20,16 @@ namespace PocketPet
             var errors = new List<string>(); Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception || type == LogType.Error) if (errors.Count < 30) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook;
             bool free = false;      // the police may come
             void Hold() { Save.hp = 100; if (!free) { Save.wanted = 0; copClock = cruiserClock = 99; stickCallAt = -1; } if (gunOut) lastShotAt = Time.time; }
-            IEnumerator Play(float secs, Action each = null) { float end = Time.time + secs; while (Time.time < end) { Hold(); each?.Invoke(); yield return null; } }
+            int mask = Rig.Cam.cullingMask;      // nothing is drawn between pictures
+            IEnumerator Play(float secs, Action each = null) { float end = Time.time + secs; Rig.Cam.cullingMask = 0; while (Time.time < end) { Hold(); each?.Invoke(); yield return null; } Rig.Cam.cullingMask = mask; }
             IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }
             void Eye(Vector3 from, Vector3 at, float fov = 45) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; Rig.Cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from)); }
             void Normal() { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; }
-            IEnumerator West_()
+            // In the West before anything waits, or the game puts the West away again.
+            void GoWest(Vector3 at)
             {
                 var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
-                Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; yield break;
+                Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; at.y = Abroad.Level(at.x, at.z, 400); You.Place(at, 0); Abroad.Feet = at.y;
             }
             IEnumerator Settle(Vector3 at, float yaw) { You.Place(at, yaw); Abroad.Feet = at.y; Normal(); Rig.ShoulderFrom(yaw); Rig.Snap(); yield return Play(4); for (int w = 0, had = -1; w < 30 && (w < 4 || had != Abroad.Here.Solids.Count); w++) { had = Abroad.Here.Solids.Count; yield return Play(1.5f); } }
 
@@ -36,7 +38,7 @@ namespace PocketPet
 
             if (OnlyShots == "anyshot")
             {
-                yield return West_(); var bag = Spot(Shore(74, West.C(74) - 84), 1.6f, false); var road = Flat(Shore(74, West.C(74)) - bag).normalized;
+                GoWest(Shore(74, West.C(74) - 60)); var bag = Spot(Shore(74, West.C(74) - 84), 1.6f, false); var road = Flat(Shore(74, West.C(74)) - bag).normalized;
                 yield return Settle(Shore(74, West.C(74) - 60), 0); Note("INFO  the bag is at " + bag + ", " + Abroad.Here.Solids.Count + " solids");
                 // Along the sand, along the pier's side and up toward the road: the first two open lines are used.
                 var ways = new List<Vector3>(); foreach (float turn in new[] { 90f, -90f, 60f, -60f, 120f, 0f }) { var w = Quaternion.Euler(0, turn, 0) * road; bool open = true; for (float d = 3; d <= 92 && open; d += 2) { var p = bag + w * d; if (!WalkableHere(p) || Mathf.Abs(Abroad.Level(p.x, p.z, p.y + 3) - bag.y) > 2.5f) open = false; } if (open) ways.Add(w); }
@@ -63,7 +65,7 @@ namespace PocketPet
                     }
                     yield return Play(0.6f); bool down = !f.Active; shots++; if (down) hits++; if (spot < 3) { headTried++; if (f.HitPart == BodyParts.Part.Head) head++; }
                     if (!down || !fired) { Note("MISS  prone, " + Arms.Guns[gun].Name + ", " + d + " m, " + spots[spot].name + (calm ? ", unnoticed" : ", noticed") + ": " + (fired ? "stopped by " + (gunStopped == "" ? "nothing" : gunStopped) : "never on target, " + off.ToString("0.00") + " m off")); if (pic < 3446) yield return Still(pic++ + "-missed"); }
-                    LeaveNest(false); yield return Play(0.2f);
+                    LeaveNest(false); yield return Play(0.2f); if (shots % 8 == 0) { Note("INFO  " + shots + " prone shots so far, " + hits + " down"); yield return Still("3458-along-the-way"); }
                 }
                 foreach (float d in new[] { 15f, 30f, 49f, 75f, 90f }) for (int s = 0; s < 4; s++) yield return Prone(barrett, d, s, s % 2 == 0, ways[s % Mathf.Min(2, ways.Count)]);
                 foreach (int g in rifles) if (g != barrett) { yield return Prone(g, 49, 0, true, ways[0]); yield return Prone(g, 49, 3, false, ways[0]); }
@@ -71,7 +73,7 @@ namespace PocketPet
                 { var me = From(49, ways[0]); var l = Guards(true); yield return Prone(barrett, 49, 1, true, ways[0]); yield return Play(1.5f); int woke = foes.FindAll(f => f.Active && (!f.Calm || f.Wary > 0.3f)).Count; Check("the others hear it", woke == foes.FindAll(f => f.Active).Count, woke + " of " + foes.FindAll(f => f.Active).Count); }
 
                 // ---------- Every other kind, standing and crouched ----------
-                var kinds = new List<int>(); var seen = new HashSet<int>(); for (int i = 0; i < Arms.Guns.Length; i++) { var g = Arms.Guns[i]; if (g.Type == Arms.SniperRifle || seen.Add(g.Type)) kinds.Add(i); } Save.guns = new List<int>(kinds); int tried = 0, hit = 0; var poor = new List<string>();
+                var kinds = new List<int>(); var seen = new HashSet<int>(); for (int i = 0; i < Arms.Guns.Length; i++) { var g = Arms.Guns[i]; if (g.Type == Arms.SniperRifle || seen.Add(g.Type)) kinds.Add(i); } Save.guns = new List<int>(kinds); int tried = 0, hit = 0, firsts = 0; var poor = new List<string>();
                 foreach (int g in kinds) foreach (bool low in new[] { false, true }) foreach (float d in Arms.Guns[g].Type == Arms.Shotgun ? new[] { 8f, 18f } : Arms.Guns[g].Type < Arms.Shotgun ? new[] { 12f, 35f } : new[] { 20f, 49f, 90f })
                 {
                     var way = ways[0]; var me = From(d, way); var l = Guards(!low); var f = Outside(l, me); float yaw = Quaternion.LookRotation(Flat(f.Pos - me)).eulerAngles.y; You.Place(me, yaw); Abroad.Feet = me.y; Normal(); Rig.ShoulderFrom(yaw); Rig.Snap(); Save.gun = g; mag = -1; gunOut = true; crouched = low; aimOn = true; yield return Play(0.8f);
@@ -81,10 +83,10 @@ namespace PocketPet
                         for (int k = 0; k < 14; k++) { var to = spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position; var q = Quaternion.LookRotation(to).eulerAngles; var now = Rig.Cam.transform.eulerAngles; Rig.Yaw += Mathf.DeltaAngle(now.y, q.y); Rig.ShoulderPitch += Mathf.DeltaAngle(now.x, q.x); aimOn = true; Hold(); yield return null; }
                         bloom = 0; nextShot = 0; reloadUntil = 0; TryFire(); used++; yield return null;
                     }
-                    tried++; bool ok = !f.Active || f.Hp < hp; if (ok) hit++; else Note("MISS  " + (low ? "crouched" : "standing") + ", " + Arms.Guns[g].Name + ", " + d + " m, " + spots[spot].name + ", aimed at " + (aimOnFoe ? "them" : "something else, " + (aimPoint - Rig.Cam.transform.position).magnitude.ToString("0") + " m away")); if (ok && used > 3) poor.Add(Arms.Guns[g].Name + " at " + d + " m took " + used);
-                    aimOn = false; gunOut = false; crouched = false;
+                    tried++; bool ok = !f.Active || f.Hp < hp; if (ok && used == 1) firsts++; if (ok) hit++; else Note("MISS  " + (low ? "crouched" : "standing") + ", " + Arms.Guns[g].Name + ", " + d + " m, " + spots[spot].name + ", aimed at " + (aimOnFoe ? "them" : "something else, " + (aimPoint - Rig.Cam.transform.position).magnitude.ToString("0") + " m away")); if (ok && used > 3) poor.Add(Arms.Guns[g].Name + " at " + d + " m took " + used);
+                    if (tried % 10 == 1) yield return Still((tried < 90 ? 3459 : 3457) + "-along-the-way"); aimOn = false; gunOut = false; crouched = false;
                 }
-                Check("standing and crouched: every gun hits what you aim at", hit == tried, hit + " of " + tried + ", " + kinds.Count + " guns"); if (poor.Count > 0) Note("INFO  more than three shots: " + string.Join(", ", poor));
+                Check("standing and crouched: every gun hits what you aim at", hit == tried, hit + " of " + tried + ", " + kinds.Count + " guns"); Note("INFO  " + firsts + " of " + tried + " with the very first shot"); if (poor.Count > 0) Note("INFO  more than three shots: " + string.Join(", ", poor));
 
                 // ---------- Your car between you and them ----------
                 {
@@ -110,10 +112,10 @@ namespace PocketPet
                     while (Time.time < end) { if (who == null) break; if (!got && MyCar.Speed < speed * 0.9f) MyCar.Launch(speed); Hold(); yield return null; if (!got && ranDown + ranDead > down) { got = true; if (film) { yield return Play(0.15f); yield return Still(pic++ + "-hit"); yield return Play(0.35f); yield return Still(pic++ + "-thrown"); } } }
                     MyCar.Stop(); done(got);
                 }
-                int ran = 0, knocked = 0; ranDown = ranDead = 0; var used2 = new HashSet<Avatar>();
-                for (int i = 0; i < 12; i++)
+                int ran = 0, knocked = 0; ranDown = ranDead = 0; var used2 = new HashSet<Avatar>(); var people = Traffic.Crowd; yield return Play(20);
+                for (int i = 0; i < 20 && ran < 12; i++)
                 {
-                    GatherStreet(main, 90); Avatar who = null; foreach (var a in street) if (!a.Limp && !a.Floored && a.isActiveAndEnabled && used2.Add(a) && !townies.Exists(x => x.Is(a)) && !(StreetCrowd.PasserOf(a) is { } ps && (ps.Pram != null || ps.Now != StreetCrowd.Doing.Walk))) { who = a; break; } if (who == null) { yield return Play(3); continue; }
+                    Avatar who = null; var ps = people.Find(q => people.Free(q) && q.Now == StreetCrowd.Doing.Walk && q.Pram == null && !q.OnRoad && Flat(q.P - main).magnitude < 90 && people.BodyOf(q) != null && !used2.Contains(people.BodyOf(q).GetComponent<Avatar>())); if (ps != null) used2.Add(who = people.BodyOf(ps).GetComponent<Avatar>()); if (who == null) { if (InCar) ExitCar(); You.Place(main, 90); yield return Play(6); continue; }
                     ran++; yield return Drive(who, i % 2 == 0 ? 7 : 17, ok => { if (ok) knocked++; }, i < 2);
                 }
                 Check("home: people can be run over", knocked >= ran * 0.4f && ran >= 6, knocked + " of " + ran + ", " + ranDown + " knocked down, " + ranDead + " dead"); Check("home: some get out of the way, some don't", knocked < ran || ran < 6, knocked + " of " + ran); Check("home: a hard hit can kill", ranDead > 0, ranDead.ToString()); Check("home: a slow one doesn't always", ranDown > 0, ranDown.ToString());
@@ -123,14 +125,14 @@ namespace PocketPet
                 {
                     free = false; Save.wanted = 0; ramSum = 0; ramAt = ramSeen = -9; ramsCounted = 0; ClearCruisers(); int n = 0; free = true; copClock = cruiserClock = 99;
                     var spec = new Car.Model { Brand = "", Name = "police", Kit = "police", TopSpeed = 14, Paint = "#1E2A50" }; var at = new Vector3(20, 0, -62); var cop = Car.Spawn(Town.transform, spec, at, 90);
-                    for (int i = 0; i < times && Save.wanted == 0; i++) { MyCar.Stop(); cop.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 90, 0)); MyCar.transform.SetPositionAndRotation(at - Vector3.right * (speed * 0.5f + 5.5f), Quaternion.Euler(0, 90, 0)); if (!InCar) { You.Place(MyCar.transform.position, 90); EnterCar(); } Rig.Snap(); MyCar.Launch(speed); float end = Time.time + 1.6f; int c0 = ramsCounted; while (Time.time < end && ramsCounted == c0) { copClock = 99; yield return null; } n++; if (i == 0 && speed < 9) yield return Still(pic++ + "-police-bumped"); yield return Play(1, () => copClock = 99); }
+                    for (int i = 0; i < times && Save.wanted == 0; i++) { MyCar.Stop(); cop.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 90, 0)); MyCar.transform.SetPositionAndRotation(at - Vector3.right * (speed * 0.25f + 5.2f), Quaternion.Euler(0, 90, 0)); if (!InCar) { You.Place(MyCar.transform.position, 90); EnterCar(); } Rig.Snap(); MyCar.Launch(speed); float end = Time.time + 1.6f; int c0 = ramsCounted; while (Time.time < end && ramsCounted == c0) { copClock = 99; yield return null; } n++; if (i == 0 && speed < 9) yield return Still(pic++ + "-police-bumped"); yield return Play(1, () => copClock = 99); }
                     after(Save.wanted > 0 ? n : 99); Note("INFO  " + speed + " m/s: " + ramsCounted + " hits counted, wanted " + Save.wanted); if (Save.wanted > 0) { yield return Play(3); yield return Still(pic++ + "-they-come-after-you"); } if (cop != null) Destroy(cop.gameObject); free = false; Save.wanted = 0; ClearCruisers();
                 }
                 int soft = 0, mid = 0, hard = 0; yield return Ram(4.5f, 9, n => soft = n); yield return Ram(10, 6, n => mid = n); yield return Ram(19, 4, n => hard = n);
                 Check("bumping a police car gets you chased in the end", soft >= 3 && soft <= 8, soft + " taps"); Check("harder hits get there sooner", hard < mid && mid < soft, hard + " hard, " + mid + " medium, " + soft + " soft"); Check("one real ram is enough", hard == 1, hard.ToString()); if (InCar) ExitCar(); MyCar.gameObject.SetActive(false);
 
                 // ---------- Los Angeles ----------
-                yield return West_(); promenades ??= WestWalks(); var near0 = West.W(-1189.5f, 0, 2120); int walk = 0; float s0 = 0, best = 1e9f; for (int i = 0; i < promenades.Count; i++) { var w = promenades[i]; for (float s = 20; s < w.L[w.L.Count - 1] - 20; s += 6) { float d = Flat(PasserAt(w, s, out _) - near0).sqrMagnitude; if (d < best) { best = d; walk = i; s0 = s; } } }
+                var near0 = West.W(-1189.5f, 0, 2120); GoWest(near0); promenades ??= WestWalks(); int walk = 0; float s0 = 0, best = 1e9f; for (int i = 0; i < promenades.Count; i++) { var w = promenades[i]; for (float s = 20; s < w.L[w.L.Count - 1] - 20; s += 6) { float d = Flat(PasserAt(w, s, out _) - near0).sqrMagnitude; if (d < best) { best = d; walk = i; s0 = s; } } }
                 var la = PasserAt(promenades[walk], s0, out var along); la.y = Abroad.Level(la.x, la.z, 400); yield return Settle(la, Quaternion.LookRotation(along).eulerAngles.y); float t0 = Time.time; while (passers.Count < WestCrowd && Time.time - t0 < 30) yield return Play(0.5f);
                 ran = knocked = 0; ranDown = ranDead = 0; used2.Clear();
                 for (int i = 0; i < 12; i++) { var p = passers.Find(q => q.Look != null && !q.Look.Limp && !q.Look.Floored && q.Rest <= 0 && q.Look.isActiveAndEnabled && !used2.Contains(q.Look) && Flat(q.Look.transform.position - la).magnitude < 70); if (p == null) { yield return Play(3); continue; } used2.Add(p.Look); ran++; yield return Drive(p.Look, i % 2 == 0 ? 7 : 17, ok => { if (ok) knocked++; }, i < 2); }
