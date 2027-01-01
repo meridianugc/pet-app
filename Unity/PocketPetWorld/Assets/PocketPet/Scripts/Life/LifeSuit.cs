@@ -218,6 +218,13 @@ namespace PocketPet
             bool hx = SuitSolid(new Vector3(to.x, was.y, was.z), ground, deck), hy = SuitSolid(new Vector3(was.x, to.y, was.z), ground, deck), hz = SuitSolid(new Vector3(was.x, was.y, to.z), ground, deck);
             // Down on top of something: that's a landing, once the picture of it is in.
             if (hy && !hx && !hz && f.Vel.y < 0) { f.Pos = new Vector3(to.x, was.y, to.z); if (f.Now == SuitFlight.Way.Cruise) { if (f.Vel.y < -10) f.Brake(f.Vel * 0.15f); else SuitKnock(f.Hit(f.Pos, Vector3.up), f.Pos); } else f.Vel.y = Mathf.Max(f.Vel.y, -3); return; }
+            // Up against a cornice or the underside of a bridge: going up slides you out from beneath it, if there's open air close by.
+            if (hy && f.Vel.y > 0 && suitUpNow && !InMine && f.Now == SuitFlight.Way.Hover && !f.Locked)
+                for (float r = 1; r < 4.1f; r++) for (int k = 0; k < 8; k++)
+                {
+                    var d = Quaternion.Euler(0, k * 45, 0) * Vector3.forward; if (SuitSolid(was + d * r, ground, deck) || SuitSolid(was + d * r + Vector3.up * 2.2f, ground, deck) || SuitSolid(was + d * r * 0.5f, ground, deck)) continue;
+                    f.Pos = was + d * 0.1f; if (SuitSolid(f.Pos, ground, deck)) f.Pos = was; f.Vel = new Vector3(d.x * 3, 1, d.z * 3); return;
+                }
             var n = new Vector3(hx ? -Mathf.Sign(to.x - was.x) : 0, hy ? -Mathf.Sign(to.y - was.y) : 0, hz ? -Mathf.Sign(to.z - was.z) : 0); if (n == Vector3.zero) n = -f.Vel; n.Normalize();
             var back = new Vector3(hx || !hz && !hy ? was.x : to.x, hy ? was.y : to.y, hz || !hx && !hy ? was.z : to.z); if (SuitSolid(back, ground, deck)) back = was;
             SuitKnock(f.Hit(back, n), back + Vector3.up * 1.3f - n * 0.6f);

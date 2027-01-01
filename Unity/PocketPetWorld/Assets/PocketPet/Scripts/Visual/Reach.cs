@@ -36,6 +36,8 @@ namespace PocketPet
         public static float Zoom { get; private set; } = 1;
         /// Below deck you look out through a window or a doorway: small things ashore stop showing sooner (1 = as usual).
         public static float Cabin = 1;
+        /// High over the town in the suit the whole map is in the picture: thin trim and things under 11 m far below stop showing a little sooner (1 = as usual).
+        public static float High = 1; static float highShown = 1;
         /// From how far something on this layer is drawn right now.
         public static float Seen(int layer) => near[layer] > 0 ? near[layer] : float.MaxValue;
 
@@ -80,10 +82,10 @@ namespace PocketPet
         public static void Apply(Camera cam, int tier)
         {
             float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f) * Cabin;
-            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && fineShown == FineAlways && rockShown == Rock) return;
+            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && fineShown == FineAlways && rockShown == Rock && Mathf.Abs(High - highShown) < 0.02f) return; highShown = High;
             Zoom = Mathf.Max(k, 1);
-            for (int i = 0; i < SeenFrom.Length; i++) near[First + i] = SeenFrom[i] * k;
-            fineShown = FineAlways; near[Fine] = FineAlways ? 9000 : FineSeen * k;
+            for (int i = 0; i < SeenFrom.Length; i++) near[First + i] = SeenFrom[i] * k * (i > 1 ? High : 1);
+            fineShown = FineAlways; near[Fine] = FineAlways ? 9000 : FineSeen * k * High;
             rockShown = Rock; if (Rock <= 0) { cam.layerCullDistances = near; return; }
             for (int i = 0; i < 32; i++) behind[i] = near[i] > 0 ? Mathf.Min(near[i], Rock) : Rock; cam.layerCullDistances = behind;
         }
