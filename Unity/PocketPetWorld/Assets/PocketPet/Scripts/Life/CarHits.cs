@@ -11,6 +11,10 @@ namespace PocketPet
         public event System.Action<float> Bumped;
         /// What the last Bumped was against: another car, or something that stands still (null).
         public Car BumpedInto { get; private set; }
+        /// Something light went under or over it.
+        public void Slow(float k) => Speed *= k;
+        /// How fast your own driving went into it: nothing when they ran into you.
+        public float HitMine { get; private set; }
 
         Vector3 recoil;            // the little roll back after a crash, fading out
         Vector2 jolt, joltV;       // the body rocking on its springs: x nose down, y roll
@@ -209,6 +213,7 @@ namespace PocketPet
             var vel = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Speed;
             float into = -Vector3.Dot(vel - theirs, n);
             if (into <= 0) return 0;
+            HitMine = Mathf.Clamp(-Vector3.Dot(vel, n), 0, into);
             float before = Mathf.Abs(Speed);
             bool fresh = touching <= 0;
             touching = 0.2f; touchWall = n;
