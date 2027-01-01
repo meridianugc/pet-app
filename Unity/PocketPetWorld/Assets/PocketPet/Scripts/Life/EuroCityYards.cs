@@ -16,8 +16,8 @@ namespace PocketPet
         protected virtual void Hushed() { }
         /// Where the city's big squares and lawns are: calls of Square and Green.
         protected virtual void Squares() { }
-        /// The squares of the older cities. Off until their walls and games have been tested with them.
-        public static bool AutoYards;
+        /// The squares of the older cities, and the boats tied up at their quays.
+        public static bool AutoYards = true;
         /// The big open floors this city has laid, put together from their pieces: paving and lawns at least 22 meters each way.
         void FindSquares()
         {
@@ -78,6 +78,8 @@ namespace PocketPet
             }
             Debug.Log($"cargo ship {from.x:0},{from.z:0}: tied up at {best.at.x:0.0},{best.at.z:0.0} yaw {best.yaw:0} quay {best.quay - level:0.0}{(yard ? ", with a yard" : "")}"); return true;
         }
+        /// How many benches, trees, lamps and bicycles stand in the way from a to b (local).
+        int Among(Vector3 a, Vector3 b) { var o = L.W(0, 0, 0); int n = 0; if (L.Standing == null) return 0; var d = b - a; d.y = 0; float len = d.magnitude; d /= len; foreach (var s in L.Standing) { var q = new Vector3(s.x - o.x - a.x, 0, s.z - o.z - a.z); float t = Mathf.Clamp(Vector3.Dot(q, d), 0, len); if ((q - d * t).sqrMagnitude < 1.7f * 1.7f) n++; } return n; }
         bool Berth(float x, float level, float z, float yaw, string hull, int n, int kind = 0, string trim = null, int seed = 0)
         {
             var o = L.W(0, 0, 0); bool Wet(Vector3 p) => L.OnWater(new Vector2(o.x + p.x, o.z + p.z)); bool Shut(Vector3 p) => L.Hit(new Vector2(o.x + p.x, o.z + p.z));
@@ -89,7 +91,7 @@ namespace PocketPet
                 for (float a = d; ok && a < d + 2.9f; a += 0.15f) foreach (float s in new[] { -0.75f, 0, 0.75f }) { var p = A(e * a, gate + s); if (a > d + 0.15f && Wet(p) || Mathf.Abs(Height(p.x, p.z) - quay) > 0.12f && a > d + 0.3f) { ok = false; break; } if (Shut(p)) { if (a < d + 0.75f) over = true; else ok = false; } } if (!ok) { blocked++; continue; }
                 float gap = home ? Town.HomeGap(quay - level, over) : (fish ? Town.SmackGap(quay - level, over) : Town.TourGap(quay - level, over)), off = d - gap; for (float b = -half; ok && b <= half; b += 1) for (float a = -beam; a <= beam + 0.05f; a += beam / 4) { var p = A(e * off + a, b); if (!Wet(p) || Shut(p)) { ok = false; break; } } if (!ok) continue;
                 for (float a = off + 2.3f; ok && a < d - 0.2f; a += 0.3f) if (Shut(A(e * a, gate))) ok = false; if (!ok) continue; var foot = A(e * (d + (over ? 1.95f : 0.6f)), gate); bool road = NearWay(foot.x, foot.z, 0.2f); if (road && NearWay(foot.x, foot.z, -1.6f)) { busy++; continue; }
-                foreach (var t in berthed) if ((t - A(e * off, 0)).magnitude < (home ? 18.6f : fish ? 20 : 25)) ok = false; for (float b = -half; b <= half; b += 3) if (Docked(A(e * off, b), 5)) ok = false; if (!ok) continue; float cost = Mathf.Abs(off) * 0.5f + Mathf.Abs(j) * 1.2f + (over ? 2 : 0) + (turn > 0 ? 0.5f : 0) + (road ? 6 : 0); if (cost < best.cost) best = (cost, A(e * off, 0), yaw + turn, e, gap, quay, over);
+                foreach (var t in berthed) { var apart = Quaternion.Inverse(q) * (t - A(e * off, 0)); if (home ? Mathf.Abs(apart.x) < 9 && Mathf.Abs(apart.z) < 18.6f /* across the canal there may lie another */ : apart.magnitude < (fish ? 20 : 25)) ok = false; } for (float b = -half; b <= half; b += 3) if (Docked(A(e * off, b), 5)) ok = false; if (!ok) continue; float cost = Mathf.Abs(off) * 0.5f + Mathf.Abs(j) * 1.2f + (over ? 2 : 0) + (turn > 0 ? 0.5f : 0) + (road ? 6 : 0) + Among(A(e * d, gate), A(e * (d + 4), gate)) * (home ? 3 : 8); if (cost < best.cost) best = (cost, A(e * off, 0), yaw + turn, e, gap, quay, over);
             }
             if (best.e == 0) { Debug.Log($"{what} {x:0},{z:0}: no quay, out on the water (too far {far}, wrong height {height}, blocked {blocked}, tight {tight}, road {busy})"); return false; }
             berthed.Add(best.at); var w = L.W(best.at.x, level, best.at.z); if (home) { float face = best.yaw; var plain = PlainBoat(w, (k, p) => HouseboatDraw(k, p, face, hull, trim, seed)); Town.MoorHome(L.Tile(w), Id + "-home" + n, w, best.yaw, hull, trim, seed, best.e, best.gap, best.quay + o.y, best.over, plain); } else if (fish) Town.MoorSmack(L.Tile(w), Id + "-smack" + n, w, best.yaw, hull, trim, n * 7 + Mathf.Abs(Mathf.RoundToInt(x)), best.e, best.gap, best.quay + o.y, best.over); else Town.MoorTour(L.Tile(w), Id + "-tour" + n, w, best.yaw, hull, n + Mathf.Abs(Mathf.RoundToInt(x)), best.e, best.gap, best.quay + o.y, best.over);
