@@ -44,19 +44,24 @@ def flares(c, out=.06, w=.09, m="Trim", square=.0, a0=-6, a1=186, bolts=False):
     ar = c.s["wheels"].get("arch", c.WR + .055)
     for wx in c.wx:
         for side in (1, -1):
-            R = []; n = 24 if not L.LITE else 12
+            n = 32 if not L.LITE else 12
             low = math.degrees(math.asin(max(-.12, min(.7, (c.bot(wx) + .03 - c.WR - .01) / (ar + w)))))      # stop where the body ends
-            b0, b1 = max(a0, low), min(a1, 180 - low)
+            b0, b1 = max(a0, low), min(a1, 180 - low); e = 2 + square * 1.3
+            def y(x, z):
+                h = c.surf.hit('S', x, max(z, c.bot(x) + .05), side)[0]
+                return abs(h[0].y) if h else c.width(wx)
+            rows = []
             for i in range(n + 1):
                 a = math.radians(b0 + (b1 - b0) * i / n); ca, sa = math.cos(a), math.sin(a)
-                k = 1 + square * .16 * abs(math.sin(2 * a)) ** 1.5
-                def at(r): return wx + ca * r * k, c.WR + .01 + sa * r * k
-                xi, zi = at(ar - .004); xo, zo = at(ar + w)
-                def y(x, z):
-                    h = c.surf.hit('S', x, max(z, c.bot(x) + .05), side)[0]
-                    return abs(h[0].y) if h else c.width(wx)
-                yi = max(y(*at(ar + w * .4)), c.width(wx) - .03); yo = y(xo, zo)
-                R.append([(xi, side * (yi - .05), zi), (xi, side * (yi + out), zi), (at(ar + .02)[0], side * (yi + out + .006), at(ar + .02)[1]), (at(ar + w * .8)[0], side * (yo + out * .55), at(ar + w * .8)[1]), (xo, side * (yo - .01), zo)])
+                k = (abs(ca) ** e + abs(sa) ** e) ** (-1 / e)       # from round to a flat top with square shoulders, without a dip
+                def at(r, u): k2 = 1 + (k - 1) * u; return wx + ca * r * k2, c.WR + .01 + sa * r * k2
+                P = [at(ar - .004, .35), at(ar + .02, .5), at(ar + w * .8, 1), at(ar + w, 1)]
+                rows.append((P, max(y(*at(ar + w * .4, 1)), c.width(wx) - .03), y(*P[3])))
+            def even(v):       # the body under it ripples by a few millimetres; the flare doesn't
+                for _ in range(6): v = [v[0]] + [(a + 2 * b + d) / 4 for a, b, d in zip(v, v[1:], v[2:])] + [v[-1]]
+                return v
+            YI = even([r[1] for r in rows]); YO = [max(a, b) if abs(a - b) < .004 else b for a, b in zip(even([r[2] for r in rows]), [r[2] for r in rows])]
+            R = [[(P[0][0], side * (yi - .05), P[0][1]), (P[0][0], side * (yi + out), P[0][1]), (P[1][0], side * (yi + out + .006), P[1][1]), (P[2][0], side * (yo + out * .55), P[2][1]), (P[3][0], side * (yo - .01), P[3][1])] for (P, _, _), yi, yo in zip(rows, YI, YO)]
             o = L.loft("Flare", R, [m], cap=False, closed=False)
             bm = bmesh.new(); bm.from_mesh(o.data)
             if sum(f.normal.y * side for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
@@ -227,11 +232,11 @@ def crease(c, z0, z1, xa, xb, out=.010, m="Paint"):
     for p, q in runs + [(a, xb)]:
         if p - q < .15: continue
         for s in (1, -1):
-            R = []; n = 4 if L.LITE else 12
+            R = []; n = 6 if L.LITE else 28
             for i in range(n + 1):
-                x = p + (q - p) * i / n; k = min(1, i / n * 7, (1 - i / n) * 7)
+                x = p + (q - p) * i / n; k = min(1, i / n * 4, (1 - i / n) * 4); k = k * k * (3 - 2 * k)      # it rises out of the panel, never lies level with it
                 def y(zz): h = c.surf.hit('S', x, zz, s)[0]; return abs(h[0].y) if h else c.width(x)
-                R.append([(x, s * (y(z0) - .004), z0), (x, s * (y(z0 + .02) + out * k), z0 + .02), (x, s * (y(z1 - .05) + out * .7 * k), z1 - .05), (x, s * (y(z1) - .004), z1)])
+                R.append([(x, s * (y(z0) - .004), z0), (x, s * (y(z0 + .02) - .004 + (out + .004) * k), z0 + .02), (x, s * (y(z1 - .05) - .004 + (out * .7 + .004) * k), z1 - .05), (x, s * (y(z1) - .004), z1)])
             o = L.loft("Crease", R, [m], cap=False, closed=False); bm = bmesh.new(); bm.from_mesh(o.data)
             if sum(f.normal.y * s for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
             bm.to_mesh(o.data); bm.free(); L.smooth_sharp(o, 30)
@@ -247,14 +252,16 @@ def T(s, y, z, h, m="Chrome", pl="F", lift=None): return ("text", pl, s, y, z, h
 def TS(s, x, z, h, m="Chrome"): return [("text", "S", s, x, z, h, m, dict(side=1)), ("text", "S", s, x, z, h, m, dict(side=-1))]
 
 
-def grille(w, z0, z1, frame="Chrome", back="Trim", r=.03, rim=.022, bars=0, vbars=0, mesh=0, m="Chrome", bar_h=.03, dy=None, lift=.010, shape=None):
+def grille(w, z0, z1, frame="Chrome", back="Trim", r=.03, rim=.022, bars=0, vbars=0, mesh=0, m=None, bar_h=.03, dy=None, lift=.010, shape=None):
     """An opening w wide each way: a frame, a dark back, and bars across, bars down or mesh."""
     P = shape or rr(-w, w, z0, z1, r); out = []
     zc = (z0 + z1) / 2; h = (z1 - z0) / 2
     if frame: out += [BB(P, frame, "F", lift)]; P = [(y * (1 - rim / w), zc + (z - zc) * (1 - rim / h)) for y, z in P]
     out += [BB(P, back, "F", lift + .008)]
     wi, zi, hi = w - rim - .004, z0 + rim, z1 - z0 - rim * 2
-    if mesh: out += [M(P, m if not (bars or vbars) else "Carbon", mesh, dy=dy, lift=lift + .012)]
+    # Slats stand well clear of the dark back and aren't hair-thin, or they flicker in and out from a few steps away.
+    if mesh: out += [M(P, m if m and not (bars or vbars) else "Slat", max(mesh * 1.5, .048), dy=dy and max(dy * 1.5, .07), lift=lift + .024, w=.017)]
+    m = m or "Chrome"
     for i in range(bars): z = zi + hi * (i + 1) / (bars + 1); out += [("ribbon", "F", [(-wi, z), (wi, z)], bar_h, m, dict(mirror=False, lift=lift + .018))]
     for i in range(vbars): y = -wi + 2 * wi * (i + .5) / vbars; out += [("ribbon", "F", [(y, zi + .004), (y, zi + hi - .004)], bar_h, m, dict(mirror=False, lift=lift + .018))]
     return out
@@ -265,7 +272,7 @@ def lamps(y0, y1, z0, z1, eyes=2, drl="C", r=.02, amber=True, ring="Chrome", len
     P = rr(y0, y1, z0, z1, r); out = [B(P, "HeadBezel", lift=.006)]
     if not dark: out += [B(rr(y0 + .012, y1 - .012, z0 + .012, z1 - .012, r), "HeadHousing", lift=.010)]
     zc = (z0 + z1) / 2
-    for i in range(eyes): y = y0 + (y1 - y0) * (i + .6) / (eyes + .2); out += [("lamp", "F", y, zc, min(lens, (z1 - z0) * .36), "HeadLens", ring, dict(out=.008))]
+    for i in range(eyes): y = y0 + (y1 - y0) * (i + .6) / (eyes + .2); out += [("lamp", "F", y, zc, min(lens, (z1 - z0) * .36), "HeadHousing", ring, dict(out=.008, inner="HeadLens"))]
     e = .012
     if drl == "C": out += [LED([(y0 + .02, z1 - e), (y1 - e, z1 - e), (y1 - e, z0 + e), (y0 + .02, z0 + e)], w)]
     elif drl == "in": out += [LED([(y1 - .02, z1 - e), (y0 + e, z1 - e), (y0 + e, z0 + e), (y1 - .02, z0 + e)], w)]
@@ -344,7 +351,7 @@ class Rig:
         g.D = []; s["details"] = g.D
         if g.tough:
             s["cab"].update(rr=.055, bow=.055, hb=(hb or hw - .075)); s["cab"]["hr"] = s["cab"]["hb"] - tumble * .92
-            g.D += [("under",), ("flares", .012, .050, "Paint", dict(square=.75)), ("hood_dome", x0 - .02, fx - .20, hw * .58), ("crease", belt - .22, belt - .085, ax + .30, rx + .14)] + ([("ribbon", "S", [(g.pb, belt + .02), (g.pb, height - .12)], .075, "Trim", dict(lift=.004))] if doors == 4 else [])
+            g.D += [("under",), ("flares", .012, .050, "Paint", dict(square=.75)), ("hood_dome", x0 - .02, fx - .20, hw * .58), ("crease", belt - .27, belt - .145, ax + .36, rx + .14)] + ([("ribbon", "S", [(g.pb, belt + .02), (g.pb, height - .12)], .075, "Trim", dict(lift=.004))] if doors == 4 else [])
         for k, v in more.items():
             if isinstance(v, dict) and isinstance(s.get(k), dict): s[k].update(v)
             else: s[k] = v

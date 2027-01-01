@@ -14,7 +14,7 @@ from mathutils.bvhtree import BVHTree
 out, files = sys.argv[1], sys.argv[2:]
 HERE = os.path.dirname(os.path.abspath(__file__)); TABLE = os.path.join(HERE, "parked-colors.json")
 colors = json.load(open(TABLE)) if os.path.exists(TABLE) else []
-FIXED = {"Trim": "#141416", "Carbon": "#1C1D21", "Chrome": "#C9CDD3", "Tire": "#19191A", "HeadLens": "#E9EEF5", "HeadHousing": "#A9B0BA", "HeadBezel": "#0B0B0D", "TailLens": "#8E1010",
+FIXED = {"Trim": "#141416", "Carbon": "#1C1D21", "Slat": "#33353A", "Chrome": "#C9CDD3", "Tire": "#19191A", "HeadLens": "#E9EEF5", "HeadHousing": "#A9B0BA", "HeadBezel": "#0B0B0D", "TailLens": "#8E1010",
          "Indicator": "#E58A25", "Disc": "#8A8B8E", "SirenRed": "#B3161A", "SirenBlue": "#1E3FB3", "Titanium": "#8F88B0", "Gauge": "#1C1D21", "Interior": "#141416", "Seat": "#141416", "SeatAccent": "#141416", "Badge": "#D9DCE0"}
 PAINTS = ["#B9BEC4", "#1F2226", "#E9E8E4", "#8E1F24", "#23426B", "#5C6369", "#2F4A3C", "#C9A45C", "#E0702B", "#3B6E8F", "#F2B83A", "#1E2A50", "#E9A71E", "#7FB2B8", "#6E7B5A", "#C8322E"]
 PAINT, GLASS = 158, 159

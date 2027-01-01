@@ -53,6 +53,7 @@ namespace PocketPet
                 case "SirenBlue": return Lit("sirenblue", Shapes.Hex("#0E1A5A"), 0.9f);
                 case "Trim": return Lit("trim", Shapes.Hex("#101012"), 0.35f);
                 case "Carbon": return Lit("carbon", Shapes.Hex("#17181C"), 0.75f, 0.2f);
+                case "Slat": return Lit("slat", Shapes.Hex("#33353A"), 0.4f);
                 case "Glass": return Glass();
                 case "Chrome": return Lit("chrome", Shapes.Hex("#E4E6EA"), 0.92f, 1f);
                 case "Rim": return Lit("rim" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.78f, 0.75f);
