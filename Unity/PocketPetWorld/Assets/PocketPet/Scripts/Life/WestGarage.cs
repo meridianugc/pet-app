@@ -9,7 +9,7 @@ namespace PocketPet
     /// (The garage next door, with the elevator to the vault, is HomeGarage in LifeHomeGarage.cs.)
     public class FrontGarage
     {
-        public class Bay { public Transform Door; public float X0, X1, Top, Open; public Rect Shut; public int Barred = -1; public float Mid => (X0 + X1) / 2; public float Half => (X1 - X0) / 2; }
+        public class Bay { public Transform Door; public GameObject Back; public float X0, X1, Top, Open; public Rect Shut; public int Barred = -1; public float Mid => (X0 + X1) / 2; public float Half => (X1 - X0) / 2; }
 
         public const float Deep = 6.4f, High = 2.24f;
         public WestEstate.House Home; public Transform Root; public Vector3 At; public float X0, X1, Floor; public readonly List<Bay> Bays = new List<Bay>(); public GameObject Room; public Light Lamp;
@@ -39,7 +39,7 @@ namespace PocketPet
                         var b = g.Nearest(c.x); p.y = Mathf.Min(p.y, under); float t = Mathf.Clamp(-c.z / Mathf.Max(p.z - c.z, 0.01f), 0.25f, 1), cross = Mathf.Lerp(c.x, p.x, t);
                         p.x = c.x + (Mathf.Clamp(cross, b.X0 + 0.25f, b.X1 - 0.25f) - c.x) / t;
                     }
-                    else p = new Vector3(Mathf.Clamp(p.x, g.X0 + 0.25f, g.X1 - 0.25f), Mathf.Min(p.y, High - 0.18f), Mathf.Max(p.z, -Deep + 0.25f));
+                    else p = new Vector3(Mathf.Clamp(p.x, g.X0 + 0.25f, g.X1 - 0.25f), Mathf.Min(p.y, High - 0.18f), Mathf.Max(p.z, -Deep + 0.85f));      // in front of the bench and the shelves
                     p.y = Mathf.Max(p.y, g.Floor + 0.4f); return g.Root.TransformPoint(p + g.At);
                 }
                 if (c.z < 0.1f || p.z > c.z && (c.z > 3 || !g.Bays.Exists(b => Mathf.Abs(c.x - b.Mid) < b.Half && b.Open > 0.5f))) continue;
@@ -77,6 +77,8 @@ namespace PocketPet
                 var (a, b, top) = doors[i]; var panel = Deep(h.transform, "Garage" + i); if (panel == null) { Debug.LogError("[PocketPet] No garage door in " + lot.Model); continue; }
                 var pivot = new GameObject("Garage door").transform; pivot.SetParent(h.transform, false); pivot.localPosition = V(0, top, 0); panel.SetParent(pivot, true); foreach (var r in panel.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 var bay = new FrontGarage.Bay { Door = pivot, X0 = Mathf.Min(X(a), X(b)), X1 = Mathf.Max(X(a), X(b)), Top = top, Shut = R(X(a), X(b), at.z - 0.2f, at.z) }; parcel.Firm.Add(bay.Shut); g.Bays.Add(bay);
+                // Its inside: a flat panel, so no daylight comes through between the boards.
+                var k = new Kit(); k.Box(Pt("#D5CFC2", 0.3f), V(w - (a + b) / 2, -top / 2, -0.18f), V(b - a - 0.06f, top - 0.04f, 0.015f), 0, 0.5f, true, true); foreach (float y in new[] { 0.25f, 0.5f, 0.75f }) k.Box(Pt("#A9A395", 0.3f), V(w - (a + b) / 2, -top * y, -0.19f), V(b - a - 0.06f, 0.02f, 0.012f), 0, 0.5f, true, true); bay.Back = k.Build(pivot, "Inside of the door", false, true); bay.Back.SetActive(false);
             }
             // The bench and the shelves along the back wall.
             parcel.Firm.Add(R(X(u0), X(u1), back, back + 0.62f)); parcel.Firm.Add(R(X(u1 - 0.72f), X(u1), back, back + 1.37f)); return g;
@@ -160,7 +162,7 @@ namespace PocketPet
                     moving |= now > 0; int bar = now < 0.8f ? 1 : 0; var west = Abroad.Coast; if (b.Barred == bar || west == null) continue; var parcel = Town.WestParcels.Find(p => p.Root == g.Root); if (parcel == null || !parcel.Filed) continue;
                     b.Barred = bar; west.Bar(parcel.W(b.Shut), parcel.At.y + parcel.Lo, parcel.At.y + parcel.Hi, bar == 1);
                 }
-                bool show = moving || here && g.Inside(l, 1); if (g.Room.activeSelf != show) g.Room.SetActive(show);
+                bool show = moving || here && g.Inside(l, 1); if (g.Room.activeSelf != show) { g.Room.SetActive(show); foreach (var b in g.Bays) if (b.Back != null) b.Back.SetActive(show); }
             }
         }
     }
