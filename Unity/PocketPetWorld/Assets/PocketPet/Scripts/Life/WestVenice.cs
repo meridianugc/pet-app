@@ -157,7 +157,7 @@ namespace PocketPet
             CityBuilding(k, fronts, new Rect(112, 36, 28, 14), 9, 3, 2 | 4 | 8, 0, 611); yield return null; for (int j = 0; j < 4; j++) { CityBuilding(k, fronts, new Rect(112 + j * 16, 78.5f, 16, 14), new[] { 8, 11, 9, 10 }[j], new[] { 4, 2, 3, 2 }[j], 1 | (j == 0 ? 4 : 0) | (j == 3 ? 8 : 0), (j == 0 ? 0 : 4) | (j == 3 ? 0 : 8), 620 + j * 7); yield return null; }
             // The four stand wall to wall: one solid through all of them, so no hair's breadth is left between two.
             Solids.Add(Rect.MinMaxRect(113, 80, 175, 91.5f));
-            for (float x = 114; x < 160; x += 15) { if (x < 140) Palm(V(x, 0, 53.2f), 10); Palm(V(x, 0, 74.8f), 11); GlobeLamp(k, V(x + 7, 0, 74.8f), 4.6f); }
+            for (float x = 114; x < 160; x += 15) { if (x < 140) Palm(V(x, 0, 53.2f), 10); Palm(V(x, 0, 74.8f), 11); CityLamp(k, V(x + 7, 0, 74.8f), 4.6f, true, (int)(x / 15)); }
             var close = CloseFrontsSteps(fronts, k, lit, "Ocean Park"); while (close.MoveNext()) yield return null;
         }
 
@@ -178,7 +178,7 @@ namespace PocketPet
             if (row == 2 && b < 5) { CoastLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, 96, x1 - 2, 114.5f)); yield return null; }
             // Murals on the ends of the old brick buildings, trees, lamps and benches along the streets.
             if (row == 2 && b < 5) { Mural(kit, new Side(Rect.MinMaxRect(x0 - 0.03f, 77.8f, x1 + 0.03f, 91.8f), b % 2 == 0 ? 3 : 2), 4.2f, b % 2); yield return null; }
-            float street = row == 1 ? 52.7f : row == 2 ? 75.3f : row == 3 ? 153.9f : -99; if (street > 0) for (float x = x0 + 5; x < x1 - 2; x += 15) { if (b == 5 && Mathf.Abs(x - West.DellX) < 7) continue; if (!West.AtGas(x, street)) Palm(V(x, 0, street), 12 + (int)x % 4); if (!West.AtGas(x + 7.5f, street)) GlobeLamp(kit, V(x + 7.5f, 0, street), 4.6f); }
+            float street = row == 1 ? 52.7f : row == 2 ? 75.3f : row == 3 ? 153.9f : -99; if (street > 0) for (float x = x0 + 5; x < x1 - 2; x += 15) { if (b == 5 && Mathf.Abs(x - West.DellX) < 7) continue; if (!West.AtGas(x, street)) Palm(V(x, 0, street), 12 + (int)x % 4); if (!West.AtGas(x + 7.5f, street)) CityLamp(kit, V(x + 7.5f, 0, street), 4.6f, true, (int)(x / 15)); }
             if (row == 2 && b < 5) for (float x = x0 + 9; x < x1 - 2; x += 15) StreetTree(V(x, 0, 134.2f), (int)x);
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); if (street > 0) for (float x = x0 + 9; x < x1 - 4; x += 22) { if (b == 5 && Mathf.Abs(x - West.DellX) < 8) continue; if (West.AtGas(x + 2, street, 4)) continue; int f = row == 1 ? -1 : 1; Bench(p, x, street + f * 0.6f, f > 0 ? 0 : 180); Bin(d, V(x + 2, 0, street + f * 0.6f)); Bike(d, V(x + 5, 0.13f, street + f * 0.3f), 90, (int)x % 2 == 0 ? "#E0762B" : "#4FB3BF"); } });
             yield return null; var close = CloseFrontsSteps(fronts, kit, lit, "Venice block"); while (close.MoveNext()) yield return null; LitAfterDark(lit, root, "Beach lights");

@@ -1,0 +1,114 @@
+45 garages, longest step 66.3 ms (Garage 191 step 23), memory 2197 before and 2242 MB after putting up and taking down every one
+205 Marquee Talent garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wtalent: draws 1968, triangles 1978260, 2543 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 205 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wtalent ride Garage to Shop took 9.0 s
+ok    up in biz:wtalent
+ok    room to step out in biz:wtalent at 2.0, 4.5
+ok    wtalent ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+206 Moonwater Spa garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wspa: draws 2935, triangles 2357223, 2455 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 206 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wspa ride Garage to Shop took 8.7 s
+ok    up in biz:wspa
+ok    room to step out in biz:wspa at 2.0, 4.5
+ok    wspa ride Shop to Garage took 12.8 s
+ok    back at the cars
+ok    walked out to the street
+207 Pacific Crest garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wbank: draws 1931, triangles 1634942, 2469 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 207 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wbank ride Garage to Shop took 8.7 s
+ok    up in biz:wbank
+ok    room to step out in biz:wbank at 2.0, 4.5
+ok    wbank ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+208 Boxcar Brewing garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right False, straight on True
+1560-wbrew: draws 2129, triangles 1835981, 2552 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 208 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wbrew ride Garage to Shop took 8.7 s
+ok    up in biz:wbrew
+ok    room to step out in biz:wbrew at 2.0, 4.5
+ok    wbrew ride Shop to Garage took 12.8 s
+ok    back at the cars
+ok    walked out to the street
+209 Desert Star garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-wstore: draws 2999, triangles 2553459, 2548 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 209 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wstore ride Garage to Shop took 9.0 s
+ok    up in biz:wstore
+ok    room to step out in biz:wstore at 2.0, 4.5
+ok    wstore ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+210 Mojave Diner garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-wdiner: draws 2718, triangles 2103503, 2576 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 210 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wdiner ride Garage to Shop took 8.7 s
+ok    up in biz:wdiner
+ok    room to step out in biz:wdiner at 2.0, 4.5
+ok    wdiner ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+211 Lonesome Oak garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-wbbq: draws 2638, triangles 1849453, 2616 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 211 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wbbq ride Garage to Shop took 8.7 s
+ok    up in biz:wbbq
+ok    room to step out in biz:wbbq at 2.0, 4.5
+ok    wbbq ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+212 Saddleback Boots garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wboots: draws 1825, triangles 1714911, 2727 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 212 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wboots ride Garage to Shop took 8.7 s
+ok    up in biz:wboots
+ok    room to step out in biz:wboots at 2.0, 4.5
+ok    wboots ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+ALL OK

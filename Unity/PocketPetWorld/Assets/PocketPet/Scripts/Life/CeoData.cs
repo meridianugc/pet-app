@@ -145,7 +145,7 @@ namespace PocketPet
 
     public static class Ceo
     {
-        public static readonly BizDef[] Defs =
+        public static readonly BizDef[] Defs = WithWest(new[]
         {
             // ---------- The 6 flagships ----------
             new BizDef { Id = "bank", Name = "Maple Trust Bank", Kind = "Bank", Room = "bank", Tier = 0, Price = 650000, Base = 240, Clean = 12000, Upkeep = 1800, PerStaff = 45, StartStaff = 5,
@@ -489,7 +489,8 @@ namespace PocketPet
                 Pitch = "Charter boats out of the Harbor's Bait & Tackle shed. Take groups out to the fishing grounds for yellowtail and seabass, and keep the reviews and the tips coming.",
                 Shift = "Rig the rods", ShiftMove = "Repair",
                 Ups = new[] { ("Second sportfisher", 95000, "+40% trips"), ("Fish finder sonar", 20000, "Bigger catches, +0.3 stars"), ("Sunset party cruises", 30000, "+20% trips") } },
-        };
+        });
+        static BizDef[] WithWest(BizDef[] all) { int n = all.Length; Array.Resize(ref all, n + WestEstate.Defs.Length); WestEstate.Defs.CopyTo(all, n); return all; }
 
         public static BizDef Def(string id) => Array.Find(Defs, d => d.Id == id);
 

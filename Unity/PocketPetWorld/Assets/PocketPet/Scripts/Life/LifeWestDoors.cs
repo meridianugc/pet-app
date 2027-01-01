@@ -18,12 +18,12 @@ namespace PocketPet
         {
             for (int i = 0; i < West.Homes.Count; i++)
             {
-                var h = West.Homes[i]; if (West.InMountains(h.At.x, h.At.z)) continue; var lot = HillLot(h.N); if (!WestDoorX.TryGetValue(lot.Model, out float x)) continue; var turn = Quaternion.Euler(0, h.Turn, 0);
+                var h = West.Homes[i]; if (West.InMountains(h.At.x, h.At.z) || WestEstate.ForSale(h.At) != null || WestEstate.CourtAt(h.At) != null) continue; var lot = HillLot(h.N); if (!WestDoorX.TryGetValue(lot.Model, out float x)) continue; var turn = Quaternion.Euler(0, h.Turn, 0);
                 yield return (1000 + i, West.W(h.At + turn * V(lot.Flip ? -x : x, 0, 0)), Quaternion.Euler(0, West.Yaw, 0) * turn * Vector3.forward);
             }
             for (int i = 0; i < WestHomes; i++)
             {
-                float hx = HomeX(i), hz = HomeZ(i) - 17; if (Mathf.Abs(hx + 300) < 12) continue; var lot = ShoreLot(i); if (!WestDoorX.TryGetValue(lot.Model, out float x)) continue; hx += lot.Flip ? -x : x;
+                float hx = HomeX(i), hz = HomeZ(i) - 17; if (Mathf.Abs(hx + 300) < 12 || WestEstate.ForSale(new Vector3(hx, 0, hz)) != null || WestEstate.CourtAt(new Vector3(hx, 0, hz)) != null) continue; var lot = ShoreLot(i); if (!WestDoorX.TryGetValue(lot.Model, out float x)) continue; hx += lot.Flip ? -x : x;
                 yield return (9000 + i, West.W(new Vector3(hx, West.Ground(hx, hz + 1), hz)), Quaternion.Euler(0, West.Yaw, 0) * Vector3.forward);
             }
         }

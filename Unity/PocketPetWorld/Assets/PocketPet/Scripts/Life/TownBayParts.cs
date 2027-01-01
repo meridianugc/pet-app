@@ -295,8 +295,14 @@ namespace PocketPet
         static void BayShrub(Kit k, Vector3 at, float r, int seed)
         { seed = Mathf.Abs(seed);
             string[] g = { "#3E6A34", "#4B7A3C", "#355C2D", "#5A7F45" }; string[] f = { "#D9455F", "#F2C14E", "#E9E4F0", "#B07CD8" };
-            for (int i = 0; i < 4; i++) { float a = i * 1.7f + seed; k.Dome(Pt(g[(i + seed) % 4], 0.1f), at + V(Mathf.Cos(a) * r * 0.45f, 0, Mathf.Sin(a) * r * 0.45f), r * (0.6f + i % 2 * 0.15f), r * (0.9f + i % 3 * 0.15f), 8, 3); }
-            if (seed % 3 == 0) for (int i = 0; i < 6; i++) { float a = i * 1.05f; k.Dome(Pt(f[seed / 3 % 4], 0.15f), at + V(Mathf.Cos(a) * r * 0.7f, r * 0.72f, Mathf.Sin(a) * r * 0.7f), r * 0.13f, r * 0.13f, 5, 2); }
+            for (int i = 0; i < 4; i++) { float a = i * 1.7f + seed; k.Dome(Pt(g[(i + seed) % 4], 0.1f), at + V(Mathf.Cos(a) * r * 0.45f, 0, Mathf.Sin(a) * r * 0.45f), r * (0.56f + i % 2 * 0.13f), r * (0.84f + i % 3 * 0.13f), 9, 3); }
+            // Loose leaves all over it, so its edge is leaves and not a ball.
+            float R(int i) { float v = Mathf.Sin(i * 12.9898f + seed * 7.13f) * 43758.547f; return v - Mathf.Floor(v); } var o = Vector2.zero;
+            for (int i = 0; i < 64; i++)
+            {
+                int d = i % 4; float a = d * 1.7f + seed, turn = R(i) * 6.2832f, up = Mathf.Sqrt(R(i + 100)), w = r * (0.58f + d % 2 * 0.13f), h = r * (0.87f + d % 3 * 0.13f), flat = Mathf.Sqrt(Mathf.Max(0, 1 - up * up)); var c = at + V(Mathf.Cos(a) * r * 0.45f + Mathf.Cos(turn) * w * flat, h * up, Mathf.Sin(a) * r * 0.45f + Mathf.Sin(turn) * w * flat); float size = r * (0.12f + 0.07f * R(i + 200)); var q = Quaternion.Euler(R(i + 300) * 80 - 60, -turn * Mathf.Rad2Deg + 90, R(i + 400) * 360); Vector3 u = q * V(size, 0, 0), v = q * V(0, size * 0.6f, 0); var m = Pt(g[(i / 4 + seed) % 4], 0.1f); k.Quad(m, c - u, c + v, c + u, c - v, o, o, o, o); k.Quad(m, c - v, c + u, c + v, c - u, o, o, o, o);
+            }
+            if (seed % 3 == 0) for (int i = 0; i < 15; i++) { float a = i * 2.4f, h = 0.3f + i * 5 % 9 * 0.07f; k.Dome(Pt(f[seed / 3 % 4], 0.15f), at + V(Mathf.Cos(a) * r * (1.02f - h * 0.55f), r * h, Mathf.Sin(a) * r * (1.02f - h * 0.55f)), r * 0.075f, r * 0.08f, 6, 2); }
         }
 
         /// A parking lot: marked bays with wheel stops, cars in some, planted islands, lamps, an arrow lane.

@@ -85,7 +85,7 @@ namespace PocketPet
 
         static void PlanMountainRoads()
         {
-            const float T = TownY; Vector3 P(float x, float y, float z) => new Vector3(x, T + y, z);
+            ForgetCountry(); const float T = TownY; Vector3 P(float x, float y, float z) => new Vector3(x, T + y, z);
             Road Go(string name, float half, bool main, bool country, float x0, float z0, float x1, float z1) { var r = LaStreet(name, half, country ? 1.4f : 3, half >= 8 ? 4 : 2, main, Mathf.Abs(x0 - x1) < 0.1f, new Vector3(x0, T, z0), new Vector3(x1, T, z1)); r.Country = country; MtRoads.Add(r); return r; }
             Road Up(string name, float half, bool main, params Vector3[] p) { var r = Lay(name, half, 1.4f, 2, main, p); r.City = r.Country = true; r.Rise = 0.024f; MtPass.Add(r); return r; }
             void Join(Road a, Road b) { a.Next = b; b.Prev = a; }
@@ -153,7 +153,7 @@ namespace PocketPet
         public static bool MtOpen(float x, float z, float r)
         {
             if (!Holds(SteamboatBox, x, z, -4 - r) && !Holds(BreckBox, x, z, -4 - r)) return false; if (Mathf.Abs(x - YampaX) < 38 + r && z < 6900 || Mathf.Abs(z - BlueZ) < 38 + r && z > 7000) return false;
-            foreach (var t in new[] { SteamTown, BreckTown }) if (Holds(t, x, z, r)) return false; foreach (var (_, q, _) in MtPlaces) if (Holds(q, x, z, r + 2)) return false; return !OnRun(x, z, -r) && !NearLift(x, z, 5 + r) && RoadAt(x, z, 6 + r) == null;
+            foreach (var t in new[] { SteamTown, BreckTown }) if (Holds(t, x, z, r)) return false; foreach (var (_, q, _) in MtPlaces) if (Holds(q, x, z, r + 2)) return false; return !OnRun(x, z, -r) && !NearLift(x, z, 5 + r) && !AtStop(x, z, r - 2) && RoadAt(x, z, 6 + r) == null;
         }
         /// The lifts: a foot and a top each, straight up the slope. Gondolas carry cabins.
         public static readonly (string name, Vector2 a, Vector2 b, bool cabins)[] Lifts =

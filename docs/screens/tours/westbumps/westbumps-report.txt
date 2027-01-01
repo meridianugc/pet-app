@@ -1,13 +1,13 @@
 PASS  Ocean Ave: 977 m, thrown in the air 0 times, longest 0.00 s, stuck 0
-PASS  Ocean Ave back: 981 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Ocean Ave back: 980 m, thrown in the air 0 times, longest 0.00 s, stuck 0
 PASS  Lincoln Ave: 1033 m, thrown in the air 0 times, longest 0.00 s, stuck 0
-PASS  Lincoln Ave back: 1033 m, thrown in the air 0 times, longest 0.00 s, stuck 0
-PASS  Pine St: 874 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Lincoln Ave back: 1034 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Pine St: 872 m, thrown in the air 0 times, longest 0.00 s, stuck 0
 PASS  Pine St back: 873 m, thrown in the air 0 times, longest 0.00 s, stuck 0
-PASS  Lincoln Ave: 303 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Lincoln Ave: 304 m, thrown in the air 0 times, longest 0.00 s, stuck 0
 PASS  Lincoln Ave back: 303 m, thrown in the air 0 times, longest 0.00 s, stuck 0
-PASS  Ski Hill Rd: 303 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Ski Hill Rd: 304 m, thrown in the air 0 times, longest 0.00 s, stuck 0
 PASS  Ski Hill Rd back: 303 m, thrown in the air 0 times, longest 0.00 s, stuck 0
 PASS  Ski Hill Rd: 108 m, thrown in the air 0 times, longest 0.00 s, stuck 0
-PASS  Ski Hill Rd back: 108 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Ski Hill Rd back: 106 m, thrown in the air 0 times, longest 0.00 s, stuck 0
 no errors

@@ -28,12 +28,30 @@ namespace PocketPet
                 case "cabin": return new Style { Out = Surf.Get("timber", Pick("#8A5E3C", "#7A5233", "#96683F")), Trim = Shapes.Mat(Shapes.Hex("#3E2A1C"), 0.2f), Roof = Surf.Get("snow", "#E9EEF4") ?? Surf.Get("shingle", "#3F4A44"), Base = Surf.Get("ashlar", "#8B867C"), Panel = Surf.Get("boards", "#5B3C26"), Inside = Surf.Get("boards", "#B98A5E"), Top = 1, Sign = "#3E2A1C" };
                 case "italy": return new Style { Out = Surf.Get("stucco", Pick("#E3B77E", "#E9CFA3", "#D9A067", "#E6C08E")), Trim = Surf.Get("concrete", "#E9DDC6"), Roof = Surf.Get("shingle", "#B8664A"), Base = Surf.Get("ashlar", "#B9A88A"), Panel = Surf.Get("boards", "#4A5D3E"), Inside = Surf.Get("stucco", "#F0DDB8"), Top = 2, Sign = "#A2452F" };
                 case "sweden": return new Style { Out = Surf.Get("siding", Pick("#9E3529", "#D8A83E", "#8F3026")), Trim = Shapes.Mat(Shapes.Hex("#F7F5EE"), 0.25f), Roof = k == 5 ? Surf.Get("snow", "#E9EEF4") ?? Surf.Get("shingle", "#33363B") : Surf.Get("shingle", "#33363B"), Base = Surf.Get("ashlar", "#85868A"), Panel = Surf.Get("boards", "#F4F2EA"), Inside = Surf.Get("boards", "#ECEAE2"), Top = 1, Sign = "#2E5E8C" };
+                case "west" when k > 0: return WestStyle(WestEstate.Home(k));
                 case "west": return new Style { Out = Surf.Get("concrete", "#B9B5AC"), Trim = Shapes.Mat(Shapes.Hex("#2A2A2C"), 0.4f), Roof = Surf.Get("concrete", "#8F8B83"), Base = Surf.Get("ashlar", "#9A958A"), Panel = Surf.Get("timber", "#9C623A"), Inside = Surf.Get("plaster", "#EDEAE2"), Top = 0, Sign = "#5E4633" };
                 case "tower": return new Style { Out = Surf.Get("slabs", "#4B5059"), Trim = Surf.Get("brushed", "#C8B89A"), Roof = Surf.Get("concrete", "#3A3F48"), Base = Surf.Get("concrete", "#6E737C"), Panel = Surf.Get("brushed", "#5B6068"), Inside = Surf.Get("concrete", "#8E9298"), Top = 0, Sign = "#1B1E24" };
                 case "cottage": return new Style { Out = Surf.Get("shingle", "#8E9A8C"), Trim = Shapes.Mat(Shapes.Hex("#F5F2E8"), 0.25f), Roof = Surf.Get("shingle", "#4A4640"), Base = Surf.Get("ashlar", "#8D8A82"), Panel = Surf.Get("boards", "#3F5A4A"), Inside = Surf.Get("boards", "#E8E2D4"), Top = 1, Sign = "#3F5A4A" };
                 case "villa": return new Style { Out = Surf.Get("stucco", "#F1EDE4"), Trim = Shapes.Mat(Shapes.Hex("#2A2D33"), 0.4f), Roof = Surf.Get("concrete", "#44484F"), Base = Surf.Get("slabs", "#A39C90"), Panel = Surf.Get("timber", "#9A6B42"), Inside = Surf.Get("plaster", "#EDEAE2"), Top = 0, Sign = "#2A2D33" };
             }
             return new Style { Out = k % 2 == 0 ? Surf.Get("shingle", Pick("#B9B6AC", "#8FA0A6", "#C9C2B2")) : Surf.Get("stucco", "#F2EEE4"), Trim = Shapes.Mat(Shapes.Hex("#FBFAF4"), 0.3f), Roof = k % 2 == 0 ? Surf.Get("shingle", "#5E646A") : Surf.Get("concrete", "#D9D5CA"), Base = Surf.Get("ashlar", "#B3A98F"), Panel = Surf.Get("timber", "#A9794B"), Inside = Surf.Get("boards", "#F0EDE4"), Top = k % 2 == 0 ? 1 : 0, Sign = "#1F8FB2" };
+        }
+
+        /// A garage that goes with the house beside it.
+        static Style WestStyle(WestEstate.House h)
+        {
+            Material M(string hex, float gloss) => Shapes.Mat(Shapes.Hex(hex), gloss);
+            switch (h.Look)
+            {
+                case "spanish": return new Style { Out = Surf.Get("stucco", "#F3ECDD"), Trim = Surf.Get("concrete", "#E4D4B8"), Roof = Surf.Get("rooftile", "#B8633F"), Base = Surf.Get("ashlar", "#C2AE8C"), Panel = Surf.Get("boards", "#5B3A26"), Inside = Surf.Get("stucco", "#F0E4CC"), Top = 2, Sign = "#A2452F" };
+                case "glam": return new Style { Out = Surf.Get("stucco", "#F4F0E6"), Trim = M("#C8B27A", 0.6f), Roof = Surf.Get("slabs", "#D9D2C4"), Base = Surf.Get("ashlar", "#D3CBBB"), Panel = M("#23262A", 0.6f), Inside = Surf.Get("plaster", "#F3EFE6"), Top = 0, Sign = "#1F1F22" };
+                case "beach": return new Style { Out = Surf.Get("siding", "#DCE6E6"), Trim = M("#FBFAF4", 0.3f), Roof = Surf.Get("shingle", "#6A7176"), Base = Surf.Get("ashlar", "#C6BCA4"), Panel = Surf.Get("timber", "#B98A5A"), Inside = Surf.Get("boards", "#F3F1EA"), Top = 1, Sign = "#1F8FB2" };
+                case "cottage": return new Style { Out = Surf.Get("shingle", "#9AA79A"), Trim = M("#F5F2E8", 0.25f), Roof = Surf.Get("shingle", "#4A4640"), Base = Surf.Get("ashlar", "#9A9486"), Panel = Surf.Get("boards", "#40604F"), Inside = Surf.Get("boards", "#ECE6D8"), Top = 1, Sign = "#40604F" };
+                case "desert": return new Style { Out = Surf.Get("stucco", h.K % 2 == 0 ? "#D9B48C" : "#D6C3A2"), Trim = M("#5B4634", 0.3f), Roof = Surf.Get("concrete", "#B79C7C"), Base = Surf.Get("ashlar", "#B08E68"), Panel = Surf.Get("timber", "#A4683C"), Inside = Surf.Get("stucco", "#EBDCC2"), Top = 0, Sign = "#A2542F" };
+                case "ranch": return new Style { Out = Surf.Get("boards", h.K == 10 ? "#F4F2EC" : h.K == 9 ? "#C9B28E" : "#D8D2C2"), Trim = M("#26282B", 0.4f), Roof = Surf.Get("shingle", "#3C4146"), Base = Surf.Get("ashlar", "#C0A98A"), Panel = Surf.Get("timber", "#7A4E30"), Inside = Surf.Get("boards", "#E9E2D2"), Top = 1, Sign = "#7A2E22" };
+                case "lodge": return new Style { Out = Surf.Get("timber", h.K % 2 == 0 ? "#8A5E3C" : "#7A5233"), Trim = M("#3E2A1C", 0.2f), Roof = Surf.Get("snow", "#E9EEF4") ?? Surf.Get("shingle", "#3F4A44"), Base = Surf.Get("ashlar", "#8B867C"), Panel = Surf.Get("boards", "#5B3C26"), Inside = Surf.Get("boards", "#B98A5E"), Top = 1, Sign = "#3E2A1C" };
+            }
+            return new Style { Out = Surf.Get("plaster", "#ECE8DE"), Trim = M("#24272B", 0.5f), Roof = Surf.Get("concrete", "#8F8B83"), Base = Surf.Get("ashlar", "#A9A498"), Panel = Surf.Get("timber", "#A8703F"), Inside = Surf.Get("plaster", "#EDEAE2"), Top = 0, Sign = "#24272B" };
         }
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
@@ -213,7 +231,8 @@ namespace PocketPet
             if (garageSites.TryGetValue(h.Key, out var known)) return known;
             if (!HomeHere(h) || !HomeDoor(h, out var door, out float face)) return null;
             (Vector3, float)? best = null;
-            if (h.Kind == "west") { var w = CliffGarage; best = (new Vector3(w.x, FloorUnder(w.x, w.z, 90, out _), w.z), 90); }
+            if (WestEstate.Home(h.Key) is WestEstate.House wh) best = (wh.Garage + Vector3.up * 0.11f, wh.Face);
+            else if (h.Kind == "west") { var w = CliffGarage; best = (new Vector3(w.x, FloorUnder(w.x, w.z, 90, out _), w.z), 90); }
             else if (GarageSpots.TryGetValue(h.Key, out var by)) best = (new Vector3(by.x, FloorUnder(by.x, by.z, by.yaw, out _), by.z), by.yaw);
             else best = FindGarageSpot(door, face, h.Manor ? 34 : 24) ?? FindGarageSpot(door, face, 48) ?? FindGarageSpot(door, face, 90);
             if (best == null) UnityEngine.Debug.LogWarning("No garage spot at " + h.Key);

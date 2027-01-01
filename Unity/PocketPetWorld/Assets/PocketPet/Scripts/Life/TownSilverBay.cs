@@ -100,7 +100,9 @@ namespace PocketPet
             new BizSite { Id = "threadhem", Name = "Thread & Hem", Color = "#365A6E", Style = "store", Col = -1, Row = -1, Door = new Vector3(95, 0, -68.5f), Stand = new Vector3(95, 0, -67.3f), Face = 180 },
         };
 
-        public static BizSite Site(string id) => System.Array.Find(BaySites, s => s.Id == id);
+        public static BizSite Site(string id) => System.Array.Find(BaySites, s => s.Id == id) ?? System.Array.Find(WestSites, s => s.Id == id);
+        /// The businesses out west: their doors are known before the land is laid (WestEstate.cs), and stand with it.
+        public static BizSite[] WestSites => WestEstate.Sites;
 
         /// Extra sidewalk loops for walkers (Silver Bay's blocks), read by Traffic.
         public readonly List<List<Vector3>> ExtraWalks = new List<List<Vector3>>();
