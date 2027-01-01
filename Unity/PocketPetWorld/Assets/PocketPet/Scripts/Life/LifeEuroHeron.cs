@@ -91,7 +91,7 @@ namespace PocketPet
         /// Who sits where on this train: nobody buys a ticket for a car that's still a wreck.
         List<(int car, int seat)> EuroSeatsOf(int train)
         {
-            euroSeatsNow.Clear(); if (!IsHeron(train)) { euroSeatsNow.AddRange(EuroSeats); return euroSeatsNow; } foreach (var s in HeronSeats) if (HeronStyleOf(s.car) > 0) euroSeatsNow.Add(s); return euroSeatsNow;
+            euroSeatsNow.Clear(); if (MidnightOn && midnightSeats.Count > 0 && train == euroTrain) { euroSeatsNow.AddRange(midnightSeats); return euroSeatsNow; } if (!IsHeron(train)) { euroSeatsNow.AddRange(EuroSeats); return euroSeatsNow; } foreach (var s in HeronSeats) if (HeronStyleOf(s.car) > 0) euroSeatsNow.Add(s); return euroSeatsNow;
         }
         readonly List<(int car, int seat)> euroSeatsNow = new List<(int car, int seat)>();
 

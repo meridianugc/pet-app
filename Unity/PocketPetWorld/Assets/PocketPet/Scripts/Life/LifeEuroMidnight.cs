@@ -11,7 +11,7 @@ namespace PocketPet
         /// Every country with a page in the passport. Yours doesn't need a stamp.
         static List<string> PassportPages { get { var l = NationIds; l.Remove(""); l.Add("norrland"); return l; } }
         int PassportLeft { get { int n = 0; foreach (var p in PassportPages) if (!Save.stamps.Contains(p)) n++; return n; } }
-        bool midnightFull; float midnightLook; internal bool midnightForce; internal float midnightLong = 230;
+        bool midnightFull; float midnightLook; internal bool midnightForce; internal float midnightLong = 230; readonly List<(int car, int seat)> midnightSeats = new List<(int car, int seat)>();
 
         bool MidnightHour => Save.minute >= 23 * 60 || Save.minute < 4 * 60;
         /// The next train you board tonight is that one.
@@ -53,7 +53,8 @@ namespace PocketPet
         void MidnightLeaves()
         {
             var p = euroTrip; midnightRide = p; conductorStep = 0; float now = Save.minute >= 23 * 60 ? Save.minute - 24 * 60 : Save.minute; euroLeft = 6 * 60 + 25 - now; Hud.Say("You know everybody on this train", Hud.Gold, 5);
-            if (!euroFolk.Exists(f => f.Say != null)) { foreach (var f in euroFolk) if (f.A != null) Destroy(f.A.gameObject); euroFolk.Clear(); }      // it's dark in the tunnel: when it's light again they're somebody else
+            { foreach (var f in euroFolk) if (f.A != null) Destroy(f.A.gameObject); euroFolk.Clear(); }      // it's dark in the tunnel: when it's light again they're all in your car, nearest you first
+            midnightSeats.Clear(); if (!IsHeron(euroTrain) && euroCar >= 0) { var seats = Town.TrainPlans[euroCars[euroTrain, euroCar].Kind].Seats; var by = new List<int>(); for (int i = 0; i < seats.Count; i++) if (i != euroSeat && (euroOdd == null || euroOdd.Car != euroCar || euroOdd.Seat != i)) by.Add(i); by.Sort((a, b) => Flat(seats[a].At - euroLocal).sqrMagnitude.CompareTo(Flat(seats[b].At - euroLocal).sqrMagnitude)); for (int i = 0; i < by.Count && midnightSeats.Count < MidnightCast.Length; i++) midnightSeats.Add((euroCar, by[i])); if (midnightSeats.Count < MidnightCast.Length / 2) midnightSeats.Clear(); }
             // Low enough to see from a seat, on both sides of the train.
             for (int i = 0; i < 2; i++) { var sky = new GameObject("Northern lights"); sky.transform.SetParent(p.Way.Road.Root, false); var a = sky.AddComponent<Aurora>(); a.Build(new Vector3(0, -150, EuroCross.MidZ)); sky.transform.rotation = Quaternion.Euler(0, i * 180, 0); a.Strength = 0; if (i == 0) midnightSky = a; else midnightSky2 = a; }
         }
