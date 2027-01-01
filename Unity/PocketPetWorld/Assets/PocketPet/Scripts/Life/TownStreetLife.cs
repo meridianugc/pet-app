@@ -81,6 +81,7 @@ namespace PocketPet
         bool Crowded(Vector3 p, float pad)
         {
             if (ParkingGarage.InKeep(p, pad)) return true;
+            foreach (var c in TownLots) { var l = Quaternion.Inverse(c.Q) * (p - c.O); if (Mathf.Abs(l.x) < CarLot.Door + 2.4f + pad && l.z > -7 && l.z < c.Fore || Mathf.Abs(l.x) < c.Wide / 2 + pad && l.z > -pad && l.z < c.Deep + pad) return true; }      // a dealership and the way in to it
             var q = new Rect(p.x - pad, p.z - pad, pad * 2, pad * 2);
             for (int x = Mathf.FloorToInt(q.xMin / 10); x <= Mathf.FloorToInt(q.xMax / 10); x++)
                 for (int z = Mathf.FloorToInt(q.yMin / 10); z <= Mathf.FloorToInt(q.yMax / 10); z++)

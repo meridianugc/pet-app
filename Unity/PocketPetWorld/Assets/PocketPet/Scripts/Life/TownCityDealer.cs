@@ -84,7 +84,7 @@ namespace PocketPet
             var models = c.Who.Models; int hung = 0; foreach (var (e, v) in CarLotFrames(c))
             {
                 if (models.Length == 0) break; var pic = CarTiles.Get(Car.Lineup[models[hung % models.Length]].Kit); hung++; if (pic == null) continue; float w0 = e * (half - 0.3f), w1 = e * (half - 0.38f); B(black, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 1.5f, 3.9f, v - 1.75f, v + 1.75f); B(neon, Mathf.Min(w0, w1 - e * 0.01f), Mathf.Max(w0, w1 - e * 0.01f), 1.42f, 1.5f, v - 1.75f, v + 1.75f);
-                var spot = c.W(e * (half - 0.4f), 2.7f, v); CarFrame(at(spot), spot, c.Yaw + e * 90, pic, c.Who.Hex);
+                var spot = c.W(e * (half - 0.45f), 2.7f, v); CarFrame(at(spot), spot, c.Yaw + e * 90, pic, c.Who.Hex);
             }
             // ----- The sign at the street, flags on both sides, and strings of bulbs over the cars.
             foreach (int e in new[] { -1, 1 })
@@ -103,7 +103,7 @@ namespace PocketPet
             void Tube(Material m, float u0, float y0, float v0, float u1, float y1, float v1, float r, int sides = 8) => k.Tube(m, c.W(u0, y0, v0), c.W(u1, y1, v1), r, sides);
             float b = D - 0.3f;
             // Slats across the back wall, with a dark board for the name in the middle.
-            for (float u = -half + 0.6f; u < half - 0.5f; u += 0.42f) if (Mathf.Abs(u) > 5.2f) B(wood, u - 0.08f, u + 0.08f, 0.1f, H - 0.1f, b - 0.09f, b); B(black, -5.1f, 5.1f, 1.5f, 4.5f, b - 0.14f, b); B(neon, -5.14f, 5.14f, 4.5f, 4.55f, b - 0.16f, b); B(neon, -5.14f, 5.14f, 1.45f, 1.5f, b - 0.16f, b); foreach (int e in new[] { -1, 1 }) B(neon, e * 5.12f - 0.03f, e * 5.12f + 0.03f, 1.45f, 4.55f, b - 0.16f, b);
+            for (float u = -half + 0.6f; u < half - 0.5f; u += 0.42f) if (Mathf.Abs(u) > 5.2f) B(wood, u - 0.08f, u + 0.08f, 0.1f, H - 0.1f, b - 0.15f, b); B(black, -5.1f, 5.1f, 1.5f, 4.5f, b - 0.14f, b); B(neon, -5.14f, 5.14f, 4.5f, 4.55f, b - 0.16f, b); B(neon, -5.14f, 5.14f, 1.45f, 1.5f, b - 0.16f, b); foreach (int e in new[] { -1, 1 }) B(neon, e * 5.12f - 0.03f, e * 5.12f + 0.03f, 1.45f, 4.55f, b - 0.16f, b);
             // The desk: timber front, marble top, two screens, a key tray and a card stand.
             float du = half - 5.2f, dv = D - 2.6f; B(black, du - 1.9f, du + 1.9f, 0.03f, 0.12f, dv - 0.35f, dv + 0.35f); B(wood, du - 2, du + 2, 0.12f, 1.0f, dv - 0.42f, dv + 0.42f); B(marble, du - 2.1f, du + 2.1f, 1.0f, 1.07f, dv - 0.5f, dv + 0.5f); B(neon, du - 2, du + 2, 0.16f, 0.2f, dv - 0.44f, dv - 0.42f);
             foreach (int e in new[] { -1, 1 }) { B(black, du + e * 1.1f - 0.32f, du + e * 1.1f + 0.32f, 1.2f, 1.6f, dv + 0.08f, dv + 0.11f); B(steel, du + e * 1.1f - 0.03f, du + e * 1.1f + 0.03f, 1.07f, 1.25f, dv + 0.11f, dv + 0.14f); B(black, du + e * 1.1f - 0.12f, du + e * 1.1f + 0.12f, 1.07f, 1.085f, dv + 0.03f, dv + 0.2f); B(Shapes.Glow(Shapes.Hex("#BFD8EE")), du + e * 1.1f - 0.29f, du + e * 1.1f + 0.29f, 1.23f, 1.57f, dv + 0.11f, dv + 0.113f); } B(accent, du - 0.25f, du + 0.25f, 1.07f, 1.1f, dv - 0.3f, dv - 0.05f); for (int i = 0; i < 4; i++) B(i % 2 == 0 ? steel : black, du - 0.18f + i * 0.1f, du - 0.12f + i * 0.1f, 1.1f, 1.115f, dv - 0.26f, dv - 0.12f);

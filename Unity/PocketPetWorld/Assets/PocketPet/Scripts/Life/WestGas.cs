@@ -109,7 +109,7 @@ namespace PocketPet
         {
             int n = 100; foreach (var site in West.GasSites)
             {
-                var g = site; if (g.Deal != null) { float e = g.Walk + 1; var c = new CarLot(g.Deal, g.At(0, -g.Size.y / 2), g.Yaw, g.Size.x, g.Size.y) { Curb = false }; c.O.y = 0.012f; Put("Cars " + g.Name, g.Pad.xMin - e, g.Pad.yMin - e, g.Pad.xMax + e, g.Pad.yMax + e, 440, g.Y, t => t.LoneLotSteps(c, c.Who.Look, g.Walk, 0.036f)); continue; } int seed = n++; float m = g.Walk + 1; var p = Put("Gas " + g.Name, g.Pad.xMin - m, g.Pad.yMin - m, g.Pad.xMax + m, g.Pad.yMax + m, 440, g.Y, t => t.WestGasSteps(g, seed)); if (g.Y < 3) p.Hi = 1e5f;
+                var g = site; if (g.Deal != null) { float e = g.Walk + 1; var c = new CarLot(g.Deal, g.At(0, -g.Size.y / 2), g.Yaw, g.Size.x, g.Size.y) { Curb = false }; c.O.y = 0.012f; LotTwin(Put("Cars " + g.Name, g.Pad.xMin - e, g.Pad.yMin - e, g.Pad.xMax + e, g.Pad.yMax + e, 440, g.Y, t => t.LoneLotSteps(c, c.Who.Look, g.Walk, 0.036f)), g.Name); continue; } int seed = n++; float m = g.Walk + 1; var p = Put("Gas " + g.Name, g.Pad.xMin - m, g.Pad.yMin - m, g.Pad.xMax + m, g.Pad.yMax + m, 440, g.Y, t => t.WestGasSteps(g, seed)); LotTwin(p, g.Name); if (g.Y < 3) p.Hi = 1e5f;
             }
         }
 

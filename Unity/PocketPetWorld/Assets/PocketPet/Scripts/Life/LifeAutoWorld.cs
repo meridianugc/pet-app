@@ -320,6 +320,7 @@ namespace PocketPet
 
         void ShowWorldCar(int index)
         {
+            if (worldUi == null) return;
             index = StageStep(index);
             worldNow = index; worldPaint = null; worldLit = false;
             var spec = Car.Lineup[index];

@@ -156,7 +156,7 @@ namespace PocketPet
             Town.SellPlot = null;
         }
         /// For the makers that hang letters on the land itself.
-        public static Action<Vector3, float, string, string, float, float> Letters(Abroad.Land L) => (at, yaw, text, hex, wide, high) => { var t = L.Tile(at); Jet.Letters(t, t.InverseTransformPoint(at), yaw, text, hex, wide, high); };
+        public static Action<Vector3, float, string, string, float, float> Letters(Abroad.Land L) => (at, yaw, text, hex, wide, high) => { var t = L.Tile(at); at += Quaternion.Euler(0, yaw, 0) * Vector3.forward * 0.06f; Jet.Letters(t, t.InverseTransformPoint(at), yaw, text, hex, wide, high); };      // well off the board: far from the middle of the world it would sink in
     }
 
     public abstract partial class EuroCity

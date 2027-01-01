@@ -109,8 +109,8 @@ namespace PocketPet
         void OpenLotWall()
         {
             if (InCar || lotNow == null) return; var who = lotNow.Who; var root = WorldWall(who.Name, who.Hex, null); Sfx("ui_maximize_003", 0.45f);
-            var m = who.Models; int cols = m.Length > 12 ? 6 : m.Length > 8 ? 5 : 4, rows = (m.Length + cols - 1) / cols; float w = cols == 6 ? 292 : cols == 5 ? 346 : 372, h = rows > 2 ? 262 : 340;
-            for (int i = 0; i < m.Length; i++) { int index = m[i], inRow = Mathf.Min(cols, m.Length - i / cols * cols); var spec = Car.Lineup[index]; WorldTile(root, new Vector2((i % cols - (inRow - 1) / 2f) * w, -40 + ((rows - 1) / 2f - i / cols) * h), new Vector2(w - 16, h - 16), who.Hex, spec.Kit, spec.Name, "$" + spec.Price.ToString("N0"), () => { Hud.CloseModal(); OpenWorldCar(index); }); }
+            var m = who.Models; int cols = m.Length > 12 ? 6 : m.Length > 8 ? 5 : 4, rows = (m.Length + cols - 1) / cols; float w = cols == 6 ? 292 : cols == 5 ? 346 : 372, h = rows > 2 ? 228 : 340, mid = rows > 2 ? -54 : -40;
+            for (int i = 0; i < m.Length; i++) { int index = m[i], inRow = Mathf.Min(cols, m.Length - i / cols * cols); var spec = Car.Lineup[index]; WorldTile(root, new Vector2((i % cols - (inRow - 1) / 2f) * w, mid + ((rows - 1) / 2f - i / cols) * h), new Vector2(w - 16, h - 16), who.Hex, spec.Kit, spec.Name, "$" + spec.Price.ToString("N0"), () => { Hud.CloseModal(); OpenWorldCar(index); }); }
         }
 
         // ---------- Screenshot tour ----------
@@ -126,7 +126,7 @@ namespace PocketPet
             bool west = OnlyShots == "dealerswest", home = OnlyShots == "dealershome"; int stops = west || home ? 1 : Mathf.Min(count, CityDealer.All.Length - first); if (west) number = 3100; if (home) number = 3110;
             for (int n = first; n < first + stops; n++)
             {
-                string id; List<CarLot> lots; if (InCar) ExitCar(); LotClear();
+                string id; List<CarLot> lots; LotClear();
                 if (home) { id = "home"; lots = Town.TownLots; if (lots.Count != CityDealer.Home.Length) Note("GLITCH only " + lots.Count + " at home"); }
                 else if (west) { id = "west"; var coast = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(coast)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = coast; Save.abroad = id; coast.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; lots = West.Lots; foreach (var m in West.GasMissed) Note("GLITCH no room for " + m); }
                 else
@@ -146,7 +146,7 @@ namespace PocketPet
                     int cash = Save.money; StartTestDrive(index); yield return snap(tag + "f-drive", 1.5f); bool drove = testing && InCar; ExitCar(); yield return null; Note("  test drive " + (drove && !testing && Save.money == cash ? "PASS" : "GLITCH") + ", you stand at " + (You.transform.position - c.O));
                     int had = Save.fleet.Count; BuyCarFor(index, Car.Lineup[index].Price, 0, 0); yield return null; bool there = Flat(MyCar.transform.position - c.Exit).magnitude < 3; Note("  bought " + MyCar.Spec.Name + (Save.car == index && there && Save.fleet.Count == had + 1 && Save.money < cash ? " PASS" : " GLITCH") + " at " + (MyCar.transform.position - c.O)); Cam(c.Exit + Vector3.up, c.Yaw + 30, 10, 9); yield return snap(tag + "g-yours", 1);
                     // Off the lot and into the street, by itself.
-                    EnterCar(); yield return null; var start = MyCar.transform.position; Time.captureDeltaTime = 1 / 20f; Dash.ShotSteer = 0; Dash.ShotGas = 1; float most = 0; for (float t = 0; t < 8 && most < 10; t += Time.deltaTime) { yield return null; most = Mathf.Max(most, Flat(MyCar.transform.position - start).magnitude); } Dash.ShotGas = 0; Time.captureDeltaTime = 0; Note("  drove " + most.ToString("0.0") + " m off the lot " + (most >= 10 ? "PASS" : "GLITCH")); ExitCar(); yield return null;
+                    EnterCar(); yield return null; var start = MyCar.transform.position; Time.captureDeltaTime = 1 / 20f; Dash.ShotSteer = 0; Dash.ShotGas = 1; float most = 0; for (float t = 0; t < 8 && most < 10; t += Time.deltaTime) { yield return null; most = Mathf.Max(most, Flat(MyCar.transform.position - start).magnitude); } Dash.ShotGas = 0; Time.captureDeltaTime = 0; Note("  drove " + most.ToString("0.0") + " m off the lot " + (most >= 10 ? "PASS" : "GLITCH")); for (int i = 0; i < 20 && InCar; i++) { MyCar.Stop(); ExitCar(); yield return null; } if (InCar) Note("GLITCH still in the car");
                 }
             }
             Application.logMessageReceived -= hook; Note("done");
