@@ -71,7 +71,7 @@ namespace PocketPet
             {
                 if (Pace.Long) yield return null; float x = c.R.xMin + R() * c.R.width, z = c.R.yMin + R() * c.R.height; if (!West.DzOpen(x, z, 0.7f)) continue; int seed = rng.Next(1000);
                 if (i % 9 == 8) { float s = 0.25f + R() * R() * 1.3f; Boulder(small, V(x, -0.08f, z), s, s * 0.8f, seed, seed % 2 == 0 ? "#A98B6B" : "#B79A78"); if (s > 0.8f) Solids.Add(new Rect(x - s * 0.8f, z - s * 0.8f, s * 1.6f, s * 1.6f)); }
-                else DesertBush(small, V(x, -0.04f, z), 0.45f + R() * 0.75f, seed); if (i % 8 == 7) yield return null;
+                if (i % 8 == 7) yield return null;   // the bushes between them are drawn all at once (WestScrub.cs)
             }
             var steps = k.BuildSteps(root, "Joshua trees", true, true); while (steps.MoveNext()) yield return null; steps = small.BuildSteps(root, "Brush", false, true); while (steps.MoveNext()) yield return null;
         }
