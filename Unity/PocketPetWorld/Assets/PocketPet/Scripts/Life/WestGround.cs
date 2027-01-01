@@ -54,13 +54,22 @@ namespace PocketPet
                         if (Pace.Long) yield return null; int I = Mathf.Clamp(i, 0, w - 2), J = Mathf.Clamp(j, 0, h - 2); Vector3 a = p[I, J], b = p[I, J + 1], c = p[I + 1, J + 1], d = p[I + 1, J], mid = (a + b + c + d) / 4;
                         if (i != I) mid += (d - a) * (i - I); if (j != J) mid += (b - a) * (j - J); on[i + 1, j + 1] = pick(I, J, mid, Vector3.Cross(c - a, d - b).normalized);
                     }
+                // Level ground with nothing else laid over it: a row of such squares is one long piece, which looks the same.
+                bool Flat(int k) => n[k].y > 0.99999f;
+                bool Even(int i, int j)
+                {
+                    int a = at + i * h + j, b = a + 1, c = a + h + 1, d = a + h; float y = v[a].y; if (!Flat(a) || !Flat(b) || !Flat(c) || !Flat(d) || Mathf.Abs(v[b].y - y) > 0.0005f || Mathf.Abs(v[c].y - y) > 0.0005f || Mathf.Abs(v[d].y - y) > 0.0005f || Mathf.Abs(v[a].x - v[b].x) > 0.0005f || Mathf.Abs(v[c].x - v[d].x) > 0.0005f) return false;
+                    var mine = on[i + 1, j + 1]; if (Over(mine, out _) == null) return true; for (int x = i; x <= i + 2; x++) for (int z = j; z <= j + 2; z++) { var o = on[x, z]; if (o != null && o != mine && Over(o, out _) != null) return false; } return true;
+                }
+                void Long(Material m, List<int> t, int a, int b, int step) { int c = b + step, d = a + step; t.Add(a); t.Add(b); t.Add(c); t.Add(a); t.Add(c); t.Add(d); if (Twin) Afar(m, a, b, c, d, false); }
                 var under = Shade(p, on, w, h); while (under.MoveNext()) yield return null;
                 for (int i = 0; i + 1 < w; i++)
                     for (int j = 0; j + 1 < h; j++)
                     {
                         if (Pace.Long) yield return null; Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; var m = on[i + 1, j + 1]; if (m == null) continue;
                         if (!parts.TryGetValue(m, out var t)) parts[m] = t = new List<int>();
-                        int k = at + i * h + j; bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
+                        int k = at + i * h + j; if (Even(i, j)) { int r = j + 1; while (r + 1 < h && on[i + 1, r + 1] == m && Even(i, r)) r++; Long(m, t, k, k + r - j, h); j = r - 1; continue; }
+                        bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
                         if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + h); t.Add(k + 1); t.Add(k + h + 1); t.Add(k + h); }
                         else { t.Add(k); t.Add(k + 1); t.Add(k + h + 1); t.Add(k); t.Add(k + h + 1); t.Add(k + h); }
                         Blend(on, i, j, m, at, h, flip); if (Twin) Afar(m, k, h, flip);
@@ -69,11 +78,12 @@ namespace PocketPet
 
             /// Also make the simple copy that stands in when you're far away: every ground in its average color, all in one go instead of a dozen.
             public bool Twin; Material ink; readonly List<Vector3> av = new List<Vector3>(), an = new List<Vector3>(); readonly List<Vector2> au = new List<Vector2>(); readonly List<int> aTri = new List<int>(); readonly Dictionary<(int, Material), int> aAt = new Dictionary<(int, Material), int>();
-            void Afar(Material m, int k, int h, bool flip)
+            void Afar(Material m, int k, int h, bool flip) => Afar(m, k, k + 1, k + h + 1, k + h, flip);
+            void Afar(Material m, int ka, int kb, int kc, int kd, bool flip)
             {
                 if (!Kit.FarInk(m, out var shared, out var dot)) return; ink = ink != null ? ink : shared;
                 int P(int q) { if (aAt.TryGetValue((q, m), out int i)) return i; aAt[(q, m)] = i = av.Count; av.Add(v[q]); an.Add(n[q]); au.Add(dot); return i; }
-                int a = P(k), b = P(k + 1), c = P(k + h + 1), d = P(k + h); if (flip) { aTri.Add(a); aTri.Add(b); aTri.Add(d); aTri.Add(b); aTri.Add(c); aTri.Add(d); } else { aTri.Add(a); aTri.Add(b); aTri.Add(c); aTri.Add(a); aTri.Add(c); aTri.Add(d); }
+                int a = P(ka), b = P(kb), c = P(kc), d = P(kd); if (flip) { aTri.Add(a); aTri.Add(b); aTri.Add(d); aTri.Add(b); aTri.Add(c); aTri.Add(d); } else { aTri.Add(a); aTri.Add(b); aTri.Add(c); aTri.Add(a); aTri.Add(c); aTri.Add(d); }
             }
             public GameObject BuildAfar(Transform parent, string name)
             {
