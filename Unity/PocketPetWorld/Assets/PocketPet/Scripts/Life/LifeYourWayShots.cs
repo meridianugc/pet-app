@@ -61,7 +61,7 @@ namespace PocketPet
                     for (int i = 0; i < 160 && !fired; i++)
                     {
                         var to = spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position; var q = Quaternion.LookRotation(to).eulerAngles; var now = Rig.Cam.transform.eulerAngles; aimYaw += Mathf.DeltaAngle(now.y, q.y); aimPitch += Mathf.DeltaAngle(now.x, q.x); breath = 1; holding = true; Hold(); yield return null;
-                        off = Vector3.Angle(Rig.Cam.transform.forward, spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position) * Mathf.Deg2Rad * d; if (i > 6 && off < 0.02f) { if (!still && spot == 0 && d > 40) { still = true; yield return Still(pic++ + "-prone-on-his-forehead"); } SniperFire(); fired = true; }
+                        off = Vector3.Angle(Rig.Cam.transform.forward, spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position) * Mathf.Deg2Rad * d; if (i > 6 && off < 0.02f) { if (!still && spot == 0 && d > 40) { still = true; yield return Still(pic++ + "-prone-on-his-forehead"); continue; } SniperFire(); fired = true; }
                     }
                     yield return Play(0.6f); bool down = !f.Active; shots++; if (down) hits++; if (spot < 3) { headTried++; if (f.HitPart == BodyParts.Part.Head) head++; }
                     if (!down || !fired) { Note("MISS  prone, " + Arms.Guns[gun].Name + ", " + d + " m, " + spots[spot].name + (calm ? ", unnoticed" : ", noticed") + ": " + (fired ? "stopped by " + (gunStopped == "" ? "nothing" : gunStopped) : "never on target, " + off.ToString("0.00") + " m off")); if (pic < 3446) yield return Still(pic++ + "-missed"); }

@@ -24,7 +24,9 @@ namespace PocketPet
         Kind shown;
         GameObject propL, propR;
 
-        void Awake() { seed = Random.value * 10f; }
+        void Awake() { seed = Random.value * 10f; BonesBack.On(gameObject); }
+        /// Whether the hands are doing something, or still coming down from it.
+        public bool Busy => Now != Kind.None || k > 0.001f || pressT >= 0;
 
         public static Kind Parse(string s)
         {

@@ -40,7 +40,7 @@ namespace PocketPet
         {
             seed = Random.value * 100f;
             actClock = Random.Range(2f, 9f);
-            look = GetComponent<Avatar>();
+            look = GetComponent<Avatar>(); BonesBack.On(gameObject);
         }
 
         void Find()
