@@ -1186,7 +1186,7 @@ namespace PocketPet
             contractPay = Mathf.RoundToInt((10000 + dist * 20) / 500f) * 500;
             contractUntil = Time.time + 240;
             Sfx("ui_confirmation_002", 0.5f);
-            if (trainLane != null) { w.S = trainLaneA ? 0 : w.Len; w.Dir = trainLaneA ? 1 : -1; w.Speed = Mathf.Clamp(w.Len / 80, 0.7f, 1.5f); contractPay = contractPay * 8 / 5; contractUntil = Time.time + 90; ZoneStart(); Toast("Vic: \"Doors are open. That's " + hitName + ", and a few who look the part. Ninety seconds.\""); return; }
+            if (trainLane != null) { w.S = trainLaneA ? 0 : w.Len; w.Dir = trainLaneA ? 1 : -1; w.Body.transform.position = trainLaneA ? lane.a : lane.b; w.Speed = Mathf.Clamp(w.Len / 80, 0.7f, 1.5f); contractPay = contractPay * 8 / 5; contractUntil = Time.time + 90; ZoneStart(); Toast("Vic: \"Doors are open. That's " + hitName + ", and a few who look the part. Ninety seconds.\""); return; }
             ZoneStart();
             Toast("Vic: \"" + hitName + ". Somewhere around " + lane.street + ", I marked the area in red. Photo's on your screen. You've got four minutes.\"");
         }
