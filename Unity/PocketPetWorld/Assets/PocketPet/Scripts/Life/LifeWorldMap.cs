@@ -95,15 +95,19 @@ namespace PocketPet
             d.rectTransform.pivot = Center; d.rectTransform.anchoredPosition = new Vector2(x, -y); d.rectTransform.localRotation = Quaternion.Euler(0, 0, 90 - (InCar && MyCar != null ? MyCar.transform.eulerAngles.y : You.transform.eulerAngles.y));
         }
 
-        void FileRoadLabels(LandMap m)
+        System.Collections.IEnumerator FileRoadLabels(LandMap m, RectTransform names)
         {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             foreach (var w in m.streets)
             {
-                var bg = Ui.Panel("Tag", mapOverlay, w.main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
+                if (clock.ElapsedMilliseconds >= 3) { yield return null; if (names == null) yield break; clock.Restart(); }
+                var bg = Ui.Panel("Tag", names, w.main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
                 var t = Ui.Label("Road", bg.transform, w.name, 14, Shapes.Hex(w.main ? "#5A4300" : "#4A5263"), true); t.horizontalOverflow = HorizontalWrapMode.Overflow; float tw = t.preferredWidth + 14;
                 Ui.Place(bg.rectTransform, Center, Center, Vector2.zero, new Vector2(tw, 22)); Ui.Stretch(t.rectTransform); bg.rectTransform.localRotation = Quaternion.Euler(0, 0, w.tilt);
+                bg.gameObject.SetActive(false);
                 mapRoads.Add((t, bg.rectTransform, new Vector2(w.x, w.z), Mathf.Abs(w.tilt) > 45, w.main, new Vector2(tw, 22)));
             }
+            if (mapPad != null) MapRefresh();
         }
 
         // ---------- What's on it ----------

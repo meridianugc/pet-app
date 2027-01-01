@@ -291,7 +291,7 @@ namespace PocketPet
             var next = j.Next; for (int i = 0; i < jobPics.Count; i++) { var s = j.Stops[i]; var (back, art, tick) = jobPics[i]; back.color = s.Done ? new Color(1, 1, 1, 0.35f) : s == next ? Color.white : new Color(1, 1, 1, 0.65f); On(tick.gameObject, s.Done); }
             Vector3 at = next != null ? next.At + Vector3.up * (j.Kind == 1 || j.Kind == 5 ? 0 : j.Kind == 3 ? 9 : 60) : (j.Kind == 5 ? HatchAt : j.Land.Mid) + Vector3.up * 12; var cam = Rig.Cam; var v = cam.WorldToViewportPoint(at); float w = flyUi.rect.width, h = flyUi.rect.height;
             var p = new Vector2((v.x - 0.5f) * w, (v.y - 0.5f) * h); if (v.z < 0) p = -p * 9; bool off = v.z < 0 || Mathf.Abs(p.x) > w * 0.5f - 60 || p.y > h * 0.5f - 60 || p.y < -h * 0.5f + 60;
-            if (off) { float k = Mathf.Max(Mathf.Abs(p.x) / (w * 0.5f - 70), Mathf.Abs(p.y) / (h * 0.5f - 150), 1); p /= k; }
+            if (off) { float k = PocketPet.Num.Max(Mathf.Abs(p.x) / (w * 0.5f - 70), Mathf.Abs(p.y) / (h * 0.5f - 150), 1); p /= k; }
             // Clear of the row of pictures at the top.
             p.y = Mathf.Min(p.y, h * 0.5f - 210); jobPin.anchoredPosition = new Vector2(p.x + w / 2, p.y + h / 2);
             var pic = ActIcons.Art(next != null ? next.Icon : j.Land.Icon); if (pic != null) { jobPinArt.sprite = pic; jobPinArt.color = Color.white; }

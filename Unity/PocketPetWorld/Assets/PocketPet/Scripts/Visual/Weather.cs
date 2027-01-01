@@ -131,7 +131,7 @@ namespace PocketPet
             }
             if (rumble > 0) { rumble -= dt; if (rumble <= 0) Thunder?.Invoke(rumbleFar); }
 
-            float most = Mathf.Max(Rain, Snow, Hail); int form = Snow > Rain && Snow >= Hail ? 1 : Hail > Rain ? 2 : 0;
+            float most = PocketPet.Num.Max(Rain, Snow, Hail); int form = Snow > Rain && Snow >= Hail ? 1 : Hail > Rain ? 2 : 0;
             bool show = most > 0.01f && open;
             if (go == null) { if (!show) return; Make(); if (go == null) return; go.SetActive(true); }
             if (go.activeSelf != show) go.SetActive(show);

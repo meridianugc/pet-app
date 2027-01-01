@@ -123,10 +123,46 @@ namespace PocketPet
                 }
             }
 
+            /// Leaves the ground open where a ramp goes down to a garage.
+            IEnumerator OpenCuts()
+            {
+                while (blended && tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255));
+                Rect all = default; { float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; foreach (var p in v) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; } if (x1 > x0) all = Rect.MinMaxRect(x0, z0, x1, z1); }
+                foreach (var (hole, y) in Kit.Cuts)
+                {
+                    if (!hole.Overlaps(all)) continue;
+                    foreach (var t in parts.Values)
+                    {
+                        int count = t.Count, kept = 0; var add = new List<int>();
+                        for (int i = 0; i < count; i += 3)
+                        {
+                            Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                            if (a.x > hole.xMax && b.x > hole.xMax && c.x > hole.xMax || a.x < hole.xMin && b.x < hole.xMin && c.x < hole.xMin || a.z > hole.yMax && b.z > hole.yMax && c.z > hole.yMax || a.z < hole.yMin && b.z < hole.yMin && c.z < hole.yMin || Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > y + 1.5f) { t[kept++] = t[i]; t[kept++] = t[i + 1]; t[kept++] = t[i + 2]; continue; }
+                            // What lies past each side of the hole stays; what's left after four sides is the hole.
+                            var rest = new List<int> { t[i], t[i + 1], t[i + 2] };
+                            for (int side = 0; side < 4 && rest.Count > 2; side++)
+                            {
+                                float Past(Vector3 w) => side == 0 ? hole.xMin - w.x : side == 1 ? w.x - hole.xMax : side == 2 ? hole.yMin - w.z : w.z - hole.yMax;
+                                var beyond = new List<int>(); var within = new List<int>();
+                                for (int j = 0; j < rest.Count; j++)
+                                {
+                                    int f = rest[j], g = rest[(j + 1) % rest.Count]; float p = Past(v[f]), q = Past(v[g]); if (p >= 0) beyond.Add(f); if (p <= 0) within.Add(f);
+                                    if (p > 0 && q < 0 || p < 0 && q > 0) { float s = p / (p - q); beyond.Add(v.Count); within.Add(v.Count); v.Add(Vector3.Lerp(v[f], v[g], s)); Between(f, g, s); }
+                                }
+                                for (int j = 1; j + 1 < beyond.Count; j++) { add.Add(beyond[0]); add.Add(beyond[j]); add.Add(beyond[j + 1]); } rest = within;
+                            }
+                        }
+                        t.RemoveRange(kept, count - kept); t.AddRange(add); if (Pace.Long) yield return null;
+                    }
+                }
+                void Between(int f, int g, float s) { n.Add(Vector3.Lerp(n[f], n[g], s).normalized); u.Add(Vector2.Lerp(u[f], u[g], s)); if (blended) tint.Add(Color32.Lerp(tint[f], tint[g], s)); }
+            }
+
             public GameObject Built;
             public GameObject Build(Transform parent, string name, bool shade = false) { var all = BuildSteps(parent, name, shade); while (all.MoveNext()) { } return Built; }
             public IEnumerator BuildSteps(Transform parent, string name, bool shade = false)
             {
+                if (Kit.Cuts != null) { var open = OpenCuts(); while (open.MoveNext()) yield return null; }
                 var mesh = new Mesh { name = Kit.KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                 mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); if (Pace.Long) yield return null; if (blended) { while (tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255)); mesh.SetColors(tint); } mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
                 foreach (var kv in parts) { mesh.SetTriangles(kv.Value, s++); mats.Add(kv.Key); if (Pace.Long) yield return null; }
@@ -189,6 +225,7 @@ namespace PocketPet
             {
                 var made = new GameObject[1]; var one = WestStrip(holder, a, b, step, made); while (one.MoveNext()) yield return null; if (b <= x0 + 1 && a >= West.GroundX0 - 1) westFar["ground" + Mathf.RoundToInt(a)] = made[0]; yield return null;
             }
+            for (float x = ValleyA; x < ValleyB - 1; x += 100) { var one = WestStrip(holder, x, x + 100, 4, new GameObject[1], ValleyD); while (one.MoveNext()) yield return null; yield return null; }
             WestStage = "pass"; { var pass = PassGroundSteps(holder); while (pass.MoveNext()) yield return null; }
             WestStage = "sea";
             var sea = new LandSkin(); var q = new Vector3[53, 21];
@@ -206,10 +243,12 @@ namespace PocketPet
             foreach (var (near, afar, a, b) in westAfar) { if (near == null || afar == null) continue; float d = Mathf.Max(0, Mathf.Max(a - x, x - b)) + up; bool on = near.activeSelf ? d < far : d < far - 30; if (near.activeSelf != on) { near.SetActive(on); afar.SetActive(!on); } }
         }
 
-        /// One strip of the land, from a to b along the coast.
-        IEnumerator WestStrip(Transform holder, float a, float b, float step, GameObject[] made)
+        /// Where Malibu's coarse land gives way to a finer one, for the Valley in the mountains behind it: along the coast, and metres inland.
+        const float ValleyA = -2900, ValleyB = -2100, ValleyD = 800;
+        /// One strip of the land, from a to b along the coast. fine: only from so many metres inland on.
+        IEnumerator WestStrip(Transform holder, float a, float b, float step, GameObject[] made, float fine = -1)
         {
-            var rows = WestRows(); int h = rows.Length;
+            var rows = WestRows(); if (fine > 0) rows = System.Array.FindAll(rows, q => q >= fine - 0.5f); int h = rows.Length;
             {
                 int w = Mathf.RoundToInt((b - a) / step) + 1; var p = new Vector3[w, h];
                 for (int i = 0; i < w; i++)
@@ -222,12 +261,14 @@ namespace PocketPet
                         float z = rows[j] < 3000 ? c + rows[j] : rows[j] + c * Mathf.Clamp01((West.TxFrom - rows[j]) / (West.TxFrom - 3000)), y = j == h - 1 ? West.NetX0 < x && x < West.NetX1 ? West.East(x, West.TxFrom) - 6 : West.East(x, West.TxFrom) - 0.06f : West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
                         if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
+                        // Its first row lies on the edge of the coarse land, straight from point to point.
+                        if (fine > 0 && j == 0) { float x0 = a + Mathf.Floor((x - a) / 25 + 0.001f) * 25, u = (x - x0) / 25; y = Mathf.Lerp(West.Ground(x0, West.C(x0) + rows[0]), West.Ground(x0 + 25, West.C(x0 + 25) + rows[0]), u); z = Mathf.Lerp(West.C(x0), West.C(x0 + 25), u) + rows[0]; }
                         p[i, j] = V(x, y, z);
                     }
                     if (i % 3 == 2) yield return null;
                 }
-                var skin = new LandSkin { Twin = step < 5 && a >= -2101 };
-                var lay = skin.AddSteps(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassSide(c.x, c.z) < 70 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n)); while (lay.MoveNext()) yield return null;
+                var skin = new LandSkin { Twin = step < 5 && (a >= -2101 || fine > 0) };
+                var lay = skin.AddSteps(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassCut(c.x, c.z) ? null : fine < 0 && c.x > ValleyA && c.x < ValleyB && rows[j] >= ValleyD - 1 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n)); while (lay.MoveNext()) yield return null;
                 lay = skin.BuildSteps(holder, "Coast " + a, true); while (lay.MoveNext()) yield return null; made[0] = skin.Built; if (skin.Twin) { yield return null; var afar = skin.BuildAfar(holder, "Coast afar " + a); if (afar != null) westAfar.Add((made[0], afar, a, b)); }
             }
         }

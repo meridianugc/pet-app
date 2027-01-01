@@ -194,7 +194,7 @@ namespace PocketPet
             m.CloudLit = Color.Lerp(m.CloudLit, m.CloudShade * 0.92f, gloom * 0.75f); m.CloudShade = Color.Lerp(m.CloudShade, m.CloudShade * 0.72f, gloom);
             var haze = Color.Lerp(m.Horizon, m.CloudShade, Mathf.Max(grey * 0.4f, gloom * 0.85f));
             // Fog and thick snow are as bright as the day behind them, and take the whole sky with them.
-            float veil = Mathf.Max(Weather.Mist, Weather.Whiteout, Weather.Snow * 0.45f);
+            float veil = PocketPet.Num.Max(Weather.Mist, Weather.Whiteout, Weather.Snow * 0.45f);
             haze = Color.Lerp(haze, Color.Lerp(C("#20252F"), C("#C4CBD3"), day), veil * 0.85f);
             RenderSettings.fogColor = haze; Haze = haze; Day = day;
             if (mat == null) return;

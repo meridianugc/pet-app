@@ -17,7 +17,7 @@ PASS  the phone rings  ()
 PASS  back at the checkpoint  (hp 100, 0 m off)
       picked 2
 PASS  you can stand at the prize  ((5732.3, 0.0, -9542.0))
-      part 1 done in 15 s
+      part 1 done in 16 s
       picked 1
 PASS  The Guest List can be played through  (medals 10, 1 sent back, 43 s, 13 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)

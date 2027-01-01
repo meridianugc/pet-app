@@ -47,7 +47,7 @@ namespace PocketPet
             Snoop = () => BreakInside, Around = () => BreakInside || ShopIn == null && OffWalls(You.transform.position) < 60, Spot = BreakShot, CanSee = BreakSees, Model = BreakModel,
         };
 
-        static float OffWalls(Vector3 p) { var w = Town.PrisonWalls; return new Vector2(Mathf.Max(w.xMin - p.x, 0, p.x - w.xMax), Mathf.Max(w.yMin - p.z, 0, p.z - w.yMax)).magnitude; }
+        static float OffWalls(Vector3 p) { var w = Town.PrisonWalls; return new Vector2(PocketPet.Num.Max(w.xMin - p.x, 0, p.x - w.xMax), PocketPet.Num.Max(w.yMin - p.z, 0, p.z - w.yMax)).magnitude; }
         (Vector3 at, float reach) BreakShot(int n) => n == 0 ? (BreakWall + Vector3.up * 3, 42) : n == 1 ? (new Vector3(Town.PrisonWalls.xMin, 11, Town.PrisonWalls.yMin), 70) : n == 2 ? (BreakDrain + Vector3.up * 0.9f, 18) : n == 3 ? (new Vector3(Town.PrisonWalls.xMin, 3.2f, -420), 45) : (breakPal != null ? breakPal.transform.position + Vector3.up * 1.3f : Vector3.zero, 9);
         bool BreakSees(int n, Vector3 eye) { if (n == 4) return BreakInside && breakPal != null; if (ShopIn != null) return false; var w = Town.PrisonWalls; return n == 0 ? eye.z < w.yMin : n == 1 ? eye.x < w.xMin || eye.z < w.yMin : n == 2 ? eye.z > w.yMax : eye.x < w.xMin; }
 

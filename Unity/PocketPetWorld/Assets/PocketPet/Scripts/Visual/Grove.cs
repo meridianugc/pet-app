@@ -44,7 +44,7 @@ namespace PocketPet
                 return l.ToArray();
             }
             if (group != null) foreach (var l in group.GetLODs()) some.Add(new Level { Fills = l.screenRelativeTransitionHeight, Parts = Of(l.renderers) }); else { some.Add(new Level { Fills = 0, Parts = Of(own) }); Thinner(some); }
-            levels = some.ToArray(); if (box == null) { levels = null; return; } mid = box.Value.center; reach = box.Value.extents.magnitude; size = group != null ? group.size * Mathf.Max(Mathf.Abs(group.transform.lossyScale.x), Mathf.Abs(group.transform.lossyScale.y), Mathf.Abs(group.transform.lossyScale.z)) : 0; Show(off);
+            levels = some.ToArray(); if (box == null) { levels = null; return; } mid = box.Value.center; reach = box.Value.extents.magnitude; size = group != null ? group.size * PocketPet.Num.Max(Mathf.Abs(group.transform.lossyScale.x), Mathf.Abs(group.transform.lossyScale.y), Mathf.Abs(group.transform.lossyScale.z)) : 0; Show(off);
         }
 
         // ---------- The same tree from down the street ----------
@@ -93,6 +93,8 @@ namespace PocketPet
                 bool inside = true; for (int i = 0; i < 6 && inside; i++) if (sides[i].GetDistanceToPoint(g.mid) < -g.reach) inside = false; bool near = d < shade + g.reach; if (!inside && !near) continue;
                 int level = 0; if (g.size > 0) { float fills = g.size * lod / (2 * Mathf.Max(d, 0.1f) * half); while (level < g.levels.Length && fills < g.levels[level].Fills) level++; if (level == g.levels.Length) continue; }
                 bool light = g.byMeters && d > 14 * Reach.Zoom; if (g.byMeters) { level = d < Second * Reach.Zoom ? 0 : d < Third * Reach.Zoom ? 1 : 2; if (light && near) Put(g, g.levels[2].Parts, d < 38 ? 5 : 6, true); }
+                // A leafy tree's shadow past a few steps is thrown by its next lighter shape: on the ground it's the same dapple.
+                else if (near && g.size > 0 && d > 18 * Reach.Zoom && level + 1 < g.levels.Length) { light = true; Put(g, g.levels[level + 1].Parts, d < 38 ? 5 : 6, true); }
                 foreach (var p in g.levels[level].Parts)
                 {
                     bool shades = near && p.Shade && !light; if (!inside && !shades) continue; int ring = !shades ? 0 : (d < 14 ? 1 : d < 38 ? 2 : 3) + (inside ? 0 : 3); var key = (p.Mesh, p.Sub, p.Mat, ring);

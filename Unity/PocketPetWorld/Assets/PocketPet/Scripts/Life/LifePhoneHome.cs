@@ -105,7 +105,9 @@ namespace PocketPet
                     int top = h - 1 - y;
                     Color32 c;
                     if (key == "italy") c = x < w / 3 ? green : x < w * 2 / 3 ? white : red;
-                    else if (key == "west") c = BearFlag(x, top, white, red, green);
+                    else if (key == "west" || key == WestEstate.CA) c = BearFlag(x, top, white, red, green);
+                    else if (key == WestEstate.TX) c = LoneStar(x, top, white, red, blue);
+                    else if (key == WestEstate.CO) c = ColoradoFlag(x, top, white, red, blue, gold);
                     else if (key == "sweden") c = x >= 18 && x < 26 || y >= 16 && y < 24 ? gold : sb;
                     else if (top < 22 && x < 27) c = (x % 6 == 3 || x % 6 == 2) && (top % 6 == 3 || top % 6 == 2) ? white : blue;
                     else c = top * 13 / h % 2 == 0 ? red : white;

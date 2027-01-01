@@ -141,7 +141,7 @@ namespace PocketPet
             finally { root = was; h.Look = Town.Fit.Look; Town.Fit.Look = keep; LongestPiece = System.Math.Max(LongestPiece, clock.Elapsed.TotalMilliseconds); }
         }
 
-        float HouseGap(BlockHouse h, Vector3 p) { float x = p.x - O.x, z = p.z - O.z; if (h.Area.width > 0) return Mathf.Sqrt(Mathf.Pow(Mathf.Max(h.Area.xMin - x, x - h.Area.xMax, 0), 2) + Mathf.Pow(Mathf.Max(h.Area.yMin - z, z - h.Area.yMax, 0), 2)); float dx = Mathf.Max(h.F.X0 - x, x - h.F.X1, 0), dz = h.F.S < 0 ? Mathf.Max(h.F.Z - z, 0) : Mathf.Max(z - h.F.Z, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+        float HouseGap(BlockHouse h, Vector3 p) { float x = p.x - O.x, z = p.z - O.z; if (h.Area.width > 0) return Mathf.Sqrt(Mathf.Pow(PocketPet.Num.Max(h.Area.xMin - x, x - h.Area.xMax, 0), 2) + Mathf.Pow(PocketPet.Num.Max(h.Area.yMin - z, z - h.Area.yMax, 0), 2)); float dx = PocketPet.Num.Max(h.F.X0 - x, x - h.F.X1, 0), dz = h.F.S < 0 ? Mathf.Max(h.F.Z - z, 0) : Mathf.Max(z - h.F.Z, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
         public bool InHouse(BlockHouse h, Vector3 p) { float z = p.z - O.z; return HouseGap(h, p) < 0.01f && (h.Area.width > 0 || (h.F.S < 0 ? z > StreetN : z < StreetS)); }
 
         /// The building you're in, or null out on the street.

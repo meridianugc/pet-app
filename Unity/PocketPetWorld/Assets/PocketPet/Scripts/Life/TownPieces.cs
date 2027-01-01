@@ -12,12 +12,14 @@ namespace PocketPet
     {
         public class Parcel
         {
+            public Basement Ramp;                           // the garage it is, if it's one
             public string Name; public Rect Box;            // where it stands in the world
             public float Up = 420, First;                   // how near you have to be, and what goes up earlier (metres it counts as nearer)
             public float Lo = -4, Hi = 1e6f;                // its walls stand between these heights above its zero
             public System.Func<Town, IEnumerator> Make;
             public Vector3 At; public float Yaw;            // where its zero stands
             public readonly List<(string text, Vector3 at, float yaw, string hex, float w, float h)> Signs = new List<(string, Vector3, float, string, float, float)>();
+            public List<(Rect, float)> Cuts;                 // the ramps that go down through it (WestRamps.cs)
             public System.Action<Parcel, bool> Shown;         // called when it's up and when it comes down
 
             public Transform Root, Hold; public IEnumerator Steps; public bool Ready, Filed; public int Made;
@@ -36,7 +38,7 @@ namespace PocketPet
                 var a = W(new Vector3(r.xMin, 0, r.yMin)); var b = W(new Vector3(r.xMax, 0, r.yMax));
                 return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z));
             }
-            public float Far(Vector3 p) { float dx = Mathf.Max(Box.xMin - p.x, p.x - Box.xMax, 0), dz = Mathf.Max(Box.yMin - p.z, p.z - Box.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+            public float Far(Vector3 p) { float dx = PocketPet.Num.Max(Box.xMin - p.x, p.x - Box.xMax, 0), dz = PocketPet.Num.Max(Box.yMin - p.z, p.z - Box.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
         }
 
         Parcel parcel;      // the one being made right now
@@ -46,11 +48,11 @@ namespace PocketPet
         Kept Into(Parcel s)
         {
             var k = new Kept { Root = root, Solids = Solids, Parking = Parking, Roofs = Roofs, Map = Map, Pins = Pins, Parcel = parcel };
-            Kit.Elsewhere = true; root = s.Hold != null ? s.Hold : s.Root; Solids = s.Solids; Parking = s.Parking; Roofs = s.Roofs; Map = s.Map; Pins = s.Pins; parcel = s;
+            Kit.Elsewhere = true; Kit.Cuts = s.Cuts; root = s.Hold != null ? s.Hold : s.Root; Solids = s.Solids; Parking = s.Parking; Roofs = s.Roofs; Map = s.Map; Pins = s.Pins; parcel = s;
             return k;
         }
 
-        void Back(Kept k) { root = k.Root; Solids = k.Solids; Parking = k.Parking; Roofs = k.Roofs; Map = k.Map; Pins = k.Pins; parcel = k.Parcel; Kit.Elsewhere = parcel != null; }
+        void Back(Kept k) { root = k.Root; Solids = k.Solids; Parking = k.Parking; Roofs = k.Roofs; Map = k.Map; Pins = k.Pins; parcel = k.Parcel; Kit.Elsewhere = parcel != null; Kit.Cuts = parcel?.Cuts; }
 
         /// A little more of a parcel. True when it's up.
         public bool ParcelStep(Parcel s)
@@ -58,7 +60,7 @@ namespace PocketPet
             if (s.Ready) return true; Pace.Begin();
             if (s.Root == null)
             {
-                s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false); s.Made = 0;
+                s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false); s.Made = 0; s.Cuts = CutsIn(s);
                 s.Solids.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear(); s.Seats.Clear();
             }
             if (s.Made == 0)

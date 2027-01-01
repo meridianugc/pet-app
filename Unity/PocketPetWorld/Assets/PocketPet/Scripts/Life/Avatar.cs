@@ -7,7 +7,7 @@ namespace PocketPet
 {
     /// A rigged, animated person from the character pack: loads the model, dresses it in
     /// chosen colors and blends its clips (idle, walk, run, sit, pick up, cheer...).
-    public class Avatar : MonoBehaviour
+    public partial class Avatar : MonoBehaviour
     {
         public Transform Body { get; private set; }
         public Transform Hand { get; private set; }
@@ -63,7 +63,7 @@ namespace PocketPet
         public void Rebuild(string model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {
             if (graph.IsValid()) graph.Destroy();
-            slots.Clear(); playables.Clear(); current = "";
+            slots.Clear(); playables.Clear(); goal.Clear(); shown.Clear(); skins = null; act = null; own = null; Wake(); current = "";
             if (NoBody.TryGetValue(model, out var other)) model = other;
             Model = model; Skin = skin; Hair = hair; Top = top; Bottom = bottom; Under = under; Socks = socks; Shoes = shoes;
             if (Body != null) Destroy(Body.gameObject);
@@ -566,24 +566,11 @@ namespace PocketPet
             graph = PlayableGraph.Create("Avatar " + name);
             graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
             var output = AnimationPlayableOutput.Create(graph, "Avatar", animator);
-            mixer = AnimationMixerPlayable.Create(graph, Clips.Length);
+            mixer = AnimationMixerPlayable.Create(graph, 1);
             output.SetSourcePlayable(mixer);
-            for (int i = 0; i < Clips.Length; i++)
-            {
-                AnimationClip found = null;
-                foreach (var c in clips)
-                {
-                    string n = c.name.ToLowerInvariant();
-                    if (n == Clips[i] || n.EndsWith("|" + Clips[i])) { found = c; break; }
-                }
-                if (found == null && i == 0) { graph.Destroy(); return; }
-                var p = AnimationClipPlayable.Create(graph, found ?? clips[0]);
-                p.SetApplyFootIK(false);
-                graph.Connect(p, 0, mixer, i);
-                playables.Add(p);
-                slots[Clips[i]] = i;
-            }
-            mixer.SetInputWeight(0, 1);
+            own = clips;
+            if (Slot("idle") < 0) { graph.Destroy(); return; }
+            mixer.SetInputWeight(0, 1); shown[0] = 1;
             current = "idle";
             head = neck = hipBone = null;
             foreach (var b in model.GetComponentsInChildren<Transform>())
@@ -600,7 +587,7 @@ namespace PocketPet
             graph.Play();
         }
 
-        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+        void OnDestroy() { if (asleep) Sleeping--; if (graph.IsValid()) graph.Destroy(); }
 
         Animator anim;
         /// True while physics owns the bones (a ragdoll after a gunshot): no clips, no head turns.
@@ -622,7 +609,7 @@ namespace PocketPet
         public void SetLimp(bool on)
         {
             if (Limp == on) return;
-            Limp = on;
+            Wake(); Limp = on; act = null;
             if (!on) BonesBack();
             if (anim != null) anim.enabled = !on;
             if (graph.IsValid()) { if (on) graph.Stop(); else graph.Play(); }
@@ -633,7 +620,7 @@ namespace PocketPet
         public void Play(string clip, bool restart = false, bool loop = false)
         {
             if (!graph.IsValid()) return;
-            if (!slots.ContainsKey(clip)) clip = "idle";
+            if (Slot(clip) < 0) clip = "idle";
             if (clip == current && !restart) return;
             current = clip;
             loopOnce = loop;
@@ -653,7 +640,7 @@ namespace PocketPet
         public void SetRate(float rate)
         {
             if (Backward) rate = -rate;
-            if (!graph.IsValid() || !slots.TryGetValue(current, out var i)) return;
+            if (!graph.IsValid() || !slots.TryGetValue(current, out var i) || i < 0) return;
             var p = playables[i];
             if (p.GetSpeed() != 0) p.SetSpeed(rate);
             rateFrame = Time.frameCount;
@@ -667,7 +654,7 @@ namespace PocketPet
         /// Holds a clip on its last frame (for sitting).
         public void Freeze(string clip)
         {
-            if (!graph.IsValid() || !slots.ContainsKey(clip)) return;
+            if (!graph.IsValid() || Slot(clip) < 0) return;
             var p = playables[slots[clip]];
             p.SetTime(p.GetAnimationClip().length - 0.02f);
             p.SetSpeed(0);
@@ -678,6 +665,7 @@ namespace PocketPet
         {
             using var part = FrameParts.In("people");
             if (!graph.IsValid()) return;
+            bool rests = Rest(Time.deltaTime);
             if (slots.TryGetValue(current, out var idx))
             {
                 var p = playables[idx];
@@ -685,13 +673,15 @@ namespace PocketPet
                 if (loopOnce && clip != null && !clip.isLooping && p.GetTime() > clip.length) p.SetTime(0);
                 if (clip != null && p.GetSpeed() < 0 && p.GetTime() < 0.02) p.SetTime(p.GetTime() + clip.length);
             }
-            // An easy walk: some of the standing pose mixed in, for shorter steps and knees that don't lift so high.
-            float ease = current == "walk" && Ease > 0 ? Ease : 0; int rest = ease > 0 && slots.TryGetValue("idle", out var still) ? still : -1;
-            for (int i = 0; i < playables.Count; i++)
+            for (int i = 0; i < goal.Count; i++) goal[i] = 0;
+            bool stance = !rests && Stance(Time.deltaTime);
+            if (!stance)
             {
-                float w = slots.TryGetValue(current, out var c) && c == i ? 1 - ease : i == rest ? ease : 0;
-                mixer.SetInputWeight(i, Mathf.MoveTowards(mixer.GetInputWeight(i), w, Time.deltaTime * Fade));
+                // An easy walk: some of the standing pose mixed in, for shorter steps and knees that don't lift so high.
+                float mild = current == "walk" ? Ease : 0; Put("idle", mild); Put(current, 1 - mild);
             }
+            float ease = !stance && current == "walk" && Ease > 0 ? Ease : 0;
+            if (!rests) Blend(Time.deltaTime, stance);
             // Measure how fast this person really moves, and match the stride to it, so feet
             // never slide or moonwalk (unless the owner already set the rate this frame).
             float dt = Time.deltaTime;
@@ -703,7 +693,7 @@ namespace PocketPet
                 measured = Mathf.Lerp(measured, v, 1 - Mathf.Exp(-dt * 10));
             }
             lastPos = transform.position;
-            if (rateFrame < Time.frameCount - 1 && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
+            if (rateFrame < Time.frameCount - 1 && !stance && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
             {
                 var mp = playables[mi];
                 float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / (1.7f * (1 - ease * 0.85f)), 0.62f, 1.4f);
@@ -734,7 +724,7 @@ namespace PocketPet
         void SettleOnSeat()
         {
             if (figure == null) return;
-            float w = !Limp && graph.IsValid() && slots.TryGetValue("sitdown", out var i) ? mixer.GetInputWeight(i) : 0;
+            float w = !Limp && graph.IsValid() && slots.TryGetValue("sitdown", out var i) && i >= 0 ? mixer.GetInputWeight(i) : 0;
             figure.localPosition = figureAt;
             if (w <= 0 || hipBone == null) return;
             var hips = Body.InverseTransformPoint(hipBone.position);
@@ -746,6 +736,7 @@ namespace PocketPet
         void LateUpdate()
         {
             using var part = FrameParts.In("people late");
+            if (asleep) return;
             SettleOnSeat();
             Face(Time.deltaTime);
             if (head == null || Body == null || Limp) return;

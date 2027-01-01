@@ -1,0 +1,134 @@
+2213 MB held to begin with
+PASS  homes in the list
+PASS  every home has its garage court: 19 courts
+longest court step 4.4 ms (Garage court 12 step 14)
+PASS  walls with nothing to see: 0 of 33
+PASS  walls that stick out past what you see: 0 (6 shapes could only be checked by their size)
+PASS  walls with nothing to see: 0 of 219
+PASS  walls that stick out past what you see: 0 (18 shapes could only be checked by their size)
+PASS  walls with nothing to see: 0 of 46
+PASS  walls that stick out past what you see: 0 (0 shapes could only be checked by their size)
+PASS  walls with nothing to see: 0 of 69
+PASS  walls that stick out past what you see: 0 (18 shapes could only be checked by their size)
+FAIL  walls with nothing to see: 2 of 44
+PASS  walls that stick out past what you see: 0 (0 shapes could only be checked by their size)
+  NOTHING THERE  Garage court 13 at shore -4139,8115, 2.5 by 2.5 m
+  NOTHING THERE  Garage court 12 at shore -5200,5592, 2.5 by 2.5 m
+place-west14-left: draws 1123, triangles 1230738, 2240 MB held
+place-west14-right: draws 1015, triangles 1211768, 2159 MB held
+place-west14-front: draws 1206, triangles 1373053, 2105 MB held
+PASS  west14 nobody lives there
+PASS  west14 not without the money
+PASS  west14 its front door is there
+PASS  west14 you can stand at the door
+PASS  west14 bought: $500
+PASS  west14 garage stands: 0.1 m off
+1-14-b-court: draws 1193, triangles 1241071, 2138 MB held
+1-14-c-garden: draws 1150, triangles 1158054, 2146 MB held
+PASS  west14 way through the court is open
+PASS  west14 rooms: 28 things
+PASS  west14 down is open
+PASS  west14 to the vault
+PASS  west14 back up the stairs
+PASS  west14 to the hideout
+PASS  west14 out at its own door: 1.7 m from it
+PASS  west14 can't walk in on the guests
+place-west15-left: draws 1606, triangles 1049489, 2143 MB held
+place-west15-right: draws 1612, triangles 949772, 2155 MB held
+place-west15-front: draws 1145, triangles 762067, 2167 MB held
+PASS  west15 nobody lives there
+PASS  west15 not without the money
+PASS  west15 its front door is there
+PASS  west15 you can stand at the door
+PASS  west15 bought: $500
+PASS  west15 garage stands: 0.1 m off
+1-15-b-court: draws 1499, triangles 941271, 2238 MB held
+1-15-c-garden: draws 1381, triangles 857932, 2244 MB held
+PASS  west15 way through the court is open
+PASS  west15 rooms: 28 things
+PASS  west15 down is open
+PASS  west15 to the vault
+PASS  west15 back up the stairs
+PASS  west15 to the hideout
+PASS  west15 out at its own door: 1.7 m from it
+PASS  west15 can't walk in on the guests
+place-west16-left: draws 1329, triangles 1474734, 2257 MB held
+place-west16-right: draws 1504, triangles 1513274, 2273 MB held
+place-west16-front: draws 1167, triangles 1356700, 2220 MB held
+PASS  west16 nobody lives there
+PASS  west16 not without the money
+PASS  west16 its front door is there
+PASS  west16 you can stand at the door
+PASS  west16 bought: $500
+PASS  west16 garage stands: 0.1 m off
+1-16-b-court: draws 1806, triangles 1660218, 2303 MB held
+1-16-c-garden: draws 1392, triangles 1404277, 2285 MB held
+PASS  west16 way through the court is open
+PASS  west16 rooms: 28 things
+PASS  west16 down is open
+PASS  west16 to the vault
+PASS  west16 back up the stairs
+PASS  west16 to the hideout
+PASS  west16 out at its own door: 1.7 m from it
+PASS  west16 can't walk in on the guests
+place-west17-left: draws 1323, triangles 1496255, 2280 MB held
+place-west17-right: draws 1484, triangles 1567653, 2304 MB held
+place-west17-front: draws 1400, triangles 1404704, 2305 MB held
+PASS  west17 nobody lives there
+PASS  west17 not without the money
+PASS  west17 its front door is there
+PASS  west17 you can stand at the door
+PASS  west17 bought: $500
+PASS  west17 garage stands: 0.1 m off
+1-17-b-court: draws 1539, triangles 1549832, 2377 MB held
+1-17-c-garden: draws 1373, triangles 1504161, 2369 MB held
+PASS  west17 way through the court is open
+PASS  west17 rooms: 28 things
+PASS  west17 down is open
+PASS  west17 to the vault
+PASS  west17 back up the stairs
+PASS  west17 to the hideout
+PASS  west17 out at its own door: 1.7 m from it
+PASS  west17 can't walk in on the guests
+place-west18-left: draws 1404, triangles 1043601, 2398 MB held
+place-west18-right: draws 1746, triangles 1160791, 2362 MB held
+place-west18-front: draws 1570, triangles 1054550, 2362 MB held
+PASS  west18 nobody lives there
+PASS  west18 not without the money
+PASS  west18 its front door is there
+PASS  west18 you can stand at the door
+PASS  west18 bought: $500
+PASS  west18 garage stands: 0.1 m off
+1-18-b-court: draws 1389, triangles 835810, 2394 MB held
+1-18-c-garden: draws 1190, triangles 735700, 2379 MB held
+PASS  west18 way through the court is open
+PASS  west18 rooms: 28 things
+PASS  west18 down is open
+PASS  west18 to the vault
+PASS  west18 back up the stairs
+PASS  west18 to the hideout
+PASS  west18 out at its own door: 1.7 m from it
+PASS  west18 can't walk in on the guests
+place-west19-left: draws 1624, triangles 1596527, 2354 MB held
+place-west19-right: draws 1690, triangles 1489732, 2350 MB held
+place-west19-front: draws 2030, triangles 1758107, 2294 MB held
+PASS  west19 nobody lives there
+PASS  west19 not without the money
+PASS  west19 its front door is there
+PASS  west19 you can stand at the door
+PASS  west19 bought: $500
+PASS  west19 garage stands: 0.1 m off
+1-19-b-court: draws 1873, triangles 1621333, 2406 MB held
+1-19-c-garden: draws 2011, triangles 1591113, 2411 MB held
+PASS  west19 way through the court is open
+PASS  west19 rooms: 28 things
+PASS  west19 down is open
+PASS  west19 to the vault
+PASS  west19 back up the stairs
+PASS  west19 to the hideout
+PASS  west19 out at its own door: 1.7 m from it
+PASS  west19 can't walk in on the guests
+PASS  rent comes in the morning: $25520
+with dirty cash: not bought (dealing off: True), dirty left 475010
+2460 MB held at the end
+no errors

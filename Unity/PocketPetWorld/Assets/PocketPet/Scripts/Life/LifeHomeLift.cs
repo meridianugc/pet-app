@@ -94,7 +94,8 @@ namespace PocketPet
 
         IEnumerator HomeRide(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, string shop = null)
         {
-            var v = BasementView.Of(b); if (garageRide || towerRide || InCar || v == null) yield break;
+            if (garageRide || towerRide || InCar) yield break; westRide = b.West && stop == HomeStop.Garage ? b.LiftCab : (Vector3?)null; if (westRide != null) WestRush(b.LiftCab, 60);
+            var v = BasementView.Of(b); if (v == null) yield break;
             garageRide = true; You.ResetAll(); You.Drive(Vector3.zero);
             bool room = at == HomeStop.Home || at == HomeStop.Shop, toRoom = stop == HomeStop.Home || stop == HomeStop.Shop;
             bool up = toRoom || !room && at != HomeStop.Garage && stop == HomeStop.Garage; string label = stop == HomeStop.Home ? "HOME" : stop == HomeStop.Shop ? shop == WorldKey ? "AUTO WORLD" : PlaceOf(PlaceKey(shop)).Name.ToUpperInvariant() : stop.ToString().ToUpperInvariant();
@@ -123,6 +124,8 @@ namespace PocketPet
             if (stop == HomeStop.Garage)
             {
                 Save.underHome = ""; LeaveShopFor(b.LiftCab);
+                // Out west the garage may have been put away and back up while you were upstairs: it's the one standing now that counts.
+                if (v == null) { WestRush(b.LiftCab, 60); v = BasementView.Of(b); }
                 Basement.Riding = true; Basement.Here = b; v.Wake(true); You.Place(b.LiftCab, b.LiftOut); v.Hold = 0;
                 float y0 = up ? -b.Deep - 1.8f : CabCut; ParkingGarage.FootY = b.Origin.y + y0; v.CabTo(y0);
                 Rig.ShoulderFrom(b.LiftOut); Rig.Snap(); Hud.SetGameUi(true); RideLabel(true, label, up);

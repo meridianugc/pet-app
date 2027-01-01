@@ -40,7 +40,7 @@ namespace PocketPet
             var job = You.Current; bool doing = job != null && job.Step == Sim.Job.Phase.Do; var hands = You.Hands != null ? You.Hands.Now : PocketPet.Gesture.Kind.None;
             bool whole = You.Lying || You.Bike != null || You.Swim != null && You.Swim.Swimming || dying || HandsBusy || You.Look.Current == "victory" || WatchMe || hands == PocketPet.Gesture.Kind.Drink && !You.Sitting
                 || hands == PocketPet.Gesture.Kind.Lift || hands == PocketPet.Gesture.Kind.Jacks || hands == PocketPet.Gesture.Kind.Pushup
-                || doing && !You.Sitting && (You.Look.Current == "run" || You.Look.Current == "walk" || You.Look.Current == "jump" || You.Look.Current == "roll");
+                || doing && !You.Sitting && (You.Look.Current == "run" || You.Look.Current == "walk" || You.Look.Current == "jump" || You.Look.Current == "climb" || You.Look.Current == "roll");
             // Cooking, washing up, taking something out of the fridge: there's more to see from behind than of a cupboard door.
             whole |= doing && !You.Sitting && hands == PocketPet.Gesture.Kind.None && !job.Act.App && !IsDoorAct(job.Act) && job.Act.Minutes > 5;
             if (whole) eyesBack = CameraRig.Clock + 0.35f;

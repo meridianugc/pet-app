@@ -151,7 +151,7 @@ namespace PocketPet
 
         static bool Ours(float x, float z) => !(x > West && x < East && z < (Mountains(x) ? Mtn.NorthEnd : North));
         /// How far a place is from the part of the world you can fly over freely.
-        static float Out(float x, float z) { float dx = Mathf.Max(x - East, West - x, 0), dz = Mathf.Max(z - (Mountains(x) ? Mtn.NorthEnd : North), 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+        static float Out(float x, float z) { float dx = PocketPet.Num.Max(x - East, West - x, 0), dz = Mathf.Max(z - (Mountains(x) ? Mtn.NorthEnd : North), 0); return Mathf.Sqrt(dx * dx + dz * dz); }
 
         static Plan Draw()
         {
