@@ -1,4 +1,4 @@
-Munich built in 85.9 s, longest frame 1955 ms, 2.20 GB used, 712 MB reserved
+Munich built in 99.0 s, longest frame 2769 ms, 2.27 GB used, 678 MB reserved
     36 of 36 doors, counters and map spots can be reached
     spot Marienplatz: -12,20
     spot Frauenkirche: -178,78
@@ -27,20 +27,25 @@ Munich built in 85.9 s, longest frame 1955 ms, 2.20 GB used, 712 MB reserved
 ok    LÖWENZELT is open at 23.5
 ok    LÖWENZELT: 44 people after 44 s, 3 lights
 ok    LÖWENZELT: you move to the beat
+ok    LÖWENZELT: nobody has grown (1.60 m to the head)
 ok    ADLERBRÄU is open at 23.5
-ok    ADLERBRÄU: 44 people after 44 s, 3 lights
+ok    ADLERBRÄU: 44 people after 43 s, 3 lights
 ok    ADLERBRÄU: you move to the beat
+ok    ADLERBRÄU: nobody has grown (1.62 m to the head)
 ok    HIMMEL DER BAYERN is open at 23.5
 ok    HIMMEL DER BAYERN: 44 people after 44 s, 3 lights
 ok    HIMMEL DER BAYERN: you move to the beat
+ok    HIMMEL DER BAYERN: nobody has grown (1.62 m to the head)
 ok    OCHSENWIRT is open at 23.5
 ok    OCHSENWIRT: 44 people after 44 s, 3 lights
 ok    OCHSENWIRT: you move to the beat
+ok    OCHSENWIRT: nobody has grown (1.63 m to the head)
 ok    Bräuhaus is open at 23.5
 ok    Bräuhaus: 36 people after 36 s, 3 lights
 ok    Bräuhaus: you move to the beat
+ok    Bräuhaus: nobody has grown (1.62 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.30 GB used, 786 MB reserved at the end, worst street step 997 ms
+2.29 GB used, 747 MB reserved at the end, worst street step 1014 ms
 PASS
