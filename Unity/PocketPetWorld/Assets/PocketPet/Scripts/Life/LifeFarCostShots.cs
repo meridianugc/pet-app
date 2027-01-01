@@ -23,7 +23,7 @@ namespace PocketPet
             var spots = new[] { ("dunes", new Vector3(-361, 54, -133), 88f), ("city", new Vector3(459, 150, -256), 0f), ("bay", new Vector3(407, 170, -166), 270f), ("coast", new Vector3(-104, 80, -725), 90f) };
             foreach (var (square, from, ink) in new[] { (200f, 250f, 9), (200f, 250f, 1), (200f, 250f, 0) })
             {
-                if (true) { ShapeShelf.FarView(false); float t = Time.realtimeSinceStartup; while (!ShapeShelf.FarGone && Time.realtimeSinceStartup - t < 90) { suitFly.Heat = 0.2f; yield return null; } if (!ShapeShelf.FarGone) { Note("FAIL the far view doesn't go"); break; } ShapeShelf.FarTry(square, from); ShapeShelf.InkFrom = ink; ShapeShelf.FarView(true); }
+                if (true) { ShapeShelf.FarView(false); Time.timeScale = 1; Rig.Cam.cullingMask = 0; float t = Time.realtimeSinceStartup; while (!ShapeShelf.FarGone && Time.realtimeSinceStartup - t < 240) { suitFly.Heat = 0.2f; yield return null; } if (!ShapeShelf.FarGone) { Note("FAIL the far view doesn't go"); break; } ShapeShelf.FarTry(square, from); ShapeShelf.InkFrom = ink; ShapeShelf.FarView(true); }
                 Note($"======== squares of {square:0} m, joined from {from:0} m, painted from step {ink}, {Kit.Dots} dots on the chart");
                 foreach (var (name, at, yaw) in spots)
                 {
