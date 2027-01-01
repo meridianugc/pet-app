@@ -161,8 +161,10 @@ namespace PocketPet
             // Whole, hidden, whole again: only dots that are the same in both whole ones count, the rest is moving leaves, people and glare.
             var eye = Rig.Cam.transform.position; int Far(Color32 p, Color32 q) => Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b);
             Horizon.Off = true; Town.WestSight.Look(eye); Shot(); var b = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true); int hid = Town.WestSight.Hidden; var a = Shot(); Horizon.Off = true; Town.WestSight.Look(eye); var c = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true);
-            int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Far(b[i], c[i]) < 15 && Far(a[i], b[i]) > 45 && Far(a[i], c[i]) > 45) { off++; x += i % 480; y += i / 480; }
-            return $"     {(off < 40 ? "PASS" : "FAIL")}  hidden behind buildings: {hid} of {Town.WestSight.Count} pieces, {off} of {a.Length} dots differ{(off > 0 ? $", around {x / off / 4.8f:0}% across, {y / off / 2.7f:0}% up" : "")}";
+            var odd = new bool[a.Length]; int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Far(b[i], c[i]) < 15 && Far(a[i], b[i]) > 45 && Far(a[i], c[i]) > 45) { off++; odd[i] = true; x += i % 480; y += i / 480; }
+            // Loose dots are edges that land a hair differently; something missing is a patch of them side by side.
+            int patch = 0, px = 0, py = 0; var heap = new Stack<int>(); for (int i = 0; i < odd.Length; i++) { if (!odd[i]) continue; int n = 0; odd[i] = false; heap.Push(i); while (heap.Count > 0) { int j = heap.Pop(); n++; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { int u = j % 480 + dx, v = j / 480 + dy; if (u < 0 || v < 0 || u >= 480 || v >= 270) continue; int q = v * 480 + u; if (odd[q]) { odd[q] = false; heap.Push(q); } } } if (n > patch) { patch = n; px = i % 480; py = i / 480; } }
+            return $"     {(patch < 9 ? "PASS" : "FAIL")}  hidden behind buildings: {hid} of {Town.WestSight.Count} pieces, {off} of {a.Length} dots differ, the largest patch {patch} at {px / 4.8f:0}% across, {py / 2.7f:0}% up";
         }
 
         IEnumerator WestLooks(Func<string, float, IEnumerator> snap, Action<string> note)
