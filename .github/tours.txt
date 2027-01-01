@@ -1,7 +1,4 @@
-westarlington
 westrides
-wallscanwest
-wallscanwest4
-wallscanwest5
-weststeps
-# [alongside] Arlington second look, walls and steps
+westtexas2
+westtexas3
+# [alongside] Rides again, Texas weights
