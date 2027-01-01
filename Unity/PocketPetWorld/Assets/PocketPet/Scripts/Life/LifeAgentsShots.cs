@@ -96,10 +96,12 @@ namespace PocketPet
             yield return Tap("Who runs " + mine); Check("handed back, and the decision is made", !E.Get(mine).mine && E.Get(mine).evt < 0);
 
             // From a business's own page.
-            OpenFrom(() => OpenBusinesses(), () => OpenCeo(mine, 0)); yield return snap("3926-business-with-agent", 5);
+            OpenPlaceFrom(PlaceOf(mine), E.Get(mine), () => OpenBusinesses()); yield return snap("3926-business-with-agent", 5);
             yield return Tap("Agent strip"); Check("Take over", E.Get(mine).mine); yield return snap("3927-business-yours", 2); yield return Tap("Agent strip"); Check("and back to them", !E.Get(mine).mine);
             string other = E.owned.First(b => Sectors.Of(DefOf(b)) == "stays" && b.evt < 0 && b.report < 0).id;
-            OpenFrom(() => OpenBusinesses(), () => OpenCeo(other, 0)); yield return snap("3928-business-no-agent", 4); yield return Tap("Agent strip"); Check("nobody yet: straight to the candidates", On("Hotels & stays"));
+            OpenPlaceFrom(PlaceOf(other), E.Get(other), () => OpenBusinesses()); yield return snap("3928-business-no-agent", 4); yield return Tap("Agent strip"); Check("nobody yet: straight to the candidates", On("Hotels & stays"));
+
+            Check("the 21 people looking for work all have their own first name", Sectors.All.SelectMany(x => Sectors.Applicants(x.Id, Save.day)).Select(a => a.name.Split(' ')[0]).Distinct().Count() == 21);
 
             // All the rest at once.
             OpenAgents(); yield return Tap("Hire all"); Check("all seven sectors have somebody", Sectors.All.All(s => AgentFor(s.Id) != null)); Check("nothing is waiting any more: " + EmpireBadge(), EmpireBadge() == 0);

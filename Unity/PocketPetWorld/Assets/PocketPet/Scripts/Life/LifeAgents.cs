@@ -119,7 +119,7 @@ namespace PocketPet
                 a.fund = Mathf.Min(1000000, a.fund + Mathf.RoundToInt(Mathf.Max(0, made - a.lastPay) * Sectors.Share[a.style]));
                 AgentWork(a, true);
                 calls += a.calls - c0; hires += a.hires - h0;
-                if (Sectors.Learn(a, 6 + SectorCount(a.sector) * 2)) { up = a.name + " is now a level " + a.level + " agent."; AgentLog(a, "", "graduation-cap", "Reached level " + a.level); }
+                if (Sectors.Learn(a, 6 + SectorCount(a.sector))) { up = a.name + " is now a level " + a.level + " agent."; AgentLog(a, "", "graduation-cap", "Reached level " + a.level); }
             }
             string did = (calls > 0 ? ", " + calls + (calls == 1 ? " decision" : " decisions") + " made" : "") + (hires > 0 ? ", " + hires + " hired" : "");
             Toast("Your agents took care of business" + did + ". Their pay: $" + paid.ToString("N0") + ".");
@@ -310,7 +310,7 @@ namespace PocketPet
             int ads = Sectors.BestAds(plain, Capacity(b, d), Margin(b, d), i => i == 3 && E.Get("news") != null && b.id != "news" ? Ceo.AdCost[i] / 2 : Ceo.AdCost[i]);
             if (ads == b.ads) return;
             b.ads = ads;
-            AgentLog(a, b.id, ads == 0 ? "cross-mark" : ads == 1 ? "mobile-phone" : ads == 2 ? "megaphone" : "television", ads == 0 ? "Stopped the ads, they cost more than they brought in" : "Advertising: " + Ceo.AdNames[ads].ToLower());
+            AgentLog(a, b.id, ads == 0 ? "cross-mark" : ads == 1 ? "mobile-phone" : ads == 2 ? "megaphone" : "television", ads == 0 ? "Stopped the ads, they cost more than they brought in" : "Advertising: " + (ads == 3 ? Ceo.AdNames[ads] : Ceo.AdNames[ads].ToLower()));
         }
 
         void AgentRival(BizAgent a, BizState b, BizDef d)

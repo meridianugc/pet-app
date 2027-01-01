@@ -11,16 +11,18 @@ namespace PocketPet
     {
         static readonly string[] HerSuits = { "Suit_Female", "Casual3_Female" }, HisSuits = { "Suit_Male", "Casual3_Male" };
 
+        static readonly int[] SuitTops = { 102, 106, 108, 103, 1, 10 };   // navy, black, burgundy, green, slate, petrol
+
         /// The agent's face: dressed for the office, the same one every time.
         void AgentFace(Transform parent, float x, float y, float size, BizAgent a)
         {
             var dot = Ui.Panel("Face", parent, Shapes.Hex(Sectors.Get(a.sector).Color), true); dot.raycastTarget = false; At(dot.rectTransform, x, y, size, size);
-            bool her = HerNames.Contains(a.name.Split(' ')[0]); int seed = a.model * 17 + a.name.Length * 5 + a.name[0];
+            bool her = HerNames.Contains(a.name.Split(' ')[0]); int seed = a.model;
             var looks = her ? HerSuits : HisSuits;
             FacePhoto(dot, new People.Person
             {
-                Id = "agent" + seed + (her ? "f" : "m"), Name = a.name, Color = Sectors.Get(a.sector).Color, Model = looks[seed % 5 == 0 ? 1 : 0],
-                Skin = seed / 3 % Avatar.SkinTones.Length, Hair = seed / 7 % Avatar.HairColors.Length, Top = seed / 11 % Avatar.TopColors.Length, Bottom = seed / 13 % Avatar.BottomColors.Length,
+                Id = "agent" + seed + (her ? "f" : "m"), Name = a.name, Color = Sectors.Get(a.sector).Color, Model = looks[seed / 288 % 5 == 0 ? 1 : 0],
+                Skin = seed % Avatar.SkinTones.Length, Hair = seed / 6 % Avatar.HairColors.Length, Top = SuitTops[seed / 48 % SuitTops.Length], Bottom = 1,
             }, size);
         }
 
@@ -63,23 +65,23 @@ namespace PocketPet
             var open = OpenSectors(); int pay = 0;
             foreach (var s in open) { var a = BestApplicant(AgentApplicants(s.Id)); if (a != null) pay += a.pay; }
             Pic(body, "handshake", 0, 5, 52); Words(body, "One agent runs a whole sector: staff, prices and every decision", 66, 0, open.Count > 0 ? 860 : 1500, 62, 25, Color.white);
-            if (open.Count > 0) IconButton(body, PhoneW - 600, 0, 600, 62, "handshake", "Hire the best for all " + open.Count + "  ·  $" + pay.ToString("N0") + " a day", Hud.Mint, Hud.Ink, () => { HireAllAgents(); OpenAgents(); }, 22).name = "Hire all";
+            if (open.Count > 0) IconButton(body, PhoneW - 600, 0, 600, 62, "handshake", (open.Count == 1 ? "Hire the best for " + open[0].Name.ToLower() : "Hire the best for all " + open.Count) + "  ·  $" + pay.ToString("N0") + " a day", Hud.Mint, Hud.Ink, () => { HireAllAgents(); OpenAgents(); }, 22).name = "Hire all";
 
             const float top = 80, gap = 16; float cw = (PhoneW - gap * 3) / 4, ch = (PhoneH - top - gap) / 2;
             int hired = 0, wages = 0, made = 0;
             for (int i = 0; i < Sectors.All.Length; i++)
             {
                 var s = Sectors.All[i]; var a = AgentFor(s.Id); var places = SectorPlaces(s.Id); int n = places.Count;
-                if (a != null) { hired++; wages += a.lastPay; made += a.lastMade - a.lastPay; }
+                if (a != null) { hired++; wages += a.hired == Save.day ? a.pay : a.lastPay; made += a.hired == Save.day ? SectorMade(s.Id) : a.lastMade - a.lastPay; }
                 float x = i % 4 * (cw + gap), y = top + i / 4 * (ch + gap);
                 Action go = n == 0 ? () => { saleGroup = s.Id == "property" ? "Offices" : "Business"; salePick = null; if (s.Id == "property") saleLand = ""; OpenForSale(); } : a != null ? (Action)(() => OpenAgent(s.Id)) : () => OpenAgentHire(s.Id);
                 var c = PhotoCard(body, x, y, cw, ch, n > 0 ? PhotoOf(places[0].p) : null, ActIcons.Art(s.Icon), Shapes.Hex(s.Color), a != null, go); c.name = "Sector " + s.Id;
                 var tag = Box(c, 14, 14, 58, 58, Shapes.Hex(s.Color)); Pic(tag.transform, s.Icon, 9, 9, 40);
-                if (n > 0) { PriceTag(c, Money(a != null ? a.lastMade : SectorMade(s.Id)), 84, 22); Badge(c, a == null ? SectorWaiting(s.Id) : 0, 12, 12); }
+                if (n > 0) { PriceTag(c, Money(SectorMade(s.Id)), 84, 22); Badge(c, a == null ? SectorWaiting(s.Id) : 0, 12, 12); }
                 string count = n == 0 ? "Nothing yet. See what's for sale" : n + (s.Id == "property" ? (n == 1 ? " property" : " properties") : n == 1 ? " business" : " businesses");
                 if (a != null)
                 {
-                    AgentFace(c, 14, ch - 164, 88, a);
+                    Box(c, 50, ch - 148, cw - 64, 68, new Color(0.06f, 0.08f, 0.14f, 0.88f)); AgentFace(c, 14, ch - 158, 88, a);
                     Words(c, a.name, 114, ch - 144, cw - 126, 36, 24, Hud.Mint); Words(c, "Level " + a.level + "  ·  " + Sectors.Titles[Sectors.Best(a)], 114, ch - 110, cw - 126, 26, 17, Color.white, TextAnchor.MiddleLeft, false);
                 }
                 else if (n > 0) { var none = Box(c, 14, ch - 132, 214, 46, Hud.Coral); Words(none.transform, "Nobody runs it", 10, 0, 194, 46, 21, Color.white, TextAnchor.MiddleCenter); }
@@ -94,22 +96,23 @@ namespace PocketPet
 
         // ---------- Who to hire ----------
 
-        void OpenAgentHire(string sector)
+        void OpenAgentHire(string sector, Action back = null)
         {
             var s = Sectors.Get(sector); var places = SectorPlaces(sector);
             if (places.Count == 0) { Toast("You don't own anything there yet."); return; }
-            var body = PhonePage(s.Name, s.Icon, OpenAgents);
+            var body = PhonePage(s.Name, s.Icon, back ?? OpenAgents);
             const float lw = 330, gap = 16;
             // What they'd run.
             const float ph = 200; float full = places.Count * (ph + 12) - 12;
-            var strip = Drag(body, 0, 0, lw, PhoneH, new Vector2(lw, Mathf.Max(PhoneH, full)), "agent-hire-" + sector);
+            int wait = SectorWaiting(sector); float sh = PhoneH - (wait > 0 ? 66 : 0);
+            var strip = Drag(body, 0, 0, lw, sh, new Vector2(lw, Mathf.Max(sh, full)), "agent-hire-" + sector);
             for (int i = 0; i < places.Count; i++)
             {
                 var k = places[i]; var c = PhotoCard(strip, 0, i * (ph + 12), lw, ph, PhotoOf(k.p), ArtOf(k.p), ColorOf(k.p), false, () => OpenPlaceFrom(k.p, k.b, () => OpenAgentHire(sector)));
                 CardWords(c, k.p.Name, Money(k.made) + " yesterday", 23); if (k.b != null) Badge(c, (k.b.evt >= 0 ? 1 : 0) + (k.b.report >= 0 ? 1 : 0), 10, 10);
             }
             // The three people who want the job.
-            var who = AgentApplicants(sector); float x0 = lw + 20, cw = (PhoneW - x0 - gap * 2) / 3; int wait = SectorWaiting(sector);
+            var who = AgentApplicants(sector); float x0 = lw + 20, cw = (PhoneW - x0 - gap * 2) / 3;
             var best = BestApplicant(who);
             for (int i = 0; i < who.Count; i++)
             {
@@ -125,13 +128,13 @@ namespace PocketPet
                 Words(pay.transform, "$" + a.pay + " a day", 80, 8, cw - 140, 38, 25, Color.white); Words(pay.transform, "and " + a.cut + "% of what they make you", 80, 44, cw - 140, 30, 18, Hud.Muted);
                 IconButton(c.transform, 22, PhoneH - 106, cw - 44, 84, "handshake", "Hire " + a.name.Split(' ')[0], Hud.Mint, Hud.Ink, () => { HireAgent(a); OpenAgent(sector); }, 28).name = "Hire " + (i + 1);
             }
-            if (wait > 0 && who.Count > 0) { var w = Box(body, 14, 14, 0, 0, Hud.Coral); At(w.rectTransform, 10, PhoneH - 62, lw - 20, 52); Words(w.transform, wait + (wait == 1 ? " decision" : " decisions") + " waiting for them", 10, 0, lw - 40, 52, 20, Color.white, TextAnchor.MiddleCenter); }
+            if (wait > 0 && who.Count > 0) { var w = Box(body, 0, PhoneH - 54, lw, 54, Hud.Coral); Words(w.transform, wait + (wait == 1 ? " decision" : " decisions") + " waiting for them", 10, 0, lw - 20, 52, 20, Color.white, TextAnchor.MiddleCenter); }
         }
 
         /// Opens a business, a tower or a business abroad, with the arrow leading back to where you were.
         void OpenPlaceFrom(OwnPlace p, BizState b, Action back)
         {
-            if (b != null) OpenFrom(back, () => OpenCeo(b.id, 0));
+            if (b != null) { ceoBack = back; ShowCeo(b.id, 0); }
             else if (p.Key == "halden" || p.Key == "tower") OpenFrom(back, () => OpenRealtyApp(0));
             else if (p.Shop >= 0) OpenFrom(back, () => OpenRealtyApp(2));
             else TakeMeThere(p);
@@ -211,7 +214,7 @@ namespace PocketPet
             string sector = Sectors.Of(d); var a = AgentFor(sector);
             var c = Box(p, x, y, w, 62, a != null && !b.mine ? Panel2 : Hud.Gold, () =>
             {
-                if (a == null) { var id = b.id; OpenFrom(() => OpenCeo(id, 0), () => OpenAgentHire(sector)); return; }
+                if (a == null) { var id = b.id; var was = ceoBack; OpenAgentHire(sector, () => { ceoBack = was; ShowCeo(id, 0); }); return; }
                 StepIn(b, !b.mine); Refresh();
             }); c.name = "Agent strip";
             if (a == null) { Pic(c.transform, "necktie", 12, 9, 44); Words(c.transform, "Hire an agent to run it", 68, 0, w - 80, 62, 22, Hud.Ink); return; }

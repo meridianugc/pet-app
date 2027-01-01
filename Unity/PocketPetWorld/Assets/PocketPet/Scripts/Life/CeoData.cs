@@ -531,6 +531,9 @@ namespace PocketPet
         static readonly string[] Last = { "Reed", "Ortiz", "Cho", "Banks", "Novak", "Price", "Kaur", "Lopez", "Grant", "Ito", "Shaw", "Moreno", "Hart", "Ruiz", "Fox", "Adams", "Park", "Wolfe" };
         public static string Name(Random r) => First[r.Next(First.Length)] + " " + Last[r.Next(Last.Length)];
 
+        /// A name by number, for when a list of people shouldn't share first names.
+        public static string Name(int first, int last) => First[first % First.Length] + " " + Last[last % Last.Length];
+
         public static readonly string[] SupplierNames = { "Budget", "Standard", "Premium" };
         public static readonly float[] SupplierCost = { 0.8f, 1f, 1.25f };
         public static readonly float[] SupplierStars = { -0.5f, 0, 0.5f };
