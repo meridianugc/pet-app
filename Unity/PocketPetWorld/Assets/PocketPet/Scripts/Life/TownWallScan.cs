@@ -61,7 +61,7 @@ namespace PocketPet
                 return false;
             }
 
-            readonly HashSet<(Vector3, Vector3, int, byte, string)> again = new HashSet<(Vector3, Vector3, int, byte, string)>();
+            readonly HashSet<(Vector3, Vector3, int, byte, string, int)> again = new HashSet<(Vector3, Vector3, int, byte, string, int)>();
             void Mark(float x, float z, byte what) { int i = Index(x, z); if (i >= 0) See[i] |= what; }
 
             /// The engine gives the number of a shape that was taken down to a new one, which would then count as read: called when pieces come and go.
@@ -87,7 +87,7 @@ namespace PocketPet
                     if (!f.gameObject.activeInHierarchy) { string why = hidden(f.transform); if (why != null) what = why == "far" ? Distant : Hidden; }
                     else if (hidden(f.transform) == "far") what = Distant;
                     // A wood or a street that came back as you walked round: the same shape in the same place, read before.
-                    if (Land != null && !again.Add((box.center, box.extents, m.vertexCount, what, f.name))) continue;
+                    if (Land != null && !again.Add((box.center, box.extents, m.vertexCount, what, f.name, r.sharedMaterial != null ? r.sharedMaterial.GetInstanceID() : 0 /* two colors of containers can fill the very same space */))) continue;
                     try { Draw(m, to, box, what, IsWet(f, r)); } catch (Exception e) { Log.AppendLine("couldn't read " + f.name + " in " + (f.transform.parent != null ? f.transform.parent.name : "") + ": " + e.Message); }
                     Shapes++;
                     if (++n % 400 == 0 && !AtOnce) { if (n % 4000 == 0) Beat?.Invoke("shapes read: " + n); yield return null; }
