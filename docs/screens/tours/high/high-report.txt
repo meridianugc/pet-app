@@ -1,36 +1,36 @@
 PASS  the bong is out beside the couch
-INFO  couch seat (3.00, 0.00, 0.62), table (3.42, 0.00, 1.18)
+INFO  couch seat (3.00, 0.00, 0.62), table (3.41, 0.00, 1.14)
 PASS  it can be reached
 INFO  the big button says: Smoke the bong
 PASS  one press, no list  (Smoke the bong)
 PASS  nothing lies over the button
 PASS  it starts
-INFO  at 0.5 s: the clip slumps -11, leans 27 degrees, hands 0.0 cm off
-INFO  at 1.0 s: the clip slumps -11, leans 52 degrees, hands 5.6 cm off
-INFO  at 1.5 s: the clip slumps -11, leans 52 degrees, hands 6.0 cm off
-INFO  at 2.2 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 2.7 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 3.5 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 4.2 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 5.0 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 5.5 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 6.1 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 7.0 s: the clip slumps -11, leans 52 degrees, hands 1.2 cm off
-INFO  at 7.6 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 8.2 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 8.8 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 9.6 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 10.6 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 11.2 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 12.1 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 13.1 s: the clip slumps -11, leans 52 degrees, hands 0.0 cm off
-INFO  at 13.7 s: the clip slumps -14, leans 52 degrees, hands 0.0 cm off
-INFO  at 14.3 s: the clip slumps -14, leans 52 degrees, hands 0.0 cm off
-INFO  at 14.9 s: the clip slumps -14, leans 52 degrees, hands 0.0 cm off
-INFO  at 15.6 s: the clip slumps -14, leans 52 degrees, hands 0.0 cm off
-INFO  at 16.4 s: the clip slumps -14, leans 52 degrees, hands 0.0 cm off
-INFO  at 17.3 s: the clip slumps -14, leans 52 degrees, hands 0.0 cm off
-FAIL  the hands reach what they hold all through  (6.3 cm short at worst, at 1.2 s)
+INFO  at 0.5 s: the clip slumps -11, leans 26 degrees, hands 0.0 cm off
+INFO  at 1.0 s: the clip slumps -11, leans 45 degrees, hands 0.0 cm off
+INFO  at 1.5 s: the clip slumps -11, leans 45 degrees, hands 0.0 cm off
+INFO  at 2.2 s: the clip slumps -11, leans 16 degrees, hands 0.0 cm off
+INFO  at 2.7 s: the clip slumps -11, leans 7 degrees, hands 0.0 cm off
+INFO  at 3.5 s: the clip slumps -11, leans 45 degrees, hands 0.0 cm off
+INFO  at 4.2 s: the clip slumps -11, leans 12 degrees, hands 0.0 cm off
+INFO  at 5.0 s: the clip slumps -11, leans 8 degrees, hands 0.0 cm off
+INFO  at 5.5 s: the clip slumps -11, leans 8 degrees, hands 0.0 cm off
+INFO  at 6.1 s: the clip slumps -11, leans 43 degrees, hands 0.0 cm off
+INFO  at 7.0 s: the clip slumps -11, leans 45 degrees, hands 0.0 cm off
+INFO  at 7.6 s: the clip slumps -11, leans 20 degrees, hands 0.0 cm off
+INFO  at 8.2 s: the clip slumps -11, leans 27 degrees, hands 0.0 cm off
+INFO  at 8.8 s: the clip slumps -11, leans 27 degrees, hands 0.0 cm off
+INFO  at 9.6 s: the clip slumps -11, leans 27 degrees, hands 0.0 cm off
+INFO  at 10.6 s: the clip slumps -11, leans 27 degrees, hands 0.0 cm off
+INFO  at 11.2 s: the clip slumps -11, leans 27 degrees, hands 0.0 cm off
+INFO  at 12.1 s: the clip slumps -11, leans 2 degrees, hands 0.0 cm off
+INFO  at 13.1 s: the clip slumps -11, leans -3 degrees, hands 0.0 cm off
+INFO  at 13.7 s: the clip slumps -14, leans -9 degrees, hands 0.8 cm off
+INFO  at 14.3 s: the clip slumps -14, leans -9 degrees, hands 0.8 cm off
+INFO  at 14.9 s: the clip slumps -14, leans -9 degrees, hands 0.8 cm off
+INFO  at 15.6 s: the clip slumps -14, leans 54 degrees, hands 0.0 cm off
+INFO  at 16.4 s: the clip slumps -14, leans 54 degrees, hands 0.0 cm off
+INFO  at 17.3 s: the clip slumps -14, leans 42 degrees, hands 0.0 cm off
+PASS  the hands reach what they hold all through  (0.8 cm short at worst, at 14.3 s)
 PASS  it ends by itself
 PASS  high now  (0.82)
 PASS  everything is back on the table
@@ -45,9 +45,9 @@ PASS  the hand drinks
 PASS  one drink shows  (0.42)
 INFO  sober: leans 0 degrees, 0 stumbles in 9 s standing (moved 0.0 m), 0.0 m off a straight line in 7 s
 PASS  sober: straight and steady
-INFO  one: leans 11 degrees, 2 stumbles in 9 s standing (moved 0.0 m), 2.0 m off a straight line in 7 s
-INFO  two: leans 14 degrees, 2 stumbles in 9 s standing (moved 0.1 m), 1.1 m off a straight line in 7 s
-INFO  four: leans 12 degrees, 2 stumbles in 9 s standing (moved 0.1 m), 3.3 m off a straight line in 7 s
+INFO  one: leans 9 degrees, 2 stumbles in 9 s standing (moved 0.1 m), 1.7 m off a straight line in 7 s
+INFO  two: leans 15 degrees, 2 stumbles in 9 s standing (moved 0.1 m), 6.2 m off a straight line in 7 s
+INFO  four: leans 14 degrees, 2 stumbles in 9 s standing (moved 0.1 m), 1.2 m off a straight line in 7 s
 PASS  four drinks: you can't walk straight
 PASS  it all wears off
-1 FAILED
+ALL PASS
