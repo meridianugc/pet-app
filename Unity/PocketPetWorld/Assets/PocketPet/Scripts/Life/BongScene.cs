@@ -19,14 +19,14 @@ namespace PocketPet
         public float At { get; private set; }
 
         Avatar body; Transform bound, abdomen, torso, neck, head; readonly Transform[] upper = new Transform[2], lower = new Transform[2], fist = new Transform[2];
-        float lean, twist, last, ending = -1; Vector3 mouth; Quaternion face; AudioSource sound; bool lit, pulled, blew, coughed;
+        float lean, extra, twist, last, ending = -1; Vector3 mouth; Quaternion face; AudioSource sound; bool lit, pulled, blew, coughed;
         ParticleSystem plume, wisp; float keptNear; Vector3 eye, eyeTo; readonly Vector3[] was = new Vector3[3]; readonly Quaternion[] wasTurn = new Quaternion[3];
 
         public static BongScene For(Avatar a) { var s = a.GetComponent<BongScene>(); if (s == null) { s = a.gameObject.AddComponent<BongScene>(); s.body = a; s.enabled = false; } return s; }
 
         public void Begin(BongArt.Set set, Func<float> seconds, CameraRig view, Action done)
         {
-            Set = set; clock = seconds; rig = view; over = done; On = enabled = true; ending = -1; lean = twist = last = At = 0; lit = pulled = blew = coughed = false; Set.Home(); Bind();
+            Set = set; clock = seconds; rig = view; over = done; On = enabled = true; ending = -1; lean = extra = twist = last = At = 0; lit = pulled = blew = coughed = false; Set.Home(); Bind();
             if (sound == null) { sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false; }
             sound.spatialBlend = view != null ? 0 : 1; sound.maxDistance = 14; sound.rolloffMode = AudioRolloffMode.Linear;
             if (view != null) { keptNear = view.Cam.nearClipPlane; view.Mode = CameraRig.View.Scope; }
@@ -77,17 +77,17 @@ namespace PocketPet
             float reach = Mathf.Max(Go(0, 0.9f, t) - Go(1.5f, 2.7f, t), Mathf.Max(Go(2.8f, 3.4f, t) - Go(3.6f, 4.4f, t), Mathf.Max(Go(5.7f, 6.2f, t) - Go(7.0f, 7.6f, t), Go(14.9f, 15.5f, t) - Go(17.0f, 17.9f, t))));
             float sip = Go(7.1f, 8.0f, t) - Go(11.6f, 12.3f, t), held = Go(11.4f, 11.9f, t) - Go(12.8f, 13.1f, t), blow = Go(12.9f, 13.3f, t) - Go(15.0f, 15.5f, t);
             float cough = t > 14.5f && t < 15.7f ? Mathf.Abs(Mathf.Sin((t - 14.5f) / 1.2f * Mathf.PI * 3)) * (1 - (t - 14.5f) / 1.2f) : 0;
-            float want = 22 * reach + 9 * sip + 5 * (1 - reach) * Go(2, 3, t) * (1 - blow) - 11 * blow - 4 * held;
-            twist = Mathf.Lerp(twist, side * 15 * reach, 1 - Mathf.Exp(-dt * 6));
+            float want = 30 * reach + 27 * sip + 8 * (1 - reach) * (1 - sip) * Go(2, 3, t) * (1 - blow) * (1 - held) - 9 * blow - 2 * held;
+            twist = Mathf.Lerp(twist, side * 10 * reach, 1 - Mathf.Exp(-dt * 6));
             // The clip slumps over its knees: sit up a little first, then lean as far as this moment takes.
             var spine = neck.position - abdomen.position; float slump = Mathf.Atan2(Vector3.Dot(spine, fwd), Vector3.Dot(spine, up)) * Mathf.Rad2Deg, settle = Go(0, 0.7f, t) * (1 - Go(17.2f, 17.95f, t)) * k; Slump = slump;
-            lean = Mathf.Max(lean, want); float deg = lean * k + (11 - slump) * settle; Turn(abdomen, right, deg + 13 * cough * k); Turn(torso, right, lean * k * 0.18f); Turn(abdomen, up, twist * k); Turn(torso, up, twist * 0.5f * k);
+            lean = want + extra * reach; float deg = lean * k + (2 - slump) * settle; Turn(abdomen, right, deg + 13 * cough * k); Turn(torso, right, lean * k * 0.18f); Turn(abdomen, up, twist * k); Turn(torso, up, twist * 0.5f * k); Turn(abdomen, fwd, -side * 12 * reach * k);
             float fore = (fist[1].position - lower[1].position).magnitude; size = Mathf.Clamp(fore / 0.217f, 0.9f, 1.35f); var lips = Gesture.Lips(fore);
 
             // ---------- Where everything is ----------
-            Quaternion lapTurn = Quaternion.AngleAxis(6, right) * turn, lipTurn = Quaternion.AngleAxis(-19, right) * turn; Vector3 lap = W(0.01f, 0.235f, 0.335f);
+            Quaternion lapTurn = Quaternion.AngleAxis(6, right) * turn, lipTurn = Quaternion.AngleAxis(-19, right) * turn; Vector3 lap = W(0.01f * side, 0.235f, 0.305f);
             // What the eyes follow: the bong, the jar, the bowl, the lighter, the flame, then nothing at all.
-            float back = Go(15.9f, 17.0f, t), lift = Go(1.5f, 2.7f, t) * (1 - back);
+            float back = Go(16.05f, 17.05f, t), lift = Go(1.5f, 2.7f, t) * (1 - back);
             var bongAt = Vector3.Lerp(table, lap, lift) + up * 0.10f * Mathf.Sin(Mathf.PI * lift); var bongTurn = Quaternion.Slerp(Set.Table.rotation, lapTurn, lift);
             Vector3 jarHome = Set.Table.TransformPoint(Set.JarAt), lighterHome = Set.Table.TransformPoint(Set.LighterAt);
             Vector3 see = bongAt + up * 0.2f; see = Vector3.Lerp(see, jarHome, Go(2.6f, 3.0f, t) - Go(3.7f, 4.3f, t)); see = Vector3.Lerp(see, lighterHome, Go(5.9f, 6.3f, t) - Go(7.0f, 7.5f, t)); see = Vector3.Lerp(see, lighterHome, Go(14.9f, 15.3f, t) - Go(15.7f, 16.1f, t));
@@ -98,15 +98,15 @@ namespace PocketPet
             yaw = Mathf.Clamp(yaw - yawNow, -55, 55) * settle; down = Mathf.Clamp(down - downNow, -50, 42) * settle; Turn(neck, up, yaw * 0.4f); Turn(head, up, yaw * 0.6f); Turn(neck, right, down * 0.4f); Turn(head, right, down * 0.6f);
             face = body.FaceTurn(head); mouth = head.position + face * lips;
 
-            var lipAt = mouth - lipTurn * Vector3.up * (BongArt.Tall - 0.004f) + face * Vector3.forward * 0.010f; bongAt = Vector3.Lerp(bongAt, lipAt, sip); bongTurn = Quaternion.Slerp(bongTurn, lipTurn, sip);
+            var lipAt = mouth - lipTurn * Vector3.up * (BongArt.Tall - 0.004f) + face * Vector3.forward * 0.004f; bongAt = Vector3.Lerp(bongAt, lipAt, sip); bongTurn = Quaternion.Slerp(bongTurn, lipTurn, sip);
             var bowl = bongAt + bongTurn * BongArt.Bowl;
             // The jar: over the bowl, tipped, a couple of taps, back.
             float jarOut = Go(3.6f, 4.5f, t) - Go(5.75f, 6.4f, t), tip = Go(4.4f, 4.85f, t) - Go(5.55f, 5.85f, t), shake = tip > 0.9f ? Mathf.Sin(t * 26) * 5 : 0;
-            var jarTurn = Quaternion.AngleAxis(108 * tip + shake, fwd) * turn; var jarRim = bowl + up * Mathf.Lerp(0.16f, 0.045f, tip) + right * Mathf.Lerp(0.05f, 0.030f, tip);
+            var jarTurn = Quaternion.AngleAxis(side * (108 * tip + shake), fwd) * turn; var jarRim = bowl + up * Mathf.Lerp(0.16f, 0.045f, tip) + right * side * Mathf.Lerp(0.05f, 0.030f, tip);
             var jarAt = Vector3.Lerp(jarHome, jarRim - jarTurn * Vector3.up * BongArt.JarTall, jarOut) + up * 0.05f * Mathf.Sin(Mathf.PI * jarOut); jarTurn = Quaternion.Slerp(Set.Table.rotation, jarTurn, jarOut);
             // The lighter: its flame over the rim while the mouth is on the tube.
             float fireOut = Go(7.0f, 7.9f, t) - Go(15.0f, 15.7f, t), atBowl = Go(7.0f, 7.9f, t) - Go(10.9f, 11.6f, t);
-            var fireTurn = Quaternion.AngleAxis(38 * atBowl, fwd) * turn; var fireSpot = Vector3.Lerp(W(0.25f, 0.27f, 0.27f), bowl + right * 0.020f + up * 0.012f - fireTurn * Vector3.up * 0.050f, atBowl);
+            var fireTurn = Quaternion.AngleAxis(side * 38 * atBowl, fwd) * turn; var fireSpot = Vector3.Lerp(W(0.25f * side, 0.27f, 0.27f), bowl + right * side * 0.020f + up * 0.012f - fireTurn * Vector3.up * 0.050f, atBowl);
             var fireAt = Vector3.Lerp(lighterHome, fireSpot, fireOut) + up * 0.05f * Mathf.Sin(Mathf.PI * fireOut); fireTurn = Quaternion.Slerp(Set.Table.rotation, fireTurn, fireOut);
             if (ending >= 0)
             {
@@ -116,24 +116,28 @@ namespace PocketPet
             Set.Bong.SetPositionAndRotation(bongAt, bongTurn); Set.Jar.SetPositionAndRotation(jarAt, jarTurn); Set.Lighter.SetPositionAndRotation(fireAt, fireTurn);
 
             // ---------- The hands ----------
-            float open = 0.035f * (1 - Go(0.8f, 1.25f, t)) + 0.035f * Go(16.9f, 17.2f, t);
-            Hold neckHold = Round(bongAt + bongTurn * new Vector3(0, 0.215f, 0), bongTurn, 0.024f, -1, open), footHold = Round(bongAt + bongTurn * new Vector3(0, 0.060f, 0), bongTurn, 0.054f, 1, open);
-            Hold jarHold = Round(jarAt + jarTurn * new Vector3(0, 0.034f, 0), jarTurn, 0.0285f, 1), fireHold = Round(fireAt - fireTurn * Vector3.up * 0.006f, fireTurn, 0.010f, 1, 0, 0.35f);
+            // The hand on the table's side does the work: takes it round the neck, brings it over, then the jar and the lighter. The
+            // other one meets it half way, wraps round the tube and keeps hold. Reaching out to the side, a hand comes at things from
+            // where the shoulder is.
+            int near = side > 0 ? 1 : 0, far = 1 - near, hand = near == 1 ? 1 : -1; Quaternion Out(float k1) => Quaternion.AngleAxis(hand * 40 * k1, up);
+            float open = 0.035f * (1 - Go(0.8f, 1.25f, t)) + 0.035f * Go(16.9f, 17.2f, t), openFar = 0.04f * (1 - Go(2.2f, 2.6f, t)) + 0.04f * Go(15.95f, 16.2f, t);
+            Hold low = Round(bongAt + bongTurn * new Vector3(0, 0.122f, 0), Out(1 - lift) * bongTurn, 0.034f, hand, open), high = Round(bongAt + bongTurn * new Vector3(0, 0.240f, 0), bongTurn, 0.024f, -hand, openFar);
+            Hold jarHold = Round(jarAt + jarTurn * new Vector3(0, 0.034f, 0), jarTurn * Quaternion.AngleAxis(hand * 40 * (1 - jarOut), up), 0.0285f, hand), fireHold = Round(fireAt - fireTurn * Vector3.up * 0.006f, fireTurn * Quaternion.AngleAxis(hand * 40 * (1 - fireOut), up), 0.010f, hand, 0, 0.35f);
             Hold free(int s) => new Hold { Wrist = fist[s].position, Palm = s == 0 ? right : -right, Fingers = fwd - up * 0.2f };
-            float from = Go(0, 1.0f, t), till = 1 - Go(17.1f, 17.9f, t); var rest0 = free(0); var rest1 = free(1);
-            var L = Mix(rest0, neckHold, from); var R = Mix(rest1, footHold, from); R = Mix(R, jarHold, Go(2.8f, 3.45f, t)); R = Mix(R, fireHold, Go(6.45f, 6.95f, t)); R = Mix(R, footHold, Go(15.75f, 16.1f, t));
+            float from = Go(0, 1.0f, t), fromFar = Go(1.65f, 2.5f, t) * (1 - Go(15.95f, 16.7f, t)), till = 1 - Go(17.1f, 17.9f, t); var R = Mix(free(near), low, from);
+            R = Mix(R, jarHold, Go(2.8f, 3.45f, t)); R = Mix(R, fireHold, Go(6.45f, 6.95f, t)); R = Mix(R, low, Go(15.7f, 16.05f, t));
             // Going from one thing to the next the hand comes up and over, not through.
-            R.Wrist += up * 0.07f * (Mathf.Sin(Mathf.PI * Go(2.8f, 3.45f, t)) + Mathf.Sin(Mathf.PI * Go(6.45f, 6.95f, t)) + Mathf.Sin(Mathf.PI * Go(15.75f, 16.1f, t)));
-            float w = k * till; float shutL = Mathf.Min(Go(0.95f, 1.45f, t), 1 - Go(16.9f, 17.2f, t)), on1 = Mathf.Min(Go(0.95f, 1.45f, t), 1 - Go(2.7f, 2.95f, t)), on2 = Mathf.Min(Go(3.35f, 3.6f, t), 1 - Go(6.35f, 6.5f, t)), on3 = Mathf.Min(Go(6.85f, 7.05f, t), 1 - Go(15.65f, 15.8f, t)), on4 = Mathf.Min(Go(16.0f, 16.2f, t), 1 - Go(16.9f, 17.2f, t));
+            R.Wrist += up * 0.07f * (Mathf.Sin(Mathf.PI * Go(2.8f, 3.45f, t)) + Mathf.Sin(Mathf.PI * Go(6.45f, 6.95f, t)) + Mathf.Sin(Mathf.PI * Go(15.7f, 16.05f, t)));
+            float w = k * till, shutFar = Mathf.Min(Go(2.35f, 2.7f, t), 1 - Go(15.9f, 16.15f, t)), on1 = Mathf.Min(Go(0.95f, 1.45f, t), 1 - Go(2.7f, 2.95f, t)), on2 = Mathf.Min(Go(3.35f, 3.6f, t), 1 - Go(6.35f, 6.5f, t)), on3 = Mathf.Min(Go(6.85f, 7.05f, t), 1 - Go(15.6f, 15.75f, t)), on4 = Mathf.Min(Go(16.0f, 16.2f, t), 1 - Go(16.9f, 17.2f, t));
             float shortBy = 0, miss = 0;
-            void Arm(int s, Hold h, float shut)
+            void Arm(int s, Hold h, float shut, float w, float from)
             {
                 float arm = (lower[s].position - upper[s].position).magnitude + (fist[s].position - lower[s].position).magnitude; if (w > 0.5f) shortBy = Mathf.Max(shortBy, (h.Wrist - upper[s].position).magnitude - arm * 0.97f);
                 Gesture.Exactly(upper[s], lower[s], fist[s], h.Wrist, upper[s].position + right * (s == 0 ? -0.55f : 0.55f) - up * 0.75f - fwd * 0.10f, w); if (w > 0.98f && from > 0.98f) miss = Mathf.Max(miss, (h.Wrist - fist[s].position).magnitude); body.TurnHand(fist[s], h.Palm, h.Fingers, w * from); body.Grip(s, shut * k);
             }
-            Arm(0, L, shutL * 0.92f); Arm(1, R, Mathf.Max(on1 * 0.62f, Mathf.Max(on2 * 0.88f, Mathf.Max(on3, on4 * 0.62f))));
+            Arm(far, Mix(free(far), high, fromFar), shutFar * 0.92f, w * Go(0, 0.3f, fromFar), fromFar); Arm(near, R, Mathf.Max(on1 * 0.84f, Mathf.Max(on2 * 0.88f, Mathf.Max(on3, on4 * 0.84f))), w, from);
             // Too far to reach: lean in further, as anybody would. Close enough again: ease back.
-            if (shortBy > 0) lean = Mathf.Min(52, lean + Mathf.Min(150, 60 + shortBy * 900) * dt); else if (shortBy > -0.035f) { } else lean = Mathf.MoveTowards(lean, want, 42 * dt);
+            if (shortBy > 0) extra = Mathf.Min(24, extra + Mathf.Min(120, 40 + shortBy * 700) * dt); else if (shortBy < -0.03f) extra = Mathf.MoveTowards(extra, 0, 25 * dt);
             ShortBy = miss;
 
             // ---------- Flower, fire, water, smoke ----------
@@ -206,10 +210,10 @@ namespace PocketPet
         {
             Vector3 from, at; float fov; var bowl = Set.Bong.TransformPoint(BongArt.Bowl); float side = Vector3.Dot(Set.Table.position - transform.position, transform.right) >= 0 ? 1 : -1;
             if (t < 2.75f) { float u = t / 2.75f; from = W(side * Mathf.Lerp(-0.55f, -0.35f, u), Mathf.Lerp(0.95f, 0.85f, u), Mathf.Lerp(1.75f, 1.5f, u)); at = W(side * 0.14f, 0.38f, 0.25f); fov = 40; }
-            else if (t < 7.2f) { float u = (t - 2.75f) / 4.45f; from = W(-0.52f, Mathf.Lerp(0.90f, 0.84f, u), Mathf.Lerp(1.20f, 1.10f, u)); at = Vector3.Lerp(bowl, W(0.08f, 0.44f, 0.28f), 0.6f); fov = 42; }
-            else if (t < 12.4f) { float u = (t - 7.2f) / 5.2f; from = W(Mathf.Lerp(-0.72f, -0.60f, u), Mathf.Lerp(0.62f, 0.66f, u), Mathf.Lerp(0.98f, 0.88f, u)); at = Vector3.Lerp(mouth, bowl, 0.48f); fov = 33; }
-            else if (t < 15.5f) { float u = (t - 12.4f) / 3.1f; from = W(Mathf.Lerp(-0.95f, -1.05f, u), 0.72f, Mathf.Lerp(1.05f, 1.35f, u)); at = mouth + transform.forward * 0.22f; fov = 40; }
-            else { float u = (t - 15.5f) / 2.5f; from = W(side * Mathf.Lerp(-0.40f, -0.55f, u), 0.9f, Mathf.Lerp(1.45f, 1.7f, u)); at = W(side * 0.10f, 0.42f, 0.22f); fov = 40; }
+            else if (t < 7.2f) { float u = (t - 2.75f) / 4.45f; from = W(-0.55f * side, Mathf.Lerp(0.92f, 0.86f, u), Mathf.Lerp(1.30f, 1.18f, u)); at = Vector3.Lerp(bowl, W(0.08f * side, 0.54f, 0.24f), 0.65f); fov = 42; }
+            else if (t < 12.4f) { float u = (t - 7.2f) / 5.2f; from = W(side * Mathf.Lerp(-0.72f, -0.60f, u), Mathf.Lerp(0.62f, 0.66f, u), Mathf.Lerp(0.98f, 0.88f, u)); at = Vector3.Lerp(mouth, bowl, 0.48f); fov = 33; }
+            else if (t < 15.5f) { float u = (t - 12.4f) / 3.1f; from = W(side * Mathf.Lerp(-0.95f, -1.05f, u), 0.72f, Mathf.Lerp(1.05f, 1.35f, u)); at = mouth + transform.forward * 0.22f; fov = 40; }
+            else { float u = (t - 15.5f) / 2.5f; from = W(side * Mathf.Lerp(-0.95f, -0.85f, u), 0.85f, Mathf.Lerp(1.25f, 1.5f, u)); at = W(side * 0.10f, 0.42f, 0.22f); fov = 40; }
             // Nothing between the view and you: closer if there is.
             var d = from - at; if (Physics.Raycast(at, d.normalized, out var hit, d.magnitude + 0.12f, ~0, QueryTriggerInteraction.Ignore) && hit.distance > 0.35f && !hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(Set.Table)) from = at + d.normalized * (hit.distance - 0.12f);
             rig.Mode = CameraRig.View.Scope; rig.Cam.nearClipPlane = 0.05f; rig.Cam.fieldOfView = fov; rig.Cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));

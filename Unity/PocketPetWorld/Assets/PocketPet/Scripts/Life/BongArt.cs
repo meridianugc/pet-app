@@ -83,8 +83,8 @@ namespace PocketPet
             Turned(root, "Table stem", dark, 20, P(0.15f, 0), P(0.152f, 0.008f), P(0.12f, 0.016f), P(0.026f, 0.034f), P(0.016f, 0.07f), P(0.015f, h - 0.07f), P(0.03f, h - 0.03f), P(0.05f, h - 0.024f));
             Turned(root, "Coaster", cork, 28, P(0, 0), P(0.071f, 0), P(0.072f, 0.002f), P(0.071f, 0.005f), P(0, 0.005f)).transform.localPosition = new Vector3(0, h, 0.045f);
             // A small steel grinder and the jar's cork, left lying there.
-            var grinder = Turned(root, "Grinder", steel, 26, P(0, 0), P(0.026f, 0), P(0.027f, 0.002f), P(0.027f, 0.012f), P(0.0255f, 0.0135f), P(0.027f, 0.015f), P(0.027f, 0.028f), P(0.025f, 0.031f), P(0, 0.031f)).transform; grinder.localPosition = new Vector3(-0.115f, h, -0.02f);
-            var lid = Turned(root, "Jar cork", cork, 18, P(0, 0), P(0.023f, 0), P(0.025f, 0.004f), P(0.026f, 0.018f), P(0, 0.019f)).transform; lid.localPosition = new Vector3(-0.07f, h, -0.085f);
+            var grinder = Turned(root, "Grinder", steel, 26, P(0, 0), P(0.026f, 0), P(0.027f, 0.002f), P(0.027f, 0.012f), P(0.0255f, 0.0135f), P(0.027f, 0.015f), P(0.027f, 0.028f), P(0.025f, 0.031f), P(0, 0.031f)).transform; grinder.localPosition = new Vector3(0.125f, h, -0.02f);
+            var lid = Turned(root, "Jar cork", cork, 18, P(0, 0), P(0.023f, 0), P(0.025f, 0.004f), P(0.026f, 0.018f), P(0, 0.019f)).transform; lid.localPosition = new Vector3(-0.085f, h, -0.080f);
 
             // ---------- The bong ----------
             var b = s.Bong = new GameObject("Bong").transform; b.SetParent(root, false); s.BongAt = new Vector3(0, h + 0.005f, 0.045f);
@@ -112,7 +112,7 @@ namespace PocketPet
             for (int i = 0; i < 12; i++) { var c = Shapes.Ball(b, Vector3.zero, 0.006f + 0.004f * (i % 3), Clear("Bubble", new Color(0.92f, 0.98f, 1, 0.5f), 3015), "Bubble"); NoShadow(c); s.Bubbles.Add(c.transform); }
 
             // ---------- A jar of ground flower ----------
-            var j = s.Jar = new GameObject("Flower jar").transform; j.SetParent(root, false); s.JarAt = new Vector3(0.005f, h, -0.105f);
+            var j = s.Jar = new GameObject("Flower jar").transform; j.SetParent(root, false); s.JarAt = new Vector3(-0.025f, h, -0.110f);
             Turned(j, "Jar", jarGlass, 30, P(0, 0), P(0.025f, 0), P(0.0285f, 0.003f), P(0.0285f, 0.054f), P(0.0245f, 0.062f), P(0.0245f, 0.068f), P(0.0265f, 0.070f), P(0.0265f, JarTall), P(0.0235f, JarTall));
             Turned(j, "Jar flower", green, 20, P(0, 0.003f), P(0.0255f, 0.003f), P(0.0262f, 0.030f), P(0.019f, 0.040f), P(0, 0.043f));
             for (int i = 0; i < 16; i++) { float a = i * 2.4f, r = 0.022f * Mathf.Sqrt((i + 0.5f) / 16); Shapes.Ball(j, new Vector3(Mathf.Cos(a) * r, 0.041f - r * 0.35f, Mathf.Sin(a) * r), 0.010f, i % 5 == 4 ? rust : i % 2 == 0 ? lime : green, "Bud"); }
@@ -120,7 +120,7 @@ namespace PocketPet
             for (int i = 0; i < 16; i++) { var c = Shapes.Ball(b, Vector3.zero, 0.0035f + 0.0015f * (i % 3), i % 6 == 5 ? rust : i % 2 == 0 ? lime : green, "Falling flower"); s.Crumbs.Add(c.transform); NoShadow(c); }
 
             // ---------- The lighter ----------
-            var l = s.Lighter = new GameObject("Lighter").transform; l.SetParent(root, false); s.LighterAt = new Vector3(0.085f, h + 0.032f, -0.075f);
+            var l = s.Lighter = new GameObject("Lighter").transform; l.SetParent(root, false); s.LighterAt = new Vector3(0.055f, h + 0.032f, -0.100f);
             Shapes.RoundedBox(l, Vector3.zero, new Vector3(0.024f, 0.064f, 0.013f), Shapes.Mat(Shapes.Hex("#D6332B"), 0.85f), "Lighter body", false, 0.005f);
             Shapes.RoundedBox(l, new Vector3(-0.003f, 0.039f, 0), new Vector3(0.016f, 0.015f, 0.012f), steel, "Lighter hood", false, 0.002f);
             var wheel = Shapes.Cylinder(l, new Vector3(0.0075f, 0.0375f, 0), new Vector3(0.010f, 0.0035f, 0.010f), dark, "Lighter wheel"); wheel.transform.localRotation = Quaternion.Euler(90, 0, 0);

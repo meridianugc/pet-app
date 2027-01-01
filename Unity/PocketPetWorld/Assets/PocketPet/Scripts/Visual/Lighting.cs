@@ -248,7 +248,7 @@ namespace PocketPet
             if (Vig == null || h < 0.001f && !highOn) return;
             if (!highOn) { highOn = true; highSat = Grade != null ? Grade.saturation.value : 6; }
             float w = Mathf.Max(0, woozyShown), t = Time.time; highOn = h >= 0.001f; highShown = highOn ? h : 0; h = highShown;
-            if (Grade != null) { Grade.saturation.value = highSat + 34 * h; Grade.hueShift.value = Mathf.Sin(t * 0.45f) * 9f * w + Mathf.Sin(t * 0.24f) * 13f * h; }
+            if (Grade != null) { Grade.saturation.value = highSat + 34 * h; Grade.hueShift.value = Mathf.Sin(t * 0.45f) * 9f * w + Mathf.Sin(t * 0.24f) * 6f * h; }
             glow.intensity.value = 0.28f + 0.75f * h; glow.threshold.value = 1.15f - 0.30f * h; glow.scatter.value = 0.6f + 0.15f * h;
             Vig.intensity.value = Mathf.Max(Vig.intensity.value, 0.18f + 0.17f * h + Mathf.Sin(t * 0.5f) * 0.03f * h); Chroma.intensity.value = Mathf.Max(w * 0.95f, 0.38f * h);
             if (w < 0.02f)
