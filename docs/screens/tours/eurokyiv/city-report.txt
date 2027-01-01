@@ -1,4 +1,4 @@
-Kyiv built in 106.0 s, longest frame 2346 ms, 2.25 GB used, 728 MB reserved
+Kyiv built in 90.6 s, longest frame 2221 ms, 2.19 GB used, 682 MB reserved
     18 of 18 doors, counters and map spots can be reached
     spot Maidan: 10,-72
     spot St Sophia's: -110,26
@@ -11,17 +11,13 @@ Kyiv built in 106.0 s, longest frame 2346 ms, 2.25 GB used, 728 MB reserved
     spot The burnt-out tank: 112,-65
     spot Kyiv-Pasazhyrskyi: -240,-20
     spot Kyiv: 50,-1012
-ok    The burnt-out tank: you can stand there (0.0)
+ok    The burnt-out tank: you can stand there (0.0, level 0.0, aloft False)
 ok    the soldier says his piece
 ok    you walked into the war
 ok    alone at the front
 ok    back in Kyiv
 ok    Khreshchatyk by candle is open at 23.5
-ok    Khreshchatyk by candle: 30 people after 29 s, 3 lights
+ok    Khreshchatyk by candle: 30 people after 30 s, 3 lights
 ok    Khreshchatyk by candle: you move to the beat
 ok    Khreshchatyk by candle: nobody has grown (1.64 m to the head)
 ok    the party stays behind
-ok    walked from the square to platform 1
-ok    walked from the square to platform 2
-2.39 GB used, 805 MB reserved at the end, worst street step 1147 ms
-PASS
