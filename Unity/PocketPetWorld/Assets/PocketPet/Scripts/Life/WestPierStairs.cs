@@ -181,13 +181,13 @@ namespace PocketPet
             // The blue arrow, from Kai to the bag, from Ocean Avenue to the bag, and back up to Kai.
             var kai = new Vector3(3, West.PierY, -118); var bag = new Vector3(74, 0, -84); foreach (var (what, a, b) in new[] { ("Kai to the bag", kai, bag), ("the bag to Kai", bag, kai), ("Ocean Avenue to the bag", new Vector3(-14, West.TownY, 57), bag), ("the bag to Ocean Avenue", bag, new Vector3(-14, West.TownY, 57)), ("the beach at Arizona Avenue to Kai", new Vector3(-300, 0, -60), kai) })
             {
-                yield return At(a.x, a.y, a.z); goalAt = West.W(b); var goal = West.W(b); goal.y = 0; float went = 0; bool there = false; string stuck = ""; var turns = new List<string>(); Vector3 last = default;
+                yield return At(a.x, a.y, a.z); goalAt = West.W(b); var goal = West.W(b); goal.y = 0; float went = 0; bool there = false; string stuck = ""; var turns = new List<string>(); var hits = new List<string>(); Vector3 last = default;
                 for (int i = 0; i < 9000 && !there; i++)
                 {
                     var me = West.W(here.x, 0, here.y); me.y = 0; if (!FootTurn(me, goal, out var to, out _)) to = goal; var s = West.S(to.x, to.z); if ((Flat(to) - Flat(last)).sqrMagnitude > 1) { last = to; turns.Add($"{s.x:0},{s.y:0}"); } there = (here - new Vector2(b.x, b.z)).magnitude < 2; if (there) break;
-                    if (!Step(s, out _)) { var d = (s - here).normalized; bool round = false; foreach (float turn in new[] { 35f, -35, 70, -70, 100, -100 }) { var q = Quaternion.Euler(0, 0, turn) * d; if (Step(here + (Vector2)q, out _)) { round = true; for (int j = 0; j < 6; j++) Step(here + (Vector2)q, out _); break; } } if (!round) { stuck = $", stuck at {here.x:0.0},{here.y:0.0}"; break; } } went += 0.12f; if (i % 12 == 0) yield return null;
+                    if (!Step(s, out _)) { var d = (s - here).normalized; if (hits.Count < 12) { var q = West.W(here.x + d.x * 0.12f, 0, here.y + d.y * 0.12f); q.y = 0; hits.Add($"{here.x:0.0},{here.y:0.0} feet {Abroad.Feet:0.0} {(Town.Walkable(q) ? "too steep" : land.Hit(new Vector2(q.x, q.z), Abroad.Feet) ? "wall" : "shop or ramp")}"); } bool round = false; foreach (float turn in new[] { 35f, -35, 70, -70, 100, -100 }) { var q = Quaternion.Euler(0, 0, turn) * d; if (Step(here + (Vector2)q, out _)) { round = true; for (int j = 0; j < 6; j++) Step(here + (Vector2)q, out _); break; } } if (!round) { stuck = $", stuck at {here.x:0.0},{here.y:0.0}"; break; } } went += 0.12f; if (i % 12 == 0) yield return null;
                 }
-                note($"{(there && Mathf.Abs(Abroad.Feet - b.y) < 1 ? "PASS" : "FAIL")}  following the arrow, {what}: {went:0} m{stuck}, turns {string.Join("  ", turns)}, feet at {Abroad.Feet:0.0}");
+                note($"{(there && Mathf.Abs(Abroad.Feet - b.y) < 1 ? "PASS" : "FAIL")}  following the arrow, {what}: {went:0} m{stuck}, turns {string.Join("  ", turns.Count > 16 ? turns.GetRange(0, 16) : turns)}, blocked at: {string.Join("; ", hits)}, feet at {Abroad.Feet:0.0}");
             }
             goalAt = null; Rig.Mode = CameraRig.View.Overview;
         }
