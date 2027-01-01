@@ -1,6 +1,3 @@
 smart
 tactics
-stealth
 karsacity
-war
-gunfight
