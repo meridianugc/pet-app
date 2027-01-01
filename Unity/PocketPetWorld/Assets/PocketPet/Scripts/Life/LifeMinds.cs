@@ -18,13 +18,9 @@ namespace PocketPet
         {
             public Avatar Who; public float Temper, Nerve, Social, Nosy;            // who they are, 0..1
             public float Fear, Anger, Like; public string Deed = "";               // how they feel now, and about you
-            public float NextYou, NextTalk, Close, SawGun = -99, SawBody = -99; public FaceSaved Face; public bool Sits;
+            public float High, NextScene, NextYou, NextTalk, Close, SawGun = -99, SawBody = -99; public FaceSaved Face; public bool Sits;
             public Passer Walks;
         }
-
-        /// How a place leans: added to what everybody there would be on their own.
-        struct Ways { public float Temper, Nerve, Social, Nosy; }
-        Ways WaysAt(Vector3 at) => default;
 
         readonly Dictionary<Avatar, Mind> minds = new Dictionary<Avatar, Mind>(); readonly List<Mind> round = new List<Mind>();
         float mindsClock, roundClock, mindSayAt, chatAt, aidAt; Vector3 scareAt; internal int chats, rows, leaps, hitByCar, yells, marches, recalls, helped, caught;
@@ -38,8 +34,8 @@ namespace PocketPet
 
         Mind MindOf(Avatar a)
         {
-            if (minds.TryGetValue(a, out var m)) return m; var w = WaysAt(a.transform.position);
-            m = new Mind { Who = a, Temper = Mathf.Clamp01(Nature(a, 1) + w.Temper), Nerve = Mathf.Clamp01(Nature(a, 21) + w.Nerve), Social = Mathf.Clamp01(Nature(a, 22) + w.Social), Nosy = Mathf.Clamp01(Nature(a, 23) + w.Nosy), NextTalk = Time.time + Random.Range(2f, 20f) };
+            if (minds.TryGetValue(a, out var m)) return m; var w = WaysOf(Abroad.Here != null ? LandAt(a.transform.position) : 9, a.transform.position);
+            m = new Mind { Who = a, Temper = Mathf.Clamp01(Nature(a, 1) + w.Temper), Nerve = Mathf.Clamp01(Nature(a, 21) + w.Nerve), Social = Mathf.Clamp01(Nature(a, 22) + w.Social), Nosy = Mathf.Clamp01(Nature(a, 23) + w.Nosy), NextTalk = Time.time + Random.Range(2f, 20f) }; float roll = Nature(a, 31); m.High = roll < w.High ? Mathf.Lerp(0.95f, 0.45f, roll / Mathf.Max(0.01f, w.High)) : 0;
             return minds[a] = m;
         }
 
@@ -70,13 +66,13 @@ namespace PocketPet
                 int running = 0; foreach (var o in round) if (o != m && o.Who != null && (o.Who.transform.position - at).sqrMagnitude < 81 && o.Who.TryGetComponent<Scared>(out var s) && s.Now == Scared.Doing.Run) running++;
                 if (running > 0) m.Fear = Mathf.Min(1, m.Fear + 0.05f * Mathf.Min(running, 4) * (1.25f - m.Nerve));
                 if (m.Fear > 0.7f) { Scared.Start(a, m.Nerve < 0.25f && Random.value < 0.4f ? Scared.Doing.Freeze : Scared.Doing.Run, scareAt, Vector3.zero, 9); caught++; m.Fear = 0.45f; continue; }
-                var act = Acting.Of(a); if (act != null && act.Now != Acting.Doing.Chat && act.Now != Acting.Doing.Argue && act.Now != Acting.Doing.Back) continue;
+                var act = Acting.Of(a); if (act != null && act.Now != Acting.Doing.Chat && act.Now != Acting.Doing.Argue && act.Now != Acting.Doing.Back && act.Now < Acting.Doing.Rant) continue;
                 var to = Flat(me - at); float d = to.magnitude; bool sees = d < 2 || Vector3.Angle(a.transform.forward, to) < 85;
                 if (Mathf.Abs(me.y - at.y) < 4 && sees && d < 26 && AboutYou(m, d, gun, blood, police, fight, step)) continue;
                 if (dead != null && !m.Sits && AboutTheDead(m, dead)) continue;
                 if (act == null && !fight && !m.Sits && now > m.NextTalk) LookForCompany(m);
             }
-            // Somebody hurt or dead gets one caller and one helper, not a queue.
+            CityLife(step);
         }
 
         // ---------- You ----------
@@ -87,6 +83,7 @@ namespace PocketPet
             if (gun && d < 17 && now - m.SawGun > 14)
             {
                 m.SawGun = now; bool aimed = aimOn && Vector3.Angle(Flat(Rig.Cam.transform.forward), Flat(a.transform.position - YouAt)) < 9; float brave = m.Nerve - (aimed ? 0.25f : 0);
+                if (m.High > 0.5f && !aimed && d > 4 && Random.value < m.High) { Acting.Start(a, Acting.Doing.Stare, 4, You.transform); Say(m, "Nice prop, man.", "Is that real? No way that's real."); return true; }
                 if (m.Sits || brave < 0.3f) { scareAt = YouAt; Say(m, "Gun! He's got a gun!", "Oh my god, run!", "Gun!"); Scared.Start(a, Scared.Doing.Run, YouAt, Vector3.zero, 10); }
                 else if (brave < 0.55f && d < 8) { Acting.Start(a, Acting.Doing.HandsUp, Random.Range(4f, 7), You.transform); Say(m, "Okay, okay! Take whatever you want.", "Please. I have kids.", "Don't shoot. Don't shoot."); }
                 else if (brave < 0.72f) { Acting.Start(a, Acting.Doing.Avoid, Random.Range(5f, 8), You.transform); Say(m, "Nope. Nope, nope, nope.", "I didn't see anything."); }
@@ -134,7 +131,7 @@ namespace PocketPet
         void Say(Mind m, bool must, params string[] lines)
         {
             if (m.Who == null || Time.time < mindSayAt && !must || Flat(m.Who.transform.position - MePos).sqrMagnitude > 18 * 18) return;
-            mindSayAt = Time.time + (must ? 3 : Random.Range(4f, 7)); NpcLine(m.Who, lines[Random.Range(0, lines.Length)], 2.8f);
+            mindSayAt = Time.time + (must ? 3 : Random.Range(4f, 7)); lines = InTheirWords(m, lines); NpcLine(m.Who, lines[Random.Range(0, lines.Length)], 2.8f);
         }
 
         // ---------- What they keep ----------
@@ -183,7 +180,7 @@ namespace PocketPet
                 if (act != null && act.Now == Acting.Doing.Leap || a.TryGetComponent<Scared>(out _) || m.Sits) continue;
                 float side = off >= 0 ? 1 : -1; Vector3 to = default; bool ok = false; for (int k = 0; k < 4 && !ok; k++) { float far = k < 2 ? 2.6f : 1.9f; to = a.transform.position + t.right * (side * (half + far) - off); ok = StreetOk(to); side = -side; }
                 if (!ok) to = a.transform.position + t.right * ((off >= 0 ? 1 : -1) * (half + 1.5f) - off);
-                var s = Acting.Start(a, Acting.Doing.Leap, 1.1f, null, to); if (s == null) continue; leaps++; s.To(to); bool faces = Vector3.Angle(a.transform.forward, Flat(-d)) < 95; s.Late(faces ? 0 : Random.Range(0, 0.22f) * (1 - m.Nosy));
+                var s = Acting.Start(a, Acting.Doing.Leap, 1.1f, null, to); if (s == null) continue; leaps++; s.To(to); bool faces = Vector3.Angle(a.transform.forward, Flat(-d)) < 95; s.Late(faces ? 0 : Random.Range(0, 0.22f) * (1 - m.Nosy) + m.High * 0.15f);
                 Feel(m, "car", 0.22f + speed * 0.008f); StartCoroutine(AfterLeap(m));
             }
         }
