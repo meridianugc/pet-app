@@ -171,7 +171,12 @@ namespace PocketPet
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
             if (c.z > West.InlandEnd && West.InLA(x, c.z)) return c.z > 3804 && c.z < 3886 && x > -800 ? WestWalk : WestRoad;
-            if (d > 480) return steep > 0.14f ? WestScree : Mathf.PerlinNoise(x * 0.01f + 90, c.z * 0.01f + 90) > 0.56f ? WestSage : WestDry;
+            if (d > 480)
+            {
+                // Chaparral in dark drifts over the slopes, thicker in the draws; gold grass on the easy ground, bare earth where it's steepest.
+                float brush = Mathf.PerlinNoise(x * 0.011f + 90, c.z * 0.011f + 90) * 0.65f + Mathf.PerlinNoise(x * 0.037f + 20, c.z * 0.037f + 50) * 0.35f;
+                return steep > 0.14f ? brush > 0.47f || steep < 0.24f && brush > 0.4f ? WestSage : WestScree : brush > 0.53f ? WestSage : WestDry;
+            }
             if (steep > 0.13f) return c.y - West.Top(x) * 0.6f > 3 && steep < 0.2f ? WestDry : WestCliff;
             if (x > -790 && x < 330)
             {
@@ -321,7 +326,7 @@ namespace PocketPet
             Vector3 lo = pts[0].p, hi = lo; foreach (var q in pts) { lo = Vector3.Min(lo, q.p); hi = Vector3.Max(hi, q.p); }
             foreach (var o in West.Roads)
             {
-                if (Pace.Long) yield return null; if (!o.Box.Overlaps(Rect.MinMaxRect(lo.x - o.Half - 3, lo.z - o.Half - 3, hi.x + o.Half + 3, hi.z + o.Half + 3)) && !(o.Box.width < 0.01f || o.Box.height < 0.01f)) continue; if (!Other(o) || r == West.Pch && (o == West.Incline || o == West.Neilson) || r == West.Neilson && (o == West.Pch || o == West.Ocean)) continue;
+                if (Pace.Long) yield return null; if (!o.Box.Overlaps(Rect.MinMaxRect(lo.x - o.Half - 3, lo.z - o.Half - 3, hi.x + o.Half + 3, hi.z + o.Half + 3)) && !(o.Box.width < 0.01f || o.Box.height < 0.01f)) continue; if (!Other(o) || West.Free(o) || r == West.Pch && (o == West.Incline || o == West.Neilson) || r == West.Neilson && (o == West.Pch || o == West.Ocean)) continue;
                 for (int i = 0; i < n; i++)
                 {
                     var a = pts[i]; var b = pts[i + 1]; if (!o.Near(a.p.x, a.p.z, o.Half + 2.3f) && !o.Near(b.p.x, b.p.z, o.Half + 2.3f)) continue; if (Pace.Long) yield return null; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;

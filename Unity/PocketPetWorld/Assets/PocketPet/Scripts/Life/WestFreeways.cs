@@ -101,6 +101,9 @@ namespace PocketPet
             int n = Mathf.Max(1, Mathf.CeilToInt(q.width / 5)), m = Mathf.Max(1, Mathf.CeilToInt(q.height / 5)); for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) { float x = Mathf.Lerp(q.xMin, q.xMax, i / (float)n), z = Mathf.Lerp(q.yMin, q.yMax, j / (float)m); foreach (var r in over) if (r.Near(x, z, r.Half + pad) && r.Off(x, z, out _, out _) < r.Half + pad) return true; } return false;
         }
 
+        /// A freeway's middle line, one of its sides, or a ramp: FreewaySteps draws those, not WestRoadSteps.
+        public static bool Free(Road r) => FreeRoads.Contains(r) || Freeways.Exists(f => f.Mid == r);
+
         /// Is there a street down here? The freeways and their ramps are in Roads too, but they don't count: their columns stand under them.
         public static bool StreetAt(float x, float z, float pad)
         {

@@ -104,7 +104,7 @@ namespace PocketPet
         {
             WestParcels.Clear(); MoreUnits[8] = WestShops; MoreUnits[90] = VaShops; foreach (var s in WestShops) s.Ajar = true; foreach (var s in VaShops) s.Ajar = true;
             foreach (var r in West.Roads)
-                for (float s = 0; s < r.Len - 0.5f; s += 120)
+                for (float s = 0; s < r.Len - 0.5f && !West.Free(r); s += 120)
                 {
                     float a = s, b = Mathf.Min(s + 120, r.Len); var m = r.At((a + b) / 2, out _); var road = r;
                     Put(r.Name, m.x - 62, m.z - 62, m.x + 62, m.z + 62, 760, 0, t => t.WestRoadSteps(road, a, b)).First = 200; if (Pace.Long) yield return null;
@@ -181,6 +181,15 @@ namespace PocketPet
                     for (int j = 0; j < 3; j++) { float tx = x + rng.Next(-24, 24), tz = z + rng.Next(-24, 24); if (West.RoadAt(tx, tz, 55) == null) k.Dome(leaf[(i + j) % 3], V(tx, West.Ground(tx, tz) - 0.5f, tz), 3 + rng.Next(3), 4 + rng.Next(5), 6, 2); }
                     if (i % 40 == 39) yield return null;
                 }
+                // The hills round the Valley: oaks and brush on every slope, houses on the Hollywood side.
+                var dice = new System.Random(77); float D(float q0, float q1) => q0 + (float)dice.NextDouble() * (q1 - q0);
+                foreach (var (x0, x1, z0, z1, many, built) in new[] { (-1680f, -1330f, 620f, 3560f, 620, true), (-2500f, -2270f, 1600f, 3560f, 260, false), (-3010f, -2705f, 1560f, 3500f, 380, false) })
+                    for (int i = 0; i < many; i++)
+                    {
+                        if (Pace.Long) yield return null; float x = D(x0, x1), z = D(z0, z1), y = West.Ground(x, z); if (y < West.TownY + 3 || West.InLA(x, z, 24) || x > -1700 && x < -1520 && (z > 2230 && z < 2480 || z > 2760 && z < 2940) || West.RoadAt(x, z, 36) != null) continue;
+                        if (built && i % 6 == 0 && West.RoadAt(x, z, 60) == null) { float w = D(13, 22); k.Block(Pt(i % 4 == 0 ? "#EFE9DD" : "#D8CDB9", 0.2f), V(x, y - 5, z), V(w, 11 + i % 4, 12), 0, 0.5f, false); k.Block(Pt(i % 5 == 0 ? "#A8603F" : "#7C776E", 0.15f), V(x, y + 6 + i % 4, z), V(w + 1.4f, 0.6f, 13.4f)); foreach (int e in new[] { -1, 1 }) k.Box(FarPane, V(x, y + 3.4f, z + e * 6.05f), V(w * 0.8f, 2.6f, 0.05f)); }
+                        for (int j = 0; j < 4; j++) { float tx = x + D(-20, 20), tz = z + D(-20, 20), ty = West.Ground(tx, tz); if (ty < West.TownY + 2 || West.RoadAt(tx, tz, 30) != null) continue; float s = D(1.6f, 4.2f); k.Dome(leaf[(i + j) % 3], V(tx, ty - 0.9f, tz), s, s * D(0.8f, 1.4f) + 0.6f, 6, 2); }
+                    }
                 var steps = k.BuildSteps(holder, "Hills", false, true); while (steps.MoveNext()) yield return null;
             }
         }
@@ -196,6 +205,7 @@ namespace PocketPet
         /// A grown street tree, its trunk clear of people's heads.
         void StreetTree(Vector3 at, int seed)
         {
+            trunks.Add(new Vector2(at.x, at.z));
             var go = new GameObject("Street tree").transform; go.SetParent(root, false); go.localPosition = at; go.localRotation = Quaternion.Euler(0, seed * 47 % 360, 0);
             Trees.Grow(go, Trees.Kind.Linden, V(4.6f, 7.5f + Mathf.Abs(seed) % 3 * 0.5f, 4.6f), seed); if (parcel != null) Grove.Take(go.gameObject);
         }

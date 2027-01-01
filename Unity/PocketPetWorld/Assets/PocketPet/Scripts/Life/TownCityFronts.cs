@@ -402,7 +402,7 @@ namespace PocketPet
         }
 
         /// Starts a block; finish it with CloseFronts.
-        CityFronts OpenFronts(Rect area) { var f = new CityFronts { Area = area, Frame = parcel }; if (parcel != null) parcel.Fronts.Add(f); else cityFronts.Add(f); return f; }
+        CityFronts OpenFronts(Rect area) { trunks.Clear(); var f = new CityFronts { Area = area, Frame = parcel }; if (parcel != null) parcel.Fronts.Add(f); else cityFronts.Add(f); return f; }
 
         GameObject CloseFronts(CityFronts f, Kit shell, string name)
         {
