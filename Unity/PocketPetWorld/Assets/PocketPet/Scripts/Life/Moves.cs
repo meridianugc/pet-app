@@ -48,7 +48,8 @@ namespace PocketPet
             if (clip == null) return slots[name] = -1;
             var p = AnimationClipPlayable.Create(graph, clip); p.SetApplyFootIK(false);
             at = playables.Count; if (mixer.GetInputCount() <= at) mixer.SetInputCount(at + 1);
-            graph.Connect(p, 0, mixer, at); mixer.SetInputWeight(at, 0);
+            bool running = at > 0 && !Limp && !asleep && anim != null && anim.enabled; if (running) Straight();
+            graph.Connect(p, 0, mixer, at); mixer.SetInputWeight(at, 0); if (running) graph.Evaluate(0);
             playables.Add(p); goal.Add(0); shown.Add(0); return slots[name] = at;
         }
 
@@ -165,7 +166,7 @@ namespace PocketPet
             bool want = unseen > 0.6f && act == null && anim != null && !loopOnceBusy && (asleep || Plain());
             if (want != asleep)
             {
-                asleep = want; Sleeping += want ? 1 : -1; anim.enabled = !want;
+                asleep = want; Sleeping += want ? 1 : -1; if (!want) Straight(); anim.enabled = !want;
                 if (want) graph.Stop(); else graph.Play();
             }
             return asleep;
@@ -175,11 +176,25 @@ namespace PocketPet
         bool Plain()
         {
             foreach (var m in GetComponents<MonoBehaviour>())
-                if (m != null && m.enabled && !(m is Avatar || m is GunPose || m is Gesture || m is BodyParts || m is Stroller || m is Scared || m is BloodFeet || m is Keeper || m is Thing)) { unseen = 0; return false; }
+                if (m != null && m.enabled && !(m is Avatar || m is GunPose || m is Gesture || m is BodyParts || m is Stroller || m is Scared || m is BloodFeet || m is Keeper || m is Thing || m is WoundHands || m is WoundPose { Idle: true })) { unseen = 0; return false; }
             return true;
         }
         /// Sitting down, getting up, picking something up: that finishes first, seen or not.
         bool loopOnceBusy => current != "idle" && current != "walk" && current != "run" && current != "walk_carry";
+        /// Somebody's about to do something with this body: seen or not, it moves again.
+        public void Rouse() { unseen = 0; if (!asleep) return; Straight(); Wake(); if (!Limp && graph.IsValid()) graph.Play(); }
+
+        // The animator takes whatever shape the bones are in when it starts, or when a new movement is added, for how this
+        // body is built. Somebody hit or bent at that moment stayed bent for good: so it always starts from straight.
+        readonly List<(Transform bone, Vector3 at, Quaternion turn)> built = new List<(Transform, Vector3, Quaternion)>();
+        void Learn(GameObject model)
+        {
+            built.Clear(); var seen = new HashSet<Transform>();
+            foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var b in s.bones) if (b != null && seen.Add(b)) built.Add((b, b.localPosition, b.localRotation));
+            foreach (var t in model.GetComponentsInChildren<Transform>()) if (t.name == "Hips" && t.parent != null && t.parent != model.transform && seen.Add(t.parent)) built.Add((t.parent, t.parent.localPosition, t.parent.localRotation));
+        }
+        void Straight() { if (Limp) return; foreach (var (b, at, turn) in built) if (b != null) { b.localPosition = at; b.localRotation = turn; } }
+
         void Wake() { if (!asleep) return; asleep = false; Sleeping--; unseen = 0; if (anim != null) anim.enabled = !Limp; }
     }
 }

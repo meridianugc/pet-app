@@ -98,8 +98,7 @@ namespace PocketPet
             // Start past yourself, so you're never in your own way.
             float past = Mathf.Max(0.3f, Vector3.Dot(YouAt + Vector3.up * 1.2f - from, dir) + 0.35f);
             from += dir * past;
-            aimPoint = from + dir * 110;
-            float far = 110;
+            float far = rangeOn ? 110 : GunNow >= 0 ? Carries(Arms.Guns[GunNow]) - 10 : 110; aimPoint = from + dir * far;
             // What you're hiding behind never counts as what you're aiming at.
             if (!rangeOn && FightMap.Ray(from, dir, far, out var wall, true, true, MyCoverCar, MyCoverBox))
             {
@@ -315,6 +314,9 @@ namespace PocketPet
 
         // ---------- Any bullet ----------
 
+        /// How far a bullet of yours goes before it stops counting. It used to be 120 m for everything.
+        static float Carries(Arms.Gun gun) => gun.Type == Arms.SniperRifle ? 420 : gun.Type == Arms.Rifle || gun.Type == Arms.Lmg ? 260 : 120;
+
         static float Fall(Arms.Gun gun, float d)
         {
             if (gun.Type == Arms.Shotgun) return Mathf.Lerp(1, 0.2f, Mathf.InverseLerp(gun.Range * 0.4f, gun.Range * 2, d));
@@ -329,7 +331,7 @@ namespace PocketPet
             float gone = 0, power = GorePower(gun);
             for (int leg = 0; leg < 4; leg++)
             {
-                float far = 120 - gone;
+                float far = (by == null ? Carries(gun) : 120) - gone;
                 bool solid = false; FightMap.Hit wall = default;
                 if (rangeOn) far = 13;
                 else if (FightMap.On && FightMap.Ray(from, d, far, out wall, true, true, skip, skipBox)) { solid = true; far = wall.Distance; }

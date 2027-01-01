@@ -19,7 +19,7 @@ namespace PocketPet
         public static Taken Take(Avatar a)
         {
             if (a.TryGetComponent<Taken>(out var t)) return t;
-            t = a.gameObject.AddComponent<Taken>(); t.look = a; t.Home = a.transform.position; t.Turned = a.transform.rotation;
+            Acting.Drop(a, out var home, out var turned); t = a.gameObject.AddComponent<Taken>(); t.look = a; t.Home = home; t.Turned = turned;
             // Already running from something: where they belong is where they ran from.
             if (a.TryGetComponent<Scared>(out var s)) { t.Home = s.Home; t.Turned = s.Turned; Destroy(s); }
             a.LookAt = null;
