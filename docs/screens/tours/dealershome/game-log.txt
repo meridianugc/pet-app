@@ -1,0 +1,200 @@
+16:Forcing GfxDevice: OpenGL Core
+17:kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+18-GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+19-Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+20-Vendor:   Mesa
+21-Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+22-GLES:     0
+23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+--
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 517732576
+31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+34-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+35-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+36-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+--
+39:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+40-Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+41-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+42-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+43-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+44-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+45-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+--
+49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+51-Begin MonoManager ReloadAssembly
+52-- Loaded All Assemblies, in  0.126 seconds
+53-- Finished resetting the current domain, in  0.003 seconds
+54-[Physics::Module] Selected backend.
+55-[Physics::Module] Name: PhysX
+--
+70:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+71-Parameter name: index
+72-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+73-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x0004b] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+74-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+75-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+76-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+--
+79:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+80-Parameter name: index)
+81:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+82-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+83-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+84-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+85:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+86:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+87:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+88:UnityEngine.Logger:LogException(Exception, Object)
+89:UnityEngine.Debug:LogException(Exception)
+90-PocketPet.KitLater:Next()
+91-PocketPet.KitLater:Start(List`1, List`1, List`1)
+92-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+93-PocketPet.<BuildSteps>d__91:MoveNext()
+94-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+95-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+108:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+109-Parameter name: index
+110-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+111-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+112-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x00024] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+113-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+114-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+--
+117:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+118-Parameter name: index)
+119:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+120-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+121-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+122-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+123:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+124:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+125:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+126:UnityEngine.Logger:LogException(Exception, Object)
+127:UnityEngine.Debug:LogException(Exception)
+128-PocketPet.KitLater:Next()
+129-PocketPet.KitLater:Start(List`1, List`1, List`1)
+130-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+131-PocketPet.<BuildSteps>d__91:MoveNext()
+132-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+133-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+146:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+147-Parameter name: index
+148-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+149-  at PocketPet.Kit.Speck (System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] t, System.Int32 i) [0x00008] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+150-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x00037] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+151-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+152-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+--
+156:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+157-Parameter name: index)
+158:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+159-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+160-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+161-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+162:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+163:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+164:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+165:UnityEngine.Logger:LogException(Exception, Object)
+166:UnityEngine.Debug:LogException(Exception)
+167-PocketPet.KitLater:Next()
+168-PocketPet.KitLater:Start(List`1, List`1, List`1)
+169-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+170-PocketPet.<BuildSteps>d__91:MoveNext()
+171-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+172-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+185:IndexOutOfRangeException: Index was outside the bounds of the array.
+186-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x00092] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+187-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+188-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+189-  at System.Threading.Tasks.Task.InnerInvoke () [0x0000f] in <5f09107de5d04cda937f8be8ae65a848>:0 
+190-  at System.Threading.Tasks.Task.Execute () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+191:Rethrow as AggregateException: One or more errors occurred. (Index was outside the bounds of the array.)
+192:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+193-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+194-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+195-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+196:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+197:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+198:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+199:UnityEngine.Logger:LogException(Exception, Object)
+200:UnityEngine.Debug:LogException(Exception)
+201-PocketPet.KitLater:Next()
+202-PocketPet.KitLater:Start(List`1, List`1, List`1)
+203-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+204-PocketPet.<BuildSteps>d__91:MoveNext()
+205-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+206-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+219:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+220-Parameter name: index
+221-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+222-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x001fd] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+223-  at PocketPet.KitLater.One (PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001c] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+224-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00076] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+225-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+--
+228:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+229-Parameter name: index)
+230:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+231-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+232-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+233-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+234:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+235:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+236:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+237:UnityEngine.Logger:LogException(Exception, Object)
+238:UnityEngine.Debug:LogException(Exception)
+239-PocketPet.KitLater:Next()
+240-PocketPet.KitLater:Start(List`1, List`1, List`1)
+241-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+242-PocketPet.<BuildSteps>d__91:MoveNext()
+243-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+244-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+257:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+258-Parameter name: index
+259-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+260-  at PocketPet.Kit.Dark (System.Collections.Generic.List`1[T] from, System.Collections.Generic.List`1[T] v, System.Collections.Generic.List`1[T] n, System.Collections.Generic.List`1[T] t) [0x0004b] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+261-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x0001b] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+262-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+263-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+--
+266:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+267-Parameter name: index)
+268:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+269-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+270-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+271-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+272:UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+273:UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+274:UnityEngine.DebugLogHandler:LogException(Exception, Object)
+275:UnityEngine.Logger:LogException(Exception, Object)
+276:UnityEngine.Debug:LogException(Exception)
+277-PocketPet.KitLater:Next()
+278-PocketPet.KitLater:Start(List`1, List`1, List`1)
+279-PocketPet.Kit:Later(Transform, Boolean, Boolean, Boolean)
+280-PocketPet.<BuildSteps>d__91:MoveNext()
+281-PocketPet.Kit:Build(Transform, String, Boolean, Boolean)
+282-PocketPet.Fit:Make(Transform, String, Vector3, Single, Vector3, Int32)
+--
+295:ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+296-Parameter name: index
+297-  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+298-  at PocketPet.MeshThin.Order (System.Collections.Generic.List`1[T] t, System.Collections.Generic.List`1[T] v, PocketPet.MeshThin+Sorter with) [0x0011a] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+299-  at PocketPet.KitLater.Shade (System.Collections.Generic.List`1[T] parts, PocketPet.KitLater+Piece p, PocketPet.Kit+Bench b) [0x00024] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+300-  at PocketPet.KitLater.Make (PocketPet.KitLater+Load l) [0x00032] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+301-  at PocketPet.KitLater+<>c__DisplayClass15_0.<Start>b__0 () [0x00000] in <a4c38a60bc67460f8091f22043ed87ab>:0 
+--
+304:Rethrow as AggregateException: One or more errors occurred. (Index was out of range. Must be non-negative and less than the size of the collection.
+305-Parameter name: index)
+306:  at System.Threading.Tasks.Task.ThrowIfExceptional (System.Boolean includeTaskCanceledExceptions) [0x00011] in <5f09107de5d04cda937f8be8ae65a848>:0 
+307-  at System.Threading.Tasks.Task.Wait (System.Int32 millisecondsTimeout, System.Threading.CancellationToken cancellationToken) [0x00043] in <5f09107de5d04cda937f8be8ae65a848>:0 
+308-  at System.Threading.Tasks.Task.Wait () [0x00000] in <5f09107de5d04cda937f8be8ae65a848>:0 
+309-  at PocketPet.KitLater.Next () [0x00022] in <a4c38a60bc67460f8091f22043ed87ab>:0 
