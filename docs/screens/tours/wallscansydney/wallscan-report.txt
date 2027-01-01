@@ -1,10 +1,9 @@
 sydney: reading the shapes; fences 6200 m, walls cut to their outline: 0
-sydney: 61991 shapes, 77184k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+sydney: 62297 shapes, 77871k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 22 s
   edges tried: 87296 on foot, 87296 by car
-FAIL  sydney, on foot: 1 spots, about 86 m, where nothing you can see stops you
-  86.0 m at (-6320.3, -47863.8), x -6342..-6318 z -47864..-47844, by box [-6342.0,-47863.6 0.6x18.8]; only its far-off shape stands there
+PASS  sydney, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 32 pieces over 300 m2
     5566 m2, x -6685..-6595 z -48467..-48405, one spot (-6685, -48467)
     4927 m2, x -6551..-6470 z -48467..-48406, one spot (-6550, -48466)
@@ -38,8 +37,7 @@ FAIL  sydney, on foot: 1 spots, about 86 m, where nothing you can see stops you
     480 m2, x -6854..-6853 z -48480..-48000, one spot (-6854, -48480)
     426 m2, x -6342..-6319 z -47864..-47845, one spot (-6341, -47863)
     399 m2, x -6602..-6581 z -48938..-48919, one spot (-6601, -48937)
-FAIL  sydney, by car: 1 spots, about 86 m, where nothing you can see stops you
-  86.0 m at (-6320.3, -47863.8), x -6342..-6318 z -47864..-47844, by box [-6342.0,-47863.6 0.6x18.8]; only its far-off shape stands there
+PASS  sydney, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 32 pieces over 300 m2
     5566 m2, x -6685..-6595 z -48467..-48405, one spot (-6685, -48467)
     4927 m2, x -6551..-6470 z -48467..-48406, one spot (-6550, -48466)
@@ -74,7 +72,5 @@ FAIL  sydney, by car: 1 spots, about 86 m, where nothing you can see stops you
     426 m2, x -6342..-6319 z -47864..-47845, one spot (-6341, -47863)
     399 m2, x -6602..-6581 z -48938..-48919, one spot (-6601, -48937)
 PASS  sydney, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
