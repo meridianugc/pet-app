@@ -80,6 +80,10 @@ namespace PocketPet
 
         /// The spot on the color chart that stands for a surface seen from hundreds of metres away.
         public static bool FarInk(Material m, out Material shared, out Vector2 at) => OnChart(Surf.Flat(m, true), out shared, out at);
+        /// The chart itself, and the dot on it for any color (one for each step of it you could tell apart from far off).
+        public static Texture2D ChartSheet => chart;
+        public static bool Dot(Color c, out Vector2 at) { float S(float v) => Mathf.Round(Mathf.Clamp01(v) * 64) / 64; return OnChart(Shapes.Mat(new Color(S(c.r), S(c.g), S(c.b), 1), 0.15f), out _, out at); }
+        public static int Dots => chartNext;
         public static void InkDry() { if (chartDirty) { chart.Apply(false); chartDirty = false; } }
 
         Part Of(Material m)

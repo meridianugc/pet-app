@@ -11,13 +11,13 @@ using UnityEngine.Rendering;
 namespace PocketPet
 {
     /// The long view from the air. A block of town is hundreds of separate things to draw, and from up there you see
-    /// a hundred blocks. Past FarFrom (well past where shadows end) everything standing in one 320 m square that's made of the same material is
+    /// a hundred blocks. Past FarFrom (well past where shadows end) everything standing in one 200 m square that's made of the same material is
     /// drawn as one piece instead: the same points in the same places, so nothing looks different, only the number of
     /// things to draw goes down. The pieces are put together on another thread from the shapes' file, and the town's
     /// own shapes are put away while a piece stands in for them, so it costs no extra memory either.
     public static partial class ShapeShelf
     {
-        static float FarSquare = 320, FarFrom = 350, FarBack = 290, FarFetch = 420, FarDrop = 230;
+        static float FarSquare = 200, FarFrom = 250, FarBack = 190, FarFetch = 320, FarDrop = 130;
         /// Tests: joined from this far off, in squares this big. Only while there is no far view.
         public static void FarTry(float square, float from) { FarSquare = square; FarFrom = from; FarBack = from - 60; FarFetch = from + 70; FarDrop = from - 120; From[0] = from - 70; }
         public static bool FarGone => farRoot == null;
@@ -48,7 +48,7 @@ namespace PocketPet
         const int PieceBytes = 1500000;         // about what goes to the graphics chip in one go
         /// How far off a square is at least, for each lighter make of it: what's under four tenths of a dot from there is left out of its
         /// piece, and it's put together again, finer, before you get any nearer.
-        static readonly float[] From = { 280, 500, 850, 1400, 2300 }; const float Ahead = 160, Lens = 0.554f;
+        static readonly float[] From = { 180, 500, 850, 1400, 2300 }; const float Ahead = 160, Lens = 0.554f;
         public static readonly long[] FarTiers = new long[5];
         /// What's smaller than this many dots from there isn't in a square's piece: the picture is drawn at three quarters of the screen's
         /// dots at most, so past 850 m seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
@@ -88,9 +88,9 @@ namespace PocketPet
                 var looks = r.sharedMaterials; bool plain = looks.Length >= st.S.Parts.Length; foreach (var m in looks) if (m == null || m.renderQueue > 2500 || m == tree) plain = false; if (!plain) continue;
                 var p = Place(st); if (p == null) continue; var e = p.Box.extents; if (e.x > 260 || e.z > 260 || p.Box.center.z > Workplace.From) continue;
                 var key = (Mathf.FloorToInt(p.Box.center.x / FarSquare), Mathf.FloorToInt(p.Box.center.z / FarSquare)); if (!bySquare.TryGetValue(key, out var sq)) bySquare[key] = sq = new Square();
-                sq.Low = Vector3.Min(sq.Low, p.Box.min); sq.High = Vector3.Max(sq.High, p.Box.max); sq.Of.Add(st); sq.Parts.Add((st, p, looks));
+                sq.Low = Vector3.Min(sq.Low, p.Box.min); sq.High = Vector3.Max(sq.High, p.Box.max); sq.Of.Add(st); sq.Parts.Add((st, p, looks)); foreach (var m in looks) Ink(m);
             }
-            if (farPlanned < stands.Count) return;
+            Kit.InkDry(); if (farPlanned < stands.Count) return;
             squares.AddRange(bySquare.Values); squares.RemoveAll(s => s.Of.Count < 3); bySquare.Clear(); farPlanned = -1; FarSquares = squares.Count;
         }
 
@@ -281,8 +281,8 @@ namespace PocketPet
                         int level = Level(st.S, M, from0 * see / 0.4f); bool kit = slimmer && (st.S.Name == Kit.KitMesh || st.S.Name == "fitting mesh");
                         for (int q = 0; q < st.S.Parts.Length; q++)
                         {
-                            var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue;
-                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Makeup = makeup, Points = slim.ToArray(), Stride = stride, Place = place, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
+                            var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue; Ink_ ink = null; if (slimmer && tier >= InkFrom && normal >= 0 && (inks.TryGetValue(looks[q], out ink) && (ink == null || ink.At == null && spot < 0))) ink = null;
+                            var key = ink != null ? (ink.Look, "ink") : (looks[q], makeup); if (!heaps.TryGetValue(key, out var h)) heaps[key] = h = ink != null ? new Heap { Look = ink.Look, Makeup = "ink", Points = InkPoints, Stride = 16, Place = 0, V = roomV.Take(16 * 256), I = roomI.Take(1024) } : new Heap { Look = looks[q], Makeup = makeup, Points = slim.ToArray(), Stride = stride, Place = place, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
                             round++;
                             int start = part.indexStart, end = start + part.indexCount; if (level > 0) { var light = st.S.Lods.Of[q][level]; start += (int)light.indexStart; end = start + (int)light.indexCount; }
                             int n0 = (end - start) / 3 * 3; if (keep.Length < n0 / 3) keep = new bool[n0]; if (kit) Thin(buf, p, part.baseVertex, start, n0, M, flip, unseen / grown, from0, see, keep);
@@ -297,9 +297,10 @@ namespace PocketPet
                                     {
                                         mark[src] = round; map[src] = h.N; int to = h.N++ * h.Stride; if (h.V.Length < to + h.Stride) h.V = roomV.Grow(h.V);
                                         var v = h.V.AsSpan(to, h.Stride); var own = buf.AsSpan(src * p.Stride, p.Stride);
-                                        foreach (var (a, b, n) in runs) if (slimmer && a == p.Offset) { } else if (a == spot) { var uv = MemoryMarshal.Cast<byte, float>(own.Slice(a, 8)); var half = MemoryMarshal.Cast<byte, ushort>(v.Slice(b, 4)); half[0] = Mathf.FloatToHalf(uv[0]); half[1] = Mathf.FloatToHalf(uv[1]); } else if (n > 0) own.Slice(a, n).CopyTo(v.Slice(b)); else Turn(own.Slice(a), v.Slice(b, 4), a == normal ? N : M, packed, a == tangent, moved);
+                                        int put = place; if (ink != null) { put = 0; Turn(own.Slice(normal), v.Slice(8, 4), N, packed, false, moved); var dot = ink.At ?? default; if (ink.At == null) { var uv = MemoryMarshal.Cast<byte, float>(own.Slice(spot, 8)); dot = new Vector2(uv[0], uv[1]); } var half = MemoryMarshal.Cast<byte, ushort>(v.Slice(12, 4)); half[0] = Mathf.FloatToHalf(dot.x); half[1] = Mathf.FloatToHalf(dot.y); }
+                                        else foreach (var (a, b, n) in runs) if (slimmer && a == p.Offset) { } else if (a == spot) { var uv = MemoryMarshal.Cast<byte, float>(own.Slice(a, 8)); var half = MemoryMarshal.Cast<byte, ushort>(v.Slice(b, 4)); half[0] = Mathf.FloatToHalf(uv[0]); half[1] = Mathf.FloatToHalf(uv[1]); } else if (n > 0) own.Slice(a, n).CopyTo(v.Slice(b)); else Turn(own.Slice(a), v.Slice(b, 4), a == normal ? N : M, packed, a == tangent, moved);
                                         var xyz = MemoryMarshal.Cast<byte, float>(own.Slice(p.Offset, 12)); var w = M.MultiplyPoint3x4(new Vector3(xyz[0], xyz[1], xyz[2]));
-                                        if (slimmer) { var at16 = MemoryMarshal.Cast<byte, short>(v.Slice(place, 8)); var d = (w - mid) * (32767 / size); at16[0] = Short(d.x); at16[1] = Short(d.y); at16[2] = Short(d.z); at16[3] = 32767; }
+                                        if (slimmer) { var at16 = MemoryMarshal.Cast<byte, short>(v.Slice(put, 8)); var d = (w - mid) * (32767 / size); at16[0] = Short(d.x); at16[1] = Short(d.y); at16[2] = Short(d.z); at16[3] = 32767; }
                                         else { var out3 = MemoryMarshal.Cast<byte, float>(v.Slice(place, 12)); out3[0] = w.x; out3[1] = w.y; out3[2] = w.z; }
                                         if (h.N == 1) h.Low = h.High = w; else { h.Low = Vector3.Min(h.Low, w); h.High = Vector3.Max(h.High, w); }
                                     }
