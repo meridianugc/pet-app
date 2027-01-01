@@ -82,7 +82,7 @@ namespace PocketPet
         /// The Anvil doesn't fly anywhere. Ines has a truck for it, and the dark covers the drive.
         IEnumerator Hauled(Vector3 at, float yaw, string line)
         {
-            if (!suitOn) yield return Suited(); if (WingLost) yield break; suitPinned = true; yield return Curtain(1, 0.6f); AirSounds.Under("works", 0.4f); at.y = FlyFloor(at); void Out() { if (LabBusy) { labDoes = LabDoes.Nothing; if (labSlim != null) labSlim.Back(); } if (Lab.Down) Lab.Put(Lab.Level.Up, at); } Out(); suitFly.Stand(at, yaw); suitFly.Heat = 0.1f; suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamHigh = at.y; suitDeck = new SuitDeck(); suit.CutTrails(); if (line != null) yield return Tell(Ines, line);
+            if (!suitOn) yield return Suited(); if (WingLost) yield break; suitPinned = true; goalAt = null; yield return Curtain(1, 0.6f); goalAt = null; StoryChip(false); AirSounds.Under("works", 0.4f); at.y = FlyFloor(at); void Out() { if (LabBusy) { labDoes = LabDoes.Nothing; if (labSlim != null) labSlim.Back(); } if (Lab.Down) Lab.Put(Lab.Level.Up, at); } Out(); suitFly.Stand(at, yaw); suitFly.Heat = 0.1f; suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamHigh = at.y; suitDeck = new SuitDeck(); suit.CutTrails(); if (line != null) yield return Tell(Ines, line);
             float wait = 0; while (wait < 1.2f || flyAir != null && !flyAir.Ready && wait < 9) { wait += Time.unscaledDeltaTime; Out(); suitFly.Stand(at, yaw); yield return null; } suitPinned = false; yield return Curtain(0, 0.8f);
         }
 
