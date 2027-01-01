@@ -1,4 +1,4 @@
-Tokyo built in 112.3 s, longest frame 2711 ms, 2.19 GB used, 696 MB reserved
+Tokyo built in 73.2 s, longest frame 1465 ms, 2.27 GB used, 679 MB reserved
     31 of 31 doors, counters and map spots can be reached
     spot Shibuya crossing: -133,-52
     spot Kabukicho gate: -78,57
@@ -26,5 +26,5 @@ ok    tower lift up to 88 m in 17 s
 ok    tower lift down to 0 m in 17 s
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.22 GB used, 796 MB reserved at the end, worst street step 991 ms
+2.30 GB used, 807 MB reserved at the end, worst street step 943 ms
 PASS
