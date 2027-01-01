@@ -176,6 +176,9 @@ namespace PocketPet
 
         // ---------- Working out where one goes ----------
 
+        /// Could somebody stand there, on ground of that height? Your own feet stay on the level they're on: you may be up on a roof.
+        static bool StandsAt(Vector3 p, float ground) { float feet = Abroad.Feet; if (Abroad.Here != null) Abroad.Feet = ground; bool ok = CanStandAt(p); Abroad.Feet = feet; return ok; }
+
         IEnumerator PlanLadder(Rect foot, float top)
         {
             ladderPlanning = true; SideLadder best = null; ladderWhy = "";
@@ -196,7 +199,7 @@ namespace PocketPet
                         var p = mid + along * s; if (CanStandAt(p - into * 1.25f) && (easy || CanStandAt(p - into * 1.7f)) && (!DoorBeside(p - into) || easy && wide < 9)) spots.Add(s);
                     }
                     stood += spots.Count; if (spots.Count == 0) continue;
-                    Abroad.Feet = Abroad.Here != null ? SandFeet.Ground(mid - into * 1.3f) : Abroad.Feet; float ground = SandFeet.Ground(mid - into * 1.3f), tall = (top > 0 ? Mathf.Max(top - ground, 3) : 24) + 2.5f, half = Mathf.Clamp(Mathf.Max(Mathf.Min(wide / 2 + 0.5f, 14), tall / 2 + 0.5f), 4, 92);
+                    float ground = SandFeet.Ground(mid - into * 1.3f), tall = (top > 0 ? Mathf.Max(top - ground, 3) : 24) + 2.5f, half = Mathf.Clamp(Mathf.Max(Mathf.Min(wide / 2 + 0.5f, 14), tall / 2 + 0.5f), 4, 92);
                     const float Out = 2.6f; bool back = false; GunProbe.Look pic = default; float middle = Mathf.Clamp(spots[spots.Count / 2], -Mathf.Max(0, wide / 2 - half), Mathf.Max(0, wide / 2 - half));
                     var eye = mid + along * middle - into * Out; eye.y = ground + half - 0.4f;
                     for (float t = 0; t < 1 && !GunProbe.Face(eye, into, half, Out + 6, look => { pic = look; back = true; }); t += 0.02f) yield return null;
@@ -214,7 +217,7 @@ namespace PocketPet
                         // Not the first thing you see: a side with a door on it is the front.
                         foreach (var d in doors) if (d != null) { var to = Flat(d.Stand - mid); if (Mathf.Abs(Vector3.Dot(to, along)) < wide / 2 + 1 && Mathf.Abs(Vector3.Dot(to, into)) < 3) { cost += 0.8f; break; } }
                         var at = mid + along * s - into * (lean ? off + 0.12f + high * RungLean : off + 0.14f); at.y = ground;
-                        if (!CanStandAt(at - into * 0.5f) || !CanStandAt(at - into * 0.85f)) continue;
+                        if (!StandsAt(at - into * 0.5f, ground) || !StandsAt(at - into * 0.85f, ground)) continue;
                         found.Add((cost, new SideLadder { Foot = foot, At = at, Yaw = Quaternion.LookRotation(into).eulerAngles.y, Top = edge, Off = lean ? 0.1f : off + 0.14f, Lean = lean }));
                     }
                 }
