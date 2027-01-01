@@ -147,7 +147,18 @@ namespace PocketPet
             }
             k.Box(conc, V(x, -0.55f, (z0 + z1) / 2), V(half * 2, 0.5f, z1 - z0), 0, 0.5f, false, true); int n = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / piers)); for (int i = 1; i < n; i++) { float z = Mathf.Lerp(z0, z1, i / (float)n); k.Box(conc, V(x, -2.3f, z), V(half * 1.7f, 0.9f, 1.6f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 0, 1 }) k.Cyl(conc, V(x + e * half * 0.6f, bed, z), 0.6f, -bed - 2, 14); }
         }
-        IEnumerator RiverBridgeSteps() { var k = new Kit { Chart = true }; TxBridge(k, 0, West.BridgeSide, West.PassHalf + 1, West.BridgeZ0, West.BridgeZ1, 25, -7); foreach (float z in new[] { 3806f, 3844, 3882 }) foreach (int e in new[] { -1, 1 }) RoadLamp(k, V(e * West.BridgeSide, 0.9f, z), V(-e, 0, 0), 8.4f); var steps = k.BuildSteps(root, "River bridge", true, true); while (steps.MoveNext()) yield return null; }
+        /// Three pairs of white arches along the bridge, leaning out, its deck hung from them on rods; their feet go down into the river's bed.
+        void ViaductArches(Kit k)
+        {
+            var white = Sf("concrete", "#F1EEE6"); var rod = Pt("#D9DEE0", 0.6f); const int N = 16; float z0 = West.BridgeZ0 + 2, span = (West.BridgeZ1 - West.BridgeZ0 - 4) / 3; foreach (int e in new[] { -1, 1 }) for (int a = 0; a < 3; a++)
+            {
+                float high = a == 1 ? 13.5f : 10.5f; Vector3 P(float t) { float y = -2.2f + Mathf.Sin(t * Mathf.PI) * (high + 2.2f); return V(e * (West.BridgeSide + 0.75f + Mathf.Max(0, y) * 0.17f), y, z0 + (a + t) * span); }
+                for (int i = 0; i < N; i++) { Vector3 p = P(i / (float)N), q = P((i + 1) / (float)N), d = (q - p).normalized, up = Vector3.Cross(d, Vector3.right * e).normalized; if (up.y < 0) up = -up; var o = Vector3.right * 0.45f; float h0 = 0.62f - 0.22f * Mathf.Sin(i * Mathf.PI / N), h1 = 0.62f - 0.22f * Mathf.Sin((i + 1) * Mathf.PI / N); Sheet(k, white, p - o + up * h0, q - o + up * h1, q + o + up * h1, p + o + up * h0); Sheet(k, white, p - o - up * h0, q - o - up * h1, q + o - up * h1, p + o - up * h0); foreach (int f in new[] { -1, 1 }) Sheet(k, white, p + o * f - up * h0, q + o * f - up * h1, q + o * f + up * h1, p + o * f + up * h0); }
+                for (int i = 2; i < N - 1; i++) { var p = P(i / (float)N); if (p.y > 1.4f) k.Tube(rod, p, V(e * (West.BridgeSide + 0.3f), 0.1f, p.z), 0.045f, 5, false); }
+                foreach (float t in new[] { 0f, 1 }) { var p = P(t); k.Tube(white, p, V(p.x + e * 0.6f, -7.4f, p.z), 0.75f, 9, false); }
+            }
+        }
+        IEnumerator RiverBridgeSteps() { var k = new Kit { Chart = true }; TxBridge(k, 0, West.BridgeSide, West.PassHalf + 1, West.BridgeZ0, West.BridgeZ1, 25, -7); foreach (float z in new[] { 3806f, 3844, 3882 }) foreach (int e in new[] { -1, 1 }) RoadLamp(k, V(e * West.BridgeSide, 0.9f, z), V(-e, 0, 0), 8.4f); ViaductArches(k); yield return null; var steps = k.BuildSteps(root, "River bridge", true, true); while (steps.MoveNext()) yield return null; }
         IEnumerator TrinityLowSteps() { var k = new Kit { Chart = true }; TxBridge(k, -1300, 9.4f, 8.4f, 7596, 7804, 26, -8); var steps = k.BuildSteps(root, "Trinity bridge", true, true); while (steps.MoveNext()) yield return null; }
 
         /// The white arch over the Trinity: a steel hoop as high as a tower that stands astride the road, its cables running out to the deck on both sides.
