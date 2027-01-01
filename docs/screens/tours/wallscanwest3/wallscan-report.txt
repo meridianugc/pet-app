@@ -1,48 +1,20 @@
 west3: reading the shapes; fences 0 m, walls cut to their outline: 0
-west3: 367482 shapes, 317145k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west3: 366563 shapes, 316550k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 306 s
-  edges tried: 222865 on foot, 222865 by car
-FAIL  west3, on foot: 8 spots, about 4 m, where nothing you can see stops you
-  0.5 m at (8841.3, -11405.8), x 8841..8842 z -11406..-11406, by box [8841.1,-11407.5 3.8x3.8]
-  0.5 m at (8844.8, -11405.8), x 8845..8845 z -11406..-11406, by box [8841.1,-11407.5 3.8x3.8]
-  0.5 m at (9844.3, -10744.8), x 9844..9845 z -10745..-10745, by box [9842.5,-10744.9 3.8x3.8]
-  0.5 m at (9844.3, -10741.3), x 9844..9845 z -10742..-10741, by box [9842.5,-10744.9 3.8x3.8]
-  0.5 m at (8771.3, -10405.8), x 8771..8772 z -10406..-10406, by box [8771.1,-10407.5 3.8x3.8]
-  0.5 m at (8774.8, -10405.8), x 8775..8775 z -10406..-10406, by box [8771.1,-10407.5 3.8x3.8]
-  0.5 m at (8691.3, -9455.8), x 8691..8692 z -9456..-9456, by box [8691.1,-9457.5 3.8x3.8]
-  0.5 m at (8694.8, -9455.8), x 8695..8695 z -9456..-9456, by box [8691.1,-9457.5 3.8x3.8]
+  rules known after 238 s
+  edges tried: 222885 on foot, 222885 by car
+PASS  west3, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 4 pieces over 300 m2
     1043118 m2, x 7784..10600 z -11860..-10462, one spot (7784, -11860)
     509273 m2, x 7400..10600 z -11860..-8300, one spot (7400, -11860)
     294226 m2, x 8361..9730 z -10348..-10060, one spot (8361, -10347)
     85295 m2, x 9261..9730 z -10750..-10490, one spot (9261, -10749)
-FAIL  west3, by car: 8 spots, about 4 m, where nothing you can see stops you
-  0.5 m at (8841.3, -11405.8), x 8841..8842 z -11406..-11406, by box [8841.1,-11407.5 3.8x3.8]
-  0.5 m at (8844.8, -11405.8), x 8845..8845 z -11406..-11406, by box [8841.1,-11407.5 3.8x3.8]
-  0.5 m at (9844.3, -10744.8), x 9844..9845 z -10745..-10745, by box [9842.5,-10744.9 3.8x3.8]
-  0.5 m at (9844.3, -10741.3), x 9844..9845 z -10742..-10741, by box [9842.5,-10744.9 3.8x3.8]
-  0.5 m at (8771.3, -10405.8), x 8771..8772 z -10406..-10406, by box [8771.1,-10407.5 3.8x3.8]
-  0.5 m at (8774.8, -10405.8), x 8775..8775 z -10406..-10406, by box [8771.1,-10407.5 3.8x3.8]
-  0.5 m at (8691.3, -9455.8), x 8691..8692 z -9456..-9456, by box [8691.1,-9457.5 3.8x3.8]
-  0.5 m at (8694.8, -9455.8), x 8695..8695 z -9456..-9456, by box [8691.1,-9457.5 3.8x3.8]
+PASS  west3, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 4 pieces over 300 m2
     1043118 m2, x 7784..10600 z -11860..-10462, one spot (7784, -11860)
     509273 m2, x 7400..10600 z -11860..-8300, one spot (7400, -11860)
     294226 m2, x 8361..9730 z -10348..-10060, one spot (8361, -10347)
     85295 m2, x 9261..9730 z -10750..-10490, one spot (9261, -10749)
 PASS  west3, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-16 FAILED
+ALL PASS
 done
