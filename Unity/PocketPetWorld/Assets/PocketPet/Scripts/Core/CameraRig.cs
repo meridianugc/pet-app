@@ -177,6 +177,15 @@ namespace PocketPet
             Cam.transform.position += by;
         }
 
+        /// The floor you stand on carries you along, and round its bends.
+        public void CarryBy(Vector3 by, float yaw, Vector3 round)
+        {
+            Carry(by); var turn = Quaternion.Euler(0, yaw, 0); bodyLast += by; bodyYawLast += yaw; Yaw += yaw; yawSmooth += yaw; headOff = turn * headOff;
+            shoulderPos = round + turn * (shoulderPos - round); shoulderPivot = round + turn * (shoulderPivot - round);
+        }
+        /// Inside something that moves: keeps a camera behind your shoulder within its walls.
+        public static System.Func<Vector3, Vector3, Vector3> Cabin;
+
         /// The gun jumps: most of it settles back by itself, the rest you pull down again.
         public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(Eyes ? -78 : -35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
 
@@ -283,6 +292,8 @@ namespace PocketPet
 
         /// 0..1 from drinks: the view sways and rolls a little.
         public static float Woozy;
+        /// 0..1 from the bong: the view floats, slowly. Reel: a stumble, seen from inside (-1 left, 1 right); it wears off by itself.
+        public static float High, Reel;
 
         void LateUpdate()
         {
@@ -297,8 +308,10 @@ namespace PocketPet
             if (Woozy > 0.001f)
             {
                 float t = Time.time, a = Woozy;
-                Cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(t * 1.1f) * 1.6f * a, Mathf.Sin(t * 0.73f + 1f) * 2.6f * a, (Mathf.Sin(t * 0.57f) * 0.7f + Mathf.Sin(t * 1.9f) * 0.3f) * 6f * a);
+                Cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(t * 1.1f) * 2.3f * a, Mathf.Sin(t * 0.73f + 1f) * 3.2f * a, (Mathf.Sin(t * 0.57f) * 0.7f + Mathf.Sin(t * 1.9f) * 0.3f) * 8f * a);
             }
+            if (High > 0.001f) { float t = Time.time, h = High; Cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(t * 0.37f) * 1.7f * h, Mathf.Sin(t * 0.26f + 2) * 2.2f * h, Mathf.Sin(t * 0.21f) * 2.6f * h); Cam.transform.position += Vector3.up * Mathf.Sin(t * 0.5f) * 0.022f * h; }
+            if (Reel != 0) { Cam.transform.rotation *= Quaternion.Euler(Mathf.Abs(Reel) * 9, Reel * 4, -Reel * 15); Reel = Mathf.Abs(Reel) < 0.01f ? 0 : Reel * Mathf.Exp(-Tick * 3.2f); }
         }
 
         void Apply(bool snap)
@@ -326,7 +339,7 @@ namespace PocketPet
             var position = focusSmooth + Vector3.up * (0.4f + low * 1.2f) - rotation * Vector3.forward * distanceSmooth;
             if (low > 0)
             {
-                float floor = Dunes.H(position.x, position.z) + 0.45f;
+                float floor = Bare(position.x, position.z) + 0.45f;
                 if (position.y < floor) position.y = floor;
             }
             if (Bounds.width > 200 && FollowTarget != null && Town.I != null) position = OutOfTowers(focusSmooth, position);
@@ -339,17 +352,22 @@ namespace PocketPet
 
         /// Where a walker really is: out on the dunes and up in the mountains the walker stays at
         /// y 0 and only its body is lifted onto the ground, so the camera lifts with it.
-        static Vector3 Lifted(Transform t)
+        public static Vector3 Lifted(Transform t)
         {
             var p = t.position;
             if (!Rooftops.Aloft && p.y < 0.05f && !Vessel.Seated && (Vessel.Here != null || p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || AirHouse.At(p) != null || Hall.At(p) || WarCity.Low(p, out _) || Basement.Here != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
+        /// Riding through the inside of a mountain (the salt mine).
+        public static bool Below;
+
         /// Up in the mountains, never let the camera sink into a hillside.
+        /// The bare ground there. Abroad it can lie far below the sea at home (an old port under a cliff).
+        static float Bare(float x, float z) => z < -5000 ? Abroad.H(x, z) : Dunes.H(x, z);
         static Vector3 AboveMountain(Vector3 p)
         {
-            if (Basement.Here != null || Lab.Down || Vessel.Here != null) return p;        // down there the hillside is overhead
+            if (Basement.Here != null || Below || Lab.Down || Vessel.Here != null) return p;        // down there the hillside is overhead
             if (p.z < -5000) { if (Abroad.TunnelAt(p, 2) != null) return p; float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
@@ -493,7 +511,8 @@ namespace PocketPet
             if (Town.I != null) position = OutOfTowers(look, position);
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
-            float floor = Dunes.H(position.x, position.z) + 0.35f;
+            if (Cabin != null) position = Cabin(look, position);
+            float floor = Bare(position.x, position.z) + 0.35f;
             if (position.y < floor && Basement.Here == null && !Lab.Down && Vessel.Here == null) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
@@ -502,7 +521,7 @@ namespace PocketPet
                 if (deck < 9999 && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
             }
             if (Vessel.Here != null) position = Vessel.Here.CameraFit(shoulderPivot, position);
-            else if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
+            else if (ParkingGarage.RideY < 0) position = FrontGarage.CameraFit(Lifted(me), ParkingGarage.CameraFit(Lifted(me), position));
             bool war = Cave == null && WarWalls(me.position); if (war) WarView(me.position, h, ref look, ref position);
             if (Hall.At(me.position)) position = Hall.CameraFit(look, position);
             else if (Basement.Here == null) position = AirHouse.CameraFit(Lifted(me), look, position);
@@ -579,7 +598,7 @@ namespace PocketPet
             pulledBy = ideal - clear;
             SqueezedBy = pull < 0.98f ? "building " : "";
             var position = under ? Basement.CameraFit(car, ideal) : below ? CargoTunnel.CameraFit(car, ideal) : ideal;
-            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
+            float floor = Bare(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
@@ -587,7 +606,7 @@ namespace PocketPet
                 if (deck < 9999 && position.y > deck - 1.7f) { position.y = Mathf.Max(car.y + 1.3f, deck - 1.7f); SqueezedBy += "deck "; }
             }
             var open = position; position = ParkingGarage.CameraFit(car, position);
-            if (!below) position = HomeGarage.CameraFit(car, position);
+            if (!below) position = FrontGarage.CameraFit(car, HomeGarage.CameraFit(car, position));
             if (position != open) SqueezedBy += "garage ";
             position = DriveWash.CameraFit(car, position);
             if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position); else if (car.z < -5000) position = Abroad.TubeFit(car, position);
@@ -783,7 +802,7 @@ namespace PocketPet
             {
                 var focus = pet + Vector3.up * (h * 0.7f);
                 position = focus - rotation * Vector3.forward * Mathf.Lerp(2.4f, 3.6f, h);
-                float floor = Dunes.H(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
+                float floor = Bare(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
             }
             focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
             Focus = pet;

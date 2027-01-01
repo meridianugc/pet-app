@@ -37,6 +37,7 @@ namespace PocketPet
             foreach (var r in Lakes) keep.Add(Rect.MinMaxRect(r.center.x - 20, r.yMin - 27, r.center.x + 14, r.yMin));
             keep.Add(Rect.MinMaxRect(Town.EuroRun0 - 15, -1300, Town.EuroRun1 + 15, -1180)); keep.Add(Rect.MinMaxRect(-2790, -1180, -1610, -905));                                  // the airport
             keep.Add(Rect.MinMaxRect(NX0 - 24, NZ0, NX1 + 24, NZ1 + 24)); keep.Add(StadsTip);      // the city
+            keep.Add(Rect.MinMaxRect(-70, NZ1 + 20, 270, 1500));      // the hill over the railway
 
             // Ekby: the church on its hill road, the shop on the corner, houses down the street.
             var church = Site(1925, 1400, 3); keep.Add(church.Box(-26, -18, 26, 38)); Town.EuroChurch(church);
@@ -92,10 +93,10 @@ namespace PocketPet
                 if (L.OnWater(q) || L.NearWay(q, 0.3f) != null) return;
                 Town.EuroSignPost(L, new Vector3(q.x, Height(q.x - L.Origin.x, q.y - L.Origin.y), q.y), into, kind, text, look);
             }
-            Post("Flygplatsvägen", 60, true, 3, "NORRHAMN 14"); Post("Flygplatsvägen", 40, true, 1, "80"); Post("Flygplatsvägen", 95, true, 3, "SJÖSKOGEN 1"); Post("Flygplatsvägen", 200, true, 2, ""); Post("Flygplatsvägen", 330, false, 2, ""); Post("Flygplatsvägen", 560, false, 3, "FLYGPLATS 2"); Post("Flygplatsvägen", 700, true, 3, "GAMLA ÖYA 12"); Post("Flygplatsvägen", -180, true, 1, "60"); Post("Flygplatsvägen", -120, false, 3, "FLYGPLATS 5");
+            Post("Flygplatsvägen", 60, true, 3, "STOCKHOLM 14"); Post("Flygplatsvägen", 40, true, 1, "80"); Post("Flygplatsvägen", 95, true, 3, "SJÖSKOGEN 1"); Post("Flygplatsvägen", 200, true, 2, ""); Post("Flygplatsvägen", 330, false, 2, ""); Post("Flygplatsvägen", 560, false, 3, "FLYGPLATS 2"); Post("Flygplatsvägen", 700, true, 3, "GAMLA ÖYA 12"); Post("Flygplatsvägen", -180, true, 1, "60"); Post("Flygplatsvägen", -120, false, 3, "FLYGPLATS 5");
             Post("Söder Strandväg", 60, true, 3, "SÖDER"); Post("Söder Strandväg", 200, false, 1, "70");
             foreach (var (road, at) in new[] { ("Storsjövägen", 90f), ("Lillsjövägen", 80f), ("Mälsåkersvägen", 60f), ("Norra Ringen", 80f), ("Östra Landsvägen", 260f), ("Granviksvägen", 70f) }) { Post(road, at, true, 1, "70"); Post(road, -at, false, 1, "70"); Post(road, at + 170, true, 2, ""); Post(road, -at - 260, false, 2, ""); }
-            Post("Mälsåkersvägen", 30, false, 3, "NORRHAMN"); Post("Östra Landsvägen", 45, true, 3, "EKBY 1"); Post("Östra Landsvägen", 150, true, 1, "40"); Post("Östra Landsvägen", 820, true, 3, "GRANVIK 3"); Post("Norra Ringen", 40, true, 3, "TÄLTVIK 1"); Post("Granviksvägen", -30, false, 3, "EKBY KYRKA");
+            Post("Mälsåkersvägen", 30, false, 3, "STOCKHOLM"); Post("Östra Landsvägen", 45, true, 3, "EKBY 1"); Post("Östra Landsvägen", 150, true, 1, "40"); Post("Östra Landsvägen", 820, true, 3, "GRANVIK 3"); Post("Norra Ringen", 40, true, 3, "TÄLTVIK 1"); Post("Granviksvägen", -30, false, 3, "EKBY KYRKA");
             foreach (var (road, at) in new[] { ("Flygplatsvägen", 480f), ("Söder Strandväg", 700f), ("Östra Landsvägen", 210f), ("Östra Landsvägen", 600f), ("Mälsåkersvägen", 420f), ("Norra Ringen", 1400f), ("Storsjövägen", 520f) }) BusStop(road, at);
             foreach (var (road, off) in new[] { ("Östra Landsvägen", 7.5f), ("Mälsåkersvägen", -7.5f), ("Granviksvägen", 7f), ("Storsjövägen", 7f), ("Lillsjövägen", -7f), ("Norra Ringen", -8f), ("Ekbacksvägen", 5f), ("Tallbacken", 5f) }) { var w = L.Ways.Find(o => o.Name == road); if (w != null) Town.EuroWires(L, w, off, 20, w.Len - 15, K, Height, look); }
             yield return null;

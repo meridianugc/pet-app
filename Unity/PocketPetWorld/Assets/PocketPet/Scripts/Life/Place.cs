@@ -30,7 +30,7 @@ namespace PocketPet
 
         public float Away(Vector3 p)
         {
-            float x = Mathf.Max(Area.xMin - p.x, 0, p.x - Area.xMax), z = Mathf.Max(Area.yMin - p.z, 0, p.z - Area.yMax);
+            float x = PocketPet.Num.Max(Area.xMin - p.x, 0, p.x - Area.xMax), z = PocketPet.Num.Max(Area.yMin - p.z, 0, p.z - Area.yMax);
             return Mathf.Sqrt(x * x + z * z);
         }
 

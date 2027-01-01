@@ -1,0 +1,26 @@
+Pristina built in 76.4 s, longest frame 1926 ms, 2.26 GB used, 729 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot NEWBORN: 132,-72
+    spot National Library: -110,26
+    spot Mother Teresa Boulevard: 10,-72
+    spot Cathedral of Saint Mother Teresa: 10,-178
+    spot Gërmia pool: 508,-44
+    spot Gračanica Monastery: 420,44
+    spot Bear sanctuary: -446,-170
+    spot Government tower: -240,-286
+    spot NEWBORN: 132,-62
+    spot Stacioni i Trenit Prishtinë: -240,-20
+    spot Pristina: 50,-1012
+ok    NEWBORN: you can stand there (0.0)
+ok    roof 1: room at the edge (58 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-14628.90, 0.00, -41628.00), feet 0.0)
+ok    Summer festival is open at 23.5
+ok    Summer festival: 30 people after 30 s, 3 lights
+ok    Summer festival: you move to the beat
+ok    Summer festival: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.25 GB used, 791 MB reserved at the end, worst street step 1094 ms
+PASS

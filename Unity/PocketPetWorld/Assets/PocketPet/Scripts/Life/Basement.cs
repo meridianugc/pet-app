@@ -31,7 +31,7 @@ namespace PocketPet
     /// lower than the ground: heights are negative.
     ///
     /// Local plan: z 0 is the edge of the lot at the street, z grows into the lot, x is to the right.
-    public class Basement : IBays
+    public partial class Basement : IBays
     {
         public const int FirstId = 100;
         /// How far down the floor is, the room over it, and half the ramp's width (between its curbs, between its walls).
@@ -238,7 +238,7 @@ namespace PocketPet
             {
                 if (!b.Far || b.Away(x, z, 60)) continue;
                 var q = b.Local(x, z); if (Mathf.Abs(q.x) > 45 || q.y < -30 || q.y > 60) continue;
-                float Off(Rect r) => new Vector2(Mathf.Max(r.xMin - q.x, 0, q.x - r.xMax), Mathf.Max(r.yMin - q.y, 0, q.y - r.yMax)).magnitude;
+                float Off(Rect r) => new Vector2(PocketPet.Num.Max(r.xMin - q.x, 0, q.x - r.xMax), PocketPet.Num.Max(r.yMin - q.y, 0, q.y - r.yMax)).magnitude;
                 float level = 1 - Mathf.SmoothStep(0, 1, Off(Rect.MinMaxRect(b.RampX - b.Wall - 2, -5, b.RampX + b.Wall + 2, b.Roof + 2)) / 11);
                 h = Mathf.Lerp(h, b.Origin.y, level);
                 float over = 1 - Mathf.SmoothStep(0, 1, Off(b.Rooms[0]) / 9); if (over > 0) h = Mathf.Max(h, Mathf.Lerp(h, b.Origin.y - 0.4f, over));
@@ -408,7 +408,10 @@ namespace PocketPet
             }.Ready();
         }
 
-        public bool Far => Origin.z < -5000;              // in Italy or Sweden
+        public bool Far => Origin.z < -5000;              // in Italy or Sweden, or out west
+        /// In California, Texas or Colorado: put up and taken down with the pieces of that land (WestRamps.cs).
+        public bool West => Id >= FirstWest;
+        public const int FirstWest = 180;
 
         /// Every garage under a home. The spots are open, level ground with a clear way to the street (tour "rampsites").
         public static void Plan()
@@ -502,6 +505,7 @@ namespace PocketPet
             All.Add(Shop(178, "biz:krogen", "Gamla Krogen", -82, -21034, 0, "stan", "#9A948A", "#8E2A20"));
             // Auto World's customer garage: down from the lot, the elevator comes up in the showroom ("show:", LifeAutoWorld.cs).
             var world = Shop(179, "show:autoworld", "Auto World", -200.5f, 84.5f, 270, "port", "#2E3238", "#E8692A"); world.Plate = "CUSTOMER"; world.LiftSign = "SHOWROOM ELEVATOR"; All.Add(world);
+            WestPlan();
         }
 
         /// The garage of a business, or of a few that stand together: the same shape, your own bays.

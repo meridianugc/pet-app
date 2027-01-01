@@ -21,7 +21,7 @@ namespace PocketPet
             public readonly List<System.Action<Kit>> Details = new List<System.Action<Kit>>();
             public readonly List<GameObject> Insides = new List<GameObject>();
             public readonly List<Light> Lamps = new List<Light>();
-            public readonly List<Renderer> Shades = new List<Renderer>(); public readonly List<Renderer> PartShades = new List<Renderer>();
+            public readonly List<Renderer> Shades = new List<Renderer>(); public readonly List<Renderer> PartShades = new List<Renderer>(), Parts8 = new List<Renderer>(), Tiny = new List<Renderer>();
             public readonly List<Mesh> Own = new List<Mesh>();
             public int Made;
             public IEnumerator Putting; public Transform Parts;     // the one being put out right now
@@ -114,7 +114,7 @@ namespace PocketPet
                 float door = UnitDoor(id);
                 var frame = Pt(s.Frame, 0.55f);
                 StoreFront(s, k, glass, frame, Surf.Get("brushed", "#B8925A"), -half, half, door, id, g);
-                Letters(g, V(0, 3.61f, -0.075f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
+                Letters(g, V(0, 3.61f, -0.1f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
                 var iron = Pt("#25272B", 0.5f);
                 for (int i = -1; i <= 1; i++)
                 {
@@ -261,6 +261,7 @@ namespace PocketPet
                 {
                     float x = spots[j];
                     int unit = named != null && i == main && j < named.Length ? named[j] : fronts.Pick != null ? fronts.Pick[(seed * 5 + i * 7 + j * 11) % fronts.Pick.Length] : (seed * 5 + i * 7 + j * 11) % CityPick;
+                    if (fronts.Frame != null) unit = WestEstate.UnitAt(fronts.Frame.At + Quaternion.Euler(0, fronts.Frame.Yaw, 0) * (e.P(x + ShopWide / 2, 0, 0) + fronts.Shift), unit);
                     bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
                     string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : ShopOf(unit).Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);
@@ -402,7 +403,7 @@ namespace PocketPet
         }
 
         /// Starts a block; finish it with CloseFronts.
-        CityFronts OpenFronts(Rect area) { var f = new CityFronts { Area = area, Frame = parcel }; if (parcel != null) parcel.Fronts.Add(f); else cityFronts.Add(f); return f; }
+        CityFronts OpenFronts(Rect area) { trunks.Clear(); var f = new CityFronts { Area = area, Frame = parcel }; if (parcel != null) parcel.Fronts.Add(f); else cityFronts.Add(f); return f; }
 
         GameObject CloseFronts(CityFronts f, Kit shell, string name)
         {
@@ -422,18 +423,21 @@ namespace PocketPet
             CityFronts next = null; float best = 1e9f;
             foreach (var f in cityFronts)
             {
-                float dx = Mathf.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
+                float dx = PocketPet.Num.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = PocketPet.Num.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
                 // How far over it you are: out of the city's own height at home, over its own street abroad, where a helicopter looks down on whole neighborhoods.
                 float over = f.Frame == null ? Mathf.Max(0, cam.y - 30) : Mathf.Max(0, cam.y - f.Frame.At.y - 14) * 2, d = Mathf.Sqrt(dx * dx + dz * dz + over * over);
                 if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
                 if (f.Near == null) continue;
-                bool show = f.Ready && d < 95;
+                bool show = f.Ready && d < (f.Frame != null && Facade.Night ? 78 : 95);
                 SwapNear(f.Near, f.Far, show);
                 if (d > 210) { TakeIn(f); continue; }
                 if (!show) continue;
                 foreach (var i in f.Insides) { bool on = (i.transform.position - cam).sqrMagnitude < 46 * 46; if (i.activeSelf != on) i.SetActive(on); }
                 foreach (var r in f.Shades) { bool on = (r.transform.position - cam).sqrMagnitude < 40 * 40; if (r.enabled != on) r.enabled = on; }
                 foreach (var r in f.PartShades) { bool on = r.bounds.SqrDistance(cam) < 45 * 45; if (r.enabled != on) r.enabled = on; }
+                // Out west a lot can be a hundred metres deep: its far side waits like the next block would. Petals, fruit and the like are smaller than a dot from 36 m.
+                float deep = Facade.Night ? 78 : 95; foreach (var r in f.Parts8) { bool on = r.bounds.SqrDistance(cam) < deep * deep; if (r.enabled != on) r.enabled = on; }
+                foreach (var r in f.Tiny) { bool on = r.bounds.SqrDistance(cam) < 36 * 36; if (r.enabled != on) r.enabled = on; }
                 foreach (var l in f.Lamps) { bool on = (l.transform.position - cam).sqrMagnitude < 26 * 26; if (l.enabled != on) l.enabled = on; }
             }
             frontNext = next; frontNear = best < 60;
@@ -454,7 +458,7 @@ namespace PocketPet
         /// Every shop within reach of a spot at once, for tests that only stop for a picture.
         public void FrontsNow(Vector3 at)
         {
-            foreach (var f in cityFronts.ToArray()) { float dx = Mathf.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
+            foreach (var f in cityFronts.ToArray()) { float dx = PocketPet.Num.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = PocketPet.Num.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
         }
 
         /// One step more of a row: part of a shop's pattern, a shop, or part of the wall details.
@@ -481,19 +485,24 @@ namespace PocketPet
                 if (inside != null) { f.Insides.Add(inside.gameObject); f.Lamps.AddRange(inside.GetComponentsInChildren<Light>(true)); inside.gameObject.SetActive(false); }
                 yield break;
             }
-            // Out on the big map four walls' worth go into one piece: as many things to see, a third of the pieces to draw.
-            int first = i - f.Shops.Count, batch = f.Frame != null ? 4 : 1; if (first % batch != 0) yield break;
-            var k = new Kit { Chart = true };
+            // Out on the big map eight walls' worth go into one piece: as many things to see, a third of the pieces to draw.
+            int first = i - f.Shops.Count, batch = f.Frame != null ? 8 : 1; if (first % batch != 0) yield break;
+            var k = new Kit { Chart = true }; var bits = f.Frame != null ? new Kit { Chart = true } : null;
             for (int n = first; n < first + batch && n < f.Details.Count; n++)
             {
-                seating = f.Frame != null ? f.Seats : null; try { f.Details[n](k); } finally { seating = null; }
+                seating = f.Frame != null ? f.Seats : null; tiny = bits; try { f.Details[n](k); } finally { seating = null; tiny = null; }
                 yield return null;
             }
             for (var steps = k.BuildSteps(f.Near.transform, "Wall parts", true, true); steps.MoveNext();) { f.Parts = k.Built.transform; yield return null; }
             f.Parts = null;
-            OwnMeshes(f, k.Built.transform); if (f.Frame != null) { foreach (Transform t in k.Built.transform) if (t.name == "Shade") f.PartShades.Add(t.GetComponent<Renderer>()); }
+            OwnMeshes(f, k.Built.transform); if (f.Frame != null) { foreach (Transform t in k.Built.transform) if (t.name == "Shade") f.PartShades.Add(t.GetComponent<Renderer>()); else if (t.TryGetComponent<Renderer>(out var part)) f.Parts8.Add(part); }
             Reach.Sort(k.Built.transform);
+            if (bits == null) yield break; yield return null;
+            var small = bits.Build(f.Near.transform, "Tiny", false, true); OwnMeshes(f, small.transform); f.Tiny.AddRange(small.GetComponentsInChildren<Renderer>(true)); Reach.Sort(small.transform);
         }
+
+        /// Where petals, fruit and the like go while a wall part of the big map is put up: a shape of its own that only shows close by. Anywhere else there's none.
+        static Kit tiny;
 
         static void OwnMeshes(CityFronts f, Transform made) { foreach (var m in made.GetComponentsInChildren<MeshFilter>(true)) f.Own.Add(m.sharedMesh); }
 
@@ -505,7 +514,7 @@ namespace PocketPet
             // It's only gone at the end of the frame. Let go of it now: a piece of land freed in the same frame would take the shared shapes too.
             if (f.Frame != null) f.Near.transform.SetParent(null, false);
             Object.Destroy(f.Near);
-            f.Near = null; f.Seats.Clear(); f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.PartShades.Clear(); f.Made = 0;
+            f.Near = null; f.Seats.Clear(); f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.PartShades.Clear(); f.Parts8.Clear(); f.Tiny.Clear(); f.Made = 0;
             if (f.Far != null && !f.Far.activeSelf) f.Far.SetActive(true);
         }
 

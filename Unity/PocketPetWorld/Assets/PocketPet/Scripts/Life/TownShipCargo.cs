@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PocketPet
@@ -17,9 +19,26 @@ namespace PocketPet
 
         static ShipStop MoorCargo(Transform parent, Vector3 at, float yaw, float shore) => Moor(parent, new Vessel("cargo", "Meridian Star", at, yaw, shore), CargoShell, CargoDeck, CargoRooms, 42, CargoMain);
 
+        static readonly string[] CargoNames = { "Nordic Heron", "Santa Rufina", "Adriana K", "Baltic Ermine", "Golden Tern", "Linea Maris", "Halden Spirit", "Ocean Plover", "Maria Celeste II", "Kestrel Bay" };
+        /// The same kind of ship at a quay abroad, with her own name and paint. Her gangway is on the port side; `shore` is how high the quay lies.
+        public static void MoorFreighter(Transform root, string id, Vector3 at, float yaw, string hull, int seed, float shore) { cargoPaint[id] = hull; Moor(root, new Vessel(id, CargoNames[Mathf.Abs(seed) % CargoNames.Length], at, yaw, shore), CargoShell, CargoDeck, CargoRooms, 42, CargoMain); }
+        /// What stands on the quay beside a freighter: boxes, a forklift with its load, drums, bollards, painted lines. `at` is the edge of the quay beside her middle, yaw hers; the land is on her port side (-x).
+        public static void FreighterQuay(Transform root, Vector3 at, float yaw, int seed, Action<float, float, float, float> solid)
+        {
+            var g = new GameObject("Freight quay").transform; g.SetParent(root, false); g.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); var k = new Kit(); var yellow = Pt("#E2A51E", 0.4f); var dark = Pt("#26282B", 0.4f); int n = Mathf.Abs(seed);
+            for (int row = 0; row < 2; row++) for (int i = 0; i < 4; i++) { if (row == 1 && i == n % 4) continue; float x = -11.2f - row * 2.6f, z = 2 + i * 7; int high = 1 + (n + i * 2 + row * 3) % 3; for (int s = 0; s < high; s++) BayBox(k, V(x, 1.31f + s * 2.62f, z), BoxPaint[(n + i * 3 + row + s * 5) % 8]); solid(x - 1.22f, z - 3.05f, x + 1.22f, z + 3.05f); }
+            BayForklift(k, V(-7.2f, 0, -3.2f), 200 + n % 30); solid(-8.4f, -4.9f, -6, -1.5f);
+            for (int i = 0; i < 5; i++) { float x = -13.4f + i % 3 * 0.7f, z = -19.4f + i / 3 * 0.7f; k.Cyl(Pt(i % 2 == 0 ? "#2F6FB5" : "#B5512F", 0.4f), V(x, 0, z), 0.3f, 0.9f, 14); foreach (float h in new[] { 0.29f, 0.6f }) k.Cyl(dark, V(x, h, z), 0.315f, 0.035f, 14); } solid(-13.7f, -19.7f, -11.7f, -18.4f);
+            for (int i = 0; i < 3; i++) { float z = -25.5f + i * 1.5f; k.Box(Surf.Get("boards", "#A8845A", 1), V(-12.6f, 0.07f + 0.5f, z), V(1.2f, 1.0f, 1.2f), 0); k.Box(dark, V(-12.6f, 0.04f, z), V(1.25f, 0.08f, 1.25f), 0); } solid(-13.25f, -26.1f, -11.95f, -21.85f);
+            foreach (float z in new[] { -28f, -20, 20, 29 }) { k.Cyl(dark, V(-1.75f, 0, z), 0.24f, 0.45f, 14, true, 0.5f, 0.19f); k.Cyl(yellow, V(-1.75f, 0.45f, z), 0.3f, 0.12f, 14); solid(-2.05f, z - 0.3f, -1.45f, z + 0.3f); }
+            foreach (float x in new[] { -4.1f, -9.5f }) for (float z = -28; z < 31; z += 3) k.Box(yellow, V(x, 0.032f, z), V(0.14f, 0.006f, 2), 0);
+            k.Build(g, "Freight quay", true, true);
+        }
+        static readonly Dictionary<string, string> cargoPaint = new Dictionary<string, string>();
+
         static void CargoShell(ShipYard y)
         {
-            var hull = Pt("#1F3F63", 0.45f); var red = Pt("#8E3228", 0.3f); var white = Pt("#EFEDE6", 0.45f); var steel = Sf("brushed", "#7A4638"); var dark = Pt("#26282B", 0.4f); var under = Pt("#8D9296", 0.3f); var cream = Sf("plaster", "#E9E3D3"); var ceil = Pt("#EFECE3", 0.3f); var lino = Sf("tile", "#8FA39B"); var grey = Pt("#AEB4B6", 0.35f);
+            var hull = Pt(cargoPaint.TryGetValue(y.V.Id, out var paint) ? paint : "#1F3F63", 0.45f); string called = y.V.Name.ToUpperInvariant(); var red = Pt("#8E3228", 0.3f); var white = Pt("#EFEDE6", 0.45f); var steel = Sf("brushed", "#7A4638"); var dark = Pt("#26282B", 0.4f); var under = Pt("#8D9296", 0.3f); var cream = Sf("plaster", "#E9E3D3"); var ceil = Pt("#EFECE3", 0.3f); var lino = Sf("tile", "#8FA39B"); var grey = Pt("#AEB4B6", 0.35f);
             var V0 = y.V; float shore = V0.Shore - V0.Origin.y;
             y.Hull(red, white, hull, white, -31, 31, CargoRail, CargoWater, CargoTop, 3.4f, 1.6f, white, z => z > 21 ? 6.3f : CargoMain, 40);
             // The main deck round the house, the forecastle, and the step up to it.
@@ -67,7 +86,7 @@ namespace PocketPet
             y.Rail(Pt("#E2A51E", 0.4f), V(-4.85f, CargoMid, -23.2f), V(-0.68f, CargoMid, -23.2f)); y.Rail(Pt("#E2A51E", 0.4f), V(0.68f, CargoMid, -23.2f), V(6.2f, CargoMid, -23.2f)); y.Rail(Pt("#E2A51E", 0.4f), V(-6.2f, CargoMid, -25.8f), V(6.2f, CargoMid, -25.8f)); foreach (float x in new[] { -3f, 3 }) y.Tube(y.Tread, V(x, CargoLow, -24.5f), V(x, CargoMid - 0.08f, -24.5f), 0.07f);
             for (float z = er.yMin + 1.4f; z < hold.yMax; z += 1.55f) foreach (int e in new[] { -1, 1 }) { float w = z < er.yMax ? 6.2f : 6.5f; if (Mathf.Abs(z - er.yMax) > 0.5f) y.Box(z < er.yMax ? Pt("#C3C9C0", 0.35f) : Pt("#7E4636", 0.25f), e * w - 0.07f, e * w + 0.07f, CargoLow, CargoMain - 0.13f, z - 0.05f, z + 0.05f); }
             y.V.Dry = Rect.MinMaxRect(-6.6f, -27.7f, 6.6f, 14.1f);
-            y.Say("MERIDIAN STAR", 0, 3.4f, -31.05f, 0, 7, 0.9f, "#EFEDE6"); foreach (int e in new[] { -1, 1 }) y.Say("MERIDIAN", e * (CargoRail(6) + 0.06f), 2.9f, 4, e < 0 ? 90 : 270, 22, 2.2f, "#EFEDE6");
+            y.Say(called, 0, 3.4f, -31.05f, 0, 7, 0.9f, "#EFEDE6"); foreach (int e in new[] { -1, 1 }) y.Say(called.Split(' ')[0], e * (CargoRail(6) + 0.06f), 2.9f, 4, e < 0 ? 90 : 270, 22, 2.2f, "#EFEDE6");
         }
 
         /// What's lying about on her decks.
@@ -89,7 +108,7 @@ namespace PocketPet
             // The flag.
             y.Tube(white, V(0, CargoMain, -30.7f), V(0, CargoMain + 4, -31.6f), 0.035f); var flag = Pt("#23416B", 0.1f); for (int i = 0; i < 6; i++) { float a = i / 6f, b = (i + 1) / 6f; Vector3 F(float t, float h) => V(Mathf.Sin(t * 7) * 0.1f, h - t * 0.3f + CargoMain, -31.45f - t * 1.5f); foreach (bool back in new[] { false, true }) { float p = back ? b : a, q = back ? a : b; y.K.Quad(flag, F(p, 2.7f), F(p, 3.7f), F(q, 3.7f), F(q, 2.7f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); } }
             // Lines ashore.
-            foreach (var (z, to) in new[] { (28.5f, 34f), (25f, 20f), (-29.4f, -34f), (-28f, -20f) }) { float h = z > 0 ? 6.6f : 5, x = -(z > 0 ? CargoRail(z) : 8.3f); Vector3 a = V(x, h, z), b = V(-10.4f, 1.7f, Mathf.Clamp(to, -32, 32)); for (int i = 0; i < 8; i++) { Vector3 L(float t) => Vector3.Lerp(a, b, t) + Vector3.down * 0.8f * 4 * t * (1 - t) * 0.5f; y.K.Tube(rope, L(i / 8f), L((i + 1) / 8f), 0.045f, 5, false); } }
+            foreach (var (z, to) in new[] { (28.5f, 34f), (25f, 20f), (-29.4f, -34f), (-28f, -20f) }) { float h = z > 0 ? 6.6f : 5, x = -(z > 0 ? CargoRail(z) : 8.3f); Vector3 a = V(x, h, z), b = V(-10.4f, y.V.Id == "cargo" ? 1.7f : y.V.Shore - y.V.Origin.y + 0.3f, Mathf.Clamp(to, -32, 32)); for (int i = 0; i < 8; i++) { Vector3 L(float t) => Vector3.Lerp(a, b, t) + Vector3.down * 0.8f * 4 * t * (1 - t) * 0.5f; y.K.Tube(rope, L(i / 8f), L((i + 1) / 8f), 0.045f, 5, false); } }
             yield return y.Up("Deck gear");
         }
 

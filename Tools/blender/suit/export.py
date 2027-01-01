@@ -3,8 +3,8 @@ Writes OUT/bl-saltfire.fbx (one light piece per bone, each turning about its own
 painted sheet every piece shares: color, worn edges and the dark in the seams, drawn from the full materials."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import suitlib; suitlib.LIGHT[0] = True
-NAME = 'hound' if '--hound' in sys.argv else 'mule' if '--mule' in sys.argv else 'sunchaser' if '--sunchaser' in sys.argv else 'saltfire'
-import saltfire, hound, mule, sunchaser; from suitlib import *
+NAME = 'midnight' if '--midnight' in sys.argv else 'hound' if '--hound' in sys.argv else 'mule' if '--mule' in sys.argv else 'sunchaser' if '--sunchaser' in sys.argv else 'suitparts' if '--extras' in sys.argv else 'blackout' if '--blackout' in sys.argv else 'frostline' if '--frostline' in sys.argv else 'anvil' if '--anvil' in sys.argv else 'hollow' if '--hollow' in sys.argv else 'undertow' if '--undertow' in sys.argv else 'daybreak' if '--daybreak' in sys.argv else 'saltfire'
+import saltfire, hound, mule, sunchaser, extras, blackout, frostline, anvil, hollow, undertow, daybreak, midnight; from suitlib import *
 OUT = os.path.abspath(sys.argv[1]); SIZE = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 2048
 reset(); SC = bpy.context.scene
 P = dict(hip=(0, 0, .98), neck=(0, .01, 1.60), head=(0, -.005, 1.80), shL=(.235, 0, 1.50), shR=(-.235, 0, 1.50), elL=(.275, 0, 1.24), elR=(-.275, 0, 1.24), wrL=(.300, 0, .985), wrR=(-.300, 0, .985),
@@ -12,8 +12,11 @@ P = dict(hip=(0, 0, .98), neck=(0, .01, 1.60), head=(0, -.005, 1.80), shL=(.235,
 # The Mule hangs from its stand: arms a little out, feet flat.
 Q = dict(hip=(0, .02, 1.02), neck=(0, -.04, 1.68), head=(0, -.09, 1.83), face=(0, -1, -.08), shL=(.40, -.02, 1.57), shR=(-.40, -.02, 1.57), elL=(.56, .02, 1.22), elR=(-.56, .02, 1.22), wrL=(.58, -.08, .92), wrR=(-.60, -.08, .90), afL=(.1, -1, .1), afR=(-.1, -1, .1),
          hpL=(.165, 0, 1.0), hpR=(-.165, 0, 1.0), knL=(.20, -.04, .60), knR=(-.20, -.04, .60), anL=(.21, 0, .17), anR=(-.21, 0, .17), toeL=(.10, -1, 0), toeR=(-.10, -1, 0), lfL=(.06, -1, 0), lfR=(-.06, -1, 0))
-hound.build() if NAME == 'hound' else mule.build(Q) if NAME == 'mule' else sunchaser.build(P) if NAME == 'sunchaser' else saltfire.build(P)
+# The Anvil is drawn half size; the game stands it up twice as big (SuitKind.Big).
+B = dict(P, neck=(0, .02, 1.57), head=(0, -.075, 1.70), shL=(.400, 0, 1.45), shR=(-.400, 0, 1.45), elL=(.480, .01, 1.12), elR=(-.480, .01, 1.12), wrL=(.490, -.02, .76), wrR=(-.490, -.02, .76), hpL=(.165, 0, .94), hpR=(-.165, 0, .94), knL=(.200, -.01, .53), knR=(-.200, -.01, .53), anL=(.210, 0, .13), anR=(-.210, 0, .13))
+midnight.build() if NAME == 'midnight' else hound.build() if NAME == 'hound' else mule.build(Q) if NAME == 'mule' else sunchaser.build(P) if NAME == 'sunchaser' else extras.build(P) if NAME == 'suitparts' else blackout.build(P) if NAME == 'blackout' else frostline.build(P) if NAME == 'frostline' else anvil.build(B) if NAME == 'anvil' else hollow.build(P) if NAME == 'hollow' else undertow.build(P) if NAME == 'undertow' else daybreak.build(P) if NAME == 'daybreak' else saltfire.build(P)
 SHEET = {'white': 'Paint', 'char': 'Paint', 'under': 'Paint', 'copper': 'Metal', 'steel': 'Metal', 'hull': 'Paint', 'plate': 'Paint', 'black': 'Paint', 'worn': 'Metal', 'olive': 'Paint', 'tan': 'Paint', 'grey': 'Metal', 'rusty': 'Paint', 'dark': 'Paint', 'weld': 'Metal', 'rubber': 'Paint', 'lamp': 'Hot'}
+if NAME in ('saltfire', 'sunchaser', 'suitparts', 'blackout', 'frostline', 'anvil', 'hollow', 'undertow', 'daybreak'): SHEET.update(white='Plate', char='Trim')      # these two can be painted
 pieces = []; bpy.ops.object.select_all(action='DESELECT')
 for bone, objs in PARTS.items():
     for o in objs:
@@ -33,7 +36,7 @@ bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); 
 img = bpy.data.images.new(NAME, SIZE, SIZE); img.generated_color = (.035, .037, .042, 1)
 for m in MATS.values():
     n = m.node_tree.nodes; l = m.node_tree.links; b = n['Principled BSDF']; t = n.new('ShaderNodeTexImage'); t.image = img; n.active = t
-    ao = n.new('ShaderNodeAmbientOcclusion'); ao.samples = 12; ao.inputs['Distance'].default_value = .12 if NAME == 'hound' else .035; c = b.inputs['Base Color']
+    ao = n.new('ShaderNodeAmbientOcclusion'); ao.samples = 12; ao.inputs['Distance'].default_value = .12 if NAME in ('hound', 'midnight') else .035; c = b.inputs['Base Color']
     if c.links: l.new(c.links[0].from_socket, ao.inputs['Color'])
     else: ao.inputs['Color'].default_value = c.default_value
     g = n.new('ShaderNodeGamma'); g.inputs['Gamma'].default_value = 1.25; mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = .8

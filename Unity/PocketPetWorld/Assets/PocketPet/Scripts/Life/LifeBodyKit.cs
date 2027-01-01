@@ -160,7 +160,7 @@ namespace PocketPet
         static GameObject Bent(Transform root, CarEdge o, float half, float y0, float y1, float stand, float deep, Material m, string name)
         {
             const int N = 28;
-            float c = Mathf.Min(0.02f, (y1 - y0) * 0.3f, (stand + deep) * 0.3f);
+            float c = PocketPet.Num.Min(0.02f, (y1 - y0) * 0.3f, (stand + deep) * 0.3f);
             // The section: distance out from the skin, height.
             var sec = new[] { new Vector2(-deep, y0), new Vector2(stand - c, y0), new Vector2(stand, y0 + c), new Vector2(stand, y1 - c), new Vector2(stand - c, y1), new Vector2(-deep, y1) };
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var tris = new List<int>();
@@ -239,7 +239,7 @@ namespace PocketPet
                     sh.wheels.Add(wb.center); sh.wheelR = Mathf.Max(0.2f, wb.extents.y); sh.wheelHalf = Mathf.Max(sh.wheelHalf, Mathf.Min(0.2f, wb.extents.x));
                     continue;
                 }
-                if (m.isReadable) m.GetVertices(verts);
+                if (KitLater.Readable(m)) m.GetVertices(verts);
                 else { verts.Clear(); var b = m.bounds; for (int i = 0; i < 8; i++) verts.Add(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))); }   // boxes added on
                 foreach (var v in verts) pts.Add(c.transform.InverseTransformPoint(mf.transform.TransformPoint(v)));
             }

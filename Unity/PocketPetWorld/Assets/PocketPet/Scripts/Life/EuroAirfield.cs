@@ -10,11 +10,11 @@ namespace PocketPet
         /// The two ends of the paving, west and east.
         public const float EuroRun0 = -2940, EuroRun1 = -1440;
 
-        public static void EuroAirfield(Abroad.Land l, Func<float, float, Kit> K, Material tarmac, Material concrete, Material grass, Material white)
+        public static void EuroAirfield(Abroad.Land l, Func<float, float, Kit> K, Material tarmac, Material concrete, Material grass, Material white, float run0 = EuroRun0, float run1 = EuroRun1)
         {
             var yellow = Shapes.Mat(Shapes.Hex("#E8C23A"), 0.3f); var rubber = Shapes.Mat(Shapes.Hex("#26272A"), 0.12f); var edge = Surf.Get("gravel", "#8E8A80", 1, true) ?? concrete;
             var lampW = Shapes.Glow(Shapes.Hex("#FFF1CC")); var lampB = Shapes.Glow(Shapes.Hex("#4A7CFF")); var lampG = Shapes.Glow(Shapes.Hex("#5CE08A")); var lampR = Shapes.Glow(Shapes.Hex("#FF5A4A")); var dark = Shapes.Mat(Shapes.Hex("#24272C"), 0.3f);
-            const float y = 0.05f, line = 0.064f, x0r = EuroRun0, x1r = EuroRun1, mid = (EuroRun0 + EuroRun1) / 2, t0 = EuroRun0 + 80, t1 = EuroRun1 - 80;
+            const float y = 0.05f, line = 0.064f; float x0r = run0, x1r = run1, mid = (run0 + run1) / 2, t0 = run0 + 80, t1 = run1 - 80;
             // Cuts a rect at the tile lines, so each piece hangs on the ground it lies on.
             void Lay(Material m, float x0, float z0, float x1, float z1, float up, float uv)
             {
@@ -50,7 +50,7 @@ namespace PocketPet
                 for (int s = 0; s < 14; s++) { float x = end - e * (150 + s * 29 % 170), z = -1250 + (s % 2 == 0 ? -1 : 1) * (2.3f + s % 5 * 0.55f); Mark(rubber, x, z, 46 + s * 13 % 30, 0.34f, 0.0575f); }
                 for (float z = -1270; z <= -1230; z += 4) { Light(lampG, end + e * 1.4f, z); if (((int)z / 4) % 2 == 0) Light(lampR, end + e * 16, z); }
                 // Approach lights out to the fence.
-                for (int s = 1; s < 9; s++) for (int q = -2; q <= 2; q++) if (end + e * (24 + s * 24) > -2980 && end + e * (24 + s * 24) < -1350) Light(lampW, end + e * (24 + s * 24), -1250 + q * 1.6f);
+                for (int s = 1; s < 9; s++) for (int q = -2; q <= 2; q++) if (end + e * (24 + s * 24) > run0 - 40 && end + e * (24 + s * 24) < run1 + 90) Light(lampW, end + e * (24 + s * 24), -1250 + q * 1.6f);
             }
             for (float x = x0r + 20; x <= x1r - 20; x += 40) { Light(lampW, x, -1274.2f); Light(lampW, x, -1225.8f); }
 

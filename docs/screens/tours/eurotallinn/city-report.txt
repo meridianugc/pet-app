@@ -1,0 +1,23 @@
+Tallinn built in 60.2 s, longest frame 2009 ms, 2.19 GB used, 730 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot Alexander Nevsky Cathedral: -530,-134
+    spot Toompea Castle: -590,22
+    spot Kohtuotsa viewpoint: -442,-40
+    spot St Olaf's Church: -110,112
+    spot Freedom Square: 132,-66
+    spot The old town wall: -110,-186
+    spot Song festival grounds: 470,24
+    spot Old City Harbour: 150,322
+    spot Town Hall Square: 2,-42
+    spot Tallinn Balti jaam: -240,-20
+    spot Tallinn: 50,-1012
+ok    Town Hall Square: you can stand there (0.0)
+ok    Song festival is open at 23.5
+ok    Song festival: 30 people after 30 s, 3 lights
+ok    Song festival: you move to the beat
+ok    Song festival: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.16 GB used, 788 MB reserved at the end, worst street step 973 ms
+PASS

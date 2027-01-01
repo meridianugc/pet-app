@@ -18,7 +18,7 @@ namespace PocketPet
         public static void Finish(Mesh m) 
         {
             if (MeshDiet.Off) return;     // the wall check reads every shape
-            long t = Launch.Now; Pack(m); Launch.Job("packing", t);
+            long t = Launch.Now; Pack(m); if (KitLater.Check) KitLater.Compare(m); Launch.Job("packing", t);
             t = Launch.Now; ShapeShelf.Take(m); Launch.Job("saving shapes", t);
             t = Launch.Now; m.UploadMeshData(true); Launch.Job("to the graphics chip", t);
         }
@@ -60,13 +60,15 @@ namespace PocketPet
             return m;
         }
 
+        static readonly List<VertexAttributeDescriptor> had = new List<VertexAttributeDescriptor>(), want = new List<VertexAttributeDescriptor>();
+
         struct Dot { public Vector3 At; public uint Way, Spot; }
 
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
             Step = "reading"; var lods = MeshThin.Of(m); var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
-            var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
+            m.GetVertexAttributes(had); want.Clear();
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
             {
@@ -139,7 +141,7 @@ namespace PocketPet
             return b;
         }
 
-        static uint Four(float a, float b, float c, float d) => Byte(a) | Byte(b) << 8 | Byte(c) << 16 | Byte(d) << 24;
+        internal static uint Four(float a, float b, float c, float d) => Byte(a) | Byte(b) << 8 | Byte(c) << 16 | Byte(d) << 24;
         static uint Byte(float f) => (byte)(sbyte)(f >= 1 ? 127 : f <= -1 ? -127 : f == f ? (int)(f * 127 + (f < 0 ? -0.5f : 0.5f)) : 0);
         internal static uint Two(float a, float b) => Short(a) | Short(b) << 16;
         static uint Short(float f) => (ushort)(short)(f >= 1 ? 32767 : f <= -1 ? -32767 : f == f ? (int)(f * 32767 + (f < 0 ? -0.5f : 0.5f)) : 0);

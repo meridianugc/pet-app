@@ -81,25 +81,25 @@ namespace PocketPet
         {
             const float R = 13, HubY = 15.2f; var white = Pt("#F6F4EE", 0.45f); var steel = Pt("#DDE1E4", 0.55f); var hub = V(West.WheelX, HubY, West.WheelZ); var k = new Kit { Chart = true };
             foreach (int e in new[] { -1, 1 }) { foreach (int g in new[] { -1, 1 }) { k.Tube(white, V(hub.x + e * 3.1f, 0, hub.z + g * 7.2f), hub + V(e * 1.9f, 0, 0), 0.32f, 10, false, 0.22f); k.Tube(white, V(hub.x + e * 2.7f, HubY * 0.36f, hub.z + g * 4.6f), V(hub.x + e * 2.7f, HubY * 0.36f, hub.z), 0.12f, 8, false); } k.Box(Sf("concrete", "#B9B3A6"), V(hub.x + e * 3.1f, 0.25f, hub.z), V(1.6f, 0.5f, 16)); }
-            k.Tube(steel, hub - V(2.4f, 0, 0), hub + V(2.4f, 0, 0), 0.55f, 16); k.Box(Sf("boards", "#2F7F86"), V(hub.x - 6.4f, 1.3f, hub.z + 5), V(2.4f, 2.6f, 2.4f)); k.Hip(Sf("corrugated", "#D8433B"), V(hub.x - 6.4f, 2.6f, hub.z + 5), 2.6f, 2.6f, 0.9f, 0, 0.3f); Solids.Add(new Rect(hub.x - 4, hub.z - 8, 8, 16)); Solids.Add(new Rect(hub.x - 7.7f, hub.z + 3.7f, 2.6f, 2.6f));
+            k.Tube(steel, hub - V(2.4f, 0, 0), hub + V(2.4f, 0, 0), 0.55f, 16); if (Pace.Long) yield return null; k.Box(Sf("boards", "#2F7F86"), V(hub.x - 6.4f, 1.3f, hub.z + 5), V(2.4f, 2.6f, 2.4f)); k.Hip(Sf("corrugated", "#D8433B"), V(hub.x - 6.4f, 2.6f, hub.z + 5), 2.6f, 2.6f, 0.9f, 0, 0.3f); Solids.Add(new Rect(hub.x - 4, hub.z - 8, 8, 16)); Solids.Add(new Rect(hub.x - 7.7f, hub.z + 3.7f, 2.6f, 2.6f));
             var legs = k.BuildSteps(root, "Wheel legs", true, true); while (legs.MoveNext()) yield return null;
-            var turn = new GameObject("Pacific Wheel").transform; turn.SetParent(root, false); turn.localPosition = hub; const int N = 20; k = new Kit { Chart = true }; var lit = new Kit(); Vector3 P(float i, float r, float x) { float a = i * Mathf.PI * 2 / N; return V(x, Mathf.Cos(a) * r, Mathf.Sin(a) * r); }
+            var turn = new GameObject("Pacific Wheel").transform; if (Pace.Long) yield return null; turn.SetParent(root, false); turn.localPosition = hub; const int N = 20; k = new Kit { Chart = true }; var lit = new Kit(); Vector3 P(float i, float r, float x) { float a = i * Mathf.PI * 2 / N; return V(x, Mathf.Cos(a) * r, Mathf.Sin(a) * r); }
             string[] lights = { "#FF5B6E", "#FFD166", "#4BE3C1", "#5AA9FF" };
             for (int i = 0; i < N; i++)
             {
                 foreach (int e in new[] { -1, 1 })
                 {
-                    if (Pace.Long) yield return null; float x = e * 1.25f; for (int j = 0; j < 3; j++) { k.Tube(white, P(i + j / 3f, R, x), P(i + (j + 1) / 3f, R, x), 0.11f, 7, false); k.Tube(white, P(i + j / 3f, R * 0.8f, x), P(i + (j + 1) / 3f, R * 0.8f, x), 0.07f, 6, false); }
+                    if (Pace.Long) yield return null; float x = e * 1.25f; for (int j = 0; j < 3; j++) { k.Tube(white, P(i + j / 3f, R, x), P(i + (j + 1) / 3f, R, x), 0.11f, 7, false); if (Pace.Long) yield return null; k.Tube(white, P(i + j / 3f, R * 0.8f, x), P(i + (j + 1) / 3f, R * 0.8f, x), 0.07f, 6, false); }
                     k.Tube(steel, V(x * 1.4f, 0, 0), P(i, R, x), 0.05f, 6, false); k.Tube(white, P(i, R, x), P(i + 0.5f, R * 0.8f, x), 0.04f, 5, false); k.Tube(white, P(i + 0.5f, R * 0.8f, x), P(i + 1, R, x), 0.04f, 5, false);
-                    for (int j = 1; j < 9; j++) lit.Dome(Shapes.Glow(Shapes.Hex(lights[(i + j) % 4])), P(i, R * j / 8.6f, x * 1.12f), 0.09f, 0.09f, 6, 2); for (int j = 0; j < 4; j++) lit.Dome(Shapes.Glow(Shapes.Hex(lights[i % 4])), P(i + j / 4f, R + 0.12f, x), 0.1f, 0.1f, 6, 2);
+                    for (int j = 1; j < 9; j++) lit.Dome(Shapes.Glow(Shapes.Hex(lights[(i + j) % 4])), P(i, R * j / 8.6f, x * 1.12f), 0.09f, 0.09f, 6, 2); if (Pace.Long) yield return null; for (int j = 0; j < 4; j++) lit.Dome(Shapes.Glow(Shapes.Hex(lights[i % 4])), P(i + j / 4f, R + 0.12f, x), 0.1f, 0.1f, 6, 2);
                 }
                 k.Tube(steel, P(i, R, -1.3f), P(i, R, 1.3f), 0.07f, 7);
             }
             k.Build(turn, "Rim", true, true); LitAfterDark(lit, turn, "Wheel lights"); yield return null;
-            string[] paint = { "#E2463F", "#F2B91D", "#2FA3A8", "#3A6FC4", "#E27299" }; var cars = new List<Transform>();
+            string[] paint = { "#E2463F", "#F2B91D", "#2FA3A8", "#3A6FC4", "#E27299" }; if (Pace.Long) yield return null; var cars = new List<Transform>();
             for (int i = 0; i < N; i++)
             {
-                var c = new GameObject("Gondola").transform; c.SetParent(turn, false); c.localPosition = P(i, R, 0); var g = new Kit { Chart = true }; var m = Pt(paint[i % 5], 0.5f); g.Cyl(m, V(0, -2.05f, 0), 0.72f, 0.75f, 14, false, 0.5f, 0.95f); g.Disc(Pt("#4A4E54"), V(0, -2.0f, 0), 0.75f, 14); g.Cyl(white, V(0, -1.32f, 0), 0.97f, 0.06f, 14, true, 0.5f, 0.97f);
+                var c = new GameObject("Gondola").transform; c.SetParent(turn, false); c.localPosition = P(i, R, 0); var g = new Kit { Chart = true }; var m = Pt(paint[i % 5], 0.5f); g.Cyl(m, V(0, -2.05f, 0), 0.72f, 0.75f, 14, false, 0.5f, 0.95f); g.Disc(Pt("#4A4E54"), V(0, -2.0f, 0), 0.75f, 14); g.Cyl(white, V(0, -1.32f, 0), 0.97f, 0.06f, 14, true, 0.5f, 0.97f); if (Pace.Long) yield return null;
                 for (int j = 0; j < 4; j++) { float a = j * Mathf.PI / 2 + 0.785f; g.Tube(white, V(Mathf.Cos(a) * 0.9f, -1.3f, Mathf.Sin(a) * 0.9f), V(Mathf.Cos(a) * 0.8f, -0.28f, Mathf.Sin(a) * 0.8f), 0.03f, 6, false); } g.Cyl(m, V(0, -0.3f, 0), 1.1f, 0.42f, 14, false, 0.5f, 0.12f); g.Cyl(white, V(0, -1.75f, 0), 0.5f, 0.2f, 12); g.Build(c, "Gondola", true, true); cars.Add(c); if (i % 4 == 3) yield return null;
             }
             parcel.Ticks.Add(t => { turn.localRotation = Quaternion.Euler(t * 5 % 360, 0, 0); foreach (var c in cars) c.rotation = root == null ? c.rotation : Quaternion.Euler(0, West.Yaw, 0); });

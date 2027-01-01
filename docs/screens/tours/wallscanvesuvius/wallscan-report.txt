@@ -1,0 +1,42 @@
+vesuvius: reading the shapes; fences 7744 m, walls cut to their outline: 0
+vesuvius: 18336 shapes, 15379k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 20 s
+  edges tried: 86012 on foot, 86012 by car
+PASS  vesuvius, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 15 pieces over 300 m2
+    26617 m2, x -27393..-27208 z -51461..-51276, one spot (-27302, -51460)
+    4546 m2, x -26285..-26191 z -51521..-51473, one spot (-26284, -51521)
+    4081 m2, x -26284..-26192 z -51609..-51564, one spot (-26283, -51608)
+    3983 m2, x -26402..-26330 z -51427..-51372, one spot (-26402, -51427)
+    3452 m2, x -26401..-26331 z -51522..-51472, one spot (-26401, -51521)
+    3370 m2, x -26400..-26333 z -51234..-51184, one spot (-26399, -51234)
+    3352 m2, x -26399..-26333 z -51330..-51279, one spot (-26399, -51329)
+    3193 m2, x -26510..-26447 z -51522..-51472, one spot (-26510, -51522)
+    3140 m2, x -26610..-26551 z -51236..-51183, one spot (-26610, -51235)
+    3102 m2, x -26509..-26448 z -51235..-51183, one spot (-26508, -51234)
+    3081 m2, x -26400..-26332 z -51609..-51564, one spot (-26400, -51609)
+    3078 m2, x -26508..-26449 z -51330..-51278, one spot (-26508, -51330)
+    3032 m2, x -26609..-26552 z -51331..-51278, one spot (-26609, -51330)
+    2846 m2, x -26509..-26448 z -51610..-51563, one spot (-26509, -51609)
+    2812 m2, x -26610..-26551 z -51610..-51563, one spot (-26610, -51610)
+PASS  vesuvius, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 15 pieces over 300 m2
+    26617 m2, x -27393..-27208 z -51461..-51276, one spot (-27302, -51460)
+    4546 m2, x -26285..-26191 z -51521..-51473, one spot (-26284, -51521)
+    4081 m2, x -26284..-26192 z -51609..-51564, one spot (-26283, -51608)
+    3983 m2, x -26402..-26330 z -51427..-51372, one spot (-26402, -51427)
+    3452 m2, x -26401..-26331 z -51522..-51472, one spot (-26401, -51521)
+    3370 m2, x -26400..-26333 z -51234..-51184, one spot (-26399, -51234)
+    3352 m2, x -26399..-26333 z -51330..-51279, one spot (-26399, -51329)
+    3193 m2, x -26510..-26447 z -51522..-51472, one spot (-26510, -51522)
+    3140 m2, x -26610..-26551 z -51236..-51183, one spot (-26610, -51235)
+    3102 m2, x -26509..-26448 z -51235..-51183, one spot (-26508, -51234)
+    3081 m2, x -26400..-26332 z -51609..-51564, one spot (-26400, -51609)
+    3078 m2, x -26508..-26449 z -51330..-51278, one spot (-26508, -51330)
+    3032 m2, x -26609..-26552 z -51331..-51278, one spot (-26609, -51330)
+    2846 m2, x -26509..-26448 z -51610..-51563, one spot (-26509, -51609)
+    2812 m2, x -26610..-26551 z -51610..-51563, one spot (-26610, -51610)
+PASS  vesuvius, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

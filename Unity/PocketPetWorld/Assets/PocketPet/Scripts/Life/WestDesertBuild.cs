@@ -13,8 +13,11 @@ namespace PocketPet
         /// The ground along the pass, laid along the road: the land's own squares are too wide for a road cut into a hillside.
         IEnumerator PassGroundSteps(Transform holder)
         {
-            var r = West.Pass; float H = West.PassHalf; var lat = new List<float>(); foreach (float q in new[] { 5f, H + 0.45f, H + 0.55f, 12.3f, 15, 16.4f, 19, 23, 28, 34, 41, 48, 57, 67, 78, 92, 112 }) { lat.Add(q); lat.Add(-q); } lat.Add(0); lat.Sort();
-            float from = 0, to = r.Len; for (int i = 0; i < r.P.Count; i++) { if (r.P[i].x > -1098) from = r.L[i]; if (r.P[i].x > -3002) to = r.L[i]; }
+            foreach (var hill in West.HillRoads)
+            {
+            var r = hill.R; float H = r.Half, Cut = hill.Cut; var lat = new List<float>(); foreach (float q in new[] { 5f, H + 0.45f, H + 0.55f, 12.3f, 15, 16.4f, 19, 23, 28, 34, 41, 48, 57, 67, 78, 92, 112 }) { if (q > Cut + 42) break; lat.Add(q); lat.Add(-q); } lat.Add(0); lat.Sort();
+            // It overlaps the land at both ends by a car's length.
+            float from = 0, to = r.Len; for (int i = 0; i < r.P.Count; i++) { if (r.P[i].x > hill.X0 + 14) from = r.L[i]; if (r.P[i].x > hill.X1 - 14) to = r.L[i]; }
             const float Step = 5; int all = Mathf.CeilToInt((to - from) / Step);
             for (int part = 0; part < all; part += 40)
             {
@@ -23,9 +26,10 @@ namespace PocketPet
                 for (int i = 0; i < n; i++)
                 {
                     float s = Mathf.Clamp(to - (part + i) * Step, from, to); var c = r.At(s, out _); var d = r.Dir(s - 3) + r.Dir(s + 3); d.y = 0; d.Normalize(); var right = V(d.z, 0, -d.x);
-                    for (int j = 0; j < lat.Count; j++) { var q = c + right * lat[j]; float a = Mathf.Abs(lat[j]); q.y = a < H + 0.5f ? c.y - 0.35f : West.Ground(q.x, q.z) - (a > 80 ? (a - 78) * 0.09f : 0.02f); p[i, j] = q; if (Pace.Long) yield return null; }
+                    for (int j = 0; j < lat.Count; j++) { var q = c + right * lat[j]; float a = Mathf.Abs(lat[j]); q.y = a < H + 0.5f ? c.y - 0.35f : West.Ground(q.x, q.z) - (a > Cut + 10 ? (a - Cut - 8) * 0.09f : 0.02f); p[i, j] = q; if (Pace.Long) yield return null; }
                 }
-                var skin = new LandSkin(); var lay = skin.AddSteps(p, (i, j, c, m) => { float a = Mathf.Abs((lat[j] + lat[j + 1]) / 2); return a < H + 0.5f ? WestRoad : a < 15 ? WestShoulder : m.y < 0.86f ? WestCliff : m.y < 0.93f ? WestScree : c.x < -2300 ? WestDesertSand : WestDry; }); while (lay.MoveNext()) yield return null; lay = skin.BuildSteps(holder, "Pass " + part, true); while (lay.MoveNext()) yield return null; yield return null;
+                var skin = new LandSkin(); var lay = skin.AddSteps(p, (i, j, c, m) => { float a = Mathf.Abs((lat[j] + lat[j + 1]) / 2); return a < H + 0.5f ? WestRoad : a < 15 ? WestShoulder : m.y < 0.86f ? WestCliff : m.y < 0.93f ? WestScree : c.x < -2640 ? WestDesertSand : WestDry; }); while (lay.MoveNext()) yield return null; lay = skin.BuildSteps(holder, r.Name + " land " + part, true); while (lay.MoveNext()) yield return null; yield return null;
+            }
             }
         }
 
@@ -67,7 +71,7 @@ namespace PocketPet
             {
                 if (Pace.Long) yield return null; float x = c.R.xMin + R() * c.R.width, z = c.R.yMin + R() * c.R.height; if (!West.DzOpen(x, z, 0.7f)) continue; int seed = rng.Next(1000);
                 if (i % 9 == 8) { float s = 0.25f + R() * R() * 1.3f; Boulder(small, V(x, -0.08f, z), s, s * 0.8f, seed, seed % 2 == 0 ? "#A98B6B" : "#B79A78"); if (s > 0.8f) Solids.Add(new Rect(x - s * 0.8f, z - s * 0.8f, s * 1.6f, s * 1.6f)); }
-                else DesertBush(small, V(x, -0.04f, z), 0.45f + R() * 0.75f, seed); if (i % 8 == 7) yield return null;
+                if (i % 8 == 7) yield return null;   // the bushes between them are drawn all at once (WestScrub.cs)
             }
             var steps = k.BuildSteps(root, "Joshua trees", true, true); while (steps.MoveNext()) yield return null; steps = small.BuildSteps(root, "Brush", false, true); while (steps.MoveNext()) yield return null;
         }
@@ -86,11 +90,12 @@ namespace PocketPet
         /// The sidewalks of Palmdale and Lancaster: lamps, a thin mesquite now and then, gravel beds with agaves where there are shops.
         IEnumerator DesertSidewalks(Kit k, CityFronts fronts, West.Cell c)
         {
-            var r = c.R; int step = 0; var agaves = new List<Vector3>(); foreach (int side in new[] { 0, 1, 2, 3 })
+            var r = c.R; int step = 0; var agaves = new List<Vector3>(); var gaps = new List<(Vector3 at, float turn)>(); foreach (int side in new[] { 0, 1, 2, 3 })
             {
                 float walk = side == 0 ? c.X0 : side == 1 ? c.X1 : side == 2 ? c.Z0 : c.Z1; if (walk <= 0) continue; bool country = walk < 2; bool alongZ = side < 2; float at = side == 0 ? r.xMin - walk + 0.85f : side == 1 ? r.xMax + walk - 0.85f : side == 2 ? r.yMin - walk + 0.85f : r.yMax + walk - 0.85f, a = alongZ ? r.yMin : r.xMin, b = alongZ ? r.yMax : r.xMax; var over = alongZ ? V(side == 0 ? -1 : 1, 0, 0) : V(0, 0, side == 2 ? -1 : 1);
-                for (float q = a + 9; q < b - 5; q += 16, step++) { if (Pace.Long) yield return null; var p = alongZ ? V(at, 0.1f, q) : V(q, 0.1f, at); if (West.AtGas(p.x, p.z, 0.3f)) continue; if (step % 3 == 0) RoadLamp(k, p, over, 8.2f); else if (!country && step % 3 == 1) StreetTree(p, c.N * 5 + step); else if (!country && c.Busy) agaves.Add(p); }
+                for (float q = a + 9; q < b - 5; q += 16, step++) { if (Pace.Long) yield return null; var p = alongZ ? V(at, 0.1f, q) : V(q, 0.1f, at); if (West.AtGas(p.x, p.z, 0.3f)) continue; if (step % 3 == 0) RoadLamp(k, p, over, 8.2f); else if (!country && step % 3 == 1) StreetTree(p, c.N * 5 + step); else if (!country && c.Busy) agaves.Add(p); if (!country && c.Kind != West.Lot.Homes && q + 8 < b - 5) gaps.Add((p + (alongZ ? V(0, 0.02f, 8) : V(8, 0.02f, 0)), alongZ ? side == 0 ? 90 : 270 : side == 2 ? 0 : 180)); }
             }
+            CurbLife(fronts, gaps, DryCurb, c.N, c.Busy);
             fronts.Details.Add(d => { var p = PenAt(d, V(0, 0.1f, 0)); int i = 0; foreach (var q in agaves) Agave(p, q.x, q.z, 0.8f + i % 3 * 0.15f, i++); });
         }
     }

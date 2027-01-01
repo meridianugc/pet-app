@@ -381,7 +381,7 @@ namespace PocketPet
         }
 
         /// 1 where people drive on the right, -1 on the left. When the rail cities come in: => AwaySide (LifeAwayTraffic.cs).
-        static int CurbSide => 1;
+        static int CurbSide => AwaySide;
         const float Reach0 = 90;          // meters of road it covers to get to you
         int NodeAt(REdge e, Vector3 p) => (rNodes[e.A].P - p).sqrMagnitude < (rNodes[e.B].P - p).sqrMagnitude ? e.A : e.B;
 
@@ -392,7 +392,7 @@ namespace PocketPet
             for (int i = 1; i + 1 < c.Count; i++)
             {
                 Vector3 u = c[i] - c[i - 1], w = c[i + 1] - c[i];
-                float cut = Mathf.Min(6.5f, u.magnitude * 0.48f, w.magnitude * 0.48f);
+                float cut = PocketPet.Num.Min(6.5f, u.magnitude * 0.48f, w.magnitude * 0.48f);
                 if (Vector3.Angle(u, w) < 3 || cut < 0.2f) { fine.Add(c[i]); continue; }
                 Vector3 p0 = c[i] - u.normalized * cut, p2 = c[i] + w.normalized * cut;
                 for (int k = 0; k <= 12; k++) { float t = k / 12f; fine.Add((1 - t) * (1 - t) * p0 + 2 * t * (1 - t) * c[i] + t * t * p2); }
@@ -472,7 +472,7 @@ namespace PocketPet
         /// You called your own car: the rental stays where you parked it, and they fetch it once you're gone.
         void LeaveRental()
         {
-            if (!renting || InCar) return;
+            if (!renting || InCar) return; LapEnd(); TougeEnd();
             if (oldRental != null) Destroy(oldRental.gameObject);
             oldRental = rental; rental = null; renting = false;
             MyCar = rentHome; rentHome = null;

@@ -91,7 +91,7 @@ namespace PocketPet
         static void Shade(Load l)
         {
             var v = l.V; var n = l.N; var t = l.T; v.Clear(); n.Clear(); t.Clear(); l.Squares.Clear();
-            foreach (var j in l.Jobs) if (j.Shades) { int at = v.Count; v.AddRange(j.V); n.AddRange(j.N); for (int i = 0; i < j.T.Count; i++) t.Add(at + j.T[i]); }
+            foreach (var j in l.Jobs) if (j.Shades) { int at = v.Count; v.AddRange(j.V); n.AddRange(j.N); for (int i = 0; i + 2 < j.T.Count; i += 3) if (!Kit.Speck(j.V, j.T, i)) { t.Add(at + j.T[i]); t.Add(at + j.T[i + 1]); t.Add(at + j.T[i + 2]); } }
             if (t.Count == 0) return;
             if (l.Cut && t.Count > 3 * Kit.ShadeWhole) { Kit.IntoSquares(v, t, l.Squares); if (l.Squares.Count > 2) { foreach (var w in l.Squares.Values) Dim(l, v, n, w); return; } }
             l.Cut = false; Dim(l, v, n, t);

@@ -62,7 +62,7 @@ namespace PocketPet
             // The town: garden walls, and hoardings where its streets are still being built.
             const float End = InlandEnd + 1;
             Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(106, 127)); Add(Rim.Wall, null, V(106, 78), V(112.2f, 78.8f)); PlanVeniceEdges(Add); Add(Rim.Works, "2ND ST CLOSED", V(106, 127), V(106, 149)); Add(Rim.Wall, null, V(106, 149), V(106, 203)); Add(Rim.Works, "3RD ST CLOSED", V(106, 203), V(106, 225)); Add(Rim.Wall, null, V(106, 225), V(106, 280)); Add(Rim.Works, "4TH ST CLOSED", V(106, 280), V(106, 304)); Add(Rim.Wall, null, V(106, 304), V(106, 359)); Add(Rim.Works, "5TH ST CLOSED", V(106, 359), V(106, 381)); Add(Rim.Wall, null, V(106, 381), V(106, End));
-            PlanLaEdges(Add); PlanDesertEdges(Add); PlanTexasEdges(Add); PlanMountainEdges(Add); Add(Rim.Works, "5TH ST CLOSED", V(-792, 381), V(-792, 359)); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Works, "4TH ST CLOSED", V(-792, 304), V(-792, 280)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225)); Add(Rim.Works, "3RD ST CLOSED", V(-792, 225), V(-792, 203)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
+            PlanLaEdges(Add); PlanDesertEdges(Add); PlanValleyEdges(Add); PlanTexasEdges(Add); PlanMountainEdges(Add); Add(Rim.Works, "5TH ST CLOSED", V(-792, 381), V(-792, 359)); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Works, "4TH ST CLOSED", V(-792, 304), V(-792, 280)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225)); Add(Rim.Works, "3RD ST CLOSED", V(-792, 225), V(-792, 203)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
             // The canyon and the Palisades: ranch fence behind the last gardens, a gate where a road goes on into the hills.
             Add(Rim.Fence, null, V(-792, 206), V(-806, 250), V(-806, 362), can0); Add(Rim.Gate, "FIRE ROAD  NO ENTRY", can0, can1);
             var back = new List<Vector2> { can1, V(-898, 366), V(-901, 330), V(-919, 260), V(-942, 215), V(-957, 186), V(-1000, 186), V(-1040, 184), V(-1085, 180), V(-1121, 180), sun0 }; Add(Rim.Fence, null, back.ToArray());
@@ -90,12 +90,13 @@ namespace PocketPet
             }
             foreach (var h in West.Homes)
             {
+                if (WestEstate.CourtAt(h.At) is WestEstate.House own) { PutCourt(own, h.At, h.Gap, 11.4f); n += 2; continue; }
                 var home = h; var turn = Quaternion.Euler(0, h.Turn, 0); Vector3 a = h.At + turn * V(-11.5f, 0, -27), b = h.At + turn * V(11.5f, 0, h.Gap);
                 var p = Put((h.Canyon ? "Canyon home " : h.City ? "LA home " : h.Village ? "Village home " : "Palisades home ") + n++, Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z), h.Canyon ? 420 : h.Village ? 320 : 760, h.At.y, t => t.WestHillHouse(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn; if (h.City) LaTwin(p, h.At.x, h.At.z); else if (h.Village) VillageTwin(p, h);
                 // Its garden is made of small things: they're there well before you could make them out.
                 Vector3 c = h.At + turn * V(-11.5f, 0, -2); p = Put((h.City ? "LA garden " : "Garden ") + n++, Mathf.Min(c.x, b.x), Mathf.Min(c.z, b.z), Mathf.Max(c.x, b.x), Mathf.Max(c.z, b.z), 260, h.At.y, t => t.WestHillHomeSteps(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn;
             }
-            foreach (var r in new[] { West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Ocean, West.Incline, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Pass })
+            foreach (var r in new[] { West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Ocean, West.Incline, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward, West.Pass, West.Newhall, West.Cahuenga, West.SunlandRoad, West.VerdugoRoad })
                 for (float s = r == West.Ocean ? 850 : 0; s < Mathf.Min(r.Len, r.Stop) - 1; s += 100) { float a = s, b = Mathf.Min(s + 100, Mathf.Min(r.Len, r.Stop)); var road = r; var m = r.At((a + b) / 2, out _); Put("Roadside " + n++, m.x - 54, m.z - 54, m.x + 54, m.z + 54, 380, 0, t => t.WestRoadsideSteps(road, a, b)).Hi = 1e5f; }
             Put("Palisades corner park", -1096, 55, -1035, 118, 380, 0, t => t.WestCornerParkSteps()).Hi = 1e5f;
             for (int i = 0; i < 55; i++) for (int j = 0; j < 4; j++) { float x1 = -780 - i * 100, x0 = x1 - 100, z0 = West.C(x0 + 50) + 60 + j * 100; int seed = i * 4 + j; Put("Hillside " + seed, x0, z0, x1, z0 + 100, 420, 0, t => t.WestHillSteps(x0, z0, seed)).Hi = 1e5f; }
@@ -162,39 +163,40 @@ namespace PocketPet
             string kind = HillKinds[n % 9]; var all = new List<HomeLot>(); foreach (var set in HillLots) foreach (var l in set) if (l.Model == kind) all.Add(l); return all[n / 9 % all.Count];
         }
 
-        IEnumerator WestHillHouse(West.Home h) { if (West.InMountains(h.At.x, h.At.z)) { var cabin = MountainHouseSteps(h); while (cabin.MoveNext()) yield return null; yield break; } WestHouse(HillLot(h.N), "hill", Vector3.zero, 0); yield return null; }
+        IEnumerator WestHillHouse(West.Home h) { if (West.InMountains(h.At.x, h.At.z)) { var cabin = MountainHouseSteps(h); while (cabin.MoveNext()) yield return null; yield break; } var garage = WestHouse(HillLot(h.N), "hill", Vector3.zero, 0, WestEstate.ForSale(h.At)); yield return null; if (garage != null) { var inside = FrontGarageSteps(garage, HillLot(h.N).Model); while (inside.MoveNext()) yield return null; } }
 
         /// A home's front garden. Zero is the middle of its front, +z the street.
         IEnumerator WestHillHomeSteps(West.Home h)
         {
             if (West.InMountains(h.At.x, h.At.z)) { var yard = MountainYardSteps(h); while (yard.MoveNext()) yield return null; yield break; }
-            int n = h.N; float gap = h.Gap; var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(-11.4f, -2, 11.4f, gap)); fronts.Pick = WestPick;
+            int n = h.N; float gap = h.Gap; var (gs, gw) = Forecourt(h); float Fx(int e) => e == gs ? gw : 6.4f;      // wider on the side of a garage you can drive into
+            var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(-11.4f, -2, 11.4f, gap)); fronts.Pick = WestPick;
             var s = PenAt(k, Vector3.zero); string[] paves = { "#D8D2C6", "#C9B79C", "#BFB6A8", "#DDD0BC" }; var pave = Sf("slabs", paves[n % 4]); var edge = Sf("concrete", "#E6E0D2"); int style = n % 4;
             // The forecourt up to the garage and the door, with a border, and a strip of lawn or gravel either side.
             // Tucked a hand under the sidewalk, so no grass shows between the two.
-            for (int i = 0; i < 4; i++) { float a = -6.4f + i * 3.2f, b = a + 3.2f, za = h.GapAt(a) + 0.35f, zb = h.GapAt(b) + 0.35f; k.Quad(pave, V(a, 0.125f, 0), V(a, 0.125f, za), V(b, 0.125f, zb), V(b, 0.125f, 0), V2(a, 0), V2(a, za), V2(b, zb), V2(b, 0)); } static Vector2 V2(float x, float z) => new Vector2(x, z) / 2;
-            foreach (int e in new[] { -1, 1 }) Bit(s, edge, e * 6.5f - 0.1f, e * 6.5f + 0.1f, -0.4f, 0.18f, 0, h.GapAt(e * 6.5f) - 0.1f);
+            for (int i = 0; i < (gs == 0 || gw < 6.5f ? 4 : 5); i++) { float a = i < 4 ? -6.4f + i * 3.2f : gs > 0 ? 6.4f : -gw, b = i < 4 ? a + 3.2f : gs > 0 ? gw : -6.4f, za = h.GapAt(a) + 0.35f, zb = h.GapAt(b) + 0.35f; k.Quad(pave, V(a, 0.125f, 0), V(a, 0.125f, za), V(b, 0.125f, zb), V(b, 0.125f, 0), V2(a, 0), V2(a, za), V2(b, zb), V2(b, 0)); } static Vector2 V2(float x, float z) => new Vector2(x, z) / 2;
+            foreach (int e in new[] { -1, 1 }) Bit(s, edge, e * (Fx(e) + 0.1f) - 0.1f, e * (Fx(e) + 0.1f) + 0.1f, -0.4f, 0.18f, 0, h.GapAt(e * (Fx(e) + 0.1f)) - 0.1f);
             foreach (int e in new[] { -1, 1 })
             {
-                float x0 = e > 0 ? 6.7f : -10.9f, x1 = x0 + 4.2f, front = Mathf.Min(h.GapAt(x0), h.GapAt(x1)); if (n % 3 == 1) Bit(s, Sf("gravel", "#D9CBAE"), x0, x1, -0.4f, 0.1f, 0, front - 0.2f); FrontFence(s, null, style, x0, x1, front - 0.8f, n + e); int side = e;
+                float x0 = e > 0 ? Fx(1) + 0.3f : -10.9f, x1 = e > 0 ? 10.9f : -Fx(-1) - 0.3f, front = Mathf.Min(h.GapAt(x0), h.GapAt(x1)); if (n % 3 == 1) Bit(s, Sf("gravel", "#D9CBAE"), x0, x1, -0.4f, 0.1f, 0, front - 0.2f); FrontFence(s, null, style, x0, x1, front - 0.8f, n + e); int side = e;
                 fronts.Details.Add(d =>
                 {
                     var p = PenAt(d, Vector3.zero); FrontFence(null, p, style == 0 ? 3 : style, x0, x1, front - 0.8f, n + side); float m = (x0 + x1) / 2; string[] bloom = { "#E07FA0", "#F0B03C", "#8E6CC8", "#F4F1E8", "#D9472F" };
                     for (int i = 0; i < 4; i++) { float x = Mathf.Lerp(x0 + 0.5f, x1 - 0.5f, i / 3f); if ((i + n) % 3 == 0) Agave(p, x, front - 1.55f, 0.75f, n + i, 0.08f); else Shrub(p, x, front - 1.55f, 0.42f + (i + n) % 3 * 0.08f, i % 2 == 0 ? "5B8B45" : "6F8F4A", bloom[(i + n) % 5], n + i, 0.06f); }
-                    for (int i = 0; i < 3; i++) Shrub(p, x0 + 0.7f + i * 1.3f, 0.7f, 0.5f, i % 2 == 0 ? "4C7D3A" : "7E9A56", (n + i) % 2 == 0 ? bloom[(i + n + 2) % 5] : null, n * 3 + i, 0.06f);
+                    for (int i = 0; i < 3; i++) Shrub(p, Mathf.Lerp(x0 + 0.7f, Mathf.Min(x0 + 3.3f, x1 - 0.6f), i / 2f), 0.7f, 0.5f, i % 2 == 0 ? "4C7D3A" : "7E9A56", (n + i) % 2 == 0 ? bloom[(i + n + 2) % 5] : null, n * 3 + i, 0.06f);
                 });
             }
             fronts.Details.Add(d =>
             {
-                var p = PenAt(d, Vector3.zero); Mailbox(p, 6.95f, h.GapAt(6.95f) - 0.4f, new[] { "#2F6F86", "#C4562F", "#30343A", "#E8E2D2" }[n % 4]);
+                var p = PenAt(d, Vector3.zero); Mailbox(p, Fx(1) + 0.55f, h.GapAt(Fx(1) + 0.55f) - 0.4f, new[] { "#2F6F86", "#C4562F", "#30343A", "#E8E2D2" }[n % 4]);
                 // What people leave out: bins, a board, a hoop, a ball, pots by the door.
-                foreach (int e in new[] { -1, 1 }) { d.Cyl(Sf("rooftile", "#B8633F"), V(e * 5.9f, 0.13f, 0.6f), 0.26f, 0.5f, 12, true, 0.5f, 0.34f); Shrub(p, e * 5.9f, 0.6f, 0.34f, "4C7D3A", n % 2 == 0 ? "#D9472F" : "#F4F1E8", n, 0.55f); }
-                if (n % 3 == 0) for (int i = 0; i < 2; i++) { d.Block(Pt(i == 0 ? "#2B4F7A" : "#3B6B3C", 0.35f), V(-7.4f - i * 0.75f, 0.1f, gap - 2.6f), V(0.58f, 1.0f, 0.7f)); d.Block(Pt("#26282B", 0.3f), V(-7.4f - i * 0.75f, 1.1f, gap - 2.6f), V(0.62f, 0.07f, 0.76f)); }
-                if (n % 3 == 1) for (int i = 0; i < 2; i++) Surfboard(p, V(7.3f + i * 0.7f, 0.1f, 0.35f), Quaternion.Euler(-8, 0, 0), 2.2f + i * 0.4f, n + i * 3);
-                if (n % 4 == 2) { p.Tube(Pt("#30343A", 0.5f), V(-6.0f, 0.1f, gap - 2.2f), V(-6.0f, 3, gap - 2.2f), 0.06f, 8); p.Box(Pt("#F7F5EF", 0.5f), -6.0f, 3.1f, gap - 2.45f, 1.2f, 0.8f, 0.05f); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6, b = a + Mathf.PI / 6; p.Tube(Pt("#E0702B", 0.5f), V(-6.0f + Mathf.Cos(a) * 0.23f, 2.9f, gap - 2.72f + Mathf.Sin(a) * 0.23f), V(-6.0f + Mathf.Cos(b) * 0.23f, 2.9f, gap - 2.72f + Mathf.Sin(b) * 0.23f), 0.014f, 5); } }
+                foreach (int e in new[] { -1, 1 }) { float pot = e == gs ? e * (gw + 0.65f) : e * 5.9f; d.Cyl(Sf("rooftile", "#B8633F"), V(pot, 0.13f, 0.6f), 0.26f, 0.5f, 12, true, 0.5f, 0.34f); Shrub(p, pot, 0.6f, 0.34f, "4C7D3A", n % 2 == 0 ? "#D9472F" : "#F4F1E8", n, 0.55f); }
+                if (n % 3 == 0) for (int i = 0; i < 2; i++) { d.Block(Pt(i == 0 ? "#2B4F7A" : "#3B6B3C", 0.35f), V(-Fx(-1) - 1 - i * 0.75f, 0.1f, gap - 2.6f), V(0.58f, 1.0f, 0.7f)); d.Block(Pt("#26282B", 0.3f), V(-Fx(-1) - 1 - i * 0.75f, 1.1f, gap - 2.6f), V(0.62f, 0.07f, 0.76f)); }
+                if (n % 3 == 1) for (int i = 0; i < 2; i++) Surfboard(p, V(Fx(1) + 0.9f + i * 0.7f, 0.1f, 0.35f), Quaternion.Euler(-8, 0, 0), 2.2f + i * 0.4f, n + i * 3);
+                if (n % 4 == 2) { float hoop = gs < 0 ? 6 : -6; p.Tube(Pt("#30343A", 0.5f), V(hoop, 0.1f, gap - 2.2f), V(hoop, 3, gap - 2.2f), 0.06f, 8); p.Box(Pt("#F7F5EF", 0.5f), hoop, 3.1f, gap - 2.45f, 1.2f, 0.8f, 0.05f); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6, b = a + Mathf.PI / 6; p.Tube(Pt("#E0702B", 0.5f), V(hoop + Mathf.Cos(a) * 0.23f, 2.9f, gap - 2.72f + Mathf.Sin(a) * 0.23f), V(hoop + Mathf.Cos(b) * 0.23f, 2.9f, gap - 2.72f + Mathf.Sin(b) * 0.23f), 0.014f, 5); } }
             });
             // Low lamps along the forecourt, a tree in the garden, a hedge or a fence between the lots.
-            foreach (int e in new[] { -1, 1 }) for (float z = 1.2f; z < h.GapAt(e * 6.85f) - 0.6f; z += 2.2f) { k.Cyl(Pt("#2B2F33", 0.5f), V(e * 6.85f, 0, z), 0.05f, 0.5f, 8); lit.Cyl(Shapes.Glow(Shapes.Hex("#FFE0A8")), V(e * 6.85f, 0.42f, z), 0.055f, 0.07f, 8); }
+            foreach (int e in new[] { -1, 1 }) for (float z = 1.2f; z < h.GapAt(e * (Fx(e) + 0.45f)) - 0.6f; z += 2.2f) { k.Cyl(Pt("#2B2F33", 0.5f), V(e * (Fx(e) + 0.45f), 0, z), 0.05f, 0.5f, 8); lit.Cyl(Shapes.Glow(Shapes.Hex("#FFE0A8")), V(e * (Fx(e) + 0.45f), 0.42f, z), 0.055f, 0.07f, 8); }
             if (n % 2 == 0) StreetTree(V(n % 4 == 0 ? 8.8f : -8.8f, 0, gap * 0.45f), n); else Palm(V(n % 4 == 1 ? 8.9f : -8.9f, 0, gap * 0.45f), 8 + n % 4);
             // The last house of a row shows its side to the road: old trees and a hedge stand along it.
             if (h.End != 0)

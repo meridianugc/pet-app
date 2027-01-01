@@ -19,7 +19,9 @@ namespace PocketPet
         // ---------- Ground ----------
 
         /// Sampietrini: small dark basalt cubes laid in overlapping fans. 256 px = 2 m.
-        public static Material Cobble(string hex = "#6E6862") => Real("cobble", hex, 1, true) ?? Look.Tex("cobble" + hex, () =>
+        /// What streets and squares are paved with.
+        public static readonly System.Collections.Generic.HashSet<Material> Paving = new System.Collections.Generic.HashSet<Material>(); public static readonly System.Collections.Generic.HashSet<Material> Dark = new System.Collections.Generic.HashSet<Material>(); static Material Paved(Material m) { if (m != null) Paving.Add(m); return m; }
+        public static Material Cobble(string hex = "#6E6862") { var m = Paved(CobbleOf(hex)); if (m != null) Dark.Add(m); return m; } static Material CobbleOf(string hex) => Real("cobble", hex, 1, true) ?? Look.Tex("cobble" + hex, () =>
         {
             const int S = 256; var t = New(S, S); var px = new Color32[S * S];
             var baseC = Shapes.Hex(hex); var joint = Mul(baseC, 0.45f);
@@ -42,7 +44,7 @@ namespace PocketPet
         }, 1, 0.25f);
 
         /// Big pale paving slabs (travertine) for piazzas. 256 px = 2 m.
-        public static Material Slabs(string hex = "#D8CDB8") => Real("slabs", hex, 1, true) ?? Look.Tex("slabs" + hex, () =>
+        public static Material Slabs(string hex = "#D8CDB8") => Paved(SlabsOf(hex)); static Material SlabsOf(string hex) => Real("slabs", hex, 1, true) ?? Look.Tex("slabs" + hex, () =>
         {
             const int S = 256; var t = New(S, S); var px = new Color32[S * S];
             var baseC = Shapes.Hex(hex); var rng = new System.Random(9);

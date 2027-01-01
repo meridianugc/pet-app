@@ -34,7 +34,7 @@ namespace PocketPet
         static readonly float[] MtCrossX = { -4930, LincolnX, -5082, -5164, -3620, -3720, -3820, -3920, -4020, -4120, -4220, -4320, -4420, -4520, -4620, -4720 }, MtCrossZ = { 5200, 5290, 5380, 5470, 5560, 5650, 5740, 5830, 5920, 6010, 6100, WernerZ, 7910, BreckZ, 8080, 8160, 8240 };
 
         public static bool InMountains(float x, float z) => z > TxFrom && x < -2600;
-        static float RectAway(Rect r, float x, float z) { float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+        static float RectAway(Rect r, float x, float z) { float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
         public static bool InValley(float x, float z, float pad = 0) => RectAway(SteamboatBox, x, z) <= pad || RectAway(BreckBox, x, z) <= pad;
 
         // ---------- The land ----------
@@ -54,7 +54,7 @@ namespace PocketPet
             if (z > 6500)
             {
                 // Peaks 6 to 10 side by side west of Breckenridge, and the way up to Boreas Pass on the other side of town.
-                float side = 1 - Smooth(0, 260, Mathf.Max(BreckBox.xMin - x, x - BreckBox.xMax, 0)); if (z < 7690) side *= Smooth(6560, 7000, z); if (z < 7690) h += 0.42f * Climb(7690 - Mathf.Max(z, 6800), 70) * (0.9f + 0.1f * Mathf.Cos((x + 4320) * Mathf.PI * 2 / 312)) * side; h += 66 * Smooth(8262, 8800, z) * side;
+                float side = 1 - Smooth(0, 260, PocketPet.Num.Max(BreckBox.xMin - x, x - BreckBox.xMax, 0)); if (z < 7690) side *= Smooth(6560, 7000, z); if (z < 7690) h += 0.42f * Climb(7690 - Mathf.Max(z, 6800), 70) * (0.9f + 0.1f * Mathf.Cos((x + 4320) * Mathf.PI * 2 / 312)) * side; h += 66 * Smooth(8262, 8800, z) * side;
             }
             return h;
         }
@@ -64,7 +64,7 @@ namespace PocketPet
             // As far as Highway 9 reaches into Texas, and the breadth of its verge past that.
             if (x > -1670) return h; float level = 1e3f, best = 1e3f, y = TownY, dip = 0;
             foreach (var r in MtRoads) { if (x < r.Box.xMin - 230 || x > r.Box.xMax + 230 || z < r.Box.yMin - 230 || z > r.Box.yMax + 230) continue; level = Mathf.Min(level, r.Off(x, z, out _, out _) - r.Half); }
-            level = Mathf.Min(level, RectAway(SteamTown, x, z), RectAway(BreckTown, x, z)); h = Mathf.Lerp(TownY, h, Smooth(66, 210, level)) + MtHills(x, z) * Smooth(40, 170, level);
+            level = PocketPet.Num.Min(level, RectAway(SteamTown, x, z), RectAway(BreckTown, x, z)); h = Mathf.Lerp(TownY, h, Smooth(66, 210, level)) + MtHills(x, z) * Smooth(40, 170, level);
             float place = 1e3f; foreach (var (_, r, at) in MtPlaces) { float d = RectAway(r, x, z); place = Mathf.Min(place, d); if (d < 110) h = Mathf.Lerp(at, h, Smooth(42, 110, d)); }
             // A road over the mountains runs along the bottom of its own valley.
             foreach (var r in MtPass) { if (x < r.Box.xMin - 400 || x > r.Box.xMax + 400 || z < r.Box.yMin - 400 || z > r.Box.yMax + 400) continue; float d = r.Off(x, z, out float at, out _); if (d < best) { best = d; y = at; dip = 1.5f * Mathf.Clamp01((at - TownY) / 0.8f) * Smooth(0, 40, place); } }
@@ -85,7 +85,7 @@ namespace PocketPet
 
         static void PlanMountainRoads()
         {
-            const float T = TownY; Vector3 P(float x, float y, float z) => new Vector3(x, T + y, z);
+            ForgetCountry(); const float T = TownY; Vector3 P(float x, float y, float z) => new Vector3(x, T + y, z);
             Road Go(string name, float half, bool main, bool country, float x0, float z0, float x1, float z1) { var r = LaStreet(name, half, country ? 1.4f : 3, half >= 8 ? 4 : 2, main, Mathf.Abs(x0 - x1) < 0.1f, new Vector3(x0, T, z0), new Vector3(x1, T, z1)); r.Country = country; MtRoads.Add(r); return r; }
             Road Up(string name, float half, bool main, params Vector3[] p) { var r = Lay(name, half, 1.4f, 2, main, p); r.City = r.Country = true; r.Rise = 0.024f; MtPass.Add(r); return r; }
             void Join(Road a, Road b) { a.Next = b; b.Prev = a; }
@@ -153,7 +153,7 @@ namespace PocketPet
         public static bool MtOpen(float x, float z, float r)
         {
             if (!Holds(SteamboatBox, x, z, -4 - r) && !Holds(BreckBox, x, z, -4 - r)) return false; if (Mathf.Abs(x - YampaX) < 38 + r && z < 6900 || Mathf.Abs(z - BlueZ) < 38 + r && z > 7000) return false;
-            foreach (var t in new[] { SteamTown, BreckTown }) if (Holds(t, x, z, r)) return false; foreach (var (_, q, _) in MtPlaces) if (Holds(q, x, z, r + 2)) return false; return !OnRun(x, z, -r) && !NearLift(x, z, 5 + r) && RoadAt(x, z, 6 + r) == null;
+            foreach (var t in new[] { SteamTown, BreckTown }) if (Holds(t, x, z, r)) return false; foreach (var (_, q, _) in MtPlaces) if (Holds(q, x, z, r + 2)) return false; return !OnRun(x, z, -r) && !NearLift(x, z, 5 + r) && !AtStop(x, z, r - 2) && RoadAt(x, z, 6 + r) == null;
         }
         /// The lifts: a foot and a top each, straight up the slope. Gondolas carry cabins.
         public static readonly (string name, Vector2 a, Vector2 b, bool cabins)[] Lifts =

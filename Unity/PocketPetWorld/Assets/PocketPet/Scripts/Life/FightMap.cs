@@ -191,7 +191,7 @@ namespace PocketPet
                 else if (lo > 0.3f && lo < 2.1f) b.Top = lo;
                 else if (hi > 2.1f) b.Top = Mathf.Max(hi, 2.2f);
                 else if (b.Post) b.Top = Mathf.Max(b2[b2.Count - 1], 1);
-                else if (town) b.Top = Mathf.Max(lo, hi, 0);      // a pond, a flower bed, a painted-off corner
+                else if (town) b.Top = PocketPet.Num.Max(lo, hi, 0);      // a pond, a flower bed, a painted-off corner
                 if (town) tops[b.R] = b.Top;
                 Measured++;
             }

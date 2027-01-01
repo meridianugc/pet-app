@@ -30,3 +30,10 @@ released under CC0 1.0 (MakeHuman LICENSE.md, section C). Built by `Tools/people
 ## Places, weather and Mochi's bark
 
 - Real recordings from freesound.org, all CC0. Full list: `Unity/PocketPetWorld/Assets/Resources/PocketPet/Places/CREDITS.txt`.
+
+## Warsaw's musical benches
+
+- Chopin, Nocturne Op. 27 No. 2 and Fantaisie-Impromptu, arranged for music box by Gregor Quendel
+  (opengameart.org/content/classical-music-box-collection), CC BY 4.0. Cut to 70 seconds and leveled.
+- Trumpet call in Kraków: put together from single notes of a real trumpet from tonejs-instruments by Nicholaus P. Brosowsky
+  (npmjs.com/package/tonejs-instrument-trumpet-wav), CC BY 3.0. Cut, retuned where needed, joined, a little echo added.

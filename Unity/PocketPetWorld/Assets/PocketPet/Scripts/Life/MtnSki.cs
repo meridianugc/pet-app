@@ -42,6 +42,10 @@ namespace PocketPet
                 (-1478, 222), (-1478, 160), (-1522, 112), (-1552, 46), (-1538, -28), (-1494, -58), (-1466, -2), (-1468, 96), (-1478, 160), (-1478, 222));
         }
 
+        /// A run on another mountain, in world meters, over whatever ground it's given.
+        public static Run RunOver(System.Func<float, float, float> ground, string name, string grade, string color, float half, float cap, float glide, params (float x, float z)[] ctl) { over = ground; var r = MakeRun(name, grade, color, half, cap, true, ctl); over = null; r.Glide = glide; return r; }
+        static System.Func<float, float, float> over;
+
         static Run MakeRun(string name, string grade, string color, float half, float cap, bool downhill, params (float x, float z)[] ctl)
         {
             var pts = new List<Vector2>();
@@ -76,7 +80,7 @@ namespace PocketPet
             for (int i = 0; i < m; i++)
             {
                 var q = PointAt(r, i, out _);
-                raw[i] = downhill ? SkiSurface(q.x, q.y) : Peaks(q.x, q.y);
+                raw[i] = over != null ? over(q.x, q.y) : downhill ? SkiSurface(q.x, q.y) : Peaks(q.x, q.y);
             }
             var prof = Smooth(Smooth(raw, downhill ? 8 : 14), downhill ? 8 : 14);
             if (downhill)

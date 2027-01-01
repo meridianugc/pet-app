@@ -18,7 +18,7 @@ namespace PocketPet
             var c = new Vector2(perch.Roof.x, perch.Roof.z); float reach = perch.Far + 60;
             void Take(Rect f, float top, float stands = 0)
             {
-                float dx = Mathf.Max(f.xMin - c.x, c.x - f.xMax, 0), dz = Mathf.Max(f.yMin - c.y, c.y - f.yMax, 0);
+                float dx = PocketPet.Num.Max(f.xMin - c.x, c.x - f.xMax, 0), dz = PocketPet.Num.Max(f.yMin - c.y, c.y - f.yMax, 0);
                 if (dx * dx + dz * dz < reach * reach) nestRoofs.Add((f, top, UnderFloor(f, top, stands)));
             }
             foreach (var r in Town.Roofs) Take(r.foot, r.top);

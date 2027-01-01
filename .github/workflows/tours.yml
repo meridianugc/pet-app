@@ -185,11 +185,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
           grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU|OpenGL|renderer" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true
-          # A tour that films itself writes one picture after the other into film.mjpg.
-          if [ -f "$DATA/shots/film.mjpg" ]; then
-            command -v ffmpeg > /dev/null || sudo timeout 240 apt-get install -y -q ffmpeg > /dev/null || true
-            ffmpeg -loglevel error -y -f mjpeg -r 20 -i "$DATA/shots/film.mjpg" -c:v libx264 -crf 25 -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/shots/film.mp4" || true
-          fi
           ls -la "$RUNNER_TEMP/shots"
 
       # The pictures as they were taken, for two weeks. Commits get lighter copies (Tools/tours/lighter.py): the

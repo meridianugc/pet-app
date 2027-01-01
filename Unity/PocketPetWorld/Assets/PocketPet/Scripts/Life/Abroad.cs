@@ -28,6 +28,8 @@ namespace PocketPet
             public readonly List<Rect> Dry = new List<Rect>();      // islands and causeways inside the water
             public readonly List<(Rect r, float y)> Piers = new List<(Rect, float)>();   // plank floors over the sea bed, in the world
             public readonly List<Rect> Canals = new List<Rect>();   // water inside the islands
+            public EuroRail Line;               // the railway through the country, if it has one you can ride
+            public Func<Vector2, bool> Keep;    // ground kept free while the country is being built
             public Vector3 RunwayA, RunwayB;    // touchdown end and far end of the runway (world)
             public readonly List<(Rect r, string name)> Districts = new List<(Rect, string)>();
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
@@ -43,6 +45,16 @@ namespace PocketPet
             public readonly List<Deck> Decks = new List<Deck>();   // bridges, piers and tunnels (LandLevels.cs)
             public readonly List<Vector2> Tall = new List<Vector2>();   // from what height to what height a solid stands; missing = all of it
             public readonly List<Way> Ways = new List<Way>();   // every street and road with its name: the map, the route and the road markings
+
+            /// The same land measured from another middle: what's built into it goes to the same lists and tiles, dx and dz
+            /// further along. An airport drawn for one country stands anywhere in another this way.
+            public Land Shift(float dx, float dz)
+            {
+                var c = (Land)MemberwiseClone(); c.Base = this; c.Origin += new Vector2(dx, dz); var h = Height; c.Height = h == null ? (Func<float, float, float>)null : (x, z) => h(x + dx, z + dz); return c;
+            }
+            public bool Under;                  // has rooms and passages under its streets (Decks with a roof)
+            public Land Base;                   // the land this is a shifted copy of, else null
+            public Vector3 StationTaxi, StationRental;      // the ones outside the station, in a city with an airport too
 
             public Vector3 W(float x, float z) => new Vector3(Origin.x + x, 0, Origin.y + z);
             public Vector3 W(float x, float y, float z) => new Vector3(Origin.x + x, y, Origin.y + z);
@@ -74,6 +86,7 @@ namespace PocketPet
 
             public bool Hit(Vector2 q)
             {
+                if (!Built && Keep != null && Keep(q)) return true;
                 if (!hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) return false;
                 foreach (var i in l) if (Solids[i].Contains(q)) return true;
                 return false;
@@ -84,6 +97,20 @@ namespace PocketPet
             {
                 while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
                 Tall.Add(new Vector2(from, to)); Solid(r);
+            }
+
+            /// Shuts or opens the walls it picks: a door that has gone up, chairs carried out. (Walls without a height of their own aren't in Tall until something after them is.)
+            public void Shut(System.Predicate<Rect> which, bool on)
+            {
+                while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
+                for (int i = 0; i < Solids.Count; i++) if (which(Solids[i])) Tall[i] = on ? new Vector2(-5, 8) : new Vector2(1e6f, 1e6f + 1);
+            }
+
+            /// Puts one wall up between two heights, or takes it away: a door of a house on a hill.
+            public void Bar(Rect r, float from, float to, bool on)
+            {
+                while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
+                if (hash.TryGetValue(Key(Mathf.FloorToInt(r.center.x / Cell), Mathf.FloorToInt(r.center.y / Cell)), out var l)) foreach (var i in l) if (Solids[i] == r) Tall[i] = on ? new Vector2(from, to) : new Vector2(1e6f, 1e6f + 1);
             }
 
             /// Whether a wall (by its number in Solids) stands at height y.
@@ -137,6 +164,8 @@ namespace PocketPet
             public float Width;     // edge to edge of what you drive on
             public bool Main;       // named big on the map
             public float Lift;      // how far its surface sits above the ground (a bridge deck)
+            public bool Fast;       // a motorway: two lanes each way, a wall down the middle, no limit
+            public bool Track;      // a race track: curbs and edge lines, and no traffic
             public bool High;       // a freeway up on its deck: on the map, but no corner with the streets under it
             public readonly List<Vector2> P = new List<Vector2>();
             public readonly List<float> S = new List<float>();   // metres from the start at each point
@@ -201,20 +230,20 @@ namespace PocketPet
             // draws 320 m at most). Italy-inspired first, then a Sweden-inspired country.
             Lands.Add(new Land
             {
-                Id = "italy", Name = "Italia", Airport = "Aurelia International", Code = "AUR", Language = "Italian",
+                Id = "italy", Name = "Italia", Airport = "Rome International", Code = "FCO", Language = "Italian",
                 Hello = "Ciao!", Thanks = "Grazie!", Currency = "euro",
                 Origin = new Vector2(0, -9000), Area = Rect.MinMaxRect(-3000, -10500, 3000, -7500),
             });
             Lands.Add(new Land
             {
-                Id = "sweden", Name = "Sverige", Airport = "Norrhamn Airport", Code = "NRH", Language = "Swedish",
+                Id = "sweden", Name = "Sverige", Airport = "Stockholm Airport", Code = "ARN", Language = "Swedish",
                 Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
                 Origin = new Vector2(0, -21000), Area = Rect.MinMaxRect(-3000, -22500, 3000, -19500),
             });
             // The far north: no airport, a night train from Norrhamn Centralen.
             Lands.Add(new Land
             {
-                Id = "norrland", Name = "Norrland", Airport = "Kiruvik station", Code = "KRV", Language = "Swedish",
+                Id = "norrland", Name = "Norrland", Airport = "Kiruna station", Code = "KRN", Language = "Swedish",
                 Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
                 Origin = new Vector2(0, -27000), Area = Rect.MinMaxRect(-3000, -28500, 3000, -25500),
             });
@@ -224,6 +253,17 @@ namespace PocketPet
                 Id = "west", Name = "Santa Monica", Airport = "I-10", Code = "WST", Language = "English", Hello = "Welcome to the coast!", Thanks = "Thanks!", Currency = "dollar",
                 Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 1300, West.O.y - 1200, West.O.x + 9880, West.O.y + 6700), Height = West.Height,
             });
+            AddCities();
+        }
+
+        /// The cities you reach by rail (EuroCity.cs).
+        static void AddCities()
+        {
+            foreach (var c in EuroCity.All)
+            {
+                var net = EuroNet.On(c.Id); var g = c.Ground; var port = Nations.PortOf(c.Id);
+                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = port?.Name ?? net.Station, Code = port?.Code ?? c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = c.Id == "newyork" ? "dollar" : c.Id == "dubai" ? "dirham" : "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
+            }
         }
 
         public static Land Coast => Lands.Find(l => l.Id == "west");
@@ -231,7 +271,7 @@ namespace PocketPet
         public static Land At(Vector2 q)
         {
             foreach (var l in Lands) if (l.Built && l.Area.Contains(q)) return l;
-            return null;
+            return Here != null && Here.Built && Here.Area.Contains(q) ? Here : null;      // the open line between two countries isn't one of them
         }
 
         public static Land At(Vector3 p) => At(new Vector2(p.x, p.z));
@@ -240,9 +280,10 @@ namespace PocketPet
         public static bool Walkable(Vector2 q)
         {
             if (Parked.Count > 0 && ByPlane(q)) return false; var l = At(q);
+            if (l != null && l.Under && Feet < -3) { if (OnDeck(q, Feet)) return true; float dug = H(q.x, q.y); return dug < -2 && Mathf.Abs(dug - Feet) < 1.6f; }      // what stands in the street over you isn't in the way
             if (l != null && l.Decks.Count > 0 && Town.I != null) { int shop = Town.I.InShop(q, Feet); if (shop != 0) return shop > 0; }
             if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
-            return l != null && !l.Hit(q) && !l.OnWater(q);
+            return l != null && !l.Hit(q, Feet) && !l.OnWater(q);      // by height: a door that has gone up isn't in the way
         }
 
         /// Is a car blocked at q? Abroad that's a wall, water or the edge of the country.
@@ -250,7 +291,7 @@ namespace PocketPet
         {
             if (Parked.Count > 0 && ByPlane(q)) return true; var l = At(q);
             if (l == null) return true;
-            if (boat) return !l.OnWater(q);
+            if (boat) return !l.OnWater(q) || l.Line != null && l.Hit(q) && l.Line.Off(q, out _) < 8;      // the viaduct's piers
             return l.Hit(q) || l.OnWater(q);
         }
 
@@ -258,7 +299,7 @@ namespace PocketPet
         public static bool CarBlocked(Vector3 here, Vector3 there, bool boat)
         {
             var q = new Vector2(there.x, there.z); var l = At(q);
-            if (l == null || boat || l.Decks.Count == 0) return CarBlocked(q, boat);
+            if (l == null || boat) return CarBlocked(q, boat); if (l.Decks.Count == 0) return l.Hit(q, here.y) || l.OnWater(q);
             return l.Hit(q, here.y) || l.OnWater(q) && !OnDeck(q, here.y) || DropsAt(here, there);
         }
 
@@ -397,7 +438,7 @@ namespace PocketPet
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Piers.Clear(); l.Canals.Clear(); l.Water.Clear();
-            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0;
+            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0; l.Line = null; l.Keep = null;
         }
 
         /// Frees every country except keep (null = keep none).

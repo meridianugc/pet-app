@@ -65,7 +65,7 @@ namespace PocketPet
         public (Vector3 at, Quaternion turn) Rest(Func<float, float, float> h)
         {
             var s = Spec; var q = Quaternion.Euler(0, Yaw, 0); var f = q * Vector3.forward; var r = q * Vector3.right; float a = Mathf.Max(2, s.NoseGear * 0.8f), b = Mathf.Min(s.Span * 0.35f, 6), back = Mathf.Min(s.Length - s.NoseD, a) * 0.8f; float G(Vector3 o) => h(At.x + o.x, At.z + o.z);
-            float front = G(f * a), rear = G(-f * back), right = G(r * b), left = G(-r * b), mid = G(Vector3.zero); float y = Mathf.Max(mid, (front * back + rear * a) / (a + back), (right + left) / 2);
+            float front = G(f * a), rear = G(-f * back), right = G(r * b), left = G(-r * b), mid = G(Vector3.zero); float y = PocketPet.Num.Max(mid, (front * back + rear * a) / (a + back), (right + left) / 2);
             float pitch = Mathf.Atan2(front - rear, a + back) * Mathf.Rad2Deg + Pitch, roll = Mathf.Atan2(right - left, 2 * b) * Mathf.Rad2Deg + Roll; return (V(At.x, y - (Wheels ? 0 : s.Belly * 0.93f) - Sunk, At.z), Quaternion.Euler(-pitch, Yaw, roll));
         }
 

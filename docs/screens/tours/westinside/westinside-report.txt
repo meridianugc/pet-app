@@ -1,0 +1,38 @@
+big-bucks-doors: draws 1882, triangles 1179881
+PASS  into Big Buck's
+big-bucks-floor: draws 2094, triangles 1640030
+big-bucks-bar: draws 2213, triangles 1854374
+big-bucks-pool: draws 1325, triangles 1364644
+big-bucks-bull: draws 1021, triangles 1218596
+PASS  out of Big Buck's
+coliseum-doors: draws 1636, triangles 1608560
+PASS  into the coliseum
+coliseum-lobby: draws 1882, triangles 1720263
+coliseum-ring: draws 1735, triangles 1681694
+coliseum-crowd: draws 1467, triangles 1528883
+PASS  out of the coliseum
+courthouse-steps: draws 2644, triangles 2031186
+PASS  up the courthouse steps
+PASS  feet on the courthouse floor: 4.56
+courthouse-hall: draws 2950, triangles 2072673
+courtroom: draws 2577, triangles 1883846
+courthouse-star: draws 224, triangles 482743
+PASS  down the courthouse steps
+PASS  feet back on the ground: 0.00
+emerald-doors: draws 1966, triangles 1448923
+PASS  through the Emerald Tower
+emerald-lobby: draws 2243, triangles 1701186
+emerald-sofas: draws 2398, triangles 1675562
+prism-doors: draws 2064, triangles 1427067
+PASS  through the Prism Tower
+prism-lobby: draws 2158, triangles 1843883
+prism-sofas: draws 2405, triangles 1894001
+stadium-gate: draws 1613, triangles 1346115
+PASS  into the stadium
+stadium-tunnel: draws 1571, triangles 1505499
+stadium-from-the-tunnel: draws 1480, triangles 1487718
+stadium-midfield: draws 1251, triangles 1058253
+stadium-end-zone: draws 1368, triangles 1041151
+stadium-from-above: draws 1329, triangles 1138689
+PASS  out of the stadium
+no errors

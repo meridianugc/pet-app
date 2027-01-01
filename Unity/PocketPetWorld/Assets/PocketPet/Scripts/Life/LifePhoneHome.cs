@@ -93,20 +93,21 @@ namespace PocketPet
         /// The flag of a country: "" is home.
         static Sprite FlagOf(string land)
         {
-            string key = land == "norrland" ? "sweden" : land;
+            string key = Nations.Id(land); var paint = Nations.Flag(key);
             if (flagArt.TryGetValue(key, out var s) && s != null) return s;
             const int w = 60, h = 40;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[w * h];
-            Color32 red = Shapes.Hex("#C8313E"), white = Shapes.Hex("#FFFFFF"), blue = Shapes.Hex("#2B3F77"), sb = Shapes.Hex("#1F62A8"), gold = Shapes.Hex("#FFCD1F"), green = Shapes.Hex("#1E9150");
+            Color32 red = Shapes.Hex("#C8313E"), white = Shapes.Hex("#FFFFFF"), blue = Shapes.Hex("#2B3F77"), green = Shapes.Hex("#1E9150"), gold = Shapes.Hex("#FFCD1F");
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
                     int top = h - 1 - y;
                     Color32 c;
-                    if (key == "italy") c = x < w / 3 ? green : x < w * 2 / 3 ? white : red;
-                    else if (key == "west") c = BearFlag(x, top, white, red, green);
-                    else if (key == "sweden") c = x >= 18 && x < 26 || y >= 16 && y < 24 ? gold : sb;
+                    if (paint != null) c = paint((x + 0.5f) / w, (top + 0.5f) / h);
+                    else if (key == "west" || key == WestEstate.CA) c = BearFlag(x, top, white, red, green);
+                    else if (key == WestEstate.TX) c = LoneStar(x, top, white, red, blue);
+                    else if (key == WestEstate.CO) c = ColoradoFlag(x, top, white, red, blue, gold);
                     else if (top < 22 && x < 27) c = (x % 6 == 3 || x % 6 == 2) && (top % 6 == 3 || top % 6 == 2) ? white : blue;
                     else c = top * 13 / h % 2 == 0 ? red : white;
                     // Round corners.
@@ -223,10 +224,11 @@ namespace PocketPet
             Ui.Stretch(Ui.Label("N", b.transform, n > 99 ? "99" : n.ToString(), 20, Color.white, true).rectTransform);
         }
 
+        static float LandChipWide(string name, int count) => 86 + name.Length * 13 + (count >= 0 ? 48 : 12);
         /// A chip with a country's flag, its name and how many things are there.
         static float LandChip(Transform p, float x, float y, string land, string name, int count, bool on, Action click)
         {
-            float w = 74 + name.Length * 13 + (count >= 0 ? 48 : 12); var b = Box(p, x, y, w, 62, on ? Hud.Mint : Panel1, click);
+            float w = LandChipWide(name, count) - 12; var b = Box(p, x, y, w, 62, on ? Hud.Mint : Panel1, click);
             Flag(b.transform, land, 14, 18, 40); Words(b.transform, name, 64, 0, name.Length * 13 + 14, 62, 22, on ? Hud.Ink : Color.white);
             if (count >= 0)
             {

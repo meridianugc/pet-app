@@ -24,8 +24,10 @@ Shader "PocketPet/Grass"
             float _Kind;
         CBUFFER_END
         float4 _GrassMapAt;     // x, z of the middle, 1 / width, height of its bottom
+        float4 _GrassSlope;     // how the land leans here, x and z: the map lies along the hillside
         float4 _GrassAt;        // where you are, w: how much grass (0 to 1)
         #include "Season.hlsl"
+        float Lean(float2 xz) { return dot(xz - _GrassMapAt.xy, _GrassSlope.xy); }
         ENDHLSL
 
         Pass
@@ -114,7 +116,7 @@ Shader "PocketPet/Grass"
                 float along = dot(root.xz, float2(0.09, 0.055));
                 float gust = 0.45 + 0.35 * sin(time * 0.55 - along) + 0.2 * sin(time * 1.4 - along * 2.7);
                 float sway = (0.10 + gust * 0.34) + 0.12 * sin(time * 2.6 + r.w * 6.28 + root.x * 1.3);
-                float3 ws = root; ws.y = _GrassMapAt.w + land - 0.004;
+                float3 ws = root; ws.y = _GrassMapAt.w + Lean(root.xz) + land - 0.004;
                 ws.xz += dir * i.uv.x * wide * (_Kind > 1.5 ? 1 : flower ? 1 - 0.55 * t : 1 - t * t);
                 ws.y += t * tall;
                 float2 lean = float2(-dir.y, dir.x) * (_Kind > 1.5 ? 0.1 : lerp(0.15, 0.75, r.w)) + float2(0.86, 0.5) * sway;
@@ -165,7 +167,7 @@ Shader "PocketPet/Grass"
             {
                 Varyings o;
                 float3 ws = TransformObjectToWorld(p.xyz);
-                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w;
+                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w - Lean(ws.xz);
                 float z = o.high / MapDeep;
                 #if UNITY_REVERSED_Z
                     o.positionCS = float4(at, z, 1);
@@ -230,7 +232,7 @@ Shader "PocketPet/Grass"
             {
                 Varyings o;
                 float3 ws = TransformObjectToWorld(p.xyz);
-                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w;
+                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w - Lean(ws.xz);
                 float z = o.high / MapDeep;
                 #if UNITY_REVERSED_Z
                     o.positionCS = float4(at, z, 1);

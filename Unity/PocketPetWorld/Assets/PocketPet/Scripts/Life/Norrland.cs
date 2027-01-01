@@ -10,7 +10,7 @@ namespace PocketPet
     /// from river ice), a frozen lake, reindeer, a husky kennel, snowmobiles, snowy spruce
     /// and birch, fells rising to bare mountains in the north, and the northern lights
     /// rippling over it all at night.
-    public static class Norrland
+    public static partial class Norrland
     {
         static Abroad.Land L;
         static System.Random rnd;
@@ -45,13 +45,13 @@ namespace PocketPet
         /// snowy fells around it and real mountains to the north.
         public static float Height(float x, float z)
         {
-            if (Mathf.Abs(z - TrackZ) < 14) return 0;
-            float dx = Mathf.Max(Valley.xMin - x, 0, x - Valley.xMax), dz = Mathf.Max(Valley.yMin - z, 0, z - Valley.yMax);
-            float outside = Mathf.Sqrt(dx * dx + dz * dz);
+            float rail = RailGround(x, z); if (rail >= 0) return rail; if (Mathf.Abs(z - TrackZ) < 14 && x < 1100) return 0;
+            float dx = PocketPet.Num.Max(Valley.xMin - x, 0, x - Valley.xMax), dz = PocketPet.Num.Max(Valley.yMin - z, 0, z - Valley.yMax);
+            float outside = Mathf.Sqrt(dx * dx + dz * dz), crest = Crest(x, z);
             float hills = 26 + 18 * Mathf.Sin(x / 230f) * Mathf.Cos(z / 190f) + 8 * Mathf.Sin(x / 77f + z / 93f);
             float north = 320 * S01((z - 700) / 700f) * (0.75f + 0.25f * Mathf.Sin(x / 380f));
-            float trackFade = S01((Mathf.Abs(z - TrackZ) - 14) / 120f);
-            return (hills * S01(outside / 260f) + north) * trackFade;
+            float trackFade = x < 1100 ? S01((Mathf.Abs(z - TrackZ) - 14) / 120f) : 1;      // the ore line lies west, the trains east go into the fell
+            return (hills * S01(outside / 260f) + north) * trackFade + crest;
         }
 
         public static IEnumerator Build(Abroad.Land land)
@@ -68,13 +68,13 @@ namespace PocketPet
 
             L.Height = Height;
             L.Arrive = P(600, -322); L.ArriveYaw = 0;
-            L.Door = P(600, -330); L.DoorStand = P(600, -328.6f);
+            L.Door = P(600, -312); L.DoorStand = P(600, -314.4f);
             L.Taxi = P(640, -318); L.Rental = P(560, -322);
-            L.Hours = 0;
-            L.Districts.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), "Kiruvik"));
+            L.Hours = 0; PlanRail(); PlanRally();
+            L.Districts.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), "Kiruna"));
             L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Norrland"));
-            L.Spots.Add(("Kiruvik station", P(600, -322), 0));
-            L.Spots.Add(("Kiruvik church", P(610, 45), 0));
+            L.Spots.Add(("Kiruna station", P(600, -322), 0));
+            L.Spots.Add(("Kiruna church", P(610, 45), 0));
             L.Spots.Add(("Ishotellet", P(-200, -300), 180));
             L.Spots.Add(("The frozen lake", P(-580, -100), 180));
             L.Spots.Add(("Husky kennel", P(1100, -150), 0));
@@ -87,28 +87,31 @@ namespace PocketPet
             {
                 for (float z = -1500; z < 1500; z += 20)
                 {
+                    if (Fine.Contains(new Vector2(x + 10, z + 10))) continue;
                     float h00 = Height(x, z), h01 = Height(x, z + 20), h11 = Height(x + 20, z + 20), h10 = Height(x + 20, z);
                     float slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / 28f;
                     var m = slope > 0.7f ? rock : snow;
+                    if (NearCrest(x + 10, z + 10)) { for (float a = x; a < x + 19; a += 5) for (float b = z; b < z + 19; b += 5) K(x + 10, z + 10).Hill(snow, P(a, Height(a, b), b), P(a, Height(a, b + 5), b + 5), P(a + 5, Height(a + 5, b + 5), b + 5), P(a + 5, Height(a + 5, b), b), new Vector2(a, b) * 0.05f, new Vector2(a, b + 5) * 0.05f, new Vector2(a + 5, b + 5) * 0.05f, new Vector2(a + 5, b) * 0.05f); continue; }
                     K(x + 10, z + 10).Hill(m, P(x, h00, z), P(x, h01, z + 20), P(x + 20, h11, z + 20), P(x + 20, h10, z), new Vector2(x, z) * 0.05f, new Vector2(x, z + 20) * 0.05f, new Vector2(x + 20, z + 20) * 0.05f, new Vector2(x + 20, z) * 0.05f);
                 }
                 if (++n % 10 == 0) yield return null;
             }
+            FineGround();
             yield return Abroad.FlushKits(L, kits, "Norrland");
             // The frozen lake: blue-white ice you can walk on, with snowdrifts.
             for (float x = Lake.xMin; x < Lake.xMax; x += 200)
                 for (float z = Lake.yMin; z < Lake.yMax; z += 200)
                     K(x + 100, z + 100).Ground(ice, L.R(x, z, Mathf.Min(x + 200, Lake.xMax), Mathf.Min(z + 200, Lake.yMax)), 0.04f, 0.05f);
-            for (int d = 0; d < 40; d++) { float x = R(Lake.xMin, Lake.xMax), z = R(Lake.yMin, Lake.yMax); K(x, z).Dome(snow, P(x, 0, z), R(2, 6), R(0.3f, 0.8f), 8, 2); }
+            for (int d = 0; d < 40; d++) { float x = R(Lake.xMin, Lake.xMax), z = R(Lake.yMin, Lake.yMax), wide = R(2, 6), high = R(0.3f, 0.8f); if (!OnRally(x, z, 7) && Mathf.Abs(z - TrackZ) > 9) K(x, z).Dome(snow, P(x, 0, z), wide, high, 8, 2); }
             yield return null;
 
             Railway(); yield return null;
             TownStreets(); yield return null;
             Church(); yield return null;
-            StationAndTrain(); yield return null;
+            StationHouse(); yield return null; yield return Trains();
             IceHotelBuild(); yield return null;
             KennelAndSnowmobiles(); yield return null;
-            Reindeer(); yield return null;
+            Reindeer(); yield return null; yield return Rally();
             yield return Abroad.FlushKits(L, kits, "Norrland");
             yield return PocketPet.Town.EuroRoads(L, K, Height, new PocketPet.Town.EuroRoadLook { Asphalt = packed, Shoulder = snow, Line = snow, Gravel = packed, Snow = packed, Tracks = Shapes.Mat(Shapes.Hex("#6F7A87"), 0.6f), Post = Shapes.Mat(Shapes.Hex("#E2762E"), 0.4f), Glint = white, Pole = Look.Wood("#6E5B48"), Wire = dark, Sign = white, Yellow = true });
             yield return Forest();
@@ -133,7 +136,7 @@ namespace PocketPet
         static void Railway()
         {
             var bedM = Surf.Get("gravel", "#8E8A84") ?? Shapes.Mat(Shapes.Hex("#8E8A84"), 0.1f);
-            for (float x = -2990; x < 2990; x += 40)
+            for (float x = -2990; x < OreEnd - 20; x += 40)
             {
                 var k = K(x + 20, TrackZ); float xx = x;
                 k.Box(bedM, P(x + 20, 0.15f, TrackZ), new Vector3(40, 0.3f, 4.2f), 0, 0.5f); foreach (int e in new[] { -1, 1 }) { k.Box(rail, P(x + 20, 0.44f, TrackZ + e * 0.72f), new Vector3(40, 0.14f, 0.07f), 0, 0.5f); k.Box(snow, P(x + 20, 0.12f, TrackZ + e * 2.4f), new Vector3(40, 0.36f, 1), 0, 0.5f); }
@@ -145,7 +148,7 @@ namespace PocketPet
                 }
             }
             L.Solid(L.R(-2990.5f, TrackZ - 2.2f, 520, TrackZ - 1.6f));
-            L.Solid(L.R(680, TrackZ - 2.2f, 3000, TrackZ - 1.6f));
+            L.Solid(L.R(680, TrackZ - 2.2f, OreEnd, TrackZ - 1.6f));
         }
 
         static readonly string[] HouseWalls = { "#8E2A20", "#D9A441", "#E8C468", "#8FA58A", "#E7D7B8", "#5D7FA6", "#B5533C" };
@@ -163,10 +166,9 @@ namespace PocketPet
             void Road(string name, float w, bool main, params Vector2[] p) => PocketPet.Town.EuroRoad(L, name, PocketPet.Town.WaySnow, w, main, p);
             Vector2 V(float x, float z) => new Vector2(x, z);
             Road("Isvägen", 7.2f, true, V(250, -220), V(120, -224), V(-40, -262), V(-190, -270), V(-232, -240));
-            Road("Sjövägen", 6, false, V(250, 20), V(80, 10), V(-120, -10), V(-420, -78), V(-640, -84));
+            Road("Sjövägen", 6, false, V(250, 20), V(80, 10), V(-120, -10), V(-400, ShoreZ), V(-640, ShoreZ));
             Road("Hundspannsvägen", 6.6f, true, V(950, -160), V(1010, -156), V(1068, -128), V(1160, -120), V(1300, -60), V(1310, 120), V(1160, 176), V(1010, 176), V(950, 140));
-            Road("Fjällvägen norrut", 6.4f, false, V(600, 320), V(604, 430), V(520, 560), V(300, 640), V(40, 600), V(-220, 520), V(-520, 380), V(-760, 180), V(-960, -100), V(-960, -262), V(-640, -84));
-            L.Map.Add((L.R(Lake.xMin, Lake.yMin, Lake.xMax, Lake.yMax), Shapes.Hex("#B8DDF0"), 1)); L.Map.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), Shapes.Hex("#F1EDE6"), 1)); L.Map.Add((L.R(-3000, TrackZ - 2, 3000, TrackZ + 2), Shapes.Hex("#8A93A3"), 3));
+            L.Map.Add((L.R(Lake.xMin, Lake.yMin, Lake.xMax, Lake.yMax), Shapes.Hex("#B8DDF0"), 1)); L.Map.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), Shapes.Hex("#F1EDE6"), 1)); L.Map.Add((L.R(-3000, TrackZ - 2, OreEnd, TrackZ + 2), Shapes.Hex("#8A93A3"), 3));
             foreach (var z in zs) { for (float x = Town.xMin; x < Town.xMax; x += 100) K(x + 50, z).Ground(packed, L.R(x, z - 4, x + 100, z + 4), 0.035f, 0.5f); L.Roads.Add(L.R(Town.xMin, z - 4, Town.xMax, z + 4)); }
             K(600, -310).Ground(packed, L.R(Town.xMin, -330, Town.xMax, Town.yMin), 0.03f, 0.5f);
             int n = 0;
@@ -227,10 +229,10 @@ namespace PocketPet
             Solid(r.xMin, r.yMin, r.xMax, r.yMax); Solid(b.x - 4, b.y - 4, b.x + 4, b.y + 4);
             for (int i = 0; i < 26; i++) { float x = i < 13 ? r.xMin + i * 3.6f : r.xMin + (i - 13) * 3.6f, z = i < 13 ? r.yMin - 0.5f : r.yMax + 0.5f; if (Mathf.Abs(x - c.x) < 5 && i < 13) continue; k.Dome(snow, P(x, -0.1f, z), 1.6f + i % 3 * 0.4f, 0.8f + i % 4 * 0.16f, 9, 3); }
             for (int i = 0; i < 8; i++) { PocketPet.Town.EuroTree(L, P(572 + i * 10, 98 + i % 2 * 6), PocketPet.Town.EuroPlant.SnowSpruce, 8 + i % 3 * 2); if (i % 2 == 0) { Lamp(k, P(c.x - 6, r.yMin - 8 - i * 3)); Lamp(k, P(c.x + 6, r.yMin - 8 - i * 3)); } }
-            Jet.Letters(L.Root, P(c.x, 4.6f, r.yMin - 5.7f), 180, "KIRUVIKS KYRKA", "#D9B24A", 4.4f, 0.4f);
+            Jet.Letters(L.Root, P(c.x, 4.6f, r.yMin - 5.7f), 180, "KIRUNA KYRKA", "#D9B24A", 4.4f, 0.4f);
         }
 
-        static void StationAndTrain()
+        static void StationHouse()
         {
             // The station: a long yellow wooden building with a clock tower, on the platform.
             var s = new Vector2(600, -318); var up = Vector3.up;
@@ -249,19 +251,7 @@ namespace PocketPet
             k.Block(wall, P(s.x, 7, r.yMin + 4), new Vector3(6, 7.5f, 6), 0, 0.5f); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) k.Block(white, P(s.x + e * 2.95f, 7, r.yMin + 4 + f * 2.95f), new Vector3(0.24f, 7.5f, 0.24f)); k.Box(white, P(s.x, 14.5f, r.yMin + 4), new Vector3(7, 0.3f, 7), 0, 0.5f, true, true); k.Cyl(snowTop, P(s.x, 14.7f, r.yMin + 4), 5, 5.4f, 4, true, 0.5f, 0.06f); k.Tube(dark, P(s.x, 19.8f, r.yMin + 4), P(s.x, 22, r.yMin + 4), 0.05f, 5); for (int q = 0; q < 4; q++) { var t = Quaternion.Euler(0, q * 90, 0); Vector3 A(float x, float y, float o) => P(s.x, y, r.yMin + 4) + t * new Vector3(x, 0, -3 - o); k.Tube(dark, A(0, 12.3f, 0), A(0, 12.3f, 0.12f), 1.3f, 22); k.Tube(Shapes.Glow(Shapes.Hex("#FFF4DC")), A(0, 12.3f, 0), A(0, 12.3f, 0.15f), 1.14f, 22); for (int i = 0; i < 12; i++) { float g = i * Mathf.PI / 6; k.Box(dark, A(Mathf.Sin(g) * 0.96f, 12.3f + Mathf.Cos(g) * 0.96f, 0.17f), new Vector3(0.07f, 0.2f, 0.03f), t * Quaternion.Euler(0, 0, -g * Mathf.Rad2Deg), Vector2.one * 0.5f); } k.Box(dark, A(0, 12.65f, 0.18f), new Vector3(0.08f, 0.8f, 0.03f), t, Vector2.one * 0.5f); k.Box(dark, A(0.24f, 12.3f, 0.18f), new Vector3(0.55f, 0.09f, 0.03f), t, Vector2.one * 0.5f); }
             foreach (float x in new[] { -17f, 17f }) { k.Block(EuroTex.Brick("#7A3A2C"), P(s.x + x, 8, mz), new Vector3(1, 5, 1), 0, 0.5f); k.Box(snowTop, P(s.x + x, 13.1f, mz), new Vector3(1.1f, 0.2f, 1.1f)); }
             Solid(r.xMin, r.yMin, r.xMax, r.yMax);
-            // The platform along the tracks, its edge in white, a canopy on iron columns with brackets.
-            k.Box(Surf.Get("slabs", "#A9A49A") ?? rock, P(s.x, 0.4f, -336), new Vector3(160, 0.8f, 8), 0, 0.5f); k.Box(white, P(s.x, 0.81f, -339.4f), new Vector3(160, 0.02f, 0.3f), 0, 0.5f, true); k.Box(green, P(s.x, 4.75f, -335), new Vector3(80, 0.2f, 6.4f), 0, 0.5f, true, true); k.Box(green, P(s.x, 4.55f, -338.2f), new Vector3(80, 0.5f, 0.08f)); k.Box(green, P(s.x, 4.55f, -331.8f), new Vector3(80, 0.5f, 0.08f)); k.Box(snowTop, P(s.x, 5.0f, -335), new Vector3(80, 0.34f, 6.2f), 0, 0.5f); for (int i = 0; i < 100; i++) foreach (float z in new[] { -338.2f, -331.8f }) k.Tri(green, P(s.x - 40 + i * 0.8f, 4.3f, z - 0.04f), P(s.x - 39.6f + i * 0.8f, 4.3f, z - 0.04f), P(s.x - 39.8f + i * 0.8f, 4.08f, z - 0.04f), Vector2.zero, Vector2.right, Vector2.one);
-            for (float x = s.x - 38; x <= s.x + 38.1f; x += 9.5f) { var p = P(x, 0.8f, -335); k.Cyl(green, p, 0.24f, 0.5f, 8); k.Cyl(green, p + up * 0.5f, 0.12f, 3.4f, 8, false); foreach (int e in new[] { -1, 1 }) { k.Tube(green, p + up * 2.7f, p + new Vector3(0, 3.8f, e * 1.6f), 0.06f, 5); k.Tube(green, p + up * 2.7f, p + new Vector3(e * 1.6f, 3.8f, 0), 0.06f, 5); } k.Box(lit, p + new Vector3(0, 3.5f, 0.9f), new Vector3(0.24f, 0.3f, 0.24f)); if ((int)((x - s.x + 38) / 9.5f) % 2 == 0) PocketPet.Town.EuroBenchAt(L, p + new Vector3(3, 0, 1), 180, true); }
-            Jet.Letters(L.Root, P(s.x, 4.5f, -331.7f), 0, "KIRUVIK", "#F2F0EA", 5, 0.4f); Jet.Letters(L.Root, P(s.x, 8.8f, r.yMin + 0.9f), 180, "KIRUVIK", "#1E3A5F", 5, 0.9f);
-            // The night train: a red electric locomotive and six blue sleeper coaches, snow on their roofs.
-            float x0 = s.x - 110;
-            for (int c = 0; c < 7; c++)
-            {
-                float cx = x0 + c * 27; var kk = K(cx, TrackZ);
-                PocketPet.Town.EuroCoach(kk, P(cx, 0.45f, TrackZ), 26.3f, c == 6 ? "#B8342B" : "#24406E", c == 6 ? "#F2F0EA" : "#E0B330", c == 0 ? -1 : c == 6 ? 1 : 0);
-                kk.Box(snowTop, P(cx, 4.55f, TrackZ), new Vector3(24, 0.16f, 1.7f), 0, 0.5f);
-            }
-            L.Solid(L.R(x0 - 13, TrackZ - 1.6f, x0 + 6 * 27 + 13, TrackZ + 1.6f));
+            Jet.Letters(L.Root, P(s.x, 8.8f, r.yMin + 0.9f), 180, "KIRUNA", "#1E3A5F", 5, 0.9f);
         }
 
         static void IceHotelBuild()
@@ -339,7 +329,7 @@ namespace PocketPet
 
         static IEnumerator Forest()
         {
-            var keep = new List<Rect> { Rect.MinMaxRect(Town.xMin - 6, Town.yMin - 6, Town.xMax + 6, Town.yMax + 6), Rect.MinMaxRect(Lake.xMin - 3, Lake.yMin - 3, Lake.xMax + 3, Lake.yMax + 3), Rect.MinMaxRect(-3000, TrackZ - 9, 3000, TrackZ + 9),
+            var keep = new List<Rect> { Rect.MinMaxRect(Town.xMin - 6, Town.yMin - 6, Town.xMax + 6, Town.yMax + 6), Rect.MinMaxRect(Lake.xMin - 3, Lake.yMin - 3, Lake.xMax + 3, Lake.yMax + 3), Rect.MinMaxRect(-3000, TrackZ - 9, OreEnd + 6, TrackZ + 9), Rect.MinMaxRect(560, RailZ - 11, MouthX + 6, RailZ + 11),
                 Rect.MinMaxRect(-285, -385, -95, -270), Rect.MinMaxRect(950, -235, 1135, 310),      // Ishotellet, the kennel and the reindeer
                 Rect.MinMaxRect(512, -342, 688, -290) };      // the station, its platform and the way in
             // Bare birches here and there along the roads, black and white against the snow.
@@ -358,7 +348,7 @@ namespace PocketPet
         static void People()
         {
             string[] models = { "Casual2_Female", "Casual_Male", "Casual3_Female", "Casual2_Male", "OldClassy_Female", "Casual_Bald" };
-            var walks = new List<(Vector3, Vector3)> { (P(260, -300), P(940, -300)), (P(600, -270), P(600, 310)), (P(320, 0), P(940, 0)), (P(-700, -200), P(-400, -500)), (P(-280, -298), P(-120, -298)) };
+            var walks = new List<(Vector3, Vector3)> { (P(260, -300), P(940, -300)), (P(600, -270), P(600, 310)), (P(320, 0), P(940, 0)), (P(-700, -400), P(-400, -560)), (P(-660, -160), P(-450, -160)), (P(-280, -298), P(-120, -298)) };
             foreach (var (pa, pb) in walks)
                 for (int c = 0; c < 4; c++)
                 {

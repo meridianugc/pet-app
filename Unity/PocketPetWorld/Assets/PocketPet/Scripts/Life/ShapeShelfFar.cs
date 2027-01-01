@@ -35,7 +35,7 @@ namespace PocketPet
         {
             public Vector3 Low = Vector3.one * 1e9f, High = -Vector3.one * 1e9f; public readonly List<Stand> Of = new List<Stand>(); public readonly List<(Stand st, Placed p, Material[] looks)> Parts = new List<(Stand, Placed, Material[])>();
             public readonly List<MeshRenderer> Pieces = new List<MeshRenderer>(); public readonly List<MeshRenderer> Next = new List<MeshRenderer>(); public volatile int Pending = -1; public bool Busy, Built, Shown, Wanted, Gone; public volatile bool Broken; public int Check, Tier, Work; public long Bytes, NextBytes;
-            public float Away(Vector3 p) { float x = Mathf.Max(Low.x - p.x, p.x - High.x, 0), y = Mathf.Max(Low.y - p.y, p.y - High.y, 0), z = Mathf.Max(Low.z - p.z, p.z - High.z, 0); return Mathf.Sqrt(x * x + y * y + z * z); }
+            public float Away(Vector3 p) { float x = PocketPet.Num.Max(Low.x - p.x, p.x - High.x, 0), y = PocketPet.Num.Max(Low.y - p.y, p.y - High.y, 0), z = PocketPet.Num.Max(Low.z - p.z, p.z - High.z, 0); return Mathf.Sqrt(x * x + y * y + z * z); }
         }
 
         /// Points of one material, and everything of one makeup in a square: one shape with a part for each material. A phone hands
@@ -47,6 +47,11 @@ namespace PocketPet
         /// piece, and it's put together again, finer, before you get any nearer.
         static readonly float[] From = { 280, 500, 850, 1400, 2300 }; const float Ahead = 160, Lens = 0.554f;
         public static readonly long[] FarTiers = new long[5];
+        /// What's smaller than this many dots from there isn't in a square's piece: the picture is drawn at three quarters of the screen's
+        /// dots at most, so past 850 m seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
+        static float Unseen(int tier) => tier < 2 ? 0.5f : 0.7f; const float Specks = 8;
+        /// Tests: how many parts were left out for that.
+        public static int FarSpecks;
         static bool roomy;
 
         static readonly List<Square> squares = new List<Square>(); static readonly ConcurrentQueue<Piece> pieces = new ConcurrentQueue<Piece>();
@@ -206,7 +211,16 @@ namespace PocketPet
             return Mathf.Clamp(Mathf.FloorToInt(s.Lods.Curve.lodSlope * Mathf.Log(from * MeshThin.Dot / (2 * size), 2) + s.Lods.Curve.lodBias), 0, most);
         }
 
-        class Heap { public Material Look; public string Makeup; public VertexAttributeDescriptor[] Points; public int Stride, N, T; public byte[] V; public ushort[] I; public Vector3 Low, High; }
+        class Heap { public Material Look; public string Makeup; public VertexAttributeDescriptor[] Points; public int Stride, Place, N, T; public byte[] V; public ushort[] I; public Vector3 Low, High; }
+
+        /// So little of it in the whole square that all of it together is a few dots from there.
+        static bool Speck(Heap h, int tier, float size, float from)
+        {
+            if (tier == 0 || h.T > 6000) return false; float dot = MeshThin.Dot * from, enough = Specks * dot * dot * 2, all = 0, unit = size / 32767;
+            Vector3 At(int i) { var p = MemoryMarshal.Cast<byte, short>(h.V.AsSpan(h.I[i] * h.Stride + h.Place, 8)); return new Vector3(p[0], p[1], p[2]) * unit; }
+            for (int i = 0; i + 2 < h.T; i += 3) { var a = At(i); if ((all += Vector3.Cross(At(i + 1) - a, At(i + 2) - a).magnitude / 2) > enough) return false; }
+            return true;
+        }
 
         static string Makeup(VertexAttributeDescriptor[] a) { var s = ""; foreach (var d in a) s += (int)d.attribute + ":" + (int)d.format + "x" + d.dimension + " "; return s; }
 
@@ -215,11 +229,11 @@ namespace PocketPet
             FileStream f = null; var buf = new byte[1 << 20]; var map = new int[70000]; var keep = new bool[30000]; var mark = new int[70000]; int round = 0;
             foreach (var sq in jobs.GetConsumingEnumerable())
             {
-                int made = 0, tier = sq.Work; const bool slimmer = true; float from0 = From[tier], unseen = 0.4f * MeshThin.Dot * from0; var mid = (sq.Low + sq.High) / 2; float size = 0; { var e = (sq.High - sq.Low) / 2; size = Mathf.Max(e.x, Mathf.Max(e.y, e.z)) + 0.5f; }
+                int made = 0, tier = sq.Work; const bool slimmer = true; float from0 = From[tier], see = Unseen(tier), unseen = see * MeshThin.Dot * from0; var mid = (sq.Low + sq.High) / 2; float size = 0; { var e = (sq.High - sq.Low) / 2; size = Mathf.Max(e.x, Mathf.Max(e.y, e.z)) + 0.5f; }
                 var open = new Dictionary<string, Piece>(); var heaps = new Dictionary<(Material, string), Heap>();
                 void Out(Heap h, bool more)
                 {
-                    if (h.T == 0) return;
+                    if (h.T == 0) return; if (!more && Speck(h, tier, size, from0)) { Interlocked.Increment(ref FarSpecks); roomV.Give(h.V); roomI.Give(h.I); return; }
                     if (!open.TryGetValue(h.Makeup, out var p)) open[h.Makeup] = p = new Piece { Of = sq, Mid = mid, Size = slimmer ? size : 0, Points = h.Points, Stride = h.Stride };
                     p.Parts.Add(new Chunk { Look = h.Look, Count = h.N, Turns = h.T, V = h.V, I = h.I, Box = slimmer ? new Bounds(((h.Low + h.High) / 2 - mid) / size, (h.High - h.Low) / size) : new Bounds((h.Low + h.High) / 2, h.High - h.Low) }); p.Bytes += h.N * h.Stride + h.T * 2;
                     if (p.Bytes > PieceBytes) { made++; pieces.Enqueue(p); open.Remove(h.Makeup); }
@@ -249,14 +263,14 @@ namespace PocketPet
                             runs.Add((off, stride, way ? 0 : wide)); stride += way ? 4 : wide; off += wide; }
                         int place = 0; foreach (var (a, b, _) in runs) if (a == p.Offset) place = b;
                         bool moved = !(M.m00 == 1 && M.m11 == 1 && M.m22 == 1 && M.m01 == 0 && M.m02 == 0 && M.m10 == 0 && M.m12 == 0 && M.m20 == 0 && M.m21 == 0), flip = M.determinant < 0; var N = M.inverse.transpose;
-                        int level = Level(st.S, M, from0); bool kit = slimmer && (st.S.Name == Kit.KitMesh || st.S.Name == "fitting mesh");
+                        int level = Level(st.S, M, from0 * see / 0.4f); bool kit = slimmer && (st.S.Name == Kit.KitMesh || st.S.Name == "fitting mesh");
                         for (int q = 0; q < st.S.Parts.Length; q++)
                         {
                             var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue;
-                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Makeup = makeup, Points = slim.ToArray(), Stride = stride, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
+                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Makeup = makeup, Points = slim.ToArray(), Stride = stride, Place = place, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
                             round++;
                             int start = part.indexStart, end = start + part.indexCount; if (level > 0) { var light = st.S.Lods.Of[q][level]; start += (int)light.indexStart; end = start + (int)light.indexCount; }
-                            int n0 = (end - start) / 3 * 3; if (keep.Length < n0 / 3) keep = new bool[n0]; if (kit) Thin(buf, p, part.baseVertex, start, n0, M, flip, unseen / grown, from0, keep);
+                            int n0 = (end - start) / 3 * 3; if (keep.Length < n0 / 3) keep = new bool[n0]; if (kit) Thin(buf, p, part.baseVertex, start, n0, M, flip, unseen / grown, from0, see, keep);
                             for (int i = start; i + 2 < end; i += 3)
                             {
                                 if (kit && !keep[(i - start) / 3]) continue;
@@ -293,11 +307,11 @@ namespace PocketPet
         /// Which triangles of a kit's shape could still be seen from "from" meters: whole pieces thinner than "least" go, then the edges of
         /// flat things (a pane is a hundred times as wide as it's thick) and undersides nobody up there or down here can look at.
         static readonly List<(int a, int b, float size, float area, bool under)> faces = new List<(int, int, float, float, bool)>(); static readonly List<Vector3> near24 = new List<Vector3>();
-        static void Thin(byte[] buf, Placed p, int first, int start, int n, Matrix4x4 M, bool flip, float least, float from, bool[] keep)
+        static void Thin(byte[] buf, Placed p, int first, int start, int n, Matrix4x4 M, bool flip, float least, float from, float see, bool[] keep)
         {
             int Src(int at) => (p.Wide ? (int)MemoryMarshal.Read<uint>(buf.AsSpan(p.PointBytes + at * 4)) : MemoryMarshal.Read<ushort>(buf.AsSpan(p.PointBytes + at * 2))) + first;
             Vector3 At(int src) { var f = MemoryMarshal.Cast<byte, float>(buf.AsSpan(src * p.Stride + p.Offset, 12)); return new Vector3(f[0], f[1], f[2]); }
-            faces.Clear(); near24.Clear(); Vector3 lo = Vector3.one * 1e9f, hi = -lo; float grown = 0.4f * MeshThin.Dot * from / least;
+            faces.Clear(); near24.Clear(); Vector3 lo = Vector3.one * 1e9f, hi = -lo; float grown = see * MeshThin.Dot * from / least;
             void Close()
             {
                 if (faces.Count == 0) return; bool whole = MeshThin.Size(hi - lo) >= least; float all = 0, small = 0; foreach (var f in faces) { all += f.area; if (f.size < least) small += f.area; }

@@ -1,0 +1,4 @@
+nocturne.ogg   Chopin, Nocturne Op. 27 No. 2, arranged for music box by Gregor Quendel
+fantaisie.ogg  Chopin, Fantaisie-Impromptu, arranged for music box by Gregor Quendel
+Source: https://opengameart.org/content/classical-music-box-collection
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: cut to the first 70 seconds, leveled, faded out, mono.

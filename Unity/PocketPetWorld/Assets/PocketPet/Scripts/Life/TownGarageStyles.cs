@@ -39,6 +39,8 @@ namespace PocketPet
             ["pine"] = new GarageStyle { TrimHex = "#A39C8E", Rail = Rails.Timber, RailHex = "#6B4528", Over = Gate.Logs, GateHex = "#7A5030", RoofHex = "#3E4A3E", On = Plants.Heather, BloomHex = "#8E3B2E", Metal = "#2B2622", Inside = "ashlar", InsideHex = "#C4BCAC", Slats = "#8A5E3C", Lobby = "slabs", LobbyHex = "#B9AE9C" },
             // The Flats and the desert road: adobe, round beams and a neon line.
             ["desert"] = new GarageStyle { Wall = "stucco", Trim = "stucco", TrimHex = "#D9B48A", Rail = Rails.Stone, Over = Gate.Beams, GateHex = "#C99A6E", RoofHex = "#6B4A32", On = Plants.Cactus, Metal = "#8A5A3C", Glow = "#FFB070", Inside = "stucco", InsideHex = "#E0C6A2", Slats = "#8A5E3C", Lobby = "tile", LobbyHex = "#C98A62" },
+            // Texas: limestone, cedar rails and a barn's gable, bluebonnets on the wall.
+            ["ranch"] = new GarageStyle { TrimHex = "#D9CBAE", Rail = Rails.Timber, RailHex = "#6E4A2E", Over = Gate.Gable, GateHex = "#8A2E22", RoofHex = "#5B5F62", On = Plants.Flowers, BloomHex = "#4F5FB8", Metal = "#2B2622", Glow = "#FFC98A", Inside = "ashlar", InsideHex = "#DCCFB4", Slats = "#8A5A36", Lobby = "slabs", LobbyHex = "#CDBFA4" },
             // Rome and the lagoon: pale stone, an arch with a keystone, black iron.
             ["roma"] = new GarageStyle { TrimHex = "#EFE6D2", Rail = Rails.Iron, RailHex = "#1C1D1F", Over = Gate.Arch, GateHex = "#E2CFA8", RoofSet = null, On = Plants.Flowers, BloomHex = "#C8322B", Metal = "#B08D4C", Inside = "stucco", InsideHex = "#E9D3AE", Slats = "#6B4A32", Lobby = "marble", LobbyHex = "#E8DFCE" },
             // The hills and the coast: rough golden stone under clay tiles.
@@ -77,11 +79,11 @@ namespace PocketPet
                 default: break;      // the wall itself is the parapet
             }
         }
-        static readonly Material GarageGlass = Shapes.Mat(new Color(0.78f, 0.88f, 0.9f, 0.32f), 0.95f);
+        static readonly Material GarageGlass = SeeThrough(new Color(0.72f, 0.84f, 0.90f, 0.13f));
 
         /// What stands at the top of the ramp: posts, lamps and the gate over the way in. Everything is over the caps
         /// of the walls or 3.4 m up, so it's never in a car's way.
-        void GarageGate(Basement b, GarageStyle st, Transform g, Kit k)
+        void GarageGate(Basement b, GarageStyle st, Transform g, Kit k, float yaw)
         {
             float X = b.RampX, W = b.Wall, z = b.RampA - 0.1f, half = W + 0.2f; var stone = Surf.Get(st.Wall, b.Stone); var trim = Surf.Get(st.Trim, st.TrimHex); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var warm = Shapes.Glow(Shapes.Hex(st.Glow)); var metal = Shapes.Mat(Shapes.Hex(st.Metal), 0.7f);
             void Lantern(Vector3 foot, float s = 1)
@@ -91,7 +93,7 @@ namespace PocketPet
             }
             void Hung(float x, float y, float at) { k.Tube(dark, V(x, y, at), V(x, y - 0.3f, at), 0.012f, 5, false); Lantern(V(x, y - 0.78f, at), 0.8f); }
             // The name on the gate, seen from the street.
-            void Name(float y, float at, float w, float h) => Sign(g.TransformPoint(V(X, y, at)), 180 + b.Yaw, b.Sign, b.Accent, w, h, g);
+            void Name(float y, float at, float w, float h) => Sign(g.TransformPoint(V(X, y, at)), 180 + yaw, b.Sign, b.Accent, w, h, g);
             float roof = 3.5f;
             switch (st.Over)
             {

@@ -1,0 +1,128 @@
+45 garages, longest step 19.1 ms (Garage 220 step 22), memory 2275 before and 2234 MB after putting up and taking down every one
+197 Casa Verdugo garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west17: draws 1027, triangles 1169309, 2299 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 197 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west17 ride Garage to Home took 8.9 s
+ok    up in Casa Verdugo
+ok    west17 ride Home to Garage took 11.0 s
+ok    back at the cars
+ok    west17 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west17 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+198 Big Tujunga Ranch garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west18: draws 1636, triangles 1073111, 2272 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 198 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west18 ride Garage to Home took 8.9 s
+ok    up in Big Tujunga Ranch
+ok    west18 ride Home to Garage took 10.7 s
+ok    back at the cars
+ok    west18 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west18 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+199 San Gabriel Terrace garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west19: draws 1847, triangles 1514974, 2375 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 199 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west19 ride Garage to Home took 8.9 s
+ok    up in San Gabriel Terrace
+ok    west19 ride Home to Garage took 10.8 s
+ok    back at the cars
+ok    west19 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west19 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+200 Breakline Surf garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-wsurf: draws 2807, triangles 2284708, 2466 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 200 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wsurf ride Garage to Shop took 8.7 s
+ok    up in biz:wsurf
+ok    room to step out in biz:wsurf at 2.0, 4.5
+ok    wsurf ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+201 Boardwalk Iron  ·  Blackbird garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-wgym: draws 2859, triangles 1870525, 2477 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 201 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    wgym ride Garage to Shop took 8.8 s
+ok    up in biz:wgym
+ok    room to step out in biz:wgym at 2.0, 4.5
+ok    wgym ride Shop to Garage took 12.3 s
+ok    back at the cars
+ok    wgym ride Garage to Shop took 10.1 s
+ok    up in biz:wcoffee
+ok    room to step out in biz:wcoffee at 2.0, 4.5
+ok    wgym ride Shop to Garage took 12.1 s
+ok    back at the cars
+ok    walked out to the street
+202 Carbon Beach Fish House garage, ground over the hall 0.0 to 19.1
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-wfish: draws 1729, triangles 1609898, 2443 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 202 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    wfish ride Garage to Shop took 8.9 s
+ok    up in biz:wfish
+ok    room to step out in biz:wfish at 2.0, 4.5
+ok    wfish ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+203 Maison Rivelle garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right False, straight on True
+1560-wrodeo: draws 3176, triangles 2525905, 2583 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 203 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wrodeo ride Garage to Shop took 8.9 s
+ok    up in biz:wrodeo
+ok    room to step out in biz:wrodeo at 2.0, 4.5
+ok    wrodeo ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+204 Strip Sound garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+1560-wstudio: draws 2637, triangles 2511366, 2604 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 204 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    wstudio ride Garage to Shop took 8.8 s
+ok    up in biz:wstudio
+ok    room to step out in biz:wstudio at 2.0, 4.5
+ok    wstudio ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+ALL OK

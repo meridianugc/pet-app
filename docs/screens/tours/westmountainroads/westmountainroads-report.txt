@@ -1,8 +1,5 @@
-FAIL  walls with nothing to see: 3 of 16990
+PASS  walls with nothing to see: 0 of 16990
 PASS  walls that stick out past what you see: 0 (4949 shapes could only be checked by their size)
-  NOTHING THERE  Ski jumps at shore -4668,5570, 5.0 by 5.0 m
-  NOTHING THERE  Boreas Pass at shore -3483,8793, 30.0 by 0.6 m
-  NOTHING THERE  Boreas Pass at shore -3432,8793, 19.0 by 0.6 m
 PASS  US 40: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.12 m off the road at most at -4156,4224
 PASS  US 40: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.05 m off the road at most 
 PASS  Lincoln Ave: 0 blocked spots on the road, 0 on the sidewalks, 351 m of parked cars, ground 0.12 m off the road at most at -4993,5125
@@ -51,23 +48,23 @@ PASS  Boreas Pass Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of pa
 PASS  the mile is closed all round: 6.07 sq km to walk on, 0 ways out
 PASS  drive US 40: 905 m in 75 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 40 back: 905 m in 74 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive US 40: 1289 m in 105 s, stuck 0, bumps 0, 10 m short of the end
-PASS  drive US 40 back: 1289 m in 105 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Lincoln Ave: 1033 m in 85 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Lincoln Ave back: 1033 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40: 1289 m in 105 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40 back: 1288 m in 109 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Ave: 1033 m in 85 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Lincoln Ave back: 1033 m in 85 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 40: 653 m in 55 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 40 back: 653 m in 54 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Rabbit Ears Pass: 1471 m in 120 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Rabbit Ears Pass back: 1482 m in 125 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Main St: 1273 m in 104 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Main St back: 1273 m in 103 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rabbit Ears Pass back: 1483 m in 127 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St: 1273 m in 106 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St back: 1273 m in 104 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Hoosier Pass: 1245 m in 102 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Hoosier Pass back: 1245 m in 101 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Strawberry Park Rd: 562 m in 48 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Strawberry Park Rd back: 560 m in 47 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Fish Creek Falls Rd: 545 m in 46 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Fish Creek Falls Rd: 544 m in 46 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Fish Creek Falls Rd back: 546 m in 46 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Boreas Pass Rd: 610 m in 52 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Boreas Pass Rd back: 608 m in 50 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Boreas Pass Rd back: 608 m in 51 s, stuck 0, bumps 0, 11 m short of the end
 PASS  0 of 5025 shapes missing 
 no errors

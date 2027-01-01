@@ -1,0 +1,22 @@
+Modena built in 44.0 s, longest frame 1473 ms, 2.34 GB used, 678 MB reserved
+    15 of 15 doors, counters and map spots can be reached
+    spot Piazza Grande: -128,156
+    spot The covered market: -180,56
+    spot The duke's palace: 162,160
+    spot The red gate: -140,-104
+    spot The assembly line: -212,-210
+    spot The wind tunnel: -300,-182
+    spot Fresh from the line: 84,-142
+    spot Casa dei Motori: 245,-138
+    spot The start line: -40,-408
+    spot The pits: 40,-404
+    spot The vinegar house: 334,88
+    spot The cheese dairy: -476,74
+    spot Modena: 160,212
+ok    six cars with the keys in after 4 s
+ok    bought a Testarossa for $190,000
+ok    in the test car, alone
+ok    a lap in 1:41.943, gold at 1:52.839, medal 3, paid $6000
+ok    back on foot
+ok    5 on the grid after 3 s
+ok    the race: 196 s, 0 s stuck, place 1

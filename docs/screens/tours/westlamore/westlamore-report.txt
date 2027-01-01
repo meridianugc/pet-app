@@ -1,0 +1,48 @@
+land and horizon: 9.2 s, 2260 MB held
+3580-bowl-gate: draws 2486, triangles 2208093, 2611 MB held, 482 pieces up (8.5 s)
+3581-bowl-stage: draws 1408, triangles 2055537, 2420 MB held, 507 pieces up (0.1 s)
+3582-bowl-above: draws 3215, triangles 2680566, 2497 MB held, 520 pieces up (0.1 s)
+3583-bowl-night: draws 2400, triangles 2268305, 2511 MB held, 520 pieces up (0.0 s)
+3584-market: draws 3688, triangles 2569957, 2581 MB held, 611 pieces up (4.5 s)
+3585-market-aisle: draws 2848, triangles 2524505, 2623 MB held, 619 pieces up (0.7 s)
+3586-mosaic-towers: draws 2280, triangles 1699690, 2527 MB held, 516 pieces up (4.0 s)
+3587-big-donut: draws 3274, triangles 1954394, 2476 MB held, 519 pieces up (4.9 s)
+3588-chinatown-gate: draws 1833, triangles 1781045, 2587 MB held, 377 pieces up (6.8 s)
+3589-chinatown-plaza: draws 1635, triangles 1789950, 2617 MB held, 381 pieces up (0.1 s)
+3590-chinatown-night: draws 1723, triangles 1803422, 2552 MB held, 381 pieces up (0.0 s)
+3591-olvera: draws 1617, triangles 1755525, 2577 MB held, 391 pieces up (0.3 s)
+3592-olvera-plaza: draws 2197, triangles 2025833, 2582 MB held, 397 pieces up (0.9 s)
+3593-angels-flight: draws 2728, triangles 2015351, 2583 MB held, 447 pieces up (1.7 s)
+3594-central-market: draws 2715, triangles 2210429, 2675 MB held, 448 pieces up (0.0 s)
+3595-market-night: draws 3173, triangles 2136166, 2691 MB held, 448 pieces up (0.0 s)
+3596-ballpark-above: draws 3130, triangles 2297674, 2610 MB held, 547 pieces up (3.3 s)
+3597-ballpark-plate: draws 3105, triangles 2223043, 2727 MB held, 581 pieces up (2.1 s)
+3598-chateau: draws 2825, triangles 2851955, 2688 MB held, 627 pieces up (3.2 s)
+     over four pictures: 2325 draws, 2463k triangles; the heaviest 2325 and 2463k
+     LA far wide - / LA far: 99 shapes, 99 draws, 145k triangles
+         biggest:  Chart 0.15 30k at -4592,1320  Chart 0.15 29k at -1977,4651  Chart 0.15 29k at -3777,1320  Chart 0.15 26k at -1261,5451  Chart 0.15 25k at -3776,2056  Chart 0.15 24k at -1260,4650
+     City shops / Wall parts: 24 shapes, -48 draws, 526k triangles
+         biggest:  Leaf#4E7A3C 30k at -967,1851  Leaf#5B8B45 29k at -1021,1892  Leaf#5B8B45 29k at -956,1869  Leaf#5B8B45 28k at -944,1868  Leaf#5B8B45 26k at -964,1851  Leaf#5B8B45 25k at -1026,1870
+      / The West's land: 58 shapes, 518 draws, 253k triangles
+         biggest:  Coast -1100 10k at -1050,1769  Coast -900 9k at -850,1774  Coast -1000 9k at -950,1772  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 7k at -1550,1729
+     City shops / Tiny: 8 shapes, 8 draws, 187k triangles
+         biggest:  Chart 0.15 30k at -964,1868  Chart 0.15 30k at -968,1843  Chart 0.15 30k at -944,1868  Chart 0.15 30k at -956,1869  Chart 0.15 28k at -967,1851  Chart 0.15 20k at -985,1869
+      / Bowl: 20 shapes, 20 draws, 57k triangles
+      / Hills: 6 shapes, 6 draws, 136k triangles
+      / Chateau: 32 shapes, -138 draws, 44k triangles
+      / Near grass: 41 shapes, -50 draws, 37k triangles
+     people: 27 shapes, 356 draws, 188k triangles
+     LA block / LA block: 43 shapes, 38 draws, 12k triangles
+     cars: 20 shapes, -70 draws, -42k triangles
+     Texas / The West's land: 11 shapes, 119 draws, 21k triangles
+     LA freeway Ventura Fwy / Freeway: 45 shapes, 44 draws, 16k triangles
+      / Parked cars: 7 shapes, 6 draws, 17k triangles
+     LA block / Wall parts: 10 shapes, 11 draws, 16k triangles
+      / Far grass: 6 shapes, -86 draws, -60k triangles
+     all the shadows: 271 draws, 585k triangles
+     the trees without their shadows: 37 draws, 70k triangles
+     all the trees together: 73 draws, 80k triangles
+     trees: 5 x Near 1224 ; 5 x Near 1224 ; 26 x Near thin 6 204 ; 12 x Linden 2 2 340 ; 12 x Linden 0 2 340 ; 4 x Linden 0 1 976 ; 26 x Near thin 6 144 ; 3 x Near 1224 +shadow; 9 x Near thin 3 408 ; 8 x Near thin 3 408 ; 3 x Linden 1 1 976 ; 3 x Linden 2 1 976 
+     and whole again: 2417 draws, 2540k triangles
+3599-strip-above: draws 3377, triangles 2192888, 2735 MB held, 664 pieces up (0.6 s)
+no errors

@@ -23,7 +23,7 @@ namespace PocketPet
         static void Ease(List<Vector3> p, int reach, int from, int to)
         {
             var y = new float[p.Count]; for (int i = 0; i < y.Length; i++) y[i] = p[i].y;
-            for (int i = from + 1; i < to; i++) { int w = Mathf.Min(reach, i - from, to - i); float sum = 0; for (int j = -w; j <= w; j++) sum += y[i + j]; var q = p[i]; q.y = sum / (2 * w + 1); p[i] = q; }
+            for (int i = from + 1; i < to; i++) { int w = PocketPet.Num.Min(reach, i - from, to - i); float sum = 0; for (int j = -w; j <= w; j++) sum += y[i + j]; var q = p[i]; q.y = sum / (2 * w + 1); p[i] = q; }
         }
 
         static void PlanFreeways()
@@ -38,32 +38,31 @@ namespace PocketPet
             var flat = new List<Vector3>(); Curve(flat, new[] { new Vector3(419, 0, OneTenZ), new Vector3(200, 0, OneTenZ), new Vector3(-200, 0, OneTenZ), new Vector3(-590, 0, OneTenZ), new Vector3(-612, 0, OneTenZ), new Vector3(-700, 0, 3111), new Vector3(-814, 0, 3040), new Vector3(-930, 0, 2942), new Vector3(-978, 0, 2870), new Vector3(-985, 0, 2800), new Vector3(-985, 0, 2650), new Vector3(-985, 0, 2512) });
             for (int i = 0; i < flat.Count; i++) { var q = flat[i]; q.y = q.x > -500 ? South(q.x) : Between(-q.z, (-2630, FreeY), (-2512, FreeFoot)); if (q.x < -500 && q.x > -970) q.y = FreeY; flat[i] = q; } AddFreeway("US-101", flat);
 
-            foreach (float zc in new[] { FourOhFiveZ, OneTenZ }) Cloverleaf(zc);
+            foreach (float zc in new[] { FourOhFiveZ, OneTenZ }) Cloverleaf(TenX, zc);
             foreach (float z in new[] { 1940f, 2640 }) Diamond(z, true, TenX); Diamond(-400, false, FourOhFiveZ); Diamond(-400, false, OneTenZ);
+        }
 
-            /// Two freeways crossing: a wide ramp for each right turn, a loop inside it for each left turn.
-            void Cloverleaf(float zc)
+        /// Two freeways crossing: a wide ramp for each right turn, a loop inside it for each left turn.
+        static void Cloverleaf(float xc, float zc)
+        {
+            var wide = new[] { (10.8f, 172f), (11.4f, 155f), (17.8f, 124f), (33, 92), (62, 64), (92, 33), (124, 17.8f), (155, 11.4f), (172, 10.8f) }; var loop = new List<(float u, float v)> { (12, 10.8f), (24, 10.8f) }; for (int i = 0; i <= 18; i++) { float a = (-90 + i * 15) * Mathf.Deg2Rad; loop.Add((36.8f + Mathf.Cos(a) * 26, 36.8f + Mathf.Sin(a) * 26)); } loop.Add((10.8f, 24)); loop.Add((10.8f, 12));
+            foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
             {
-                var wide = new[] { (10.8f, 172f), (11.4f, 155f), (17.8f, 124f), (33, 92), (62, 64), (92, 33), (124, 17.8f), (155, 11.4f), (172, 10.8f) }; var loop = new List<(float u, float v)> { (12, 10.8f), (24, 10.8f) }; for (int i = 0; i <= 18; i++) { float a = (-90 + i * 15) * Mathf.Deg2Rad; loop.Add((36.8f + Mathf.Cos(a) * 26, 36.8f + Mathf.Sin(a) * 26)); } loop.Add((10.8f, 24)); loop.Add((10.8f, 12));
-                foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
-                {
-                    Vector3 P((float u, float v) q) => sx * sz < 0 ? new Vector3(TenX + sx * q.u, 0, zc + sz * q.v) : new Vector3(TenX + sx * q.v, 0, zc + sz * q.u);
-                    AddRamp("Ramp", System.Array.ConvertAll(wide, P)); AddRamp("Ramp", System.Array.ConvertAll(loop.ToArray(), P));
-                }
+                Vector3 P((float u, float v) q) => sx * sz < 0 ? new Vector3(xc + sx * q.u, 0, zc + sz * q.v) : new Vector3(xc + sx * q.v, 0, zc + sz * q.u);
+                AddRamp("Ramp", System.Array.ConvertAll(wide, P)); AddRamp("Ramp", System.Array.ConvertAll(loop.ToArray(), P));
             }
+        }
 
-            /// Off and on, both ways, at a street under the freeway: along z (the 10) or along x (the others, that run north).
-            void Diamond(float at, bool alongZ, float mid)
+        /// Off and on, both ways, at a street under the freeway: along z (the 10) or along x (the others, that run north).
+        static void Diamond(float at, bool alongZ, float mid)
+        {
+            float edge = 0; foreach (var r in LaRoads) if (r != SunsetSlant && r != MonicaSlant && Mathf.Abs((alongZ ? r.P[0].z : r.P[0].x) - at) < 1 && Mathf.Abs((alongZ ? r.P[r.P.Count - 1].z : r.P[r.P.Count - 1].x) - at) < 1) edge = Mathf.Max(edge, r.Half); edge += 0.6f;
+            foreach (int way in new[] { -1, 1 })
             {
-                float edge = 0; foreach (var r in LaRoads) if (r != SunsetSlant && r != MonicaSlant && Mathf.Abs((alongZ ? r.P[0].z : r.P[0].x) - at) < 1 && Mathf.Abs((alongZ ? r.P[r.P.Count - 1].z : r.P[r.P.Count - 1].x) - at) < 1) edge = Mathf.Max(edge, r.Half); edge += 0.6f;
-                foreach (int way in new[] { -1, 1 })
-                {
-                    // a = metres past the street the way you're going, l = metres right of the middle.
-                    Vector3 P(float a, float l) => alongZ ? new Vector3(mid + way * l, 0, at + way * a) : new Vector3(at - way * a, 0, mid + way * l);
-                    AddRamp("Exit", new[] { P(-195, 10.8f), P(-172, 11.4f), P(-138, 17.9f), P(-112, 18.1f), P(-60, 18.1f), P(-edge, 18.1f) }); AddRamp("Entrance", new[] { P(edge, 18.1f), P(60, 18.1f), P(112, 18.1f), P(138, 17.9f), P(172, 11.4f), P(195, 10.8f) });
-                }
+                // a = metres past the street the way you're going, l = metres right of the middle.
+                Vector3 P(float a, float l) => alongZ ? new Vector3(mid + way * l, 0, at + way * a) : new Vector3(at - way * a, 0, mid + way * l);
+                AddRamp("Exit", new[] { P(-195, 10.8f), P(-172, 11.4f), P(-138, 17.9f), P(-112, 18.1f), P(-60, 18.1f), P(-edge, 18.1f) }); AddRamp("Entrance", new[] { P(edge, 18.1f), P(60, 18.1f), P(112, 18.1f), P(138, 17.9f), P(172, 11.4f), P(195, 10.8f) });
             }
-
         }
 
         /// A freeway whose middle runs along mid.
@@ -101,6 +100,9 @@ namespace PocketPet
             over.Clear(); float wide = Mathf.Sqrt(q.width * q.width + q.height * q.height) / 2 + 0.05f; foreach (var r in FreeRoads) if (q.xMax > r.Box.xMin - 10 && q.xMin < r.Box.xMax + 10 && q.yMax > r.Box.yMin - 10 && q.yMin < r.Box.yMax + 10 && r.Off(q.center.x, q.center.y, out _, out _) < r.Half + pad + wide) over.Add(r); if (over.Count == 0) return false;
             int n = Mathf.Max(1, Mathf.CeilToInt(q.width / 5)), m = Mathf.Max(1, Mathf.CeilToInt(q.height / 5)); for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) { float x = Mathf.Lerp(q.xMin, q.xMax, i / (float)n), z = Mathf.Lerp(q.yMin, q.yMax, j / (float)m); foreach (var r in over) if (r.Near(x, z, r.Half + pad) && r.Off(x, z, out _, out _) < r.Half + pad) return true; } return false;
         }
+
+        /// A freeway's middle line, one of its sides, or a ramp: FreewaySteps draws those, not WestRoadSteps.
+        public static bool Free(Road r) => FreeRoads.Contains(r) || Freeways.Exists(f => f.Mid == r);
 
         /// Is there a street down here? The freeways and their ramps are in Roads too, but they don't count: their columns stand under them.
         public static bool StreetAt(float x, float z, float pad)
@@ -185,10 +187,13 @@ namespace PocketPet
             {
                 (0, true, 660f, "10 EAST", "LOS ANGELES"), (0, true, 850f, "405", "LAX  ·  BEL AIR"), (0, true, 1700f, "LA CIENEGA BLVD", "EXIT ONLY"), (0, true, 2400f, "WESTERN AVE", "EXIT ONLY"), (0, true, 2890f, "110", "DOWNTOWN  ·  SAN PEDRO"), (0, true, 3500f, "FREEWAY ENDS", "ARTS DISTRICT"),
                 (0, false, 3600f, "10 WEST", "SANTA MONICA"), (0, false, 3370f, "110", "HOLLYWOOD  ·  SAN PEDRO"), (0, false, 2880f, "WESTERN AVE", "EXIT ONLY"), (0, false, 2180f, "LA CIENEGA BLVD", "EXIT ONLY"), (0, false, 1320f, "405", "LAX  ·  BEL AIR"), (0, false, 720f, "FREEWAY ENDS", "LINCOLN BLVD"),
-                (1, true, -140f, "WILSHIRE BLVD", "WESTWOOD"), (1, true, -760f, "14 NORTH", "PALMDALE  ·  LANCASTER"), (1, false, -860f, "405 SOUTH", "LAX  ·  LONG BEACH"), (1, false, -660f, "WILSHIRE BLVD", "WESTWOOD"), (1, false, 10f, "10", "LOS ANGELES  ·  SANTA MONICA"),
+                (1, true, -140f, "WILSHIRE BLVD", "WESTWOOD"), (1, true, -760f, "405 NORTH", "VAN NUYS  ·  PALMDALE"), (1, false, -860f, "405 SOUTH", "LAX  ·  LONG BEACH"), (1, false, -660f, "WILSHIRE BLVD", "WESTWOOD"), (1, false, 10f, "10", "LOS ANGELES  ·  SANTA MONICA"),
                 (2, true, -140f, "WILSHIRE BLVD", "DOWNTOWN"), (2, true, -590f, "101 NORTH", "HOLLYWOOD"), (2, false, -660f, "WILSHIRE BLVD", "DOWNTOWN"), (2, false, 10f, "10", "SANTA MONICA  ·  ARTS DISTRICT"),
                 (3, true, -880f, "635", "LAKE LBJ  ·  GARLAND"), (3, true, -1010f, "635 WEST", "FORT WORTH"), (3, true, -1760f, "FREEWAY ENDS", "BUSH TURNPIKE"), (3, false, -1840f, "75 SOUTH", "DALLAS"), (3, false, -1590f, "635 EAST", "GARLAND  ·  MESQUITE"), (3, false, -900f, "FREEWAY ENDS", "DOWNTOWN DALLAS"),
                 (4, true, 8480f, "75", "DALLAS  ·  RICHARDSON"), (4, true, 9400f, "FREEWAY ENDS", "BUSH TURNPIKE"), (4, false, 9420f, "635 WEST", "FORT WORTH"), (4, false, 9130f, "75", "RICHARDSON  ·  DALLAS"),
+                (5, true, 960f, "101 SOUTH", "HOLLYWOOD  ·  BURBANK"), (5, true, 1290f, "COLDWATER CYN AVE", "EXIT ONLY"), (5, true, 1900f, "134 EAST", "BURBANK  ·  GLENDALE"), (5, true, 2150f, "OLIVE AVE", "BURBANK STUDIOS"), (5, true, 2800f, "BRAND BLVD", "GLENDALE"), (5, true, 3290f, "FREEWAY ENDS", "CHEVY CHASE DR"),
+                (5, false, 3380f, "134 WEST", "BURBANK  ·  VENTURA"), (5, false, 2720f, "OLIVE AVE", "BURBANK STUDIOS"), (5, false, 1930f, "101 NORTH", "SHERMAN OAKS"), (5, false, 1420f, "405", "SANTA MONICA  ·  PALMDALE"), (5, false, 820f, "FREEWAY ENDS", "BALBOA BLVD"),
+                (6, true, -1850f, "101", "VENTURA  ·  LOS ANGELES"), (6, true, -2090f, "14 NORTH", "PALMDALE  ·  LANCASTER"), (6, false, -2140f, "101", "VENTURA  ·  LOS ANGELES"), (6, false, -1800f, "405 SOUTH", "WESTWOOD  ·  LAX"),
             })
             {
                 var f = West.Freeways[road]; var r = up ? f.Up : f.Down; bool inland = Mathf.Abs(f.Mid.P[0].x - f.Mid.P[f.Mid.P.Count - 1].x) < 1; int at = 0; for (int i = 1; i < r.P.Count; i++) if (Mathf.Abs((inland ? r.P[i].z : r.P[i].x) - near) < Mathf.Abs((inland ? r.P[at].z : r.P[at].x) - near)) at = i; var p = r.P[at]; int n = at; Put("LA freeway sign", p.x - 10, p.z - 10, p.x + 10, p.z + 10, 420, T, t => t.FreewaySignSteps(r, n, top, under)).Hi = 1e5f;
@@ -201,7 +206,10 @@ namespace PocketPet
             var k = new Kit { Chart = true }; float T = West.TownY, H = r.Half; bool main = f != null; var tar = main ? Sf("asphalt", "#77787B") : Sf("asphalt", "#6E6F73"); var conc = Sf("concrete", "#C6C0B4"); var side = Sf("concrete", "#B5AFA3"); var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f); float lift = main ? 0.02f : 0.034f; const float Wall = 0.86f, Slab = 1.15f;
             Vector3 Right(int i) { var d = r.P[Mathf.Min(i + 1, r.P.Count - 1)] - r.P[Mathf.Max(i - 1, 0)]; d.y = 0; d.Normalize(); return V(d.z, 0, -d.x); }
             Vector3 At(int i, float lat, float y) { var p = r.P[i] + Right(i) * lat; return V(p.x, p.y - T + y, p.z); }
-            float Low(int i) => Mathf.Max(-0.3f - (r.P[i].y - T), -Slab);
+            // Where the deck comes down too low to walk under (PlanFreewayDecks), it stands on a wall down to the ground, closed at its end.
+            bool Filled(int i) { if (i < 0 || i + 1 >= r.P.Count) return false; var d = r.P[i + 1] - r.P[i]; d.y = 0; d.Normalize(); float up = (r.P[i].y + r.P[i + 1].y) / 2 - T; return up <= 3.6f && up >= 0.3f && Mathf.Min(Mathf.Abs(d.x), Mathf.Abs(d.z)) <= 0.02f; }
+            bool filled = false; float Low(int i) => filled ? -0.3f - (r.P[i].y - T) : Mathf.Max(-0.3f - (r.P[i].y - T), -Slab);
+            void Close(int i, float half) { float low = -0.3f - (r.P[i].y - T); if (low > -Slab) return; var q = new[] { At(i, -half, low), At(i, half, low), At(i, half, -Slab + 0.05f), At(i, -half, -Slab + 0.05f) }; Sheet(k, side, q[0], q[1], q[2], q[3]); Sheet(k, side, q[1], q[0], q[3], q[2]); }
             void Strip(Material m, int i, float l0, float l1, float y) => k.Quad(m, At(i, l0, y), At(i + 1, l0, y), At(i + 1, l1, y), At(i, l1, y), new Vector2(l0, r.L[i]) / 2, new Vector2(l0, r.L[i + 1]) / 2, new Vector2(l1, r.L[i + 1]) / 2, new Vector2(l1, r.L[i]) / 2);
             // A barrier along lateral l, with the side of the deck under it; e = the way out.
             void Edge(int i, float l, int e, bool deep)
@@ -211,11 +219,12 @@ namespace PocketPet
             for (int i = from; i < to; i++)
             {
                 var mid = (r.P[i] + r.P[i + 1]) / 2; var right = Right(i); float y = lift + 0.008f; bool dash = i % 3 == 0;
+                filled = Filled(i); if (filled) { if (!Filled(i - 1)) Close(i, H + 0.38f); if (!Filled(i + 1)) Close(i + 1, H + 0.38f); }
                 if (main)
                 {
                     const float O = West.FreeOff, W = West.FreeHalf; foreach (int e in new[] { -1, 1 })
                     {
-                        float a = O - W, b = O + W; Strip(tar, i, e < 0 ? -b : a, e < 0 ? -a : b, lift); Edge(i, e * a, -e, false); bool open = West.Joins(null, f, mid + right * e * (b + 0.3f)); if (!open) Edge(i, e * b, e, true);
+                        float a = O - W, b = O + W; Strip(tar, i, e < 0 ? -b : a, e < 0 ? -a : b, lift); Edge(i, e * a, -e, filled); bool open = West.Joins(null, f, mid + right * e * (b + 0.3f)); if (!open) Edge(i, e * b, e, true);
                         Strip(yellow, i, e * (a + 0.6f) - 0.07f, e * (a + 0.6f) + 0.07f, y); if (!open || i % 2 == 0) Strip(white, i, e * (b - 0.75f) - 0.07f, e * (b - 0.75f) + 0.07f, y); if (dash) foreach (float q in new[] { 1f, 2 }) { float at = e * (a + 0.9f + q * 3.8f); Strip(white, i, at - 0.07f, at + 0.07f, y); }
                     }
                     Sheet(k, conc, At(i, -0.6f, Wall), At(i + 1, -0.6f, Wall), At(i + 1, 0.6f, Wall), At(i, 0.6f, Wall)); Sheet(k, side, At(i, -H - 0.38f, Low(i)), At(i + 1, -H - 0.38f, Low(i + 1)), At(i + 1, H + 0.38f, Low(i + 1)), At(i, H + 0.38f, Low(i)));
@@ -255,7 +264,7 @@ namespace PocketPet
         /// Puts a driver on a freeway near you, somewhere you aren't looking. They keep their lane, and turn round where it ends.
         bool PutOnFreeway(AwayDriver d, Vector3 me)
         {
-            var s = West.S(me.x, me.z); bool texas = s.y > West.TxFrom; var f = West.Freeways[texas ? Random.Range(3, West.Freeways.Count) : Random.Range(0, 3)]; var r = Random.value < 0.5f ? f.Up : f.Down; if (s.x < r.Box.xMin - 200 || s.x > r.Box.xMax + 200 || s.y < r.Box.yMin - 200 || s.y > r.Box.yMax + 200) return false;
+            var s = West.S(me.x, me.z); bool texas = s.y > West.TxFrom; var f = West.Freeways[texas ? Random.Range(3, 5) : s.x < -1600 ? Random.Range(5, West.Freeways.Count) : Random.Range(0, 3)]; var r = Random.value < 0.5f ? f.Up : f.Down; if (s.x < r.Box.xMin - 200 || s.x > r.Box.xMax + 200 || s.y < r.Box.yMin - 200 || s.y > r.Box.yMax + 200) return false;
             for (int go = 0; go < 24; go++)
             {
                 int i = Random.Range(2, r.P.Count - 8); var p = West.W(r.P[i]); float far = (Flat(p) - Flat(me)).magnitude; if (far < 80 || far > 300) continue; var seen = Rig.Cam.WorldToViewportPoint(p + Vector3.up); if (far < 230 && seen.z > 0 && seen.x > -0.1f && seen.x < 1.1f) continue;

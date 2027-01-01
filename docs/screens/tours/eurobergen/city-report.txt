@@ -1,0 +1,56 @@
+Bergen built in 171.6 s, longest frame 1931 ms, 2.46 GB used, 745 MB reserved
+    41 of 41 doors, counters and map spots can be reached
+    spot Bryggen: -164,113
+    spot The fish market: -60,62
+    spot St. Mary's Church: -232,244
+    spot Torgallmenningen: -58,-20
+    spot St. John's Church: -104,-224
+    spot Music pavilion: -104,-126
+    spot Lille Lungegårdsvann: 40,-172
+    spot Kode art museum: -7,-222
+    spot Grieg Hall: 160,-222
+    spot Fløibanen funicular: 324,254
+    spot Fløyen: 556,270
+    spot Troll forest: 584,316
+    spot The Tongue: 706,140
+    spot Haakon's Hall: -330,152
+    spot Rosenkrantz Tower: -276,160
+    spot The aquarium: -510,-60
+    spot Statsraad Lehmkuhl: -320,113
+    spot Fantoft stave church: -350,-552
+    spot Troldhaugen: 92,-604
+    spot Undredal: 738,-330
+    spot The meadow: 694,-244
+    spot Bergen stasjon: 160,132
+    spot Bergen Lufthavn Flesland: 50,-1012
+ok    you can stand by the Tongue
+ok    and walk out on it
+ok    it holds you
+ok    the suit is on
+ok    through a hoop
+ok    the parachute's open
+ok    down in one piece
+ok    the boat's landing can be stood on
+ok    and the quay in town
+ok    Arne's at his stall
+ok    the fish are coming
+ok    caught it
+ok    hands free again
+ok    a troll was found
+ok    Midsummer on Fløyen is open at 23.5
+ok    Midsummer on Fløyen: 34 people after 33 s, 3 lights
+ok    Midsummer on Fløyen: you move to the beat
+ok    Midsummer on Fløyen: nobody has grown (1.62 m to the head)
+ok    Shrimp and songs at the fish market is open at 23.5
+ok    Shrimp and songs at the fish market: 28 people after 28 s, 3 lights
+ok    Shrimp and songs at the fish market: you move to the beat
+ok    Shrimp and songs at the fish market: nobody has grown (1.64 m to the head)
+ok    The yard behind Bryggen is open at 23.5
+ok    The yard behind Bryggen: 26 people after 26 s, 3 lights
+ok    The yard behind Bryggen: you move to the beat
+ok    The yard behind Bryggen: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.40 GB used, 824 MB reserved at the end, worst street step 1255 ms
+PASS

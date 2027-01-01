@@ -213,7 +213,7 @@ namespace PocketPet
             foreach (int e in two ? new[] { -1, 1 } : new[] { 1 })
                 for (int i = 0; i <= bays; i++)
                 {
-                    float x = x0 + i * 2.8f, za = e * hd - e * 5.2f, zb = e * hd - e * 0.3f; Bit(s, line, x - 0.05f, x + 0.05f, 0.035f, 0.042f, Mathf.Min(za, zb), Mathf.Max(za, zb)); if (i == bays) continue;
+                    float x = x0 + i * 2.8f, za = e * hd - e * 5.2f, zb = e * hd - e * 0.3f; if (Ramped(s.P(x + 1.4f, 0, (za + zb) / 2), 1.6f)) continue; Bit(s, line, x - 0.05f, x + 0.05f, 0.035f, 0.042f, Mathf.Min(za, zb), Mathf.Max(za, zb)); if (i == bays) continue;
                     if (i % 8 == 4)
                     {
                         float a = Mathf.Min(za, zb), b = Mathf.Max(za, zb); Bit(s, curb, x + 0.35f, x + 2.45f, 0.03f, 0.18f, a, b); Bit(s, Sf("grass", "#7FA24C"), x + 0.5f, x + 2.3f, 0.18f, 0.2f, a + 0.15f, b - 0.15f); if (fronts.Frame == null) Solids.Add(new Rect(r.center.x + x + 0.35f, r.center.y + a, 2.1f, b - a)); var at = s.P(x + 1.4f, 0, (a + b) / 2); Palm(at, 7.5f + i % 3);
@@ -221,7 +221,7 @@ namespace PocketPet
                     }
                     else Bit(s, stop, x + 0.5f, x + 2.3f, 0.035f, 0.15f, e * hd - e * 0.75f - 0.08f, e * hd - e * 0.75f + 0.08f);
                 }
-            for (float x = -hw + 6; x < hw; x += 22) { var at = s.P(x, 0, two ? 0 : -hd + 0.5f); GlobeLamp(k, at, 4.6f); Solids.Add(new Rect(at.x - 0.15f, at.z - 0.15f, 0.3f, 0.3f)); }
+            for (float x = -hw + 6; x < hw; x += 22) { var at = s.P(x, 0, two ? 0 : -hd + 0.5f); if (Ramped(at, 0.6f)) continue; GlobeLamp(k, at, 4.6f); Solids.Add(new Rect(at.x - 0.15f, at.z - 0.15f, 0.3f, 0.3f)); }
         }
 
         void StripTown(Rect inner, int k, bool seaSide)

@@ -1,0 +1,60 @@
+Ibiza built in 75.6 s, longest frame 1581 ms, 2.11 GB used, 697 MB reserved
+    37 of 37 doors, counters and map spots can be reached
+    spot Dalt Vila: 330,150
+    spot Portal de ses Taules: 372,144
+    spot Cathedral of Santa Maria: 512,-50
+    spot The castle: 590,-44
+    spot Baluard de Santa Llúcia: 512,180
+    spot Vara de Rey: 40,176
+    spot Mercat Vell: 147,162
+    spot Church of Sant Elm: -154,58
+    spot Hotel Maralta: -296,-199
+    spot Club Somni: -57,-352
+    spot Cafè del Sol: -350,100
+    spot Platja de Ponent: -330,-300
+    spot The drum circle: -350,-60
+    spot The harbor: 120,372
+    spot Club Llimona: -10,722
+    spot Far de Botafoc: -352,690
+    spot Ses Salines: -80,-700
+    spot Torre de ses Portes: -362,-850
+    spot Sa Dàlia market: 620,494
+    spot Santa Agnès: 700,-462
+    spot Es Vedrà: -390,-470
+    spot Eivissa es Codolar: 50,-1012
+ok    Somni's door is open
+ok    Neus is in the booth
+ok    the decks are yours
+ok    five of five
+ok    the old man's at the fire
+ok    he's asking
+ok    you answered
+ok    you can walk to the end of the pier
+ok    you're in the boat
+ok    she goes
+ok    six buoys
+ok    and home
+ok    back on the pier
+ok    Somni is open at 23.5
+ok    Somni: 60 people after 60 s, 3 lights
+ok    Somni: you move to the beat
+ok    Somni: nobody has grown (1.65 m to the head)
+ok    Llimona is open at 23.5
+ok    Llimona: 34 people after 33 s, 3 lights
+ok    Llimona: you move to the beat
+ok    Llimona: nobody has grown (1.65 m to the head)
+ok    Maralta, by the pool is open at 22.5
+ok    Maralta, by the pool: 40 people after 40 s, 3 lights
+ok    Maralta, by the pool: you move to the beat
+ok    Maralta, by the pool: nobody has grown (1.64 m to the head)
+ok    Cafè del Sol is open at 22.5
+ok    Cafè del Sol: 26 people after 23 s, 3 lights
+ok    Cafè del Sol: you move to the beat
+ok    Cafè del Sol: nobody has grown (1.63 m to the head)
+ok    The market band is open at 22.5
+ok    The market band: 18 people after 18 s, 3 lights
+ok    The market band: you move to the beat
+ok    The market band: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+2.05 GB used, 789 MB reserved at the end, worst street step 994 ms
+PASS

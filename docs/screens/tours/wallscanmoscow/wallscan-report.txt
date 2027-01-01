@@ -1,0 +1,46 @@
+moscow: reading the shapes; fences 7856 m, walls cut to their outline: 0
+moscow: 19130 shapes, 23350k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 25 s
+  edges tried: 87766 on foot, 87766 by car
+PASS  moscow, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    4927 m2, x -6551..-6470 z -45067..-45006, one spot (-6550, -45066)
+    4690 m2, x -6682..-6598 z -44962..-44906, one spot (-6682, -44962)
+    4683 m2, x -6307..-6230 z -44965..-44904, one spot (-6306, -44964)
+    4546 m2, x -6428..-6352 z -45066..-45006, one spot (-6428, -45066)
+    4411 m2, x -6306..-6231 z -45066..-45007, one spot (-6305, -45065)
+    4186 m2, x -6188..-6118 z -44964..-44904, one spot (-6188, -44964)
+    4162 m2, x -6189..-6117 z -44859..-44801, one spot (-6189, -44859)
+    4146 m2, x -6550..-6470 z -44666..-44614, one spot (-6550, -44666)
+    4111 m2, x -6548..-6473 z -44962..-44907, one spot (-6547, -44961)
+    4067 m2, x -6549..-6472 z -44857..-44804, one spot (-6548, -44856)
+    3930 m2, x -6187..-6119 z -45065..-45007, one spot (-6187, -45065)
+    3811 m2, x -6428..-6353 z -44666..-44615, one spot (-6427, -44665)
+    3686 m2, x -6305..-6231 z -44665..-44615, one spot (-6305, -44665)
+    3563 m2, x -6427..-6354 z -44759..-44710, one spot (-6426, -44758)
+    3442 m2, x -6304..-6232 z -44758..-44710, one spot (-6304, -44758)
+    3269 m2, x -6187..-6120 z -44665..-44616, one spot (-6186, -44664)
+    3041 m2, x -6186..-6121 z -44758..-44711, one spot (-6185, -44757)
+PASS  moscow, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    4927 m2, x -6551..-6470 z -45067..-45006, one spot (-6550, -45066)
+    4690 m2, x -6682..-6598 z -44962..-44906, one spot (-6682, -44962)
+    4683 m2, x -6307..-6230 z -44965..-44904, one spot (-6306, -44964)
+    4546 m2, x -6428..-6352 z -45066..-45006, one spot (-6428, -45066)
+    4411 m2, x -6306..-6231 z -45066..-45007, one spot (-6305, -45065)
+    4186 m2, x -6188..-6118 z -44964..-44904, one spot (-6188, -44964)
+    4162 m2, x -6189..-6117 z -44859..-44801, one spot (-6189, -44859)
+    4146 m2, x -6550..-6470 z -44666..-44614, one spot (-6550, -44666)
+    4111 m2, x -6548..-6473 z -44962..-44907, one spot (-6547, -44961)
+    4067 m2, x -6549..-6472 z -44857..-44804, one spot (-6548, -44856)
+    3930 m2, x -6187..-6119 z -45065..-45007, one spot (-6187, -45065)
+    3811 m2, x -6428..-6353 z -44666..-44615, one spot (-6427, -44665)
+    3686 m2, x -6305..-6231 z -44665..-44615, one spot (-6305, -44665)
+    3563 m2, x -6427..-6354 z -44759..-44710, one spot (-6426, -44758)
+    3442 m2, x -6304..-6232 z -44758..-44710, one spot (-6304, -44758)
+    3269 m2, x -6187..-6120 z -44665..-44616, one spot (-6186, -44664)
+    3041 m2, x -6186..-6121 z -44758..-44711, one spot (-6185, -44757)
+PASS  moscow, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done
