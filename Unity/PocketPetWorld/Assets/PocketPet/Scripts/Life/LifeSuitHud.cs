@@ -60,7 +60,7 @@ namespace PocketPet
 
         void HideSuitHud()
         {
-            suitUpHeld = suitDownHeld = false; if (suitUi != null) suitUi.gameObject.SetActive(false); if (visorUi != null) visorUi.SetActive(false); Hud.SetFight(false);
+            suitUpHeld = suitDownHeld = false; if (suitUi != null) suitUi.gameObject.SetActive(false); if (visorUi != null) visorUi.SetActive(false); SuitWayOff(); Hud.SetFight(false);
         }
 
         /// Jets out, or in again.
@@ -82,10 +82,10 @@ namespace PocketPet
             Paint(suitUpImg, suitUpHeld); Paint(suitDownImg, suitDownHeld); Paint(suitFireImg, suitAiming); On(suitDownImg.gameObject, f.Aloft); On(lanceImg.gameObject, !f.Hush && !SuitNow.Swims && !SuitNow.Dawn); On(dawnImg.gameObject, SuitNow.Dawn); if (SuitNow.Dawn) { var dc = DawnReady ? Color.Lerp(HudDark, new Color(1, 0.72f, 0.3f, 0.95f), 0.35f + 0.65f * f.Heat) : HudDark; if (dawnImg.color != dc) dawnImg.color = dc; } On(hushImg.gameObject, f.Hush); if (f.Hush) { var hc = f.Quiet ? new Color(0.42f, 0.55f, 0.95f, 0.95f) : HudDark; if (hushImg.color != hc) hushImg.color = hc; } On(suitDoor.gameObject, SuitDoorOk());
             for (int i = 0; i < suitPips.Length; i++) { var c = i < Mathf.FloorToInt(splinters + 0.001f) ? Hud.Gold : new Color(1, 1, 1, 0.16f); if (suitPips[i].color != c) suitPips[i].color = c; }
 
-            var next = suitWay == 1 ? NextRaft() : null; bool dog = suitWay == 2; var goal = WingsOn && goalAt != null ? goalAt.Value : dog ? hound != null ? houndAt : HoundDen : next != null ? next.At : suitDown ? Lab.Mouth : suitHome; var pic = Icons.Get(WingsOn && goalAt != null ? "aim" : dog ? "hound" : next != null ? "aim" : "home"); if (suitGoArt.sprite != pic) suitGoArt.sprite = pic; var to = Flat(goal - f.Pos);
+            var next = suitWay == 1 ? NextRaft() : null; bool dog = suitWay == 2; var goal = WingsOn && goalAt != null ? goalAt.Value : dog ? hound != null ? houndAt : HoundDen : next != null ? next.At : suitDown ? Lab.Mouth : suitHome; bool sent = SuitWay(out var wayAt, out _, out _); if (sent) goal = wayAt; else if (SuitWestern) goal = CloudGate(true); var pic = Icons.Get(WingsOn && goalAt != null ? "aim" : sent ? "pin" : SuitWestern ? "home" : dog ? "hound" : next != null ? "aim" : "home"); if (suitGoArt.sprite != pic) suitGoArt.sprite = pic; var to = Flat(goal - f.Pos);
             suitArrow.localRotation = Quaternion.Slerp(suitArrow.localRotation, Quaternion.Euler(0, 0, -Mathf.DeltaAngle(suitYaw, Quaternion.LookRotation(to.sqrMagnitude > 1 ? to : Vector3.forward).eulerAngles.y)), 1 - Mathf.Exp(-dt * 8));
 
-            FightHud();
+            SuitWayTick(dt); FightHud();
             for (int i = 0; i < suitMarksUi.Count; i++)
             {
                 var m = suitMarksUi[i]; bool on = i < locked.Count && locked[i].Alive; Vector2 at = default; if (on) { var sp = Rig.Cam.WorldToScreenPoint(locked[i].At); on = sp.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(suitUi, sp, null, out at); } On(m.gameObject, on); if (!on) continue;

@@ -89,7 +89,9 @@ namespace PocketPet
         public int Shapes => all.Count; public int Boxes => boxes.Count; public int Read { get; private set; } public int Failed { get; private set; }
         public int TileCount { get { lock (gate) return tiles.Count; } }
         /// Everything within reach has been read.
-        public bool Ready => left == 0;
+        public bool Ready => left == 0 || Also != null;
+        /// Somewhere that isn't in the town's file: what's solid there, and the top of it.
+        public Func<Vector3, bool> Also; public Func<float, float, float> AlsoTop;
         const float Reach = 420;
 
         public AirMap(Vector3 from) { at = from; }
@@ -216,6 +218,7 @@ namespace PocketPet
         /// Is there something solid at this spot?
         public bool Hit(Vector3 p)
         {
+            if (Also != null) return Also(p);
             int cx = Mathf.FloorToInt(p.x / Cell), cz = Mathf.FloorToInt(p.z / Cell), cy = (int)(p.y / Cell);
             if (p.y < 0 || cy > 127) return false;
             ulong[][] t; lock (gate) if (!tiles.TryGetValue((cx >> 6, cz >> 6), out t)) return false;
@@ -225,6 +228,7 @@ namespace PocketPet
         /// The top of whatever stands at (x, z), or 0.
         public float Top(float x, float z)
         {
+            if (AlsoTop != null) return AlsoTop(x, z);
             int cx = Mathf.FloorToInt(x / Cell), cz = Mathf.FloorToInt(z / Cell);
             ulong[][] t; lock (gate) if (!tiles.TryGetValue((cx >> 6, cz >> 6), out t)) return 0;
             int at = (cz & 63) * Side + (cx & 63);

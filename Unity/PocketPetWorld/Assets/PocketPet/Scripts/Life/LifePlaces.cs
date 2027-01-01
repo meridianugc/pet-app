@@ -404,11 +404,11 @@ namespace PocketPet
             if (here == t.Land)
             {
                 if (airIn != null || Inside && here != "") { tripAsk = true; tripLand = null; Toast(airIn != null ? "Head out of the airport. The way to " + t.Name + " starts outside." : "Head outside. The way to " + t.Name + " starts there."); return; }
-                if (tripAsk && LandHere != null && !InCar && Flat(t.At - MePos).magnitude > 150) { tripAsk = false; TripRideDial(t); return; }
+                if (tripAsk && LandHere != null && !InCar && !suitOn && Flat(t.At - MePos).magnitude > 150) { tripAsk = false; TripRideDial(t); return; }
                 tripAsk = false; WayToDoor(t); return;
             }
             string hop = NextHop(here, t.Land); bool rail = ByRail(here, hop); string goal = hop == "" ? "home" : LandName(hop);
-            if (ByRoad(here, hop)) { tripAsk = false; var gate0 = RoadGate(here); gate0.y = 0; SetWaypoint(gate0, "The freeway tunnel, then " + t.Name, () => { }); return; }
+            if (ByRoad(here, hop)) { tripAsk = false; var gate0 = RoadGate(here); gate0.y = 0; SetWaypoint(gate0, (suitOn ? "" : "The freeway tunnel, then ") + t.Name, () => { }); return; }
             if (!rail && !(Save.ticketTo == hop && Save.ticketFrom == here && HasTicket))
             {
                 if (tripAsk) { tripAsk = false; PickFare(hop); }      // BuyTicket carries on from here
@@ -441,7 +441,7 @@ namespace PocketPet
         {
             PhotosTick();
             if (bought != null && !InCar && !flying) { var key = bought; bought = null; ShowBought(key); }
-            tripClock -= Time.unscaledDeltaTime; if (tripClock > 0) return; tripClock = 0.5f;
+            tripClock -= Time.unscaledDeltaTime; if (tripClock > 0) return; tripClock = 0.5f; if (InClouds) return;
             if (string.IsNullOrEmpty(Save.trip) || flying || boarded || Hud.Busy || airIn != null || Inside && Save.abroad != "") return;
             if (tripLand == Save.abroad || Save.abroad != "" && LandHere == null) return;
             bool resumed = tripLand == null && !tripAsk; tripAsk = !resumed; TripNext();
