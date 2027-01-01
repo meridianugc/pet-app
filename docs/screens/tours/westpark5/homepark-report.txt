@@ -1,19 +1,21 @@
-45 garages, longest step 72.5 ms (Garage 181 step 19), memory 2230 before and 2260 MB after putting up and taking down every one
+45 garages, longest step 32.3 ms (Garage 186 step 6), memory 2269 before and 2237 MB after putting up and taking down every one
 213 Lone Mesa garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-woil: draws 1576, triangles 1210329, 2401 MB held
-  STUCK at (0.00, -1.34) going to (0, 8)
-WRONG drove in, 0 bumps
+1560-woil: draws 1673, triangles 1260348, 2430 MB held
+ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
-WRONG park button: , garage 0 bay 0, feet 13.6
-WRONG walked to the elevator, 17.4 m short after 30.0 s, still walking, held
-WRONG buttons come up
-ok    woil ride Garage to Shop took 0.0 s
-WRONG up in biz:woil
-WRONG walked out to the street
+ok    park button: Park in bay 3, garage 213 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    woil ride Garage to Shop took 8.7 s
+ok    up in biz:woil
+ok    room to step out in biz:woil at 2.0, 4.5
+ok    woil ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
 214 Copperhead garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left False, the right False, straight on True
-1560-wtap: draws 2194, triangles 1763275, 2443 MB held
+1560-wtap: draws 2339, triangles 1852917, 2439 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 214 bay 2, feet 13.6
@@ -22,82 +24,82 @@ ok    buttons come up
 ok    wtap ride Garage to Shop took 8.7 s
 ok    up in biz:wtap
 ok    room to step out in biz:wtap at 2.0, 4.5
-ok    wtap ride Shop to Garage took 12.4 s
+ok    wtap ride Shop to Garage took 12.7 s
 ok    back at the cars
 ok    walked out to the street
 215 Powder Day garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left False, the right True, straight on True
-1560-wski: draws 1881, triangles 1096070, 2501 MB held
+1560-wski: draws 1732, triangles 1042955, 2448 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 215 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    wski ride Garage to Shop took 8.7 s
+ok    wski ride Garage to Shop took 9.0 s
 ok    up in biz:wski
 ok    room to step out in biz:wski at 2.0, 4.5
-ok    wski ride Shop to Garage took 12.4 s
+ok    wski ride Shop to Garage took 12.8 s
 ok    back at the cars
 ok    walked out to the street
 216 Old Town Hot Springs garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left False, the right False, straight on True
-1560-wspring: draws 1832, triangles 1348511, 2544 MB held
+1560-wspring: draws 1858, triangles 1348879, 2467 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 216 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    wspring ride Garage to Shop took 9.0 s
+ok    wspring ride Garage to Shop took 8.7 s
 ok    up in biz:wspring
 ok    room to step out in biz:wspring at 2.0, 4.5
-ok    wspring ride Shop to Garage took 12.4 s
+ok    wspring ride Shop to Garage took 12.8 s
 ok    back at the cars
 ok    walked out to the street
 217 Blue Lantern garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-1560-wmine: draws 2684, triangles 1494563, 2570 MB held
+1560-wmine: draws 2471, triangles 1431055, 2620 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 217 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    wmine ride Garage to Shop took 8.8 s
+ok    wmine ride Garage to Shop took 8.7 s
 ok    up in biz:wmine
 ok    room to step out in biz:wmine at 2.0, 4.5
-ok    wmine ride Shop to Garage took 12.5 s
+ok    wmine ride Shop to Garage took 12.7 s
 ok    back at the cars
 ok    walked out to the street
 218 Hoshi Omakase garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left False, the right False, straight on True
-1560-wsushi: draws 2962, triangles 2032345, 2537 MB held
+1560-wsushi: draws 2856, triangles 2023568, 2497 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 218 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    wsushi ride Garage to Shop took 8.5 s
+ok    wsushi ride Garage to Shop took 8.7 s
 ok    up in biz:wsushi
 ok    room to step out in biz:wsushi at 2.0, 4.5
-ok    wsushi ride Shop to Garage took 12.3 s
+ok    wsushi ride Shop to Garage took 12.7 s
 ok    back at the cars
 ok    walked out to the street
 219 Cruise Night garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left False, the right False, straight on True
-1560-wcustom: draws 2337, triangles 1741385, 2591 MB held
+1560-wcustom: draws 2016, triangles 1549691, 2641 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 219 bay 2, feet 13.6
 ok    walked to the elevator
 ok    buttons come up
-ok    wcustom ride Garage to Shop took 8.8 s
+ok    wcustom ride Garage to Shop took 8.7 s
 ok    up in biz:wcustom
 ok    room to step out in biz:wcustom at 2.0, 4.5
-ok    wcustom ride Shop to Garage took 12.7 s
+ok    wcustom ride Shop to Garage took 12.6 s
 ok    back at the cars
 ok    walked out to the street
 220 Lankershim Sound garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left False, the right False, straight on True
-1560-wdance: draws 2441, triangles 1815356, 2568 MB held
+1560-wdance: draws 2342, triangles 1728148, 2633 MB held
 ok    drove in, 0 bumps
 ok    nothing here borrows a shape from the town, 0
 ok    park button: Park in bay 3, garage 220 bay 2, feet 13.6
@@ -106,7 +108,7 @@ ok    buttons come up
 ok    wdance ride Garage to Shop took 8.7 s
 ok    up in biz:wdance
 ok    room to step out in biz:wdance at 2.0, 4.5
-ok    wdance ride Shop to Garage took 12.6 s
+ok    wdance ride Shop to Garage took 12.7 s
 ok    back at the cars
 ok    walked out to the street
-6 WRONG
+ALL OK
