@@ -1,7 +1,2 @@
-westvalley
-wallscanwest8
-westvalleyroads
-wallscanwest2
-wallscanwest3
-westmap
-# [alongside] the Valley
+westlamore
+# [alongside] more of Los Angeles
