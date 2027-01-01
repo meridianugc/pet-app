@@ -29,6 +29,15 @@ namespace PocketPet
             int rifle = GunKey("ak47"); Save.day = 10; Save.minute = 15 * 60; Save.dealOn = true; Save.permit = true; Save.guns = new List<int> { 0, rifle }; Save.gun = rifle; Save.ammo = new[] { 900, 900, 300, 900 }; Save.money = 5000;
             CameraRig.ThirdPerson = true; Rig.Bounds = Town.CamBounds; AimHelp = 0;
 
+            // A film of every fight, from over your shoulder and high enough to see who goes where.
+            string film = Path.Combine(folder, "film.mjpg"); var rt = new RenderTexture(960, 440, 24) { antiAliasing = PictureLooks }; var tex = new Texture2D(960, 440, TextureFormat.RGB24, false);
+            void Frame()
+            {
+                var cam = Rig.Cam; var p = cam.transform.position; var r = cam.transform.rotation; var was = cam.targetTexture; float fov = cam.fieldOfView; Vector3 mid = Vector3.zero; int n = 0; foreach (var f in foes) if (f.Active) { mid += f.Pos; n++; } if (n == 0) return; mid /= n;
+                var to = Flat(mid - YouAt).normalized; cam.transform.position = YouAt + Vector3.up * 3.6f - to * 3.5f; cam.transform.LookAt(mid + Vector3.up * 0.8f); cam.fieldOfView = 42; cam.targetTexture = rt; cam.Render(); cam.targetTexture = was; cam.fieldOfView = fov; cam.transform.SetPositionAndRotation(p, r);
+                var keep = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 960, 440), 0, 0); tex.Apply(); RenderTexture.active = keep; using var s = new FileStream(film, FileMode.Append); var b = tex.EncodeToJPG(85); s.Write(b, 0, b.Length);
+            }
+
             // One fight: you crouch where you are, shoot now and then and reload now and then; they do what they do.
             IEnumerator Fight(string name, int picture, float secs, int soldiers)
             {
@@ -45,7 +54,7 @@ namespace PocketPet
                         if (Time.time < f.PinUntil) pinned += dt; if (f.Flanking && flankers.Add(f)) flank++;
                     }
                     var sw = System.Diagnostics.Stopwatch.StartNew(); Direct(); sw.Stop(); think += (float)sw.Elapsed.TotalMilliseconds; slowest = Mathf.Max(slowest, (float)sw.Elapsed.TotalMilliseconds);
-                    yield return null; frames++;
+                    yield return null; frames++; if (t < 18) Frame();
                     if (!shot1 && t > 7) { shot1 = true; yield return Still(picture + "-" + name); } if (!shot2 && t > secs * 0.7f) { shot2 = true; yield return Still(picture + 1 + "-" + name + "-later"); }
                 }
                 hides = hid.Count; reloadUntil = 0; float P(float x) => all > 0 ? 100 * x / all : 0; left = off;

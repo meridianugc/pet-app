@@ -509,6 +509,7 @@ namespace PocketPet
 
                 if (f.Held_) continue;
                 if (f.Calm) { CalmTick(f, dt); continue; }
+                if (ImpactTick(f, me, d, !hidden && Clear(p, me), dt)) { if (dying) return; continue; }
                 if (f.Team == 0 && ally == null && !hidden && KnifeFoe(f, me, d, dt)) { if (dying) return; continue; }
 
                 bool arresting = f.Team == 1 && (Save.wanted == 1 || Complying);
@@ -724,6 +725,7 @@ namespace PocketPet
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
         bool WalkableHere(Vector3 q) => InMine ? mine.Grid.Stand(q, 0.05f) : Deployed && deployMap != null ? deployMap.Grid.Stand(q) && !WarCity.Wet(q) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
+        float hitFor;
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
             if (f.Body == null || f.Down) return; if (paintOn && f.Team == 2) { PaintOut(f, at, dmg); return; }
@@ -734,7 +736,7 @@ namespace PocketPet
             bool body = part == BodyParts.Part.Chest, vest = body && f.Armor > dmg * 0.5f;
             Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.5f);
             if (body && f.Armor > 0) { float soak = Mathf.Min(f.Armor, dmg * 0.7f); f.Armor -= soak; dmg -= soak; }
-            f.Hp -= dmg;
+            f.Hp -= dmg; hitFor = dmg;
             f.Engaged = f.HurtAt = Time.time;
             // Blood: a vest catches most of it (sparks off the plate), skin doesn't.
             if (vest) { Spark(at, true); Gore.Hit(at, dir, f.Pos.y, lastShotPower * 0.45f); }

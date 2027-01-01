@@ -67,6 +67,11 @@ namespace PocketPet
         bool Stance(float dt)
         {
             Stanced = false;
+            if (floor != null && Real && !Limp && !OldMoves)
+            {
+                int on = Slot(floor);
+                if (on >= 0) { goal[on] = 1; var q = playables[on]; q.SetSpeed(0); q.SetTime(floorAt * q.GetAnimationClip().length); return Stanced = true; }
+            }
             if (OldMoves || !Real || Limp || !(Ready || Low > 0.01f || Skid > 0.01f)) return false;
             if (current != "idle" && current != "walk" && current != "run" && current != "shoot_onehanded") return false;
             if (Shared(Female).Count == 0) return false;
@@ -92,6 +97,11 @@ namespace PocketPet
             if (slots.TryGetValue("run", out int r) && r >= 0 && Ready && playables[r].GetSpeed() != 0) playables[r].SetSpeed(Mathf.Clamp(speed / 3.6f, 0.75f, 1.35f) * (Backward ? -1 : 1));
             return Stanced = true;
         }
+
+        string floor; float floorAt;
+        /// Going down, lying there, getting up: that movement, this far along (0..1). Null when they're back on their feet.
+        public void OnFloor(string name, float along) { floor = name; floorAt = Mathf.Clamp(along, 0, 0.999f); }
+        public bool Floored => floor != null;
 
         void InTime(string[] names)
         {
@@ -130,7 +140,7 @@ namespace PocketPet
             for (int i = 0; i < playables.Count; i++) { float w = i == over ? a : shown[i] * k; if (i == over) shown[i] = 0; if (w != mixer.GetInputWeight(i)) mixer.SetInputWeight(i, w); }
             float Of(string n) => slots.TryGetValue(n, out int i) && i >= 0 && i != over ? shown[i] * k : 0;
             foreach (var n in lowWays) low += Of(n);
-            low += Of("low") + Of("kneel") + Of("slide"); run = Of("run") + Of("walk"); LowShown = low; RunShown = stance ? Mathf.Clamp01(run) : 1;
+            low += Of("low") + Of("kneel") + Of("slide"); run = Of("run") + Of("walk"); LowShown = floor != null ? 1 : low; RunShown = stance ? Mathf.Clamp01(run) : 1;
         }
         readonly List<float> shown = new List<float>();
 
