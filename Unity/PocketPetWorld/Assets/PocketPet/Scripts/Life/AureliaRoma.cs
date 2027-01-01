@@ -20,7 +20,7 @@ namespace PocketPet
     public class Roma : EuroCity
     {
         public override string Id => "italy"; public override string Name => "Roma"; public override Vector2 Origin => new Vector2(L.Origin.x, L.Origin.y); public override Rect Ground => City;
-        protected override Rect City => Rect.MinMaxRect(-1300, -1300, 1300, 1100); public override bool Rails => false; protected override float SX => 0; protected override float SZ => 0; protected override string Paving => "#6E6862"; protected override int Things => 460;
+        protected override Rect City => Rect.MinMaxRect(-1300, -1300, 1300, 1100); public override bool Rails => false; protected override float SX => 0; protected override float SZ => 0; protected override string Paving => "#6E6862"; protected override int Things => 320; protected override bool PingPong => false;
         protected override void Plan() { } protected override void Spots() { } protected override float Land(float x, float z) => Aurelia.Height(x, z);
         protected override Town.EuroPlant YardTree => Town.EuroPlant.Umbrella; protected override Town.EuroPlant StreetTree => Town.EuroPlant.Plane;
         /// The parade comes by the basilica, and the Arena has shows of its own.

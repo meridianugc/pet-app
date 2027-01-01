@@ -166,6 +166,8 @@ namespace PocketPet
         protected readonly List<Plaza> yards = new List<Plaza>(); readonly List<(Rect r, float top)> dressed = new List<(Rect, float)>(); readonly List<Vector3> put = new List<Vector3>(); protected readonly List<Vector3> quiet = new List<Vector3>(); readonly List<(Vector2 a, Vector2 b)> rails = new List<(Vector2, Vector2)>();
         /// How many things there may be on all the squares of one city together.
         protected virtual int Things => 340;
+        /// A table for it in the middle of a square: fine in Berlin, odd in front of the Rotonda.
+        protected virtual bool PingPong => true;
         /// Squares that have to stay empty: where a parade comes by, or something lands.
         protected virtual Rect[] Clear => new Rect[0];
 
@@ -209,7 +211,7 @@ namespace PocketPet
                 foreach (var (_, a, b) in cells)
                 {
                     if (left <= 0 || here >= share) break; bool rim = a == 0 || b == 0 || a == q.Nx - 1 || b == q.Nz - 1; float x = q.R.xMin + 2.5f + (a + 0.5f) * q.Px, z = q.R.yMin + 2.5f + (b + 0.5f) * q.Pz, yaw = a == 0 ? 90 : a == q.Nx - 1 ? 270 : b == 0 ? 0 : b == q.Nz - 1 ? 180 : ((a + b) & 3) * 90; int n = a * 3 + b * 5 + seed; float roll = YardHash(n * 0.37f, seed + 0.4f); if (!rim && roll > 0.84f) continue;
-                    int what = q.Green ? new[] { 20, 0, 21, 2, 22, 20, 23, 8, 2, 24, 0, 25 }[Mathf.Abs(n) % 12] : rim ? new[] { 2, 3, 1, 2, 4, 3, 0, 2, 9, 1, 26, 16 }[Mathf.Abs(n) % 12] : new[] { 0, 6, 5, 14, 8, 10, 13, 2, 12, 11, 0, 7, 15, 4 }[Mathf.Abs(n) % 14]; bool folks = what is 6 or 10 or 11; if (folks && people <= 0) what = 0;
+                    int what = q.Green ? new[] { 20, 0, 21, 2, 22, 20, 23, 8, 2, 24, 0, 25 }[Mathf.Abs(n) % 12] : rim ? new[] { 2, 3, 1, 2, 4, 3, 0, 2, 9, 1, 26, 16 }[Mathf.Abs(n) % 12] : new[] { 0, 6, 5, 14, 8, 10, 13, 2, 12, 11, 0, 7, 15, 4 }[Mathf.Abs(n) % 14]; if (what == 15 && !PingPong) what = 0; bool folks = what is 6 or 10 or 11; if (folks && people <= 0) what = 0;
                     float r = Wide(what); if (!Free(i, x, z, r, rim ? 1.5f : 2.3f)) { if (r < 1.3f) continue; what = q.Green ? 8 : 1; r = Wide(what); if (!Free(i, x, z, r, 1.5f)) continue; folks = false; }
                     put.Add(new Vector3(x, r, z)); Put(what, x, q.Y, z, yaw, n); if (folks) people -= what == 10 ? 4 : 2; left--; here++; if (left % 24 == 0) yield return null;
                 }
