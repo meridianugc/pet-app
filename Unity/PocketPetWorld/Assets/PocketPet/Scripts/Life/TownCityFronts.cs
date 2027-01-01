@@ -427,7 +427,7 @@ namespace PocketPet
                 float over = f.Frame == null ? Mathf.Max(0, cam.y - 30) : Mathf.Max(0, cam.y - f.Frame.At.y - 14) * 2, d = Mathf.Sqrt(dx * dx + dz * dz + over * over);
                 if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
                 if (f.Near == null) continue;
-                bool show = f.Ready && d < 95;
+                bool show = f.Ready && d < (f.Frame != null && Facade.Night ? 78 : 95);
                 SwapNear(f.Near, f.Far, show);
                 if (d > 210) { TakeIn(f); continue; }
                 if (!show) continue;
