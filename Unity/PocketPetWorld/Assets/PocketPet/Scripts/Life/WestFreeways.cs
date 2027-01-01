@@ -203,7 +203,10 @@ namespace PocketPet
             var k = new Kit { Chart = true }; float T = West.TownY, H = r.Half; bool main = f != null; var tar = main ? Sf("asphalt", "#77787B") : Sf("asphalt", "#6E6F73"); var conc = Sf("concrete", "#C6C0B4"); var side = Sf("concrete", "#B5AFA3"); var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f); float lift = main ? 0.02f : 0.034f; const float Wall = 0.86f, Slab = 1.15f;
             Vector3 Right(int i) { var d = r.P[Mathf.Min(i + 1, r.P.Count - 1)] - r.P[Mathf.Max(i - 1, 0)]; d.y = 0; d.Normalize(); return V(d.z, 0, -d.x); }
             Vector3 At(int i, float lat, float y) { var p = r.P[i] + Right(i) * lat; return V(p.x, p.y - T + y, p.z); }
-            float Low(int i) => Mathf.Max(-0.3f - (r.P[i].y - T), -Slab);
+            // Where the deck comes down too low to walk under (PlanFreewayDecks), it stands on a wall down to the ground, closed at its end.
+            bool Filled(int i) { if (i < 0 || i + 1 >= r.P.Count) return false; var d = r.P[i + 1] - r.P[i]; d.y = 0; d.Normalize(); float up = (r.P[i].y + r.P[i + 1].y) / 2 - T; return up <= 3.6f && up >= 0.3f && Mathf.Min(Mathf.Abs(d.x), Mathf.Abs(d.z)) <= 0.02f; }
+            bool filled = false; float Low(int i) => filled ? -0.3f - (r.P[i].y - T) : Mathf.Max(-0.3f - (r.P[i].y - T), -Slab);
+            void Close(int i, float half) { float low = -0.3f - (r.P[i].y - T); if (low > -Slab) return; var q = new[] { At(i, -half, low), At(i, half, low), At(i, half, -Slab + 0.05f), At(i, -half, -Slab + 0.05f) }; Sheet(k, side, q[0], q[1], q[2], q[3]); Sheet(k, side, q[1], q[0], q[3], q[2]); }
             void Strip(Material m, int i, float l0, float l1, float y) => k.Quad(m, At(i, l0, y), At(i + 1, l0, y), At(i + 1, l1, y), At(i, l1, y), new Vector2(l0, r.L[i]) / 2, new Vector2(l0, r.L[i + 1]) / 2, new Vector2(l1, r.L[i + 1]) / 2, new Vector2(l1, r.L[i]) / 2);
             // A barrier along lateral l, with the side of the deck under it; e = the way out.
             void Edge(int i, float l, int e, bool deep)
@@ -213,6 +216,7 @@ namespace PocketPet
             for (int i = from; i < to; i++)
             {
                 var mid = (r.P[i] + r.P[i + 1]) / 2; var right = Right(i); float y = lift + 0.008f; bool dash = i % 3 == 0;
+                filled = Filled(i); if (filled) { if (!Filled(i - 1)) Close(i, H + 0.38f); if (!Filled(i + 1)) Close(i + 1, H + 0.38f); }
                 if (main)
                 {
                     const float O = West.FreeOff, W = West.FreeHalf; foreach (int e in new[] { -1, 1 })

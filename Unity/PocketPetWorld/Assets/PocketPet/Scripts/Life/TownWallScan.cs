@@ -60,6 +60,9 @@ namespace PocketPet
 
             void Mark(float x, float z, byte what) { int i = Index(x, z); if (i >= 0) See[i] |= what; }
 
+            /// The engine gives the number of a shape that was taken down to a new one, which would then count as read: called when pieces come and go.
+            public void Forget() => done.Clear();
+
             /// Reads every shape under 'root' that hasn't been read yet.
             public IEnumerator Read(Transform root, HashSet<Transform> leaveOut, Func<Transform, string> hidden)
             {
