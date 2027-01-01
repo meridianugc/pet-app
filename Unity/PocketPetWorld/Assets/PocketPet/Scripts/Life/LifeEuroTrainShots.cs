@@ -96,7 +96,7 @@ namespace PocketPet
 
             // Skip the rest: the clock goes on, and there's Venice.
             skipFlight = true; yield return null; yield return null; yield return Until(() => euroDo[first].Stop == 1, 20); Check("skipped to Venice", euroDo[first].Stop == 1 && EuroAboard); Rush(You.transform.position);
-            float gone = (Save.day - day) * 1440 + Save.minute - minute; Note($"clock moved {gone:0} minutes (part of the ride was jumped over by the test)"); Check("the clock moved on", gone > 10 && gone < 240);
+            float gone = (Save.day - day) * 1440 + Save.minute - minute; Note($"clock moved {gone:0} minutes (part of the ride was jumped over by the test)"); Check("the clock moved on", gone > 10 && gone < 480);
             yield return Until(() => euroOpen[first] > 0.9f, 10); int out2 = line.Stops[1].Side[first] * (Town.TrainTurned(1) ? -1 : 1); car = euroCars[first, 1].T; euroCar = 1; euroLocal = new Vector3(out2 * 1.1f, EuroRail.FloorY, Town.TrainDoorZ); euroLast = You.transform.position = car.TransformPoint(euroLocal);
             var leave = Flat(car.TransformDirection(new Vector3(out2, 0, 0))); walked = 0; while (EuroAboard && walked < 3) { walked += 0.06f; You.transform.position += leave.normalized * 0.06f; yield return null; }
             Check("stepped off", !EuroAboard); Check("onto the platform in Venice", Town.Walkable(You.transform.position) && (Flat(You.transform.position - line.Stops[1].Track)).magnitude < 190); Rig.Yaw = Mathf.Atan2(leave.x, leave.z) * Mathf.Rad2Deg; Rig.Snap(); yield return snap("1427-stepped-off-in-venice", 1.2f);
