@@ -22,7 +22,7 @@ namespace PocketPet
         public void Belongs(Vector3 at, Quaternion facing) { home = at; turned = facing; }
 
         /// Out of their own hands: scared, or taken hold of by somebody (Taken.cs).
-        public static bool On(Avatar a) => a != null && (a.TryGetComponent<Scared>(out _) || a.TryGetComponent<Taken>(out _) || a.TryGetComponent<Acting>(out _));
+        public static bool On(Avatar a) => a != null && (a.TryGetComponent<Scared>(out _) || a.TryGetComponent<Taken>(out _) || Acting.On(a));
 
         public static Scared Start(Avatar a, Doing what, Vector3 threat, Vector3 goal, float quiet)
         {

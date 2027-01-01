@@ -19,11 +19,19 @@ namespace PocketPet
             void Check(string what, bool ok, string more) { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + "  (" + more + ")"); }
             var errors = new List<string>(); Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception || type == LogType.Error) if (errors.Count < 30) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook;
             void Hold() { Save.wanted = 0; Save.hp = 100; copClock = cruiserClock = 99; stickCallAt = -1; if (gunOut) lastShotAt = Time.time; }
-            IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }
+            IEnumerator Still(string name) { Time.timeScale = 0; bool side = !InCar; if (side) { Rig.Mode = CameraRig.View.Scope; Beside(); } yield return snap(name, 0); if (side) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; } Time.timeScale = 1; }
             string film = Path.Combine(folder, "film.mjpg"); var rt = new RenderTexture(960, 440, 24) { antiAliasing = PictureLooks }; var tex = new Texture2D(960, 440, TextureFormat.RGB24, false);
+            // From the curb, next to whoever this is about: from behind you, you'd be in the way.
+            List<Mind> cast = null; Vector3 along = Vector3.forward, aim = Vector3.zero;
+            void Beside()
+            {
+                if (InCar || cast == null) return; var mid0 = Vector3.zero; int n = 0; foreach (var m in cast) if (m.Who != null && n < 5 && Flat(m.Who.transform.position - YouAt).magnitude < 13) { mid0 += m.Who.transform.position; n++; }
+                mid0 = n > 0 ? (mid0 / n * 2 + YouAt) / 3 : YouAt + along * 4; aim = (aim - mid0).sqrMagnitude > 100 ? mid0 : Vector3.Lerp(aim, mid0, 0.08f); var right = Vector3.Cross(Vector3.up, along);
+                Rig.Cam.transform.position = aim + right * 4.6f - along * 3.4f + Vector3.up * 2.3f; Rig.Cam.transform.LookAt(aim + Vector3.up * 0.95f); Rig.Cam.fieldOfView = 50;
+            }
             void Frame()
             {
-                var was = Rig.Cam.targetTexture; Rig.Cam.targetTexture = rt; Rig.Cam.Render(); Rig.Cam.targetTexture = was;
+                var cam = Rig.Cam; var p = cam.transform.position; var r = cam.transform.rotation; float fov = cam.fieldOfView; Beside(); var was = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = was; cam.transform.SetPositionAndRotation(p, r); cam.fieldOfView = fov;
                 var keep = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 960, 440), 0, 0); tex.Apply(); RenderTexture.active = keep;
                 using var s = new FileStream(film, FileMode.Append); var b = tex.EncodeToJPG(88); s.Write(b, 0, b.Length);
             }
@@ -49,7 +57,7 @@ namespace PocketPet
                 {
                     foreach (var p in passers) if (p.Look != null) { Acting.Drop(p.Look, out _, out _); if (p.Look.TryGetComponent<Scared>(out var sc)) Destroy(sc); WoundPose.Off(p.Look); if (p.Look.TryGetComponent<PocketPet.Gesture>(out var g)) g.Clear(); } minds.Clear(); mindSayAt = chatAt = aidAt = 0; alarmAt = firedAt = -99; var l = new List<Mind>();
                     for (int i = 0; i < passers.Count; i++) { var p = passers[i]; if (p.Look == null || p.Look.Limp) continue; bool used = l.Count < n; p.Walk = walk; p.S = used ? s0 + from + l.Count * gap : 1; p.Back = coming; p.Rest = used ? 0 : 99; p.Side = i % 2 == 0 ? 1 : 0.2f; p.Y = mid.y + 0.4f; if (used) l.Add(MindOf(p.Look)); }
-                    roundClock = 0; return l;
+                    roundClock = 0; cast = l; along = way; return l;
                 }
                 string Did(Mind m) => m.Who == null ? "gone" : m.Who.TryGetComponent<Scared>(out var s) ? s.Now.ToString() : Acting.Of(m.Who) is var a && a != null ? a.Now.ToString() : "";
 
@@ -66,7 +74,7 @@ namespace PocketPet
 
                 // ---------- Shots ----------
                 people = Gather(12, 4, 1.6f, true); yield return Play(0.8f); kinds.Clear(); Alarm(YouAt); float off = 0; yield return Play(1.6f, true, Watch); yield return Still(pic++ + "-" + name + "-shots"); yield return Play(5, true, () => { Watch(); foreach (var m in people) if (m.Who != null && !m.Who.Limp) { var p = m.Who.transform.position; off = Mathf.Max(off, Mathf.Abs(p.y - Abroad.Level(p.x, p.z, p.y + 0.5f))); } });
-                Check(name + ": shots scare the street", kinds.Count >= 9, kinds.Count + " of " + people.Count + ": " + string.Join(", ", kinds.Values)); Check(name + ": they keep their feet on the ground", off < 0.45f, off.ToString("0.00") + " m off"); yield return Play(22); int back = 0; foreach (var m in people) if (Did(m) == "" || Did(m) == "Back") back++; Check(name + ": and go back to their day", back >= 9, back + " of " + people.Count);
+                Check(name + ": shots scare the street", kinds.Count >= 9, kinds.Count + " of " + people.Count + ": " + string.Join(", ", kinds.Values)); Check(name + ": they keep their feet on the ground", off < 0.45f, off.ToString("0.00") + " m off"); yield return Play(50); int back = 0; foreach (var m in people) if (Did(m) == "" || Did(m) == "Back") back++; Check(name + ": and go back to their day", back >= 9, back + " of " + people.Count);
 
                 // ---------- Your car comes down the sidewalk ----------
                 people = Gather(8, 9, 3, false); leaps = hitByCar = yells = 0; kinds.Clear(); MyCar.gameObject.SetActive(true); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(mid - way * 9 + Vector3.up * 0.1f, Quaternion.LookRotation(way)); You.Place(mid - way * 9, yaw); EnterCar(); Rig.Snap(); yield return Play(0.6f); float fast = 0; Dash.ShotGas = 1; yield return Play(2.4f, true, () => fast = Mathf.Max(fast, MyCar.Speed)); yield return Still(pic++ + "-" + name + "-car"); yield return Play(1.5f, true, () => fast = Mathf.Max(fast, MyCar.Speed)); Dash.ShotGas = 0; MyCar.Stop(); yield return Play(5, true);
@@ -80,7 +88,7 @@ namespace PocketPet
                 Check(name + ": it's saved", Save.faces.Exists(f => f.deed == "car" && f.like < -20 && f.land == (name == "breckenridge" ? 4 : 1)), Save.faces.Count + " faces"); var saved = JsonUtility.FromJson<LifeSave>(JsonUtility.ToJson(Save)); Check(name + ": and survives closing the game", saved.faces.Count == Save.faces.Count && saved.faces.Count > 0, saved.faces.Count.ToString());
                 var face = Save.faces.FindLast(f => f.deed == "car"); foreach (var (kind, temper, nerve, like) in new[] { ("angry", 0.9f, 0.9f, -60f), ("scared", 0.2f, 0.2f, -60f), ("grateful", 0.5f, 0.5f, 60f) })
                 {
-                    people = Gather(1, 8, 1, true); Look(mid, yaw); var m = people[0]; Recall(m.Who, face); m.Temper = temper; m.Nerve = nerve; m.Like = like; m.Deed = like > 0 ? "helped" : "car"; recalls = 0; kinds.Clear(); string seen = ""; fistsOn = false; yield return Play(3.2f, true, () => { var d = Did(m); if (d != "" && seen == "") seen = d; }); if (kind == "angry") yield return Still(pic++ + "-" + name + "-remembers-you"); yield return Play(2.5f, true);
+                    people = Gather(1, 8, 1, true); Look(mid, yaw); var m = people[0]; Recall(m.Who, face); m.Temper = temper; m.Nerve = nerve; m.Like = like; m.Deed = like > 0 ? "helped" : "car"; recalls = 0; kinds.Clear(); string seen = ""; fistsOn = false; yield return Play(3.2f, true, () => { var d = Did(m); if (d != "" && d != "Back" && seen == "") seen = d; }); if (kind == "angry") yield return Still(pic++ + "-" + name + "-remembers-you"); yield return Play(2.5f, true);
                     Check(name + ": " + kind + ", they know you again", recalls > 0 && seen == (kind == "angry" ? "March" : kind == "scared" ? "Avoid" : "Wave"), seen + (BrawlOf(m.Who) != null ? ", and a fight" : "")); foreach (var b in brawls.ToArray()) Release(b, Scared.Doing.Watch, 0); fistsOn = false; yield return Play(0.5f);
                 }
             }
