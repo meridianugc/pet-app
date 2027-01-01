@@ -136,7 +136,7 @@ namespace PocketPet
                 case "wgym": case "wstudio": case "wtalent": case "wdance": return "fun";
                 case "wbank": case "wstore": case "woil": return "money";
                 case "wcustom": return "wheels";
-                case "wsurf": case "wrodeo": case "wspa": case "wboots": case "wski": case "wspring": case "wprops": case "wtailor": case "wcandy": return "shops";
+                case "wsurf": case "wrodeo": case "wspa": case "wboots": case "wski": case "wspring": case "wprops": case "wtailor": return "shops";
             }
             return "food";
         }
