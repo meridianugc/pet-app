@@ -1,0 +1,25 @@
+FAIL  long stairs down stuck at -806.6,294.0, feet 18.0, feet end at 18.0
+FAIL  long stairs up stuck at -807.0,294.0, feet 18.0, feet end at 18.0
+FAIL  Mulholland Dr: 15 blocked spots on the road, 0 on the sidewalks -1438,1140 -1441,1142 -1441,1141 -1440,1140 -1440,1139 -1439,1138 -1439,1137 -1443,1142 -1443,1141 -1442,1140 -1442,1139 -1441,1138 -1441,1137 -1440,1136 -1440,1136, 0 m of parked cars, ground 0.28 m off the road at most at -1448,1189
+FAIL  Laurel Canyon Blvd: 13 blocked spots on the road, 0 on the sidewalks -1415,1878 -1416,1878 -1417,1878 -1418,1878 -1419,1877 -1420,1877 -1421,1877 -1422,1876 -1418,1880 -1419,1879 -1420,1879 -1421,1879 -1422,1878, 0 m of parked cars, ground 0.26 m off the road at most at -1497,1789
+FAIL  Coldwater Canyon Dr: 37 blocked spots on the road, 0 on the sidewalks -1384,1665 -1385,1665 -1385,1665 -1386,1665 -1387,1665 -1388,1665 -1389,1665 -1390,1665 -1391,1665 -1392,1664 -1386,1667 -1387,1667 -1388,1667 -1389,1666 -1390,1666, 0 m of parked cars, ground 0.19 m off the road at most at -1519,1616
+FAIL  Beverly Glen Blvd: 73 blocked spots on the road, 0 on the sidewalks -1427,1292 -1428,1292 -1429,1293 -1430,1293 -1424,1293 -1425,1293 -1426,1294 -1427,1294 -1428,1294 -1429,1295 -1430,1295 -1431,1296 -1432,1296 -1433,1296 -1422,1295, 0 m of parked cars, ground 0.14 m off the road at most at -1499,1314
+PASS  Entrada Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Adelaide Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  drive Mulholland Dr: 2070 m in 170 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mulholland Dr back: 2078 m in 172 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Laurel Canyon Blvd: 796 m in 67 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Laurel Canyon Blvd back: 793 m in 73 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Coldwater Canyon Dr: 738 m in 62 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Coldwater Canyon Dr back: 739 m in 62 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Beverly Glen Blvd: 706 m in 59 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Beverly Glen Blvd back: 703 m in 65 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrada Dr: 444 m in 39 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrada Dr back: 436 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sunset Blvd: 766 m in 64 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Sunset Blvd back: 754 m in 62 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Adelaide Dr: 281 m in 25 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Adelaide Dr back: 281 m in 27 s, stuck 0, bumps 0, 11 m short of the end
+PASS  0 of 14163 shapes missing 
+no errors
