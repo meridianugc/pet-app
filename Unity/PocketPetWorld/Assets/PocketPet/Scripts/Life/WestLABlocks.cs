@@ -78,7 +78,7 @@ namespace PocketPet
             {
                 if (LaKey(c.R.center.x, c.R.center.y) != key) continue; float up = c.Y - West.TownY, Low = Base + up; if (c.Kind == West.Lot.Range) { FarFarm(houses, c); foreach (var o in West.OaksOf(c)) { FarOak(houses, o); if (Pace.Long) yield return null; } foreach (var o in West.BrushOf(c)) { if (o.High > 1.5f) houses.Dome(o.Seed % 2 == 0 ? FarOakLeaf : FarOakLeaf2, o.At + Vector3.up * o.High * 0.15f, o.High * 0.5f, o.High * 0.75f, 5, 2); if (Pace.Long) yield return null; } yield return null; continue; } if (c.Kind == West.Lot.Alpine) { foreach (var o in West.FirsOf(c)) { if (o.Seed % 2 == 1) FarAspen(houses, o.At, o.High); else FarPine(houses, o.At, o.High, o.Seed); if (Pace.Long) yield return null; } yield return null; continue; } bool snowy = West.InMountains(c.R.center.x, c.R.center.y); if (c.Kind == West.Lot.Desert) { foreach (var j in West.JoshuasOf(c)) { FarJoshua(houses, j); if (Pace.Long) yield return null; } yield return null; continue; } bool green = c.Green; var all = Rect.MinMaxRect(c.R.xMin - c.X0, c.R.yMin - c.Z0, c.R.xMax + c.X1, c.R.yMax + c.Z1);
                 // Where a street cuts through at a slant the ground is laid in squares that keep out of its way.
-                if (LaCut(all)) { for (float x = all.xMin; x < all.xMax - 0.5f; x += 8) for (float z = all.yMin; z < all.yMax - 0.5f; z += 8) { if (Pace.Long) yield return null; var q = Rect.MinMaxRect(x, z, Mathf.Min(x + 8, all.xMax), Mathf.Min(z + 8, all.yMax)); if (!LaOnSlant(q.center, 4)) ground.Ground(green ? lawn : pave, q, Low); } } else ground.Ground(snowy ? PineSnow : green ? lawn : pave, all, Low);
+                if (LaCut(all)) { for (float x = all.xMin; x < all.xMax - 0.5f; x += 8) for (float z = all.yMin; z < all.yMax - 0.5f; z += 8) { if (Pace.Long) yield return null; var q = Rect.MinMaxRect(x, z, Mathf.Min(x + 8, all.xMax), Mathf.Min(z + 8, all.yMax)); if (!LaOnSlant(q.center, 4)) ground.Ground(green ? lawn : pave, q, Low); } } else { foreach (var q in LaDryOf(all)) ground.Ground(snowy ? PineSnow : green ? lawn : pave, q, Low); if (all.Overlaps(West.Basin)) ground.Ground(WestCanal, West.Basin, up - 1.1f); }
                 foreach (var g in West.GasSites) if (g.In == c) FarGas(houses, g, up - 0.05f); int n = 0; foreach (var s in West.PlotOf(c).Shells) { FarHouse(houses, Rect.MinMaxRect(s.Foot.xMin + 0.4f, s.Foot.yMin + 0.4f, s.Foot.xMax - 0.4f, s.Foot.yMax - 0.4f), s.Look, s.Floors, s.Joined, s.Seed, up - 0.3f); if (++n % 6 == 0 || Pace.Long) yield return null; }
                 yield return null;
             }
@@ -94,10 +94,17 @@ namespace PocketPet
         }
         static bool LaCut(Rect r) { foreach (var o in new[] { West.SunsetSlant, West.MonicaSlant }) if (r.xMax > o.Box.xMin - 12 && r.xMin < o.Box.xMax + 12 && r.yMax > o.Box.yMin - 12 && r.yMin < o.Box.yMax + 12) return true; return false; }
         static bool LaOnSlant(Vector2 q, float pad) { foreach (var o in new[] { West.SunsetSlant, West.MonicaSlant }) if (q.x > o.Box.xMin - 20 && q.x < o.Box.xMax + 20 && q.y > o.Box.yMin - 20 && q.y < o.Box.yMax + 20 && o.Off(q.x, q.y, out _, out _) < o.Half + pad) return true; return false; }
+        /// The yacht basin stays open water: whatever paves the block round it is laid in the four strips beside it.
+        static IEnumerable<Rect> LaDryOf(Rect r)
+        {
+            var b = West.Basin; if (!r.Overlaps(b)) { yield return r; yield break; }
+            if (r.yMin < b.yMin) yield return Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, b.yMin); if (r.yMax > b.yMax) yield return Rect.MinMaxRect(r.xMin, b.yMax, r.xMax, r.yMax); float z0 = Mathf.Max(r.yMin, b.yMin), z1 = Mathf.Min(r.yMax, b.yMax);
+            if (r.xMin < b.xMin) yield return Rect.MinMaxRect(r.xMin, z0, b.xMin, z1); if (r.xMax > b.xMax) yield return Rect.MinMaxRect(b.xMax, z0, r.xMax, z1);
+        }
         /// Ground laid in squares wherever a slanting street runs through, in one piece everywhere else.
         IEnumerator LaFloorSteps(Kit k, Material m, Rect r, float y)
         {
-            if (!LaCut(r)) { k.Ground(m, r, y); yield break; }
+            if (!LaCut(r)) { foreach (var q in LaDryOf(r)) k.Ground(m, q, y); yield break; }
             const float U = 2.5f; for (float x = r.xMin; x < r.xMax - 0.05f; x += U) { if (Pace.Long) yield return null; float from = float.NaN; for (float z = r.yMin; ; z += U) { bool end = z > r.yMax - 0.05f, shut = end || LaOnSlant(new Vector2(Mathf.Min(x + U / 2, r.xMax), z + U / 2), 3.2f); if (!shut && float.IsNaN(from)) from = z; if (shut && !float.IsNaN(from)) { k.Ground(m, Rect.MinMaxRect(x, from, Mathf.Min(x + U, r.xMax), Mathf.Min(z, r.yMax)), y); from = float.NaN; } if (end) break; } }
         }
 

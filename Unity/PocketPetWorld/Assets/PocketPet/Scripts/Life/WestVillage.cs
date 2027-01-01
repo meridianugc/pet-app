@@ -105,7 +105,7 @@ namespace PocketPet
                 // The picture house on Antioch Street.
                 if (b == 1 && row == 1 && i == 1) { CityBuilding(kit, fronts, foot, 11, 2, streets, joined, seed, lobby: "Bayside", shops: false); WestMarquee(kit, lit, fronts, V(foot.center.x, 0, foot.yMin), "BAYSIDE"); }
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
-                ShadeFoot(kit, foot); i++; yield return null;
+                ShadeFoot(kit, foot); WestFooting(kit, foot, West.BluffY); i++; yield return null;
             }
             ShopsPutOut(fronts);
             if (row == 0) { CoastLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, 193, x1 - 2, 212.5f)); yield return null; }
