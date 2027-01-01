@@ -22,6 +22,7 @@ namespace PocketPet
             public Sprite Art;              // your own picture instead of an icon
             public Func<Transform, GameObject> Model;   // or a photo of the real 3D thing: what to build...
             public string ModelKey;         // ...and a name for exactly that look (see Photo)
+            public bool Face;               // the model is a person: shoot the face
             public Color? Swatch;           // a color chip instead of a picture (paint)
             public Color? Tint;             // the thin colored edge of the wedge
             public bool Enabled = true;     // false dims it; tapping shows Sub as the reason
@@ -38,6 +39,7 @@ namespace PocketPet
             public Vector2 Offset;          // wheel center, from the middle of the screen
             public float Scale = 1;
             public Action Closed;           // backed out without picking
+            public Action Back;             // the page this wheel came from: shows an arrow, and any way out of the wheel goes there
         }
 
         const int PerPage = 8;
@@ -147,8 +149,32 @@ namespace PocketPet
             detail = Ui.Label("Detail", wheel, "", 20, Hud.Gold, false);
             Fit(detail, 13, 20);
             Ui.Place(detail.rectTransform, Mid, Mid, new Vector2(0, -74), new Vector2(214, 68));
+            if (opt.Back != null) BackArrow();
             middleDefault = string.IsNullOrEmpty(opt.Icon) ? ActIcons.Art(ActIcons.Name(title)) : ActIcons.Art(opt.Icon);
             FillPage();
+        }
+
+        /// The same arrow a page has, in the same corner. It's only a picture: a touch anywhere off the wheel goes back.
+        void BackArrow()
+        {
+            float unit = Mathf.Max(0.01f, root.GetComponentInParent<Canvas>().scaleFactor); var safe = Screen.safeArea; float notch = Mathf.Max(safe.xMin, Screen.width - safe.xMax) / unit;
+            var b = Ui.Panel("Back", root, new Color(0.18f, 0.23f, 0.37f, 0.97f), true); b.type = Image.Type.Simple; b.raycastTarget = false;
+            Ui.Place(b.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(notch > 60 ? notch - 44 : 24, -14), new Vector2(76, 76)); Picture(b.transform, ActIcons.Art("left-arrow"), Vector2.zero, 44);
+        }
+
+        void BackOut() { Life.Sfx("ui_close_002", 0.4f); var c = opt.Back ?? opt.Closed; Close(); c?.Invoke(); }
+
+        /// For the test tours: what a finger does. Presses the wedge whose label starts like this, or a spot off the wheel.
+        public bool Press(string label)
+        {
+            int i = slots.FindIndex(s => s.Item.Label != null && s.Item.Label.StartsWith(label)); if (i < 0) return false;
+            if (At(RectTransformUtility.WorldToScreenPoint(null, slots[i].Face.position)) != i) return false;
+            Choose(i, true); return true;
+        }
+        public bool PressBack()
+        {
+            var b = root.Find("Back") as RectTransform; if (b == null || opt.MustPick || At(RectTransformUtility.WorldToScreenPoint(null, b.TransformPoint(b.rect.center))) != -2) return false;
+            BackOut(); return true;
         }
 
         static readonly Vector2 Mid = new Vector2(0.5f, 0.5f);
@@ -220,11 +246,11 @@ namespace PocketPet
             float dim = it.Enabled || it.Current ? 1 : 0.35f;
             if (it.Model != null)
             {
-                art = n <= 6 ? 124 : 104;
+                art = it.Face ? 96 : n <= 6 ? 124 : 104;
                 var frame = Ui.Panel("Frame", s.Face, new Color(0.17f, 0.2f, 0.28f, 1), true); frame.type = Image.Type.Simple; frame.raycastTarget = false;
                 Ui.Place(frame.rectTransform, Mid, Mid, new Vector2(0, y - 92 / 2 + 6), Vector2.one * art);
                 frame.gameObject.AddComponent<Mask>();
-                Photo.Into(frame.transform, Mid, Vector2.zero, new Vector2(art, art), it.ModelKey, new Color(0.17f, 0.2f, 0.28f), it.Model, 215, 14);
+                Photo.Into(frame.transform, Mid, Vector2.zero, new Vector2(art, art), it.ModelKey, new Color(0.17f, 0.2f, 0.28f), it.Model, it.Face ? 170 : 215, it.Face ? 2 : 14, it.Face);
                 art = 92;
             }
             else if (it.Swatch.HasValue)
@@ -267,7 +293,7 @@ namespace PocketPet
                 s = null;
                 var hold = Ui.Rect("Photo", wheel);
                 Ui.Place(hold, Mid, Mid, new Vector2(0, 62), new Vector2(104, 104));
-                Photo.Into(hold, Mid, Vector2.zero, new Vector2(104, 104), it.ModelKey, new Color(0.17f, 0.2f, 0.28f), it.Model, 215, 14);
+                Photo.Into(hold, Mid, Vector2.zero, new Vector2(104, 104), it.ModelKey, new Color(0.17f, 0.2f, 0.28f), it.Model, it.Face ? 170 : 215, it.Face ? 2 : 14, it.Face);
                 var round = hold.gameObject.AddComponent<Image>(); round.sprite = Ui.Circle; round.raycastTarget = false;
                 hold.gameObject.AddComponent<Mask>().showMaskGraphic = false;
                 middlePhoto = hold.gameObject;
@@ -352,7 +378,7 @@ namespace PocketPet
             pressed = handed = false;
             if (over >= 0) Choose(over, slid);
             else if (over == -1 && !slid && armed >= 0) Choose(armed, true);
-            else if (over == -2 && !slid && !opt.MustPick) { Life.Sfx("ui_close_002", 0.4f); var c = opt.Closed; Close(); c?.Invoke(); }
+            else if (over == -2 && !slid && !opt.MustPick) BackOut();
             else if (slid) { armed = -1; Light(-1); }
         }
 

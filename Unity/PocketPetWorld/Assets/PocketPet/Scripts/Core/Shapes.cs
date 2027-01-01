@@ -105,11 +105,11 @@ namespace PocketPet
         public static GameObject RoundedBox(Transform parent, Vector3 position, Vector3 size, Material material, string name = null, bool collider = false, float radius = -1)
         {
             if (radius < 0) radius = Mathf.Min(Mathf.Min(size.x, Mathf.Min(size.y, size.z)) * 0.18f, 0.03f);
-            var go = new GameObject(name ?? "Box");
+            long had = Launch.Held; var go = new GameObject(name ?? "Box");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.AddComponent<MeshFilter>().sharedMesh = RoundedBoxMesh(size, radius);
-            go.AddComponent<MeshRenderer>().sharedMaterial = Surf.OnBox(material);
+            go.transform.localPosition = position; Launch.Grew("box object", had); had = Launch.Held;
+            go.AddComponent<MeshFilter>().sharedMesh = RoundedBoxMesh(size, radius); Launch.Grew("box shape", had); had = Launch.Held;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Surf.OnBox(material); Launch.Grew("box surface", had);
             if (collider) go.AddComponent<BoxCollider>().size = size;
             return go;
         }

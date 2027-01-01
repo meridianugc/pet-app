@@ -199,7 +199,7 @@ namespace PocketPet
                 foreach (var b in Basement.All) { var cut = b.Cut; cut.position -= off; if (cut.Overlaps(area)) left = Basement.Without(left, cut); }
                 if (left.Count != 1 || left[0] != area) { var all = new GameObject(name); all.transform.SetParent(parent, false); foreach (var r in left) if (r.width > 0.005f && r.height > 0.005f) Sheet(all.transform, r, y, m, name); return all; }
             }
-            return Sheet(parent, area, y, m, name);
+            long had = Launch.Held; var sheet = Sheet(parent, area, y, m, name); Launch.Grew("sheet", had); return sheet;
         }
 
         static GameObject Sheet(Transform parent, Rect area, float y, Material m, string name)

@@ -155,8 +155,8 @@ namespace PocketPet
             Launch.Did("road plan");
             Launch.Run(PlanOverpasses, PlanI10, PlanI35, PlanDiagonals, PlanBeltway, PlanI10West, I10WestBeltCuts, PlanUS287, PlanCargo);
             Mtn.BuildAhead(); Launch.Did("mountains begun");
-            for (int i = 0; i < Roads.Count; i++) { DrawRoad(Roads[i]); if (i == 0) Launch.Did("first road"); }
-            foreach (var n in Nodes) DrawCrossing(n);
+            for (int i = 0; i < Roads.Count; i++) { long had = Launch.Held; DrawRoad(Roads[i]); Launch.Grew("road", had); if (i == 0) Launch.Did("first road"); }
+            foreach (var n in Nodes) { long had = Launch.Held; DrawCrossing(n); Launch.Grew("crossing", had); }
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
                 SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, Northfield, DragStrip,

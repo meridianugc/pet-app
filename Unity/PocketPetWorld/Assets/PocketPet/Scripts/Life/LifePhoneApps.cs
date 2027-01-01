@@ -419,7 +419,7 @@ namespace PocketPet
             foreach (var m in here)
             {
                 var mm = m; var c = CornerOf(m); int n = c == null ? 0 : CornerWorkers(c); var v = (Flat2(m.At) - mid) * scale; float px = mw / 2 + v.x, py = h / 2 - v.y;
-                var ring = Ui.Panel("Spot", map, n > 0 ? Hud.Mint : Hud.Glass, true); ring.type = Image.Type.Simple; At(ring.rectTransform, px - 42, py - 42, 84, 84); Ui.Shadow(ring, 0.4f, 4); ring.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); OpenFrom(() => OpenRunners(), () => CornerDial(mm)); });
+                var ring = Ui.Panel("Spot", map, n > 0 ? Hud.Mint : Hud.Glass, true); ring.type = Image.Type.Simple; At(ring.rectTransform, px - 42, py - 42, 84, 84); Ui.Shadow(ring, 0.4f, 4); ring.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); CornerDial(mm, true); });
                 Pic(ring.transform, n > 0 ? "man-running" : "triangular-flag", 16, 12, 52); if (n > 0) Badge(ring.transform, n, -8, -8);
                 // The name goes under the spot, over it, or beside it: wherever nothing else is.
                 var where = new Rect(px - 105, py + 46, 210, 34); foreach (var at in new[] { (-105f, 46f), (-105f, -82f), (48f, -17f), (-258f, -17f) }) { var r = new Rect(px + at.Item1, py + at.Item2, 210, 34); if (r.xMin < 4 || r.xMax > mw - 4 || r.yMin < 4 || r.yMax > h - 4 || named.Exists(o => o.Overlaps(r))) continue; where = r; break; }
@@ -429,7 +429,7 @@ namespace PocketPet
             float gx = mw + 16, gw = PhoneW - gx; const float ch = 132; var list = Drag(body, gx, top, gw, h, new Vector2(gw, Mathf.Max(h, here.Count * (ch + gap) - gap)), "runners");
             for (int i = 0; i < here.Count; i++)
             {
-                var m = here[i]; var c = CornerOf(m); int n = c == null ? 0 : CornerWorkers(c); var b = Box(list, 0, i * (ch + gap), gw, ch, n > 0 ? new Color(0.24f, 0.86f, 0.59f, 0.2f) : Panel1, () => OpenFrom(() => OpenRunners(), () => CornerDial(m)));
+                var m = here[i]; var c = CornerOf(m); int n = c == null ? 0 : CornerWorkers(c); var b = Box(list, 0, i * (ch + gap), gw, ch, n > 0 ? new Color(0.24f, 0.86f, 0.59f, 0.2f) : Panel1, () => CornerDial(m, true));
                 Pic(b.transform, n > 0 ? "man-running" : "triangular-flag", 20, 28, 76); Words(b.transform, SpotName(m), 114, 14, gw - 270, 42, 25, Color.white); Words(b.transform, n > 0 ? n + (n == 1 ? " runner" : " runners") : "Nobody here yet", 114, 54, gw - 270, 32, 20, n > 0 ? Hud.Mint : Hud.Muted);
                 Words(b.transform, n > 0 ? c.today + " bags today" : "Tap to send one", 114, 84, gw - 270, 32, 19, Hud.Muted); if (n > 0) Words(b.transform, "+$" + c.todayPay.ToString("N0"), gw - 160, 0, 144, ch, 26, Hud.Gold, TextAnchor.MiddleRight);
             }
