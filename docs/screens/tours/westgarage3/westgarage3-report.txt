@@ -1,0 +1,101 @@
+PASS  west14 Dixie Canyon House has its garage: 1 doors, 6.2 m wide, longest step 6.0 ms (step 1 of 16)
+14-a-shut: draws 1064, triangles 1106868
+PASS  west14 shut with nobody near: open 0.0
+PASS  west14 goes up as you walk up: open 1.0
+PASS  west14 nothing in the way for a car
+14-b-open: draws 709, triangles 867382
+PASS  west14 walked in: 4.7, -3.0
+PASS  west14 comes down after you: open 0.0
+PASS  west14 drove in: 0 bumps, at 4.7, -3.0
+PASS  west14 out of the car: 6.0, -3.2
+PASS  west14 shuts on the parked car: open 0.0
+14-g-car-in-it: draws 883, triangles 1134818
+PASS  west14 backed out: 0 bumps, at 4.7, 7.0
+PASS  west14 works once it's yours: open 1.0
+PASS  west14 stays shut while guests have it: open 0.0
+PASS  west15 Kester Ranch House has its garage: 1 doors, 6.1 m wide, longest step 1.8 ms (step 9 of 17)
+15-a-shut: draws 1272, triangles 877642
+PASS  west15 shut with nobody near: open 0.0
+PASS  west15 goes up as you walk up: open 1.0
+PASS  west15 nothing in the way for a car
+15-b-open: draws 1276, triangles 1116918
+PASS  west15 walked in: 4.7, -3.0
+PASS  west15 comes down after you: open 0.0
+PASS  west15 drove in: 0 bumps, at 4.7, -3.0
+PASS  west15 out of the car: 6.0, -3.2
+PASS  west15 shuts on the parked car: open 0.0
+15-g-car-in-it: draws 1404, triangles 1228810
+PASS  west15 backed out: 0 bumps, at 4.7, 7.2
+PASS  west15 works once it's yours: open 1.0
+PASS  west15 stays shut while guests have it: open 0.0
+PASS  west16 Riverside Cottage has its garage: 1 doors, 5.1 m wide, longest step 6.6 ms (step 9 of 16)
+16-a-shut: draws 918, triangles 1017200
+PASS  west16 shut with nobody near: open 0.0
+PASS  west16 goes up as you walk up: open 1.0
+PASS  west16 nothing in the way for a car
+16-b-open: draws 885, triangles 1015435
+PASS  west16 walked in: -3.9, -3.0
+PASS  west16 comes down after you: open 0.0
+PASS  west16 drove in: 0 bumps, at -3.9, -3.0
+PASS  west16 out of the car: -2.7, -3.3
+PASS  west16 shuts on the parked car: open 0.0
+16-g-car-in-it: draws 1466, triangles 1548806
+PASS  west16 backed out: 0 bumps, at -3.9, 7.1
+PASS  west16 works once it's yours: open 1.0
+PASS  west16 stays shut while guests have it: open 0.0
+PASS  west17 Casa Verdugo has its garage: 2 doors, 6.5 m wide, longest step 2.2 ms (step 9 of 16)
+17-a-shut: draws 1231, triangles 1232755
+PASS  west17 shut with nobody near: open 0.0
+PASS  west17 shut with nobody near: open 0.0
+PASS  west17 door 1 goes up as you walk up: open 1.0
+PASS  west17 door 1 nothing in the way for a car
+17-b-open: draws 1287, triangles 1362105
+PASS  west17 door 1 walked in: 6.3, -3.0
+PASS  west17 door 1 comes down after you: open 0.0
+PASS  west17 door 1 drove in: 0 bumps, at 6.3, -3.1
+PASS  west17 door 1 out of the car: 7.5, -3.1
+PASS  west17 door 1 shuts on the parked car: open 0.0
+17-g-car-in-it: draws 1156, triangles 1572017
+PASS  west17 door 1 backed out: 0 bumps, at 6.3, 7.1
+PASS  west17 door 2 goes up as you walk up: open 1.0
+PASS  west17 door 2 nothing in the way for a car
+PASS  west17 door 2 walked in: 3.2, -3.0
+PASS  west17 door 2 comes down after you: open 0.0
+PASS  west17 door 2 drove in: 0 bumps, at 3.2, -3.1
+PASS  west17 door 2 out of the car: 4.4, -3.1
+PASS  west17 door 2 shuts on the parked car: open 0.0
+PASS  west17 door 2 backed out: 0 bumps, at 3.2, 7.2
+PASS  west17 works once it's yours: open 1.0
+PASS  west17 stays shut while guests have it: open 0.0
+PASS  west18 Big Tujunga Ranch has its garage: 1 doors, 5.9 m wide, longest step 4.5 ms (step 9 of 18)
+18-a-shut: draws 1223, triangles 975886
+PASS  west18 shut with nobody near: open 0.0
+PASS  west18 goes up as you walk up: open 1.0
+PASS  west18 nothing in the way for a car
+18-b-open: draws 930, triangles 837743
+PASS  west18 walked in: 4.4, -3.0
+PASS  west18 comes down after you: open 0.0
+PASS  west18 drove in: 0 bumps, at 4.4, -3.0
+PASS  west18 out of the car: 5.7, -3.3
+PASS  west18 shuts on the parked car: open 0.0
+18-g-car-in-it: draws 1171, triangles 1041200
+PASS  west18 backed out: 0 bumps, at 4.4, 7.1
+PASS  west18 works once it's yours: open 1.0
+PASS  west18 stays shut while guests have it: open 0.0
+PASS  west19 San Gabriel Terrace has its garage: 1 doors, 5.8 m wide, longest step 2.8 ms (step 9 of 16)
+19-a-shut: draws 1709, triangles 1379209
+PASS  west19 shut with nobody near: open 0.0
+PASS  west19 goes up as you walk up: open 1.0
+PASS  west19 nothing in the way for a car
+19-b-open: draws 1758, triangles 1465115
+PASS  west19 walked in: 4.2, -3.0
+PASS  west19 comes down after you: open 0.0
+FAIL  west19 drove in: 1 bumps 4.2,-3.5, at 4.2, -3.5
+PASS  west19 out of the car: 5.4, -3.6
+PASS  west19 shuts on the parked car: open 0.0
+19-g-car-in-it: draws 1687, triangles 1602476
+PASS  west19 backed out: 0 bumps, at 4.2, 7.2
+PASS  west19 works once it's yours: open 1.0
+PASS  west19 stays shut while guests have it: open 0.0
+2257 MB held to begin with, 2459 at the end
+no errors

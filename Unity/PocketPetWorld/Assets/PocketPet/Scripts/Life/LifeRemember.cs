@@ -9,7 +9,7 @@ namespace PocketPet
         /// Deeds: hit, beat, shoved, bumped, robbed, picked, threatened, broke-in, helped. Weight 0..1, how much it matters.
         void Remember(Avatar who, string deed, float weight)
         {
-            if (deed != "helped" && deed != "bumped") CopSaw(who, deed);
+            if (deed != "helped" && deed != "bumped") CopSaw(who, deed); MindDid(who, deed, weight);
             switch (deed)
             {
                 case "hit": case "beat": Locals.Did(who, Deed.Hit, weight); break;

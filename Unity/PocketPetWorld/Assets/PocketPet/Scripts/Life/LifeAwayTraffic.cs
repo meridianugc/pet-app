@@ -53,10 +53,10 @@ namespace PocketPet
             {
                 awayNext = 0.5f; int i = awayDrivers.Count; var d = new AwayDriver();
                 if (!PutOnRoad(d, me)) return;
-                string kit = i % 4 == 1 ? "taxi" : new[] { "bl-wagon", "bl-hatch", "bl-suv", "van", "bl-sprint", "bl-wagon", "delivery" }[i % 7];
+                string kit = Abroad.Here == Abroad.Coast && i % 9 == 4 ? "police" : i % 4 == 1 ? "taxi" : new[] { "bl-wagon", "bl-hatch", "bl-suv", "van", "bl-sprint", "bl-wagon", "delivery" }[i % 7];
                 if (EuroCity.Of(land.Id) is { CarFree: true }) d.Car = Car.Spawn(transform, ElectricTaxi(i), d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y);
                 else if (AwaySide < 0 && Nations.Id(land.Id) != "japan" && (i % 4 == 1 || i % 6 == 2)) d.Car = i % 6 == 2 ? Car.Spawn(transform, LondonBus(i / 6), d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y) : Car.Spawn(transform, LondonCab(), d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y);
-                else d.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : Traffic.TrafficPaints[(i * 3 + 1) % Traffic.TrafficPaints.Length] }, d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y, kit, kit == "delivery" ? 2.3f : 2.1f);
+                else d.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : kit == "police" ? "#1E2A50" : Traffic.TrafficPaints[(i * 3 + 1) % Traffic.TrafficPaints.Length] }, d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y, kit, kit == "delivery" ? 2.3f : 2.1f);
                 d.Car.Ai = d.Car.Shovable = true; awayDrivers.Add(d);
             }
         }
