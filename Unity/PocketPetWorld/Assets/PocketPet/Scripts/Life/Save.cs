@@ -359,6 +359,8 @@ namespace PocketPet
         public List<int> shareValues = new List<int>();
         public List<CityCorner> corners = new List<CityCorner>();   // LifeCorners.cs
         public long lastSeen;                                         // real time of the last save (LifeAway.cs)
+        // Where you were when you went to another app, and since when (LifeReturn.cs).
+        public long leftAt; public string leftLand = ""; public bool leftCar, leftParked; public int leftModel; public float leftX, leftY, leftZ, leftYaw, leftFeet, leftCarX, leftCarY, leftCarZ, leftCarYaw;
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
