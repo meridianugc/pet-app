@@ -1,5 +1,5 @@
-agents
 boss
+agents
 memory
 comeback
 awaymem
