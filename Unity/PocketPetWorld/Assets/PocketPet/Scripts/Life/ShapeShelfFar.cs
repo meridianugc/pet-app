@@ -48,11 +48,11 @@ namespace PocketPet
         const int PieceBytes = 1500000;         // about what goes to the graphics chip in one go
         /// How far off a square is at least, for each lighter make of it: what's under four tenths of a dot from there is left out of its
         /// piece, and it's put together again, finer, before you get any nearer.
-        static readonly float[] From = { 180, 500, 850, 1400, 2300 }; const float Ahead = 160, Lens = 0.554f;
-        public static readonly long[] FarTiers = new long[5];
+        static readonly float[] From = { 180, 500, 700, 1000, 1500, 2300 }; const float Ahead = 160, Lens = 0.554f;
+        public static readonly long[] FarTiers = new long[6];
         /// What's smaller than this many dots from there isn't in a square's piece: the picture is drawn at three quarters of the screen's
-        /// dots at most, so past 850 m seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
-        static float Unseen(int tier) => tier < 2 ? 0.5f : 0.7f; const float Specks = 8;
+        /// dots at most, so past a kilometer seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
+        static float Unseen(int tier) => tier < 2 ? 0.5f : tier < 3 ? 0.6f : 0.7f; const float Specks = 8;
         /// Tests: how many parts were left out for that.
         public static int FarSpecks;
         static bool roomy;
@@ -281,7 +281,7 @@ namespace PocketPet
                         int level = Level(st.S, M, from0 * see / 0.4f); bool kit = slimmer && (st.S.Name == Kit.KitMesh || st.S.Name == "fitting mesh");
                         for (int q = 0; q < st.S.Parts.Length; q++)
                         {
-                            var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue; Ink_ ink = null; if (slimmer && tier >= InkFrom && normal >= 0 && (inks.TryGetValue(looks[q], out ink) && (ink == null || ink.At == null && spot < 0))) ink = null;
+                            var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue; Ink_ ink = null; if (slimmer && tier >= InkFrom && normal >= 0 && (inks.TryGetValue(looks[q], out ink) && (ink == null || ink.Road && tier == 0 || ink.At == null && spot < 0))) ink = null;
                             var key = ink != null ? (ink.Look, "ink") : (looks[q], makeup); if (!heaps.TryGetValue(key, out var h)) heaps[key] = h = ink != null ? new Heap { Look = ink.Look, Makeup = "ink", Points = InkPoints, Stride = 16, Place = 0, V = roomV.Take(16 * 256), I = roomI.Take(1024) } : new Heap { Look = looks[q], Makeup = makeup, Points = slim.ToArray(), Stride = stride, Place = place, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
                             round++;
                             int start = part.indexStart, end = start + part.indexCount; if (level > 0) { var light = st.S.Lods.Of[q][level]; start += (int)light.indexStart; end = start + (int)light.indexCount; }
