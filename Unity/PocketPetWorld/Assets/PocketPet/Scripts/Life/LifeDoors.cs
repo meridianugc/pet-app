@@ -44,7 +44,7 @@ namespace PocketPet
             if (t == null || t.Menu != null) return false;
             var a = t.Acts.Find(x => IsPrimary(x) && x.Name != "Take a tour" && DoorBlock(t, x) == null);
             if (a == null) return false;
-            You.Enqueue(t, a);
+            You.Use(t, a);
             if (Speed == 0) SetSpeed(1);
             Sfx("ui_pluck_001", 0.35f);
             return true;
@@ -67,7 +67,7 @@ namespace PocketPet
                 // A tap area much bigger than a doorway, or off to one side, doesn't say where the opening is.
                 if (half < 3.3f && Mathf.Abs(mid) < 2.5f) { lo = Mathf.Min(lo, mid - half - shoulder); hi = Mathf.Max(hi, mid + half + shoulder); }
             }
-            return (Mathf.Max(lo - side, side - hi, 0), Vector3.Dot(to, ahead));
+            return (PocketPet.Num.Max(lo - side, side - hi, 0), Vector3.Dot(to, ahead));
         }
 
         void DoorsTick()

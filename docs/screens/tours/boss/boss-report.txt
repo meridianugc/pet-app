@@ -51,4 +51,37 @@ ok    tap "Crew"
 ok    back on Crew
 ok    tap "Hire Lex"
 ok    Lex is hired in one tap
+ok    the third spot asks for a block
+ok    tap "Add a dealer"
+ok    the spot asks who
+ok    the arrow on the wheel
+ok    changing your mind goes back to Crew
+ok    tap "Add a dealer"
+ok    press "Dre" on the wheel
+ok    Dre is a dealer, for $15,000
+ok    tap "Let's go"
+ok    back on Crew
+ok    tap "Hire a runner"
+ok    the reason shows over the page
+ok    tap "Claim a block"
+ok    a third block: the page closes and the line is on
+ok    tap "Runners"
+ok    tap "Palm Shores"
+ok    tap "Boardwalk"
+ok    the wheel for Boardwalk
+ok    press "Claim it" on the wheel
+ok    one more runner there
+ok    press "Back to runners" on the wheel
+ok    one tap and it's the Runners page, still on Palm Shores
+ok    tap "Boardwalk"
+ok    the arrow on the wheel
+ok    the arrow goes there too
+ok    tap "Crew"
+ok    and Crew is one tap from it
+ok    tap "Kingpin"
+ok    press "Runners" on the wheel
+ok    Runners from the Kingpin map
+ok    tap "Kingpin"
+ok    the arrow on the wheel
+ok    and back to Kingpin
 done

@@ -43,7 +43,7 @@ namespace PocketPet
                 var toDoor = Quaternion.Euler(0, face, 0) * Vector3.forward;
                 bool again = OnlyShots.StartsWith("photosagain");
                 if (again && Array.IndexOf(Retake, key) < 0) yield break;
-                foreach (var (tag, back, up, aim, turn, fov) in again ? new[] { ("close", 7.5f, 1.9f, 2.9f, 0f, 78f), ("left", 8.5f, 2.2f, 2.8f, 38f, 74f), ("right", 8.5f, 2.2f, 2.8f, -38f, 74f), ("wide", 20f, 3.2f, 3.6f, -12f, 62f) }
+                foreach (var (tag, back, up, aim, turn, fov) in again ? new[] { ("close", 7.5f, 1.9f, 2.9f, 0f, 78f), ("left", 8.5f, 2.2f, 2.8f, 38f, 74f), ("right", 8.5f, 2.2f, 2.8f, -38f, 74f), ("wide", 20f, 3.2f, 3.6f, -12f, 62f), ("across", 28f, 5f, 5.5f, 32f, 60f), ("across2", 28f, 5f, 5.5f, -40f, 60f) }
                     : new[] { ("near", 13f, 2.6f, 3.4f, 22f, 62f), ("far", 30f, 9f, 6f, -28f, 58f) })
                 {
                     Save.minute = 15.5f * 60;

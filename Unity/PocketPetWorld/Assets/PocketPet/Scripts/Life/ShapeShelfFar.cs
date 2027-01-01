@@ -35,7 +35,7 @@ namespace PocketPet
         {
             public Vector3 Low = Vector3.one * 1e9f, High = -Vector3.one * 1e9f; public readonly List<Stand> Of = new List<Stand>(); public readonly List<(Stand st, Placed p, Material[] looks)> Parts = new List<(Stand, Placed, Material[])>();
             public readonly List<MeshRenderer> Pieces = new List<MeshRenderer>(); public readonly List<MeshRenderer> Next = new List<MeshRenderer>(); public volatile int Pending = -1; public bool Busy, Built, Shown, Wanted, Gone; public volatile bool Broken; public int Check, Tier, Work; public long Bytes, NextBytes;
-            public float Away(Vector3 p) { float x = Mathf.Max(Low.x - p.x, p.x - High.x, 0), y = Mathf.Max(Low.y - p.y, p.y - High.y, 0), z = Mathf.Max(Low.z - p.z, p.z - High.z, 0); return Mathf.Sqrt(x * x + y * y + z * z); }
+            public float Away(Vector3 p) { float x = PocketPet.Num.Max(Low.x - p.x, p.x - High.x, 0), y = PocketPet.Num.Max(Low.y - p.y, p.y - High.y, 0), z = PocketPet.Num.Max(Low.z - p.z, p.z - High.z, 0); return Mathf.Sqrt(x * x + y * y + z * z); }
         }
 
         /// Points of one material, and everything of one makeup in a square: one shape with a part for each material. A phone hands

@@ -175,7 +175,9 @@ namespace PocketPet
             IEnumerator Step(string what, Func<Thing> door, Func<bool> there)
             {
                 yield return Before(door(), 0.8f); yield return Push(3.5f, true);
-                bool ok = jumped && there(); if (ok) { yield return Push(1.2f, false); ok = !jumped && there(); }
+                // An elevator takes its time: let the whole ride play, or it ends in the middle of the next check.
+                bool ride = garageRide; if (ride) { LetGo(); for (float t = 0; t < 60 && garageRide; t += Time.deltaTime) yield return null; yield return null; }
+                bool ok = ride ? !garageRide && there() : jumped && there(); if (ok && !ride) { yield return Push(1.2f, false); ok = !jumped && there(); }
                 LetGo(); Check(what + ", at " + You.transform.position.ToString("0.0"), ok); Hud.CloseModal(); yield return null;
             }
             Save.cleared = true;       // past security, where the bridge is
@@ -216,10 +218,10 @@ namespace PocketPet
                 Check("walking in to your own job starts work", AtWork); Hud.CloseModal(); LeaveOffice(); Save.career = "";
             }
 
-            // ----- Vault doors stay shut until you open them yourself.
+            // ----- Vault doors stay shut until you open them yourself. Stairs down to a garage aren't a door.
             foreach (var t in FindObjectsOfType<Thing>())
                 foreach (var a in t.Acts)
-                    if (IsDoorAct(a) && (a.Name.ToLower().Contains("vault") || a.Name.ToLower().Contains("tunnel") || a.Name.ToLower().Contains("safe"))) Check("vault door " + t.Title + " must not be walk-in: " + a.Name, false);
+                    if (IsDoorAct(a) && !t.Title.StartsWith("Stairs") && (a.Name.ToLower().Contains("vault") || a.Name.ToLower().Contains("tunnel") || a.Name.ToLower().Contains("safe"))) Check("vault door " + t.Title + " must not be walk-in: " + a.Name, false);
             Save.garage = Mathf.Max(Save.garage, 2);
             if (garageDoorThing != null)
             {

@@ -146,10 +146,46 @@ namespace PocketPet
                 }
             }
 
+            /// Leaves the ground open where a ramp goes down to a garage.
+            IEnumerator OpenCuts()
+            {
+                while (blended && tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255));
+                Rect all = default; { float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; foreach (var p in v) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; } if (x1 > x0) all = Rect.MinMaxRect(x0, z0, x1, z1); }
+                foreach (var (hole, y) in Kit.Cuts)
+                {
+                    if (!hole.Overlaps(all)) continue;
+                    foreach (var t in parts.Values)
+                    {
+                        int count = t.Count, kept = 0; var add = new List<int>();
+                        for (int i = 0; i < count; i += 3)
+                        {
+                            Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                            if (a.x > hole.xMax && b.x > hole.xMax && c.x > hole.xMax || a.x < hole.xMin && b.x < hole.xMin && c.x < hole.xMin || a.z > hole.yMax && b.z > hole.yMax && c.z > hole.yMax || a.z < hole.yMin && b.z < hole.yMin && c.z < hole.yMin || Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > y + 1.5f) { t[kept++] = t[i]; t[kept++] = t[i + 1]; t[kept++] = t[i + 2]; continue; }
+                            // What lies past each side of the hole stays; what's left after four sides is the hole.
+                            var rest = new List<int> { t[i], t[i + 1], t[i + 2] };
+                            for (int side = 0; side < 4 && rest.Count > 2; side++)
+                            {
+                                float Past(Vector3 w) => side == 0 ? hole.xMin - w.x : side == 1 ? w.x - hole.xMax : side == 2 ? hole.yMin - w.z : w.z - hole.yMax;
+                                var beyond = new List<int>(); var within = new List<int>();
+                                for (int j = 0; j < rest.Count; j++)
+                                {
+                                    int f = rest[j], g = rest[(j + 1) % rest.Count]; float p = Past(v[f]), q = Past(v[g]); if (p >= 0) beyond.Add(f); if (p <= 0) within.Add(f);
+                                    if (p > 0 && q < 0 || p < 0 && q > 0) { float s = p / (p - q); beyond.Add(v.Count); within.Add(v.Count); v.Add(Vector3.Lerp(v[f], v[g], s)); Between(f, g, s); }
+                                }
+                                for (int j = 1; j + 1 < beyond.Count; j++) { add.Add(beyond[0]); add.Add(beyond[j]); add.Add(beyond[j + 1]); } rest = within;
+                            }
+                        }
+                        t.RemoveRange(kept, count - kept); t.AddRange(add); if (Pace.Long) yield return null;
+                    }
+                }
+                void Between(int f, int g, float s) { n.Add(Vector3.Lerp(n[f], n[g], s).normalized); u.Add(Vector2.Lerp(u[f], u[g], s)); if (blended) tint.Add(Color32.Lerp(tint[f], tint[g], s)); }
+            }
+
             public GameObject Built;
             public GameObject Build(Transform parent, string name, bool shade = false) { var all = BuildSteps(parent, name, shade); while (all.MoveNext()) { } return Built; }
             public IEnumerator BuildSteps(Transform parent, string name, bool shade = false)
             {
+                if (Kit.Cuts != null) { var open = OpenCuts(); while (open.MoveNext()) yield return null; }
                 var mesh = new Mesh { name = Kit.KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                 mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); if (Pace.Long) yield return null; if (blended) { while (tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255)); mesh.SetColors(tint); } mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
                 foreach (var kv in parts) { mesh.SetTriangles(kv.Value, s++); mats.Add(kv.Key); if (Pace.Long) yield return null; }

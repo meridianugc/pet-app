@@ -165,7 +165,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item
                 {
                     Label = HairNames[k], Swatch = Shapes.Hex(Avatar.HairColors[k]), Current = now, Enabled = !now && CanBuy(Save, 60), Sub = now ? "That's your color now" : CanBuy(Save, 60) ? "$60 · about an hour" : ShortBy(Save, 60),
-                    Pick = () => You.Enqueue(chair, new Act { Name = "Color your hair", Minutes = 50, Cost = 60, Pose = Pose.Sit, Main = Need.Fun, Gain = 50, Line = HairNames[k] + ". Let's do it.", OnDone = l => { l.Save.hair = k; l.You.Restyle(l.Save); Burst(l.You.Head, Shapes.Hex(Avatar.HairColors[k])); l.Toast(HairNames[k] + " suits you."); if (!l.Shooting) l.Save.Write(); } }),
+                    Pick = () => You.Use(chair, new Act { Name = "Color your hair", Minutes = 50, Cost = 60, Pose = Pose.Sit, Main = Need.Fun, Gain = 50, Line = HairNames[k] + ". Let's do it.", OnDone = l => { l.Save.hair = k; l.You.Restyle(l.Save); Burst(l.You.Head, Shapes.Hex(Avatar.HairColors[k])); l.Toast(HairNames[k] + " suits you."); if (!l.Shooting) l.Save.Write(); } }),
                 });
             }
             Hud.OpenDial("Hair color", items, new RadialDial.Options { Confirm = true });
@@ -204,7 +204,7 @@ namespace PocketPet
             for (int i = 0; i < InkNames.Length; i++)
             {
                 int k = i; bool now = Save.ink[place] == k + 1, can = CanBuy(Save, 120);
-                items.Add(new RadialDial.Item { Label = InkNames[k], Art = InkArt(k), Tag = "$120", Current = now, Enabled = !now && can, Sub = now ? "You have this one there" : can ? InkPlaces[place] + " · black ink" : ShortBy(Save, 120), Pick = () => You.Enqueue(chair, new Act { Name = "Get inked", Minutes = 60, Cost = 120, Pose = Pose.Sit, Main = Need.Fun, Gain = 60, Also = new[] { (Need.Energy, -8f) }, Line = "Okay. I'm ready.", OnDone = l => l.SetInk(place, k + 1) }) });
+                items.Add(new RadialDial.Item { Label = InkNames[k], Art = InkArt(k), Tag = "$120", Current = now, Enabled = !now && can, Sub = now ? "You have this one there" : can ? InkPlaces[place] + " · black ink" : ShortBy(Save, 120), Pick = () => You.Use(chair, new Act { Name = "Get inked", Minutes = 60, Cost = 120, Pose = Pose.Sit, Main = Need.Fun, Gain = 60, Also = new[] { (Need.Energy, -8f) }, Line = "Okay. I'm ready.", OnDone = l => l.SetInk(place, k + 1) }) });
             }
             Hud.OpenDial(InkPlaces[place], items, new RadialDial.Options { Confirm = true });
         }
@@ -215,7 +215,7 @@ namespace PocketPet
             for (int p = 0; p < 3; p++)
             {
                 int place = p, now = Save.ink[p]; if (now == 0) continue; bool can = CanBuy(Save, 90);
-                items.Add(new RadialDial.Item { Label = InkNames[now - 1], Art = InkArt(now - 1), Tag = "$90", Enabled = can, Sub = can ? "Take it off your " + InkPlaces[p].ToLowerInvariant() : ShortBy(Save, 90), Pick = () => You.Enqueue(chair, new Act { Name = "Laser removal", Minutes = 40, Cost = 90, Pose = Pose.Sit, Line = "It was a phase.", OnDone = l => l.SetInk(place, 0) }) });
+                items.Add(new RadialDial.Item { Label = InkNames[now - 1], Art = InkArt(now - 1), Tag = "$90", Enabled = can, Sub = can ? "Take it off your " + InkPlaces[p].ToLowerInvariant() : ShortBy(Save, 90), Pick = () => You.Use(chair, new Act { Name = "Laser removal", Minutes = 40, Cost = 90, Pose = Pose.Sit, Line = "It was a phase.", OnDone = l => l.SetInk(place, 0) }) });
             }
             Hud.OpenDial("Which one goes?", items, new RadialDial.Options { Confirm = true });
         }

@@ -1,0 +1,138 @@
+45 garages, longest step 20.0 ms (Garage 181 step 44), memory 2241 before and 2253 MB after putting up and taking down every one
+181 Adelaide Overlook garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west1: draws 1994, triangles 1289267, 2360 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 181 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west1 ride Garage to Home took 8.7 s
+ok    up in Adelaide Overlook
+ok    west1 ride Home to Garage took 11.3 s
+ok    back at the cars
+ok    west1 ride Garage to Vault took 5.7 s
+ok    in the vault
+ok    west1 ride Vault to Garage took 5.2 s
+ok    up from the vault
+ok    walked out to the street
+182 Casa Albright garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west2: draws 1894, triangles 1305018, 2287 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 182 bay 2, feet 31.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west2 ride Garage to Home took 8.9 s
+ok    up in Casa Albright
+ok    west2 ride Home to Garage took 11.0 s
+ok    back at the cars
+ok    west2 ride Garage to Vault took 5.9 s
+ok    in the vault
+ok    west2 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+183 Carbon Beach House garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west3: draws 1353, triangles 1108347, 2242 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 183 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    west3 ride Garage to Home took 8.4 s
+ok    up in Carbon Beach House
+ok    west3 ride Home to Garage took 11.1 s
+ok    back at the cars
+ok    west3 ride Garage to Vault took 5.9 s
+ok    in the vault
+ok    west3 ride Vault to Garage took 5.2 s
+ok    up from the vault
+ok    walked out to the street
+184 Crescent Drive Estate garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west4: draws 2340, triangles 1928436, 2342 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 184 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west4 ride Garage to Home took 8.7 s
+ok    up in Crescent Drive Estate
+ok    west4 ride Home to Garage took 10.8 s
+ok    back at the cars
+ok    west4 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west4 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+185 Stone Canyon House garage, ground over the hall 0.0 to 0.1
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west5: draws 1336, triangles 1001305, 2436 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 185 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west5 ride Garage to Home took 9.0 s
+ok    up in Stone Canyon House
+ok    west5 ride Home to Garage took 11.2 s
+ok    back at the cars
+ok    west5 ride Garage to Vault took 5.7 s
+ok    in the vault
+ok    west5 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+186 Griffith Cottage garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west6: draws 3760, triangles 2559626, 2500 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 186 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west6 ride Garage to Home took 8.3 s
+ok    up in Griffith Cottage
+ok    west6 ride Home to Garage took 11.0 s
+ok    back at the cars
+ok    west6 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    west6 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+187 Joshua Ridge House garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west7: draws 2349, triangles 1306040, 2460 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 187 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west7 ride Garage to Home took 9.0 s
+ok    up in Joshua Ridge House
+ok    west7 ride Home to Garage took 10.7 s
+ok    back at the cars
+ok    west7 ride Garage to Vault took 5.9 s
+ok    in the vault
+ok    west7 ride Vault to Garage took 5.2 s
+ok    up from the vault
+ok    walked out to the street
+188 Poppy Lane House garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+1560-west8: draws 2377, triangles 1788187, 2533 MB held
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 188 bay 2, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    west8 ride Garage to Home took 8.6 s
+ok    up in Poppy Lane House
+ok    west8 ride Home to Garage took 11.2 s
+ok    back at the cars
+ok    west8 ride Garage to Vault took 5.9 s
+ok    in the vault
+ok    west8 ride Vault to Garage took 4.9 s
+ok    up from the vault
+ok    walked out to the street
+ALL OK

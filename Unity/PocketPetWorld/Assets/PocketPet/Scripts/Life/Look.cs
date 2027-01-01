@@ -199,19 +199,22 @@ namespace PocketPet
                 foreach (var b in Basement.All) { var cut = b.Cut; cut.position -= off; if (cut.Overlaps(area)) left = Basement.Without(left, cut); }
                 if (left.Count != 1 || left[0] != area) { var all = new GameObject(name); all.transform.SetParent(parent, false); foreach (var r in left) if (r.width > 0.005f && r.height > 0.005f) Sheet(all.transform, r, y, m, name); return all; }
             }
-            return Sheet(parent, area, y, m, name);
+            long had = Launch.Held; var sheet = Sheet(parent, area, y, m, name); Launch.Grew("sheet", had); return sheet;
         }
+
+        static readonly Vector3[] sheetAt = new Vector3[4], sheetUp = { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+        static readonly Vector2[] sheetUv = new Vector2[4]; static readonly int[] sheetCorners = { 0, 1, 2, 0, 2, 3 };
 
         static GameObject Sheet(Transform parent, Rect area, float y, Material m, string name)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var mesh = new Mesh();
-            var v = new[] { new Vector3(area.xMin, y, area.yMin), new Vector3(area.xMin, y, area.yMax), new Vector3(area.xMax, y, area.yMax), new Vector3(area.xMax, y, area.yMin) };
-            mesh.vertices = v;
-            mesh.uv = new[] { new Vector2(area.xMin, area.yMin) / 2, new Vector2(area.xMin, area.yMax) / 2, new Vector2(area.xMax, area.yMax) / 2, new Vector2(area.xMax, area.yMin) / 2 };
-            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
-            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            sheetAt[0] = new Vector3(area.xMin, y, area.yMin); sheetAt[1] = new Vector3(area.xMin, y, area.yMax); sheetAt[2] = new Vector3(area.xMax, y, area.yMax); sheetAt[3] = new Vector3(area.xMax, y, area.yMin);
+            mesh.vertices = sheetAt; for (int i = 0; i < 4; i++) sheetUv[i] = new Vector2(sheetAt[i].x, sheetAt[i].z) / 2;
+            mesh.uv = sheetUv;
+            mesh.triangles = sheetCorners;
+            mesh.normals = sheetUp;
             mesh.RecalculateBounds();
             mesh.RecalculateTangents(); MeshPack.Early(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

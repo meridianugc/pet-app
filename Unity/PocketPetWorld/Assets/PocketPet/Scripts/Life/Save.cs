@@ -81,7 +81,8 @@ namespace PocketPet
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
-        public int[] westHomes = new int[1];        // 1 yours: the cliff house on Point Dume, won in the story
+        public int[] westHomes = new int[20];       // 0 the cliff house on Point Dume, won in the story, then WestEstate.Homes: 0 for sale, 1 yours, 2 rented to vacationers
+        public int westPaidDay = -1, westTotal;
         public int swedenPaidDay = -1, swedenTotal, northDay = -1, auroraDay = -1, auroraPhotos;
         public bool created;
         public string name = "Alex";
@@ -358,6 +359,8 @@ namespace PocketPet
         public List<int> shareValues = new List<int>();
         public List<CityCorner> corners = new List<CityCorner>();   // LifeCorners.cs
         public long lastSeen;                                         // real time of the last save (LifeAway.cs)
+        // Where you were when you went to another app, and since when (LifeReturn.cs).
+        public long leftAt; public string leftLand = ""; public bool leftCar, leftParked; public int leftModel; public float leftX, leftY, leftZ, leftYaw, leftFeet, leftCarX, leftCarY, leftCarZ, leftCarYaw;
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -446,7 +449,7 @@ namespace PocketPet
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
                         if (s.italyHomes == null || s.italyHomes.Length < 6) s.italyHomes = new int[6];
                         if (s.swedenHomes == null || s.swedenHomes.Length < 6) s.swedenHomes = new int[6];
-                        if (s.westHomes == null || s.westHomes.Length < 1) s.westHomes = new int[1];
+                        if (s.westHomes == null || s.westHomes.Length < 20) { var wh = new int[20]; if (s.westHomes != null) Array.Copy(s.westHomes, wh, s.westHomes.Length); s.westHomes = wh; }
                         if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }

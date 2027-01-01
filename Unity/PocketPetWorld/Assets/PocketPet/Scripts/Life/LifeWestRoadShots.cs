@@ -57,10 +57,10 @@ namespace PocketPet
             bool was = MeshDiet.Off; MeshDiet.Off = true; int all = 0, ghosts = 0, wide = 0, closed = 0; var list = new List<string>();
             int done = 0; foreach (var p in Town.WestParcels)
             {
-                if (ParcelRegion(p) != region || p.Name.StartsWith("LA far")) continue; if (++done % 150 == 0) yield return snap($"1796-walls-{done / 150:00}", 1);
+                if (ParcelRegion(p) != region || p.Name.StartsWith("LA far") || wallsOnly != null && !p.Name.StartsWith(wallsOnly)) continue; if (++done % 150 == 0) yield return snap($"1796-walls-{done / 150:00}", 1);
                 if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); if (p.Solids.Count == 0) { Town.ParcelDown(p); continue; }
                 var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.Lo < -20 || p.Name.StartsWith("Ski ") || p.Name == "Boreas Pass" ? Abroad.H(x, z) : p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
-                void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + 0.3f || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
+                void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + (p.Name.StartsWith("Garage court") ? 0.19f : 0.3f) || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
                 void Read(Transform under)
                 {
                 foreach (var r in under.GetComponentsInChildren<Renderer>(true))
@@ -71,7 +71,7 @@ namespace PocketPet
                 }
                 }
                 // Pumps, signs and the small things of shops and stands only go up when you're near: put them all out for the look.
-                Read(p.Root); { var cars = ParkedCars.StandAll(p.Root); Read(cars); Destroy(cars.gameObject); } if (p.Name.StartsWith("Gas ")) for (var e = Town.GasEach(p.Root, Read, _ => { }); e.MoveNext();) { } else if (p.Name.StartsWith("Pier")) for (var e = Town.FrontsNear(p.Box, Read, _ => { }); e.MoveNext();) { }
+                Read(p.Root); { var cars = ParkedCars.StandAll(p.Root); Read(cars); Destroy(cars.gameObject); } if (p.Name.StartsWith("Gas ")) for (var e = Town.GasEach(p.Root, Read, _ => { }); e.MoveNext();) { } else if (p.Name.StartsWith("Pier") || p.Name.StartsWith("Garage court")) for (var e = Town.FrontsNear(p.Box, Read, _ => { }); e.MoveNext();) { }
                 foreach (var local in p.Solids)
                 {
                     if (local.width < 1 && local.height < 1) continue; all++; var r = p.W(local); float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
@@ -79,7 +79,7 @@ namespace PocketPet
                     var at = West.S(r.center.x, r.center.y); for (int side = 0; side < 4; side++) { /* walls that stand just outside the block count too: a block may lie a step behind the fronts it belongs to */ bool alongX = side < 2; float u0 = alongX ? r.yMin : r.xMin, u1 = alongX ? r.yMax : r.xMax, edge = side == 0 ? r.xMin : side == 1 ? r.xMax : side == 2 ? r.yMin : r.yMax, way = side % 2 == 0 ? -1 : 1; int hit = 0, tried = 0; for (float u = u0 + 0.25f; u < u1; u += Cell) { tried++; for (float d = 0; d <= 1.7f; d += Cell) if (seen.Contains(alongX ? Key(Mathf.FloorToInt((edge + way * d) / Cell), Mathf.FloorToInt(u / Cell)) : Key(Mathf.FloorToInt(u / Cell), Mathf.FloorToInt((edge + way * d) / Cell)))) { hit++; break; } } if (tried == 0 || hit < tried * 0.8f) continue; if (side == 0) { x0 = Mathf.Min(x0, r.xMin); x1 = Mathf.Max(x1, r.xMin); } else if (side == 1) { x1 = Mathf.Max(x1, r.xMax); x0 = Mathf.Min(x0, r.xMax); } else if (side == 2) { z0 = Mathf.Min(z0, r.yMin); z1 = Mathf.Max(z1, r.yMin); } else { z1 = Mathf.Max(z1, r.yMax); z0 = Mathf.Min(z0, r.yMax); } }
                     string who = $"{p.Name} at shore {at.x:0},{at.y:0}, {r.height:0.0} by {r.width:0.0} m";
                     if (x1 < x0) { ghosts++; if (list.Count < 40) list.Add("  NOTHING THERE  " + who); continue; }
-                    float over = Mathf.Max(x0 - r.xMin, r.xMax - x1, z0 - r.yMin, r.yMax - z1); bool slice = Mathf.Max(r.width, r.height) > 4 * Mathf.Min(r.width, r.height) && over < Mathf.Min(r.width, r.height) + 0.1f; if (over > 1.3f && !slice && !p.Name.EndsWith("pond")) { wide++; if (list.Count < 40) list.Add($"  STICKS OUT {over:0.0} m  " + who); }
+                    float over = PocketPet.Num.Max(x0 - r.xMin, r.xMax - x1, z0 - r.yMin, r.yMax - z1); bool slice = Mathf.Max(r.width, r.height) > 4 * Mathf.Min(r.width, r.height) && over < Mathf.Min(r.width, r.height) + 0.1f; if (over > 1.3f && !slice && !p.Name.EndsWith("pond")) { wide++; if (list.Count < 40) list.Add($"  STICKS OUT {over:0.0} m  " + who); }
                 }
                 Town.ParcelDown(p); yield return null;
             }

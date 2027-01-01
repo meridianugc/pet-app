@@ -23,7 +23,7 @@ namespace PocketPet
         static void Ease(List<Vector3> p, int reach, int from, int to)
         {
             var y = new float[p.Count]; for (int i = 0; i < y.Length; i++) y[i] = p[i].y;
-            for (int i = from + 1; i < to; i++) { int w = Mathf.Min(reach, i - from, to - i); float sum = 0; for (int j = -w; j <= w; j++) sum += y[i + j]; var q = p[i]; q.y = sum / (2 * w + 1); p[i] = q; }
+            for (int i = from + 1; i < to; i++) { int w = PocketPet.Num.Min(reach, i - from, to - i); float sum = 0; for (int j = -w; j <= w; j++) sum += y[i + j]; var q = p[i]; q.y = sum / (2 * w + 1); p[i] = q; }
         }
 
         static void PlanFreeways()

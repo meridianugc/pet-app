@@ -211,6 +211,7 @@ namespace PocketPet
         void SwedenTick()
         {
             if (Save.swedenHomes != null && Save.minute >= 9 * 60 + 2 && Save.swedenPaidDay != Save.day) SwedenHomesPayout();
+            WestHomesTick();
         }
 
         // ---------- Boats and snowmobiles ----------

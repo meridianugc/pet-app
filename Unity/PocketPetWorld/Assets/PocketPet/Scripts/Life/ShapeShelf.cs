@@ -151,6 +151,12 @@ namespace PocketPet
         {
             if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
             if (!started) Start();
+            // Most are small ones that stay in memory: known from their size alone, before anything is made for them.
+            if (m.lodCount <= 1 && m.bounds.size.magnitude < Reach.Big)
+            {
+                long corners = 0; for (int i = 0; i < m.subMeshCount; i++) corners += m.GetIndexCount(i);
+                if ((long)m.vertexCount * m.GetVertexBufferStride(0) + corners * (m.indexFormat == IndexFormat.UInt32 ? 4 : 2) < Smallest) return;
+            }
             var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new SubMeshDescriptor[m.subMeshCount] };
             for (int i = 0; i < s.Parts.Length; i++) s.Parts[i] = m.GetSubMesh(i);
             NativeArray<byte> all;
@@ -279,7 +285,7 @@ namespace PocketPet
         /// Every frame, after the camera has moved. still: you're in a room far from the map, so the street stays as you left it.
         public static void Tick(Camera cam, bool still)
         {
-            if (shapes.Count == 0 || cam == null) return;
+            if (shapes.Count == 0 || cam == null || Hold) return;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var at = cam.transform.position;
             float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
@@ -314,7 +320,7 @@ namespace PocketPet
             Ask();
             // The view reached farther all at once (a new end of the view, a longer lens): say so in the log.
             if (TooLate - lateWas > 20) Debug.Log("[PocketPet] " + (TooLate - lateWas) + " town shapes late at " + at + ", moved " + moved.ToString("0.0") + " m, view ends at " + cam.farClipPlane + ", lens " + cam.fieldOfView.ToString("0") + ", zoom " + Reach.Zoom.ToString("0.00") + ", nearest " + Closest().ToString("0") + " m inside");
-            if (!jump) { Bring(clock, wanted.Count > 60 ? 4 : 2); return; }
+            if (!jump) { Bring(clock, Hurry ? 24 : wanted.Count > 60 ? 4 : 2); return; }
             // Somewhere else all of a sudden: get most of what's around before the first picture of it.
             int got = 0;
             while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; got += n; if (n == 0) Thread.Sleep(1); else Ask(); }
@@ -325,6 +331,9 @@ namespace PocketPet
         /// all of it is put away, and what was there comes back on the way up.
         public static bool Away;
         static readonly List<Shape> back = new List<Shape>();
+
+        /// Nobody sees the picture right now: a frame may take longer, the town is back sooner.
+        public static bool Hurry;
 
         /// Nothing left on its way from the file. Wait for it behind a curtain when somebody comes back to the town.
         public static bool Settled => coming == 0 && back.Count == 0;
@@ -339,6 +348,16 @@ namespace PocketPet
                 if (s.Mesh == null) back.Add(s);
             }
             if (gone < 40) slice = (slice + 1) % Slices;
+        }
+
+        /// The game opens in another land: the whole town goes at once instead of over the first seconds, before that land is built.
+        /// (On the phone both together held 3.06 GB for a moment.) What's still on its way to the file goes later, as always.
+        public static bool Hold;      // the camera still stands at home for a picture nobody sees: don't get it all again
+        public static int EmptyNow()
+        {
+            int gone = 0;
+            foreach (var s in shapes) { if (s.Fixed || s.Coming || s.Mesh == null || !s.Saved) continue; PutAway(s); if (s.Mesh == null) gone++; }
+            return gone;
         }
 
         static void Refill()

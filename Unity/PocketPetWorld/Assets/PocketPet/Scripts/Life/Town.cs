@@ -153,9 +153,9 @@ namespace PocketPet
             foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = (Twin(n) ?? n).Index * 3.7f; }
             Launch.Did("road plan");
             Launch.Run(PlanOverpasses, PlanI10, PlanI35, PlanDiagonals, PlanBeltway, PlanI10West, I10WestBeltCuts, PlanUS287, PlanCargo);
-            Mtn.BuildAhead();
-            foreach (var r in Roads) DrawRoad(r);
-            foreach (var n in Nodes) DrawCrossing(n);
+            Mtn.BuildAhead(); Launch.Did("mountains begun");
+            for (int i = 0; i < Roads.Count; i++) { long had = Launch.Held; DrawRoad(Roads[i]); Launch.Grew("road", had); if (i == 0) Launch.Did("first road"); }
+            foreach (var n in Nodes) { long had = Launch.Held; DrawCrossing(n); Launch.Grew("crossing", had); }
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
                 SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, Northfield, DragStrip,
@@ -403,7 +403,7 @@ namespace PocketPet
             var rt = (RectTransform)cgo.transform;
             rt.sizeDelta = new Vector2(width * 100, height * 100);
             rt.localScale = Vector3.one * 0.01f;
-            rt.localPosition = V(0, 0, -0.015f);     // far enough off the board not to flicker into it
+            rt.localPosition = V(0, 0, I != null && I.parcel != null ? -0.07f : -0.015f);     // far enough off the board not to flicker into it; out west, ten kilometers from the middle of the world, that takes more
             // Every sign draws its letters at one of two sizes and scales them to its board: a size per board would fill the font's texture.
             int px = height < 1.1f ? Ui.SignSmall : Ui.SignBig;
             var label = Ui.Label("Name", rt, text, px, Color.white, true);

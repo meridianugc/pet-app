@@ -1,0 +1,26 @@
+PASS  on foot on Main Street  (on foot at (20, 0, -56), 0.0 m off, 0.00 m up or down)
+PASS  your car is where you parked it
+PASS  leaving again without a step means home next time
+PASS  in a wall you stand beside it  (on foot at (20, 0, -56))
+PASS  driving on Main Street  (in your car at (60, 0, -61), 0.0 m off, 0.00 m up or down)
+PASS  driving on I-10  (in your car at (-1100, 0, -105), 0.0 m off, 0.00 m up or down)
+PASS  outside is kept
+PASS  somewhere it can't start, the last good place counts  ((20, 0, -54))
+PASS  after three hours it starts at home
+PASS  the Vipers wait by day on Bean & Bloom
+PASS  and are gone once it's settled
+PASS  the Vipers wait by day on Main Street
+PASS  and are gone once it's settled
+PASS  the Vipers wait by day on Hearth Kitchen
+PASS  and are gone once it's settled
+PASS  the Vipers wait by day on Corner Deli
+PASS  and are gone once it's settled
+PASS  the Vipers wait by day on Downtown Avenue
+PASS  and are gone once it's settled
+PASS  the Vipers wait by day on Maple Park
+PASS  and are gone once it's settled
+PASS  the West is kept
+PASS  on foot in Santa Monica  (0.0 m off, 0.00 m up or down, 14.3 s)
+PASS  the West is kept
+PASS  driving in Santa Monica  (0.0 m off, 0.00 m up or down, 14.3 s)
+ALL PASS

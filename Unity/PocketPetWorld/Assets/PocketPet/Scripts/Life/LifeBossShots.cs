@@ -29,6 +29,7 @@ namespace PocketPet
                 foreach (var w in words)
                 {
                     var b = Find(w); Check("tap \"" + w + "\"", b != null); if (b == null) yield break;
+                    var under = b.targetGraphic as Image ?? b.GetComponent<Image>(); if (under != null && ThumbBlocked(under) is string over) Check("a finger reaches \"" + w + "\", but it lands on " + over, false);
                     try { b.onClick.Invoke(); } catch (Exception e) { Check(w + ": " + e, false); }
                     yield return null; yield return null;
                 }
@@ -77,6 +78,30 @@ namespace PocketPet
             yield return Tap("Stash"); Check("Stash", On("Stash")); yield return snap("1154-stash", 2);
             yield return Tap("Kingpin"); yield return snap("1155-kingpin", 2); yield return Tap("Crew"); Check("back on Crew", On("Crew"));
             Save.runners = 1; OpenCrewApp(); yield return snap("1156-crew-hire", 9); string next = RunnerName(1); yield return Tap("Hire " + next); Check(next + " is hired in one tap", Save.runners == 2);
+
+            // Empty dealer spots: each says what it needs, and tapping it does that.
+            bool Reads(string words) => Hud.Root.GetComponentsInChildren<Text>().Any(t => t.text.Contains(words));
+            bool Wheel(string title) => Hud.Dial != null && !Hud.Dial.Closing && Hud.Dial.Title == title;
+            IEnumerator Press(string wedge) { yield return new WaitForSecondsRealtime(0.4f); Check("press \"" + wedge + "\" on the wheel", Hud.Dial != null && Hud.Dial.Press(wedge)); yield return null; yield return null; }
+            IEnumerator Arrow() { yield return new WaitForSecondsRealtime(0.4f); Check("the arrow on the wheel", Hud.Dial != null && Hud.Dial.PressBack()); yield return null; yield return null; }
+            Hud.CloseModal(); Save.runners = 3; Save.dealerNames.Clear(); Save.dirty = 160000; for (int i = 0; i < Save.turf.Length; i++) Save.turf[i] = i < 2 ? 1 : 0;
+            OpenCrewApp(); yield return snap("1157-dealer-spots", 9); Check("the third spot asks for a block", Reads("Claim a block"));
+            string star = RunnerName(1); yield return Tap("Add a dealer"); Check("the spot asks who", Wheel("Who moves up to dealer?")); yield return snap("1158-pick-dealer", 6);
+            yield return Arrow(); Check("changing your mind goes back to Crew", On("Crew") && Save.dealerNames.Count == 0);
+            int cash = Save.dirty; yield return Tap("Add a dealer"); yield return Press(star); Check(star + " is a dealer, for $15,000", Save.dealerNames.Contains(star) && Save.dirty == cash - PromotePrice); yield return Tap("Let's go");
+            Check("back on Crew", On("Crew")); yield return snap("1159-one-dealer", 9);
+            Save.runners = 0; Save.dirty = 0; Save.money = 100; OpenCrewApp(); yield return new WaitForSecondsRealtime(4); yield return Tap("Hire a runner"); yield return new WaitForSecondsRealtime(0.6f);
+            var said = Hud.Root.Find("Toast"); Check("the reason shows over the page", said != null && said.gameObject.activeInHierarchy && said.GetSiblingIndex() > Hud.PageUp.GetSiblingIndex() && Reads("You need $600")); yield return snap("1160-says-why", 0.1f);
+            Save.money = 9000000; Save.runners = 2; OpenCrewApp(); yield return null; yield return null; yield return Tap("Claim a block"); Check("a third block: the page closes and the line is on", !Hud.Covered && waypoint.HasValue);
+
+            // Crew, Runners, a city, a spot, send somebody, and straight back to the page with Crew and Kingpin on it.
+            Save.dirty = 160000; var spot = Markets.Find(m => m.City == "Palm Shores"); string place = SpotName(spot); int sent = CornerOf(spot) == null ? 0 : CornerWorkers(CornerOf(spot));
+            OpenCrewApp(); yield return null; yield return Tap("Runners", "Palm Shores", place); Check("the wheel for " + place, Wheel(place)); yield return snap("1161-spot-wheel", 2);
+            yield return Press(CornerOf(spot) == null ? "Claim it" : "Send a runner"); Check("one more runner there", CornerOf(spot) != null && CornerWorkers(CornerOf(spot)) == sent + 1 && Wheel(place)); yield return snap("1162-spot-wheel-after", 2);
+            yield return Press("Back to runners"); Check("one tap and it's the Runners page, still on Palm Shores", On("Runners") && runnerCity == "Palm Shores"); yield return snap("1163-back-on-runners", 2);
+            yield return Tap(place); yield return Arrow(); Check("the arrow goes there too", On("Runners") && runnerCity == "Palm Shores"); yield return Tap("Crew"); Check("and Crew is one tap from it", On("Crew"));
+            yield return Tap("Kingpin"); CityDial("Palm Shores"); yield return snap("1164-city-wheel", 2); yield return Press("Runners"); Check("Runners from the Kingpin map", On("Runners") && runnerCity == "Palm Shores");
+            yield return Tap("Kingpin"); CityDial("Palm Shores"); yield return Arrow(); Check("and back to Kingpin", On("Kingpin"));
             Hud.CloseModal(); log.AppendLine("done"); File.WriteAllText(Path.Combine(folder, "boss-report.txt"), log.ToString());
         }
     }

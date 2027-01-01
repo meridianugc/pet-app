@@ -508,7 +508,7 @@ namespace PocketPet
                 Blocked = s => !t.Out ? t.P.First + " isn't around" : null,
                 OnDone = l => done(),
             };
-            You.Enqueue(t.Spot, act);
+            You.Use(t.Spot, act);
             if (Speed == 0) SetSpeed(1);
         }
 
@@ -968,7 +968,7 @@ namespace PocketPet
         void CallPerson(Townie t)
         {
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
-            You.Enqueue(phone, new Act
+            You.Use(phone, new Act
             {
                 Name = "Call " + t.P.First, Minutes = 20, Main = Need.Social, Gain = 110, Trains = Skill.Charisma, Xp = 20, Prop = "phone", Line = "Hey " + t.P.First + "! It's " + Save.name + ".", Hidden = true,
                 OnDone = l => { float m = Mult(t); t.B.friend = Mathf.Min(100, t.B.friend + 3 * m); Toast(t.P.First + " on the phone: \"" + Pick(SmallTalk[t.P.Trait]) + "\"   Friendship +" + Mathf.RoundToInt(3 * m)); },
@@ -978,7 +978,7 @@ namespace PocketPet
 
         /// A set of choices with a detail line each, on the dial. Choices whose detail matters
         /// (prices, odds) read out in the middle on the first tap and happen on the second.
-        void Tiles(string title, List<(string name, string sub, bool ok, Action pick)> items, int cols)
+        void Tiles(string title, List<(string name, string sub, bool ok, Action pick)> items, int cols, Action back = null)
         {
             string head = title, note = null;
             int cut = title.IndexOf("  ·  ", StringComparison.Ordinal);
@@ -995,7 +995,7 @@ namespace PocketPet
                 bool love = sub.EndsWith("loves it");
                 list.Add(new RadialDial.Item { Label = label, Sub = sub, Tag = tag, Enabled = ok, Pick = pick, Tint = love ? Pink : (Color?)null, Icon = ActIcons.Name(name) ?? ActIcons.Name(sub) ?? ActIcons.Name(title) });
             }
-            Hud.OpenDial(note == null ? head : head + "\n" + note, list, new RadialDial.Options { Confirm = confirm, Icon = ActIcons.Name(title) });
+            Hud.OpenDial(note == null ? head : head + "\n" + note, list, new RadialDial.Options { Confirm = confirm, Icon = ActIcons.Name(title), Back = back });
         }
 
         /// The first "$1,200" in a line, or null.

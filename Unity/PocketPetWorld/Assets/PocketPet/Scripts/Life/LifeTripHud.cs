@@ -43,7 +43,7 @@ namespace PocketPet
 
         void PinAt(RectTransform pin, Image art, Text far, Vector3 at, string icon)
         {
-            var v = Rig.Cam.WorldToViewportPoint(at); float w = flyUi.rect.width, h = flyUi.rect.height; var p = new Vector2((v.x - 0.5f) * w, (v.y - 0.5f) * h); if (v.z < 0) p = -p * 9; bool off = v.z < 0 || Mathf.Abs(p.x) > w * 0.5f - 60 || p.y > h * 0.5f - 60 || p.y < -h * 0.5f + 60; if (off) { float k = Mathf.Max(Mathf.Abs(p.x) / (w * 0.5f - 70), Mathf.Abs(p.y) / (h * 0.5f - 150), 1); p /= k; }
+            var v = Rig.Cam.WorldToViewportPoint(at); float w = flyUi.rect.width, h = flyUi.rect.height; var p = new Vector2((v.x - 0.5f) * w, (v.y - 0.5f) * h); if (v.z < 0) p = -p * 9; bool off = v.z < 0 || Mathf.Abs(p.x) > w * 0.5f - 60 || p.y > h * 0.5f - 60 || p.y < -h * 0.5f + 60; if (off) { float k = PocketPet.Num.Max(Mathf.Abs(p.x) / (w * 0.5f - 70), Mathf.Abs(p.y) / (h * 0.5f - 150), 1); p /= k; }
             p.y = Mathf.Min(p.y, h * 0.5f - 210); pin.anchoredPosition = new Vector2(p.x + w / 2, p.y + h / 2); var pic = ActIcons.Art(icon); if (pic != null && art.sprite != pic) art.sprite = pic; float d = Flat(at - flyer.Pos).magnitude; string s = d > 950 ? (d / 1609).ToString("0.0") + " mi" : Mathf.RoundToInt(d * 1.0936f / 10) * 10 + " yd"; if (far.text != s) far.text = s;
         }
 

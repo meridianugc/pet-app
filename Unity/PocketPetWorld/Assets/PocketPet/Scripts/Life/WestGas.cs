@@ -25,7 +25,7 @@ namespace PocketPet
         /// Is this on a station's lot, or on the sidewalk and curb before it? Nothing else may stand there.
         public static bool AtGas(float x, float z, float pad = 0)
         {
-            foreach (var g in GasSites) if (x > g.Front.xMin - pad && x < g.Front.xMax + pad && z > g.Front.yMin - pad && z < g.Front.yMax + pad) return true; return false;
+            foreach (var g in GasSites) if (x > g.Front.xMin - pad && x < g.Front.xMax + pad && z > g.Front.yMin - pad && z < g.Front.yMax + pad) return true; return AtRamp(x, z, pad);
         }
 
         static Gas GasAt(string name, float x, float z, float y, float yaw, bool full, int look, float walk, Cell cell = null)

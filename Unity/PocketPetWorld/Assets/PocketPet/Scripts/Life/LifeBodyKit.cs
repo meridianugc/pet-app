@@ -160,7 +160,7 @@ namespace PocketPet
         static GameObject Bent(Transform root, CarEdge o, float half, float y0, float y1, float stand, float deep, Material m, string name)
         {
             const int N = 28;
-            float c = Mathf.Min(0.02f, (y1 - y0) * 0.3f, (stand + deep) * 0.3f);
+            float c = PocketPet.Num.Min(0.02f, (y1 - y0) * 0.3f, (stand + deep) * 0.3f);
             // The section: distance out from the skin, height.
             var sec = new[] { new Vector2(-deep, y0), new Vector2(stand - c, y0), new Vector2(stand, y0 + c), new Vector2(stand, y1 - c), new Vector2(stand - c, y1), new Vector2(-deep, y1) };
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var tris = new List<int>();

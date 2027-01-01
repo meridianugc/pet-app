@@ -33,6 +33,7 @@ namespace PocketPet
         /// Out of somebody's left hand, to land about there. By: whoever threw it, null for you.
         void ThrowFrom(Avatar who, Thrown.Kind kind, Vector3 to, Foe by)
         {
+            if (by != null) who.React("throw", 0.8f, 1.5f);
             var from = LeftHand(who).position; if (from.y < who.transform.position.y + 0.8f) from = who.transform.position + Vector3.up * 1.6f + who.transform.forward * 0.4f;
             float ground = FightMap.On ? FightMap.Ground : who.transform.position.y; to.y = Mathf.Max(ground, to.y);
             Thrown.Throw(kind, from, to, ground, (at, n) => Lands(kind, at, by));

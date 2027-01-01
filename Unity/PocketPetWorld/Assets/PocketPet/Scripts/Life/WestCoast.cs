@@ -102,7 +102,7 @@ namespace PocketPet
         /// Lists every piece of the mile. Costs nothing: they're made when you come near.
         public IEnumerator PlanWestSteps()
         {
-            WestParcels.Clear(); MoreUnits[8] = WestShops; MoreUnits[90] = VaShops; foreach (var s in WestShops) s.Ajar = true; foreach (var s in VaShops) s.Ajar = true;
+            WestParcels.Clear(); MoreUnits[8] = WestShops; MoreUnits[90] = VaShops; MoreUnits[WestEstate.Table] = WestEstateUnits(); foreach (var s in WestShops) s.Ajar = true; foreach (var s in VaShops) s.Ajar = true;
             foreach (var r in West.Roads)
                 for (float s = 0; s < r.Len - 0.5f && !West.Free(r); s += 120)
                 {
@@ -121,7 +121,8 @@ namespace PocketPet
             Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Pier end", -13, West.PierTip, 16, -262, 240, West.PierY, t => t.PierEndSteps()).Hi = 60; PlanPierFun(); PlanWestShore(); PlanShoreLife(); PlanRoadLife(); Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
             // Houses on the sand, four to a piece.
             for (int i = 0; i < WestHomes; i += 4) { int n = i; float a = HomeX(Mathf.Min(i + 3, WestHomes - 1)), b = HomeX(i), hz = HomeZ(i); Put("Beach houses " + n, a - 10, hz - 45, b + 10, hz - 16, 820, 0, t => t.WestHomeSteps(n)).Hi = 1e5f; }
-            yield return null; PlanWestEdge(); yield return null;
+            foreach (var h in WestEstate.Homes) if (h.Look == "beach") PutCourt(h, h.Court, 1, 9.6f);
+            yield return null; PlanWestEdge(); PlanWestRamps(); yield return null;
             // The beach, sixty metres at a time, and what grows on the bluffs.
             for (int i = -18; i < 104; i++) { int n = i; float x1 = -60 * i, x0 = x1 - 60; if (x1 > West.DumeX0 - 30 && x0 < West.DumeX1 + 30) continue; float c = West.C(x0 + 30); Put("Beach " + n, x0, c - 125, x1, c - 46, 330, 0, t => t.WestBeachSteps(n)); }
             for (int i = -5; i < 62; i++) { int n = i; float x1 = -100 * i, x0 = x1 - 100, c = West.C(x0 + 50); Put("Bluffs " + n, x0, c + 12, x1, c + 60, 360, 0, t => t.WestBluffSteps(n)); }
@@ -253,7 +254,7 @@ namespace PocketPet
         {
             Dictionary<string, string> paint = null; if (lot.Paint != null && lot.Paint.Length > 0) { paint = new Dictionary<string, string>(); for (int i = 0; i + 1 < lot.Paint.Length; i += 2) paint[lot.Paint[i]] = lot.Paint[i + 1]; }
             var h = Malibu(lot.Model + "-" + kind, root, at, yaw, lot.Flip, paint); if (h == null) return; var (half, top) = HouseSize[lot.Model];
-            var far = Deep(h.transform, "Far"); if (far != null) { far.SetParent(root, true); parcel?.Swaps.Add((h, far.gameObject, at, 105)); }
+            var far = Deep(h.transform, "Far"); if (far != null) { far.SetParent(root, true); if (parcel != null) { /* only one of the two at a time, also when you turn up right in front of it */ far.gameObject.SetActive(false); parcel.Swaps.Add((h, far.gameObject, at, 105)); } }
             if (kind == "beach") Slats(root, at, half, BeachDeck[lot.Model].deck); else if (yaw < 90) BackSlats(root, at, half, BeachDeck[lot.Model].deck);
             float z0 = yaw < 90 ? at.z - 25.5f : at.z - 0.2f, z1 = yaw < 90 ? at.z + 0.2f : at.z + 25.5f;
             // Some are shallower than their lot: what stops you ends where the house does.
@@ -275,7 +276,7 @@ namespace PocketPet
             for (int i = from; i < Mathf.Min(from + 4, WestHomes); i++)
             {
                 float x = HomeX(i); if (Mathf.Abs(x + 300) < 12) { for (int j = 0; j < 14; j++) k.Box(Sf("timber", "#A8906F"), V(x + 5, 0.05f, -20 - j * 2), V(2.4f, 0.06f, 1.8f)); continue; }
-                float hz = HomeZ(i); WestHouse(ShoreLot(i), "beach", V(x, 0, hz - 17), 0); yield return null;
+                float hz = HomeZ(i); if (WestEstate.CourtAt(V(x, 0, hz - 17)) != null) continue; WestHouse(ShoreLot(i), "beach", V(x, 0, hz - 17), 0); yield return null;
                 k.Box(Sf("slabs", "#D8D2C6"), V(x, 0.05f, hz - 16), V(18.6f, 0.08f, 2.1f));
             }
             var steps = k.BuildSteps(root, "Aprons", false, true); while (steps.MoveNext()) yield return null;

@@ -78,7 +78,7 @@ namespace PocketPet
 
         static float Gap(Rect r, float x, float z)
         {
-            float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0);
+            float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0);
             return Mathf.Sqrt(dx * dx + dz * dz);
         }
 

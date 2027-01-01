@@ -81,6 +81,7 @@ namespace PocketPet
         void LateUpdate()
         {
             using var part = FrameParts.In("hands");
+            if (who == null) TryGetComponent(out who); if (who != null && who.Asleep) return;
             if (Now == Kind.None && k <= 0.001f && pressT < 0) { if (propL != null || propR != null) DropProps(); return; }
             if (!found || torso == null || fistR == null) { Find(); if (!found) return; }
             float dt = Time.deltaTime;

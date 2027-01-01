@@ -122,7 +122,7 @@ namespace PocketPet
 
             AfterFight();
             Save.turfHit = -1;
-            if (rival != null) { Destroy(rival.gameObject); rival = null; rivalThing = null; }
+            ClearRival();
             Save.dealOn = false; Save.turf = new int[6]; Save.guns.Clear(); Save.gun = -1; Save.armorKind = 0; Save.armor = 0; Save.hp = 100; Save.billsDue = 0;
             CrewTick(false);
         }

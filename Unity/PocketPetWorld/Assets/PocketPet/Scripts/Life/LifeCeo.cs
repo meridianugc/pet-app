@@ -28,10 +28,10 @@ namespace PocketPet
         }
 
         /// A business's front door: walk in, run it, buy it, read about it.
-        void MakeBizDoor(Town.BizSite site, Transform parent)
+        Thing MakeBizDoor(Town.BizSite site, Transform parent)
         {
             var d = Ceo.Def(site.Id);
-            if (d == null) return;
+            if (d == null) return null;
             var door = new GameObject(d.Name + " entrance");
             door.transform.SetParent(parent, false);
             door.transform.position = site.Door;
@@ -51,6 +51,7 @@ namespace PocketPet
             });
             t.Add(new Act { Name = "About this place", Minutes = 0, OnDone = l => l.OpenBizAbout(id) });
             if (id == "hawks") t.Add(new Act { Name = "Go to the game · $45", Minutes = 120, Cost = 45, Main = Need.Fun, Gain = 45, Also = new[] { (Need.Social, 20f) }, Line = "Let's go Hawks!", Blocked = s => !HawksGameTonight(s) ? "No game tonight. Games are every other night at 7 PM" : null, OnDone = l => l.WatchHawks() });
+            return t;
         }
 
         public static int EmpireCount(LifeSave s) => s.empire.owned.Count;
@@ -77,6 +78,7 @@ namespace PocketPet
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Shapes.Hex(Town.Site(id)?.Color ?? "#FFD166"));
             JustBought(id);
+            var runs = AgentOf(b); if (runs != null) { AgentWork(runs, false); Toast(runs.name + " takes care of " + d.Name + " from here."); }
             if (!Shooting) Save.Write();
         }
 
@@ -109,10 +111,12 @@ namespace PocketPet
                 var d = Ceo.Def(b.id);
                 if (d == null) continue;
                 var rng = new System.Random(Save.day * 131 + b.id.GetHashCode());
-                int profit = RunDay(b, d, rng, notes, out int w);
+                var agent = AgentOf(b); var said = agent != null ? new List<string>() : notes;     // an agent hears it instead of you
+                int profit = RunDay(b, d, rng, said, out int w);
+                if (agent != null) foreach (var n in said) AgentLog(agent, b.id, "clipboard", n);
                 total += profit; washed += w;
                 MaybeEvent(b, d, rng);
-                if (Save.day - b.week >= 7) { b.week = Save.day; b.report = rng.Next(Reports.Length); AddMessage("bizreport-" + b.id, d.Boss, "Weekly report for " + d.Name + " is ready: " + Money(b.weekRev) + " this week. One big call needs you.", "Read the report", () => { Hud.CloseModal(); OpenCeo(b.id, 0); }, () => b.report >= 0, null); b.weekRev = 0; }
+                if (Save.day - b.week >= 7) { b.week = Save.day; b.report = rng.Next(Reports.Length); if (agent == null) AddMessage("bizreport-" + b.id, d.Boss, "Weekly report for " + d.Name + " is ready: " + Money(b.weekRev) + " this week. One big call needs you.", "Read the report", () => { Hud.CloseModal(); OpenCeo(b.id, 0); }, () => b.report >= 0, null); b.weekRev = 0; }
             }
             E.lastTotal = total; E.total += total; E.lastWashed = washed;
             Save.money += total;
@@ -172,7 +176,7 @@ namespace PocketPet
             if (r < 0.85f) t += (0.85f - r) * 1.2f;
             // Star upgrades.
             if ((d.Id == "records" && Has(b, 2)) || (d.Id == "pizza" && Has(b, 0)) || (d.Id == "gym" && Has(b, 2)) || (d.Id == "news" && Has(b, 1)) || (d.Id == "spa" && Has(b, 1)) || (d.Id == "pets" && Has(b, 0)) || (d.Id == "coffee" && Has(b, 2)) || (d.Id == "lumen" && Has(b, 1))
-                || ((d.Id == "pier" || d.Id == "resort" || d.Id == "surf" || d.Id == "tiki" || d.Id == "air" || d.Id == "rideroll") && Has(b, 2)) || PineStar(b, d)) t += 0.4f;
+                || ((d.Id == "pier" || d.Id == "resort" || d.Id == "surf" || d.Id == "tiki" || d.Id == "air" || d.Id == "rideroll") && Has(b, 2)) || PineStar(b, d) || WestStar(b, d)) t += 0.4f;
             if (Save.day - b.visit > 4 && !b.staff.Exists(w => w.manager)) t -= 0.4f;     // nobody's minding the store
             return Mathf.Clamp(t, 0.5f, 5);
         }
@@ -188,6 +192,7 @@ namespace PocketPet
             // The beach is busiest on sunny weekends.
             if (Array.IndexOf(new[] { "pier", "resort", "surf", "tiki", "air", "rideroll" }, d.Id) >= 0 && (Save.day % 7 == 0 || Save.day % 7 == 6)) k *= 1.12f;
             k *= PineLift(b, d);
+            k *= WestLift(b, d);
             k *= FunLift(b, d);
             k *= AutoLift(b, d);
             k *= CasinoLift(b, d);
@@ -410,6 +415,7 @@ namespace PocketPet
             b.evt = rng.Next(EventKinds);
             if (b.evt == 6 && d.Id == "bank" && Has(b, 0) && rng.NextDouble() < 0.5) { b.evt = -1; return; }
             b.evtDay = Save.day;
+            if (AgentOf(b) != null) return;     // they'll deal with it this morning
             var ev = EventOf(b, d, b.evt);
             string id = b.id;
             AddMessage("bizevent-" + id, d.Boss, d.Name + ": " + ev.Title.ToLower() + ". " + ev.Text, "Decide", () => { Hud.CloseModal(); OpenBizEvent(id); }, () => E.Get(id) != null && E.Get(id).evt >= 0, null);
@@ -498,6 +504,7 @@ namespace PocketPet
             var site = Town.Site(bizIn ?? "");
             bizIn = null;
             ShopIn = null;
+            if (site != null && WestBiz(site.Id)) { StepOutside(site.Stand, site.Face + 180); return; }
             You.ResetAll();
             You.Grid = null;
             var at = site != null ? site.Stand : You.transform.position;

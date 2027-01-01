@@ -126,7 +126,7 @@ namespace PocketPet
                     OpenCrewApp();
                 }));
             }
-            Tiles("How much does each dealer move a day?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
+            Tiles("How much does each dealer move a day?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3, OpenCrewApp);
         }
 
         // ---------- Weekly contracts ----------

@@ -309,31 +309,13 @@ namespace PocketPet
             Ui.Place(mapRotor, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             mapContent = Ui.Rect("Content", mapRotor);
             Ui.Place(mapContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            // Hundreds of pieces: each starts switched off, and CullMap switches on what's near the car.
-            mapContent.gameObject.SetActive(false);
+            // Thousands of pieces, and only a few dozen are ever in the circle: each is made the first time you come near it
+            // (CullMap). Making them all took over a second of every launch.
+            mapStrips = Ui.Rect("Home", mapContent); Ui.Place(mapStrips, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             var shapes = new List<(Rect area, Color color, int layer)>(town.Map);
             shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
-            foreach (var (area, color, layer) in shapes)
-            {
-                var img = Ui.Panel("Shape", mapContent, color, false, 6f);
-                if (layer >= 2) img.sprite = null;
-                img.raycastTarget = false;
-                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), area.center * MapScale, area.size * MapScale);
-                img.gameObject.SetActive(false); mapBits.Add((img.gameObject, area));
-            }
-            foreach (var (at, color, label) in town.Pins)
-            {
-                var dot = Ui.Panel("Pin", mapContent, Color.white, true);
-                dot.type = Image.Type.Simple;
-                dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at * MapScale, new Vector2(19, 19));
-                var rim = Ui.Panel("Fill", dot.transform, color, true);
-                rim.type = Image.Type.Simple;
-                Ui.Stretch(rim.rectTransform, 3, 3, 3, 3);
-                rim.raycastTarget = false;
-                dot.gameObject.SetActive(false); mapBits.Add((dot.gameObject, new Rect(at, Vector2.zero)));
-            }
-            mapContent.gameObject.SetActive(true);
+            foreach (var (area, color, layer) in shapes) mapBits.Add(new MapBit { Area = area, Color = color, Square = layer >= 2 });
+            foreach (var (at, color, label) in town.Pins) mapBits.Add(new MapBit { Area = new Rect(at, Vector2.zero), Color = color, Pin = true });
             var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
             ring.transform.SetParent(mapCorner, false);
             ring.sprite = Icons.Ring(0.03f); ring.color = new Color(1, 1, 1, 0.75f); ring.raycastTarget = false;
@@ -393,7 +375,27 @@ namespace PocketPet
         }
 
         /// Everything drawn on the minimap and where it is, so only what's near the car is switched on.
-        readonly List<(GameObject go, Rect area)> mapBits = new List<(GameObject, Rect)>();
+        class MapBit { public GameObject Go; public Rect Area; public Color Color; public bool Square, Pin; }
+        readonly List<MapBit> mapBits = new List<MapBit>(); readonly List<int> mapMade = new List<int>(); RectTransform mapStrips;
+
+        /// Piece number i, laid in between the ones already there so they still cover each other in the same order.
+        GameObject MakeBit(int i)
+        {
+            var b = mapBits[i]; Image img;
+            if (b.Pin)
+            {
+                img = Ui.Panel("Pin", mapStrips, Color.white, true); img.type = Image.Type.Simple;
+                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), b.Area.position * MapScale, new Vector2(19, 19));
+                var rim = Ui.Panel("Fill", img.transform, b.Color, true); rim.type = Image.Type.Simple; Ui.Stretch(rim.rectTransform, 3, 3, 3, 3); rim.raycastTarget = false;
+            }
+            else
+            {
+                img = Ui.Panel("Shape", mapStrips, b.Color, false, 6f); if (b.Square) img.sprite = null;
+                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), b.Area.center * MapScale, b.Area.size * MapScale);
+            }
+            img.raycastTarget = false; int at = ~mapMade.BinarySearch(i); mapMade.Insert(at, i); img.transform.SetSiblingIndex(at);
+            return b.Go = img.gameObject;
+        }
         Vector2 mapCulledAt = new Vector2(99999, 0);
 
         // Abroad the minimap shows the country instead: its own strips and pins, laid under the waypoint.
@@ -438,10 +440,10 @@ namespace PocketPet
             const float r = 92 / MapScale + 30;     // the circle, and room to drive before the next look
             foreach (var a in landArt) a.Near(at, r);
             foreach (var (go, p) in landPins) { bool on = (p - at).sqrMagnitude < r * r; if (go.activeSelf != on) go.SetActive(on); }
-            foreach (var (go, area) in mapBits)
+            for (int i = 0; i < mapBits.Count; i++)
             {
-                bool on = area.xMin < at.x + r && area.xMax > at.x - r && area.yMin < at.y + r && area.yMax > at.y - r;
-                if (go.activeSelf != on) go.SetActive(on);
+                var b = mapBits[i]; var area = b.Area; bool on = area.xMin < at.x + r && area.xMax > at.x - r && area.yMin < at.y + r && area.yMax > at.y - r;
+                if (b.Go == null) { if (on) MakeBit(i); } else if (b.Go.activeSelf != on) b.Go.SetActive(on);
             }
         }
 

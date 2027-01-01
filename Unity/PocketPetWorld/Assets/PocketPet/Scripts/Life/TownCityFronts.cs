@@ -114,7 +114,7 @@ namespace PocketPet
                 float door = UnitDoor(id);
                 var frame = Pt(s.Frame, 0.55f);
                 StoreFront(s, k, glass, frame, Surf.Get("brushed", "#B8925A"), -half, half, door, id, g);
-                Letters(g, V(0, 3.61f, -0.075f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
+                Letters(g, V(0, 3.61f, -0.1f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
                 var iron = Pt("#25272B", 0.5f);
                 for (int i = -1; i <= 1; i++)
                 {
@@ -261,6 +261,7 @@ namespace PocketPet
                 {
                     float x = spots[j];
                     int unit = named != null && i == main && j < named.Length ? named[j] : fronts.Pick != null ? fronts.Pick[(seed * 5 + i * 7 + j * 11) % fronts.Pick.Length] : (seed * 5 + i * 7 + j * 11) % CityPick;
+                    if (fronts.Frame != null) unit = WestEstate.UnitAt(fronts.Frame.At + Quaternion.Euler(0, fronts.Frame.Yaw, 0) * (e.P(x + ShopWide / 2, 0, 0) + fronts.Shift), unit);
                     bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
                     string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : ShopOf(unit).Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);
@@ -422,7 +423,7 @@ namespace PocketPet
             CityFronts next = null; float best = 1e9f;
             foreach (var f in cityFronts)
             {
-                float dx = Mathf.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
+                float dx = PocketPet.Num.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = PocketPet.Num.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
                 // How far over it you are: out of the city's own height at home, over its own street abroad, where a helicopter looks down on whole neighborhoods.
                 float over = f.Frame == null ? Mathf.Max(0, cam.y - 30) : Mathf.Max(0, cam.y - f.Frame.At.y - 14) * 2, d = Mathf.Sqrt(dx * dx + dz * dz + over * over);
                 if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
@@ -457,7 +458,7 @@ namespace PocketPet
         /// Every shop within reach of a spot at once, for tests that only stop for a picture.
         public void FrontsNow(Vector3 at)
         {
-            foreach (var f in cityFronts.ToArray()) { float dx = Mathf.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
+            foreach (var f in cityFronts.ToArray()) { float dx = PocketPet.Num.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = PocketPet.Num.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
         }
 
         /// One step more of a row: part of a shop's pattern, a shop, or part of the wall details.

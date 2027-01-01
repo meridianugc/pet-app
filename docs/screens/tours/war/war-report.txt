@@ -1,13 +1,13 @@
 PASS 35% sold for $1,600,000
-PASS a clue: They had four stripes on the sleeve.
+PASS a clue: The note was signed with one letter, from the first half of the alphabet.
 PASS found out
 PASS forgiven, and still flying
 PASS he's standing by the shops
 PASS he's done talking, and doesn't vanish in front of you
 PASS Maple Air is yours: Maple Air is yours. Their planes will be out of your way by morning, and one of them is coming to your stand.
 PASS and one of their planes is on Fleet Row
-PASS 11 things came up in forty nights
-  after forty nights: $3.46 a share, tempers 0 12 90
+PASS 10 things came up in forty nights
+  after forty nights: $3.51 a share, tempers 0 67 90
 PASS sold: Nordvind paid $20,000,000 for Eastgate Air. The planes are yours, the airport is yours, and the map is empty. You've done it once.
 PASS the airport's still yours
 PASS and you can start again

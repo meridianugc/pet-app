@@ -1,0 +1,31 @@
+street still full: 905 ms a picture
+street still full-again: 0.92 of 255 from full, 1.63% of dots over 8 off, a slice kept in 0 of 25, 911 ms a picture
+street still turns: 0.92 of 255 from full, 1.64% of dots over 8 off, a slice kept in 23 of 25, 912 ms a picture PASS
+street drive full: 937 ms a picture
+street drive full-again: 0.91 of 255 from full, 1.60% of dots over 8 off, a slice kept in 0 of 25, 938 ms a picture
+street drive turns: 0.90 of 255 from full, 1.55% of dots over 8 off, a slice kept in 23 of 25, 913 ms a picture PASS
+street walk-and-look full: 995 ms a picture
+street walk-and-look full-again: 0.91 of 255 from full, 1.60% of dots over 8 off, a slice kept in 0 of 25, 964 ms a picture
+street walk-and-look turns: 0.90 of 255 from full, 1.62% of dots over 8 off, a slice kept in 23 of 25, 914 ms a picture PASS
+street quick-turn full: 908 ms a picture
+street quick-turn full-again: 0.91 of 255 from full, 1.58% of dots over 8 off, a slice kept in 0 of 25, 889 ms a picture
+street quick-turn turns: 0.92 of 255 from full, 1.68% of dots over 8 off, a slice kept in 0 of 25, 885 ms a picture PASS
+street jump full: 1570 ms a picture
+street jump full-again: 0.92 of 255 from full, 1.64% of dots over 8 off, a slice kept in 0 of 2, 1571 ms a picture
+street jump turns: 0.92 of 255 from full, 1.66% of dots over 8 off, a slice kept in 0 of 2, 1599 ms a picture PASS
+shore still full: 542 ms a picture
+shore still full-again: 0.12 of 255 from full, 0.10% of dots over 8 off, a slice kept in 0 of 25, 537 ms a picture
+shore still turns: 0.13 of 255 from full, 0.13% of dots over 8 off, a slice kept in 23 of 25, 563 ms a picture PASS
+shore drive full: 560 ms a picture
+shore drive full-again: 0.12 of 255 from full, 0.12% of dots over 8 off, a slice kept in 0 of 25, 529 ms a picture
+shore drive turns: 0.12 of 255 from full, 0.10% of dots over 8 off, a slice kept in 23 of 25, 509 ms a picture PASS
+shore walk-and-look full: 544 ms a picture
+shore walk-and-look full-again: 0.12 of 255 from full, 0.10% of dots over 8 off, a slice kept in 0 of 25, 536 ms a picture
+shore walk-and-look turns: 0.13 of 255 from full, 0.11% of dots over 8 off, a slice kept in 23 of 25, 505 ms a picture PASS
+shore quick-turn full: 307 ms a picture
+shore quick-turn full-again: 0.12 of 255 from full, 0.10% of dots over 8 off, a slice kept in 0 of 25, 312 ms a picture
+shore quick-turn turns: 0.13 of 255 from full, 0.11% of dots over 8 off, a slice kept in 0 of 25, 314 ms a picture PASS
+shore jump full: 899 ms a picture
+shore jump full-again: 0.12 of 255 from full, 0.12% of dots over 8 off, a slice kept in 0 of 2, 839 ms a picture
+shore jump turns: 0.12 of 255 from full, 0.11% of dots over 8 off, a slice kept in 0 of 2, 847 ms a picture PASS
+ALL PASS

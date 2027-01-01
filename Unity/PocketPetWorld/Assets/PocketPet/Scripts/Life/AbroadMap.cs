@@ -40,7 +40,7 @@ namespace PocketPet
                 if (b.Round > 0 && d.sqrMagnitude > 1e-6f)
                 {
                     // A block with round corners: a fan around its middle.
-                    float r = Mathf.Min(b.Round, b.Half, d.magnitude / 2); Vector2 along = d.normalized, up = side.normalized, mid = (b.A + b.B) / 2; float far = d.magnitude / 2 - r, high = b.Half - r;
+                    float r = PocketPet.Num.Min(b.Round, b.Half, d.magnitude / 2); Vector2 along = d.normalized, up = side.normalized, mid = (b.A + b.B) / 2; float far = d.magnitude / 2 - r, high = b.Half - r;
                     V(mid); int around = 4 * (Turns + 1);
                     for (int q = 0; q < 4; q++)
                         for (int k = 0; k <= Turns; k++)
@@ -153,7 +153,7 @@ namespace PocketPet
                 list.Add(new AwayPlace { Name = name, Cat = cat, At = at, Go = go, Face = face, Mine = mine, Pic = pic, Color = Shapes.Hex(c) });
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
-            if (l.Id == "west") { foreach (var h in Homes) if (h.Kind == "west" && OwnsHome(h) > 0 && HomeDoor(h, out var door, out float into)) Add(h.Name, "Home", door, door, into, true, "house-with-garden"); foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
+            if (l.Id == "west") { foreach (var h in Homes) if (h.Kind == "west" && (h.K > 0 || OwnsHome(h) > 0) && HomeDoor(h, out var door, out float into)) Add(h.Name, "Home", door, door, into, OwnsHome(h) > 0, OwnsHome(h) > 0 ? "house-with-garden" : "house"); foreach (var w in WestEstate.Fronts) { bool ours = E.Get(w.Id) != null; Add(Ceo.Def(w.Id).Name, ours ? "Home" : "Shops", w.Door, w.Stand, w.Face, ours); } foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
             bool italy = l.Id == "italy", sweden = l.Id == "sweden";
             var doors = italy ? Aurelia.Doors : sweden ? Norrhamn.Doors : Norrland.Doors;
             // Homes and businesses: yours first.
@@ -192,8 +192,9 @@ namespace PocketPet
         }
 
         /// Street names along the country's roads, for the big map.
-        void AwayRoadLabels(Abroad.Land l)
+        System.Collections.IEnumerator AwayRoadLabels(Abroad.Land l, RectTransform names)
         {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             foreach (var w in l.Ways)
             {
                 if (string.IsNullOrEmpty(w.Name)) continue;
@@ -202,14 +203,17 @@ namespace PocketPet
                 {
                     var at = w.At(w.Len * (i + 0.5f) / n, out var d); float tilt = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
                     if (tilt > 90) tilt -= 180; else if (tilt < -89) tilt += 180;
-                    var t = Ui.Label("Road", mapOverlay, w.Name, 14, w.Main ? Shapes.Hex("#5A4300") : Shapes.Hex("#4A5263"), true);
+                    if (clock.ElapsedMilliseconds >= 3) { yield return null; if (names == null) yield break; clock.Restart(); }
+                    var t = Ui.Label("Road", names, w.Name, 14, w.Main ? Shapes.Hex("#5A4300") : Shapes.Hex("#4A5263"), true);
                     t.horizontalOverflow = HorizontalWrapMode.Overflow; float tw = t.preferredWidth + 14;
-                    var bg = Ui.Panel("Tag", mapOverlay, w.Main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
+                    var bg = Ui.Panel("Tag", names, w.Main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
                     Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 22));
                     t.transform.SetParent(bg.transform, false); Ui.Stretch(t.rectTransform); bg.rectTransform.localRotation = Quaternion.Euler(0, 0, tilt);
+                    bg.gameObject.SetActive(false);
                     mapRoads.Add((t, bg.rectTransform, at, Mathf.Abs(tilt) > 45, w.Main, new Vector2(tw, 22)));
                 }
             }
+            if (mapPad != null) MapRefresh();
         }
 
         /// The taxi: a dial of pictures. What you own comes first, then the sights by how near they are.

@@ -27,7 +27,7 @@ namespace PocketPet
             land.Root.gameObject.SetActive(Abroad.Here == land); land.Built = true; westWhole = false;
             West.Road.Quick = false; Town.WestStage = "plan of the land"; var plan = West.PlanSteps(land); while (plan.MoveNext()) yield return null; West.Road.Quick = true; yield return null; land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.WestStage = "plan of the pieces"; plan = Town.PlanWestSteps(); while (plan.MoveNext()) yield return null; yield return null;
             WestSpots((n, x, y, z, yaw) => land.Spots.Add((n, West.W(x, y, z), yaw)));
-            WireCliffHouse(land); yield return null;
+            WireCliffHouse(land); WireWestEstate(land); yield return null;
             yield return Town.WestGround(land.Root); westWhole = true;
         }
 
@@ -60,28 +60,31 @@ namespace PocketPet
         /// The nearest missing piece gets this frame's time; one that's far behind you comes down.
         /// Somewhere far off the story is about to look at: it's put up too, a little at a time, before the camera goes there.
         Vector3? westLook;
+        /// The garage an elevator is on its way to: it may not be put away while you're still in the room upstairs, which is nowhere near it.
+        Vector3? westRide;
         void WestParcelsTick(Vector3 at, bool there, float budget)
         {
+            var keep = garageRide && westRide != null ? westRide : westLook;
             // Which way you're going, and where you'll be in three seconds: what stands there is as near as what stands here.
             float dt = Mathf.Max(Time.deltaTime, 0.001f); var step = Flat(at - westWas); westWas = at; if (step.magnitude > 20) { step = Vector3.zero; westPace = Vector3.zero; westNearAt = Vector3.one * 1e9f; } westPace = Vector3.Lerp(westPace, step / dt, Mathf.Min(1, dt * 2)); var soon = at + Vector3.ClampMagnitude(westPace * 3, 160);
             // Of the ten thousand pieces only those round here are looked at every frame.
-            if (westPieces != Town.WestParcels.Count || westPieces > 0 && westFirst != Town.WestParcels[0] || westLook != null || Flat(at - westNearAt).sqrMagnitude > 900)
+            if (westPieces != Town.WestParcels.Count || westPieces > 0 && westFirst != Town.WestParcels[0] || keep != null || Flat(at - westNearAt).sqrMagnitude > 900)
             {
                 westPieces = Town.WestParcels.Count; westFirst = westPieces > 0 ? Town.WestParcels[0] : null; westNearAt = at; westNear.Clear();
-                foreach (var p in Town.WestParcels) if (p.Root != null || p.Far(at) < p.Up + 200 || westLook != null && p.Far(westLook.Value) < p.Up) westNear.Add(p);
+                foreach (var p in Town.WestParcels) if (p.Root != null || p.Far(at) < p.Up + 200 || keep != null && p.Far(keep.Value) < p.Up) westNear.Add(p);
             }
             float best = 0; Town.Parcel Next()
             {
                 Town.Parcel next = null; best = 1e9f;
                 foreach (var p in westNear)
                 {
-                    if (p.Ready) continue; float d = p.Far(at); if (westLook != null) d = Mathf.Min(d, p.Far(westLook.Value) + 40); if (d >= p.Up) continue;
+                    if (p.Ready) continue; float d = p.Far(at); if (keep != null) d = Mathf.Min(d, p.Far(keep.Value) + 40); if (d >= p.Up) continue;
                     float need = Mathf.Min(d, p.Far(soon)) - p.First + (p.Root != null ? -25 : 0); if (need < best) { best = need; next = p; }
                 }
                 return next;
             }
             Town.Parcel gone = null; float far = 0; int up = 0;
-            foreach (var p in westNear) { if (p.Ready) up++; if (p.Root == null) continue; float d = p.Far(at); if (westLook != null) d = Mathf.Min(d, p.Far(westLook.Value) + 40); if (d > p.Up + 130 && d - p.Up > far) { far = d - p.Up; gone = p; } }
+            foreach (var p in westNear) { if (p.Ready) up++; if (p.Root == null) continue; float d = p.Far(at); if (keep != null) d = Mathf.Min(d, p.Far(keep.Value) + 40); if (d > p.Up + 130 && d - p.Up > far) { far = d - p.Up; gone = p; } }
             WestUp = up; if (gone != null) Town.ParcelDown(gone);
             var now = Next(); if (now == null) return;
             // The closer the missing piece, the more of the frame it gets. It never waits for a kit being worked out: that's on another core.
@@ -104,7 +107,7 @@ namespace PocketPet
 
         static void SlowStep(string name, float took) { if (!WestSlow.TryGetValue(name, out float worst) || took > worst) WestSlow[name] = took; }
 
-        void Settle(Town.Parcel p) { var land = Abroad.Coast; p.Root.SetParent(land.Root, true); Town.FileParcel(p, land); }
+        void Settle(Town.Parcel p) { var land = Abroad.Coast; p.Root.SetParent(land.Root, true); Town.FileParcel(p, land); if (p.Ramp != null) WireBasements(true); }
 
         /// Tests and arrivals out of nowhere: everything round a spot at once.
         void WestRush(Vector3 at, float within = 1e6f)
@@ -123,7 +126,7 @@ namespace PocketPet
         }
 
         /// Loading a save made over there: your car waits at the curb by the pier.
-        void ParkInWest() { WestRush(MePos, 160); Abroad.Feet = West.TownY; if (MyCar == null) return; MyCar.transform.SetPositionAndRotation(West.W(-14, West.TownY, 69.5f), Quaternion.Euler(0, 0, 0)); MyCar.Stop(); PlaceCarThing(); }
+        void ParkInWest() { WestRush(MePos, 160); Abroad.Feet = West.TownY; if (MyCar == null) return; if (CarBays.ById(Save.carGarage) is Basement g && g.West && g.Valid(Save.carBay)) { MyCar.transform.SetPositionAndRotation(g.BaySpot(Save.carBay), Quaternion.Euler(0, g.BayYaw(Save.carBay), 0)); MyCar.Stop(); PlaceCarThing(); return; } MyCar.transform.SetPositionAndRotation(West.W(-14, West.TownY, 69.5f), Quaternion.Euler(0, 0, 0)); MyCar.Stop(); PlaceCarThing(); }
     }
 
     public partial class Town
