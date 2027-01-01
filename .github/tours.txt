@@ -1,4 +1,2 @@
-cities
 minds
 anyshot
-impact
