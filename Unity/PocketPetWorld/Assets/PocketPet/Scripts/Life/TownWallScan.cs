@@ -496,7 +496,7 @@ namespace PocketPet
             {
                 if (where != null && !where.Value.Overlaps(f.Area)) continue;
                 bool was = f.Near != null; for (int i = 0; i < 100000 && !f.Ready; i++) PutOut(f);
-                if (f.Near != null) { f.Near.SetActive(true); foreach (var i in f.Insides) i.SetActive(true); foreach (var r in f.Shades) r.enabled = true; read(f.Near.transform); }
+                if (f.Near != null) { f.Near.SetActive(true); foreach (var i in f.Insides) i.SetActive(true); foreach (var r in f.Shades) r.enabled = true; foreach (var r in f.Parts8) r.enabled = true; foreach (var r in f.Tiny) r.enabled = true; read(f.Near.transform); }
                 if (!was && f.Near != null) TakeIn(f);
                 if (++n % 4 == 0) { beat("shop fronts " + n + " of " + cityFronts.Count); yield return null; }
             }
