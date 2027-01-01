@@ -14,7 +14,7 @@ PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked ca
 PASS  4th St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  4th Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Lincoln Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
-FAIL  Lincoln Blvd: 267 blocked spots on the road, 0 on the sidewalks 1289,486 1288,486 1287,486 1286,486 1285,486 1284,486 1283,486 1282,486 1281,486 1280,486 1279,486 1278,486 1277,486 1276,486 1275,486 1274,486 1273,486 1272,486, 178 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lincoln Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Marine St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Rose Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Brooks Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
@@ -24,75 +24,70 @@ PASS  Venice Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parke
 PASS  6th Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Dell Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.06 m off the road at most 
 PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
-FAIL  Admiralty Way: 267 blocked spots on the road, 0 on the sidewalks 1289,386 1288,386 1287,386 1286,386 1285,386 1284,386 1283,386 1282,386 1281,386 1280,386 1279,386 1278,386 1277,386 1276,386 1275,386 1274,386 1273,386 1272,386, 178 m of parked cars, ground 0.00 m off the road at most 
-FAIL  Via Marina: 267 blocked spots on the road, 0 on the sidewalks 1289,107 1288,107 1287,107 1286,107 1285,107 1284,107 1283,107 1282,107 1281,107 1280,107 1279,107 1278,107 1277,107 1276,107 1275,107 1274,107 1273,107 1272,107, 178 m of parked cars, ground 0.00 m off the road at most 
-FAIL  Mindanao Way: 1128 blocked spots on the road, 0 on the sidewalks 1287,111 1287,112 1287,113 1287,114 1287,115 1287,116 1287,117 1287,118 1287,119 1287,120 1287,121 1287,122 1287,123 1287,124 1287,125 1287,126 1287,127 1287,128, 752 m of parked cars, ground 0.00 m off the road at most 
+PASS  Admiralty Way: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Via Marina: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Mindanao Way: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Pacific Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  drive Pacific Ave: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Pacific Ave back: 569 m in 47 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Pacific Ave back: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Abbot Kinney Blvd: 393 m in 34 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Abbot Kinney Blvd back: 393 m in 34 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Rose Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Rose Ave back: 441 m in 37 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Rose Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Brooks Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Brooks Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Brooks Ave back: 441 m in 44 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Westminster Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Westminster Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Windward Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Windward Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Windward Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Venice Blvd: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Venice Blvd back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Venice Blvd: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Venice Blvd back: 442 m in 42 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Dell Ave: 201 m in 18 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Dell Ave back: 201 m in 18 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Pico Blvd: 325 m in 29 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Pico Blvd back: 325 m in 28 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ocean Park Blvd: 325 m in 28 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ocean Park Blvd back: 325 m in 32 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive 3rd St: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive 3rd St back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ocean Park Blvd: 325 m in 29 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ocean Park Blvd back: 325 m in 28 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 3rd St: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 3rd St back: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 5th St: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 5th St back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Main St: 353 m in 31 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Main St back: 355 m in 34 s, stuck 0, bumps 0 (and 2 against other cars), 11 m short of the end
-PASS  drive 4th St: 353 m in 34 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St: 353 m in 33 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St back: 353 m in 30 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 4th St: 353 m in 31 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 4th St back: 353 m in 30 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 4th Ave: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive 4th Ave back: 569 m in 47 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 4th Ave back: 570 m in 48 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Lincoln Blvd: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 1198,486 height 0.0: moved on; in front: nothing (in the world at 6986.0,-15797.8, 0.1 m/s, gas 1, brake False, turning 0.00, step 179 of 200, 8.2 m to go, solid toward 180)
-FAIL  drive Lincoln Blvd back: 762 m in 68 s, stuck 1, bumps 1 1198,486, 11 m short of the end
+PASS  drive Lincoln Blvd back: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Marine St: 321 m in 28 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Marine St back: 321 m in 28 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Rose Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Rose Ave back: 441 m in 44 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rose Ave: 441 m in 46 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rose Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Brooks Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Brooks Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Westminster Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Westminster Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Windward Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Windward Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Venice Blvd: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Venice Blvd back: 441 m in 37 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Venice Blvd: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Venice Blvd back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 6th Ave: 529 m in 45 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 6th Ave back: 529 m in 44 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Dell Ave: 201 m in 19 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Dell Ave back: 201 m in 18 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Washington Blvd: 453 m in 40 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Washington Blvd back: 453 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Washington Blvd: 453 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+  stuck at shore 1071,69 height 0.0: moved on; in front:  van -2.3 to the side, 6 m on, 3.0 m/s;  taxi 1.3 to the side, 4 m on, 1.0 m/s (shoved);  (in the world at 6569.0,-15671.3, 0.0 m/s, gas 0, brake False, turning -0.02, step 104 of 117, 8.0 m to go, nothing solid round it)
+FAIL  drive Washington Blvd back: 429 m in 43 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Admiralty Way: 189 m in 18 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 1198,386 height 0.0: moved on; in front: nothing (in the world at 6886.0,-15797.8, 0.1 m/s, gas 1, brake False, turning 0.00, step 30 of 51, 8.2 m to go, solid toward 180)
-FAIL  drive Admiralty Way back: 166 m in 21 s, stuck 1, bumps 1 1198,386, 11 m short of the end
-PASS  drive Via Marina: 189 m in 18 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 1198,107 height 0.0: moved on; in front: nothing (in the world at 6607.0,-15797.8, 0.1 m/s, gas 1, brake False, turning 0.00, step 30 of 51, 8.2 m to go, solid toward 180)
-FAIL  drive Via Marina back: 166 m in 21 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Admiralty Way back: 189 m in 17 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Via Marina: 189 m in 17 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Via Marina back: 189 m in 17 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Mindanao Way: 353 m in 30 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 1287,338 height 0.0: moved on; in front:  bl-sprint -0.7 to the side, 7 m on, 11.3 m/s;  (in the world at 6837.9,-15887.0, 0.0 m/s, gas 0, brake False, turning 0.00, step 37 of 92, 7.9 m to go, nothing solid round it)
-  stuck at shore 1287,267 height 0.0: moved on; in front:  van -0.7 to the side, 7 m on, 12.9 m/s;  (in the world at 6766.5,-15887.0, 0.0 m/s, gas 0, brake False, turning 0.00, step 55 of 92, 8.5 m to go, nothing solid round it)
-  stuck at shore 1287,133 height 0.0: moved on; in front:  bl-wagon -0.7 to the side, 7 m on, 9.2 m/s;  (in the world at 6632.8,-15887.0, 0.0 m/s, gas 0, brake False, turning 0.00, step 89 of 92, 10.8 m to go, nothing solid round it)
-FAIL  drive Mindanao Way back: 297 m in 46 s, stuck 3, bumps 0, 0 m short of the end
-PASS  drive Pacific Ave: 569 m in 50 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mindanao Way back: 353 m in 34 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Pacific Ave: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Pacific Ave back: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
-PASS  0 of 10050 shapes missing 
+PASS  0 of 9800 shapes missing 
 no errors
