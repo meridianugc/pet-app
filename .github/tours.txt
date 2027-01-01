@@ -1,3 +1,2 @@
-westpierstairs
-wallscanwest8
-# Pier arrow, the Valley's walls
+westclosed
+# Edge walk again
