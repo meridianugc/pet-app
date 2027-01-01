@@ -1,0 +1,74 @@
+      money: Maple Trust Bank (Bank), Lumen Labs (Tech startup), Keystone Construction (Construction), Channel 9 News (TV station), Lockbox Self-Storage (Self-storage), Ridgeline Lumber Co. (Logging and sawmill), Pacific Crest Bank (Bank), Desert Star Storage (Self-storage), Lone Mesa Oil & Land (Oil and land company)
+      wheels: Brightline Logistics (Trucking), Coastal Air Tours (Helicopter tours), Ride and Roll (Bike and scooter rentals), Gondole Serena (Gondola company), Skärgårdsbåtar (Archipelago boats), Eastgate Field (Airfield), Ironside Auto & Body (Auto repair and body shop), Bayside Yachts (Yacht brokerage), Reel Deal Charters (Sport fishing charters), Cruise Night Customs (Custom car shop)
+      fun: Maple City Hawks (Pro basketball team), Neon Records (Record label and studio), Ironworks Gym (Gym chain), Fairway Country Club (Golf and country club), Thunder Alley (Go-karts and mini-golf), Sunset Pier (Amusement pier), Golden Ace Casino (Casino and resort), Pinline Lanes (Bowling alley and arcade), Silver Screen Cinema (Movie theater), Boardwalk Iron (Open-air gym), Strip Sound Studios (Recording studio), Marquee Talent (Talent agency), Lankershim Sound Stage (Rehearsal and dance studios)
+      food: Bolt Burger (Burger chain), Two Barrels Brewery (Brewery and distillery), Slice Society Pizza (Pizzeria and delivery), Daily Grind Coffee (Coffee roaster and cafe), Tiki Tide (Beach bar), Trattoria da Nonna Rosa (Family trattoria), Gelateria del Ponte (Gelato shop), Cantina Val d'Oro (Winery), Fikabaren Kanel (Café and bakery), Gamla Krogen (Old-town restaurant), Bryggeri Söder (Craft brewery), Black Bear Brewing Co. (Mountain brewpub), Harbor Fish Co. (Seafood shack and fish market), Blackbird Coffee (Coffee roaster and cafe), Carbon Beach Fish House (Seafood restaurant), Boxcar Brewing (Brewery and taproom), Mojave Diner (Roadside diner), Lonesome Oak Barbecue (Barbecue joint), Copperhead Honky-Tonk (Honky-tonk and live music), Blue Lantern Brewhouse (Brewery and grill), Hoshi Omakase (Sushi bar), Panaderia Estrella (Mexican bakery), Howling Coyote Saloon (Biker bar and grill), Oakmont Sweet Shop (Candy and ice cream shop)
+      shops: Greenleaf Dispensary (Legal weed shop), Gold Coast Pawn (Pawn shop), Bloom & Co. (Flower shop), Serenity Spa & Salon (Spa and salon), Paws & Claws (Pet shop and grooming), Swell Surf (Surf shop and school), Moda Aurelia (Fashion house), Norrsken Design (Design house), Pinecrest Outfitters (Gear and rentals), Nest & Nook Interiors (Interior design studio), Thread & Hem (Clothing boutique), Breakline Surf Co. (Surf shop and school), Maison Rivelle (Fashion house), Moonwater Spa (Korean spa and sauna), Saddleback Boot Co. (Boot maker), Powder Day Outfitters (Ski rental and gear), Old Town Hot Springs Spa (Hot springs spa), Backlot Props & Costume (Movie props and costume hire), Ararat Bespoke (Tailor and evening wear)
+      stays: Shoreline Resort (Beach resort hotel), Hotel Fontana (Boutique hotel), Hotell Nordstjärnan (Grand hotel), Summit Ski Resort (Ski resort), Timber Lodge (Mountain hotel and spa), Glamp Hollow (Cabins and glamping), Starlite Motel (Motel)
+ok    every business has a sector
+ok    no sector is empty
+ok    Food & drink: three people want the job
+ok    Hotels & stays: three people want the job
+ok    Fun & sports: three people want the job
+ok    Shops & style: three people want the job
+ok    Cars, boats & planes: three people want the job
+ok    Banks, tech & building: three people want the job
+ok    Real estate: three people want the job
+ok    owns every business: 82 of 82
+      28 days with nobody in charge: $31,843,643 in the bank, $1,070,099 on the last day, 2.29 stars, mood 31, 164 decisions waiting
+      28 days with agents: $79,506,324 in the bank, $4,721,138 on the last day before their pay of $205,286, 4.07 stars, mood 93
+      food: Malik Price, level 9, 197 decisions, 133 hired, made you $13,523,862, $38,638 set aside
+      stays: Hana Reed, level 6, 64 decisions, 68 hired, made you $18,448,948, $312,946 set aside
+      fun: Nia Novak, level 7, 121 decisions, 92 hired, made you $20,874,633, $1,660 set aside
+      shops: Omar Price, level 9, 167 decisions, 95 hired, made you $16,159,301, $43,685 set aside
+      wheels: Wes Grant, level 7, 125 decisions, 55 hired, made you $10,840,162, $28,907 set aside
+      money: Mei Ortiz, level 6, 99 decisions, 60 hired, made you $13,410,583, $71,703 set aside
+      weakest: Gelateria del Ponte +$5,351, 4 staff, 4.0 stars
+      weakest: Bloom & Co. +$6,805, 4 staff, 3.9 stars
+      weakest: Ride and Roll +$6,918, 6 staff, 4.2 stars
+      weakest: Fikabaren Kanel +$7,524, 4 staff, 3.9 stars
+      weakest: Paws & Claws +$9,085, 5 staff, 4.5 stars
+      weakest: Gold Coast Pawn +$9,703, 4 staff, 3.9 stars
+ok    no decision ever waited for you
+ok    the money never ran out
+ok    agents are worth their pay by the last day
+ok    the staff is happier with an agent
+ok    no agent sold or lost a business
+ok    nobody works for less than they ask
+ok    their level and skills stay in range
+ok    agents survive saving and loading
+ok    a save from before agents opens
+ok    with $2,500 left they keep $2,000 for you: $2,500
+      10 decisions waiting
+ok    tap "Agents"
+ok    the Agents page opens
+ok    tap "Sector food"
+ok    a sector with nobody goes to the three candidates
+ok    tap "Hire 1"
+ok    hired in one tap
+ok    food had 4 waiting, now 0
+ok    tap "Style 2"
+ok    grow fast
+ok    tap "Style 1"
+ok    grow steadily
+ok    tap "Who runs coffee"
+ok    you run one yourself
+ok    they leave yours alone
+ok    tap "Who runs coffee"
+ok    handed back, and the decision is made
+ok    tap "Agent strip"
+ok    Take over
+ok    tap "Agent strip"
+ok    and back to them
+ok    tap "Agent strip"
+ok    nobody yet: straight to the candidates
+ok    the 21 people looking for work all have their own first name
+ok    tap "Hire all"
+ok    all seven sectors have somebody
+ok    nothing is waiting any more: 0
+ok    tap "Sector food"
+ok    a business you buy next goes straight to the sector's agent
+ok    tap "Let go"
+ok    one tap doesn't let anyone go
+ok    tap "Let go"
+ok    two do
+done
