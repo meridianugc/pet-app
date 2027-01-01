@@ -180,9 +180,22 @@ namespace PocketPet
             while (!(suitOn && !LabBusy && (which == 0 || SuitIs == which)) && !WingLost) { if (suitOn) goalAt = null; else goalAt = which >= 2 && Lab.Yours ? LabCase(which, out _) : suit != null ? suit.transform.position : Manor.Rotunda; yield return null; }
         }
 
-        IEnumerator FlyTo(string icon, string text, Vector3 at, float near, Func<bool> also = null) { Goal(icon, text); goalAt = at; while (!WingLost && !(suitOn && (suitFly.Pos - at).magnitude < near && (also == null || also()))) { if (!suitOn) goalAt = suit != null ? suit.transform.position : at; else goalAt = at; yield return null; } }
+        IEnumerator FlyTo(string icon, string text, Vector3 at, float near, Func<bool> also = null) { Goal(icon, text); goalAt = at; bool looked = also == null || InMine || at.z < -5000 || at.y > 1.5f; while (!WingLost && !(suitOn && (suitFly.Pos - at).magnitude < near && (also == null || also()))) { if (!suitOn) goalAt = suit != null ? suit.transform.position : at; else goalAt = at; if (!looked && suitOn && flyAir != null && flyAir.Ready && Flat(suitFly.Pos - at).magnitude < 150) { looked = true; at = LandingNear(at); } yield return null; } }
         /// Down on both feet close to there.
         IEnumerator LandAt(string icon, string text, Vector3 at, float near = 9) => FlyTo(icon, text, at, near, () => suitFly.Now == SuitFlight.Way.Stand);
+
+        /// Room to come straight down here in the suit: nothing in the air over it, a treetop or a wire either.
+        bool ClearAbove(Vector3 at) { foreach (var o in new[] { Vector3.zero, Vector3.right, Vector3.left, Vector3.forward, Vector3.back }) for (float y = 2.2f; y < 30; y += 1.5f) if (flyAir.Hit(at + o * 1.5f + Vector3.up * y)) return false; return true; }
+
+        /// The nearest spot to this one you can come down on, once what stands there is known; the same one if it's fine or there is none.
+        Vector3 LandingNear(Vector3 at)
+        {
+            if (ClearAbove(at)) return at; for (float r = 2; r <= 30; r += 2) for (int i = 0; i < 16; i++)
+            {
+                var p = at + Quaternion.Euler(0, i * 22.5f, 0) * Vector3.forward * r; if (!Town.Walkable(p)) continue; p = OnGround(p); if (Mathf.Abs(p.y - at.y) < 1.5f && PocketPet.Town.GroundY(p.x, p.z, 400) < p.y + 1.5f && ClearAbove(p)) return p;
+            }
+            return at;
+        }
 
         /// Out through the tunnel, if you're in the lab.
         IEnumerator Outside()
