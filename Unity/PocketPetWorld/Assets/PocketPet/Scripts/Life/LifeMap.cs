@@ -125,9 +125,10 @@ namespace PocketPet
         {
             ExitSignTick();
             bool away = OffMap;
-            RouteTick(waypoint != null && InCar && !away);
+            RouteTick(waypoint != null && InCar && !away && (tail is null || tailGone > 1.2f));
             if (!away) lastOutside = MePos;
             if (waypoint == null) return;
+            if (Tailing && !away) return;      // a car you follow: its tag says it all (LifeTail.cs)
             if (EuroAboard) { navPill.gameObject.SetActive(false); return; }      // the train's own banner says where you are
             if (away)
             {
