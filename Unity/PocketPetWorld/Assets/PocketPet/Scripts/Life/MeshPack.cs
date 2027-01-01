@@ -60,13 +60,15 @@ namespace PocketPet
             return m;
         }
 
+        static readonly List<VertexAttributeDescriptor> had = new List<VertexAttributeDescriptor>(), want = new List<VertexAttributeDescriptor>();
+
         struct Dot { public Vector3 At; public uint Way, Spot; }
 
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
             Step = "reading"; var lods = MeshThin.Of(m); var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
-            var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
+            m.GetVertexAttributes(had); want.Clear();
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
             {
