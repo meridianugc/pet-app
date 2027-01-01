@@ -14,8 +14,8 @@ namespace PocketPet
             foreach (var h in WestEstate.Homes)
             {
                 // From the inner edge of the sidewalk: the court of a house in town begins there, on the coast highway it's two metres on.
-                bool beach = h.Look == "beach"; float edge = beach ? 3 : 4.4f, walk = h.K == 2 ? 2 : 3; if (h.K == 5) walk = 4; var at = h.InCourt(-h.Side * (beach ? 5.5f : 6.3f), edge - 0.4f);
-                var (style, stone, accent) = h.Look == "beach" || h.Look == "spanish" ? ("shore", "#F4EFE3", h.K == 2 ? "#A8553A" : "#1F8FB2") : h.Look == "desert" ? ("desert", "#CFA97C", h.K == 7 ? "#C2602E" : "#2F7F7A") : h.Look == "ranch" ? ("ranch", "#CDBB97", h.K == 9 ? "#8A2E22" : h.K == 10 ? "#26303A" : "#3F5FA0")
+                bool beach = h.Look == "beach"; float edge = beach ? 3 : 4.4f, walk = h.K == 2 ? 2 : 3; if (h.K == 5 || h.K >= 14 && h.K <= 18) walk = 4; var at = h.InCourt(-h.Side * (beach ? 5.5f : 6.3f), edge - 0.4f);
+                var (style, stone, accent) = h.Look == "beach" || h.Look == "spanish" ? ("shore", "#F4EFE3", h.K == 2 ? "#A8553A" : h.K == 17 ? "#2F6E8C" : "#1F8FB2") : h.Look == "desert" ? ("desert", "#CFA97C", h.K == 7 ? "#C2602E" : "#2F7F7A") : h.Look == "ranch" ? ("ranch", "#CDBB97", h.K == 9 ? "#8A2E22" : h.K == 15 ? "#3F7A6E" : h.K == 18 ? "#A8612E" : h.K == 10 ? "#26303A" : "#3F5FA0")
                     : h.Look == "lodge" ? ("pine", "#8B867C", h.K == 12 ? "#2D5DA8" : "#5B3C26") : h.Look == "cottage" ? ("cottage", "#8D8A82", "#3F5A4A") : h.Look == "modern" ? ("city", "#C9CBCA", "#2B3A48") : ("tower", "#E4DCCB", h.K == 4 ? "#1F5A4C" : "#6E4A7A");
                 All.Add(Under(FirstWest + h.K, h.Key, h.Name, at.x, at.z, h.Face, walk + 0.4f, beach ? 3 : 0, style, stone, accent, h.At.y));
             }
@@ -45,6 +45,14 @@ namespace PocketPet
             W(215, "wski", "Powder Day", -5011, T, 5623, 270, 3, 3, "pine", field);
             W(216, "wspring", "Old Town Hot Springs", -4989, T, 5701, 90, 3, 3, "pine", field);
             W(217, "wmine", "Blue Lantern", -4158.25f, T, 8011, 0, 3, 3, "pine", field);
+            W(218, "wsushi", "Hoshi Omakase", -1732, T, 1595.5f, 270, 4, 3, "city", "#C9CBCA");
+            W(219, "wcustom", "Cruise Night", -2130, T, 1496.7f, 270, 3, 3, "port", "#A6A9AB");
+            W(220, "wdance", "Lankershim Sound", -2130, T, 1954.35f, 270, 3, 3, "city", "#B9BBC2");
+            W(221, "wprops", "Backlot Props", -2018, T, 2514.6f, 270, 4, 3, "main", brick);
+            W(222, "wgold", "Ararat Gold", -2130, T, 3269.65f, 270, 3, 3, "tower", "#E8DDC8");
+            W(223, "wpan", "Panaderia Estrella", -2554, T, 1727.4f, 270, 3, 3, "shore", white);
+            W(224, "wcoyote", "Howling Coyote", -2554, T, 2245, 270, 3, 3, "ranch", "#C9B48C");
+            W(225, "wcandy", "Oakmont Sweets", -2554, T, 3154.5f, 270, 3, 3, "main", "#A8705A");
         }
 
         static List<Basement> western;

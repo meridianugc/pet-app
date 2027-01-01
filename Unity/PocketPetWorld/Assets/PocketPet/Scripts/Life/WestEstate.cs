@@ -47,6 +47,13 @@ namespace PocketPet
             H(11, "Swiss Avenue House", "Town house with a big lawn", "East Dallas", TX, 780000, "ranch", 134.4f, 18, 9204.6f, -90, 134.4f, 9228.2f, -0.65f, 0, "A walk from the music in Deep Ellum, and quiet enough to sleep through it."),
             H(12, "Yampa River Cabin", "Cabin in town", "Steamboat Springs", CO, 1600000, "lodge", -5178.4f, 18, 5621.5f, 90, -5178.4f, 5588.5f, 0, -2.8f, "Two streets from the main drag, with ski racks by the door and snow on the roof until April."),
             H(13, "Ten Mile Lodge", "Mountain lodge", "Breckenridge", CO, 2100000, "lodge", -4170, 18, 8093.4f, 180, -4142.67f, 8093.4f, 0, -2.8f, "Logs, a fire and the whole Ten Mile Range out of the kitchen window."),
+            // The San Fernando Valley and the foothills behind it (WestValley.cs).
+            H(14, "Dixie Canyon House", "Glass house in the hills", "Sherman Oaks", CA, 2200000, "modern", -1703.6f, 18, 1478.25f, -90, -1703.6f, 1451.75f, -0.65f, 0, "Walnut, glass and a pool under the hills, a minute above the lights of Ventura Boulevard."),
+            H(15, "Kester Ranch House", "Classic Valley ranch house", "Van Nuys", CA, 640000, "ranch", -2246.4f, 18, 1374.75f, 90, -2246.4f, 1348.25f, -0.05f, 0, "The house the Valley was built out of: low, wide and sunny, with a yard big enough for the whole block."),
+            H(16, "Riverside Cottage", "Storybook cottage", "Burbank", CA, 1250000, "cottage", -1850.6f, 18, 2465.25f, -90, -1850.6f, 2491.75f, 0.45f, 0, "Built for a cartoonist in the thirties, five minutes from every studio gate. Half the street works in the movies."),
+            H(17, "Casa Verdugo", "Spanish house with a courtyard", "Glendale", CA, 1750000, "spanish", -1850.6f, 18, 2985.25f, -90, -1850.6f, 3011.75f, 0.9f, 0, "Hand-painted tile, a fountain that still works and the Verdugo Mountains over the roof."),
+            H(18, "Big Tujunga Ranch", "Horse property in the foothills", "Sunland", CA, 820000, "ranch", -2681.4f, 18, 2205.25f, 90, -2681.4f, 2231.75f, 0, 0, "The last street before the mountains. Hitching post out front, coyotes at night and room for anything with wheels."),
+            H(19, "San Gabriel Terrace", "Villa under the mountains", "La Crescenta", CA, 1950000, "glam", -2531.6f, 18, 2804.75f, -90, -2531.6f, 2778.25f, -1.35f, 0, "White stone and tall windows at the foot of the San Gabriels, with the whole shelf of city lights below."),
         };
         public static House Home(int k) => k >= 1 && k <= Homes.Length ? Homes[k - 1] : null;
         public static House Home(string key) => System.Array.Find(Homes, h => h.Key == key);
@@ -96,6 +103,14 @@ namespace PocketPet
             F("wski", "Steamboat Springs", CO, -5011, 18, 5611, 1, 0, "parts", "#E9ECEE", "#2D6CDF"),
             F("wspring", "Steamboat Springs", CO, -4989, 18, 5689, -1, 0, "salon", "#F4F0E4", "#4F9BB5"),
             F("wmine", "Breckenridge", CO, -4170, 18, 8011, 0, -1, "diner", "#C9A66B", "#7A2E22"),
+            F("wsushi", "Studio City", CA, -1732, 18, 1611.36f, 1, 0, "diner", "#C9A66B", "#1F2226"),
+            F("wcustom", "Van Nuys", CA, -2130, 18, 1481.07f, 1, 0, "parts", "#26282B", "#C8452F"),
+            F("wdance", "North Hollywood", CA, -2130, 18, 1941.67f, 1, 0, "tech", "#1B1B22", "#8573A8"),
+            F("wprops", "Burbank", CA, -2018, 18, 2496.42f, 1, 0, "clothes", "#F1EADC", "#5A3A7A"),
+            F("wgold", "Glendale", CA, -2130, 18, 3253.79f, 1, 0, "clothes", "#D9B24A", "#22304A"),
+            F("wpan", "San Fernando", CA, -2554, 18, 1744.86f, 1, 0, "bakery", "#F6E7B8", "#C2567E"),
+            F("wcoyote", "Tujunga", CA, -2554, 18, 2229, 1, 0, "diner", "#4A2F1C", "#7A2E22"),
+            F("wcandy", "Honolulu Avenue, Montrose", CA, -2554, 18, 3138.64f, 1, 0, "toys", "#FBF6E8", "#D9577F"),
         };
         static Front[] numbered;
         public static Front[] Fronts { get { if (numbered == null) { for (int i = 0; i < fronts.Length; i++) fronts[i].No = i; numbered = fronts; } return numbered; } }
@@ -174,12 +189,37 @@ namespace PocketPet
             B("wmine", "Blue Lantern Brewhouse", "Brewery and grill", "taproom", 1, 340000, 180, 5800, 700, 52, 4, "Ten Mile Taps", "Otis Brandvold", "Pour at the bar", "Pour",
                 "Ore carts for tables and beer named after every mine on the hill. Skis lean ten deep outside.", new[] { "Brewer", "Bartender", "Cook", "Head brewer" },
                 new[] { ("Mountain ales", 9, 1.8f), ("Burgers", 19, 6f), ("Growlers", 26, 7f) }, new[] { ("Heated patio", 55000, "+15% customers"), ("Apres-ski band", 35000, "+15% customers"), ("Festival medal", 50000, "+0.4 stars") }),
+            B("wsushi", "Hoshi Omakase", "Sushi bar", "seafood", 1, 380000, 95, 6800, 820, 30, 4, "Sushi Row", "Kenji Morimoto", "Cut for the counter", "Wipe",
+                "Twelve seats on Ventura Boulevard, where the studio heads eat. No menu. Sit down and trust the chef.", new[] { "Sushi chef", "Server", "Fish buyer", "General manager" },
+                new[] { ("Omakase", 140, 46f), ("Nigiri", 32, 10f), ("Sake", 18, 5f) }, new[] { ("Late seating", 48000, "+15% customers"), ("Tuna auction seat", 75000, "+15% customers"), ("Master chef", 90000, "+0.4 stars") }, 2, 290000),
+            B("wcustom", "Cruise Night Customs", "Custom car shop", "autobody", 1, 360000, 34, 8200, 760, 10, 4, "Boulevard Kustoms", "Ray Villalobos", "Lay down a flake job", "Wipe",
+                "Lowriders, hot rods and candy paint off Van Nuys Boulevard, where cruising was invented.", new[] { "Painter", "Welder", "Upholsterer", "Shop foreman" },
+                new[] { ("Candy paint", 680, 210f), ("Hydraulics", 540, 190f), ("Wheels", 320, 150f) }, new[] { ("Second paint booth", 62000, "+15% customers"), ("Cruise night sponsor", 38000, "+15% customers"), ("Magazine cover", 60000, "+0.4 stars") }, 2, 260000),
+            B("wdance", "Lankershim Sound Stage", "Rehearsal and dance studios", "studio", 2, 240000, 44, 4800, 560, 13, 3, "The Black Box", "Tasha Greer", "Run a rehearsal", "Point",
+                "Mirrors, a sprung floor and a wall of speakers in the middle of the arts district. Every tour starts in a room like this.", new[] { "Choreographer", "Sound tech", "Front desk", "Studio manager" },
+                new[] { ("Studio hours", 120, 18f), ("Dance classes", 24, 4f), ("Demo tapes", 160, 42f) }, new[] { ("Second floor", 42000, "+15% bookings"), ("Casting nights", 30000, "+15% bookings"), ("Tour choreographer", 52000, "+0.4 stars") }, 3, 180000),
+            B("wprops", "Backlot Props & Costume", "Movie props and costume hire", "boutique", 1, 450000, 26, 8600, 980, 8, 4, "Magnolia Costume Hire", "Edith Vance", "Dress an actor", "Point",
+                "A million movie props and every costume since the silents. If you've seen it on a screen, it came off these racks.", new[] { "Costumer", "Prop master", "Driver", "Shop manager" },
+                new[] { ("Costume hire", 280, 52f), ("Props", 340, 70f), ("Movie souvenirs", 48, 15f) }, new[] { ("Sword and armor room", 64000, "+15% bookings"), ("Studio contract", 88000, "+15% bookings"), ("Award-winning designer", 90000, "+0.4 stars") }),
+            B("wgold", "Ararat Gold & Diamonds", "Jeweler", "boutique", 1, 780000, 15, 15000, 1700, 5, 4, "Brand Blvd Jewelers", "Armen Petrosyan", "Show a ring", "Point",
+                "Three generations at the bench, a safe the size of a bedroom, and customers who like to pay in cash.", new[] { "Goldsmith", "Stone setter", "Security guard", "Store manager" },
+                new[] { ("Engagement rings", 2400, 980f), ("Gold chains", 980, 430f), ("Watches", 1650, 760f) }, new[] { ("Diamond vault", 130000, "+15% customers"), ("Custom workshop", 95000, "+15% customers"), ("Master goldsmith", 140000, "+0.4 stars") }, 2, 560000),
+            B("wpan", "Panaderia Estrella", "Mexican bakery", "food", 2, 78000, 300, 2900, 230, 90, 3, "La Luna", "Carmen Estrada", "Pull trays from the oven", "Wipe",
+                "Conchas at five in the morning and a line down the mall by six. San Fernando wakes up here.", new[] { "Baker", "Cake decorator", "Cashier", "Bakery manager" },
+                new[] { ("Conchas", 3, 0.6f), ("Tamales", 5, 1.5f), ("Celebration cakes", 65, 19f) }, new[] { ("Second oven", 14000, "+15% customers"), ("Delivery van", 22000, "+15% customers"), ("Family recipe book", 15000, "+0.4 stars") }, 4, 62000),
+            B("wcoyote", "Howling Coyote Saloon", "Biker bar and grill", "taproom", 2, 145000, 165, 5600, 420, 52, 3, "Tujunga Tavern", "Mack Dunleavy", "Tend the bar", "Pour",
+                "Thirty bikes at the curb, a jukebox older than you and a back room where nobody asks questions.", new[] { "Bartender", "Bouncer", "Cook", "Bar manager" },
+                new[] { ("Draft beer", 7, 1.4f), ("Whiskey", 11, 2.6f), ("Chili burgers", 15, 4.5f) }, new[] { ("Biker patio", 24000, "+15% customers"), ("Live blues", 26000, "+15% customers"), ("Chili champion", 22000, "+0.4 stars") }, 2, 110000),
+            B("wcandy", "Oakmont Sweet Shop", "Candy and ice cream shop", "shop", 2, 88000, 190, 2800, 240, 65, 3, "Montrose Sweets", "June Abernathy", "Scoop a sundae", "Wipe",
+                "Jars to the ceiling and a marble counter under the oaks of Honolulu Avenue. Saturday mornings are a stampede.", new[] { "Candy maker", "Scooper", "Clerk", "Shop manager" },
+                new[] { ("Ice cream", 8, 1.9f), ("Jar candy", 12, 3.5f), ("Gift boxes", 38, 12f) }, new[] { ("Candy kitchen", 18000, "+15% customers"), ("Soda fountain", 21000, "+15% customers"), ("Golden ticket week", 16000, "+0.4 stars") }, 4, 70000),
         };
 
         static readonly Dictionary<string, string> colors = new Dictionary<string, string>
         {
             ["wsurf"] = "#1F8A8C", ["wgym"] = "#C9921A", ["wcoffee"] = "#2F2A28", ["wfish"] = "#2B4F7A", ["wrodeo"] = "#1B1B1D", ["wstudio"] = "#9E1F2A", ["wtalent"] = "#5B2A3E", ["wspa"] = "#3E7F74", ["wbank"] = "#1E3A5F", ["wbrew"] = "#A8561F",
             ["wstore"] = "#C8641E", ["wdiner"] = "#B5442E", ["wbbq"] = "#6E2A1C", ["wboots"] = "#7A4322", ["woil"] = "#26303A", ["wtap"] = "#8A3A1E", ["wski"] = "#1F5FA8", ["wspring"] = "#2F7F9A", ["wmine"] = "#5E3A22",
+            ["wsushi"] = "#22262B", ["wcustom"] = "#A8281E", ["wdance"] = "#4A2F6E", ["wprops"] = "#6E3B7A", ["wgold"] = "#1E2A50", ["wpan"] = "#C2567E", ["wcoyote"] = "#5B2F1C", ["wcandy"] = "#D9577F",
         };
         public static string Color(string id) => colors[id];
 

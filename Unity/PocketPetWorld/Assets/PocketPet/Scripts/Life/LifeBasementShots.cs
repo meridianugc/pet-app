@@ -252,7 +252,7 @@ namespace PocketPet
         /// a car, park, walk to the elevator, up into the house, down to the vault, back to the car and out on foot.
         /// Pictures 1560-<home>-..., homepark-report.txt. "bizpark1" to "bizpark6" do the same at the garages under your
         /// businesses, eight garages each (5 and 6 are Italy and Sweden), and look at where the elevator is in every shop.
-        /// "westpark1" to "westpark4": those out west, homes first, eight garages each, and how long the steps are that put one up.
+        /// "westpark1" to "westpark6": those out west, homes first, eight garages each, and how long the steps are that put one up.
         IEnumerator HomeParkShots(System.Func<string, float, IEnumerator> snap, string folder, char part, bool biz = false, bool west = false)
         {
             var log = new StringBuilder(); int bad = 0;
