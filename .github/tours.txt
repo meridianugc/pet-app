@@ -1,5 +1,6 @@
 hillhouses
-wallscanwest8
 westclosed
 westhillroads
-# Mulholland's houses: pictures, walls, edges, drive
+wallscanwest8
+wallscanwest1
+# Mulholland's houses and the highway's fences: pictures, walls, edges, drive
