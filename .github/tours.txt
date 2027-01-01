@@ -1,4 +1,6 @@
-wallscanwest4
-high
-instant
-agents
+smart
+tactics
+war
+gunfight
+memory
+westmem
