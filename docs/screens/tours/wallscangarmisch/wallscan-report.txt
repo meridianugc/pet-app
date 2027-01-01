@@ -1,11 +1,9 @@
 garmisch: reading the shapes; fences 9584 m, walls cut to their outline: 0
-garmisch: 31047 shapes, 28674k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+garmisch: 31046 shapes, 28674k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 49 s
+  rules known after 37 s
   edges tried: 93248 on foot, 93248 by car
-FAIL  garmisch, on foot: 2 spots, about 5 m, where nothing you can see stops you
-  3.5 m at (-27194.3, -16512.8), x -27195..-27194 z -16515..-16511, by box [-27200.0,-17200.0 6.0x2392.0]
-  1.5 m at (-24805.8, -16513.8), x -24806..-24806 z -16515..-16513, by box [-24806.0,-17200.0 6.0x2392.0]
+PASS  garmisch, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     4262 m2, x -25884..-25792 z -15600..-15554, one spot (-25883, -15600)
     4083 m2, x -26002..-25930 z -15413..-15356, one spot (-26002, -15412)
@@ -21,9 +19,7 @@ FAIL  garmisch, on foot: 2 spots, about 5 m, where nothing you can see stops you
     2802 m2, x -26208..-26153 z -15410..-15359, one spot (-26208, -15409)
     2620 m2, x -26108..-26049 z -15689..-15644, one spot (-26108, -15688)
     2577 m2, x -26209..-26152 z -15689..-15644, one spot (-26209, -15689)
-FAIL  garmisch, by car: 2 spots, about 5 m, where nothing you can see stops you
-  3.5 m at (-27194.3, -16512.8), x -27195..-27194 z -16515..-16511, by box [-27200.0,-17200.0 6.0x2392.0]
-  1.5 m at (-24805.8, -16513.8), x -24806..-24806 z -16515..-16513, by box [-24806.0,-17200.0 6.0x2392.0]
+PASS  garmisch, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 14 pieces over 300 m2
     4262 m2, x -25884..-25792 z -15600..-15554, one spot (-25883, -15600)
     4083 m2, x -26002..-25930 z -15413..-15356, one spot (-26002, -15412)
@@ -40,9 +36,5 @@ FAIL  garmisch, by car: 2 spots, about 5 m, where nothing you can see stops you
     2620 m2, x -26108..-26049 z -15689..-15644, one spot (-26108, -15688)
     2577 m2, x -26209..-26152 z -15689..-15644, one spot (-26209, -15689)
 PASS  garmisch, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
