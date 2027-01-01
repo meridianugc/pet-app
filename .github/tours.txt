@@ -1,6 +1,5 @@
-westclosed
-wallscanwest1
-wallscanwest2
-wallscanwest8
-westpierstairs
-# Edges, walls, Topanga, the Valley, pier arrow
+westmarina
+westmarinaroads
+wallscanwest9
+wallscanwest
+# The marina again, walls there and round Santa Monica
