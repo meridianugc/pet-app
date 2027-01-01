@@ -102,7 +102,7 @@ namespace PocketPet
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
             Launch.Did("MeshDiet");
-            ShapeShelf.Open(Town.transform, Town.ShownWithin()); Kit.Slim(); if (!MeshDiet.Off) Town.ForgetFootprints();
+            ShapeShelf.Open(Town.transform, Town.ShownWithin()); OutOfSight.Open(Town.transform, Rig.Cam); Kit.Slim(); if (!MeshDiet.Off) Town.ForgetFootprints();
             Launch.Did("ShapeShelf.Open");
             var keeper = gameObject.AddComponent<ShapeShelfKeeper>(); keeper.Rig = Rig; keeper.Game = this;
             StartCoroutine(ComeBackHome());      // before the loading screen goes
@@ -1020,6 +1020,7 @@ namespace PocketPet
             if (OnlyShots == "living3") { yield return Living3Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living4") { yield return Living4Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "whatcosts" || OnlyShots == "homecosts") { yield return WhatCostsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "outofsight") { yield return OutOfSightShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "streetcost") { yield return StreetCostShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "citycost") { yield return StreetCostShots((n, w) => Snap(n, w), folder, true); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "citylit") { yield return StreetCostShots((n, w) => Snap(n, w), folder, true, true); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
