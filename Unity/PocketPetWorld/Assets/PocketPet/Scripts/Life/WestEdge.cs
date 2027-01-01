@@ -112,7 +112,7 @@ namespace PocketPet
             {
                 Vector2 a = line[i], b = line[i + 1]; float len = (b - a).magnitude; if (len < 0.1f) continue; var d = (b - a) / len; var side = new Vector2(-d.y, d.x); float yaw = -Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg; Vector3 At(Vector2 q, float y) => V(q.x, y, q.y);
                 // What stops you: short boxes right under what's drawn, whichever way the line runs.
-                int bits = Mathf.CeilToInt(len / 1.6f); float wide = e.Kind == West.Rim.Rocks ? 1.1f : 0.3f;
+                int bits = Mathf.CeilToInt(len / (e.Kind == West.Rim.Fence && Mathf.Min(Mathf.Abs(d.x), Mathf.Abs(d.y)) > 0.1f ? 1 : 1.6f)); float wide = e.Kind == West.Rim.Rocks ? 1.1f : 0.3f;
                 for (int j = 0; j < bits; j++) { var p = a + d * (len * j / bits); var q = a + d * (len * (j + 1) / bits); Solids.Add(Rect.MinMaxRect(Mathf.Min(p.x, q.x) - wide, Mathf.Min(p.y, q.y) - wide, Mathf.Max(p.x, q.x) + wide, Mathf.Max(p.y, q.y) + wide)); }
                 float step = e.Kind == West.Rim.Wall ? 3 : e.Kind == West.Rim.Rocks ? 1.9f : 2.4f; int parts = Mathf.Max(1, Mathf.RoundToInt(len / step)); step = len / parts;
                 if (e.Kind == West.Rim.Gate)
