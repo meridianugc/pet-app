@@ -1,38 +1,45 @@
+INFO  filmed from the right (0 and 0 spots taken)
 INFO  los-angeles: 28 people out walking, 0 sitting, height 18.0
 PASS  los-angeles: there are people  (28)
-PASS  los-angeles: people stop and talk  (2 talks, 1 arguments)
-INFO  one round of thinking for 12 people takes 0.11 ms, at most 2.38
-INFO  the argument ended with a punch
+PASS  los-angeles: people stop and talk  (3 talks, 0 arguments)
+INFO  one round of thinking for 14 people takes 0.06 ms, at most 0.22
+INFO  the argument ended with words
+PASS  los-angeles: they go round you  (10 of 10 got by)
+PASS  los-angeles: and not through each other  (0.0% of the time)
 PASS  los-angeles: a gun gets everybody's attention  (10 of 10)
-PASS  los-angeles: and not everybody does the same  (Yell, Call, Film, Avoid, Run, Avoid, Run, Call, Run, Avoid)
-PASS  los-angeles: shots scare the street  (12 of 12: Run, Run, Run, Run, Run, Run, Run, Run, Run, Run, Run, Film)
+PASS  los-angeles: and not everybody does the same  (Run, HandsUp, HandsUp, Yell, HandsUp, Avoid, Run, Avoid, Avoid, Avoid)
+PASS  los-angeles: shots scare the street  (12 of 12: Freeze, Freeze, Run, Run, Run, Freeze, Run, Run, Run, Run, Run, Film)
 PASS  los-angeles: they keep their feet on the ground  (0.10 m off)
-FAIL  los-angeles: and go back to their day  (8 of 12)
-PASS  los-angeles: they jump out of your way  (11 jumped, 1 hit, 8 shouted, up to 12 m/s)
-PASS  los-angeles: hit by a car they go down, and get up  (head at 0.23 m, then 1.64)
+PASS  los-angeles: and go back to their day  (12 of 12: Film, Film, Help, Down, Stare, , Stare, Stare, , , , )
+PASS  los-angeles: they jump out of your way  (11 jumped, 0 hit, 1 shouted, up to 12 m/s)
+PASS  los-angeles: hit by a car they go down, and get up  (head at 0.20 m, then 1.67)
 PASS  los-angeles: somebody comes to help  (1)
-PASS  los-angeles: it's saved  (17 faces)
-PASS  los-angeles: and survives closing the game  (17)
+PASS  los-angeles: it's saved  (18 faces)
+PASS  los-angeles: and survives closing the game  (18)
 PASS  los-angeles: angry, they know you again  (March, and a fight)
 PASS  los-angeles: scared, they know you again  (Avoid)
 PASS  los-angeles: grateful, they know you again  (Wave)
+INFO  filmed from the right (0 and 0 spots taken)
 INFO  breckenridge: 28 people out walking, 0 sitting, height 18.0
 PASS  breckenridge: there are people  (28)
-PASS  breckenridge: people stop and talk  (4 talks, 0 arguments)
-INFO  one round of thinking for 17 people takes 0.09 ms, at most 0.17
+PASS  breckenridge: people stop and talk  (2 talks, 1 arguments)
+INFO  one round of thinking for 15 people takes 0.07 ms, at most 0.20
 INFO  the argument ended with a punch
+PASS  breckenridge: they go round you  (10 of 10 got by)
+PASS  breckenridge: and not through each other  (0.0% of the time)
 PASS  breckenridge: a gun gets everybody's attention  (10 of 10)
-PASS  breckenridge: and not everybody does the same  (Yell, Call, Film, Avoid, Run, Avoid, Run, Call, Run, Avoid)
-PASS  breckenridge: shots scare the street  (12 of 12: Run, Run, Run, Run, Run, Run, Run, Run, Run, Run, Run, Film)
+PASS  breckenridge: and not everybody does the same  (Run, HandsUp, HandsUp, Yell, Avoid, Avoid, Run, Avoid, Avoid, Avoid)
+PASS  breckenridge: shots scare the street  (12 of 12: Freeze, Freeze, Freeze, Run, Run, Freeze, Run, Run, Run, Run, Film, Call)
 PASS  breckenridge: they keep their feet on the ground  (0.10 m off)
-PASS  breckenridge: and go back to their day  (10 of 12)
-PASS  breckenridge: they jump out of your way  (11 jumped, 1 hit, 7 shouted, up to 12 m/s)
-PASS  breckenridge: hit by a car they go down, and get up  (head at 0.23 m, then 1.64)
+PASS  breckenridge: and go back to their day  (11 of 12: , , , Help, Run, , , , , , , )
+PASS  breckenridge: they jump out of your way  (8 jumped, 1 hit, 1 shouted, up to 11 m/s)
+PASS  breckenridge: hit by a car they go down, and get up  (head at 0.20 m, then 1.68)
 PASS  breckenridge: somebody comes to help  (1)
 PASS  breckenridge: it's saved  (24 faces)
 PASS  breckenridge: and survives closing the game  (24)
 PASS  breckenridge: angry, they know you again  (March, and a fight)
 PASS  breckenridge: scared, they know you again  (Avoid)
 PASS  breckenridge: grateful, they know you again  (Wave)
+PASS  nobody stays folded  ()
 PASS  no errors  (0)
-1 FAILED
+ALL PASS
