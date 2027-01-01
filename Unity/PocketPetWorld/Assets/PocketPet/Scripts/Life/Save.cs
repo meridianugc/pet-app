@@ -113,6 +113,7 @@ namespace PocketPet
         public int carGarage, carBay;   // the car you're using is parked in this city garage (0 = no) and bay
         public int[] kit = new int[10]; public int kitFinish;   // body kit styles per part, and the kit finish
         public float buzz;   // drinks in you; wears off
+        public float high;   // the same for the bong
         public int nitrous;   // 0 none, 1 single bottle, 2 dual bottles   // where your car waits when you open the game: 0 your driveway, 1 the Willow villa
         public int tickets;
         // Your job.

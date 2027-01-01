@@ -57,8 +57,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The scans of the game that goes up: the branch may already hold newer work, with scans of its own.
+      - id: game
+        env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.from_run }}" }
+        run: |
+          sha=${{ github.sha }}
+          if [ -n "$RUN" ]; then sha=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN" --jq .head_sha); fi
+          echo "checking the scans of $sha"; echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
+          ref: ${{ steps.game.outputs.sha }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: Tools/walls

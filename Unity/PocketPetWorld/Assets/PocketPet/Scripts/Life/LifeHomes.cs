@@ -305,6 +305,7 @@ namespace PocketPet
                 foreach (var act in b.Acts)
                 {
                     if (act.Name == "Pull the red book" || a.Get(act.Name) != null) continue;
+                    if (act.Name == SmokeIt) { if (cottageRoom != null && room == cottageRoom.Things) continue; BongBeside(a); }
                     var c = (Act)act.Copy();
                     if (c.ThenThing != null)
                     {
