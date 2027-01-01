@@ -27,7 +27,8 @@ namespace PocketPet
                 var keep = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 960, 440), 0, 0); tex.Apply(); RenderTexture.active = keep;
                 using var s = new FileStream(film, FileMode.Append); var b = tex.EncodeToJPG(88); s.Write(b, 0, b.Length);
             }
-            IEnumerator Play(float secs, bool filmed = false, Action each = null) { float end = Time.time + secs; while (Time.time < end) { Hold(); each?.Invoke(); yield return null; if (filmed) Frame(); } }
+            int mask = Rig.Cam.cullingMask;      // nothing is drawn while nobody films: a minute goes by in seconds
+            IEnumerator Play(float secs, bool filmed = false, Action each = null) { float end = Time.time + secs; Rig.Cam.cullingMask = filmed ? mask : 0; while (Time.time < end) { Hold(); each?.Invoke(); yield return null; if (filmed) Frame(); } Rig.Cam.cullingMask = mask; }
             void Look(Vector3 at, float yaw) { You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap(); }
 
             Time.captureDeltaTime = 1 / 20f; Hud.CloseModal(); Hud.CloseMenu(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); CameraRig.ThirdPerson = true;
