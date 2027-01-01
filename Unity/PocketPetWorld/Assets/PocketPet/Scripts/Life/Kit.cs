@@ -9,7 +9,7 @@ namespace PocketPet
     /// (times a per-part scale) so textures tile evenly whatever the part's size.
     public class Kit
     {
-        class Part
+        internal class Part
         {
             public readonly List<Vector3> V = new List<Vector3>();
             public readonly List<Vector3> N = new List<Vector3>();
@@ -404,7 +404,7 @@ namespace PocketPet
         }
 
         /// Which way each face's texture runs, so bumps are lit from the right side.
-        static List<Vector4> Tangents(List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t, List<Vector4> list = null)
+        internal static List<Vector4> Tangents(List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t, List<Vector4> list = null)
         {
             list ??= stan; list.Clear();
             for (int i = 0; i < v.Count; i++) list.Add(new Vector4(1, 0, 0, -1));
@@ -443,14 +443,14 @@ namespace PocketPet
         }
 
         /// The lists one kit works in while it's put up, handed on to the next one: a kit put up a little at a time holds on to its own.
-        class Bench
+        internal class Bench
         {
             public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>(); public readonly List<Vector2> U = new List<Vector2>(); public readonly List<Vector4> Along = new List<Vector4>(); public readonly List<int> T = new List<int>();
-            public readonly Dictionary<long, List<int>> Squares = new Dictionary<long, List<int>>(); public readonly List<Vector3> V2 = new List<Vector3>(), N2 = new List<Vector3>(); public readonly MeshThin.Sorter Sorter = new MeshThin.Sorter();
+            public readonly Dictionary<long, List<int>> Squares = new Dictionary<long, List<int>>(); public readonly List<Vector3> V2 = new List<Vector3>(), N2 = new List<Vector3>(); public readonly MeshThin.Sorter Sorter = new MeshThin.Sorter(); public readonly List<Vector3> WV = new List<Vector3>(), WN = new List<Vector3>();
             // Where each corner of a part went in the shape being filled, good only where Mark holds this shape's number.
             public int[] Map = new int[4000], Mark = new int[4000]; public int Round;
             public void Room(int n) { if (Map.Length < n) { Map = new int[n + n / 2]; Mark = new int[Map.Length]; } }
-            public void Clear() { V.Clear(); N.Clear(); U.Clear(); Along.Clear(); T.Clear(); Squares.Clear(); V2.Clear(); N2.Clear(); Sorter.Clear(); }
+            public void Clear() { V.Clear(); N.Clear(); U.Clear(); Along.Clear(); T.Clear(); Squares.Clear(); V2.Clear(); N2.Clear(); WV.Clear(); WN.Clear(); Sorter.Clear(); }
         }
         static readonly Stack<Bench> benches = new Stack<Bench>();
         static Bench Borrow() => benches.Count > 0 ? benches.Pop() : new Bench();
@@ -463,6 +463,62 @@ namespace PocketPet
         {
             Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]]; const float S = 0.13f;
             return Mathf.Abs(a.x - b.x) < S && Mathf.Abs(a.x - c.x) < S && Mathf.Abs(b.x - c.x) < S && Mathf.Abs(a.y - b.y) < S && Mathf.Abs(a.y - c.y) < S && Mathf.Abs(b.y - c.y) < S && Mathf.Abs(a.z - b.z) < S && Mathf.Abs(a.z - c.z) < S && Mathf.Abs(b.z - c.z) < S;
+        }
+
+        /// All of it that throws a shadow, in one: for the shade worked out on another core.
+        internal static void Dark(List<Part> from, List<Vector3> v, List<Vector3> n, List<int> t)
+        {
+            foreach (var p in from) { int at = v.Count; v.AddRange(p.V); n.AddRange(p.N); for (int i = 0; i + 2 < p.T.Count; i += 3) if (!Speck(p.V, p.T, i)) { t.Add(at + p.T[i]); t.Add(at + p.T[i + 1]); t.Add(at + p.T[i + 2]); } }
+        }
+
+        /// Where the corners lie.
+        static Bounds Around(List<Vector3> v, List<int> t)
+        {
+            float x0 = float.MaxValue, y0 = x0, z0 = x0, x1 = float.MinValue, y1 = x1, z1 = x1;
+            for (int i = 0; i < t.Count; i++) { var p = v[t[i]]; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; }
+            var b = new Bounds(); if (x1 >= x0) b.SetMinMax(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)); return b;
+        }
+
+        static readonly List<KitLater.Piece> later = new List<KitLater.Piece>();
+
+        /// While the world is built: puts the objects up and leaves their shapes to the other cores (KitLater). False for the few
+        /// that must go the plain way: giant ones, which are read afterwards, and ones cut into several shapes.
+        bool Later(Transform root, bool shadows, bool release, bool one)
+        {
+            if (!ShapeShelf.Taking || Pace.Aside || MeshDiet.Off || MeshPack.Keep || order.Count == 0) return false;
+            int points = 0, corners = 0; bool any = false; Bounds all = default;
+            foreach (var m in order) { var p = parts[m]; if (p.V.Count > 60000 || p.V.Count > 0 && p.T.Count == 0) return false; if (one && p.V.Count > 0 && m.renderQueue <= 2500) { points += p.V.Count; corners += p.T.Count; } }
+            if (points > 65000 || release && corners > 3 * ShadeWhole) return false;
+            later.Clear(); var shades = new List<Part>(); var held = new List<Part>(); KitLater.Piece shade = null; if (one && points > 0) later.Add(shade = new KitLater.Piece { Shade = true });
+            foreach (var m in order)
+            {
+                var p = parts[m]; if (p.V.Count == 0) continue; held.Add(p); var box = Around(p.V, p.T); bool shines = Shines(m), dark = m.renderQueue <= 2500, thin = dark && !shines;
+                if (!release && box.size.x > 139 && box.size.z > 139) { foreach (var q in later) if (q.Own) q.T.Clear(); return false; }
+                if (one && dark) { shades.Add(p); if (any) all.Encapsulate(box); else { all = box; any = true; } }
+                if (!release && !shines && Split(p))
+                {
+                    var thick = KitLater.Corners(); thick.AddRange(bulk); var small = KitLater.Corners(); small.AddRange(fine);
+                    later.Add(new KitLater.Piece { Part = p, T = thick, Own = true, Thin = thin, Box = Around(p.V, thick) }); later.Add(new KitLater.Piece { Part = p, T = small, Own = true, Thin = thin, Box = Around(p.V, small) });
+                }
+                else later.Add(new KitLater.Piece { Part = p, T = p.T, Thin = thin, Box = box });
+            }
+            if (shade != null) { shade.Box = all; if (!release && all.size.x > 139 && all.size.z > 139) return false; }
+            if (KitLater.Check) { KitLater.Expect(shades, later); return false; }
+            int at = 0; foreach (var p in later) p.Mesh = new Mesh { name = KitMesh, bounds = p.Box };
+            if (shade != null) { var go = Dim(root, shade.Mesh); if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade; at = 1; }
+            foreach (var m in order)
+            {
+                if (parts[m].V.Count == 0) continue;
+                for (int pass = 0; pass < (later[at].Own ? 2 : 1); pass++)
+                {
+                    var p = later[at + pass]; var go = new GameObject(m.name); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = p.Mesh;
+                    if (pass == 1 && p.Box.size.magnitude >= Reach.Big) go.layer = Reach.Fine;
+                    var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                at += later[at].Own ? 2 : 1;
+            }
+            KitLater.Start(held, shades, later); foreach (var m in order) if (parts[m].V.Count == 0) Spare(parts[m]);
+            return true;
         }
 
         void Shade(Transform root, bool release) { var b = Borrow(); var all = ShadeSteps(root, release, b); while (all.MoveNext()) { } Return(b); }
@@ -503,23 +559,22 @@ namespace PocketPet
                     {
                         if (Pace.Long) yield return null;
                         v2.Clear(); n2.Clear(); int round = ++bench.Round; for (int i = 0; i < w.Count; i++) { int src = w[i]; if (mark[src] != round) { mark[src] = round; map[src] = v2.Count; v2.Add(v[src]); n2.Add(n[src]); } w[i] = map[src]; if ((i & 4095) == 4095 && Pace.Long) yield return null; }
-                        MeshThin.Order(w, v2, bench.Sorter); Weld(v2, n2, w); if (Pace.Long) yield return null; ShadePiece(root, v2, n2, w, true, bench.Sorter);
+                        MeshThin.Order(w, v2, bench.Sorter); Weld(v2, n2, w, bench); if (Pace.Long) yield return null; ShadePiece(root, v2, n2, w, true, bench.Sorter);
                     }
                     yield break;
                 }
             }
-            if (Pace.Long) yield return null; MeshThin.Order(t, v, bench.Sorter); if (Pace.Long) yield return null; Weld(v, n, t); if (Pace.Long) yield return null;
+            if (Pace.Long) yield return null; MeshThin.Order(t, v, bench.Sorter); if (Pace.Long) yield return null; Weld(v, n, t, bench); if (Pace.Long) yield return null;
             var go = ShadePiece(root, v, n, t, release, bench.Sorter);
             // What stands inside a shop throws no shadow you could see through the glass from across the street.
             if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade;
         }
         /// A shadow doesn't care which way each face of a corner looks, so the faces of a piece share their corners: a box is 8
         /// points instead of 24, and the shadow copy takes a third of the memory. The triangles and their order stay as they are.
-        static void Weld(List<Vector3> v, List<Vector3> n, List<int> t)
+        internal static void Weld(List<Vector3> v, List<Vector3> n, List<int> t, Bench bench)
         {
             const int Back = 24;        // a piece's faces come one after another, so a corner's twin is never far behind
-            if (smap.Length < v.Count) { System.Array.Resize(ref smap, v.Count * 5 / 4); System.Array.Resize(ref smark, smap.Length); }
-            sround++; wv.Clear(); wn.Clear();
+            bench.Room(v.Count); var smap = bench.Map; var smark = bench.Mark; int sround = ++bench.Round; var wv = bench.WV; var wn = bench.WN; wv.Clear(); wn.Clear();
             for (int i = 0; i < t.Count; i++)
             {
                 int c = t[i];
@@ -534,7 +589,6 @@ namespace PocketPet
             }
             v.Clear(); n.Clear(); v.AddRange(wv); for (int i = 0; i < wn.Count; i++) n.Add(wn[i].normalized);
         }
-        static readonly List<Vector3> wv = new List<Vector3>(30000), wn = new List<Vector3>(30000);
         static GameObject ShadePiece(Transform root, List<Vector3> v, List<Vector3> n, List<int> t, bool release, MeshThin.Sorter sorter)
         {
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
@@ -552,13 +606,7 @@ namespace PocketPet
 
         // Work lists that are used again for every shape. Thousands of new ones while the world is built would
         // make the scripts' memory grow far past what the game needs, and it never shrinks again.
-        static readonly List<Vector3> sv = new List<Vector3>(65000), sn = new List<Vector3>(65000);
-        static readonly List<Vector2> su = new List<Vector2>(65000);
         static readonly List<Vector4> stan = new List<Vector4>(65000);
-        static readonly List<int> st = new List<int>(100000);
-        // Where each corner of a part went in the shape being filled, good only where smark holds this shape's number.
-        static int[] smap = new int[65000], smark = new int[65000];
-        static int sround;
         static readonly List<int> bulk = new List<int>(100000), fine = new List<int>(100000);
         public static long FineTriangles, AllTriangles;
 
@@ -603,11 +651,11 @@ namespace PocketPet
         public static void Slim()
         {
             settled = true; spare.Clear(); spare.TrimExcess();
-            sv.Clear(); sv.Capacity = 4000; sn.Clear(); sn.Capacity = 4000; su.Clear(); su.Capacity = 4000; stan.Clear(); stan.Capacity = 4000; st.Clear(); st.Capacity = 8000;
-            bulk.Clear(); bulk.Capacity = 4000; fine.Clear(); fine.Capacity = 4000; smap = new int[4000]; smark = new int[4000]; benches.Clear();
+            stan.Clear(); stan.Capacity = 4000;
+            bulk.Clear(); bulk.Capacity = 4000; fine.Clear(); fine.Capacity = 4000; benches.Clear(); KitLater.Slim();
         }
 
-        static void Spare(Part p)
+        internal static void Spare(Part p)
         {
             if (settled ? spare.Count > 12 || p.V.Capacity > 8000 : spare.Count > 60 || p.V.Capacity > 70000) return;
             p.V.Clear(); p.N.Clear(); p.U.Clear(); p.T.Clear(); spare.Push(p);
@@ -734,6 +782,7 @@ namespace PocketPet
             LeaveOutSpoilt(name, parent); if (Pace.Aside && Pace.Long) yield return null;
             if (!OverRamps) { if (!Elsewhere) OpenRamps(parent); else if (Cuts != null) OpenCuts(parent); }
             bool one = Chart && shadows && order.Count > 2;
+            if (Later(root.transform, shadows, release, one)) { parts.Clear(); order.Clear(); foreach (var put in beside) put(parent); beside.Clear(); Launch.Job("filling kits (with packing)", began); yield break; }
             // A big one, while you play: another core does the counting. A small one is done before that has even begun.
             if (Pace.Aside && Verts > 1500 && !ShapeShelf.Taking && !MeshDiet.Off && !MeshPack.Keep)
             {
