@@ -1,7 +1,7 @@
-westhills
-westhillroads
-westpierstairs
+westmarina
+westmarinaroads
 westclosed
-autoworldcars
-parked
-# trucks again, hills with the fixes, Topanga
+wallscanwest
+story14
+roadside
+# Ocean Park to the marina, edges, walls, trucks in the chase
