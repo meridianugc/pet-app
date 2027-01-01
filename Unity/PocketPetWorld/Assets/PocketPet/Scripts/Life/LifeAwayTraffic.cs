@@ -53,10 +53,10 @@ namespace PocketPet
             {
                 awayNext = 0.5f; int i = awayDrivers.Count; var d = new AwayDriver();
                 if (!PutOnRoad(d, me)) return;
-                string kit = i % 4 == 1 ? "taxi" : new[] { "bl-wagon", "bl-hatch", "bl-suv", "van", "bl-sprint", "bl-wagon", "delivery" }[i % 7];
+                string kit = Abroad.Here == Abroad.Coast && i % 9 == 4 ? "police" : i % 4 == 1 ? "taxi" : new[] { "bl-wagon", "bl-hatch", "bl-suv", "van", "bl-sprint", "bl-wagon", "delivery" }[i % 7];
                 if (EuroCity.Of(land.Id) is { CarFree: true }) d.Car = Car.Spawn(transform, ElectricTaxi(i), d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y);
                 else if (AwaySide < 0 && Nations.Id(land.Id) != "japan" && (i % 4 == 1 || i % 6 == 2)) d.Car = i % 6 == 2 ? Car.Spawn(transform, LondonBus(i / 6), d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y) : Car.Spawn(transform, LondonCab(), d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y);
-                else d.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : Traffic.TrafficPaints[(i * 3 + 1) % Traffic.TrafficPaints.Length] }, d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y, kit, kit == "delivery" ? 2.3f : 2.1f);
+                else d.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : kit == "police" ? "#1E2A50" : Traffic.TrafficPaints[(i * 3 + 1) % Traffic.TrafficPaints.Length] }, d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0]).eulerAngles.y, kit, kit == "delivery" ? 2.3f : 2.1f);
                 d.Car.Ai = d.Car.Shovable = true; awayDrivers.Add(d);
             }
         }
@@ -147,6 +147,7 @@ namespace PocketPet
                 }
                 if (!InCar) { var rel = me - pos; float ahead = Vector3.Dot(rel, fwd); if (ahead > 0 && ahead < 22 && Mathf.Abs(Vector3.Dot(rel, side)) < 1.9f) gap = Mathf.Min(gap, ahead - car.Length / 2 - 1.2f); }
                 foreach (var c in herd) { if (c.B == null) continue; var rel = c.B.transform.position - pos; float ahead = Vector3.Dot(rel, fwd); if (ahead > -1 && ahead < 34 && Mathf.Abs(Vector3.Dot(rel, side)) < 3.4f) gap = Mathf.Min(gap, ahead - car.Length / 2 - 4); }      // cattle on the road: everybody waits
+                if (tokyoNight != null) gap = Mathf.Min(gap, TokyoHold(pos, fwd, car.Length / 2));      // the great crossing: red while people walk
                 target = Mathf.Min(target, Mathf.Sqrt(lead * lead + 10 * Mathf.Max(0, gap - 1.6f)));
             }
             bool braking = target < d.Speed - 0.3f; d.Speed = Mathf.MoveTowards(d.Speed, target, (braking ? fast ? 14 : 8 : fast ? 4 : 2.6f) * dt);

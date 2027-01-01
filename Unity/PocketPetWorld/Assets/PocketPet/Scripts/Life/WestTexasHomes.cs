@@ -8,7 +8,7 @@ namespace PocketPet
     /// porch, a two-car garage, a drive, an oak on the lawn and a board fence round the yard. Zero is the middle of the front, +z the street.
     public partial class Town
     {
-        static bool TexasHome(West.Home h) => h.At.z > West.TxFrom && !West.InMountains(h.At.x, h.At.z);
+        static bool TexasHome(West.Home h) => h.At.z > West.TxFrom && !West.InMountains(h.At.x, h.At.z) && WestEstate.ForSale(h.At) == null;
         static readonly string[] TxBrick = { "#A65A42", "#B98363", "#8E4A3A", "#C9A583", "#9C6B58", "#B5705A" }, TxShingle = { "#5C5650", "#6E5A48", "#4A4D52", "#7A6A58" }, TxDoor = { "#8E1F24", "#1F3E5A", "#2F5A3C", "#3A2A20", "#C98F2E" }, TxShutter = { "#26323E", "#F1ECE0", "#3A4A38", "#5A2A22" };
         static bool TxTall(int n) => n % 4 == 3;
 

@@ -27,7 +27,7 @@ namespace PocketPet
         public void CallSuit()
         { if (handOn) { Toast("There's no cell in it.", true); return; }
             Hud.CloseModal(); if (suitOn || suitComing >= 0) return; var me = You.transform.position;
-            if (InCar || InPlane || Inside || ShopIn != null || AtWork || Underground || Deployed || InMine || InPrison || Lab.Down || InVilla || Abroad.Here != null || me.z < -5000) { Toast("Call it from outside, on your own feet.", true); return; }
+            if (InCar || InPlane || Inside || ShopIn != null || AtWork || Underground || Deployed || InMine || InPrison || Lab.Down || InVilla || Abroad.Here != null && Abroad.Here != Abroad.Coast) { Toast("Call it from outside, on your own feet.", true); return; }
             var ahead = Flat(Rig.Cam.transform.forward).normalized; if (!OpenSpot(me + ahead * 4.5f, 0, 14, 1.2f, out var at)) { Toast("It needs a bit more room to land.", true); return; }
             SuitAway(); if (!suitMade) FindSuitHome(); comeTo = at; comeYaw = Yaw(at, me); comeFrom = at - ahead * 60 + Vector3.up * 120 + Right(ahead) * 150f; suitComing = 0;
             suit = Suit.Build(transform, comeFrom, comeYaw, SuitIs); suit.Damage = SuitStage; suit.Wear(); PlayClip(AirSounds.Clip("suit_light"), 0.2f); Hud.Say(SuitKind.Of(SuitIs).Name + " is on its way.", Hud.Gold, 2.5f);

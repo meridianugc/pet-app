@@ -1,4 +1,4 @@
-Zurich built in 102.0 s, longest frame 1943 ms, 2.11 GB used, 696 MB reserved
+Zurich built in 124.7 s, longest frame 2249 ms, 2.17 GB used, 677 MB reserved
     31 of 31 doors, counters and map spots can be reached
     spot Grossmünster: 116,-178
     spot Fraumünster: -56,-164
@@ -31,8 +31,9 @@ ok    caught after 3 s standing still, and it's back
 ok    Giesserei is open at 23.5
 ok    Giesserei: 16 people after 14 s, 3 lights
 ok    Giesserei: you move to the beat
+ok    Giesserei: nobody has grown (1.62 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.21 GB used, 779 MB reserved at the end, worst street step 991 ms
+2.19 GB used, 778 MB reserved at the end, worst street step 1025 ms
 PASS

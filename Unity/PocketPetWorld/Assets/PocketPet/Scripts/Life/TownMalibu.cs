@@ -83,6 +83,8 @@ namespace PocketPet
             if (flip) holder.localScale = new Vector3(-1, 1, 1);
             Instantiate(prefab, holder, false);
             HouseMat.Dress(holder.gameObject, recolor);
+            // The garage doors are parts of their own; shut, the wall's shadow is theirs too.
+            foreach (var r in holder.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Garage")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return holder.gameObject;
         }
 

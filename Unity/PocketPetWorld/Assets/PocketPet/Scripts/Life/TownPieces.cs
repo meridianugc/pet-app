@@ -25,6 +25,7 @@ namespace PocketPet
 
             public Transform Root, Hold; public IEnumerator Steps; public bool Ready, Filed; public int Made;
             public readonly List<Rect> Solids = new List<Rect>(), Parking = new List<Rect>();
+            public readonly List<Rect> Firm = new List<Rect>();      // solid however small: the piers of a garage and its doors
             public readonly List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
             public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
@@ -62,7 +63,7 @@ namespace PocketPet
             if (s.Root == null)
             {
                 s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false); s.Made = 0; s.Cuts = CutsIn(s);
-                s.Solids.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear(); s.Seats.Clear();
+                s.Solids.Clear(); s.Firm.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear(); s.Seats.Clear();
             }
             if (s.Made == 0)
             {

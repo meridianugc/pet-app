@@ -77,7 +77,7 @@ namespace PocketPet
         public int kingState, kingCrown, lettuceDay = -9, nestEggs, eggDay = -1, nestAngryDay = -1, nestGoldDay = -99, nestFindDay = -1, nestTalks, underEnd, underEndDay = -99, underHad, underFavorDay = -99;
         public bool kingMet, lettuceHeld, goldEgg, favorRun;
         public bool checkedIn, cleared;
-        public List<string> stamps = new List<string>();
+        public int midnight; /* the last trip: 1 the letter came, 2 you have the golden ticket */ public List<string> stamps = new List<string>(), knows = new List<string>(), forgets = new List<string>(); public List<int> heron = new List<int>(), trade = new List<int>(); public int tradeSold, tradeSoldDay = -1; public string tradeSoldIn = ""; public int trainJobDay = -1, heronDay = -1, heronTrips; public int railOdd = -1, railKind, railStop = -1;      // who you know abroad, and the last stranger on a train (LifeEuroStranger.cs)
         public int[] italyHomes = new int[11];       // 0 for sale, 1 yours, 2 rented to vacationers
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[9];      // 0 for sale, 1 yours, 2 rented to vacationers
@@ -381,6 +381,7 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
+        public List<FaceSaved> faces = new List<FaceSaved>();      // strangers out West who remember you (LifeMinds.cs)
         public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[14], nightRide = new int[14];   // street races (LifeNightRace.cs)
         public List<LostCar> nightLost = new List<LostCar>();
         public LoveSave love = new LoveSave();   // who you love, the wedding, living together and the kid (LifeLove.cs)
@@ -455,7 +456,7 @@ namespace PocketPet
                         if (s.westHomes == null || s.westHomes.Length < 20) { var wh = new int[20]; if (s.westHomes != null) Array.Copy(s.westHomes, wh, s.westHomes.Length); s.westHomes = wh; }
                         if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
                         if (s.farHomes == null) s.farHomes = new List<HomeUps>(); if (s.artGone == null) s.artGone = new List<string>(); if (s.goldGone == null) s.goldGone = new List<string>();
-                        if (s.stamps == null) s.stamps = new List<string>();
+                        if (s.stamps == null) s.stamps = new List<string>(); if (s.heron == null) s.heron = new List<int>(); if (s.trade == null) s.trade = new List<int>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
                         s.empire.Fix(); s.story ??= new StorySave(); s.story.Fix();

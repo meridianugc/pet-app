@@ -521,7 +521,7 @@ namespace PocketPet
                 if (deck < 9999 && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
             }
             if (Vessel.Here != null) position = Vessel.Here.CameraFit(shoulderPivot, position);
-            else if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
+            else if (ParkingGarage.RideY < 0) position = FrontGarage.CameraFit(Lifted(me), ParkingGarage.CameraFit(Lifted(me), position));
             bool war = Cave == null && WarWalls(me.position); if (war) WarView(me.position, h, ref look, ref position);
             if (Hall.At(me.position)) position = Hall.CameraFit(look, position);
             else if (Basement.Here == null) position = AirHouse.CameraFit(Lifted(me), look, position);
@@ -606,7 +606,7 @@ namespace PocketPet
                 if (deck < 9999 && position.y > deck - 1.7f) { position.y = Mathf.Max(car.y + 1.3f, deck - 1.7f); SqueezedBy += "deck "; }
             }
             var open = position; position = ParkingGarage.CameraFit(car, position);
-            if (!below) position = HomeGarage.CameraFit(car, position);
+            if (!below) position = FrontGarage.CameraFit(car, HomeGarage.CameraFit(car, position));
             if (position != open) SqueezedBy += "garage ";
             position = DriveWash.CameraFit(car, position);
             if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position); else if (car.z < -5000) position = Abroad.TubeFit(car, position);

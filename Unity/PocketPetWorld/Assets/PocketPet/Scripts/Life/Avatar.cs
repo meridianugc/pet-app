@@ -445,7 +445,7 @@ namespace PocketPet
                 bool hasOuter = false;
                 foreach (var (r, mesh) in parts)
                 {
-                    if (mesh == null || !mesh.isReadable) { world.Add(null); continue; }
+                    if (mesh == null || !KitLater.Readable(mesh)) { world.Add(null); continue; }
                     Vector3[] v;
                     if (r is SkinnedMeshRenderer smr)
                     {
@@ -568,7 +568,7 @@ namespace PocketPet
             var output = AnimationPlayableOutput.Create(graph, "Avatar", animator);
             mixer = AnimationMixerPlayable.Create(graph, 1);
             output.SetSourcePlayable(mixer);
-            own = clips;
+            own = clips; Learn(model);
             if (Slot("idle") < 0) { graph.Destroy(); return; }
             mixer.SetInputWeight(0, 1); shown[0] = 1;
             current = "idle";

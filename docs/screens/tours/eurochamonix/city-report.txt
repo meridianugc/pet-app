@@ -1,5 +1,5 @@
-Chamonix built in 51.3 s, longest frame 814 ms, 2.01 GB used, 681 MB reserved
-    14 of 14 doors, counters and map spots can be reached
+Chamonix built in 70.1 s, longest frame 2772 ms, 2.09 GB used, 657 MB reserved
+    15 of 15 doors, counters and map spots can be reached
     spot Place de l'Église: -52,-112
     spot Place Balmat: 66,26
     spot Téléphérique: -44,-246
@@ -15,5 +15,5 @@ ok    Piste du Glacier: off you go
 ok    Piste du Glacier, 701 m and 314 m down in 40 s, gates 18/18, never more than 0.2 m off the snow
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.11 GB used, 754 MB reserved at the end, worst street step 948 ms
+2.08 GB used, 740 MB reserved at the end, worst street step 995 ms
 PASS

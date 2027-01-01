@@ -323,8 +323,9 @@ namespace PocketPet
 
         void ScreenBags(Workplace w)
         {
-            int stash = Stock();
-            if (stash > 0 && UnityEngine.Random.value < 0.4f)
+            int stash = Stock(); TradeXray();
+            if (stash > 0 && Knows(Save.abroad)) Toast("They see your name and wave your bag past the x-ray.");
+            else if (stash > 0 && UnityEngine.Random.value < 0.4f)
             {
                 for (int i = 0; i < Save.dealStock.Length; i++) Save.dealStock[i] = 0;
                 int fine = Mathf.Min(Save.money, 1500);
@@ -356,7 +357,7 @@ namespace PocketPet
         bool Stamp(string land)
         {
             string nation = Nation(land); if (nation == "" || nation == "west" || Save.stamps.Contains(nation)) return false;
-            Save.stamps.Add(nation); Toast("New passport stamp: " + CountryOf(land) + "!"); return true;
+            Save.stamps.Add(nation); int left = PassportLeft; Toast("New passport stamp: " + CountryOf(land) + "!" + (left == 0 ? " That was the last empty page." : left <= 10 ? " " + left + " empty page" + (left == 1 ? "" : "s") + " left." : "")); return true;
         }
 
         void Board()
@@ -582,6 +583,7 @@ namespace PocketPet
 
         void ShowFlightUi(bool on, string text)
         {
+            if (flightUi != null) flightUi.localScale = Vector3.one;
             if (flightUi == null)
             {
                 var panel = Ui.Panel("Flight", Hud.Root, new Color(0.05f, 0.08f, 0.14f, 0.72f), false, 2.5f);
@@ -786,7 +788,7 @@ namespace PocketPet
             AwayTrafficTick();
             if (flying) return;
             var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
-            if (WestDrive(mePos)) mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+            if (suitOn && !InMine) { mePos = Flat(suitFly.Pos); WestDrive(mePos); } else if (WestDrive(mePos)) mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             // Came home another way (the vault's car lift or tunnels from a home abroad).
             if (Abroad.Here != null && !Inside && mePos.z > -5000)
             {

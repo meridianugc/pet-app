@@ -56,6 +56,13 @@ namespace PocketPet
                 }
                 Vessel.Here = was; ParkingGarage.FootY = foot; return way;
             }
+            // What stands between you and the next step, for the report.
+            string Why(Vessel v, Vector2 a, Vector2 b)
+            {
+                float y = Feet() - v.Origin.y; var o = new StringBuilder($"at {a.x:0.000},{y:0.00},{a.y:0.000} yaw {v.Yaw:0}, aboard {Vessel.Here == v}, mover {(You.Mover == null ? "none" : You.Mover.Method.Name)}, fight {FightMap.On}, cap {You.Cap:0.0}, pace {You.Pace:0.00}; ");
+                foreach (var d in new[] { (b - a).normalized, new Vector2(0, 1), new Vector2(0, -1), new Vector2(1, 0), new Vector2(-1, 0) }) { o.Append($"to {d.x:0.0},{d.y:0.0}:"); for (float u = 0.04f; u < 0.33f; u += 0.04f) o.Append(Vessel.Walk(v.World(a.x, 0, a.y), v.World(a.x + d.x * u, 0, a.y + d.y * u)) == Vessel.Step.No ? "x" : "."); var go = v.World(d.x, 0, d.y) - v.World(0, 0, 0); go.y = 0; var got = You.Slide(go * 0.03f); o.Append($" slides {got.magnitude:0.000}; "); }
+                foreach (var (n, l) in new[] { ("wall", v.Blocks), ("deck", v.Deckside), ("loose", v.Loose) }) foreach (var k in l) if (k.Y1 >= y + 0.4f && k.Y0 <= y + 1.6f && k.R.xMin < a.x + 0.5f && k.R.xMax > a.x - 0.5f && k.R.yMin < a.y + 0.5f && k.R.yMax > a.y - 0.5f) o.Append($"{n} [{k.R.xMin:0.00}..{k.R.xMax:0.00} {k.R.yMin:0.00}..{k.R.yMax:0.00}] "); return o.ToString();
+            }
             // Walks it with the stick, looking where you go.
             IEnumerator Follow(Vessel v, List<Vector2> way, string what, Func<bool> done = null)
             {
@@ -68,7 +75,7 @@ namespace PocketPet
                     for (int j = Mathf.Min(way.Count - 1, i + 3); j >= i; j--) if ((At(j) - Me()).magnitude < (j == i ? 0.18f : 0.3f) && Off(j) < 0.3f && Clear(j)) { i = j + 1; best = 1e9f; last = 0; break; }
                     if (i >= way.Count) break; int ahead = Mathf.Min(way.Count - 1, i + 3); while (ahead > i && (Off(ahead) > 0.3f || Back(ahead) || !Clear(ahead))) ahead--; var d = At(ahead) - Me(); float far = d.magnitude; if (far < 0.2f && ahead == way.Count - 1) break; Rig.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * ((far < 0.5f ? 36 : 60) * unit); yield return null;
                     float left = (Flat(v.World(way[i].x, 0, way[i].y)) - Me()).magnitude; if (left < best - 0.02f) { best = left; last = 0; } else last += Time.deltaTime * 2; if (last > 1 && tries < 3 && Vessel.Here == v) { tries++; var end = way[way.Count - 1]; float endY = hi != null ? hi[hi.Count - 1] : Feet() - v.Origin.y; var again = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => (p - end).magnitude < 0.2f && Mathf.Abs(y - endY) < 0.5f); if (again != null && again.Count > 0) { way = again; high.TryGetValue(way, out hi); i = 0; best = 1e9f; last = 0; continue; } }
-                    if (last > 3) { var q = v.Local(Me()); Check(what + ": the walk there", false, $"stuck at {q.x:0.0},{Feet() - v.Origin.y:0.0},{q.y:0.0} going to {way[i].x:0.0},{way[i].y:0.0}"); break; }
+                    if (last > 3) { var q = v.Local(Me()); Check(what + ": the walk there", false, $"stuck at {q.x:0.0},{Feet() - v.Origin.y:0.0},{q.y:0.0} going to {way[i].x:0.00},{way[i].y:0.00}"); Note("  why: " + Why(v, q, way[i])); break; }
                 }
                 Hud.Stick.ShotThumb = null; Rig.Cam.enabled = true; yield return null; yield return null;
             }

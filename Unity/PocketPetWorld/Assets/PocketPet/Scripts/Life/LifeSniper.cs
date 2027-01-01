@@ -771,8 +771,8 @@ namespace PocketPet
             firedOnce = true;
             var cam = Rig.Cam.transform;
             var from = cam.position + cam.forward * 0.6f;
-            // Zeroed at 100 m: the barrel points a hair above the line of sight.
-            float zero = Mathf.Asin(Mathf.Clamp(Gravity * ZeroRange / (MuzzleSpeed * MuzzleSpeed), -1, 1)) / 2 * Mathf.Rad2Deg;
+            // Zeroed at 100 m, or closer when they are closer: under that the bullet goes where the crosshair is.
+            GatherStreet(from, perch.Far); gunStopped = ""; zeroNow = NearZero(); float zero = Mathf.Asin(Mathf.Clamp(Gravity * zeroNow / (MuzzleSpeed * MuzzleSpeed), -1, 1)) / 2 * Mathf.Rad2Deg;
             var dir = Quaternion.AngleAxis(-zero, cam.right) * cam.forward;
             var b = new Bullet { P = from, From = from, V = dir * MuzzleSpeed };
             if (trailMat == null) trailMat = Shapes.Glow(new Color(1f, 0.95f, 0.8f, 1f));
@@ -783,18 +783,21 @@ namespace PocketPet
             trail.time = 0.18f; trail.startWidth = 0.05f; trail.endWidth = 0.0f;
             trail.sharedMaterial = trailMat;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            bullets.Add(b);
+            // Up close there's nothing to lead: whoever the crosshair is on when you pull the trigger is hit, even as they turn away.
+            bool there = false; foreach (var f in foes) if (!there && f.Alive) there = PersonHit(f.Body, from, from + cam.forward * 120, out _, out _);
+            if (there && (there = Trace(b, from, from + cam.forward * 121))) { b.Look.transform.position = b.P; Destroy(b.Look, 0.25f); } else bullets.Add(b);
             PlayClip(Arms.Sound(Save.suppressor ? "suppressed" : Arms.ShotSound(SniperGun)), Save.suppressor ? 0.6f : 0.75f);
             recoil = Scope >= 3 ? 1.6f : 2.4f;
             flashA = Save.suppressor ? 0.25f : 0.55f;
             TrainAim(1);
             // The crack carries: anyone near where it's aimed scatters, and somebody calls it in.
+            if (foes.Count > 0) Noise(from, Save.suppressor ? 14 : 110, 0, true);
             if (!Save.suppressor)
             {
                 if (respondAt < 0 && copsAt < 0) { respondAt = Time.time + 32; }
             }
             // Ride along with the bullet when it's a long shot at someone right under the crosshair.
-            if (!Save.bulletCamOff && !Shooting)
+            if (!there && !Save.bulletCamOff && !Shooting)
             {
                 var who = UnderCrosshair(out float dist, out bool head);
                 if (who != null && dist > 55 && (head || who == contract || Random.value < 0.35f))
@@ -874,8 +877,15 @@ namespace PocketPet
             // Police (and anyone else after you) in view.
             foreach (var f in foes)
             {
-                if (!f.Active) continue;
+                if (!f.Alive) continue;
                 if (PersonHit(f.Body, p0, p1, out float t, out bool hd) && t < bestT) { bestT = t; kind = 1; hitF = f; head = hd; }
+            }
+            // Everybody else who's really out there: abroad and in the West the street isn't cleared for you.
+            Avatar hitA = null;
+            foreach (var a in street)
+            {
+                if (a == null || !a.isActiveAndEnabled || a.Limp) continue;
+                if (PersonHit(a, p0, p1, out float t, out _) && t < bestT) { bestT = t; kind = 5; hitA = a; }
             }
             // Cars.
             foreach (var c in Car.All)
@@ -883,8 +893,8 @@ namespace PocketPet
                 if (c == null || !c.gameObject.activeInHierarchy) continue;
                 var ct = c.transform;
                 if ((ct.position - p0).sqrMagnitude > (seg.magnitude + 8) * (seg.magnitude + 8)) continue;
-                var a = ct.InverseTransformPoint(p0); var z = ct.InverseTransformPoint(p1);
-                if (SegBox(a, z, new Vector3(-c.Width / 2, 0, -c.Length / 2), new Vector3(c.Width / 2, 1.5f, c.Length / 2), out float t) && t < bestT) { bestT = t; kind = 2; }
+                // Hood, cabin and glass as they are: over the hood is clear, and a rifle round goes through a window.
+                float long1 = seg.magnitude; if (FightMap.RayCar(c, p0, seg / long1, long1, out var wall) && wall.Part != FightMap.CarPart.Glass && wall.Distance / long1 < bestT) { bestT = wall.Distance / long1; kind = 2; }
             }
             // Buildings.
             foreach (var r in nestRoofs)
@@ -896,7 +906,7 @@ namespace PocketPet
                     continue;
                 }
                 if (Mathf.Max(p0.x, p1.x) < r.foot.xMin || Mathf.Min(p0.x, p1.x) > r.foot.xMax || Mathf.Max(p0.z, p1.z) < r.foot.yMin || Mathf.Min(p0.z, p1.z) > r.foot.yMax) continue;
-                if (SegBox(p0, p1, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t) && t < bestT) { bestT = t; kind = 3; }
+                if (SegBox(p0, p1, new Vector3(r.foot.xMin, r.floor, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t) && t < bestT) { bestT = t; kind = 3; }
             }
             // The ground.
             float g1 = Town.GroundY(p1.x, p1.z, p1.y + 1) + 0.02f;
@@ -910,16 +920,18 @@ namespace PocketPet
             b.P = at;
             float dist = (at - b.From).magnitude;
             lastShotFrom = b.From; lastShotPower = 2.3f;   // a .308 round: big spray, hard fall
+            gunStopped = kind == 0 ? "a walker" : kind == 1 ? "them" : kind == 2 ? "a car" : kind == 3 ? "a building" : kind == 5 ? "a stranger" : "the ground"; gunStopped += " at " + dist.ToString("0");
             switch (kind)
             {
+                case 5: DropPasserby(hitA, at, seg.normalized, 2.3f); camWho = null; camImpact = at; break;
                 case 0: KnockWalker(hitW, head, dist, at); break;
                 case 1:
                     hitF.HitAt = at; hitF.HitDir = seg.normalized; hitF.HitPower = head ? 2.4f : 2f;
                     Gore.Hit(at, seg.normalized, hitF.Pos.y, 2.3f, head);
                     Gore.Wound(hitF.Body, at);
-                    KnockDown(hitF);
+                    if (head) hitF.HitPart = BodyParts.Part.Head; bool cop = hitF.Team == 1; if (hitF.Last != Ending.None) hitF.Hp = 0; KnockDown(hitF);
                     sessionHits++; Save.snipeHits++; if (head) Save.snipeHeads++;
-                    ShowHit(head ? "HEADSHOT · " + Mathf.RoundToInt(dist) + " m" : "Officer down · " + Mathf.RoundToInt(dist) + " m", Hud.Coral);
+                    ShowHit(head ? "HEADSHOT · " + Mathf.RoundToInt(dist) + " m" : (cop ? "Officer down · " : "Hit · ") + Mathf.RoundToInt(dist) + " m", Hud.Coral);
                     camWho = null; camImpact = at;
                     break;
                 case 2:
@@ -949,6 +961,8 @@ namespace PocketPet
             if (len < 1e-4f) return false;
             float along = Vector3.Dot(pos + Vector3.up - p0, seg / len);
             if (along < -1.5f || along > len + 1.5f) return false;
+            // The same shape every other gun hits: where their head, chest, arms and legs really are.
+            if (BodyParts.Of(body).Ray(p0, seg / len, len, out float at, out var part)) { t = at / len; head = part == BodyParts.Part.Head; return true; }
             var hp = HeadPos(body);
             float hs = SegPoint(p0, p1, hp, out float ht);
             if (hs < 0.16f * 0.16f) { t = ht; head = true; return true; }
@@ -1022,7 +1036,7 @@ namespace PocketPet
                     continue;
                 }
                 if (Mathf.Max(a.x, b.x) < r.foot.xMin || Mathf.Min(a.x, b.x) > r.foot.xMax || Mathf.Max(a.z, b.z) < r.foot.yMin || Mathf.Min(a.z, b.z) > r.foot.yMax) continue;
-                if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out _)) return true;
+                if (SegBox(a, b, new Vector3(r.foot.xMin, r.floor, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out _)) return true;
             }
             return false;
         }
@@ -1131,6 +1145,7 @@ namespace PocketPet
         void TakeContract()
         {
             if (contract != null) return;
+            if (trainLane == null && Save.dealOn && Time.time >= contractCool && TrainContract(Eye)) return;      // somebody on the next train (LifeEuroJobs.cs)
             if (!Save.dealOn) { Toast("Vic doesn't know you yet. Get his number in the Hustles app.", true); return; }
             if (Time.time < contractCool) { Toast("Vic: \"Give it a minute. I'll text you the next one.\""); return; }
             var eye = Eye;
@@ -1138,7 +1153,7 @@ namespace PocketPet
             var far = lanes.FindAll(l => ((l.a + l.b) / 2 - eye).magnitude > 45);
             if (far.Count == 0) far = lanes;
             if (far.Count == 0) { Toast("Vic: \"Nobody worth it out there right now. Try again soon.\""); return; }
-            var lane = far[Random.Range(0, far.Count)];
+            var lane = trainLane ?? far[Random.Range(0, far.Count)];
 
             // Who they are.
             var body = Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)];
@@ -1173,6 +1188,7 @@ namespace PocketPet
             contractPay = Mathf.RoundToInt((10000 + dist * 20) / 500f) * 500;
             contractUntil = Time.time + 240;
             Sfx("ui_confirmation_002", 0.5f);
+            if (trainLane != null) { w.S = trainLaneA ? 0 : w.Len; w.Dir = trainLaneA ? 1 : -1; w.Speed = Mathf.Clamp(w.Len / 80, 0.7f, 1.5f); contractPay = contractPay * 8 / 5; contractUntil = Time.time + 90; ZoneStart(); Toast("Vic: \"Doors are open. That's " + hitName + ", and a few who look the part. Ninety seconds.\""); return; }
             ZoneStart();
             Toast("Vic: \"" + hitName + ". Somewhere around " + lane.street + ", I marked the area in red. Photo's on your screen. You've got four minutes.\"");
         }
@@ -1251,7 +1267,7 @@ namespace PocketPet
 
         void ContractTick()
         {
-            ZoneTick();
+            ZoneTick(); TrainMarkTick();
             if (contract == null) return;
             if (contract.Body == null || contract.State == 5) { ContractFailed("They slipped away."); return; }
             if (Time.time > contractUntil) ContractFailed("Too slow. The client walked.");
@@ -1552,6 +1568,9 @@ namespace PocketPet
         }
 
         /// Distance to whatever is under the crosshair: a person, a building, the ground.
+        float zeroNow = ZeroRange; internal string gunStopped = "";
+        float NearZero() { float r = RangeUnderCrosshair(); return r > 0 ? Mathf.Clamp(r, 5, ZeroRange) : ZeroRange; }
+
         float RangeUnderCrosshair()
         {
             var cam = Rig.Cam.transform;
@@ -1562,6 +1581,7 @@ namespace PocketPet
                 if (w.Body == null || w.State == 5) continue;
                 if (PersonHit(w.Body, a, b, out float t, out _)) { float d = t * 700; if (best < 0 || d < best) best = d; }
             }
+            foreach (var f in foes) if (f.Alive && PersonHit(f.Body, a, b, out float tf, out _)) { float d = tf * 700; if (best < 0 || d < best) best = d; }
             foreach (var r in nestRoofs)
             {
                 if (perch != null && r.foot == perch.Own)
@@ -1569,7 +1589,7 @@ namespace PocketPet
                     if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, perch.Roof.y - 0.05f, r.foot.yMax), out float to)) { float d = to * 700; if (best < 0 || d < best) best = d; }
                     continue;
                 }
-                if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t)) { float d = t * 700; if (best < 0 || d < best) best = d; }
+                if (SegBox(a, b, new Vector3(r.foot.xMin, r.floor, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t)) { float d = t * 700; if (best < 0 || d < best) best = d; }
             }
             if (cam.forward.y < -0.001f)
             {
@@ -1584,7 +1604,7 @@ namespace PocketPet
         {
             // Small-angle flight time along the line of sight; gravity acts across it by the cosine of the angle.
             float tFlight = range / MuzzleSpeed;
-            float zero = Gravity * ZeroRange / (MuzzleSpeed * MuzzleSpeed) / 2;   // radians up
+            float zero = Gravity * Mathf.Min(range, ZeroRange) / (MuzzleSpeed * MuzzleSpeed) / 2;   // radians up
             float cosA = Mathf.Cos(Mathf.Abs(aimPitch) * Mathf.Deg2Rad);
             float drop = 0.5f * Gravity * tFlight * tFlight * cosA - zero * range;
             return drop / range * 1000f;

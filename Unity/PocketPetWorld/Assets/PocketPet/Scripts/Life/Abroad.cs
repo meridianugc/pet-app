@@ -18,6 +18,8 @@ namespace PocketPet
             public Rect Area;                   // world rect you can walk and drive in
             public Transform Root;
             public bool Built;
+            /// While it's being built: benches, trees, lamps and bicycles, so a ship's gangway doesn't come down among them.
+            public List<Vector3> Standing = new List<Vector3>();
             public Vector3 Arrive;              // where you step out of the arrivals hall
             public float ArriveYaw;
             public Vector3 Door, DoorStand;     // the terminal's front door (and where you stand at it)
@@ -104,6 +106,13 @@ namespace PocketPet
             {
                 while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
                 for (int i = 0; i < Solids.Count; i++) if (which(Solids[i])) Tall[i] = on ? new Vector2(-5, 8) : new Vector2(1e6f, 1e6f + 1);
+            }
+
+            /// Puts one wall up between two heights, or takes it away: a door of a house on a hill.
+            public void Bar(Rect r, float from, float to, bool on)
+            {
+                while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
+                if (hash.TryGetValue(Key(Mathf.FloorToInt(r.center.x / Cell), Mathf.FloorToInt(r.center.y / Cell)), out var l)) foreach (var i in l) if (Solids[i] == r) Tall[i] = on ? new Vector2(from, to) : new Vector2(1e6f, 1e6f + 1);
             }
 
             /// Whether a wall (by its number in Solids) stands at height y.

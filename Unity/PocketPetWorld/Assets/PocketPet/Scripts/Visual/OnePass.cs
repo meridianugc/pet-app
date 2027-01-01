@@ -150,8 +150,9 @@ namespace PocketPet
 
             public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
             {
-                if (!Corners) return;
                 var res = frame.Get<UniversalResourceData>(); var view = frame.Get<UniversalCameraData>();
+                OutOfSight.Record(graph, res.cameraDepthTexture, depth, view, mat);
+                if (!Corners) return;
                 var to = graph.GetTextureDesc(res.cameraColor);
                 to.msaaSamples = MSAASamples.None; to.bindTextureMS = false; to.memoryless = RenderTextureMemoryless.None; to.clearBuffer = false; to.name = "Picture with corners";
                 Set(view, to.width, to.height);

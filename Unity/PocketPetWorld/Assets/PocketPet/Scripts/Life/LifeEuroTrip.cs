@@ -54,17 +54,17 @@ namespace PocketPet
         {
             if (euroTrip != null || line.Open || !EuroAboard) { if (euroNext != null && euroTrip == null) { euroNext.Gone(); euroNext = null; } return; }
             int t = euroTrain; var d = euroDo[t]; if (d.Stop >= 0 || !EuroBeyond(line, t)) return; string from = euroFrom; if (EuroNet.Between(from, euroTo[t]) == null || LandOf(EuroNet.Of(euroTo[t]).Land) == null) return;
-            if (euroNext == null) euroNext = new EuroCross(transform, EuroNet.Looks(from, euroTo[t]), from, euroTo[t]); euroNext.Step(3);
+            if (euroNext == null) euroNext = new EuroCross(transform, MidnightDue ? MidnightLooks : EuroNet.Looks(from, euroTo[t]), from, euroTo[t]); euroNext.Step(3);
             if (skipFlight || d.Gone || (d.Way > 0 ? d.S >= line.Veil : d.S <= line.Veil)) EuroTripStart(line, from, euroTo[t], d);
         }
 
         void EuroTripStart(EuroRail line, string from, string to, EuroRail.Doing d)
         {
             int t = euroTrain; var hop = EuroNet.Between(from, to); if (renting) ReturnRental();
-            var p = euroTrip = new EuroTrip { From = from, To = to, Land = LandOf(EuroNet.Of(to).Land), Way = euroNext, V = Mathf.Max(24, d.V), Whole = Mathf.Clamp(hop.Minutes / 60 * 20, 35, 150) * 64, Skip = skipFlight }; euroNext = null; skipFlight = false;
+            var p = euroTrip = new EuroTrip { From = from, To = to, Land = LandOf(EuroNet.Of(to).Land), Way = euroNext, V = Mathf.Max(24, d.V), Whole = (MidnightDue ? midnightLong : Mathf.Clamp(hop.Minutes / 60 * 20, 35, 150)) * 64, Skip = skipFlight }; euroNext = null; skipFlight = false;
             if (d.Way < 0) euroFlip[t] = !euroFlip[t]; Abroad.Crumb("train to " + to); euroFog0 = RenderSettings.fogStartDistance; euroFog1 = RenderSettings.fogEndDistance; euroFar = Rig.Cam.farClipPlane; RenderSettings.fogStartDistance = 260; RenderSettings.fogEndDistance = 2100; Rig.Cam.farClipPlane = 2300;
             p.Way.Begin(p.Whole); var old = Abroad.Here; Abroad.Here = p.Way.Road; if (old != null && old.Root != null) old.Root.gameObject.SetActive(false); euroLine = p.Way.Line; EuroStandDown(euroStand); euroStand = null; euroPicks.Clear(); Rig.Bounds = Town.CamBounds;
-            StartCoroutine(EuroTripBuild(p));
+            if (MidnightDue) MidnightLeaves(); StartCoroutine(EuroTripBuild(p));
         }
 
         IEnumerator EuroTripBuild(EuroTrip p)
@@ -81,7 +81,7 @@ namespace PocketPet
         {
             var p = euroTrip; if (p == null) return; if (Abroad.Here != p.Way.Road || !EuroAboard) { EuroTripOff(); return; } p.Clock += dt;
             if (p.Ready && p.Way.End == int.MaxValue && p.Gone + 960 > p.Whole) p.Way.End = Mathf.CeilToInt((p.Gone + 900) / EuroCross.Long);
-            float end = p.Way.End == int.MaxValue ? Mathf.Max(p.Whole + 240, p.Gone + 1400) : (p.Way.End + 1) * EuroCross.Long, slow = Mathf.Max(12, p.Slow), most = Mathf.Min(64, Mathf.Sqrt(slow * slow + 2 * 2 * Mathf.Max(0, end - p.Gone))); p.V = Mathf.MoveTowards(p.V, most, dt * 2.4f); if (p.V > most) p.V = most; p.Gone += p.V * dt; p.Way.Move(p.Gone);
+            float end = p.Way.End == int.MaxValue ? Mathf.Max(p.Whole + 240, p.Gone + 1400) : (p.Way.End + 1) * EuroCross.Long, slow = Mathf.Max(12, p.Slow), most = Mathf.Min(64, Mathf.Sqrt(slow * slow + 2 * 2 * Mathf.Max(0, end - p.Gone))); if (euroCab != null && p.Gone + 700 < end) p.V = Mathf.Clamp(p.V + EuroPush(euroCab.Hand) * dt, 16, most); else p.V = Mathf.MoveTowards(p.V, most, dt * 2.4f); if (p.V > most) p.V = most; p.Gone += p.V * dt; p.Way.Move(p.Gone);
             // Another train comes the other way now and then.
             p.Other -= (p.V + 60) * dt; if (p.Other < -900) p.Other = 2400 + p.Whole * 0.4f;
             if (skipFlight) { skipFlight = false; p.Skip = true; }
@@ -91,7 +91,7 @@ namespace PocketPet
         /// What the two trains are doing: by the timetable, or out in the open country.
         EuroRail.Doing EuroNow(EuroRail line, int t)
         {
-            var p = euroTrip; if (p == null) return line.Train(t, euroTime); float mid = line.Length / 2; if (t == euroTrain) return new EuroRail.Doing { S = mid, V = p.V, Way = 1, Stop = -1, Left = 99 };
+            var p = euroTrip; if (p == null) { var c = euroCab; if (c == null || !c.On || t != euroTrain) return line.Train(t, euroTime); float to = float.IsNaN(c.Mark) ? line.Veil : c.Mark; return new EuroRail.Doing { S = c.S, V = c.V, Way = c.Way, Stop = -1, Left = Mathf.Max(1, Mathf.Abs(to - c.S) / Mathf.Max(6, c.V)) }; } float mid = line.Length / 2; if (t == euroTrain) return new EuroRail.Doing { S = mid, V = p.V, Way = 1, Stop = -1, Left = 99 };
             return new EuroRail.Doing { S = Mathf.Clamp(mid + p.Other, 90, line.Length - 90), V = 60, Way = -1, Stop = -1, Left = 99, Gone = Mathf.Abs(p.Other) > 600 };
         }
 

@@ -618,15 +618,18 @@ namespace PocketPet
             // walls already keep your body clear, so a short look ahead does: stairs and doors aboard are narrow.
             if (Vessel.Here != null && Rooftops.On == null)
             {
-                const float Ahead = 0.1f; var at = transform.position;
-                bool Go(Vector3 to3)
+                const float Ahead = 0.1f; var at = transform.position; bool Go(Vector3 to3) => Line(at, to3);
+                bool Line(Vector3 at, Vector3 to3)
                 {
                     var d = to3 - at; d.y = 0; int n = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / 0.08f));
                     for (int i = 1; i <= n; i++) { var p = at + d * ((float)i / n); var w = Vessel.Walk(at, p); if (w == Vessel.Step.No || w == Vessel.Step.Ashore && !(InTown(p) ? Town.I == null || Town.I.StepOk(at, p) : Grid.Walkable(HouseGrid.ToCell(p)))) return false; }
                     return true;
                 }
                 if (Go(next + dir * Ahead)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
-                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; return on;
+                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; if (on.sqrMagnitude > step.sqrMagnitude * 0.12f) return on;
+                // Caught on the end of a rail or the edge of a door with open floor right beside it: round it.
+                var aside = new Vector3(dir.z, 0, -dir.x); for (float off = 0.08f; off < 0.25f; off += 0.08f) for (int e = -1; e < 2; e += 2) { var by = aside * (e * off); if (Go(at + by) && Line(at + by, at + by + dir * 0.3f)) return aside * (e * Mathf.Min(step.magnitude, off)); }
+                return on;
             }
             // Onto a gangway from a naval pier.
             if (inGrid && Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine) return step;

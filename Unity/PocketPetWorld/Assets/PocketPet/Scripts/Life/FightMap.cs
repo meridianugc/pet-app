@@ -241,7 +241,7 @@ namespace PocketPet
 
         /// A bullet against one car. The body is a low box with a smaller one of glass and pillars on top; a van is
         /// one tall box. The first fifth is the engine.
-        static bool RayCar(Car c, Vector3 p, Vector3 d, float max, out Hit hit)
+        internal static bool RayCar(Car c, Vector3 p, Vector3 d, float max, out Hit hit)
         {
             hit = default;
             var t = c.transform;

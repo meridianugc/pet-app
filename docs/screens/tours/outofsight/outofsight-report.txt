@@ -1,0 +1,110 @@
+=== Lane east, out of sight 0 of 46457 (no way up yet)
+  FAIL  standing still: 0 left out, 95 dots differ, the largest patch 8 at 40% across, 32% up
+     2319k triangles in 5099 draws, with it 2316k in 5100
+  FAIL  driving 13: 0 left out, 130 dots differ, the largest patch 10 at 16% across, 84% up
+  FAIL  driving 26: 0 left out, 199 dots differ, the largest patch 12 at 24% across, 52% up
+  PASS  driving 39: 0 left out, 188 dots differ, the largest patch 5 at 0% across, 43% up
+  FAIL  sliding sideways 13: 0 left out, 192 dots differ, the largest patch 14 at 61% across, 56% up
+  FAIL  sliding sideways 26: 0 left out, 327 dots differ, the largest patch 16 at 54% across, 75% up
+  FAIL  sliding sideways 39: 0 left out, 464 dots differ, the largest patch 11 at 80% across, 40% up
+  PASS  turning 13: 0 left out, 80 dots differ, the largest patch 6 at 43% across, 91% up
+  PASS  turning 26: 0 left out, 85 dots differ, the largest patch 4 at 11% across, 25% up
+  PASS  turning 39: 0 left out, 66 dots differ, the largest patch 4 at 40% across, 33% up
+=== Street north, out of sight 0 of 46457
+  FAIL  standing still: 0 left out, 1130 dots differ, the largest patch 8 at 72% across, 2% up
+     2807k triangles in 6630 draws, with it 2791k in 6613
+  FAIL  driving 13: 0 left out, 1163 dots differ, the largest patch 9 at 9% across, 25% up
+  FAIL  driving 26: 0 left out, 997 dots differ, the largest patch 14 at 79% across, 0% up
+  FAIL  driving 39: 0 left out, 982 dots differ, the largest patch 17 at 57% across, 2% up
+  FAIL  sliding sideways 13: 0 left out, 975 dots differ, the largest patch 15 at 89% across, 5% up
+  FAIL  sliding sideways 26: 0 left out, 662 dots differ, the largest patch 10 at 43% across, 16% up
+  PASS  sliding sideways 39: 0 left out, 249 dots differ, the largest patch 5 at 7% across, 34% up
+  FAIL  turning 13: 0 left out, 1070 dots differ, the largest patch 8 at 94% across, 4% up
+  FAIL  turning 26: 0 left out, 1100 dots differ, the largest patch 9 at 73% across, 34% up
+  FAIL  turning 39: 0 left out, 1097 dots differ, the largest patch 12 at 47% across, 17% up
+=== Street north up, out of sight 0 of 46457
+  FAIL  standing still: 0 left out, 1328 dots differ, the largest patch 11 at 46% across, 3% up
+     1562k triangles in 2360 draws, with it 1562k in 2361
+  FAIL  driving 13: 0 left out, 1266 dots differ, the largest patch 8 at 99% across, 28% up
+  FAIL  driving 26: 0 left out, 946 dots differ, the largest patch 16 at 52% across, 0% up
+  FAIL  driving 39: 0 left out, 325 dots differ, the largest patch 8 at 31% across, 9% up
+  FAIL  sliding sideways 13: 0 left out, 1173 dots differ, the largest patch 9 at 74% across, 57% up
+  FAIL  sliding sideways 26: 0 left out, 1205 dots differ, the largest patch 9 at 4% across, 12% up
+  FAIL  sliding sideways 39: 0 left out, 1159 dots differ, the largest patch 21 at 3% across, 2% up
+  FAIL  turning 13: 0 left out, 1206 dots differ, the largest patch 12 at 35% across, 1% up
+  FAIL  turning 26: 0 left out, 1273 dots differ, the largest patch 9 at 89% across, 35% up
+  FAIL  turning 39: 0 left out, 1169 dots differ, the largest patch 16 at 31% across, 24% up
+=== Main Street, out of sight 0 of 46457
+  FAIL  standing still: 0 left out, 130 dots differ, the largest patch 19 at 28% across, 68% up
+     3993k triangles in 7721 draws, with it 4008k in 7730
+  PASS  driving 13: 0 left out, 240 dots differ, the largest patch 5 at 43% across, 18% up
+  FAIL  driving 26: 0 left out, 201 dots differ, the largest patch 8 at 1% across, 18% up
+  PASS  driving 39: 0 left out, 165 dots differ, the largest patch 6 at 8% across, 73% up
+  FAIL  sliding sideways 13: 0 left out, 153 dots differ, the largest patch 7 at 41% across, 13% up
+  FAIL  sliding sideways 26: 0 left out, 151 dots differ, the largest patch 7 at 22% across, 80% up
+  FAIL  sliding sideways 39: 0 left out, 169 dots differ, the largest patch 14 at 83% across, 81% up
+  FAIL  turning 13: 0 left out, 182 dots differ, the largest patch 10 at 28% across, 92% up
+  FAIL  turning 26: 0 left out, 206 dots differ, the largest patch 18 at 46% across, 5% up
+  FAIL  turning 39: 0 left out, 128 dots differ, the largest patch 8 at 82% across, 8% up
+=== Showroom street, out of sight 134 of 46457
+  FAIL  standing still: 134 left out, 153 dots differ, the largest patch 8 at 40% across, 77% up
+     1365k triangles in 2957 draws, with it 1347k in 2897
+  PASS  driving 13: 0 left out, 121 dots differ, the largest patch 5 at 51% across, 0% up
+  PASS  driving 26: 0 left out, 395 dots differ, the largest patch 6 at 29% across, 14% up
+  PASS  driving 39: 0 left out, 48 dots differ, the largest patch 5 at 2% across, 6% up
+  PASS  sliding sideways 13: 0 left out, 138 dots differ, the largest patch 5 at 6% across, 17% up
+  FAIL  sliding sideways 26: 0 left out, 68 dots differ, the largest patch 8 at 65% across, 45% up
+  PASS  sliding sideways 39: 0 left out, 62 dots differ, the largest patch 6 at 60% across, 25% up
+  FAIL  turning 13: 18 left out, 270 dots differ, the largest patch 8 at 16% across, 21% up
+  PASS  turning 26: 18 left out, 59 dots differ, the largest patch 4 at 18% across, 3% up
+  FAIL  turning 39: 18 left out, 162 dots differ, the largest patch 7 at 94% across, 23% up
+=== Maple City, out of sight 0 of 46457, back 2 times
+  FAIL  standing still: 0 left out, 125 dots differ, the largest patch 8 at 61% across, 27% up
+     2293k triangles in 4130 draws, with it 2017k in 3849
+  PASS  driving 13: 0 left out, 79 dots differ, the largest patch 4 at 60% across, 28% up
+  FAIL  driving 26: 0 left out, 150 dots differ, the largest patch 9 at 38% across, 15% up
+  PASS  driving 39: 0 left out, 161 dots differ, the largest patch 6 at 28% across, 77% up
+  FAIL  sliding sideways 13: 0 left out, 90 dots differ, the largest patch 8 at 83% across, 65% up
+  PASS  sliding sideways 26: 0 left out, 53 dots differ, the largest patch 4 at 21% across, 54% up
+  PASS  sliding sideways 39: 0 left out, 83 dots differ, the largest patch 5 at 51% across, 55% up
+  FAIL  turning 13: 0 left out, 105 dots differ, the largest patch 9 at 75% across, 75% up
+  FAIL  turning 26: 0 left out, 90 dots differ, the largest patch 9 at 51% across, 82% up
+  PASS  turning 39: 0 left out, 117 dots differ, the largest patch 4 at 28% across, 5% up
+=== North west, out of sight 0 of 46457, back 2 times
+  PASS  standing still: 0 left out, 21 dots differ, the largest patch 3 at 40% across, 37% up
+     2246k triangles in 5410 draws, with it 2246k in 5411
+  FAIL  driving 13: 0 left out, 98 dots differ, the largest patch 14 at 17% across, 44% up
+  FAIL  driving 26: 0 left out, 78 dots differ, the largest patch 7 at 59% across, 29% up
+  FAIL  driving 39: 0 left out, 73 dots differ, the largest patch 9 at 95% across, 61% up
+  FAIL  sliding sideways 13: 0 left out, 65 dots differ, the largest patch 11 at 9% across, 52% up
+  FAIL  sliding sideways 26: 0 left out, 181 dots differ, the largest patch 10 at 94% across, 20% up
+  FAIL  sliding sideways 39: 0 left out, 476 dots differ, the largest patch 19 at 80% across, 14% up
+  PASS  turning 13: 0 left out, 27 dots differ, the largest patch 4 at 46% across, 46% up
+  FAIL  turning 26: 0 left out, 29 dots differ, the largest patch 10 at 52% across, 41% up
+  PASS  turning 39: 0 left out, 14 dots differ, the largest patch 2 at 42% across, 5% up
+=== Pinecrest street, out of sight 0 of 46457, back 2 times
+  PASS  standing still: 0 left out, 74 dots differ, the largest patch 5 at 45% across, 15% up
+     1327k triangles in 3290 draws, with it 1327k in 3291
+  PASS  driving 13: 0 left out, 48 dots differ, the largest patch 4 at 18% across, 71% up
+  FAIL  driving 26: 0 left out, 105 dots differ, the largest patch 10 at 24% across, 53% up
+  PASS  driving 39: 0 left out, 105 dots differ, the largest patch 6 at 6% across, 31% up
+  PASS  sliding sideways 13: 0 left out, 128 dots differ, the largest patch 6 at 53% across, 12% up
+  FAIL  sliding sideways 26: 0 left out, 97 dots differ, the largest patch 7 at 65% across, 58% up
+  PASS  sliding sideways 39: 0 left out, 74 dots differ, the largest patch 4 at 78% across, 12% up
+  PASS  turning 13: 0 left out, 72 dots differ, the largest patch 5 at 24% across, 52% up
+  PASS  turning 26: 0 left out, 73 dots differ, the largest patch 4 at 46% across, 57% up
+  FAIL  turning 39: 0 left out, 100 dots differ, the largest patch 9 at 6% across, 15% up
+=== Raised highway, out of sight 0 of 46457, back 2 times
+  PASS  standing still: 0 left out, 57 dots differ, the largest patch 5 at 47% across, 31% up
+     2023k triangles in 5821 draws, with it 2022k in 5822
+  PASS  driving 13: 0 left out, 58 dots differ, the largest patch 4 at 70% across, 33% up
+  PASS  driving 26: 0 left out, 40 dots differ, the largest patch 3 at 92% across, 0% up
+  PASS  driving 39: 0 left out, 45 dots differ, the largest patch 4 at 78% across, 21% up
+  FAIL  sliding sideways 13: 0 left out, 51 dots differ, the largest patch 7 at 66% across, 0% up
+  PASS  sliding sideways 26: 0 left out, 58 dots differ, the largest patch 6 at 22% across, 30% up
+  PASS  sliding sideways 39: 0 left out, 38 dots differ, the largest patch 4 at 0% across, 49% up
+  PASS  turning 13: 0 left out, 61 dots differ, the largest patch 5 at 99% across, 37% up
+  FAIL  turning 26: 0 left out, 66 dots differ, the largest patch 9 at 23% across, 46% up
+  FAIL  turning 39: 0 left out, 61 dots differ, the largest patch 7 at 75% across, 50% up
+55 of 90 FAILED
+DONE

@@ -41,7 +41,8 @@ namespace PocketPet
             Shapes.Cylinder(wayBeam.transform, new Vector3(0, 0.03f, 0), new Vector3(2.2f, 0.02f, 2.2f), glow, "Ring").GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var pin = Shapes.Ball(wayBeam.transform, new Vector3(0, 3, 0), 0.9f, glow, "Pin");
             pin.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            wayBeam.SetActive(false);
+            wayBeam.SetActive(false); WayTower.At = () => waypoint != null && !Inside && wayBeam.activeSelf ? suitOn && SuitWay(out var on, out _, out _) ? new Vector3(on.x, PocketPet.Town.GroundY(on.x, on.z, 0), on.z) : wayBeam.transform.position : (Vector3?)null;
+            WayTower.Make(transform, DriveHud.WayColor);
 
             // The guide pill at the top: an arrow that points the way and the distance left.
             var pill = Hud.Card("Nav", Hud.Root, Hud.Glass);
@@ -70,7 +71,7 @@ namespace PocketPet
         /// The country you're out and about in, or null at home (and inside, up in the air or on a train).
         Abroad.Land LandHere { get { var l = Abroad.Here; return l != null && l.Built && !Inside && l.Area.Contains(Flat2(MePos)) ? l : null; } }
 
-        Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : YouAt;
+        Vector3 MePos => suitOn && !InMine ? Flat(suitFly.Pos) : InCar && MyCar != null ? MyCar.transform.position : YouAt;
         /// Where you stand, with your feet on the ground there: abroad your place on the map is kept flat and only your body is lifted.
         Vector3 YouAt { get { var p = You.transform.position; if (p.z < -5000 && p.y < 0.05f && p.y > -0.05f && !Inside && Basement.Here == null) p.y = Abroad.Feet; return p; } }
 
@@ -93,7 +94,7 @@ namespace PocketPet
             wayBeam.transform.position = new Vector3(at.x, Town.GroundY(at.x, at.z, 0), at.z);
             wayBeam.SetActive(true);
             Dash.SetWaypoint(at);
-            navPill.gameObject.SetActive(true);
+            navPill.gameObject.SetActive(!suitOn);
             navPill.localScale = Vector3.one * 1.12f;
             navAngle = float.NaN;
             Sfx("ui_select_003", 0.5f);
@@ -139,11 +140,11 @@ namespace PocketPet
                 return;
             }
             waySetInside = false;
-            var me = MePos;
-            navPill.gameObject.SetActive(true);
+            var me = MePos; if (InClouds) { navPill.gameObject.SetActive(false); return; }
+            navPill.gameObject.SetActive(!suitOn);
             var d = waypoint.Value - me; d.y = 0;
             float dist = d.magnitude;
-            if (dist < (InCar ? wayReachCar : wayReach)) { ClearWaypoint(true); return; }
+            if (dist < (InCar ? wayReachCar : suitOn ? wayReach + 8 : wayReach) && (!suitOn || suitFly.Now == SuitFlight.Way.Stand)) { ClearWaypoint(true); return; }
             bool turns = FootTurn(me, waypoint.Value, out var turnAt, out float round); if (turns) { d = turnAt - me; d.y = 0; }
             // Point the arrow the way to go, relative to where the camera looks. Eased, so it never snaps around.
             var fwd = Rig.Cam.transform.forward; fwd.y = 0;

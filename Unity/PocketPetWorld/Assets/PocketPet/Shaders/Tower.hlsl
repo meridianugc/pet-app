@@ -149,7 +149,7 @@ TowerHit LookAtWall(TowerLook k, float2 p, float2 w, float3 d, float3 sun, float
     o.room = lerp(c, cloth, cover);
     o.shade = lerp(o.shade, 0.75, cover);
     o.glow = lamp * lit * lerp(0.55, 1.05, night) * lerp(c * spread * 1.25 + fixture * 1.6, cloth * 0.62, cover);
-    float3 usual = lamp * lerp(0.05, 0.62, night) * lit;
+    float3 usual = lamp * lerp(0.05, 1.5, night) * lit;     // brighter than life after dark, or a city far off goes gray
     o.glow = lerp(o.glow, usual, far);
     o.room = lerp(o.room, float3(0.30, 0.28, 0.25), far); o.shade = lerp(o.shade, 0.32, far);
     return o;

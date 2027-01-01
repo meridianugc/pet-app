@@ -12,14 +12,14 @@ namespace PocketPet
 
         void TokyoTick()
         {
-            var land = Abroad.Here; if (land == null || land.Id != "tokyo" || !land.Built || land.Root == null) { if (tokyoLift != null) { Rooftops.Decks.Remove(tokyoLift.Floor); tokyoLift = null; tokyoAds.Clear(); } return; }
+            var land = Abroad.Here; if (land == null || land.Id != "tokyo" || !land.Built || land.Root == null) { if (tokyoNight != null || tokyoCrowd.Count > 0) TokyoNightEnd(); if (tokyoLift != null) { Rooftops.Decks.Remove(tokyoLift.Floor); tokyoLift = null; tokyoAds.Clear(); } return; }
             if (tokyoLift == null || tokyoLift.Cab == null)
             {
                 if (tokyoLift != null) Rooftops.Decks.Remove(tokyoLift.Floor); var go = new GameObject("Tower lift"); go.transform.SetParent(land.Root, false); London.LiftCab(go.transform); go.transform.rotation = Quaternion.identity;
                 tokyoLift = new TowerLift { Which = 4, Cab = go.transform, Low = 0, High = Tokyo.TowerDeck, At = y => Tokyo.TowerFoot + Vector3.up * y, Gate = TokyoLiftGate, HighOn = Tokyo.TowerTop, Pace = 10 }; tokyoLift.Floor = Rooftops.Add(new Rect(-99999, -99999, 1, 1), -9000, 1); Place(tokyoLift);
                 tokyoAd = -1; tokyoAds.Clear(); for (int i = 0; i < Tokyo.Screens.Count; i++) tokyoAds.Add(London.Ads(land.Root, Tokyo.Screens[i], Tokyo.Shown));
             }
-            if (!InCar) LiftTick(tokyoLift, Time.deltaTime);
+            if (!InCar) LiftTick(tokyoLift, Time.deltaTime); TokyoNightTick(land);
             int ad = Mathf.FloorToInt(Time.time / 6); if (ad == tokyoAd) return; tokyoAd = ad; for (int i = 0; i < tokyoAds.Count; i++) for (int j = 0; j < tokyoAds[i].Length; j++) if (tokyoAds[i][j] != null) tokyoAds[i][j].SetActive(j == (ad + i * 2) % tokyoAds[i].Length);
         }
     }

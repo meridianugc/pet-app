@@ -42,6 +42,8 @@ namespace PocketPet
         public float Length => (mid.Count - 1) * Step;
         /// Half the distance between the two tracks.
         public float Half(float s) => half(s);
+        /// How fast a train may go there.
+        public float Limit(float s) => Mathf.Min(64, Mathf.Max(8, most(Mathf.Clamp(s, from, to))));
         /// From one station to the other.
         public float Ride => clock[clock.Length - 1];
         /// There and back, with both stops.

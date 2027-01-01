@@ -1,4 +1,4 @@
-Bruges built in 47.9 s, longest frame 1930 ms, 2.07 GB used, 696 MB reserved
+Bruges built in 45.5 s, longest frame 1730 ms, 2.12 GB used, 663 MB reserved
     21 of 21 doors, counters and map spots can be reached
     spot Markt: -30,30
     spot Belfort: 6,34
@@ -13,5 +13,5 @@ Bruges built in 47.9 s, longest frame 1930 ms, 2.07 GB used, 696 MB reserved
     spot Brugge: 0,212
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.35 GB used, 802 MB reserved at the end, worst street step 1009 ms
+2.42 GB used, 760 MB reserved at the end, worst street step 994 ms
 PASS

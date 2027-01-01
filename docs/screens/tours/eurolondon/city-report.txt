@@ -1,5 +1,5 @@
-London built in 71.6 s, longest frame 1682 ms, 2.14 GB used, 717 MB reserved
-    35 of 35 doors, counters and map spots can be reached
+London built in 67.5 s, longest frame 2003 ms, 2.16 GB used, 662 MB reserved
+    36 of 36 doors, counters and map spots can be reached
     spot Big Ben: -127,-98
     spot Houses of Parliament: -250,-78
     spot Westminster Abbey: -180,32
@@ -30,13 +30,13 @@ ok    the wheel is there
 ok    once round the wheel in 88 s, 108 m up, never more than 0.07 m off its floor
 ok    you're in a black cab
 ok    somebody waves
-ok    they get in, bound for The Globe
-ok    fare paid: $75
+ok    they get in, bound for Borough Market
+ok    fare paid: $109
 ok    your own car's yours again
-ok    cars keep left (725 times left, 0 right), a cab: True, a bus: True
+ok    cars keep left (724 times left, 1 right), a cab: True, a bus: True
 ok    the sides are out
-ok    the match was played: 0 won of 1, 120 minutes in 103 s, gone True, 2 frames a second, longest 745 ms
+ok    the match was played: 0 won of 1, 120 minutes in 103 s, gone True, 2 frames a second, longest 623 ms
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.22 GB used, 786 MB reserved at the end, worst street step 956 ms
+2.24 GB used, 758 MB reserved at the end, worst street step 956 ms
 PASS

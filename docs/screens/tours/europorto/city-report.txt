@@ -1,4 +1,4 @@
-Porto built in 253.4 s, longest frame 2757 ms, 2.34 GB used, 714 MB reserved
+Porto built in 222.3 s, longest frame 2653 ms, 2.37 GB used, 677 MB reserved
     44 of 44 doors, counters and map spots can be reached
     spot Praça da Ribeira: -7,-388
     spot Palácio da Bolsa: -70,-341
@@ -36,29 +36,29 @@ ok    you jumped
 ok    you went in clean, 69
 ok    and out by the rope
 ok    Zulmira has balloons
-ok    the top of the bridge can be stood on
+FAIL  the top of the bridge can be stood on
 ok    São João on the Ribeira is open at 23.5
 ok    São João on the Ribeira: 36 people after 36 s, 3 lights
 ok    São João on the Ribeira: you move to the beat
-ok    São João on the Ribeira: nobody has grown (1.62 m to the head)
+ok    São João on the Ribeira: nobody has grown (1.64 m to the head)
 ok    Galerias de Paris is open at 23.5
 ok    Galerias de Paris: 36 people after 36 s, 3 lights
 ok    Galerias de Paris: you move to the beat
-ok    Galerias de Paris: nobody has grown (1.63 m to the head)
+ok    Galerias de Paris: nobody has grown (1.62 m to the head)
 ok    Harvest at the quinta is open at 23.5
-ok    Harvest at the quinta: 24 people after 23 s, 3 lights
+ok    Harvest at the quinta: 24 people after 24 s, 3 lights
 ok    Harvest at the quinta: you move to the beat
 ok    Harvest at the quinta: nobody has grown (1.64 m to the head)
 ok    Sundown at Foz is open at 22.5
 ok    Sundown at Foz: 22 people after 22 s, 3 lights
 ok    Sundown at Foz: you move to the beat
-ok    Sundown at Foz: nobody has grown (1.62 m to the head)
+ok    Sundown at Foz: nobody has grown (1.63 m to the head)
 ok    Jardim do Morro is open at 21.5
 ok    Jardim do Morro: 18 people after 18 s, 3 lights
 ok    Jardim do Morro: you move to the beat
-ok    Jardim do Morro: nobody has grown (1.63 m to the head)
+ok    Jardim do Morro: nobody has grown (1.64 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.62 GB used, 840 MB reserved at the end, worst street step 2037 ms
-PASS
+2.46 GB used, 773 MB reserved at the end, worst street step 1776 ms
+FAILED: 1

@@ -1,5 +1,5 @@
-Gothenburg built in 39.4 s, longest frame 659 ms, 1.98 GB used, 681 MB reserved
-    15 of 15 doors, counters and map spots can be reached
+Gothenburg built in 33.9 s, longest frame 1588 ms, 2.08 GB used, 642 MB reserved
+    16 of 16 doors, counters and map spots can be reached
     spot Götaplatsen: 0,-456
     spot Feskekôrka: -110,-134
     spot Gustaf Adolfs Torg: -135,-34
@@ -10,5 +10,5 @@ Gothenburg built in 39.4 s, longest frame 659 ms, 1.98 GB used, 681 MB reserved
     spot Göteborg Central: 160,212
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.17 GB used, 753 MB reserved at the end, worst street step 972 ms
+2.25 GB used, 760 MB reserved at the end, worst street step 918 ms
 PASS
