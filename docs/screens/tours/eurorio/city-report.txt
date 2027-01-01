@@ -1,0 +1,38 @@
+Rio de Janeiro built in 165.8 s, longest frame 2290 ms, 2.53 GB used, 745 MB reserved
+    23 of 23 doors, counters and map spots can be reached
+    spot Copacabana beach: -404,-60
+    spot Christ on the mountain: 700,-20
+    spot Rio from the top: 677,6
+    spot The cog railway: 384,-20
+    spot Sugarloaf cable car: -34,-520
+    spot On top of the Sugarloaf: -374,-503
+    spot The arches of Lapa: 132,-72
+    spot The tiled steps: 132,-30
+    spot Theatro Municipal: 10,-72
+    spot The cone cathedral: -110,26
+    spot Sambódromo: 96,248
+    spot Maracanã: 400,-402
+    spot Rocinha, the top square: 500,380
+    spot The museum of tomorrow: -240,26
+    spot Keepie-uppie with the kids: -408,54
+    spot Rio de Janeiro: 50,-1012
+ok    Keepie-uppie with the kids: you can stand there (0.0)
+ok    roof 1: room at the edge (151 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-21718.90, 0.00, -48180.00), feet 150.0)
+ok    the cable car's there
+ok    you walk in
+FAIL  out at the top (0)
+ok    the ramp's there
+FAIL  you're flying
+ok    down on your feet
+ok    the parade's on
+ok    up on the float
+ok    down at the end
+ok    Lapa on a Friday is open at 23.5
+ok    Lapa on a Friday: 30 people after 30 s, 3 lights
+ok    Lapa on a Friday: you move to the beat
+ok    Lapa on a Friday: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+2.26 GB used, 805 MB reserved at the end, worst street step 1230 ms
+FAILED: 2
