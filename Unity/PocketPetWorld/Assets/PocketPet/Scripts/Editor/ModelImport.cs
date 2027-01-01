@@ -38,7 +38,7 @@ namespace PocketPet.EditorTools
             if (p.Contains("-park")) { bool dot = p.Contains("-parkdot"); importer.isReadable = dot; importer.generateMeshLods &= !dot; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = dot ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Low; }   // cars that only stand there (ParkedCars)
             if (p.Contains("/bl-moto-")) { importer.isReadable = false; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
-            if (p.Contains("/Packs/Suit/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Low; }
+            if (p.Contains("/Packs/Suit/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Low; importer.generateMeshLods = p.EndsWith("/bl-saltfire.fbx"); }
         }
 
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).

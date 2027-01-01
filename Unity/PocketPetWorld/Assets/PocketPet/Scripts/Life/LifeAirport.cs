@@ -788,7 +788,7 @@ namespace PocketPet
             AwayTrafficTick();
             if (flying) return;
             var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
-            if (WestDrive(mePos)) mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+            if (suitOn && !InMine) { mePos = Flat(suitFly.Pos); WestDrive(mePos); } else if (WestDrive(mePos)) mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             // Came home another way (the vault's car lift or tunnels from a home abroad).
             if (Abroad.Here != null && !Inside && mePos.z > -5000)
             {

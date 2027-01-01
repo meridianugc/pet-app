@@ -41,14 +41,14 @@ namespace PocketPet
         /// Every frame, at home and there. True when it moved you through the tunnel.
         bool WestDrive(Vector3 me)
         {
-            var land = Abroad.Coast; bool there = Abroad.Here == land; float gap = there ? 0 : Abroad.Here != null || Inside ? 1e6f : (Flat(me) - Flat(WestDive.Mouth)).magnitude;
+            var land = Abroad.Coast; bool there = Abroad.Here == land; float gap = there ? 0 : Abroad.Here != null || Inside || suitOn && !SuitHeadsWest ? 1e6f : (Flat(me) - Flat(WestDive.Mouth)).magnitude;
             if (!there && gap > WestDrop) { if (land.Built) { westSteps.Clear(); westNear.Clear(); westPieces = 0; Abroad.Unload(land); } return false; }
             if (!land.Built) { if (gap > WestNear) return false; westSteps.Clear(); westWhole = false; westSteps.Push(BuildWest(land)); }
             bool moved = false;
-            if (!there && gap < 260 && WestDive.InTube(me.x, me.z, out _) && WestDive.In(me) > WestDive.Out && me.y < 2) { while (!westWhole && Advance(westSteps)) { } CrossOver(land, WestDive.By); moved = there = true; me += WestDive.By; }
-            else if (there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); WestPeopleTick(false, me); WestSittersTick(false, me); WestSkiTick(false, me); StudioTick(false, me); OddJobsTick(false, me); BallTick(false, me); return true; }
+            if (!suitOn && !there && gap < 260 && WestDive.InTube(me.x, me.z, out _) && WestDive.In(me) > WestDive.Out && me.y < 2) { while (!westWhole && Advance(westSteps)) { } CrossOver(land, WestDive.By); moved = there = true; me += WestDive.By; }
+            else if (!suitOn && there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); WestPeopleTick(false, me); WestSittersTick(false, me); WestSkiTick(false, me); StudioTick(false, me); OddJobsTick(false, me); BallTick(false, me); return true; }
             // Coming up to the tunnel, what stands at its far end goes up first.
-            var at = there ? me : West.W(West.TubeX, 0, West.PortalZ - 20); float budget = there ? westWhole ? 2.6f : 8 : gap < 350 ? 7 : 3;
+            var at = there ? me : West.W(West.TubeX, 0, West.PortalZ - 20); float budget = there ? InClouds ? 14 : westWhole ? 2.6f : 8 : gap < 350 ? 7 : 3;
             westClock.Restart(); float t0 = Time.realtimeSinceStartup;
             while (westSteps.Count > 0 && westClock.Elapsed.TotalMilliseconds < budget) { double was = westClock.Elapsed.TotalMilliseconds; Advance(westSteps); if (Shooting) SlowStep("land: " + Town.WestStage, (float)(westClock.Elapsed.TotalMilliseconds - was)); }
             if (westWhole || there) WestParcelsTick(at, there, budget);
