@@ -108,7 +108,7 @@ namespace PocketPet
                 if (!f.Alive) continue; var chest = f.Pos + Vector3.up; float d = (chest - at).magnitude; if (d > reach) continue; float k = Mathf.Min(1, (1 - d / reach) * 1.35f); if (d > 1.5f && mine != null && !mine.MineClear(at, f.Pos)) k *= 0.25f; if (k < 0.04f) continue; lastShotFrom = at - Vector3.up * 0.8f; lastShotPower = Mathf.Lerp(1.2f, 3.4f, k); if (k > 0.45f) fallAs = Falling.Limp; HitFoe(f, dmg * k, chest + (at - chest).normalized * 0.13f);
             }
             if (Tunnels) foreach (var o in new[] { Vector3.zero, Vector3.right, Vector3.left, Vector3.forward, Vector3.back }) if (MuleStrikes(at + o * 0.7f, steel, false)) break;
-            foreach (var t in trucks.ToArray()) { float d = Flat(t.H.T.position - at).magnitude - 2; if (d < reach) HurtTruck(t, dmg * Mathf.Clamp01(1 - Mathf.Max(0, d) / reach)); }
+            foreach (var t in trucks.ToArray()) { if (t.H.T == null) continue; float d = Flat(t.H.T.position - at).magnitude - 2; if (d < reach) HurtTruck(t, dmg * Mathf.Clamp01(1 - Mathf.Max(0, d) / reach)); }
             if (HoundUp) { float d = hound.Away(at); if (d < reach * 0.6f) HoundHit(at, dmg * 0.22f, HurtBy.Splinter); }
         }
 
@@ -135,7 +135,7 @@ namespace PocketPet
 
         void HurtTruck(PitTruck t, float dmg)
         {
-            if (t.Out) return; t.Hp -= dmg; var at = t.H.T.position + Vector3.up * 1.2f; Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Metal, 2); if (t.Hp > 0) return; t.Out = true; t.Mark.Alive = false; suitGoals.Remove(t.Mark); burnt ??= Shapes.Mat(Shapes.Hex("#17140F"), 0.08f); gone ??= new Material(Resources.Load<Shader>("PocketPet/BloodPool")) { name = "Blown out" };
+            if (t.Out || t.H.T == null) return; t.Hp -= dmg; var at = t.H.T.position + Vector3.up * 1.2f; Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Metal, 2); if (t.Hp > 0) return; t.Out = true; t.Mark.Alive = false; suitGoals.Remove(t.Mark); burnt ??= Shapes.Mat(Shapes.Hex("#17140F"), 0.08f); gone ??= new Material(Resources.Load<Shader>("PocketPet/BloodPool")) { name = "Blown out" };
             Blacken(t.H.T); t.To = null; t.Empty = true; if (!oldWrecks.Contains(t.H) && hefted != t.H) oldWrecks.Add(t.H); if (InMine) PitBlast(at, 7, 170, 2, 0); else BangAt(at, 2); Flames.Burn(at, 1.4f, 40, false, t.H.T);
         }
 

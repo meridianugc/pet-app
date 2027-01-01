@@ -28,7 +28,18 @@ namespace PocketPet
         List<Vector3> CourseWay(int i)
         {
             var c = Courses[i]; if (c.Made != null) return c.Made; var l = c.Way(); for (int j = 0; j < l.Count; j++) { var p = l[j]; float low = FlyFloor(p); foreach (var (x, z) in new[] { (14f, 0f), (-14f, 0f), (0f, 14f), (0f, -14f) }) low = Mathf.Max(low, FlyFloor(p + new Vector3(x, 0, z))); p.y = Mathf.Max(i == 2 ? low + p.y : p.y, low + c.Wide + 3); l[j] = p; }
-            for (int pass = 0; pass < 2 * l.Count; pass++) for (int j = 0; j < l.Count; j++) { var p = l[j]; foreach (var q in new[] { l[(j + 1) % l.Count], l[(j + l.Count - 1) % l.Count] }) p.y = Mathf.Max(p.y, q.y - Flat(q - p).magnitude * 0.62f); l[j] = p; } return c.Made = l;
+            for (int pass = 0; pass < 2 * l.Count; pass++) for (int j = 0; j < l.Count; j++) { var p = l[j]; foreach (var q in new[] { l[(j + 1) % l.Count], l[(j + l.Count - 1) % l.Count] }) p.y = Mathf.Max(p.y, q.y - Flat(q - p).magnitude * 0.62f); l[j] = p; }
+            for (int j = 0; j < l.Count; j++) l[j] = OpenAir(l[j], c.Wide + 2, j > 0 ? l[j - 1] : (Vector3?)null); return c.Made = l;
+        }
+
+        /// The nearest place where the whole ring hangs in the open and the way to it from the last one is wide enough to fly.
+        Vector3 OpenAir(Vector3 p, float wide, Vector3? from)
+        {
+            var near = new List<(Rect r, float up)>(); foreach (var (r, up) in Town.Roofs) { var b = r; b.xMin -= 50; b.xMax += 50; b.yMin -= 50; b.yMax += 50; if (b.Contains(new Vector2(p.x, p.z)) || from is Vector3 a && b.Overlaps(Rect.MinMaxRect(Mathf.Min(a.x, p.x), Mathf.Min(a.z, p.z), Mathf.Max(a.x, p.x), Mathf.Max(a.z, p.z)))) near.Add((r, up)); }
+            bool Free(Vector3 q, float w) { foreach (var (r, up) in near) if (q.y - w < up + 1 && q.x > r.xMin - w && q.x < r.xMax + w && q.z > r.yMin - w && q.z < r.yMax + w) return false; return true; }
+            bool Good(Vector3 q) { if (!Free(q, wide)) return false; if (from is Vector3 a) { int n = Mathf.CeilToInt((q - a).magnitude / 3); for (int i = 1; i < n; i++) if (!Free(Vector3.Lerp(a, q, i / (float)n), 2.5f)) return false; } return true; }
+            if (Good(p)) return p; for (int up = 0; up < 5; up++) for (int r = up == 0 ? 2 : 0; r <= 30; r += 2) for (int k = 0; k < (r == 0 ? 1 : 16); k++) { var q = p + Quaternion.Euler(0, k * 22.5f, 0) * Vector3.forward * r + Vector3.up * up * 9; if (Good(q)) return q; }
+            return p;
         }
         static float WayLong(List<Vector3> l) { float s = 0; for (int i = 1; i < l.Count; i++) s += (l[i] - l[i - 1]).magnitude; return s; }
         float MedalTime(int course, int medal) => WayLong(CourseWay(course)) / (SkyMedals[medal].mph / SuitFlight.ToMph * Courses[course].Pace);
@@ -72,7 +83,7 @@ namespace PocketPet
         IEnumerator SkyRace(int which)
         {
             which = Mathf.Clamp(which, 0, Courses.Length - 1); var c = Courses[which]; yield return Suited(); yield return Outside(); if (WingLost) yield break; if (SuitNow.Heavy || SuitNow.Swims) { yield return WSay(Ines, SuitNow.Swims ? "That one swims. Bring something with wings." : "In that? It would be a very short race. Bring something with wings."); wingLost = "Any of the others. Really, any of them."; yield break; }
-            var way = CourseWay(which); var rings = PutRings(way, c.Wide); float gold = MedalTime(which, 0), slow = MedalTime(which, 2) * 2.6f, len = WayLong(way); Material glow = raceMats[0], next = raceMats[1], done = raceMats[2]; void Light_(int i, Material m) { foreach (var r in rings[i].GetComponentsInChildren<MeshRenderer>()) { var l = r.sharedMaterials; for (int j = 0; j < l.Length; j++) if (l[j] == glow || l[j] == next || l[j] == done) l[j] = m; r.sharedMaterials = l; } }
+            var way = CourseWay(which); var rings = PutRings(way, c.Wide); float gold = MedalTime(which, 0), slow = Mathf.Max(150, MedalTime(which, 2) * 2.6f), len = WayLong(way); Material glow = raceMats[0], next = raceMats[1], done = raceMats[2]; void Light_(int i, Material m) { foreach (var r in rings[i].GetComponentsInChildren<MeshRenderer>()) { var l = r.sharedMaterials; for (int j = 0; j < l.Length; j++) if (l[j] == glow || l[j] == next || l[j] == done) l[j] = m; r.sharedMaterials = l; } }
             // Who's in it: whoever flies with you, one lap each at their own pace, and a light that flies the way you flew your best.
             raceBest = null; foreach (var s in Save.suits.lines) if (s.StartsWith(which + "|")) { raceBest = new List<Vector3>(); var f = s.Substring(s.IndexOf('|') + 1).Split(','); for (int i = 0; i + 2 < f.Length; i += 3) raceBest.Add(new Vector3(Pf(f[i]), Pf(f[i + 1]), Pf(f[i + 2]))); }
             if (raceBest != null && raceBest.Count > 3) { var g = Shapes.Ball(WingRoot, raceBest[0], 0.9f, Shapes.Glow(Shapes.Hex("#8FE8FF")), "Your best round"); raceLight = g.transform; var t = g.AddComponent<TrailRenderer>(); t.time = 1.6f; t.minVertexDistance = 1; t.sharedMaterial = Suit.Soft(false); t.widthMultiplier = 1.3f; t.widthCurve = new AnimationCurve(new Keyframe(0, 0.6f), new Keyframe(1, 0)); t.colorGradient = Trail_((new Color(0.7f, 0.95f, 1), 0.8f, 0), (new Color(0.4f, 0.8f, 1), 0, 1)); }

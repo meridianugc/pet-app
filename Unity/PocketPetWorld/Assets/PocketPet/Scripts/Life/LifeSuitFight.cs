@@ -102,7 +102,7 @@ namespace PocketPet
         {
             car = null; wreck = null; if (suitFly.Now == SuitFlight.Way.Cruise || suitFly.Locked || suitFly.Speed > 9 || HoundUp && hound.Away(SuitChest + SuitAhead * 1.5f) < 1.5f) return false; float least = 1e9f; var me = suitFly.Pos; var d = Flat(SuitAhead).normalized;
             float Off(Vector3 at, float half) { var to = Flat(at - me); float far = to.magnitude; return Mathf.Abs(at.y - me.y) > 3 || far > Lifts * SuitNow.Big + half * 0.4f || far > 1.2f && Vector3.Dot(to / far, d) < 0.35f ? 1e9f : far; }
-            foreach (var w in oldWrecks) { float q = Off(w.T.position, w.Long / 2); if (q < least) { least = q; wreck = w; } }
+            foreach (var w in oldWrecks) { if (w.T == null) continue; float q = Off(w.T.position, w.Long / 2); if (q < least) { least = q; wreck = w; } }
             // Not your own, and nothing somebody on two wheels is sitting on.
             foreach (var c in Car.All) { if (c == null || c == MyCar || !c.gameObject.activeInHierarchy || c.Length > (SuitNow.Heavy ? 14 : 7) || c.Spec != null && (c.Spec.Bike || c.Spec.Boat) || cruisers.Exists(x => x.Car == c) || scene != null && (c == scene.Cruiser || c == scene.Van) || Mathf.Abs(c.Speed) > 7) continue; float q = Off(c.transform.position, c.Length / 2); if (q < least) { least = q; car = c; wreck = null; } }
             return least < 1e8f;
@@ -137,6 +137,8 @@ namespace PocketPet
                 float k = Mathf.SmoothStep(0, 1, (Time.time - carryAt) / 0.4f); var turn = Quaternion.Euler(0, suitFly.Yaw, 0); var over = suitFly.Pos + turn * new Vector3(0, 0, 0.55f * SuitNow.Big) + Vector3.up * (suitFly.Aloft ? 2.3f : 2.22f) * SuitNow.Big;
                 hefted.T.SetPositionAndRotation(Vector3.Lerp(carryFrom, over, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.4f, Quaternion.Slerp(carryTurn, turn * Quaternion.Euler(-4, 90, 0), k)); suitFly.Add(0.02f * dt);
             }
+            // One that broke up where it landed is nothing to pick up any more.
+            for (int i = oldWrecks.Count - 1; i >= 0; i--) if (oldWrecks[i].T == null) { Unsolid(oldWrecks[i]); oldWrecks.RemoveAt(i); }
             for (int i = thrown.Count - 1; i >= 0; i--)
             {
                 var h = thrown[i]; if (h.T == null) { thrown.RemoveAt(i); continue; } h.Age += dt; h.V += Vector3.down * 15 * dt; if (h.AtHound && HoundUp) { var q = Flat(hound.Middle - h.T.position); float left = q.magnitude / Mathf.Max(Flat(h.V).magnitude, 8); if (left > 0.05f) h.V = Vector3.Lerp(h.V, new Vector3(q.x / left, h.V.y, q.z / left), 1 - Mathf.Exp(-dt * 5)); } int n = Mathf.Max(1, Mathf.CeilToInt(h.V.magnitude * dt / 1)); bool done = false;
@@ -186,7 +188,7 @@ namespace PocketPet
         void RestWreck(Heavy h, Vector3 at)
         {
             float H(float x, float z) => SandAt(new Vector3(x, at.y, z)); at.y = H(at.x, at.z); var up = new Vector3(H(at.x - 1.5f, at.z) - H(at.x + 1.5f, at.z), 3, H(at.x, at.z - 1.5f) - H(at.x, at.z + 1.5f)).normalized; float yaw = h.T.eulerAngles.y;
-            h.T.SetPositionAndRotation(at + Vector3.down * 0.16f, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(3, yaw, 6)); h.V = Vector3.zero; h.Flung = false; SolidAlong(h.Solid, at, yaw, h.Long, h.Wide); oldWrecks.Add(h);
+            h.T.SetPositionAndRotation(at + Vector3.down * 0.16f, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(3, yaw, 6)); h.V = Vector3.zero; h.Flung = false; SolidAlong(h.Solid, at, yaw, h.Long, h.Wide); if (!oldWrecks.Contains(h)) oldWrecks.Add(h);
         }
 
         // ---------- The Lance ----------
@@ -229,7 +231,7 @@ namespace PocketPet
             lanceUp = false; lanceTail.emitting = false; lance.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude, loud = Mathf.Clamp01(1.25f - far / 900); var low = at; low.y = 0;
             foreach (var th in airThings.ToArray()) if (th.On && th.Away(at) < 5) th.Hurt(at, dog ? 240 : 90, HurtBy.Lance); if (RivalAt(at, 5)) HurtRival(at, dog ? 220 : 90); if (HoundUp) { float d = hound.Away(at); if (d < 6) { HoundHit(at, dog ? 260 : Mathf.Lerp(200, 40, d / 6), HurtBy.Lance); hound.Jolt(2); } }
             if (mark != null && mark.Raft) mark.Hit?.Invoke(at); bool wet = at.y < 3 && FlySurface(low) == 1; if (wet) SuitSplash(at, 5);
-            if (!InMine) foreach (var t in trucks.ToArray()) if (Flat(t.H.T.position - at).magnitude < 7) HurtTruck(t, 400);
+            if (!InMine) foreach (var t in trucks.ToArray()) if (t.H.T != null && Flat(t.H.T.position - at).magnitude < 7) HurtTruck(t, 400);
             if (InMine) PitBlast(at, 9, 420, Tunnels ? 1.6f : 2.6f, 5); else if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < g + 8 && g < 1.5f && !wet) Blow(at, 13, 420, true, 2.6f); else Flames.Blast(at, 2.9f, at.y < g + 3 && !wet ? g : -60);
             Sfx("blast", loud); Sfx("blast_b", loud); if (far < 150) { flyShake = Mathf.Max(flyShake, Mathf.Lerp(1.4f, 0.1f, far / 150)); Haptics.Hit(Mathf.Clamp01(1.2f - far / 150)); }
         }

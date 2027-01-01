@@ -223,7 +223,7 @@ namespace PocketPet
             want = to.normalized * 13.5f; if (to.magnitude < 12) { houndRoundClock = -0.38f; want = Vector3.zero; } else if (houndFor > 4.5f) HoundCalms();
         }
 
-        Heavy NearWreck(float reach) { Heavy best = null; foreach (var w in oldWrecks) { float d = Flat(w.T.position - houndAt).magnitude; if (d < reach) { reach = d; best = w; } } return best; }
+        Heavy NearWreck(float reach) { Heavy best = null; foreach (var w in oldWrecks) { if (w.T == null) continue; float d = Flat(w.T.position - houndAt).magnitude; if (d < reach) { reach = d; best = w; } } return best; }
 
         Heavy houndTooth;
         void HoundFlings(float dt, Vector3 me, ref Vector3 want, ref float turnTo, ref float turn, ref float jaw)
