@@ -1,6 +1,6 @@
-smart
-tactics
-war
-gunfight
+agents
+boss
 memory
-westmem
+comeback
+awaymem
+euroathens
