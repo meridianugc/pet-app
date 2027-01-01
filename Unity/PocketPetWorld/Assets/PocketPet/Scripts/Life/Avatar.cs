@@ -298,6 +298,24 @@ namespace PocketPet
             hand.rotation = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(fingers, palm) * r, k);
         }
         readonly Dictionary<Transform, Quaternion> rest = new Dictionary<Transform, Quaternion>();
+
+        /// Which way the face is turned right now: forward is out through the nose, up is the crown. From the pose the body was made in.
+        public Quaternion FaceTurn(Transform top)
+        {
+            if (top == null || faceSkin == null) return transform.rotation;
+            if (!rest.TryGetValue(top, out var r))
+            {
+                r = Quaternion.identity; var bones = faceSkin.bones; var binds = faceSkin.sharedMesh.bindposes; int at = System.Array.IndexOf(bones, top), low = -1, l = -1, rt = -1;
+                for (int i = 0; i < bones.Length; i++) if (bones[i] != null) { if (bones[i].name == "Hips") low = i; else if (bones[i].name == "UpperArm.L") l = i; else if (bones[i].name == "UpperArm.R") rt = i; }
+                if (at >= 0 && low >= 0 && l >= 0 && rt >= 0)
+                {
+                    Vector3 P(int i) => binds[i].inverse.MultiplyPoint3x4(Vector3.zero); var over = (P(rt) - P(l)).normalized; var crown = P(at) - P(low); crown = (crown - over * Vector3.Dot(crown, over)).normalized; var ahead = Vector3.Cross(over, crown);
+                    r = Quaternion.LookRotation(binds[at].MultiplyVector(ahead), binds[at].MultiplyVector(crown));
+                }
+                rest[top] = r;
+            }
+            return r == Quaternion.identity ? transform.rotation : top.rotation * r;
+        }
         const float PalmDown = -1;      // the way these bodies are made, the palms face up
 
         void Face(float dt)

@@ -63,7 +63,7 @@ namespace PocketPet
             Stumble = 0; Lean = 0;
             if (body == null || !body.Real || body.Limp) return;
             float k = Drunk, h = High;
-            body.Lids = Mathf.Max(h * 0.56f, k * 0.34f * (0.75f + 0.25f * Mathf.Sin(Time.time * 0.8f))); body.Grin = Mathf.Max(h * 0.85f, k * 0.35f);
+            body.Lids = Mathf.Max(h * 0.50f, k * 0.34f * (0.75f + 0.25f * Mathf.Sin(Time.time * 0.8f))); body.Grin = Mathf.Max(h * 1.9f, k * 0.9f);
             if (k < 0.02f && h < 0.02f) { Red(0); trip = -1; return; }
             if (!Bind()) return;
             Red(Mathf.Max(h, k * 0.35f));
@@ -117,7 +117,7 @@ namespace PocketPet
             foreach (var r in body.Body.GetComponentsInChildren<Renderer>(true))
             {
                 var m = r.sharedMaterials;
-                for (int i = 0; i < m.Length; i++) if (m[i] != null && m[i].name.StartsWith("Real eye_")) { if (k < 0.02f) r.SetPropertyBlock(null, i); else { red ??= new MaterialPropertyBlock(); red.SetColor("_BaseColor", Color.Lerp(Color.white, new Color(1, 0.55f, 0.52f), k) * m[i].GetColor("_BaseColor")); r.SetPropertyBlock(red, i); } }
+                for (int i = 0; i < m.Length; i++) if (m[i] != null && m[i].name.StartsWith("Real eye_")) { if (k < 0.02f) r.SetPropertyBlock(null, i); else { red ??= new MaterialPropertyBlock(); red.SetColor("_BaseColor", Color.Lerp(Color.white, new Color(1, 0.36f, 0.33f), k) * m[i].GetColor("_BaseColor")); r.SetPropertyBlock(red, i); } }
             }
         }
 

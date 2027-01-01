@@ -106,7 +106,7 @@ namespace PocketPet
         {
             var turn = Quaternion.Euler(0, seat.SeatYaw, 0); float floor = seat.Stand.y; if (Mathf.Abs(floor - seat.Seat.y) > 1) floor = seat.Seat.y; var sit = new Vector3(seat.Seat.x, floor, seat.Seat.z);
             Vector3 best = Vector3.zero; bool found = false;
-            foreach (var (x, z) in new[] { (0.43f, 0.62f), (-0.43f, 0.62f), (0.50f, 0.70f), (-0.50f, 0.70f), (0.62f, 0.55f), (-0.62f, 0.55f) })
+            foreach (var (x, z) in new[] { (0.42f, 0.56f), (-0.42f, 0.56f), (0.43f, 0.62f), (-0.43f, 0.62f), (0.50f, 0.70f), (-0.50f, 0.70f), (0.62f, 0.55f), (-0.62f, 0.55f) })
             {
                 var p = sit + turn * new Vector3(x, 0, z); if (best == Vector3.zero) best = p; bool free = true;
                 foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.25f, p + Vector3.up * 0.55f, 0.15f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(You.transform) && !c.transform.IsChildOf(seat.transform) && !c.transform.IsChildOf(Mochi.transform)) free = false;

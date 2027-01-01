@@ -329,12 +329,12 @@ namespace PocketPet
                         // Up to the lips, head back while it goes down, and a breath after.
                         drinkT = drinkT < 0 ? 0 : drinkT + dt; float d = drinkT % 3.6f;
                         float lift = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.15f, 0.85f, d)) - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.6f, 3.3f, d)), tip = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.8f, 1.3f, d)) - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.35f, 2.7f, d));
-                        who ??= GetComponent<Avatar>(); var was = head != null ? head.rotation : Quaternion.identity; Look(-5 * (1 - lift) + 20 * tip, 0, w);
-                        var on = head != null ? head.rotation * Quaternion.Inverse(was) * transform.rotation : transform.rotation; var lips = (head != null ? head.position : chest + up * 0.3f) + on * new Vector3(0, 0.022f, 0.118f);
+                        who ??= GetComponent<Avatar>(); Look(-5 * (1 - lift) + 20 * tip, 0, w);
+                        var on = who != null && head != null ? who.FaceTurn(head) : transform.rotation; var lips = (head != null ? head.position : chest + up * 0.3f) + on * Lips((fistR.position - laR.position).magnitude);
                         if (glass == null || glass.parent != fistR) { glass = null; foreach (Transform x in fistR) if (x.name.StartsWith("Prop ")) glass = x; }
                         float tall = glass != null ? BarGlass.Tall(glass) : 0.1f, over = Mathf.Lerp(4, 52, lift * 0.25f + tip * 0.75f); var turn = transform.rotation * Quaternion.Euler(-over, 0, 0);
                         var middle = Vector3.Lerp(chest + fwd * 0.30f - up * 0.20f + right * 0.12f, lips - turn * Vector3.up * (tall * 0.5f) + fwd * 0.012f, lift);
-                        Reach(uaR, laR, fistR, middle + right * 0.066f - fwd * 0.066f - up * 0.008f, chest + right * 0.55f - up * 0.55f, w);
+                        Exactly(uaR, laR, fistR, middle + right * 0.066f - fwd * 0.066f - up * 0.008f, chest + right * 0.55f - up * 0.55f, w);
                         if (who != null && who.Real) { who.TurnHand(fistR, turn * new Vector3(-1, 0, 0.3f), turn * new Vector3(-0.32f, 0.05f, 1), w); who.Grip(1, w * 0.78f); who.Gape = Mathf.Max(who.Gape, 0.3f * tip); }
                         if (glass != null) { glass.rotation = Quaternion.Slerp(glass.rotation, turn, w); glass.position = fistR.position + Vector3.Lerp(Vector3.zero, -right * 0.066f + fwd * 0.066f + up * 0.008f, w) - glass.rotation * (Vector3.up * (tall * 0.5f) + BarGlass.Foot(glass)); BarGlass.Level(glass, 1 - Mathf.Clamp01(drinkT / 2.6f)); }
                         break;
@@ -510,6 +510,23 @@ namespace PocketPet
         }
 
         /// Two-bone IK: turns the upper and lower arm so the fist lands on the target.
+        /// A hand exactly where it's told, with the elbow toward the pole. Reach below keeps the elbow where the clip has it and
+        /// lands a few centimeters off after a long swing, which shows when there's something small to take hold of.
+        public static void Exactly(Transform ua, Transform la, Transform fist, Vector3 target, Vector3 pole, float k)
+        {
+            if (ua == null || la == null || fist == null || k <= 0.001f) return;
+            var ua0 = ua.rotation; Vector3 a = ua.position; float one = (la.position - a).magnitude, two = (fist.position - la.position).magnitude; if (one < 1e-4f || two < 1e-4f) return;
+            var to = target - a; float far = Mathf.Clamp(to.magnitude, Mathf.Abs(one - two) + 0.01f, one + two - 0.002f); var way = to.sqrMagnitude < 1e-6f ? Vector3.forward : to.normalized;
+            var side = pole - a; side -= way * Vector3.Dot(side, way); if (side.sqrMagnitude < 1e-6f) side = Vector3.Cross(way, Vector3.up); side.Normalize();
+            float cos = Mathf.Clamp((one * one + far * far - two * two) / (2 * one * far), -1, 1); var elbow = a + way * (cos * one) + side * (Mathf.Sqrt(1 - cos * cos) * one);
+            var fore = la.localRotation; ua.rotation = Quaternion.FromToRotation(la.position - a, elbow - a) * ua0;
+            la.rotation = Quaternion.FromToRotation(fist.position - la.position, a + way * far - la.position) * la.rotation;
+            if (k < 1) { var full = la.localRotation; ua.rotation = Quaternion.Slerp(ua0, ua.rotation, k); la.localRotation = Quaternion.Slerp(fore, full, k); }
+        }
+
+        /// From the head bone to between the lips, for an arm this long from elbow to wrist (measured on all twelve bodies).
+        public static Vector3 Lips(float forearm) { float big = Mathf.InverseLerp(0.215f, 0.285f, forearm); return new Vector3(0, Mathf.Lerp(-0.030f, -0.038f, big), Mathf.Lerp(0.094f, 0.110f, big)); }
+
         public static void Reach(Transform ua, Transform la, Transform fist, Vector3 target, Vector3 pole, float k)
         {
             if (ua == null || la == null || fist == null || k <= 0.001f) return;
