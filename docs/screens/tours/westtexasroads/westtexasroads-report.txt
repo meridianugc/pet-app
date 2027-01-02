@@ -1,27 +1,5 @@
-FAIL  walls with nothing to see: 328 of 33092
-FAIL  walls that stick out past what you see: 259 (38558 shapes could only be checked by their size)
-  NOTHING THERE  LA block 628 at shore -519,6355, 0.5 by 1.0 m
-  NOTHING THERE  LA block 631 at shore -94,6481, 1.2 by 1.2 m
-  NOTHING THERE  LA block 631 at shore -100,6502, 1.0 by 1.0 m
-  NOTHING THERE  LA block 631 at shore -97,6504, 1.0 by 1.0 m
-  NOTHING THERE  LA block 631 at shore -100,6526, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -100,6528, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -84,6525, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -84,6527, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -69,6478, 1.2 by 1.2 m
-  NOTHING THERE  LA block 631 at shore -74,6525, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -74,6527, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -62,6463, 1.0 by 1.0 m
-  NOTHING THERE  LA block 631 at shore -59,6465, 1.0 by 1.0 m
-  NOTHING THERE  LA block 631 at shore -61,6478, 1.2 by 1.2 m
-  NOTHING THERE  LA block 631 at shore -59,6526, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -59,6528, 1.6 by 0.6 m
-  NOTHING THERE  LA block 631 at shore -35,6504, 1.0 by 1.0 m
-  NOTHING THERE  LA block 631 at shore -21,6476, 1.2 by 1.2 m
-  NOTHING THERE  LA block 631 at shore -24,6501, 1.0 by 1.0 m
-  NOTHING THERE  LA block 631 at shore -21,6503, 1.0 by 1.0 m
-  NOTHING THERE  LA block 634 at shore -379,6509, 0.5 by 1.0 m
-  NOTHING THERE  LA block 637 at shore 102,6632, 0.5 by 1.0 m
+FAIL  walls with nothing to see: 33 of 33092
+FAIL  walls that stick out past what you see: 247 (38558 shapes could only be checked by their size)
   NOTHING THERE  Courthouse hall at shore -445,6630, 3.2 by 7.0 m
   NOTHING THERE  Courthouse hall at shore -440,6627, 1.0 by 2.0 m
   NOTHING THERE  Courthouse hall at shore -440,6632, 1.0 by 2.0 m
@@ -40,6 +18,28 @@ FAIL  walls that stick out past what you see: 259 (38558 shapes could only be ch
   NOTHING THERE  Courthouse hall at shore -424,6621, 2.9 by 0.6 m
   NOTHING THERE  Courthouse hall at shore -428,6638, 2.9 by 0.6 m
   NOTHING THERE  Courthouse hall at shore -424,6638, 2.9 by 0.6 m
+  NOTHING THERE  Reunion deck at shore -53,7937, 1.0 by 0.7 m
+  NOTHING THERE  Reunion deck at shore -71,7944, 1.6 by 0.3 m
+  NOTHING THERE  Reunion deck at shore -71,7944, 2.2 by 0.3 m
+  NOTHING THERE  Reunion deck at shore -71,7944, 1.6 by 0.3 m
+  NOTHING THERE  Reunion deck at shore -73,7930, 1.0 by 0.7 m
+  NOTHING THERE  Reunion deck at shore -56,7929, 1.0 by 0.7 m
+  NOTHING THERE  Reunion deck at shore -70,7939, 1.0 by 1.4 m
+  NOTHING THERE  Reunion deck at shore -71,7938, 1.0 by 1.4 m
+  NOTHING THERE  Reunion deck at shore -71,7937, 1.0 by 1.4 m
+  NOTHING THERE  Reunion deck at shore -71,7935, 1.0 by 1.4 m
+  NOTHING THERE  Reunion deck at shore -71,7934, 1.0 by 1.4 m
+  NOTHING THERE  Reunion deck at shore -70,7933, 1.0 by 1.4 m
+  NOTHING THERE  Reunion deck at shore -66,7942, 1.2 by 1.2 m
+  NOTHING THERE  Reunion deck at shore -67,7930, 1.2 by 1.2 m
+  NOTHING THERE  Reunion deck at shore -58,7934, 1.2 by 1.2 m
+  STICKS OUT 70.2 m  Lone Star Stadium at shore -228,7391, 1.5 by 73.4 m
+  STICKS OUT 70.2 m  Lone Star Stadium at shore -228,7499, 1.5 by 73.4 m
+  STICKS OUT 60.9 m  Lone Star Stadium at shore -227,7387, 0.5 by 64.5 m
+  STICKS OUT 60.9 m  Lone Star Stadium at shore -227,7503, 0.5 by 64.5 m
+  STICKS OUT 55.7 m  Lone Star Stadium at shore -226,7384, 0.5 by 59.5 m
+  STICKS OUT 55.7 m  Lone Star Stadium at shore -226,7506, 0.5 by 59.5 m
+  STICKS OUT 52.0 m  Lone Star Stadium at shore -226,7382, 0.5 by 55.8 m
 PASS  I-20 East: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Lancaster Ave: 0 blocked spots on the road, 0 on the sidewalks, 309 m of parked cars, ground 0.00 m off the road at most 
 PASS  I-30: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
@@ -106,25 +106,25 @@ PASS  Bowen Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked c
 PASS  Abram St: 0 blocked spots on the road, 0 on the sidewalks, 151 m of parked cars, ground 0.00 m off the road at most 
 PASS  Division St: 0 blocked spots on the road, 0 on the sidewalks, 122 m of parked cars, ground 0.00 m off the road at most 
 PASS  the mile is closed all round: 12.79 sq km to walk on, 0 ways out
-PASS  drive I-20 East: 2493 m in 205 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-20 East: 2493 m in 210 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive I-20 East back: 2493 m in 200 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive I-30: 1013 m in 86 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive I-30 back: 1013 m in 85 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive I-30: 1013 m in 83 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-30 back: 1013 m in 83 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Commerce St: 1225 m in 100 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Commerce St back: 1225 m in 102 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ross Ave: 1225 m in 101 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ross Ave back: 1225 m in 103 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive State Hwy 114: 3685 m in 334 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive State Hwy 114 back: 3685 m in 309 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive US 287: 1093 m in 90 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Commerce St back: 1225 m in 99 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ross Ave: 1225 m in 100 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ross Ave back: 1225 m in 99 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 114: 3685 m in 323 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 114 back: 3685 m in 320 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 287: 1093 m in 89 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 287 back: 1093 m in 89 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive State Hwy 360: 1873 m in 151 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive State Hwy 360 back: 1873 m in 159 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive State Hwy 360 back: 1873 m in 167 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive N Central Expy: 1205 m in 98 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive N Central Expy back: 1205 m in 98 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US-75: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US-75 back: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive US-75: 1173 m in 95 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive US-75: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US-75: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive I-635: 1097 m in 90 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive I-635 back: 1097 m in 90 s, stuck 0, bumps 0, 11 m short of the end
