@@ -223,7 +223,7 @@ namespace PocketPet
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
             // North of the last streets by the river nothing is paved: grass and brush up to the hills.
-            if (x < -714 && x > -1120 && c.z > (x < -915 ? 3045 : 3215) && c.z < 4170 && West.InLA(x, c.z)) return Mathf.PerlinNoise(x * 0.02f + 11, c.z * 0.02f + 47) > 0.56f ? WestSage : WestDry;
+            if (x < -714 && x > -1120 && c.z > (x < -915 ? 3045 : 3215) && c.z < 4170 && !(x > West.NorthFlat.xMin && x < West.NorthFlat.xMax && c.z > West.NorthFlat.yMin && c.z < West.NorthFlat.yMax) && West.InLA(x, c.z)) return Mathf.PerlinNoise(x * 0.02f + 11, c.z * 0.02f + 47) > 0.56f ? WestSage : WestDry;
             if (c.z > West.InlandEnd && West.InLA(x, c.z)) return c.z > 3804 && c.z < 3886 && x > -800 ? WestWalk : WestRoad;
             if (d > 480)
             {
