@@ -1,0 +1,49 @@
+inverness: HIGHLAND 4X4, 13 of 13 cars out: Defender 90 1997, Defender 110 P400, Range Rover P530, Cooper S 1964, E-Type 1961, John Cooper Works, Octavia 1.5 TSI, Golf R, Grenadier, V60 Polestar Engineered, DB5, Land Cruiser 250, F-Type R PASS
+  on foot from the street to the desk and every car PASS
+  next one: Grenadier PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Defender 90 1997 PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+dublin: LIFFEY MOTORS, 14 of 14 cars out: Octavia 1.5 TSI, Golf R, Yaris Hybrid, John Cooper Works, Defender 110 P400, Hilux Invincible, Duster 4x4, 208 GT, V60 Polestar Engineered, Ioniq 5 N, Land Cruiser 250, Cooper S 1964, DMC-12, M3 E46 2004 PASS
+  on foot from the street to the desk and every car PASS
+  next one: Duster 4x4 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+tokyo: 銀座オートサロン, 15 of 15 cars out: GT-R Nismo, GR Supra 3.0, Civic Type R, Skyline GT-R R34, Crown Crossover RS, N-Box Custom, Alphard, RX-7 FD, LFA, Z Performance, Sprinter Trueno AE86, Jimny, Prius, GR Corolla, Land Cruiser 300 GR Sport PASS
+  on foot from the street to the desk and every car PASS
+  next one: Z Performance PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought GT-R Nismo PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+hakone: 箱根モータース, 15 of 15 cars out: Sprinter Trueno AE86, RX-7 FD, S2000, Lancer Evolution IX, Silvia S15, Jimny, N-Box Custom, Skyline GT-R R34, WRX STI, MX-5 Miata 1990, Civic Type R EK9, 240Z 1971, Prius, GR Corolla, BRZ tS PASS
+  on foot from the street to the desk and every car PASS
+  next one: RX-7 FD PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought Sprinter Trueno AE86 PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+amsterdam: AUTOHUIS AMSTEL, 14 of 14 cars out: Model Y Long Range, Golf R, Model 3 Performance, Taycan Turbo S, V60 Polestar Engineered, Octavia 1.5 TSI, 208 GT, Yaris Hybrid, Ioniq 5 N, John Cooper Works, 2CV6 Charleston, Beetle 1967, RS 6 Avant, Clio PASS
+  on foot from the street to the desk and every car PASS
+  next one: Golf R PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Model Y Long Range PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+brussels: GARAGE ROYAL, 14 of 14 cars out: M3 Competition xDrive, S 580, Golf R, V60 Polestar Engineered, Octavia 1.5 TSI, 208 GT, Clio, Duster 4x4, Taycan Turbo S, RS 6 Avant, John Cooper Works, 2CV6 Charleston, Model Y Long Range, 300 SL Gullwing PASS
+  on foot from the street to the desk and every car PASS
+  next one: S 580 PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought M3 Competition xDrive PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+bruges: AUTO BRUGSE VRIJ, 14 of 14 cars out: M3 Competition xDrive, S 580, Golf R, V60 Polestar Engineered, Octavia 1.5 TSI, 208 GT, Clio, Duster 4x4, Taycan Turbo S, RS 6 Avant, John Cooper Works, 2CV6 Charleston, Model Y Long Range, 300 SL Gullwing PASS
+  on foot from the street to the desk and every car PASS
+  next one: S 580 PASS
+  test drive PASS, you stand at (0.92, 0.00, 4.40)
+  bought M3 Competition xDrive PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+antwerp: SCHELDE MOTORS, 14 of 14 cars out: M3 Competition xDrive, S 580, Golf R, V60 Polestar Engineered, Octavia 1.5 TSI, 208 GT, Clio, Duster 4x4, Taycan Turbo S, RS 6 Avant, John Cooper Works, 2CV6 Charleston, Model Y Long Range, 300 SL Gullwing PASS
+  on foot from the street to the desk and every car PASS
+  next one: S 580 PASS
+  test drive PASS, you stand at (0.90, 0.00, 4.40)
+  bought M3 Competition xDrive PASS at (0.00, 0.00, 4.40)
+  drove 10.3 m off the lot PASS
+done

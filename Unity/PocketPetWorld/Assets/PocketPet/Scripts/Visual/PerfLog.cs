@@ -127,10 +127,10 @@ namespace PocketPet
                 nextLook = Time.unscaledTime + 60;
                 if (PocketPetPassesLook(1) == 0) { nextLook = float.MaxValue; return; }
                 // Every fourth look with all the shadows drawn every picture, to see on the phone what the turns save.
-                Lighting.FarInTurn = ++looks % 4 != 0; hiddenWord = OutOfSight.Word; if (looks % 4 == 2) { OutOfSight.On = false; hiddenWord += " but all drawn for this look"; } keptFrom = Lighting.FarKept;
+                Lighting.FarInTurn = ++looks % 4 != 0; hiddenWord = OutOfSight.Word; if (OutOfSight.On && looks % 4 == 2) { OutOfSight.On = false; hiddenWord += " but all drawn for this look"; } keptFrom = Lighting.FarKept;
                 lookFrom = Time.frameCount; lookEnd = 0;
             }
-            else if (lookEnd == 0) { if (Time.frameCount - lookFrom >= Pictures) { PocketPetPassesLook(0); lookEnd = Time.unscaledTime; keptIn = Lighting.FarKept - keptFrom; Lighting.FarInTurn = true; OutOfSight.On = true; } }
+            else if (lookEnd == 0) { if (Time.frameCount - lookFrom >= Pictures) { PocketPetPassesLook(0); lookEnd = Time.unscaledTime; keptIn = Lighting.FarKept - keptFrom; Lighting.FarInTurn = true; if (hiddenWord.EndsWith("this look")) OutOfSight.On = true; } }
             else if (Time.unscaledTime - lookEnd > 1)
             {
                 lookFrom = -1; int n = PocketPetPassesRead(Pictures, passWords, passWords.Length);
