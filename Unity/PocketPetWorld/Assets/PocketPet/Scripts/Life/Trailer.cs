@@ -17,9 +17,9 @@ namespace PocketPet
 
         public static readonly TrailerKind[] All =
         {
-            new TrailerKind { Name = "18-foot open trailer", Model = "bl-tr-open", Price = 6900, Empty = 2000, Gear = 150, Most = 7000, Rear = -2.75f, Dove = -2.05f, Front = 2.75f, Nose = 2.83f, Stop = 2.62f, Coupler = 4.10f,
+            new TrailerKind { Name = "18-foot open trailer", Model = "bl-tr-open", Price = 9400, Empty = 2000, Gear = 150, Most = 7000, Rear = -2.75f, Dove = -2.05f, Front = 2.75f, Nose = 2.83f, Stop = 2.62f, Coupler = 4.10f,
                 High = 0.55f, RearHigh = 0.45f, In = 1.10f, Out = 1.41f, Tall = 0.85f, Ramp = 1.72f, Jack = 3.37f, Best = 0.15f, Hinge = new Vector2(-2.77f, 0.425f), Rings = new[] { 2.45f, -2.35f }, Drag = 0.00022f, Fold = 52 },
-            new TrailerKind { Name = "24-foot enclosed trailer", Model = "bl-tr-enclosed", Price = 18900, Empty = 4300, Gear = 1100, Most = 10000, Rear = -3.70f, Dove = -3.70f, Front = 3.60f, Nose = 4.27f, Stop = 2.46f, Coupler = 5.45f,
+            new TrailerKind { Name = "24-foot enclosed trailer", Model = "bl-tr-enclosed", Price = 16900, Empty = 4300, Gear = 1100, Most = 10000, Rear = -3.70f, Dove = -3.70f, Front = 3.60f, Nose = 4.27f, Stop = 2.46f, Coupler = 5.45f,
                 High = 0.50f, RearHigh = 0.50f, In = 1.19f, Out = 1.31f, Tall = 2.70f, Ramp = 2.25f, Jack = 4.70f, Box = true, Best = -0.05f, Hinge = new Vector2(-3.735f, 0.48f), Rings = new[] { 2.30f, -2.90f }, Drag = 0.00060f, Fold = 56 },
         };
 

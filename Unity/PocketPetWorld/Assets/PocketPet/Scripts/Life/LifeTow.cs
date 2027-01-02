@@ -171,6 +171,8 @@ namespace PocketPet
         /// While you drive: a ramp that's down holds you, and the first wag gets a word.
         void TowDrive()
         {
+            // Backing onto the coupler: it knocks against the truck and stops you, so you can't roll past it.
+            if (MyCar.Tow == null && towNear != null && towNear.Puller == null && MyCar.Speed < 0 && MyCar.Speed > -2.5f) { var d = MyCar.transform.InverseTransformDirection(towNear.CouplerAt - MyCar.Ball); if (d.z > -0.12f && d.z < 0.3f && Mathf.Abs(d.x) < 0.7f) { MyCar.Stop(); MyCar.Throttle = 0; Haptics.Hit(0.3f); } }
             if (MyCar.Tow == null) { if (MyCar.OnDeck != null) { MyCar.Handbrake = MyCar.Nitro = false; MyCar.Throttle *= 0.6f; } return; }
             MyCar.Handbrake = false; var t = MyCar.Tow; string why = t.S.ramp ? "The ramp is still down." : t.Load != null && t.S.straps == 0 ? "Nothing is holding the " + t.Load.Spec.Name + ". Strap it down first." : null;
             if (why != null && Mathf.Abs(MyCar.Speed) < 1.5f) { if (MyCar.Throttle > 0.1f && Time.time > rampSaid) { rampSaid = Time.time + 5; Toast(why, true); } MyCar.Throttle = 0; MyCar.Brake = 1; if (MyCar.Reverse) MyCar.Stop(); }

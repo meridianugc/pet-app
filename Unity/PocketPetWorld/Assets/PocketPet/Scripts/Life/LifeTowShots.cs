@@ -26,6 +26,8 @@ namespace PocketPet
             }
             void Pedals(float gas, float steer, bool brake) { Dash.ShotGas = gas; Dash.ShotSteer = steer; Dash.ShotBrake = brake; }
             bool Do(Trailer t, string id, string name = null) { TowActs(t); var th = t.Spots.Find(s => s.Id == id); if (th == null || th.Acts.Count == 0) { Note("  nothing to do at " + id); return false; } var a = name == null ? th.Acts[0] : th.Get(name); if (a == null) return false; a.OnDone(this); return true; }
+            // Standing where a person would, is this what the big button offers?
+            IEnumerator Offers(Trailer t, string id) { TowActs(t); var th = t.Spots.Find(s => s.Id == id); var at = th.Stand; at.y = 0; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; You.Place(at, Quaternion.LookRotation(Flat(th.transform.position - at)).eulerAngles.y); Rig.Yaw = You.transform.eulerAngles.y; Rig.Snap(); yield return new WaitForSecondsRealtime(2); LookAround(); Check("standing at the " + th.Title.ToLower() + " it offers " + (reachNow != null ? reachNow.Title + ": " + (reachNow.Acts.Count > 0 ? reachNow.Acts[0].Name : "nothing") : "nothing"), reachNow == th); }
             string At(Trailer t) => t.A.ToString("0.0") + " yaw " + t.Yaw.ToString("0");
 
             Hud.CloseModal(); You.ResetAll(); Save.minute = 11 * 60; Save.money = 400000; Save.day = 9; if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
@@ -39,7 +41,7 @@ namespace PocketPet
             Cam(sale[0].P(0, 0.8f, 0), 60, 14, 9); yield return snap("3901-open", 2); Cam(sale[1].P(0, 1.2f, -1), 62, 10, 11); yield return snap("3902-enclosed", 2);
             TrailerDial(sale[0]); yield return snap("3903-buy", 1.5f); Hud.CloseMenu(); Hud.CloseModal();
             Check("nobody walks through one", !Town.Walkable(sale[0].P(0, 0, 0)) || Trailer.Stops(sale[0].P(3, 0, 0), sale[0].P(1.2f, 0, 0))); Check("the ramp lets you on", !Trailer.Stops(sale[0].P(0, 0, sale[0].K.Rear - 0.4f), sale[0].P(0, 0, sale[0].K.Rear + 0.1f)));
-            var open = BuyTrailer(0, "#A51D22"); Check("bought the open one", open != null && Save.trailers.Count == 1);
+            var open = BuyTrailer(0, "#A51D22"); Check("bought the open one", open != null && Save.trailers.Count == 1); yield return Offers(sale[0], "trailersale"); yield return Offers(sale[1], "trailersale"); yield return Offers(open, "ramp");
 
             // ---------- Two cars: a Ranger to pull, a Supra to race ----------
             int truck = Named("bl-ranger"), race = Named("bl-supra"); Note("ranger " + truck + " supra " + race);
@@ -49,11 +51,11 @@ namespace PocketPet
             var c0 = open.CouplerAt; Take("bl-ranger", c0 + new Vector3(9, 0, 0.5f), 90); yield return null; yield return null; Chase(); Pedals(0, 0, false);
 
             // ---------- Back up to it on the pedals ----------
-            yield return Drive(25, () => { float off = MyCar.Ball.z - open.CouplerAt.z, want = MyCar.Ball.x - open.CouplerAt.x; bool go = want > 0.6f && MyCar.Speed > -Mathf.Clamp(want * 0.35f, 0.35f, 1.5f); Pedals(0, Mathf.Clamp(off * 0.9f + Mathf.DeltaAngle(90, MyCar.transform.eulerAngles.y) * 0.06f, -1, 1), go); if (!go && MyCar.Speed < -0.3f) Pedals(1, 0, false); }, () => TowAction(out var say, out var on) && on != null && say.StartsWith("Drop"));
+            yield return Drive(25, () => { float off = MyCar.Ball.z - open.CouplerAt.z, want = MyCar.Ball.x - open.CouplerAt.x; bool go = MyCar.Speed > -Mathf.Clamp(want * 0.5f, 0.5f, 1.5f); Pedals(0, Mathf.Clamp(off * 0.9f + Mathf.DeltaAngle(90, MyCar.transform.eulerAngles.y) * 0.06f, -1, 1), go); }, () => TowAction(out var say, out var on) && on != null && say.StartsWith("Drop") && Mathf.Abs(MyCar.Ball.x - open.CouplerAt.x) < 0.3f);
             Pedals(0, 0, false); yield return null; bool can = TowAction(out var text, out var act); Note("  ball " + MyCar.Ball.ToString("0.00") + " coupler " + open.CouplerAt.ToString("0.00") + " speed " + MyCar.Speed.ToString("0.00") + " says " + text); Check("backed up to the ball by the pedals", can && act != null);
             yield return snap("3904-at-the-ball", 1.5f); if (act == null) { PutCar(new Vector3(c0.x + MyCar.BallBack + 0.3f, 0, c0.z), 90); yield return null; TowAction(out text, out act); } act?.Invoke(); Check("hitched", MyCar.Tow == open);
             yield return new WaitForSecondsRealtime(1.5f); Cam(open.CouplerAt + Vector3.up * 0.5f, 205, 14, 4.2f); yield return snap("3905-hitched", 1);
-            ExitCar(); Check("the truck is kept on the hitch", Save.carGarage == open.S.id && Save.carBay == 1); Check("chains", Do(open, "coupler", "Clip the chains") && open.S.chains); yield return null; Cam(open.CouplerAt + Vector3.up * 0.5f, 198, 32, 3.0f); yield return snap("3906-chains", 1);
+            ExitCar(); Check("the truck is kept on the hitch", Save.carGarage == open.S.id && Save.carBay == 1); yield return Offers(open, "coupler"); Check("chains", Do(open, "coupler", "Clip the chains") && open.S.chains); yield return null; Cam(open.CouplerAt + Vector3.up * 0.5f, 198, 32, 3.0f); yield return snap("3906-chains", 1);
 
             // ---------- Load the Supra ----------
             Check("ramp", Do(open, "ramp") && open.S.ramp); for (float w0 = 0; w0 < 15 && !open.RampDown; w0 += Time.unscaledDeltaTime) yield return null; Check("ramp is down", open.RampDown);
@@ -62,7 +64,7 @@ namespace PocketPet
             yield return Drive(20, () => Pedals(MyCar.Speed < 1.8f ? 1 : 0, 0, false), () => open.Local(MyCar.transform.position).y > open.RampEnd + 1.2f); Pedals(0, 0, false); Cam(open.P(0, 0.8f, -2), 20, 8, 9); yield return snap("3908-on-the-ramp", 0.3f);
             yield return Drive(20, () => { float z = open.Local(MyCar.transform.position).y; Pedals(z < 0.1f && MyCar.Speed < 1.4f ? 1 : 0, 0, z > 0.0f && MyCar.Speed > 0.2f); }, () => open.Local(MyCar.transform.position).y > 0 && Mathf.Abs(MyCar.Speed) < 0.3f); Pedals(0, 0, false); MyCar.Stop(); yield return null;
             TowAction(out text, out act); Note("  on the deck it says " + text + ", at " + open.Local(MyCar.transform.position).ToString("0.00") + " height " + MyCar.transform.position.y.ToString("0.00")); Check("drove on", MyCar.OnDeck == open && open.WheelsOn(MyCar)); ExitCar(); Check("the car is kept on the deck", Save.carGarage == open.S.id && Save.carBay == 0 && open.Load == MyCar);
-            Note("  you stand at " + You.transform.position.ToString("0.0") + " walkable " + Town.Walkable(You.transform.position)); for (int i = 0; i < 4; i++) Do(open, "strap" + i); Check("four straps", open.S.straps == 15); Do(open, "ramp"); yield return new WaitForSecondsRealtime(2);
+            Note("  you stand at " + You.transform.position.ToString("0.0") + " walkable " + Town.Walkable(You.transform.position)); for (int i = 0; i < 4; i++) yield return Offers(open, "strap" + i); for (int i = 0; i < 4; i++) Do(open, "strap" + i); Check("four straps", open.S.straps == 15); Do(open, "ramp"); yield return new WaitForSecondsRealtime(2);
             Cam(open.P(0, 0.8f, 0), 150, 16, 9); yield return snap("3909-strapped", 1); Cam(open.P(0.8f, 0.7f, 2), 140, 20, 3.5f); yield return snap("3910-strap-close", 1);
             Note("  weight " + open.Weight.ToString("0") + " tongue " + open.Tongue.ToString("0.0") + " sways from " + (open.SwaySpeed(open.Puller) * 2.237f).ToString("0") + " mph");
 
@@ -92,12 +94,12 @@ PutCar(new Vector3(Town.StripX + Town.StripLane, 0, Town.StripStart + 4), 0); yi
             Save.fleet.ForEach(o => { if (o.garage == open.S.id && o.bay == 1) o.garage = 0; }); ExitCar(); DropHitch(open, true); Take("bl-maverick", MyCar.transform.position, MyCar.transform.eulerAngles.y); yield return null; PutCar(open.CouplerAt + open.Root.forward * MyCar.BallBack, open.Yaw); yield return null; HitchUp(open); open.S.chains = true; Check("a Maverick takes it too", MyCar.Tow == open); yield return new WaitForSecondsRealtime(1); Cam(MyCar.transform.position + Vector3.up, MyCar.transform.eulerAngles.y + 90, 6, 13); yield return snap("3914-squat", 1); yield return Sprint("Maverick, Supra on the open trailer", 24);
 
             // ---------- The enclosed one behind the F-250 ----------
-            MyCar.Stop(); ExitCar(); DropHitch(open, true); var box = BuyTrailer(1, "#15171B"); Check("bought the enclosed one", box != null); if (box != null)
+            MyCar.Stop(); ExitCar(); DropHitch(open, true); open.A = new Vector3(-364, 0, 80); open.Yaw = 90; open.Note(); var box = BuyTrailer(1, "#15171B"); Check("bought the enclosed one", box != null); if (box != null)
             {
                 Take("bl-f250", box.CouplerAt + new Vector3(3, 0, 0), 90); yield return null; PutCar(box.CouplerAt + box.Root.forward * MyCar.BallBack, box.Yaw); yield return null; HitchUp(box); ExitCar(); Do(box, "coupler", "Clip the chains"); Do(box, "ramp"); yield return new WaitForSecondsRealtime(2);
                 Cam(box.P(0, 1.1f, -2.5f), 62, 8, 8); yield return snap("3915-enclosed-open", 1);
                 foreach (var o in Save.fleet) if (o.model == race) o.garage = 0; if (open.Load != null) { open.LetOff(open.Load); } RefreshFleet(); Take("bl-supra", box.P(0, 0, box.RampEnd - 4), 90); yield return null; yield return null; bool w = TowAction(out text, out act); Note("  behind the box it says " + text); Check("the winch is offered", w && act != null); act?.Invoke(); yield return Drive(20, () => Pedals(0, 0, false)); yield return null;
-                Check("winched on and parked", !InCar && box.Load == MyCar); Note("  Supra at " + box.Local(MyCar.transform.position).ToString("0.00") + " height " + MyCar.transform.position.y.ToString("0.00")); Do(box, "strapR"); Do(box, "strapF"); Check("four straps in the box", box.S.straps == 15); Cam(box.P(0, 1.1f, -3), 75, 6, 6); yield return snap("3916-inside", 1);
+                Check("winched on and parked", !InCar && box.Load == MyCar); Note("  Supra at " + box.Local(MyCar.transform.position).ToString("0.00") + " height " + MyCar.transform.position.y.ToString("0.00")); yield return Offers(box, "strapR"); yield return Offers(box, "strapF"); Do(box, "strapR"); Do(box, "strapF"); Check("four straps in the box", box.S.straps == 15); Cam(box.P(0, 1.1f, -3), 75, 6, 6); yield return snap("3916-inside", 1);
                 You.Place(box.P(0.9f, 0, box.RampEnd + 0.3f), box.Yaw); Do(box, "ramp"); yield return new WaitForSecondsRealtime(2); Cam(box.P(0, 1.3f, 2), 200, 9, 15); yield return snap("3917-closed-up", 1);
                 int f = Save.fleet.FindIndex(o => o.garage == box.S.id && o.bay == 1); TakeFromGarage(f); yield return null; yield return null; Check("driving the F-250", InCar && MyCar.Tow == box); yield return Sprint("F-250, Supra in the enclosed trailer", 27); Chase(); yield return snap("3918-behind", 0.5f); Cam(MyCar.transform.position - MyCar.transform.forward * 4 + Vector3.up, MyCar.transform.eulerAngles.y + 145, 8, 19); yield return snap("3919-rig", 1);
             }
