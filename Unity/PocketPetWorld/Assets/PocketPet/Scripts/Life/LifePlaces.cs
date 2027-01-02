@@ -92,6 +92,7 @@ namespace PocketPet
         /// The part of town it's in, and the city and country when it's abroad.
         string WhereOf(OwnPlace p)
         {
+            if (p.Boat >= 0) return "Marina dock, Palm Shores";
             if (p.Home != null && p.Home.Kind == "sweden") return Norrhamn.HomeWhere[p.Home.K] + ", " + LandName(p.Land);
             if (p.Land == "west") return WestCity(p) + ", " + RegionName(RegionOf(p));
             if (!DoorOf(p, out var at, out _)) return p.Land == "" ? "Maple City" : CityOf(p.Land) + ", " + LandName(p.Land);
@@ -190,7 +191,7 @@ namespace PocketPet
             var biz = p.Biz != null ? E.Get(p.Key) : null;
             Stat(0, "money-bag", p.Price > 0 ? "$" + p.Price.ToString("N0") : "Free", own ? p.Price > 0 ? "It cost" : "All yours" : Save.dealOn && p.Price > 0 ? "Dirty cash +25%" : "Price");
             Stat(1, p.Group == "Homes" ? "house" : p.Boat >= 0 ? BoatIcon(p) : p.Far != null ? p.Far.Pic : "briefcase", p.What, own ? p.Home != null && OwnsHome(p.Home) == 2 ? "Rented to vacationers" : "It's yours" : "For sale");
-            if (p.Boat >= 0) Stat(2, "anchor", AtDock(p.Boat) ? "At the dock" : own ? "Dry stack" : "At Bayside", AtDock(p.Boat) ? "Ready to go" : own ? "Goes in the water when you go" : "Bayside Yachts");
+            if (p.Boat >= 0) Stat(2, "anchor", AtDock(p.Boat) ? "At the dock" : own ? "Dry stack" : "At Bayside", AtDock(p.Boat) ? "Ready to go" : own ? "In the water when you arrive" : "Bayside Yachts");
             else if (biz != null) Stat(2, "busts-in-silhouette", biz.staff.Count + " staff", Money(biz.lastProfit) + " yesterday");
             else if (p.Far != null) { int n = FarHome(p.Key); Stat(2, "sun", "$" + p.Far.Morning(Mathf.Max(1, n)).ToString("N0"), n > 0 ? "Every morning, level " + n + " of " + EuroBiz.Top : "Every morning"); }
             else if (p.Biz != null) Stat(2, "soap", "$" + p.Biz.Clean.ToString("N0"), "Cleans a day");
