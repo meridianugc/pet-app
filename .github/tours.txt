@@ -1,5 +1,5 @@
 westvilla
-westhillroads
-wallscanwest1
-westclosed
-# Getty Villa
+wallscanwest11
+westmem
+weststeps
+# villa lawn, ramp walls, memory and steps
