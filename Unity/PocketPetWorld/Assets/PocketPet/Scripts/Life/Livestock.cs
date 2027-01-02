@@ -44,6 +44,26 @@ namespace PocketPet
         /// Rings along a straight head: how far from the poll, half width, half height.
         static Ring[] HeadRings(Vector3 poll, Vector3 way, (float d, float w, float h, float drop)[] r) { way.Normalize(); var up = Vector3.Cross(way, Vector3.right); if (up.y < 0) up = -up; var o = new Ring[r.Length]; for (int i = 0; i < r.Length; i++) { var p = poll + way * r[i].d - up * r[i].drop; o[i] = new Ring(p.y, p.z, r[i].w, r[i].h); } return o; }
 
+        /// A mammoth: shaggy, high in the shoulder, with long tusks that curl up. 'sink' is how deep it stands in the tar; about 3.4 m tall at s = 1.
+        public static void Mammoth(Kit k, Vector3 at, float yaw, float sink, float s, int seed)
+        {
+            float si = Mathf.Sin(yaw * Mathf.Deg2Rad), co = Mathf.Cos(yaw * Mathf.Deg2Rad); Vector3 To(Vector3 p) { p = new Vector3(p.x, p.y - sink, p.z) * s; return at + new Vector3(p.x * co + p.z * si, p.y, p.z * co - p.x * si); }
+            var coat = Paint("#5E4029", 0.1f); var dark = Paint("#46301F", 0.1f); var hide = Paint("#3A2A20", 0.2f); var ivory = Paint("#EDE2C6", 0.6f); float Rnd(int i) { float v = Mathf.Sin(i * 12.9898f + seed * 7.13f) * 43758.547f; return v - Mathf.Floor(v); }
+            Limb(k, coat, To, new[] { R(1.85f, -1.98f, 0.05f, 0.08f), R(1.86f, -1.9f, 0.42f, 0.46f), R(1.9f, -1.5f, 0.8f, 0.82f), R(2.02f, -0.8f, 0.98f, 0.96f), R(2.2f, 0, 1.02f, 1.06f), R(2.45f, 0.65f, 0.94f, 1.12f), R(2.52f, 1.15f, 0.72f, 0.95f), R(2.55f, 1.55f, 0.5f, 0.7f) }, 18, 2);
+            Limb(k, coat, To, new[] { R(2.62f, 1.2f, 0.3f, 0.4f), R(2.8f, 1.5f, 0.54f, 0.68f), R(2.95f, 1.85f, 0.56f, 0.74f), R(2.78f, 2.2f, 0.47f, 0.62f), R(2.48f, 2.45f, 0.35f, 0.4f), R(2.2f, 2.6f, 0.27f, 0.3f) }, 16, 2); Limb(k, dark, To, new[] { R(3.52f, 1.55f, 0.1f, 0.05f), R(3.6f, 1.78f, 0.28f, 0.12f), R(3.5f, 2.02f, 0.2f, 0.1f), R(3.3f, 2.24f, 0.05f, 0.04f) }, 9);
+            Limb(k, hide, To, new[] { R(2.4f, 2.48f, 0.27f, 0.28f), R(2.05f, 2.72f, 0.23f, 0.24f), R(1.6f, 2.86f, 0.19f, 0.2f), R(1.1f, 2.86f, 0.155f, 0.16f), R(0.68f, 2.8f, 0.125f, 0.13f), R(0.42f, 2.94f, 0.1f, 0.1f), R(0.48f, 3.16f, 0.075f, 0.075f), R(0.6f, 3.24f, 0.05f, 0.05f) }, 10, 3);
+            foreach (int e in new[] { -1, 1 })
+            {
+                foreach (var (z, top) in new[] { (-1.25f, 2.1f), (0.85f, 2.3f) }) { Limb(k, coat, To, new[] { R(top, z, 0.16f, 0.3f, e * 0.45f), R(1.55f, z, 0.36f, 0.46f, e * 0.58f), R(0.95f, z, 0.3f, 0.34f, e * 0.6f), R(0.45f, z + 0.02f, 0.25f, 0.27f, e * 0.6f), R(0.14f, z + 0.03f, 0.3f, 0.33f, e * 0.6f), R(0, z + 0.03f, 0.3f, 0.33f, e * 0.6f) }, 12, 2); for (int i = 0; i < 4; i++) Ball(k, ivory, To, new Vector3(e * 0.6f + (i - 1.5f) * 0.13f, 0.07f, z + 0.35f - Mathf.Abs(i - 1.5f) * 0.05f), 0.055f); }
+                // Tusks out of the jaw, down, out and up again until they nearly meet.
+                Limb(k, ivory, To, new[] { R(2.28f, 2.3f, 0.12f, 0.12f, e * 0.26f), R(1.85f, 2.75f, 0.125f, 0.125f, e * 0.42f), R(1.42f, 3.15f, 0.115f, 0.115f, e * 0.66f), R(1.2f, 3.6f, 0.1f, 0.1f, e * 0.82f), R(1.35f, 4, 0.08f, 0.08f, e * 0.74f), R(1.72f, 4.22f, 0.055f, 0.055f, e * 0.5f), R(2, 4.22f, 0.012f, 0.012f, e * 0.34f) }, 10, 3);
+                Limb(k, dark, To, new[] { R(3, 1.72f, 0.02f, 0.1f, e * 0.52f), R(2.88f, 1.66f, 0.05f, 0.2f, e * 0.66f), R(2.6f, 1.6f, 0.045f, 0.2f, e * 0.72f), R(2.36f, 1.6f, 0.02f, 0.06f, e * 0.7f) }, 8, 2); Ball(k, Paint("#120C09", 0.9f), To, new Vector3(e * 0.43f, 2.78f, 2.3f), 0.05f);
+                // Long hair down both sides, off the head and along the legs.
+                for (int i = 0; i < 34; i++) { float z = -1.85f + i * 0.095f, w = 0.9f - Mathf.Abs(z + 0.1f) * 0.16f, y = 1.72f + (z > 0 ? z * 0.14f : 0); Lock(k, i % 3 == 0 ? dark : coat, To, new Vector3(e * w, y, z), new Vector3(e * (w - 0.1f), y - 0.72f - Rnd(i) * 0.28f, z - 0.05f + Rnd(i + 50) * 0.1f), 0.09f); } for (int i = 0; i < 8; i++) Lock(k, dark, To, new Vector3(e * 0.42f, 2.5f, 1.5f + i * 0.1f), new Vector3(e * 0.38f, 1.85f - Rnd(i + 90) * 0.2f, 1.5f + i * 0.1f), 0.08f);
+            }
+            Lock(k, dark, To, new Vector3(0, 2.05f, -1.95f), new Vector3(0.05f, 1.05f, -2.12f), 0.08f);
+        }
+
         // ---------- Horses ----------
 
         public static readonly Ring[] HorseBody = { R(1.30f, -1.03f, 0.03f, 0.05f), R(1.29f, -1.00f, 0.13f, 0.16f), R(1.265f, -0.87f, 0.235f, 0.27f), R(1.25f, -0.64f, 0.29f, 0.31f), R(1.215f, -0.36f, 0.285f, 0.29f), R(1.165f, -0.02f, 0.30f, 0.315f), R(1.165f, 0.3f, 0.285f, 0.345f), R(1.215f, 0.54f, 0.25f, 0.35f), R(1.22f, 0.74f, 0.205f, 0.27f), R(1.21f, 0.87f, 0.12f, 0.17f), R(1.21f, 0.92f, 0.02f, 0.04f) };
