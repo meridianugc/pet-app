@@ -164,7 +164,7 @@ namespace PocketPet
         static bool LaFree(Rect r)
         {
             if (Roofed(r, 1.6f)) return false;
-            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass, Newhall, Cahuenga, SunlandRoad, VerdugoRoad, SunsetOn, Entrada, Mulholland, Laurel, Coldwater, Glen, TopangaOn, MulHwy, GettyDrive, VermontCanyon, Jefferson })
+            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass, Newhall, Cahuenga, SunlandRoad, VerdugoRoad, SunsetOn, Entrada, Mulholland, Laurel, Coldwater, Glen, TopangaOn, MulHwy, GettyDrive, VermontCanyon, Jefferson, VillaDrive })
             {
                 float pad = o.Half + o.Walk + 1.5f; if (r.xMax < o.Box.xMin - pad || r.xMin > o.Box.xMax + pad || r.yMax < o.Box.yMin - pad || r.yMin > o.Box.yMax + pad) continue; float most = pad + 0.13f * Mathf.Max(r.width, r.height); if (o.Off(r.center.x, r.center.y, out _, out _) > most + Mathf.Sqrt(r.width * r.width + r.height * r.height) / 2 + 0.05f) continue;
                 for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) if (o.Off(Mathf.Lerp(r.xMin, r.xMax, i / 4f), Mathf.Lerp(r.yMin, r.yMax, j / 4f), out _, out _) < most) return false;
