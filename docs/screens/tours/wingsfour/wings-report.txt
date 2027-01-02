@@ -1,0 +1,144 @@
+PASS every picture is there
+PASS the lab is yours once you're out of the mine
+PASS the suit comes when it's called
+    picture 2750 on-its-way: draws 4519, triangles 2049k
+    picture 2751 coming-down: draws 4650, triangles 2019k
+PASS and stands in front of you
+    picture 2752 landed: draws 4669, triangles 2019k
+    picture 2753 suit-dial: draws 4663, triangles 2021k
+  the highest edge: (36.0, 27.9, 333.5) toward (0.0, 0.0, 1.0)
+---- mission 7, Something lighter, at 0 s, 2.28 GB
+  0 s: Meet Ines in the lab under the cliff house
+    picture 2754 meet-ines-in-the-lab-under-the-cli: draws 4692, triangles 2245k
+PASS Ines is down there
+    picture 2755 ines: draws 5944, triangles 3062k
+  4 s: Talk to Ines
+    picture 2756 talk-to-ines: draws 5912, triangles 3045k
+    picture 2757 choice: draws 1311, triangles 1446k
+  9 s: Fold the first plate at the drawing table
+    picture 2758 fold-the-first-plate-at-the-drawin: draws 1198, triangles 1397k
+    picture 2759 bend: draws 570, triangles 1043k
+  16 s: Set the nozzles
+    picture 2760 set-the-nozzles: draws 2644, triangles 2034k
+    picture 2761 turn: draws 2658, triangles 2035k
+  25 s: Pour the cell
+    picture 2762 pour-the-cell: draws 2657, triangles 2045k
+    picture 2763 pour: draws 274, triangles 712k
+  29 s: Get into the suit. You can call it from your phone
+    picture 2764 get-into-the-suit-you-can-call-it-: draws 266, triangles 713k
+    picture 2765 the-arms: draws 3536, triangles 2409k
+PASS Something lighter finished: next 8, 61 s
+PASS   everything's put away after it
+    picture 2766 after-7: draws 262, triangles 343k
+---- mission 8, Off the cliff, at 61 s, 2.51 GB
+  1 s: Push the stick past its edge and go
+    picture 2767 push-the-stick-past-its-edge-and-g: draws 257, triangles 278k
+  5 s: No jets. Glide, and look at the water
+    picture 2768 no-jets-glide-and-look-at-the-wate: draws 288, triangles 88k
+  22 s: Climb to a thousand feet
+    picture 2769 climb-to-a-thousand-feet: draws 282, triangles 87k
+  31 s: Dive for home
+    picture 2770 dive-for-home: draws 221, triangles 86k
+  39 s: Fly into the tunnel, or set down on the drive
+    picture 2771 fly-into-the-tunnel-or-set-down-on: draws 1418, triangles 1576k
+PASS Off the cliff finished: next 9, 43 s
+PASS   everything's put away after it
+    picture 2772 after-8: draws 2099, triangles 2282k
+---- mission 9, Rings over the water, at 104 s, 2.39 GB
+  0 s: Hold the arrow. The suit knows the tunnel
+    picture 2773 hold-the-arrow-the-suit-knows-the-: draws 1146, triangles 1384k
+  7 s: Get into the suit. You can call it from your phone
+    picture 2774 get-into-the-suit-you-can-call-it-: draws 1825, triangles 1686k
+  28 s: Ring 1 of 12
+    picture 2775 ring-1-of-12: draws 1914, triangles 1632k
+  36 s: Ring 5 of 12
+    picture 2776 ring-5-of-12: draws 250, triangles 182k
+  46 s: Ring 8 of 12
+    picture 2777 ring-8-of-12: draws 3377, triangles 2715k
+PASS Rings over the water finished: next 10, 63 s
+PASS   everything's put away after it
+    picture 2778 after-9: draws 2824, triangles 2634k
+---- mission 10, Twenty-five floors, at 168 s, 2.37 GB
+  6 s: The Kestrel Building, the burning one
+    picture 2779 the-kestrel-building-the-burning-o: draws 2855, triangles 2633k
+    the tower on the way, seen from (-27, 131, -497), far view 247 of 251, 1 given up, out of sight off; behind buildings: off, 0 hidden
+      Kestrel Building/Crown light (28, 1, 22): other, not enabled, layer 0, user 2494 his far False within 0, shape held True coming False fixed False
+      Town/Kestrel Building plaza (46, 0, 46): square shown?, OFF, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Street life (3, 3)/Surf brushed (77, 0, 61): comes and goes, NO SHAPE, not active, layer 0, user 10913 his far False within 410, shape held False coming False fixed False
+      Tower body/Tower hall (28, 7, 22): square shown?, OFF, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Tower body/Foot shade (31, 0, 25): see-through, layer 0, shape held True coming False fixed False
+      Kestrel Building/Parapet (28, 1, 0): square shown?, NO SHAPE, OFF, layer 0, user 2496 his far True within 0, shape held False coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Kestrel Building/Crown (29, 1, 23): square shown?, NO SHAPE, OFF, layer 0, user 2493 his far True within 0, shape held False coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Tower body/Shade (28, 100, 22): other, NO SHAPE, layer 0, user 2488 his far False within 0, shape held False coming False fixed False
+      Kestrel Building/Parapet (28, 1, 0): square shown?, NO SHAPE, OFF, layer 0, user 2495 his far True within 0, shape held False coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Street life (3, 3)/Surf brushed (88, 1, 62): layer 24, NO SHAPE, not active, layer 24, user 10914 his far False within 410, shape held False coming False fixed False
+      Tower body/Surf brick (28, 92, 22): square shown?, NO SHAPE, OFF, layer 0, user 2489 his far True within 0, shape held False coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Tower body/Surf brick (28, 92, 22): square shown?, OFF, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Kestrel Building/Parapet (0, 1, 22): square shown?, NO SHAPE, OFF, layer 0, user 2458 his far True within 0, shape held False coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Tower body/Tower #6A4A38#A88A6C (28, 92, 22): square shown?, OFF, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Kestrel Building/Parapet (0, 1, 22): square shown?, NO SHAPE, OFF, layer 0, user 2459 his far True within 0, shape held False coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+      Tower body/Surf marble (28, 8, 22): square shown?, NO SHAPE, OFF, layer 0, user 2490 his far True within 0, shape held False coming False fixed False; square (245, -5, 81) (758, 133, 485) away 639 built True shown True busy False broken False wanted False pieces 2, 96 of 220 without shape Surf ashlar
+  24 s: Get them off the roof
+    picture 2780 get-them-off-the-roof: draws 2620, triangles 2201k
+    the tower at the roof, seen from (417, 131, 333), far view 246 of 251, 2 given up, out of sight off; behind buildings: off, 0 hidden
+      Kestrel Building/Crown light (28, 1, 22): other, not enabled, layer 0, user 2494 his far False within 0, shape held True coming False fixed False
+      Town/Kestrel Building plaza (46, 0, 46): square given up, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Street life (3, 3)/Surf brushed (77, 0, 61): comes and goes, NO SHAPE, layer 0, user 10913 his far False within 410, shape held False coming True fixed False
+      Tower body/Tower hall (28, 7, 22): square given up, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Foot shade (31, 0, 25): see-through, layer 0, shape held True coming False fixed False
+      Kestrel Building/Parapet (28, 1, 0): square given up, layer 0, user 2496 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Crown (29, 1, 23): square given up, layer 0, user 2493 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Shade (28, 100, 22): other, layer 0, user 2488 his far False within 0, shape held True coming False fixed False
+      Kestrel Building/Parapet (28, 1, 0): square given up, layer 0, user 2495 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Street life (3, 3)/Surf brushed (88, 1, 62): layer 24, NO SHAPE, layer 24, user 10914 his far False within 410, shape held False coming True fixed False
+      Tower body/Surf brick (28, 92, 22): square given up, layer 0, user 2489 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Surf brick (28, 92, 22): square given up, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (0, 1, 22): square given up, layer 0, user 2458 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Tower #6A4A38#A88A6C (28, 92, 22): square given up, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (0, 1, 22): square given up, layer 0, user 2459 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Surf marble (28, 8, 22): square given up, layer 0, user 2490 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken True wanted True pieces 0, 0 of 220 without shape 
+  33 s: Down to the street, gently
+    picture 2781 down-to-the-street-gently: draws 2456, triangles 1684k
+  70 s: Get under the cradle and hold it up
+    picture 2782 get-under-the-cradle-and-hold-it-u: draws 4714, triangles 4065k
+  76 s: You've got it. Set it down on the street
+    picture 2783 you-ve-got-it-set-it-down-on-the-s: draws 2994, triangles 2793k
+PASS Twenty-five floors finished: next 11, 94 s
+PASS   everything's put away after it
+    picture 2784 after-10: draws 3635, triangles 2872k
+PASS won them, none lost more than once: 0 lost
+memory 2.44 GB before, 2.58 at most, 2.51 now
+FAIL both suits in their cases
+    picture 2785 the-cases: draws 771, triangles 1080k
+    picture 2786 paint-dial: draws 694, triangles 938k
+    picture 2787 paint-as-built: draws 2321, triangles 1802k
+    picture 2788 painted: draws 2433, triangles 1886k
+PASS four stands: 2, 2, 2, 3
+    picture 2789 the-parts: draws 642, triangles 964k
+PASS Hip cells: room to walk up to it: 1.9 m
+PASS Shoulder racks: room to walk up to it: 1.9 m
+PASS Calf burners: room to walk up to it: 1.9 m
+PASS Heavy plates: room to walk up to it: 1.9 m
+PASS Hip cells on the suit
+    picture 2790 bolt-cells: draws 2112, triangles 1712k
+PASS Hip cells: back to you
+PASS Shoulder racks on the suit
+    picture 2791 bolt-racks: draws 2159, triangles 1742k
+PASS Shoulder racks: back to you
+PASS Calf burners on the suit
+    picture 2792 bolt-burners: draws 2170, triangles 1747k
+PASS Calf burners: back to you
+PASS Heavy plates on the suit
+    picture 2793 bolt-slabs: draws 2181, triangles 1726k
+PASS Heavy plates: back to you
+    with all four: top 90 to 89, heat x0.79, hits x0.55, Splinters 12 to 24
+PASS they count
+    picture 2794 empty-stands: draws 557, triangles 949k
+    picture 2795 all-four-flying: draws 374, triangles 104k
+    picture 2796 all-four-hover: draws 372, triangles 106k
+    picture 2797 racks-from-inside: draws 164, triangles 25k
+PASS the lab is a stop
+PASS up into the lab: Below (-146.00, 0.00, -724.50)
+    picture 2798 from-the-tunnel: draws 673, triangles 914k
+PASS no errors
+1 FAILED
