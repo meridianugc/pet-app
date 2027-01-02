@@ -46,14 +46,14 @@ namespace PocketPet
 
         // ---------- What they take from you ----------
 
-        int[] evHad; int evDirty, evArrests = -1; bool evStash;
+        int[] evHad; int evDirty, evArrests = -1, evRaids; bool evStash;
         /// Arrested or raided: whatever is suddenly missing went into a box downtown.
         void SeizedTick()
         {
             if (!Save.evSeen) { Save.evSeen = true; Save.evCash += Save.arrests * 2500 + Save.raids * 9000; int n = Mathf.Min(60, Save.arrests * 5 + Save.raids * 15); for (int g = 0; g < Save.evStock.Length && g < 3; g++) Save.evStock[g] += n / 3; }
-            if (evHad == null || evHad.Length != Save.dealStock.Length) { evHad = (int[])Save.dealStock.Clone(); evArrests = Save.arrests; }
-            if (evArrests != Save.arrests || evStash && !Save.stash) { for (int g = 0; g < evHad.Length; g++) if (evHad[g] > Save.dealStock[g]) Save.evStock[g] += evHad[g] - Save.dealStock[g]; if (evDirty > Save.dirty) Save.evCash += evDirty - Save.dirty; }
-            evArrests = Save.arrests; evDirty = Save.dirty; evStash = Save.stash; for (int g = 0; g < evHad.Length; g++) evHad[g] = Save.dealStock[g];
+            if (evHad == null || evHad.Length != Save.dealStock.Length) { evHad = (int[])Save.dealStock.Clone(); evArrests = Save.arrests; evRaids = Save.raids; }
+            if (evArrests != Save.arrests || evRaids != Save.raids || evStash && !Save.stash) { for (int g = 0; g < evHad.Length; g++) if (evHad[g] > Save.dealStock[g]) Save.evStock[g] += evHad[g] - Save.dealStock[g]; if (evDirty > Save.dirty) Save.evCash += evDirty - Save.dirty; }
+            evArrests = Save.arrests; evRaids = Save.raids; evDirty = Save.dirty; evStash = Save.stash; for (int g = 0; g < evHad.Length; g++) evHad[g] = Save.dealStock[g];
         }
 
         /// What's in your box, said out loud.
