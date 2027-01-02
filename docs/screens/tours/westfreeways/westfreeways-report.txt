@@ -1,18 +1,18 @@
-land and horizon: 12.5 s, 2301 MB held
-1950-lincoln-on-ramp: draws 2483, triangles 1728904, 2540 MB held, 356 pieces up (6.4 s)
-1951-under-the-ten: draws 2516, triangles 1957294, 2435 MB held, 528 pieces up (4.0 s)
-1952-la-cienega-exit: draws 2510, triangles 1710802, 2587 MB held, 616 pieces up (2.2 s)
-1953-under-the-stack: draws 2770, triangles 1877191, 2541 MB held, 447 pieces up (2.3 s)
-1954-on-the-ten: draws 2057, triangles 1656833, 2560 MB held, 565 pieces up (2.2 s)
-1955-ten-meets-405: draws 2766, triangles 1875166, 2533 MB held, 454 pieces up (3.4 s)
-1956-stack-from-above: draws 3703, triangles 2215289, 2504 MB held, 451 pieces up (0.0 s)
-1957-on-the-405: draws 2628, triangles 1867130, 2606 MB held, 488 pieces up (2.1 s)
-1958-110-to-downtown: draws 2274, triangles 1618033, 2581 MB held, 455 pieces up (5.3 s)
-1959-101-bend: draws 1898, triangles 1506092, 2598 MB held, 524 pieces up (2.5 s)
-1960-101-hollywood: draws 3072, triangles 2276036, 2730 MB held, 586 pieces up (4.0 s)
-1961-downtown-stack: draws 2830, triangles 1942115, 2556 MB held, 474 pieces up (2.6 s)
-1962-night-on-the-110: draws 2476, triangles 1656854, 2577 MB held, 511 pieces up (1.9 s)
-1963-dusk-stack: draws 3286, triangles 1930672, 2548 MB held, 365 pieces up (3.5 s)
+land and horizon: 14.6 s, 2269 MB held
+1950-lincoln-on-ramp: draws 2702, triangles 1714349, 2554 MB held, 551 pieces up (9.8 s)
+1951-under-the-ten: draws 2825, triangles 1862969, 2489 MB held, 725 pieces up (5.2 s)
+1952-la-cienega-exit: draws 2915, triangles 1680042, 2560 MB held, 809 pieces up (2.2 s)
+1953-under-the-stack: draws 3147, triangles 1721030, 2547 MB held, 621 pieces up (3.1 s)
+1954-on-the-ten: draws 2665, triangles 1772207, 2535 MB held, 723 pieces up (2.6 s)
+1955-ten-meets-405: draws 3274, triangles 1962983, 2580 MB held, 633 pieces up (4.5 s)
+1956-stack-from-above: draws 3784, triangles 1901365, 2548 MB held, 645 pieces up (0.1 s)
+1957-on-the-405: draws 3390, triangles 1859942, 2650 MB held, 650 pieces up (2.3 s)
+1958-110-to-downtown: draws 2905, triangles 1687161, 2648 MB held, 473 pieces up (5.9 s)
+1959-101-bend: draws 2490, triangles 1531083, 2674 MB held, 531 pieces up (2.8 s)
+1960-101-hollywood: draws 3674, triangles 2270580, 2717 MB held, 600 pieces up (5.0 s)
+1961-downtown-stack: draws 2611, triangles 1664903, 2632 MB held, 518 pieces up (3.2 s)
+1962-night-on-the-110: draws 2966, triangles 1612378, 2636 MB held, 536 pieces up (2.1 s)
+1963-dusk-stack: draws 3589, triangles 1821378, 2627 MB held, 553 pieces up (5.6 s)
 PASS  drive I-10: 3229 m in 178 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive I-10: 3229 m in 178 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive I-405: 1429 m in 82 s, stuck 0, bumps 0, 11 m short of the end
@@ -26,12 +26,12 @@ PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 134 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ramp: 225 m in 21 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ramp: 224 m in 20 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Ramp: 224 m in 20 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
@@ -51,16 +51,16 @@ PASS  drive Exit: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Exit: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Entrance: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ventura Fwy: 2729 m in 152 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ventura Fwy: 2730 m in 151 s, stuck 0, bumps 0, 10 m short of the end
-PASS  drive San Diego Fwy: 457 m in 29 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ventura Fwy: 2730 m in 152 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Ventura Fwy: 2729 m in 151 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive San Diego Fwy: 457 m in 30 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive San Diego Fwy: 458 m in 29 s, stuck 0, bumps 0, 10 m short of the end
 PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ramp: 134 m in 15 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ramp: 224 m in 20 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ramp: 225 m in 20 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ramp: 135 m in 14 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 224 m in 21 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ramp: 134 m in 14 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Exit: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
@@ -68,10 +68,16 @@ PASS  drive Entrance: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Exit: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Entrance: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Exit: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Entrance: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Exit: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Entrance: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Exit: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Entrance: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Exit: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-405: 793 m in 48 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-405: 794 m in 47 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Exit: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Exit: 161 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Entrance: 161 m in 16 s, stuck 0, bumps 0, 11 m short of the end

@@ -1,8 +1,25 @@
-459 fine, 0 wrong
-  far   at (10870.00, 0.00, -10640.00) (Santa Monica): it stops 212 m away
-  far   at (11040.00, 0.00, -10130.00) (US 40): it stops 169 m away
-ok     a car finds a way to every spot: 2900 spots, 969 by street, 1931 over open ground, 0 with none; slowest search 908 ms at (5940.00, 0.00, -9620.00) Pepperdine
-ok     car to arrivals: Wagon stopped 6 m away after 102 m and 13 s, 0.0 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
+734 fine, 0 wrong
+  far   at (7130.00, 0.00, -12130.00) (Sunset): it stops 151 m away
+ERROR [PocketPet] Glitch in AirportTick: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at PocketPet.Life.Ahead (PocketPet.Life+AwayDriver d) [0x00091] in <7a00982253594be49963714f3d468bc4>:0 
+  at PocketPet.Life.DriveAway (PocketPet.Life+AwayDriver d, System.Single dt, UnityEngine.Vector3 me, System.Boolean night) [0x00617] in <7a00982253594be49963714f3d468bc4>:0 
+  at PocketPet.Life.AwayTrafficTick () [0x00379] in <7a00982253594be49963714f3d468bc4>:0 
+  at PocketPet.Life.AirportTick () [0x00075] in <7a00982253594be49963714f3d468bc4>:0 
+  at PocketPet.Life.Update () [0x00caa] in <7a00982253594be49963714f3d468bc4>:0 
+
+  far   at (8830.00, 0.00, -12980.00) (Cahuenga Pass): it stops 149 m away
+  far   at (9170.00, 0.00, -11790.00) (Santa Monica): it stops 138 m away
+  far   at (10870.00, 0.00, -10260.00) (US 40): it stops 173 m away
+  far   at (11040.00, 0.00, -10090.00) (US 40): it stops 190 m away
+  far   at (13930.00, 0.00, -9070.00) (Rabbit Ears Pass): it stops 197 m away
+  far   at (14100.00, 0.00, -9070.00) (Rabbit Ears Pass): it stops 191 m away
+  far   at (14270.00, 0.00, -9070.00) (Rabbit Ears Pass): it stops 242 m away
+ok     a car finds a way to every spot: 2895 spots, 979 by street, 1916 over open ground, 0 with none; slowest search 1042 ms at (6450.00, 0.00, -11960.00) Big Rock
+ok     car to arrivals: Wagon stopped 6 m away after 102 m and 13 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -18,7 +35,7 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Venice Boardwalk: Phantom stopped 29 m away after 92 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Venice Boardwalk: Phantom stopped 29 m away after 90 m and 14 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
 ok     car to Venice Canals: Skyline GT-R R34 stopped 40 m away after 92 m and 9 s, 0.4 m above you, biggest step 0.15, in a wall 0, off the ground 0.00
@@ -62,43 +79,110 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Hollywood Boulevard: Wagon stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Mulholland Overlook: Wagon stopped 12 m away after 91 m and 10 s, 0.5 m above you, biggest step 0.08, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Chinese Theatre: Wagon stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Getty Center: Wagon stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Vine Records: Phantom stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Griffith Observatory: Phantom stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to The Dome Cinema: Wagon stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Greek Theatre: Wagon stopped 15 m away after 93 m and 9 s, 0.2 m above you, biggest step 0.05, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Summit Pictures: Skyline GT-R R34 stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Rustic Canyon Park: Skyline GT-R R34 stopped 2 m away after 65 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Sunset Strip: Skyline GT-R R34 stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Will Rogers Ranch: Skyline GT-R R34 stopped 31 m away after 91 m and 10 s, -0.2 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Rodeo Drive: Phantom stopped 12 m away after 95 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Santa Monica Stairs: Phantom stopped 2 m away after 78 m and 14 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Century City: Skyline GT-R R34 stopped 4 m away after 91 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Hollywood Boulevard: Skyline GT-R R34 stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Westwood University: Trail stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Chinese Theatre: Trail stopped 7 m away after 90 m and 15 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Vine Records: Trail stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to The Dome Cinema: Phantom stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Summit Pictures: Trail stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Sunset Strip: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Rodeo Drive: 720S stopped 12 m away after 95 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Century City: Phantom stopped 4 m away after 91 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Westwood University: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to LAX: Wagon stopped 3 m away after 85 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to LAX Terminals: Wagon stopped 5 m away after 94 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Theme Building: Phantom stopped 27 m away after 89 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Double Palm Burger: Wagon stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Inglewood Stadium: Skyline GT-R R34 stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to The Forum: Skyline GT-R R34 stopped 5 m away after 96 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Hollywood Park: Phantom stopped 5 m away after 93 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Inglewood Oil Field: Skyline GT-R R34 stopped 5 m away after 90 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -108,15 +192,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Koreatown: Phantom stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to MacArthur Park: Trail stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Koreatown: Trail stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Memorial Coliseum: 720S stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to MacArthur Park: Phantom stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Memorial Coliseum: Trail stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -126,15 +210,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pershing Square: Phantom stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Library Tower: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pershing Square: 720S stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to City Hall: Wagon stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Library Tower: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to City Hall: 720S stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -144,20 +228,133 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Union Station: Phantom stopped 8 m away after 91 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Arts District: Wagon stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Union Station: Wagon stopped 8 m away after 91 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Blackbird Airpark: Skyline GT-R R34 stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Arts District: Phantom stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Universe Studios: Wagon stopped 13 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Palmdale: Skyline GT-R R34 stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Sherman Oaks Galleria: Skyline GT-R R34 stopped 2 m away after 86 m and 12 s, 0.0 m above you, biggest step 0.03, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Lake Balboa: Skyline GT-R R34 stopped 4 m away after 85 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Van Nuys Airport: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Van Nuys City Hall: Skyline GT-R R34 stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to NoHo Arts District: Trail stopped 2 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Hollywood Burbank Airport: Trail stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Burbank Studios: Phantom stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Burbank City Hall: Trail stopped 9 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Big Bo's Double Decker: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Fountain Court: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Alexandria Theatre: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Sunland Park: 720S stopped 5 m away after 90 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Little Lands Hall: Wagon stopped 3 m away after 94 m and 18 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to St. Luke's Church: Wagon stopped 3 m away after 94 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Montrose: Phantom stopped 5 m away after 90 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Hillside Bowl: Wagon stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Farmers Market: Skyline GT-R R34 stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Mosaic Towers: Skyline GT-R R34 stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Big Donut: Phantom stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Chinatown: Skyline GT-R R34 stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Olvera Street: Trail stopped 4 m away after 95 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Grand Central Market: Trail stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Ravine Ballpark: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to The Chateau: Trail stopped 4 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Blackbird Airpark: 720S stopped 10 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Palmdale: 720S stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -165,17 +362,17 @@ ok       mountain bike
 ok     car to The BLVD, Lancaster: Phantom stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Dry Lake Speedway: Skyline GT-R R34 stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Dry Lake Speedway: 720S stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Plane Graveyard: Trail stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Plane Graveyard: Wagon stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Poppy Reserve: Trail stopped 19 m away after 96 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Poppy Reserve: Wagon stopped 19 m away after 96 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -183,17 +380,17 @@ ok       mountain bike
 ok     car to Devil's Punchbowl: Phantom stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Joshua Tree Inn: Trail stopped 34 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Joshua Tree Inn: Wagon stopped 34 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Fort Worth Stockyards: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Fort Worth Stockyards: Skyline GT-R R34 stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Cowtown Coliseum: 720S stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Cowtown Coliseum: Skyline GT-R R34 stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -201,17 +398,17 @@ ok       mountain bike
 ok     car to Big Buck's Honky-Tonk: Phantom stopped 5 m away after 96 m and 13 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Sundance Square: 720S stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Sundance Square: Skyline GT-R R34 stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Tarrant County Courthouse: Wagon stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Tarrant County Courthouse: Trail stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Reunion Tower: Wagon stopped 11 m away after 91 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Reunion Tower: Trail stopped 11 m away after 91 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -219,17 +416,17 @@ ok       mountain bike
 ok     car to Emerald Tower: Phantom stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Eyeball Plaza: Wagon stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Eyeball Plaza: Trail stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Woodall Park: Skyline GT-R R34 stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Woodall Park: 720S stopped 7 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Deep Ellum: Skyline GT-R R34 stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Deep Ellum: 720S stopped 5 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -237,97 +434,138 @@ ok       mountain bike
 ok     car to State Fair of Texas: Phantom stopped 35 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Lone Star Stadium: Skyline GT-R R34 stopped 15 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Frontier Flags: 720S stopped 28 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Lazy T Ranch: Trail stopped 8 m away after 82 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Lone Star Stadium: Wagon stopped 15 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Cedar Gap: Trail stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Lazy T Ranch: Wagon stopped 8 m away after 82 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Oil Field: Phantom stopped 16 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Cedar Gap: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Lake Worth Dock: Trail stopped 41 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Oil Field: Wagon stopped 16 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Friday Night Field: 720S stopped 9 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Lake Worth Dock: Skyline GT-R R34 stopped 41 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Longhorn Drive: 720S stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Friday Night Field: Skyline GT-R R34 stopped 9 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Steamboat Springs: Phantom stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Longhorn Drive: Phantom stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Routt County Courthouse: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Steamboat Springs: Skyline GT-R R34 stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Howelsen Hill: Wagon stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
+ok     car to Routt County Courthouse: Trail stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Gondola Square: Wagon stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
+ok     car to Howelsen Hill: Trail stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to The Old Barn: Phantom stopped 40 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Gondola Square: Phantom stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Hot Springs: Wagon stopped 8 m away after 93 m and 9 s, 0.1 m above you, biggest step 0.02, in a wall 0, off the ground 0.00
+ok     car to The Old Barn: Trail stopped 40 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Fish Creek Falls: Skyline GT-R R34 stopped 7 m away after 94 m and 9 s, 0.0 m above you, biggest step 0.04, in a wall 0, off the ground 0.00
+ok     car to Hot Springs: 720S stopped 8 m away after 93 m and 9 s, 0.1 m above you, biggest step 0.02, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Breckenridge: Skyline GT-R R34 stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Fish Creek Falls: 720S stopped 7 m away after 94 m and 9 s, 0.0 m above you, biggest step 0.04, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Blue River Plaza: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Breckenridge: Phantom stopped 6 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Peak 8: Skyline GT-R R34 stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Blue River Plaza: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Peak 9: Trail stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Peak 8: Wagon stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Maggie Pond: Trail stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Peak 9: Wagon stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Boreas Pass: Phantom stopped 2 m away after 78 m and 8 s, 0.1 m above you, biggest step 0.12, in a wall 0, off the ground 0.00
+ok     car to Maggie Pond: Phantom stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to High Lonesome: Trail stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.03, in a wall 0, off the ground 0.00
+ok     car to Boreas Pass: Wagon stopped 2 m away after 78 m and 8 s, 0.1 m above you, biggest step 0.13, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to High Lonesome: Skyline GT-R R34 stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.03, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to BEVERLY HILLS EXOTICS: Skyline GT-R R34 stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to VAN NUYS AUTO ROW: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to LITTLE TOKYO IMPORTS: Skyline GT-R R34 stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to HIGH DESERT OFF-ROAD: Trail stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to COWTOWN TRUCKS: Trail stopped 13 m away after 91 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to BIG D MOTORS: Phantom stopped 5 m away after 81 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to YAMPA VALLEY 4X4: Trail stopped 3 m away after 90 m and 16 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to TEN MILE MOTORS: 720S stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -337,15 +575,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Will Rogers Beach: 720S stopped 14 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Will Rogers Beach: Phantom stopped 14 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Venice: 720S stopped 15 m away after 99 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Venice: Phantom stopped 15 m away after 99 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Pump & Go, Pacific Palisades: 720S stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Pacific Palisades: Wagon stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -355,15 +593,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Zuma Beach: Wagon stopped 19 m away after 97 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Zuma Beach: Phantom stopped 19 m away after 97 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Lincoln Blvd: Wagon stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Lincoln Blvd: Phantom stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Pump & Go, Wilshire Blvd: Wagon stopped 14 m away after 99 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Wilshire Blvd: Skyline GT-R R34 stopped 14 m away after 99 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -373,15 +611,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, West Los Angeles: Skyline GT-R R34 stopped 12 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, West Los Angeles: Phantom stopped 12 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Hollywood: Skyline GT-R R34 stopped 11 m away after 79 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Hollywood: Phantom stopped 11 m away after 79 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Pump & Go, Fairfax: Skyline GT-R R34 stopped 12 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Fairfax: Trail stopped 12 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -391,15 +629,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, South Los Angeles: Trail stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, South Los Angeles: Phantom stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Arts District: Trail stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Arts District: Phantom stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Pump & Go, Palmdale: Trail stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Palmdale: 720S stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -409,15 +647,15 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Cedar Gap: 720S stopped 10 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Cedar Gap: Phantom stopped 10 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Fort Worth: 720S stopped 11 m away after 91 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Fort Worth: Phantom stopped 11 m away after 91 m and 12 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Pump & Go, Fort Worth South: 720S stopped 11 m away after 90 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Fort Worth South: Wagon stopped 11 m away after 90 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -427,36 +665,90 @@ ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Deep Ellum: Wagon stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Deep Ellum: Phantom stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Steamboat Springs: Wagon stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pump & Go, Steamboat Springs: Phantom stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Pump & Go, Breckenridge: Wagon stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Breckenridge: Skyline GT-R R34 stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Palisades Village: Skyline GT-R R34 stopped 12 m away after 92 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Van Nuys: Skyline GT-R R34 stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Palisades Park: Skyline GT-R R34 stopped 10 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.10, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Burbank: Phantom stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Sunland: Skyline GT-R R34 stopped 12 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Pacific Palisades: Phantom stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
-ok       motorcycle
-ok       mountain bike
-ok     car to Will Rogers Beach: Skyline GT-R R34 stopped 50 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Pump & Go, Studio City: Trail stopped 14 m away after 91 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     home without your car: it's home too: from (6477.01, 0.00, -13494.47) to (16.60, 0.00, -3.50)
+ok     car to Pump & Go, Arlington: Trail stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Ocean Park: Phantom stopped 10 m away after 100 m and 14 s, 0.0 m above you, biggest step 0.16, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Marina del Rey: Trail stopped 11 m away after 90 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, Inglewood: 720S stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Pump & Go, LAX: 720S stopped 11 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Palisades Village: Phantom stopped 12 m away after 92 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Palisades Park: 720S stopped 10 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Pacific Palisades: Wagon stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Will Rogers Beach: Wagon stopped 50 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Venice Fishing Pier: Phantom stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Marina del Rey: Wagon stopped 26 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Beverly Hills: Skyline GT-R R34 stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     home without your car: it's home too: from (8174.38, 18.00, -13731.62) to (16.60, 0.00, -3.50)
 ok     and comes when called
