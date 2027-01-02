@@ -162,7 +162,7 @@ namespace PocketPet
             var body = PhonePage("Rides", "automobile");
             var all = new List<(string key, string name, string where, string why, string land, Func<Transform, GameObject> model, Action call)>();
             string bikes = BikeBlocked(), cars = CarCallBlocked();
-            string Kept(int garage) { var g = garage > 0 ? ParkingGarage.All.Find(x => x.Id == garage) : null; return g != null ? g.Name : Save.garage >= 2 ? "Your car vault" : "At home"; }
+            string Kept(int garage) { if (CarBays.ById(garage) is Trailer on) return "With " + on.Name; var g = garage > 0 ? ParkingGarage.All.Find(x => x.Id == garage) : null; return g != null ? g.Name : Save.garage >= 2 ? "Your car vault" : "At home"; }
             if (renting && rental != null) all.Add(("rental", rental.Spec.Full, "Your rental in " + LandName(Save.abroad), "It's parked where you left it", Save.abroad, r => { var o = Car.Spawn(r, rental.Spec, r.position, 0); o.Running = false; o.enabled = false; Car.All.Remove(o); return o.gameObject; }, () => { }));
             var mine = PackCurrent(); var real = OwnedOne(); bool here = real != null && LandHere != null && LandHere.Area.Contains(Flat2(real.transform.position));
             if (Save.carClaimed) all.Add((CarKey(mine), CarName(Save.car), carStolen ? MateName + " has it" : Save.repo ? "Repossessed" : InCar && !riding ? "You're in it" : real != null && (here || Save.abroad == "" && !riding && Save.carGarage == 0) ? Town.District(real.transform.position) : Kept(Save.carGarage),

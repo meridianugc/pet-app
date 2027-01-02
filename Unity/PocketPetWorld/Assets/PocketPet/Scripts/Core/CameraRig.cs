@@ -563,6 +563,8 @@ namespace PocketPet
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
         /// On a dirt bike: a smaller thing to follow, so the camera sits closer.
         public bool CloseChase;
+        /// Towing: further back and higher, so you see the trailer and over it.
+        public float TowBack, TowUp;
 
         void ApplyChase(bool snap)
         {
@@ -583,13 +585,13 @@ namespace PocketPet
             liftLag = Mathf.Clamp(Trail(liftLag, car.y - carLast.y, 9f, dt), -1.2f, 1.2f);
             headingLast = heading; carLast = car;
             chaseYaw = heading - yawLag;
-            float back = CloseChase ? 4.1f + sp * 0.07f : 6f + sp * 0.11f;
+            float back = CloseChase ? 4.1f + sp * 0.07f : 6f + sp * 0.11f + TowBack;
             chaseDist = snap ? back : Mathf.Lerp(chaseDist, back, 1 - Mathf.Exp(-dt * 2.2f));
             var at = car - Vector3.up * liftLag;
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
-            var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
+            var ideal = at + Vector3.up * (1.45f + TowUp) - rotation * Vector3.forward * chaseDist;
             bool under = Basement.In(car), below = CargoTunnel.In(car) || under;
             // A building behind the car pulls the camera in along its own line, so it keeps its place behind the
             // car while you turn. (A push in world directions swung it sideways in corners.)

@@ -397,12 +397,13 @@ namespace PocketPet
             using var part = FrameParts.In("your car");
             float frame = Time.deltaTime;
             if (frame <= 0) return;
-            if (Ai) { if (Loose) Skate(frame); return; }
+            if (Riding != null) return;                 // strapped to a trailer, which carries it
+            if (Ai) { if (Loose && Haul == null) Skate(frame); return; }
             float gas = 0, turnRate = 0, steerAngle = 0;
             // Small steps of a set size, so the car drives the same (and never skips through a wall)
             // when the phone drops frames.
             int steps = Mathf.Clamp(Mathf.CeilToInt(frame / StepSize - 0.01f), 1, 40);
-            if (Player) GatherNear(frame);
+            if (Player) { GatherNear(frame); GatherTow(frame); }
             float yawBefore = transform.eulerAngles.y; sliding = false;
             for (int i = 0; i < steps; i++) Step(frame / steps, out gas, out turnRate, out steerAngle);
             Lean(frame);
@@ -424,6 +425,7 @@ namespace PocketPet
         void Step(float dt, out float gas, out float turnRate, out float steerAngle)
         {
             bool real = Spec.Real && Player && !Park;
+            var stoodAt = transform.position; var stoodTo = transform.rotation; float wentTo = moveYaw;
             Unkick();
             float top = real ? 999 : (Spec.Real ? Spec.StreetSpeed : Spec.TopSpeed) * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
@@ -439,14 +441,14 @@ namespace PocketPet
             else if (NitroCap > 0) NitroLeft = Mathf.Min(NitroCap, NitroLeft + dt * NitroCap / 35f);
             // Engine force, braking and rolling drag.
             if (real && !Reverse) RealPull(gas, sand && !Spec.OffRoad ? top : 999, dt);
-            else if (!Reverse) Speed += gas * (Park ? SlickPull : Spec.Accel) * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? Spec.Drag * StripPower : 1) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
-            else Speed -= gas * Spec.Accel * 0.5f * dt;
+            else if (!Reverse) Speed += TowShare * gas * (Park ? SlickPull : Spec.Accel) * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? Spec.Drag * StripPower : 1) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
+            else Speed -= gas * Spec.Accel * 0.5f * (Tow != null ? 0.55f : 1) * dt;
             bool weighty = Weighty;
             float foot = weighty ? EaseBrake(dt) : Brake;
-            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? BrakeBite : 1) * dt);
+            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? BrakeBite : 1) * TowBrake * dt);
             if (weighty) Hill(gas, dt);
             if (!real || Reverse) Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
-            Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, real && !Reverse ? 999 : top);
+            Speed = Mathf.Clamp(Speed, Reverse ? Tow != null ? -3.2f : -7 : -0.5f, real && !Reverse ? 999 : top);
             if (Park && OffTrack && Mathf.Abs(Speed) > 9) Speed = Mathf.MoveTowards(Speed, 9 * Mathf.Sign(Speed), 11 * dt);   // grass
             if (Burning || Held) Speed = 0;                     // line lock on: only the back wheels turn
 
@@ -460,12 +462,14 @@ namespace PocketPet
             if (weighty) steerAngle = TireSteer(steerAngle, Mathf.Max(Length * 0.62f, 1));
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
+            if (Tow != null && Player && Speed < -0.05f && EasyBack) { turnRate = Tow.BackTurn(this, steerSmooth, dt); steerAngle = Mathf.Clamp(Mathf.Atan(turnRate * Mathf.Deg2Rad * Length * 0.62f / Speed) * Mathf.Rad2Deg, -38, 38); }
+
             // Two wheels can only lean so far, so the faster you go the wider you turn.
             if (Spec.Bike) { float most = 11.5f * Spec.Grip * (Player ? DriveHud.SteerBite : 1) / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most) * (Wheelie > 4 ? Mathf.Lerp(1, 0.3f, Wheelie / 30) : 1); }
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
             // Keep the gas on to hold the slide; let go of the drift button to grip up again.
-            if (Player && !Reverse && Handbrake && Speed > 7 && Mathf.Abs(steerSmooth) > 0.2f && !Airborne && (!Spec.Bike || Spec.Slides && Wheelie < 3)) Drifting = true;
+            if (Player && Tow == null && !Reverse && Handbrake && Speed > 7 && Mathf.Abs(steerSmooth) > 0.2f && !Airborne && (!Spec.Bike || Spec.Slides && Wheelie < 3)) Drifting = true;
             if (Park && (Drifting || spinLeft > 0) && !Reverse && !Airborne) { Slide(dt, gas); sliding = true; return; }
             if (Drifting && (Speed < 4 || Reverse || (!Handbrake && Mathf.Abs(Slip) < 6))) Drifting = false;
             if (Drifting)
@@ -515,7 +519,9 @@ namespace PocketPet
             var next = transform.position + (slide * Speed + recoil) * dt;
             if (Player) Travel(next, dt);
             else transform.position = next;
+            Ramps(dt);
             Terrain(dt);
+            Haulage(stoodAt, stoodTo, wentTo, dt);
             if (Player) Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
         }
 
@@ -699,7 +705,7 @@ namespace PocketPet
                 Airborne = false; Vy = 0;
                 return;
             }
-            float ground = Town.WheelY(p.x, p.z, p.y);
+            float ground = Under(p);
             if (ground <= 0.001f && ground > -0.001f && p.y <= 0.001f && p.y > -0.001f && !Airborne) { Vy = 0; return; }
             Vy -= 24f * dt;
             float y = p.y + Vy * dt;
@@ -748,8 +754,8 @@ namespace PocketPet
             if (Airborne) { slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2); return; }
             float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
             var f = transform.forward; var r = transform.right;
-            float hf = Town.WheelY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.WheelY(p.x - f.x * half, p.z - f.z * half, y);
-            float hr = Town.WheelY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.WheelY(p.x - r.x * side, p.z - r.z * side, y);
+            float hf = Floor(p.x + f.x * half, p.z + f.z * half, y), hb = Floor(p.x - f.x * half, p.z - f.z * half, y);
+            float hr = Floor(p.x + r.x * side, p.z + r.z * side, y), hl = Floor(p.x - r.x * side, p.z - r.z * side, y);
             slopeForce = Mathf.Clamp(-(hf - hb) / (half * 2), -0.6f, 0.6f) * 9.81f * 0.65f;
             float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
             float k = 1 - Mathf.Exp(-dt * 12);
