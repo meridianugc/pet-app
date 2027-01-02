@@ -1,48 +1,48 @@
 PASS the suit came
-    picture 4100 suit-front: draws 6040, triangles 3118k, 2.09 GB
-    picture 4101 suit-bust: draws 3548, triangles 1918k, 2.12 GB
-    picture 4102 suit-back: draws 531, triangles 719k, 2.09 GB
-    picture 4103 suit-side: draws 2260, triangles 1742k, 2.13 GB
-    picture 4104 suit-hand: draws 5807, triangles 3038k, 2.13 GB
+    picture 4100 suit-front: draws 6064, triangles 3116k, 2.13 GB
+    picture 4101 suit-bust: draws 3529, triangles 1898k, 2.16 GB
+    picture 4102 suit-back: draws 530, triangles 719k, 2.13 GB
+    picture 4103 suit-side: draws 2234, triangles 1738k, 2.17 GB
+    picture 4104 suit-hand: draws 5818, triangles 3037k, 2.17 GB
 PASS the house is on the list
 PASS a way is set: The freeway tunnel, then Casa Albright
-    picture 4105 on-foot-the-light: draws 6099, triangles 3187k, 2.07 GB
+    picture 4105 on-foot-the-light: draws 6086, triangles 3141k, 2.17 GB
 PASS in the suit
 the gate is 1309 m off
-    picture 4106 outside-the-way: draws 3658, triangles 3173k, 2.46 GB
-    picture 4107 helmet-the-way: draws 2863, triangles 2697k, 2.42 GB
-    picture 4108 helmet-off-to-the-side: draws 6508, triangles 5149k, 2.41 GB
-    picture 4109 helmet-flat-out: draws 1654, triangles 1620k, 2.37 GB
-    picture 4110 outside-flat-out: draws 1669, triangles 1611k, 2.36 GB
+    picture 4106 outside-the-way: draws 2414, triangles 2252k, 2.48 GB
+    picture 4107 helmet-the-way: draws 2639, triangles 2698k, 2.46 GB
+    picture 4108 helmet-off-to-the-side: draws 6125, triangles 4446k, 2.43 GB
+    picture 4109 helmet-flat-out: draws 1639, triangles 1525k, 2.39 GB
+    picture 4110 outside-flat-out: draws 1667, triangles 1564k, 2.40 GB
 PASS into the clouds: 15 s
-  clouds: (-1168, 110, -202), 134 mph, 2.24 GB
-    picture 4111 clouds-closing: draws 749, triangles 937k, 2.24 GB
-    picture 4112 in-the-white: draws 222, triangles 86k, 2.12 GB
-PASS over the West: 41.0 s in the white, land whole True
-  out: (7062, 188, -14814), 136 mph, 2.20 GB
+  clouds: (-1168, 110, -202), 134 mph, 2.28 GB
+    picture 4111 clouds-closing: draws 748, triangles 887k, 2.26 GB
+    picture 4112 in-the-white: draws 221, triangles 86k, 2.16 GB
+PASS over the West: 60.0 s in the white, land whole True
+  out: (7062, 188, -14814), 136 mph, 2.24 GB
 PASS the way goes on to the house: Casa Albright (6641.70, 0.00, -13271.02)
-    picture 4113 clouds-opening: draws 1577, triangles 805k, 2.31 GB
-    picture 4114 over-santa-monica: draws 1599, triangles 829k, 2.31 GB
-    picture 4115 helmet-santa-monica: draws 1600, triangles 817k, 2.31 GB
-    picture 4116 coming-up-on-it: draws 1163, triangles 540k, 2.31 GB
-    picture 4117 helmet-coming-up-on-it: draws 1097, triangles 486k, 2.30 GB
+    picture 4113 clouds-opening: draws 1567, triangles 818k, 2.33 GB
+    picture 4114 over-santa-monica: draws 1580, triangles 845k, 2.31 GB
+    picture 4115 helmet-santa-monica: draws 1590, triangles 835k, 2.33 GB
+    picture 4116 coming-up-on-it: draws 1081, triangles 511k, 2.31 GB
+    picture 4117 helmet-coming-up-on-it: draws 1023, triangles 449k, 2.30 GB
 PASS down at the house: 0.9 m from the door, 26 s, Stand
-  down: (6642, 36, -13270), 0 mph, 2.29 GB
-    picture 4118 at-the-house: draws 3161, triangles 1983k, 2.35 GB
+  down: (6642, 36, -13270), 0 mph, 2.31 GB
+    picture 4118 at-the-house: draws 2448, triangles 1575k, 2.38 GB
 PASS you can get out here
 PASS out of it: (6641.8, 0.0, -13271.7), feet 36.0
-    picture 4119 out-on-the-street: draws 3173, triangles 2148k, 2.35 GB
+    picture 4119 out-on-the-street: draws 3115, triangles 2097k, 2.38 GB
 PASS it comes when you call it: 4.5 m off at 36.0
-    picture 4120 called-out-west: draws 2704, triangles 1831k, 2.36 GB
+    picture 4120 called-out-west: draws 2622, triangles 1776k, 2.34 GB
 PASS a way home: The freeway tunnel, then Cliffside Manor
 PASS into the clouds again: 18 s
-  clouds: (7022, 109, -14654), 134 mph, 2.35 GB
+  clouds: (7022, 109, -14654), 134 mph, 2.39 GB
 PASS home: 2.2 s in the white
-    picture 4121 home-again: draws 553, triangles 479k, 2.45 GB
+    picture 4121 home-again: draws 557, triangles 446k, 2.46 GB
 PASS down at the manor: 0.9 m, Stand
-  down: (-145, 14, -710), 0 mph, 2.48 GB
-    picture 4122 at-the-manor: draws 2596, triangles 2650k, 2.49 GB
+  down: (-145, 14, -710), 0 mph, 2.53 GB
+    picture 4122 at-the-manor: draws 2214, triangles 2301k, 2.53 GB
 PASS out at home
-memory 2.41 GB before, 2.51 at most, 2.48 now
+memory 2.43 GB before, 2.57 at most, 2.54 now
 PASS no errors
 ALL PASSED
