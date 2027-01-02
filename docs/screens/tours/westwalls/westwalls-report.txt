@@ -1,0 +1,68 @@
+Courthouse:
+PASS  walls with nothing to see: 0 of 61
+PASS  walls that stick out past what you see: 0 (36 shapes could only be checked by their size)
+Reunion:
+PASS  walls with nothing to see: 0 of 25
+PASS  walls that stick out past what you see: 0 (43 shapes could only be checked by their size)
+Lone Star:
+PASS  walls with nothing to see: 0 of 305
+FAIL  walls that stick out past what you see: 232 (84 shapes could only be checked by their size)
+  STICKS OUT 70.2 m  Lone Star Stadium at shore -228,7391, 1.5 by 73.4 m
+  STICKS OUT 70.2 m  Lone Star Stadium at shore -228,7499, 1.5 by 73.4 m
+  STICKS OUT 60.9 m  Lone Star Stadium at shore -227,7387, 0.5 by 64.5 m
+  STICKS OUT 60.9 m  Lone Star Stadium at shore -227,7503, 0.5 by 64.5 m
+  STICKS OUT 55.7 m  Lone Star Stadium at shore -226,7384, 0.5 by 59.5 m
+  STICKS OUT 55.7 m  Lone Star Stadium at shore -226,7506, 0.5 by 59.5 m
+  STICKS OUT 52.0 m  Lone Star Stadium at shore -226,7382, 0.5 by 55.8 m
+  STICKS OUT 52.0 m  Lone Star Stadium at shore -226,7508, 0.5 by 55.8 m
+  STICKS OUT 52.4 m  Lone Star Stadium at shore -225,7380, 0.5 by 52.9 m
+  STICKS OUT 52.4 m  Lone Star Stadium at shore -225,7510, 0.5 by 52.9 m
+  STICKS OUT 49.9 m  Lone Star Stadium at shore -225,7379, 0.5 by 50.5 m
+  STICKS OUT 49.9 m  Lone Star Stadium at shore -225,7511, 0.5 by 50.5 m
+  STICKS OUT 47.7 m  Lone Star Stadium at shore -224,7378, 0.5 by 48.4 m
+  STICKS OUT 47.7 m  Lone Star Stadium at shore -224,7512, 0.5 by 48.4 m
+  STICKS OUT 45.7 m  Lone Star Stadium at shore -224,7377, 0.5 by 46.6 m
+  STICKS OUT 45.7 m  Lone Star Stadium at shore -224,7513, 0.5 by 46.6 m
+  STICKS OUT 44.0 m  Lone Star Stadium at shore -223,7376, 0.5 by 44.9 m
+  STICKS OUT 44.0 m  Lone Star Stadium at shore -223,7514, 0.5 by 44.9 m
+  STICKS OUT 42.4 m  Lone Star Stadium at shore -223,7375, 0.5 by 43.4 m
+  STICKS OUT 42.4 m  Lone Star Stadium at shore -223,7515, 0.5 by 43.4 m
+  STICKS OUT 40.9 m  Lone Star Stadium at shore -222,7374, 0.5 by 42.1 m
+  STICKS OUT 40.9 m  Lone Star Stadium at shore -222,7516, 0.5 by 42.1 m
+  STICKS OUT 39.6 m  Lone Star Stadium at shore -222,7374, 0.5 by 40.9 m
+  STICKS OUT 39.6 m  Lone Star Stadium at shore -222,7516, 0.5 by 40.8 m
+  STICKS OUT 38.4 m  Lone Star Stadium at shore -221,7373, 0.5 by 39.7 m
+  STICKS OUT 38.4 m  Lone Star Stadium at shore -221,7517, 0.5 by 39.7 m
+  STICKS OUT 37.2 m  Lone Star Stadium at shore -221,7372, 0.5 by 38.7 m
+  STICKS OUT 37.2 m  Lone Star Stadium at shore -221,7518, 0.5 by 38.7 m
+  STICKS OUT 36.1 m  Lone Star Stadium at shore -220,7372, 0.5 by 37.7 m
+  STICKS OUT 36.1 m  Lone Star Stadium at shore -220,7518, 0.5 by 37.7 m
+  STICKS OUT 33.3 m  Lone Star Stadium at shore -219,7370, 1.5 by 34.9 m
+  STICKS OUT 33.3 m  Lone Star Stadium at shore -219,7520, 1.5 by 34.9 m
+  STICKS OUT 31.0 m  Lone Star Stadium at shore -218,7369, 1.5 by 32.8 m
+  STICKS OUT 31.0 m  Lone Star Stadium at shore -218,7521, 1.5 by 32.8 m
+  STICKS OUT 29.0 m  Lone Star Stadium at shore -216,7368, 1.5 by 31.1 m
+  STICKS OUT 29.0 m  Lone Star Stadium at shore -216,7522, 1.5 by 31.1 m
+  STICKS OUT 27.3 m  Lone Star Stadium at shore -215,7367, 1.5 by 29.6 m
+  STICKS OUT 27.3 m  Lone Star Stadium at shore -215,7523, 1.5 by 29.6 m
+  STICKS OUT 27.8 m  Lone Star Stadium at shore -213,7366, 1.5 by 28.3 m
+  STICKS OUT 27.8 m  Lone Star Stadium at shore -213,7524, 1.5 by 28.3 m
+Stadium:
+PASS  walls with nothing to see: 0 of 14
+PASS  walls that stick out past what you see: 0 (0 shapes could only be checked by their size)
+Balboa:
+PASS  walls with nothing to see: 0 of 65
+PASS  walls that stick out past what you see: 0 (42 shapes could only be checked by their size)
+Beverly Hills golf:
+PASS  walls with nothing to see: 0 of 127
+PASS  walls that stick out past what you see: 0 (168 shapes could only be checked by their size)
+Back yards:
+PASS  walls with nothing to see: 0 of 2913
+PASS  walls that stick out past what you see: 0 (2841 shapes could only be checked by their size)
+Farmers Market:
+PASS  walls with nothing to see: 0 of 175
+PASS  walls that stick out past what you see: 0 (30 shapes could only be checked by their size)
+The Chateau:
+PASS  walls with nothing to see: 0 of 100
+PASS  walls that stick out past what you see: 0 (56 shapes could only be checked by their size)
+no errors
