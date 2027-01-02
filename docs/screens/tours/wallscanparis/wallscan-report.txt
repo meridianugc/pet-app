@@ -1,10 +1,10 @@
 paris: reading the shapes; fences 8448 m, walls cut to their outline: 0
-paris: 72084 shapes, 81774k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+paris: 72368 shapes, 81970k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 30 s
-  edges tried: 121721 on foot, 121721 by car
+  rules known after 34 s
+  edges tried: 123378 on foot, 123378 by car
 PASS  paris, on foot: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 109 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 108 pieces over 300 m2
     3427 m2, x -6611..-6549 z -12237..-12181, one spot (-6611, -12236)
     3280 m2, x -6610..-6550 z -12332..-12277, one spot (-6610, -12331)
     3176 m2, x -5923..-5866 z -12237..-12181, one spot (-5923, -12236)
@@ -66,7 +66,7 @@ PASS  paris, on foot: 0 spots, about 0 m, where nothing you can see stops you
     1418 m2, x -6105..-6053 z -13064..-13036, one spot (-6104, -13064)
     1399 m2, x -5922..-5867 z -13063..-13037, one spot (-5921, -13063)
 PASS  paris, by car: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 109 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 108 pieces over 300 m2
     3427 m2, x -6611..-6549 z -12237..-12181, one spot (-6611, -12236)
     3280 m2, x -6610..-6550 z -12332..-12277, one spot (-6610, -12331)
     3176 m2, x -5923..-5866 z -12237..-12181, one spot (-5923, -12236)
