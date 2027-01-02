@@ -110,7 +110,7 @@ namespace PocketPet
         }
         static void PlanMarina(Abroad.Land l)
         {
-            l.Water.Add(W(Basin)); foreach (var d in Docks()) l.Dry.Add(W(d));
+            l.Water.Add(W(Basin)); foreach (var d in Docks()) l.Dry.Add(W(d)); PlanFishPier(l);
         }
         /// The docks: three long ones out from the south quay... with fingers between the boats.
         public static IEnumerable<Rect> Docks()
@@ -120,7 +120,7 @@ namespace PocketPet
 
         static void PlanMarinaMap(System.Action<string, int, float, float, float, float> M)
         {
-            M("#C9CFA8", 0, 1190, -900, 1500, 4100); M("#6FA8BC", 0, 1190, -1900, 1500, SeaEdge); M("#EFDDB0", 1, 1190, SeaEdge, 1500, -13); M("#D9D3C6", 1, 104, 114, 341, 500); M("#9BB77C", 1, 302, 78, 452, 500); M("#D9D3C6", 1, 452, -14, MarinaX1, MarinaZ1); M("#6FA8BC", 3, Basin.xMin, Basin.yMin, Basin.xMax, Basin.yMax); foreach (var d in Docks()) if (d.width < 3) M("#E4DCCB", 4, d.xMin, d.yMin, d.xMax, d.yMax);
+            PlanFishMap(M); M("#C9CFA8", 0, 1190, -900, 1500, 4100); M("#6FA8BC", 0, 1190, -1900, 1500, SeaEdge); M("#EFDDB0", 1, 1190, SeaEdge, 1500, -13); M("#D9D3C6", 1, 104, 114, 341, 500); M("#9BB77C", 1, 302, 78, 452, 500); M("#D9D3C6", 1, 452, -14, MarinaX1, MarinaZ1); M("#6FA8BC", 3, Basin.xMin, Basin.yMin, Basin.xMax, Basin.yMax); foreach (var d in Docks()) if (d.width < 3) M("#E4DCCB", 4, d.xMin, d.yMin, d.xMax, d.yMax);
         }
     }
 
@@ -130,6 +130,7 @@ namespace PocketPet
         {
             var r = West.Cells.Find(c => c.Name == "Marina del Rey").R; Put("Marina del Rey", r.xMin, r.yMin, r.xMax, r.yMax, 900, 0, t => t.MarinaSteps(r)).Hi = 1e5f;
             for (int i = 0; i < 3; i++) { float x0 = West.WashX - 13 + i * 80; int n = 9 + i; Put("Ocean Front Walk " + n, x0, -15, x0 + 80, 15, 300, 0, t => t.VeniceWalkSteps(n, x0, x0 + 80)).Hi = 1e5f; }
+            { var p = Put("Venice Fishing Pier", West.FishX - West.FishR, West.FishZ - West.FishR, West.FishX + West.FishR, West.FishMouth, 800, 0, t => t.FishPierSteps()); p.Hi = 1e5f; p.Lo = -3; }
             Put("Ocean View Park", 302, 76, 478, 132, 320, 0, t => t.OceanViewParkSteps()).Hi = 1e5f; Put("Ocean Park hill", 302, 147, 452, 480, 300, 0, t => t.OceanHillSteps()).Hi = 1e5f;
         }
 
