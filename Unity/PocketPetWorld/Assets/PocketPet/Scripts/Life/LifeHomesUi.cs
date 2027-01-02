@@ -17,7 +17,7 @@ namespace PocketPet
             var mine = Homes.FindAll(x => OwnsHome(x) != 0);
             const float tw = 116, th = 72, cw = 300, ch = 238;
             float tiles = Mathf.Ceil(mine.Count / 10f) * (th + 8), at = tiles + 8;
-            var content = ScrollArea(body, 0, 0, at + 34 + ch + 16 + 34 + ch + 6);
+            var content = ScrollArea(body, 0, 0, at + 2 * (34 + ch + 16) + 34 + 330 + 6);
             for (int i = 0; i < mine.Count; i++)
             {
                 var x = mine[i];
@@ -51,6 +51,10 @@ namespace PocketPet
             }
             var (name, _) = Workplace.HexColors[Mathf.Clamp(Save.hexLight, 0, Workplace.HexColors.Length - 1)];
             PicCard(content, 3 * (cw + 8), low + 34, cw, ch, ActIcons.Art("light-bulb"), "Hexagon lights", name, HasWare(WareHall) ? "Change color" : "Warehouse first", HasWare(WareHall), false, () => { Hud.CloseModal(); OpenHexLights(); });
+            // The inner vault, with a photo of it: bought once, and every home has it.
+            float deep = low + 34 + ch + 16; int steps = 0; foreach (int l in Save.vaultUps) steps += l; bool dig = Save.garage >= 2 && CanBuy(Save, VaultUp.RoomPrice);
+            PicLine(content, new Vector2(0, -deep), 1200, "gem-stone", "The inner vault", 22, Hud.Gold);
+            ModelCard(content, 0, deep + 34, 2 * cw + 8, 330, "strongroom", StrongModel, "Inner vault", Save.strongroom ? steps + " of " + VaultUp.All.Length * 3 + " upgrades. Every home you own has them" : "Rooms you build yourself, behind your vault, with nine things to add", Save.strongroom ? "Upgrades" : Save.garage < 2 ? "Vault first" : dig ? "$" + VaultUp.RoomPrice.ToString("N0") : ShortBy(Save, VaultUp.RoomPrice), Save.strongroom || dig, false, () => { Hud.CloseModal(); OpenVaultUps(); }, -1, 42);
         }
     }
 }

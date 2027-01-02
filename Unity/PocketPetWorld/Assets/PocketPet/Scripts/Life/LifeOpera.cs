@@ -22,7 +22,7 @@ namespace PocketPet
         bool OperaBall => Save.day % 7 == 6 && Save.minute >= 20 * 60 || Save.day % 7 == 0 && Save.minute < 4 * 60;
         bool OperaNight => Save.day % 7 != 6 && Save.minute >= 19 * 60 && Save.minute < 23 * 60;
         /// What a stolen thing brings: half as much again once Valerie has introduced you.
-        int Fence(int pay) => Save.valerie >= BoxNights ? pay + pay / 2 : pay;
+        int Fence(int pay) => (Save.valerie >= BoxNights ? pay + pay / 2 : pay) + Mathf.RoundToInt(pay * VaultUp.FencePart[VaultLevel(VaultUp.Fence)] / 100f);
 
         static readonly (Vector3 at, Vector3 off, float seat, int price, string name)[] OperaSeats =
         {

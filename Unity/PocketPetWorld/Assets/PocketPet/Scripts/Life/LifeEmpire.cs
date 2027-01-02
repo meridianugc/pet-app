@@ -99,21 +99,18 @@ namespace PocketPet
                 return;
             }
             int fine = 5000;
-            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = 0;
-            int seized = Save.dirty;
-            Save.dirty = 0;
+            int seized = Seize(0).cash;
             Save.runners = 0;
             for (int b = 0; b < Save.turf.Length; b++) Save.turf[b] = 0;
             Save.turfHit = -1;
             for (int b = 0; b < flags.Length; b++) MakeFlag(b);
-            Save.stash = false;
-            if (stashLook != null) { Destroy(stashLook); stashLook = null; }
+            if (!Save.stashHome) { Save.stash = false; if (stashLook != null) { Destroy(stashLook); stashLook = null; } }
             Save.billsDue += fine;
             Save.heat = 50; Save.probe = 20;
             Save.wholesaleGood = -1;
             Sfx("ui_error_004", 0.9f);
             Hud.OpenStory("police-car-light", "Raid!", new Vector2(940, 520), out var body);
-            var text = Ui.Label("Text", body, "Sirens everywhere. Maple Police hit the stash house and every corner at once.\n\nThey seized your stock and $" + seized.ToString("N0") + " of dirty cash, your runners scattered, and every block is gone. A $" + fine.ToString("N0") + " fine was added to your bills.\n\nYou're back to square one. Maybe it's time to go legit?", 24, Color.white, false, TextAnchor.UpperLeft);
+            var text = Ui.Label("Text", body, "Sirens everywhere. Maple Police hit " + (Save.stashHome ? RaidHome.Name : "the stash house") + " and every corner at once.\n\nThey seized your stock and $" + seized.ToString("N0") + " of dirty cash, your runners scattered, and every block is gone. A $" + fine.ToString("N0") + " fine was added to your bills." + (SavedLine != "" ? "\n\n" + SavedLine.Trim() : "\n\nYou're back to square one. Maybe it's time to go legit?"), 24, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Ouch", Hud.Coral, Color.white, 26, Hud.CloseModal);
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(220, 74));
@@ -362,6 +359,7 @@ namespace PocketPet
                 Save.probe += (Save.heat * 0.06f + TurfCount * 1.0f + (Save.stash ? 1.5f : 0) + Save.dealerNames.Count * 0.8f) * (Save.cops >= 2 ? 0.5f : 1f);
             if (Save.lastDealDay < Save.day - 2) Save.probe -= 5;
             if (Save.enrolled || Save.license) Save.probe -= 2;
+            Save.probe -= VaultUp.CaseNight[VaultLevel(VaultUp.Records)];      // the records room feeds the fire every night
             Save.probe = Mathf.Clamp(Save.probe, 0, 100);
             if (Save.probe >= 50 && !probeWarned50) { probeWarned50 = true; Toast("Vic: \"Word is Maple Police opened a case on you.\"", true); }
             if (Save.probe >= 80 && !probeWarned80) { probeWarned80 = true; Toast("Vic: \"They're close. Lie low or get a lawyer.\"", true); }

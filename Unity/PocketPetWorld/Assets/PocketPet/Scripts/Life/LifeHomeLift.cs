@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    public enum HomeStop { Garage, Home, Shop, Vault, Warehouse, Tunnel }
+    public enum HomeStop { Garage, Home, Shop, Vault, Warehouse, Tunnel, Strong }
 
     /// The elevator at a home or a business with a garage under it: from beside your car up into the house or the shop,
     /// or down to the vault, the car warehouse and the tunnel. Big picture buttons, and you're in the cab for the whole ride.
@@ -46,7 +46,7 @@ namespace PocketPet
             if (from != null)
             {
                 string down = DownBlocked(from);
-                stops.Add(new LiftStop { Stop = HomeStop.Vault, Home = from, Pic = ActIcons.Art("locked"), Title = "Vault", Sub = "Your stash and your safe", No = down });
+                stops.Add(new LiftStop { Stop = HomeStop.Vault, Home = from, Pic = ActIcons.Art("locked"), Title = "Vault", Sub = "Your stash and your safe", No = down }); if (Save.strongroom) stops.Add(new LiftStop { Stop = HomeStop.Strong, Home = from, Pic = ActIcons.Art("gem-stone"), Title = "Inner vault", Sub = "Cash, gold and everything you built", No = down });
                 stops.Add(new LiftStop { Stop = HomeStop.Warehouse, Home = from, Pic = ActIcons.Art("racing-car"), Title = "Car warehouse", Sub = "The whole collection", No = down ?? (HasWare(WareHall) ? null : "Add it in Home upgrades") });
                 stops.Add(new LiftStop { Stop = HomeStop.Tunnel, Home = from, Pic = ActIcons.Art("locomotive"), Title = "Tunnel", Sub = "Ride all over the map", No = down ?? (HasUp(from, UpTunnel) ? null : "Add a stop in Home upgrades") });
             }
@@ -96,10 +96,10 @@ namespace PocketPet
         IEnumerator HomeRide(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, string shop = null, int fromLevel = 0, int toLevel = 0)
         {
             if (garageRide || towerRide || InCar) yield break; westRide = b != null && b.West && stop == HomeStop.Garage ? b.LiftCab : (Vector3?)null; if (westRide != null) WestRush(b.LiftCab, 60);
-            var v = b == null ? null : BasementView.Of(b); if (v == null && b != null) yield break; bool built = to != null && to.Kind == "built"; HomeLift mine = built && at == HomeStop.Home ? BuiltLiftOn(to, ref fromLevel) : null;
+            var v = b == null ? null : BasementView.Of(b); if (v == null && b != null) yield break; bool built = to != null && to.Kind == "built"; HomeLift mine = at == HomeStop.Strong ? strong?.Look?.Lifts[0] : built && at == HomeStop.Home ? BuiltLiftOn(to, ref fromLevel) : null;
             garageRide = true; You.ResetAll(); You.Drive(Vector3.zero);
-            bool room = at == HomeStop.Home || at == HomeStop.Shop, toRoom = stop == HomeStop.Home || stop == HomeStop.Shop;
-            bool up = stop == HomeStop.Home && at == HomeStop.Home ? toLevel > fromLevel : toRoom || !room && at != HomeStop.Garage && stop == HomeStop.Garage; string label = stop == HomeStop.Home ? built && mine != null ? StoryNames[toLevel].ToUpperInvariant() : "HOME" : stop == HomeStop.Shop ? shop == WorldKey ? "AUTO WORLD" : PlaceOf(PlaceKey(shop)).Name.ToUpperInvariant() : stop.ToString().ToUpperInvariant();
+            bool room = at == HomeStop.Home || at == HomeStop.Shop || at == HomeStop.Strong, toRoom = stop == HomeStop.Home || stop == HomeStop.Shop;
+            bool up = stop == HomeStop.Home && at == HomeStop.Home ? toLevel > fromLevel : toRoom || (!room || at == HomeStop.Strong) && at != HomeStop.Garage && stop == HomeStop.Garage; string label = stop == HomeStop.Strong ? "INNER VAULT" : stop == HomeStop.Home ? built && mine != null && at == HomeStop.Home ? StoryNames[toLevel].ToUpperInvariant() : "HOME" : stop == HomeStop.Shop ? shop == WorldKey ? "AUTO WORLD" : PlaceOf(PlaceKey(shop)).Name.ToUpperInvariant() : stop.ToString().ToUpperInvariant();
 
             // Into the cab, and the doors close.
             if (at == HomeStop.Garage)
@@ -144,6 +144,7 @@ namespace PocketPet
                 string id = shop == null ? null : PlaceKey(shop);
                 if (stop == HomeStop.Shop) { if (shop == WorldKey) { You.Place(b.LiftCab, 0); if (Town.WorldLift != null) ExitVault(Town.WorldLift.Out); else ExitVault(Town.WorldExit); } else if (id == "pinline") EnterBowl(); else if (shop.StartsWith("shop:")) EnterRow(id); else EnterBiz(id); }
                 else if (built) { }
+                else if (at == HomeStop.Strong && (b == null || to.Kind == "tower")) SurfaceHome(false);
                 else if (to.Kind == "maple") ExitVault(Home.GaragePanelStand);
                 else if (to.Manor) ExitVault(ManorStairs);
                 else if (to.Kind == "villa") EnterVilla(false);
@@ -161,7 +162,8 @@ namespace PocketPet
             }
             else
             {
-                DownFrom(to);
+                DownFrom(to); var inner = stop == HomeStop.Strong ? ArriveStrong(to) : null;
+                if (inner != null) { Hud.SetGameUi(true); yield return new WaitForSeconds(0.5f); Sfx("ui_confirmation_002", 0.35f); yield return LiftDoors(inner, 1); yield return WalkStraight(inner.Out); inner.Hold = null; OffLift(); }
                 if (stop == HomeStop.Warehouse) { for (float w = 0; !warehouseUp && w < 20; w += Time.unscaledDeltaTime) yield return null; CrossIntoWarehouse(); }
                 if (stop == HomeStop.Tunnel) CrossIntoStation();
                 Sfx("ui_confirmation_002", 0.35f);

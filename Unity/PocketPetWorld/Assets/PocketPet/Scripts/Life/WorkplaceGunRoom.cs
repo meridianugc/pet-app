@@ -377,10 +377,10 @@ namespace PocketPet
                 EarthBehind.Add(behind);
                 EarthBehind.Add(Shapes.Box(root, P(x0 - Far / 2, H / 2, D + 0.3f + Far / 2), V(Far, H, Far), earth, "Earth back left"));
                 EarthLeft.Add(Shapes.Box(root, P(x0 - Far / 2, H / 2, D / 2 + 0.15f), V(Far, H, D + 0.3f), earth, "Earth left"));
-                Shapes.Box(root, P(x0 - Far / 2, 0.15f, -0.2f - Far / 2), V(Far, 0.3f, Far), top, "Earth front left");
+                EarthFront.Add(Shapes.Box(root, P(x0 - Far / 2, 0.15f, -0.2f - Far / 2), V(Far, 0.3f, Far), top, "Earth front left"));
                 left = false;
             }
-            Shapes.Box(root, P((x0 + x1) / 2, 0.15f, -0.2f - Far / 2), V(x1 - x0, 0.3f, Far), top, "Earth in front");
+            var ahead = Shapes.Box(root, P((x0 + x1) / 2, 0.15f, -0.2f - Far / 2), V(x1 - x0, 0.3f, Far), top, "Earth in front"); if (parts) EarthFront.Add(ahead);
             if (left) Shapes.Box(root, P(x0 - Far / 2, H / 2, D / 2), V(Far, H, D + 2 * Far), earth, "Earth left");
             if (right) Shapes.Box(root, P(x1 + Far / 2, H / 2, D / 2), V(Far, H, D + 2 * Far), earth, "Earth right");
             for (int i = 0; i < 16; i++)
@@ -390,7 +390,7 @@ namespace PocketPet
                 if (parts) EarthBehind.Add(rock);
             }
         }
-        public readonly List<GameObject> EarthBehind = new List<GameObject>(), EarthLeft = new List<GameObject>();
+        public readonly List<GameObject> EarthBehind = new List<GameObject>(), EarthLeft = new List<GameObject>(), EarthFront = new List<GameObject>();
 
         /// The vault's side of the tunnel: the right wall opens onto it at the same line.
         public Thing TunnelDoor { get; private set; }

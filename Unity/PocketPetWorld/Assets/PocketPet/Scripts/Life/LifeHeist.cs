@@ -209,11 +209,11 @@ namespace PocketPet
         {
             if (raidSceneStage > 0) return;
             raidSceneStage = 1;
-            raidHitAt = Now + 90;   // an hour and a half of game time
+            int ahead = VaultLevel(VaultUp.Security) >= 1 ? 150 : 90; raidHitAt = Now + ahead;   // an hour and a half of game time; cameras at home see it coming an hour sooner
             raidSavedBags = 0; raidFlushed = 0; raidCash = 0;
             Buzz();
             Sfx("ui_error_004", 0.8f);
-            Notify("swat" + Save.day, "Police scanner", "\"Judge signed the warrant. Tactical team rolls on the stash house in ninety minutes.\" Get there first and save what you can.", "Take me there", () => SetWaypoint(VicAt, "Stash house"), 10, () => raidSceneStage == 1);
+            Notify("swat" + Save.day, "Police scanner", "\"Judge signed the warrant. Tactical team rolls on " + (Save.stashHome ? RaidHome.Name : "the stash house") + " in " + (ahead > 90 ? "two and a half hours" : "ninety minutes") + ".\" Get there first and save what you can.", "Take me there", () => SetWaypoint(RaidAt, Save.stashHome ? RaidHome.Name : "Stash house"), 10, () => raidSceneStage == 1);
         }
 
         void RaidSceneTick()
@@ -221,7 +221,7 @@ namespace PocketPet
             if (raidSceneStage == 0) return;
             if (raidSceneStage == 1)
             {
-                bool there = (You.transform.position - VicAt).magnitude < 25;
+                bool there = AtTheStash;
                 if (there) BeginRaidScene();
                 else if (Now >= raidHitAt) { raidSceneStage = 0; Raid(); }
                 return;
@@ -238,16 +238,16 @@ namespace PocketPet
         void BeginRaidScene()
         {
             raidSceneStage = 2;
-            raidClock = raidClockMax;
+            raidClock = raidClockMax = RaidSeconds;
             Sfx("ui_error_004", 0.9f);
-            Hud.Say("Sirens. Sixty seconds. Move!", Hud.Coral, 3);
+            Hud.Say(raidClockMax > 61 ? "Sirens. Your vault holds them for " + Mathf.RoundToInt(raidClockMax) + " seconds. Move!" : "Sirens. Sixty seconds. Move!", Hud.Coral, 3);
             // A big countdown under the clock.
             raidTimer = Ui.Rect("Raid timer", Hud.Safe);
             Ui.Place(raidTimer, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(340, 74));
             var bg = Ui.Panel("Bg", raidTimer, new Color(0.55f, 0.08f, 0.1f, 0.9f), false, 2f);
             bg.raycastTarget = false;
             Ui.Stretch(bg.rectTransform, 0, 0, 0, 0);
-            raidTimerText = Ui.Label("Time", raidTimer, "SWAT  60s", 34, Color.white, true);
+            raidTimerText = Ui.Label("Time", raidTimer, "SWAT  " + Mathf.RoundToInt(raidClockMax) + "s", 34, Color.white, true);
             Ui.Place(raidTimerText.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(320, 44));
             raidTimerBar = Ui.Panel("Bar", raidTimer, Hud.Gold, false, 0f);
             raidTimerBar.raycastTarget = false;
@@ -269,7 +269,7 @@ namespace PocketPet
                 new RadialDial.Item { Label = "Burn the books", Icon = "fire", Tag = "-6s", Sub = "Every piece of evidence on the board loses half its weight", Enabled = Save.evidence.Count > 0 && raidClock > 6, Pick = () => RaidDo(6, () => { foreach (var e in Save.evidence) { Save.probe -= e.weight / 2; e.weight /= 2; } }) },
                 new RadialDial.Item { Label = "Out the back", Icon = "door", Sub = "Run now with what you've saved", Pick = () => { Hud.CloseModal(); Breach(); } },
             };
-            Hud.OpenDial("SWAT in " + Mathf.CeilToInt(raidClock) + "s", items, new RadialDial.Options { Icon = "police-car-light", Text = "They're coming through the front door. Every choice costs seconds. Saved so far: " + raidSavedBags + " bags in the safe" + (raidCash > 0 ? ", $" + raidCash.ToString("N0") + " cash" : "") + "." });
+            Hud.OpenDial("SWAT in " + Mathf.CeilToInt(raidClock) + "s", items, new RadialDial.Options { Icon = "police-car-light", Text = (Save.stashHome ? "They're at the house, cutting their way down. " : "They're coming through the front door. ") + "Every choice costs seconds. Saved so far: " + raidSavedBags + " bags in the safe" + (raidCash > 0 ? ", $" + raidCash.ToString("N0") + " cash" : "") + "." });
         }
 
         void RaidDo(float seconds, Action what)
@@ -288,18 +288,15 @@ namespace PocketPet
             raidSceneStage = 0;
             Hud.CloseModal();
             if (raidTimer != null) Destroy(raidTimer.gameObject);
-            int seizedBags = Stock();
-            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = 0;
-            int seizedCash = Save.dirty - raidCash;
-            Save.dirty = raidCash;
-            Save.stash = false;
-            if (stashLook != null) { Destroy(stashLook); stashLook = null; }
+            var (seizedBags, seizedCash) = Seize(raidCash);
+            if (!Save.stashHome) { Save.stash = false; if (stashLook != null) { Destroy(stashLook); stashLook = null; } }
             Save.probe = raidFlushed > 0 ? 15 : 30;
             Save.raids++;
             Save.billsDue += 5000;
             Save.wanted = Mathf.Max(Save.wanted, 3);
             lostFor = 0; copClock = 2f;
-            for (int i = 0; i < 4; i++)
+            if (Save.stashHome) { if (ShopIn != null) swatWaits = true; else { SwatAt(RaidAt); CallGuards(Flat(You.transform.position)); } }
+            else for (int i = 0; i < 4; i++)
             {
                 var spot = VicAt + Quaternion.Euler(0, i * 90, 0) * Vector3.forward * 9;
                 if (!Town.Walkable(spot)) continue;
@@ -307,7 +304,7 @@ namespace PocketPet
                 f.Armor = 40;
             }
             Sfx("ui_error_004", 0.9f);
-            Toast("BREACH! They seized " + seizedBags + " bags and $" + Mathf.Max(0, seizedCash).ToString("N0") + ". You saved " + raidSavedBags + " in the safe" + (raidCash > 0 ? " and $" + raidCash.ToString("N0") + " cash" : "") + (raidFlushed > 0 ? ", flushed " + raidFlushed : "") + ". Now RUN.", true);
+            Toast("BREACH! They seized " + seizedBags + " bags and $" + Mathf.Max(0, seizedCash).ToString("N0") + ". You saved " + raidSavedBags + " in the safe" + (raidCash > 0 ? " and $" + raidCash.ToString("N0") + " cash" : "") + (raidFlushed > 0 ? ", flushed " + raidFlushed : "") + "." + SavedLine + " Now RUN.", true);
         }
 
         // ---------- Screenshot tour ----------

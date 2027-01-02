@@ -11,6 +11,22 @@ namespace PocketPet
         /// Where your car sits on the elevator plate down here.
         public Vector3 VaultSpot => O + new Vector3(4.2f, 0, 6.2f);
 
+        // ---------- The way into the inner vault (LifeStrongroom.cs), in the front wall ----------
+
+        public const float StrongDoorAt = 5.5f, StrongDoorW = 1.6f, StrongDoorH = 2.45f;
+        Transform strongLeaf; public Thing StrongDoor { get; private set; } public float StrongDoorOpen { get; private set; }
+        void StrongDoors()
+        {
+            var steel = Surf.Get("brushed", "#6A7079", 1); var dark = Shapes.Mat(Shapes.Hex("#1B1E24"), 0.5f); var gold = Shapes.Mat(Shapes.Hex("#D9A441"), 0.85f); float hw = StrongDoorW / 2;
+            var g = Group("Inner vault door", V(StrongDoorAt, 0, 0)); var k = new Kit(); foreach (int e in new[] { -1, 1 }) { k.Box(dark, V(e * (hw + 0.08f), StrongDoorH / 2, 0.0f), V(0.16f, StrongDoorH, 0.36f)); k.Box(gold, V(e * (hw + 0.08f), StrongDoorH / 2, 0.185f), V(0.04f, StrongDoorH - 0.2f, 0.02f)); }
+            k.Box(dark, V(0, StrongDoorH + 0.08f, 0.0f), V(StrongDoorW + 0.32f, 0.16f, 0.36f), 0, 0.5f, true, true); k.Box(dark, V(0, -0.05f, -0.1f), V(StrongDoorW, 0.1f, 0.24f)); k.Build(g.transform, "Frame", true, true);
+            strongLeaf = new GameObject("Leaf").transform; strongLeaf.SetParent(g.transform, false); var d = new Kit(); d.Box(steel, V(0, StrongDoorH / 2, 0), V(StrongDoorW, StrongDoorH, 0.08f)); for (int r = 0; r < 4; r++) d.Box(dark, V(0, 0.35f + r * 0.55f, 0.045f), V(StrongDoorW - 0.2f, 0.04f, 0.02f));
+            d.Tube(gold, V(0, 1.24f, 0.04f), V(0, 1.24f, 0.07f), 0.2f, 24); d.Tube(dark, V(0, 1.24f, 0.07f), V(0, 1.24f, 0.08f), 0.14f, 24); d.Build(strongLeaf, "Leaf", true, true);
+            Town.Sign(P(StrongDoorAt, StrongDoorH + 0.4f, 0.1f), 0, "INNER VAULT", "#8A6A3C", 1.9f, 0.32f, root); var box = g.AddComponent<BoxCollider>(); box.center = V(0, 1.2f, 0.05f); box.size = V(StrongDoorW, 2.4f, 0.5f);
+            StrongDoor = MakeThing(g, "strongdoor", "Inner vault", V(StrongDoorAt, 0, 1.4f), 180);
+        }
+        public void SetStrongDoor(float open) { StrongDoorOpen = open; strongLeaf.localPosition = V(Mathf.SmoothStep(0, 1, open) * (StrongDoorW + 0.02f), 0, -0.12f); }
+
         void Vault()
         {
             var concrete = Look.Concrete(0.8f);
@@ -25,8 +41,8 @@ namespace PocketPet
             {
                 Floor = "terrazzo", FloorHex = "#4A4E56", Wall = "concrete", WallHex = "#8E9196", Back = "slabs", BackHex = "#6A6F78", Dado = "paint", DadoHex = "#2B3038", DadoH = 0.5f, Trim = "#3A3F48", Frame = "#1A1C20",
                 Ceil = "truss", CeilHex = "#5A5F68", H = 3.7f, Lamp = "panel", Glow = "#F2F8FF", Light = "#EAF4FF", View = null, Power = 2.2f, Decor = Furnish("#5A4232", "#2B3038", "#C8322B", "#C9CED2", "#2F3542", "#25272B", true, 1)
-            }, 0, W, Doorway(2, 2.2f), Doorway(3, TunnelZ, 2.7f, 2.7f), Doorway(0, WareDoorAt, WareDoorW, WareDoorH), Doorway(2, StationDoorAt, StationDoorW, StationDoorH));
-            WareDoors(); SetWareDoor(0); StationDoors(); SetStationDoor(0);
+            }, 0, W, Doorway(2, 2.2f), Doorway(3, TunnelZ, 2.7f, 2.7f), Doorway(0, WareDoorAt, WareDoorW, WareDoorH), Doorway(2, StationDoorAt, StationDoorW, StationDoorH), Doorway(1, StrongDoorAt, StrongDoorW, StrongDoorH));
+            WareDoors(); SetWareDoor(0); StationDoors(); SetStationDoor(0); StrongDoors(); SetStrongDoor(0);
             // Glowing strips along the top of the walls and the floor edge.
             Shapes.Box(root, P(W / 2, 2.9f, D - 0.02f), V(W, 0.06f, 0.06f), cyan, "Strip");
             Shapes.Box(root, P(W / 2, 0.05f, D - 0.04f), V(W, 0.04f, 0.04f), cyan, "Strip");

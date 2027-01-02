@@ -33,14 +33,14 @@ namespace PocketPet
         static Finish Pick(Finish[] a, int i) => a[Mathf.Clamp(i, 0, a.Length - 1)];
 
         /// A door leaf that moves by itself when somebody walks up.
-        public class HomeLeaf { public Transform T; public Vector3 Shut, Slide; public Quaternion Turn; public float Swing, Open, Side; public Vector3 At; public Vector3 Out; public int Level; public bool Wide; }
+        public class HomeLeaf { public Transform T; public Vector3 Shut, Slide; public Quaternion Turn; public float Swing, Open, Side; public Vector3 At; public Vector3 Out; public int Level; public bool Wide, Heavy; }
 
         /// The house standing on a lot: its shapes, doors and lamps. Origin: the middle of the lot's street side, z away from the street.
         public class BuiltLook
         {
             public Transform Root; public Vessel V; public readonly Transform[] Floor = new Transform[HomePlan.Levels], Cap = new Transform[HomePlan.Levels];
             public readonly HomeLift[] Lifts = new HomeLift[HomePlan.Levels]; public readonly Thing[] Calls = new Thing[HomePlan.Levels];
-            public readonly List<HomeLeaf> Leaves = new List<HomeLeaf>(); public readonly List<Light> Lamps = new List<Light>(); public readonly List<Rect> Solids = new List<Rect>(); public int Triangles;
+            public readonly List<HomeLeaf> Leaves = new List<HomeLeaf>(); public readonly List<Light> Lamps = new List<Light>(); public readonly List<Rect> Solids = new List<Rect>(); public int Triangles; public readonly Thing[] Fixes = new Thing[VaultUp.All.Length]; public Thing Board;
         }
 
         /// Puts it up under `parent` (which stands at the lot's origin, turned with it).
@@ -49,7 +49,7 @@ namespace PocketPet
             var look = new BuiltLook { V = new Vessel("home-" + name, name, origin, yaw, 0) { House = true } };
             look.Root = new GameObject("Built home").transform; look.Root.SetParent(parent, false);
             for (int l = 0; l < HomePlan.Levels; l++) { new HomeMaker(p, look, l).Make(); }
-            if (!photo) HomeMaker.Yard(p, look);
+            if (p.Deep) HomeMaker.Inner(p, look, photo); else if (!photo) HomeMaker.Yard(p, look);
             return look;
         }
 
@@ -95,18 +95,18 @@ namespace PocketPet
         }
 
         /// Thin lines every meter while you're building.
-        public static Transform HomeGrid(Transform on, int nx, int nz)
+        public static Transform HomeGrid(Transform on, int nx, int nz, int front = HomePlan.Front)
         {
-            var g = new GameObject("Grid").transform; g.SetParent(on, false); var k = new Kit(); var line = Tinted(new Color(1, 1, 1, 0.22f)); var edge = Tinted(new Color(1, 0.82f, 0.4f, 0.75f)); const float C = HomePlan.Cell; float X(int i) => (i - nx / 2f) * C; int s = HomePlan.Side, f = HomePlan.Front;
+            var g = new GameObject("Grid").transform; g.SetParent(on, false); var k = new Kit(); var line = Tinted(new Color(1, 1, 1, 0.22f)); var edge = Tinted(new Color(1, 0.82f, 0.4f, 0.75f)); const float C = HomePlan.Cell; float X(int i) => (i - nx / 2f) * C; int s = HomePlan.Side, f = front;
             void L(Material m, float x0, float x1, float z0, float z1) => k.Quad(m, V(x0, 0, z0), V(x0, 0, z1), V(x1, 0, z1), V(x1, 0, z0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
             for (int x = s; x <= nx - s; x += 2) L(line, X(x) - 0.012f, X(x) + 0.012f, f * C, (nz - s) * C); for (int z = f; z <= nz - s; z += 2) L(line, X(s), X(nx - s), z * C - 0.012f, z * C + 0.012f);
             foreach (int x in new[] { s, nx - s }) L(edge, X(x) - 0.04f, X(x) + 0.04f, f * C, (nz - s) * C); foreach (int z in new[] { f, nz - s }) L(edge, X(s), X(nx - s), z * C - 0.04f, z * C + 0.04f); k.Build(g, "Lines", false, true); return g;
         }
 
         /// Where you can build, seen from anywhere: a thick bright line on the grass with posts at the corners and a low see-through curtain, and all the rest darker.
-        public static Transform HomeLotLine(Transform on, int nx, int nz)
+        public static Transform HomeLotLine(Transform on, int nx, int nz, int front = HomePlan.Front)
         {
-            var g = new GameObject("Lot line").transform; g.SetParent(on, false); var k = new Kit(); var line = Shapes.Glow(Shapes.Hex("#FFD02E")); var veil = FlatTint(new Color(1, 0.82f, 0.2f, 0.3f)); var dark = FlatTint(new Color(0.01f, 0.02f, 0.06f, 0.6f)); const float C = HomePlan.Cell, W = 0.16f, Far = 90; float x0 = (HomePlan.Side - nx / 2f) * C, x1 = -x0, z0 = HomePlan.Front * C, z1 = (nz - HomePlan.Side) * C;
+            var g = new GameObject("Lot line").transform; g.SetParent(on, false); var k = new Kit(); var line = Shapes.Glow(Shapes.Hex("#FFD02E")); var veil = FlatTint(new Color(1, 0.82f, 0.2f, 0.3f)); var dark = FlatTint(new Color(0.01f, 0.02f, 0.06f, 0.6f)); const float C = HomePlan.Cell, W = 0.16f, Far = 90; float x0 = (HomePlan.Side - nx / 2f) * C, x1 = -x0, z0 = front * C, z1 = (nz - HomePlan.Side) * C;
             void Lay(Material m, float a0, float a1, float b0, float b1, float y) => k.Quad(m, V(a0, y, b0), V(a0, y, b1), V(a1, y, b1), V(a1, y, b0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
             Lay(dark, x0 - Far, x1 + Far, z0 - Far, z0, 0.3f); Lay(dark, x0 - Far, x1 + Far, z1, z1 + Far, 0.3f); Lay(dark, x0 - Far, x0, z0, z1, 0.3f); Lay(dark, x1, x1 + Far, z0, z1, 0.3f);
             void Bar(float a0, float a1, float b0, float b1, float h, Material m) => k.Block(m, V((a0 + a1) / 2, 0, (b0 + b1) / 2), V(a1 - a0, h, b1 - b0)); Bar(x0 - W, x1 + W, z0 - W, z0 + W, 0.32f, line); Bar(x0 - W, x1 + W, z1 - W, z1 + W, 0.32f, line); Bar(x0 - W, x0 + W, z0, z1, 0.32f, line); Bar(x1 - W, x1 + W, z0, z1, 0.32f, line);
@@ -120,9 +120,9 @@ namespace PocketPet
             var g = new GameObject("Model"); g.transform.SetParent(on, false); g.transform.localRotation = Quaternion.Euler(0, 180, 0); var look = BuildHome(g.transform, p, "photo", Vector3.zero, 0, true); if (!roof) foreach (var c in look.Cap) c.gameObject.SetActive(false); foreach (var l in look.Lamps) l.gameObject.SetActive(false); return g;
         }
         /// A piece of wall or floor in one finish.
-        public static GameObject HomeSample(Transform on, int what, int i)
+        public static GameObject HomeSample(Transform on, int what, int i, bool deep = false)
         {
-            var g = new GameObject("Sample"); g.transform.SetParent(on, false); var k = new Kit(); var m = Of(Pick(what == 0 ? HomeClad : what == 1 ? HomePaint : HomeFloors, i)); if (what == 2) Slab(k, m, -1.1f, 1.1f, 0, 0.12f, -1.1f, 1.1f, true); else { Slab(k, m, -1.2f, 1.2f, 0, 2, -0.12f, 0.12f, true); Slab(k, m, 1.0f, 1.2f, 0, 2, 0.12f, 1.3f, true); } k.Build(g.transform, "Panel", false, true); return g;
+            var g = new GameObject("Sample"); g.transform.SetParent(on, false); var k = new Kit(); var m = deep ? Sheen(Pick(what == 2 ? VaultFloors : VaultWalls, i)) : Of(Pick(what == 0 ? HomeClad : what == 1 ? HomePaint : HomeFloors, i)); if (what == 2) Slab(k, m, -1.1f, 1.1f, 0, 0.12f, -1.1f, 1.1f, true); else { Slab(k, m, -1.2f, 1.2f, 0, 2, -0.12f, 0.12f, true); Slab(k, m, 1.0f, 1.2f, 0, 2, 0.12f, 1.3f, true); } k.Build(g.transform, "Panel", false, true); return g;
         }
 
         class HomeMaker
@@ -135,6 +135,7 @@ namespace PocketPet
             {
                 p = plan; look = into; l = level; F = HomePlan.FloorY(l); N = HomePlan.FloorY(l + 1); Ceil = N - Thick;
                 white = Sf("plaster", "#F4F1EA"); trim = Pt("#EFEDE6", 0.4f); band = Pt(p.Roof == 2 ? "#2B2C2F" : "#E9E6DE", 0.35f); soffit = Sf("planks", "#B07F4E"); lit = Shapes.Glow(Shapes.Hex("#FFF1D6")); dark = Pt("#26272A", 0.45f);
+                if (p.Deep) { white = Pt("#121418", 0.4f); trim = Pt("#0E1013", 0.6f); lit = Shapes.Glow(VaultGlow(p.Lamp < 0 ? 0 : p.Glow)); dark = Pt("#101215", 0.5f); }
                 on = look.Floor[l] = new GameObject("Level " + (l + 1)).transform; on.SetParent(look.Root, false); cap = look.Cap[l] = new GameObject("Roof " + (l + 1)).transform; cap.SetParent(look.Root, false);
             }
 
@@ -159,7 +160,11 @@ namespace PocketPet
 
             public void Make()
             {
-                Floors(); Roofs(); Bands(); foreach (var (z, at, a, b) in p.Runs(l)) Wall(z, at, a, b); Posts(); Rails(); foreach (var s in p.Stairs) if (s.l == l) Stair(s); if (p.Lift != null && p.LiftAt[l]) Elevator(p.Lift); Lights();
+                if (p.Deep) { if (l > 0) return; DeepFloors(); foreach (var (r, _) in p.Areas((x, z) => p.Inside(0, x, z) ? 1 : 0)) { Down(Cap, white, M(r), Ceil); look.V.Roofs.Add(new Vessel.Block { R = M(r), Y0 = Ceil, Y1 = N }); } foreach (var (z, at, a, b) in p.Runs(l)) Wall(z, at, a, b); Posts(); if (p.Lift != null && p.LiftAt[l]) Elevator(p.Lift); DeepLights(); Finish(); return; }
+                Floors(); Roofs(); Bands(); foreach (var (z, at, a, b) in p.Runs(l)) Wall(z, at, a, b); Posts(); Rails(); foreach (var s in p.Stairs) if (s.l == l) Stair(s); if (p.Lift != null && p.LiftAt[l]) Elevator(p.Lift); Lights(); Finish();
+            }
+            void Finish()
+            {
                 foreach (var k in new[] { K, Cap }) look.Triangles += k.Verts / 2;
                 if (K.Verts > 0) K.Build(on, "Rooms", true, true); if (Glass.Verts > 0) Glass.Build(on, "Glass", false, true); if (Cap.Verts > 0) Cap.Build(cap, "Roof", true, true);
             }
@@ -223,7 +228,8 @@ namespace PocketPet
 
             // ---------- Walls ----------
 
-            Material Skin(bool z, int at, int u, int side) { var e = p.At(l, z, at, u); var (x, k) = p.Beside(z, at, u, side); return p.Inside(l, x, k) ? Of(Pick(HomePaint, side == 0 ? e.P : e.Q)) : Of(Pick(HomeClad, e.O)); }
+            Material Skin(bool z, int at, int u, int side) { var e = p.At(l, z, at, u); var (x, k) = p.Beside(z, at, u, side); if (p.Deep) return p.Inside(l, x, k) ? Sheen(Pick(VaultWalls, side == 0 ? e.P : e.Q)) : Rock; return p.Inside(l, x, k) ? Of(Pick(HomePaint, side == 0 ? e.P : e.Q)) : Of(Pick(HomeClad, e.O)); }
+            static Material Rock => Sf("rock", "#4A4B4E");
             bool InRoom(bool z, int at, int u, int side) { var (x, k) = p.Beside(z, at, u, side); return p.Inside(l, x, k); }
             float Low(bool room) => room ? F : l == 0 ? 0 : F - 0.004f;
             float High => N - 0.012f;
@@ -240,7 +246,7 @@ namespace PocketPet
                     {
                         var m = Skin(z, at, u, side); bool room = InRoom(z, at, u, side); int e = u + 1; while (e < b && InRoom(z, at, e, side) == room && Skin(z, at, e, side) == m) e++;
                         float s0 = Mathf.Max(U(z, u), u0), s1 = Mathf.Min(U(z, e), u1), low = Low(room); void Part(float q0, float q1, float y0, float y1) => Face(K, m, z, line + dir * T, dir, Mathf.Max(q0, s0), Mathf.Min(q1, s1), y0, y1); float from = s0;
-                        void Foot(float q0, float q1) { q0 = Mathf.Max(q0, s0); q1 = Mathf.Min(q1, s1); if (room && q1 - q0 > 0.02f) Bar(K, trim, z, line + dir * T, line + dir * (T + 0.014f), q0, q1, F, F + 0.11f, false); }
+                        void Foot(float q0, float q1) { q0 = Mathf.Max(q0, s0); q1 = Mathf.Min(q1, s1); if (room && p.Deep) { Panels(z, line, dir, q0, q1, side == 0 ? p.At(l, z, at, u).P : p.At(l, z, at, u).Q); return; } if (room && q1 - q0 > 0.02f) Bar(K, trim, z, line + dir * T, line + dir * (T + 0.014f), q0, q1, F, F + 0.11f, false); }
                         foreach (var h in holes) { Part(from, h.a, low, High); Part(h.a, h.b, h.y1, High); if (h.y0 > F + 0.01f) Part(h.a, h.b, low, h.y0); else if (low < F) Part(h.a, h.b, low, F); Foot(from, h.a); if (h.y0 > F + 0.12f) Foot(h.a, h.b); from = h.b; }
                         Part(from, s1, low, High); Foot(from, s1); u = e;
                     }
@@ -266,7 +272,7 @@ namespace PocketPet
                         void Side(bool alongZ, int dir, bool wall, (bool z, int at, int u, int side, bool on)[] from)
                         {
                             if (wall) return; int cx = alongZ ? (dir > 0 ? gx : gx - 1) : gx, cz = alongZ ? gz : (dir > 0 ? gz : gz - 1); bool room = p.Inside(l, cx, cz) || (alongZ ? p.Inside(l, cx, cz - 1) : p.Inside(l, cx - 1, cz)); Material m = null;
-                            foreach (var f in from) if (f.on && InRoom(f.z, f.at, f.u, f.side) == room) { m = Skin(f.z, f.at, f.u, f.side); break; } if (m == null) m = room ? Of(HomePaint[0]) : Of(HomeClad[0]);
+                            foreach (var f in from) if (f.on && InRoom(f.z, f.at, f.u, f.side) == room) { m = Skin(f.z, f.at, f.u, f.side); break; } if (m == null) m = p.Deep ? room ? Sheen(VaultWalls[0]) : Rock : room ? Of(HomePaint[0]) : Of(HomeClad[0]);
                             Face(K, m, alongZ, (alongZ ? x : z) + dir * T, dir, (alongZ ? z : x) - T, (alongZ ? z : x) + T, Low(room), High); if (room) Bar(K, trim, alongZ, (alongZ ? x : z) + dir * T, (alongZ ? x : z) + dir * (T + 0.014f), (alongZ ? z : x) - T, (alongZ ? z : x) + T, F, F + 0.11f, false);
                         }
                         Side(true, -1, w, new[] { (true, gx, gz, 0, n), (true, gx, gz - 1, 0, s), (false, gz, gx, 0, e), (false, gz, gx, 1, e) }); Side(true, 1, e, new[] { (true, gx, gz, 1, n), (true, gx, gz - 1, 1, s), (false, gz, gx - 1, 0, w), (false, gz, gx - 1, 1, w) });
@@ -280,7 +286,7 @@ namespace PocketPet
             void Gap(bool z, float line, BuiltGap g, float a, float b, float y0, float y1)
             {
                 var kind = HomePlan.Kinds[g.k]; var frame = Pt(HomeFrames[Mathf.Clamp(g.f, 0, HomeFrames.Length - 1)].hex, 0.5f); const float W = 0.055f, Deep = T + 0.02f; bool door = kind.Door; var trimmed = kind.Key == "inside" || kind.Key == "open" ? trim : frame;
-                void B(Kit k, Material m, float q0, float q1, float h0, float h1, float d0, float d1) => Bar(k, m, z, line + d0, line + d1, q0, q1, h0, h1);
+                void B(Kit k, Material m, float q0, float q1, float h0, float h1, float d0, float d1) => Bar(k, m, z, line + d0, line + d1, q0, q1, h0, h1); if (kind.Key == "round") { BigDoor(line, (a + b) / 2); return; }
                 B(K, trimmed, a, a + W, y0, y1, -Deep, Deep); B(K, trimmed, b - W, b, y0, y1, -Deep, Deep); B(K, trimmed, a, b, y1 - W, y1, -Deep, Deep);
                 if (door) B(K, kind.Key == "slider" ? frame : Pt("#8E8A82", 0.5f), a, b, F - 0.01f, F + 0.012f, -Deep, Deep); else B(K, trimmed, a, b, y0, y0 + W, -Deep, Deep);
                 void Sheet(Kit k, float q0, float q1, float h0, float h1, float at = 0) => B(k, Pane, q0, q1, h0, h1, at - 0.008f, at + 0.008f);
@@ -412,6 +418,85 @@ namespace PocketPet
             Kit LampsAbove;
             bool Roofed(int room, float gx, float gz) { int x = Mathf.FloorToInt(gx), z = Mathf.FloorToInt(gz); for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) if (!p.Ok(l, x + i, z + k) || p.Room[l, x + i, z + k] != room || !(p.Top[l, x + i, z + k] || p.HasFloor(l + 1, x + i, z + k))) return false; return true; }
             bool Find(int room, RectInt b, ref float gx, ref float gz) { float best = 1e9f, cx = gx, cz = gz; bool any = false; for (int x = b.xMin; x < b.xMax; x++) for (int z = b.yMin; z < b.yMax; z++) { if (!Roofed(room, x + 0.5f, z + 0.5f)) continue; float d = (x + 0.5f - cx) * (x + 0.5f - cx) + (z + 0.5f - cz) * (z + 0.5f - cz); if (d < best) { best = d; gx = x + 0.5f; gz = z + 0.5f; any = true; } } return any; }
+
+            // ---------- The inner vault ----------
+
+            /// Floors: a black mirror where you chose one, with the ceiling's lights hung upside down below it.
+            void DeepFloors()
+            {
+                var clear = new Kit(); var below = new Kit(); var pit = Pt("#050608", 0);
+                foreach (var (r, v) in p.Areas((x, z) => p.HasFloor(0, x, z) ? p.Slab[0, x, z] : 0)) { look.V.Floors.Add(new Vessel.Floor { R = M(r), Y0 = F }); if (v != 1) { Up(K, Sheen(Pick(VaultFloors, v - 1)), M(r), F); continue; } Up(clear, Smoked, M(r), F); Up(below, pit, M(r), F - (Ceil - F) - 0.3f); }
+                // What closes the pit at its sides, so you never look out from under the floor.
+                Edges((x, z) => p.HasFloor(0, x, z) && p.Slab[0, x, z] == 1, (x, z) => !(p.HasFloor(0, x, z) && p.Slab[0, x, z] == 1), (z, at, u0, u1, dir) => Face(below, pit, z, at, -dir, u0, u1, F - (Ceil - F) - 0.3f, F - 0.002f));
+                if (clear.Verts > 0) { clear.Build(on, "Mirror floor", false, true); below.Build(on, "Under the floor", false, true); }
+            }
+            bool MirrorAt(float x, float z) { int i = Mathf.FloorToInt(x / C + p.NX * 0.5f), k = Mathf.FloorToInt(z / C); return p.HasFloor(0, i, k) && p.Slab[0, i, k] == 1; }
+
+            /// Seams between the panels every meter and a line of light along the floor and under the ceiling.
+            void Panels(bool z, float line, int dir, float q0, float q1, int finish)
+            {
+                if (q1 - q0 < 0.05f) return; float a = line + dir * T; void Strip(Material m, float u0, float u1, float y0, float y1, float d) => Bar(K, m, z, a, a + dir * d, u0, u1, y0, y1, true);
+                Strip(trim, q0, q1, F, F + 0.1f, 0.016f); Strip(lit, q0, q1, F + 0.1f, F + 0.112f, 0.012f); Strip(trim, q0, q1, Ceil - 0.1f, Ceil, 0.03f); Strip(lit, q0, q1, Ceil - 0.112f, Ceil - 0.1f, 0.026f); if (finish == 3 || finish == 6) return;
+                for (float u = Mathf.Ceil(q0 + 0.05f); u < q1 - 0.05f; u += 1) { Strip(trim, u - 0.008f, u + 0.008f, F + 0.112f, Ceil - 0.112f, 0.004f); if (finish < 3 && Mathf.RoundToInt(u) % 3 == 0) Strip(lit, u - 0.006f, u + 0.006f, F + 0.3f, Ceil - 0.3f, 0.007f); } Strip(trim, q0, q1, F + 1.28f, F + 1.292f, 0.004f);
+            }
+
+            void BigDoor(float line, float mid)
+            {
+                int lv = p.Ups[VaultUp.Door]; var g = new GameObject("Vault door").transform; g.SetParent(on, false); g.localPosition = V(mid, F, line - 0.08f); var k = new Kit { Chart = true }; VaultFrame(k, lv, lit); Slab(k, Pt("#2A2D32", 0.5f), -1.15f, 1.15f, -0.01f, 0.012f, -0.14f, 0.3f, true); k.Build(g, "Frame", true, true);
+                var t = new GameObject("Leaf").transform; t.SetParent(g, false); t.localPosition = V(-1.06f, 0, 0.08f); var d = new Kit { Chart = true }; VaultLeaf(d, lv); d.Build(t, "Leaf", true, true); look.Triangles += (k.Verts + d.Verts) / 2;
+                look.Leaves.Add(new HomeLeaf { T = t, Shut = t.localPosition, Turn = Quaternion.identity, Swing = 1, At = V(mid, F, line), Out = Vector3.forward, Level = 0, Wide = true, Heavy = true });
+            }
+
+            /// Hexagons, strips or rings across every ceiling, seen again in the floor.
+            void DeepLights()
+            {
+                var up = new Kit(); var under = new Kit(); var soft = Shapes.Glow(Color.Lerp(VaultGlow(p.Glow), Color.black, 0.45f)); float y = Ceil - 0.03f, low = F - (Ceil - F) + 0.03f;
+                bool Free(float x, float z, int room) { int i = Mathf.FloorToInt(x / C + p.NX * 0.5f), k = Mathf.FloorToInt(z / C); return p.Ok(0, i, k) && p.Room[0, i, k] == room; }
+                void Seg(Vector3 a, Vector3 b, int room) { const float e = 0.16f; foreach (var q in new[] { a, b }) if (!Free(q.x - e, q.z, room) || !Free(q.x + e, q.z, room) || !Free(q.x, q.z - e, room) || !Free(q.x, q.z + e, room)) return; Strip(up, lit, a, b, y, 0.035f); if (MirrorAt(a.x, a.z) && MirrorAt(b.x, b.z)) Strip(under, soft, a, b, low, 0.045f); }
+                void Strip(Kit k, Material m, Vector3 a, Vector3 b, float h, float half) { var d = b - a; float len = d.magnitude; if (len < 0.01f) return; var mid = (a + b) / 2; mid.y = h; k.Box(m, mid, V(half * 2, 0.025f, len), Quaternion.Euler(0, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0), Vector2.one, true, true); }
+                var box = new Dictionary<int, Rect>(); for (int i = 0; i < p.NX; i++) for (int k = 0; k < p.NZ; k++) { int r = p.Room[0, i, k]; if (r == 0) continue; var c = Rect.MinMaxRect(X(i), Z(k), X(i + 1), Z(k + 1)); box[r] = box.TryGetValue(r, out var b) ? Rect.MinMaxRect(Mathf.Min(b.xMin, c.xMin), Mathf.Min(b.yMin, c.yMin), Mathf.Max(b.xMax, c.xMax), Mathf.Max(b.yMax, c.yMax)) : c; }
+                foreach (var kv in box)
+                {
+                    var b = kv.Value; int room = kv.Key; Vector2 mid = b.center;
+                    if (p.Lamp == 0)
+                    {
+                        // Honeycomb: every edge once.
+                        const float s = 0.72f; float w = s * 1.7320508f, h = s * 1.5f; int nx = Mathf.CeilToInt(b.width / w / 2) + 1, nz = Mathf.CeilToInt(b.height / h / 2) + 1;
+                        for (int q = -nz; q <= nz; q++) for (int i = -nx; i <= nx; i++) { float cx = mid.x + (i + (q & 1) * 0.5f) * w, cz = mid.y + q * h; Vector3 P(int n) { float a = (60 * n + 30) * Mathf.Deg2Rad; return V(cx + Mathf.Cos(a) * s, 0, cz + Mathf.Sin(a) * s); } Seg(P(0), P(1), room); Seg(P(1), P(2), room); Seg(P(5), P(0), room); }
+                    }
+                    else if (p.Lamp == 1) { bool turn = b.height > b.width; float wide = turn ? b.width : b.height, len = turn ? b.height : b.width; int n = Mathf.Max(1, Mathf.RoundToInt(wide / 1.6f)); for (int i = 0; i < n; i++) { float q = (turn ? b.xMin : b.yMin) + wide * (i + 0.5f) / n, from = (turn ? b.yMin : b.xMin) + 0.4f; for (float u = from; u < from + len - 1.2f; u += 1.2f) { Vector3 a = turn ? V(q, 0, u) : V(u, 0, q), c = turn ? V(q, 0, u + 1) : V(u + 1, 0, q); Seg(a, c, room); } } }
+                    else { int nx = Mathf.Max(1, Mathf.RoundToInt(b.width / 3.4f)), nz = Mathf.Max(1, Mathf.RoundToInt(b.height / 3.4f)); for (int i = 0; i < nx; i++) for (int k = 0; k < nz; k++) foreach (float r in new[] { 0.55f, 1.05f }) for (int n = 0; n < 24; n++) { float a = n * Mathf.PI / 12, c = (n + 1) * Mathf.PI / 12; float cx = b.xMin + b.width * (i + 0.5f) / nx, cz = b.yMin + b.height * (k + 0.5f) / nz; Seg(V(cx + Mathf.Cos(a) * r, 0, cz + Mathf.Sin(a) * r), V(cx + Mathf.Cos(c) * r, 0, cz + Mathf.Sin(c) * r), room); } }
+                    int lx = Mathf.Max(1, Mathf.RoundToInt(b.width / 5)), lz = Mathf.Max(1, Mathf.RoundToInt(b.height / 5)); for (int i = 0; i < lx; i++) for (int k = 0; k < lz; k++) { float x = b.xMin + b.width * (i + 0.5f) / lx, z = b.yMin + b.height * (k + 0.5f) / lz; if (!Free(x, z, room)) continue; var lamp = new GameObject("Vault lamp").AddComponent<Light>(); lamp.transform.SetParent(on, false); lamp.transform.localPosition = V(x, Ceil - 0.7f, z); lamp.type = LightType.Point; lamp.range = 8.5f; lamp.intensity = 2.4f; lamp.shadows = LightShadows.None; lamp.color = Color.Lerp(VaultGlow(p.Glow), Color.white, 0.35f); lamp.enabled = false; look.Lamps.Add(lamp); }
+                }
+                // Lasers: red lines over your head across the hall and up the walls beside the big door.
+                if (p.Ups[VaultUp.Security] >= 2) { var red = Shapes.Glow(Shapes.Hex("#FF2230")); float x0 = X(Hall.xMax) - 4 + 0.1f, x1 = X(Hall.xMax) - 0.1f; for (int i = 0; i < 7; i++) { float z = Z(Hall.yMin) + 0.6f + i * 0.62f; up.Tube(red, V(x0, F + 2.35f + (i % 3) * 0.14f, z), V(x1, F + 2.35f + ((i + 1) % 3) * 0.14f, z + 0.35f), 0.006f, 4, false); } float d = Z(DeepFrontLine) + T + 0.07f; foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 6; i++) { float a = X(WayX) + s * 1.7f, b = X(WayX) + s * 3.3f; if (!p.HasFloor(0, WayX + s * 7 - (s < 0 ? 1 : 0), DeepFrontLine)) continue; up.Tube(red, V(a, F + 0.3f + i * 0.4f, d), V(b, F + 0.3f + ((i * 2 + 3) % 6) * 0.4f, d), 0.005f, 4, false); } }
+                if (p.Ups[VaultUp.Security] >= 1) { var k = new Kit { Chart = true }; foreach (var b in box.Values) { var at = V(b.xMax - 0.3f, Ceil - 0.22f, b.yMax - 0.3f); if (!Free(at.x, at.z, Mathf.Max(1, p.Room[0, Mathf.FloorToInt(at.x / C + p.NX * 0.5f), Mathf.FloorToInt(at.z / C)]))) continue; k.Tube(Pt("#D9DCE0", 0.5f), at + V(0.16f, 0.1f, 0.16f), at, 0.02f, 8); k.Box(Pt("#E4E7EA", 0.5f), at - V(0.06f, 0, 0.06f), V(0.1f, 0.1f, 0.26f), Quaternion.Euler(18, 45 + 180, 0), Vector2.one, true, true); k.Dome(Shapes.Glow(Shapes.Hex("#FF2E3C")), at - V(0.14f, 0.03f, 0.14f), 0.018f, 0.018f, 6, 2); } if (k.Verts > 0) k.Build(cap, "Cameras", false, true); }
+                if (up.Verts > 0) up.Build(cap, "Ceiling lights", false, true); if (under.Verts > 0) under.Build(on, "Lights in the floor", false, true);
+            }
+            const int DeepFrontLine = HomePlan.DeepFront, WayX = HomePlan.WayX; static RectInt Hall => HomePlan.Hall;
+
+            /// The way in through the rock, the equipment, and what blocks you.
+            public static void Inner(HomePlan p, BuiltLook look, bool photo)
+            {
+                float F = HomePlan.FloorY(0), x = p.X(WayX); var on = look.Floor[0]; var k = new Kit { Chart = true }; var dark = Pt("#1B1E24", 0.5f);
+                if (!photo) { look.V.Floors.Add(new Vessel.Floor { R = Rect.MinMaxRect(x - 0.8f, -1.5f, x + 0.8f, p.Z(Hall.yMin) + 0.1f), Y0 = F }); look.V.Gates.Add(Rect.MinMaxRect(x - 0.8f, -1.5f, x + 0.8f, -0.85f)); foreach (int s in new[] { -1, 1 }) { Slab(k, dark, s < 0 ? x - 1 : x + 0.8f, s < 0 ? x - 0.8f : x + 1, F - 0.05f, F + 2.5f, 0.05f, p.Z(Hall.yMin) - T, true); look.V.Blocks.Add(new Vessel.Block { R = Rect.MinMaxRect(s < 0 ? x - 1.2f : x + 0.8f, 0, s < 0 ? x - 0.8f : x + 1.2f, p.Z(Hall.yMin)), Y0 = F, Y1 = F + 2.6f }); } Slab(k, dark, x - 1, x + 1, F + 2.5f, F + 2.62f, 0.05f, p.Z(Hall.yMin) - T, true); Slab(k, dark, x - 1, x + 1, F - 0.1f, F, 0.05f, p.Z(Hall.yMin) + 0.1f, true); k.Build(on, "Way in", false, true); }
+                foreach (var f in p.Fixes)
+                {
+                    int lv = p.Ups[f.k]; if (f.off || lv == 0) continue; var u = VaultUp.All[f.k]; var r = HomePlan.Foot(f); var a = Rect.MinMaxRect(p.X(r.xMin), p.Z(r.yMin), p.X(r.xMax), p.Z(r.yMax)); Vector3 ahead = f.t == 0 ? Vector3.back : f.t == 1 ? Vector3.left : f.t == 2 ? Vector3.forward : Vector3.right; float deep = u.D * 0.5f;
+                    bool wall = false; { bool z = (f.t & 1) == 1; int at = f.t == 0 ? r.yMax : f.t == 2 ? r.yMin : f.t == 1 ? r.xMax : r.xMin; for (int i = z ? r.yMin : r.xMin; i < (z ? r.yMax : r.xMax); i++) wall |= p.Wall(0, z, at, i); }
+                    var stand = V(a.center.x, F, a.center.y) + ahead * (deep / 2 - (wall ? 0.1f : 0)); var g = VaultFix(on, f.k, lv, p.Full[f.k], VaultGlow(p.Glow)); g.localPosition = stand; g.localRotation = Quaternion.Euler(0, f.t * 90, 0);
+                    look.V.Blocks.Add(new Vessel.Block { R = a, Y0 = F, Y1 = F + 2.4f }); if (photo || I == null) continue;
+                    var center = V(a.center.x, F + 1.1f, a.center.y); look.Fixes[f.k] = I.MainThing(on, "vaultup-" + u.Key, u.Name, center, V(a.width, 2.2f, a.height), stand + ahead * 0.55f, on.eulerAngles.y + f.t * 90);
+                }
+                // The board in the hall: a lit drawing of the vault, for changing it and for what you can add.
+                {
+                    var b = new Kit { Chart = true }; float w = p.X(Hall.xMax) - T - 0.02f, z0 = p.Z(Hall.yMin) + 1.9f, z1 = z0 + 1.5f; var ink = Shapes.Glow(Shapes.Hex("#0E3A5C")); var line = Shapes.Glow(Shapes.Hex("#BFE6FF")); Slab(b, Pt("#D9A441", 0.85f), w - 0.05f, w, F + 1.02f, F + 2.02f, z0, z1, true); Slab(b, ink, w - 0.058f, w - 0.05f, F + 1.06f, F + 1.98f, z0 + 0.04f, z1 - 0.04f, true);
+                    void L(float u0, float u1, float v0, float v1) => Slab(b, line, w - 0.064f, w - 0.058f, F + 1.06f + v0, F + 1.06f + v1, z0 + 0.04f + u0, z0 + 0.04f + u1, true); float s = Mathf.Min(1.3f / (p.NX * C), 0.82f / (p.NZ * C)), ox = 0.71f - p.NX * C * s / 2, oy = 0.05f;
+                    foreach (var (zz, at, u0, u1) in p.Runs(0)) { float a0 = ox + (zz ? at : u0) * C * s, a1 = ox + (zz ? at : u1) * C * s, c0 = oy + (zz ? u0 : at) * C * s, c1 = oy + (zz ? u1 : at) * C * s; L(a0 - 0.004f, a1 + 0.004f, c0 - 0.004f, c1 + 0.004f); }
+                    b.Build(on, "Drawing board", false, true); if (!photo && I != null) look.Board = I.MainThing(on, "vaultboard", "Your inner vault", V(w - 0.05f, F + 1.5f, (z0 + z1) / 2), V(0.2f, 1.1f, 1.6f), V(w - 0.95f, 0, (z0 + z1) / 2), on.eulerAngles.y + 90);
+                }
+                look.V.Ready();
+            }
 
             // ---------- Round the house ----------
 

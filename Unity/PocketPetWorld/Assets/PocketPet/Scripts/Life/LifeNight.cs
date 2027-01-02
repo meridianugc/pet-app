@@ -119,7 +119,7 @@ namespace PocketPet
             SmuggleTick();
             ClientsTick();
             HeistTick();
-            RaidSceneTick();
+            RaidSceneTick(); VaultUpsTick(Time.deltaTime);
             FavorTick();
             CornersTick();
             CornerRunnersTick(minutes);

@@ -401,6 +401,7 @@ namespace PocketPet
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
         public List<BuiltHome> builtHomes = new List<BuiltHome>();   // homes you built yourself (LifeBuildHome.cs)
+        public bool strongroom, stashHome; public int vaultGold, vaultWashed; public string raidHome = ""; public int[] vaultUps = new int[VaultUp.All.Length];   // the inner vault, its upgrades, one kilo bars in it, and whether the stash lives there (LifeVaultUps.cs)
         public int presents;           // wrapped, waiting for somebody (LifeFair.cs)
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
@@ -421,7 +422,7 @@ namespace PocketPet
                         s.motos.RemoveAll(m => m == null); foreach (var m in s.motos) if (m.fit == null || m.fit.Length != 12) m.fit = new int[12];
                         if (s.fleet == null) s.fleet = new List<OwnedCar>(); if (s.trailers == null) s.trailers = new List<TrailerSave>();
                         if (s.homeUps == null) s.homeUps = new List<HomeUps>();
-                        if (s.underHome == null) s.underHome = "";
+                        if (s.underHome == null) s.underHome = ""; if (s.raidHome == null) s.raidHome = ""; if (s.vaultUps == null || s.vaultUps.Length < VaultUp.All.Length) { var q = new int[VaultUp.All.Length]; if (s.vaultUps != null) Array.Copy(s.vaultUps, q, s.vaultUps.Length); s.vaultUps = q; }
                         if (s.safeStock == null || s.safeStock.Length < 9) { var q = new int[9]; if (s.safeStock != null) Array.Copy(s.safeStock, q, s.safeStock.Length); s.safeStock = q; };
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];
