@@ -116,7 +116,7 @@ namespace PocketPet
             Surf.Get("ashlar", "#C2BCAF", 1.4f); yield return null;
             var area = c.R(-c.Wide / 2, 0, c.Wide / 2, c.Deep); var k = new Kit { Chart = true }; var fronts = OpenFronts(area); var hold = new GameObject("Dealership").transform; hold.SetParent(root, false); hold.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             void Say(Vector3 at, float yaw, string text, string hex, float w, float h) => Jet.Letters(hold, at + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 0.045f, yaw, text, hex, w, h);      // a little further off the board: far from the middle of the world it would sink in
-            CarLotShell(k, c, look, r => Solids.Add(r), Say, p => hold); yield return null;
+            yield return null; CarLotShell(k, c, look, r => Solids.Add(r), Say, p => hold, false); yield return null; foreach (var _ in CarLotPictures(k, c, p => hold)) yield return null;
             Say(c.W(0, 3.35f, c.Deep - 0.52f), c.Yaw + 180, c.Who.Name, "#FFF6E6", 9, 0.9f); Say(c.W(0, 2.2f, c.Deep - 0.52f), c.Yaw + 180, c.Who.Sub, c.Who.Hex, 9, 0.5f); foreach (var r in CarLotSolids(c)) Solids.Add(r);
             CarLotRoof(k, c, look, r => Solids.Add(r), Say); yield return null; fronts.Details.Add(d => CarLotInside(d, c));
             // In over the sidewalk: concrete, sloping down to the street and to the lot.
