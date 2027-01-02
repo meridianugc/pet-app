@@ -1,54 +1,99 @@
-PASS  walls with nothing to see: 0 of 19513
-PASS  walls that stick out past what you see: 0 (24453 shapes could only be checked by their size)
+FAIL  walls with nothing to see: 1000 of 47308
+FAIL  walls that stick out past what you see: 242 (57790 shapes could only be checked by their size)
+  NOTHING THERE  LA block 1 at shore 120,594, 0.5 by 1.0 m
+  NOTHING THERE  LA block 4 at shore -283,556, 0.5 by 1.0 m
+  NOTHING THERE  LA block 10 at shore 21,653, 0.5 by 1.0 m
+  NOTHING THERE  LA block 13 at shore -220,662, 0.5 by 1.0 m
+  NOTHING THERE  LA block 19 at shore 120,851, 0.5 by 1.0 m
+  NOTHING THERE  LA block 22 at shore -283,788, 0.5 by 1.0 m
+  NOTHING THERE  LA block 28 at shore 21,992, 0.5 by 1.0 m
+  NOTHING THERE  LA block 31 at shore -220,986, 0.5 by 1.0 m
+  NOTHING THERE  LA block 49 at shore 120,1230, 0.5 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -376,1172, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -376,1175, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -376,1256, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -373,1258, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -365,1169, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -365,1171, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -358,1236, 1.2 by 1.2 m
+  NOTHING THERE  LA block 52 at shore -363,1260, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -360,1262, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -347,1170, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -347,1172, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -349,1224, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -346,1226, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -348,1237, 1.2 by 1.2 m
+  NOTHING THERE  LA block 52 at shore -348,1258, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -345,1259, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -334,1238, 1.2 by 1.2 m
+  NOTHING THERE  LA block 52 at shore -323,1219, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -324,1237, 1.2 by 1.2 m
+  NOTHING THERE  LA block 52 at shore -327,1259, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -324,1261, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -312,1233, 1.2 by 1.2 m
+  NOTHING THERE  LA block 52 at shore -317,1261, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -314,1262, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -296,1172, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -296,1174, 1.6 by 0.6 m
+  NOTHING THERE  LA block 52 at shore -304,1221, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -301,1223, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -300,1234, 1.2 by 1.2 m
+  NOTHING THERE  LA block 52 at shore -299,1256, 1.0 by 1.0 m
+  NOTHING THERE  LA block 52 at shore -296,1258, 1.0 by 1.0 m
+PASS  Rose Ave: 0 blocked spots on the road, 0 on the sidewalks, 22 m of parked cars, ground 0.00 m off the road at most 
+PASS  Brooks Ave: 0 blocked spots on the road, 0 on the sidewalks, 37 m of parked cars, ground 0.00 m off the road at most 
+PASS  Westminster Ave: 0 blocked spots on the road, 0 on the sidewalks, 39 m of parked cars, ground 0.00 m off the road at most 
+PASS  Windward Ave: 0 blocked spots on the road, 0 on the sidewalks, 42 m of parked cars, ground 0.00 m off the road at most 
+PASS  Venice Blvd: 0 blocked spots on the road, 0 on the sidewalks, 38 m of parked cars, ground 0.00 m off the road at most 
 PASS  Adams Blvd: 0 blocked spots on the road, 0 on the sidewalks, 128 m of parked cars, ground 0.00 m off the road at most 
-PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, 132 m of parked cars, ground 0.00 m off the road at most 
-PASS  Pico Blvd: 0 blocked spots on the road, 0 on the sidewalks, 449 m of parked cars, ground 0.00 m off the road at most 
-PASS  Olympic Blvd: 0 blocked spots on the road, 0 on the sidewalks, 1152 m of parked cars, ground 0.00 m off the road at most 
+PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, 132 m of parked cars, ground 0.01 m off the road at most 
+PASS  Pico Blvd: 0 blocked spots on the road, 0 on the sidewalks, 379 m of parked cars, ground 0.00 m off the road at most 
+PASS  Olympic Blvd: 0 blocked spots on the road, 0 on the sidewalks, 1082 m of parked cars, ground 0.00 m off the road at most 
 PASS  8th St: 0 blocked spots on the road, 0 on the sidewalks, 942 m of parked cars, ground 0.00 m off the road at most 
-PASS  7th St: 0 blocked spots on the road, 0 on the sidewalks, 848 m of parked cars, ground 0.00 m off the road at most 
+PASS  7th St: 0 blocked spots on the road, 0 on the sidewalks, 817 m of parked cars, ground 0.00 m off the road at most 
 PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, 278 m of parked cars, ground 0.00 m off the road at most 
 PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, 279 m of parked cars, ground 0.00 m off the road at most 
 PASS  Arizona Ave: 0 blocked spots on the road, 0 on the sidewalks, 286 m of parked cars, ground 0.00 m off the road at most 
-PASS  Wilshire Blvd: 0 blocked spots on the road, 0 on the sidewalks, 1166 m of parked cars, ground 0.00 m off the road at most 
+PASS  Wilshire Blvd: 0 blocked spots on the road, 0 on the sidewalks, 1113 m of parked cars, ground 0.00 m off the road at most 
 PASS  California Ave: 0 blocked spots on the road, 0 on the sidewalks, 135 m of parked cars, ground 0.00 m off the road at most 
 PASS  Washington Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Idaho Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
-PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, 637 m of parked cars, ground 0.00 m off the road at most 
-PASS  Beverly Blvd: 0 blocked spots on the road, 0 on the sidewalks, 396 m of parked cars, ground 0.00 m off the road at most 
-PASS  Cesar E Chavez Ave: 0 blocked spots on the road, 0 on the sidewalks, 54 m of parked cars, ground 0.00 m off the road at most 
-PASS  Melrose Ave: 0 blocked spots on the road, 0 on the sidewalks, 360 m of parked cars, ground 0.00 m off the road at most 
-PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, 432 m of parked cars, ground 0.00 m off the road at most 
-PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 444 m of parked cars, ground 0.03 m off the road at most 
-PASS  Hollywood Blvd: 0 blocked spots on the road, 0 on the sidewalks, 248 m of parked cars, ground 0.00 m off the road at most 
-PASS  Franklin Ave: 0 blocked spots on the road, 0 on the sidewalks, 110 m of parked cars, ground 0.00 m off the road at most 
+PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, 536 m of parked cars, ground 0.00 m off the road at most 
+PASS  Beverly Blvd: 0 blocked spots on the road, 0 on the sidewalks, 326 m of parked cars, ground 0.00 m off the road at most 
+PASS  Cesar E Chavez Ave: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  Melrose Ave: 0 blocked spots on the road, 0 on the sidewalks, 321 m of parked cars, ground 0.00 m off the road at most 
+PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, 392 m of parked cars, ground 0.00 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 408 m of parked cars, ground 0.03 m off the road at most 
+PASS  Hollywood Blvd: 0 blocked spots on the road, 0 on the sidewalks, 213 m of parked cars, ground 0.00 m off the road at most 
+PASS  Franklin Ave: 0 blocked spots on the road, 0 on the sidewalks, 70 m of parked cars, ground 0.05 m off the road at most 
 PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
-PASS  Lincoln Blvd: 0 blocked spots on the road, 0 on the sidewalks, 152 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lincoln Blvd: 0 blocked spots on the road, 0 on the sidewalks, 183 m of parked cars, ground 0.00 m off the road at most 
 PASS  14th St: 0 blocked spots on the road, 0 on the sidewalks, 208 m of parked cars, ground 0.00 m off the road at most 
 PASS  20th St: 0 blocked spots on the road, 0 on the sidewalks, 186 m of parked cars, ground 0.00 m off the road at most 
 PASS  Bundy Dr: 0 blocked spots on the road, 0 on the sidewalks, 171 m of parked cars, ground 0.00 m off the road at most 
 PASS  Sepulveda Blvd: 0 blocked spots on the road, 0 on the sidewalks, 73 m of parked cars, ground 0.00 m off the road at most 
 PASS  Westwood Blvd: 0 blocked spots on the road, 0 on the sidewalks, 95 m of parked cars, ground 0.00 m off the road at most 
 PASS  Beverly Glen Blvd: 0 blocked spots on the road, 0 on the sidewalks, 194 m of parked cars, ground 0.00 m off the road at most 
-PASS  Avenue of the Stars: 0 blocked spots on the road, 0 on the sidewalks, 236 m of parked cars, ground 0.00 m off the road at most 
-PASS  Rodeo Dr: 0 blocked spots on the road, 0 on the sidewalks, 262 m of parked cars, ground 0.00 m off the road at most 
+PASS  Avenue of the Stars: 0 blocked spots on the road, 0 on the sidewalks, 196 m of parked cars, ground 0.00 m off the road at most 
+PASS  Rodeo Dr: 0 blocked spots on the road, 0 on the sidewalks, 231 m of parked cars, ground 0.00 m off the road at most 
 PASS  Beverly Dr: 0 blocked spots on the road, 0 on the sidewalks, 253 m of parked cars, ground 0.00 m off the road at most 
-PASS  Robertson Blvd: 0 blocked spots on the road, 0 on the sidewalks, 338 m of parked cars, ground 0.00 m off the road at most 
-PASS  La Cienega Blvd: 0 blocked spots on the road, 0 on the sidewalks, 387 m of parked cars, ground 0.00 m off the road at most 
+PASS  Robertson Blvd: 0 blocked spots on the road, 0 on the sidewalks, 325 m of parked cars, ground 0.00 m off the road at most 
+PASS  La Cienega Blvd: 0 blocked spots on the road, 0 on the sidewalks, 379 m of parked cars, ground 0.00 m off the road at most 
 PASS  Fairfax Ave: 0 blocked spots on the road, 0 on the sidewalks, 371 m of parked cars, ground 0.00 m off the road at most 
-PASS  La Brea Ave: 0 blocked spots on the road, 0 on the sidewalks, 335 m of parked cars, ground 0.00 m off the road at most 
-PASS  Highland Ave: 0 blocked spots on the road, 0 on the sidewalks, 284 m of parked cars, ground 0.00 m off the road at most 
-PASS  Vine St: 0 blocked spots on the road, 0 on the sidewalks, 366 m of parked cars, ground 0.00 m off the road at most 
+PASS  La Brea Ave: 0 blocked spots on the road, 0 on the sidewalks, 304 m of parked cars, ground 0.00 m off the road at most 
+PASS  Highland Ave: 0 blocked spots on the road, 0 on the sidewalks, 228 m of parked cars, ground 0.00 m off the road at most 
+PASS  Vine St: 0 blocked spots on the road, 0 on the sidewalks, 344 m of parked cars, ground 0.00 m off the road at most 
 PASS  Western Ave: 0 blocked spots on the road, 0 on the sidewalks, 349 m of parked cars, ground 0.00 m off the road at most 
-PASS  Normandie Ave: 0 blocked spots on the road, 0 on the sidewalks, 301 m of parked cars, ground 0.00 m off the road at most 
-PASS  Vermont Ave: 0 blocked spots on the road, 0 on the sidewalks, 275 m of parked cars, ground 0.00 m off the road at most 
-PASS  Alvarado St: 0 blocked spots on the road, 0 on the sidewalks, 95 m of parked cars, ground 0.00 m off the road at most 
+PASS  Normandie Ave: 0 blocked spots on the road, 0 on the sidewalks, 261 m of parked cars, ground 0.00 m off the road at most 
+PASS  Vermont Ave: 0 blocked spots on the road, 0 on the sidewalks, 213 m of parked cars, ground 0.00 m off the road at most 
+PASS  Alvarado St: 0 blocked spots on the road, 0 on the sidewalks, 65 m of parked cars, ground 0.00 m off the road at most 
 PASS  Figueroa St: 0 blocked spots on the road, 0 on the sidewalks, 149 m of parked cars, ground 0.00 m off the road at most 
 PASS  Grand Ave: 0 blocked spots on the road, 0 on the sidewalks, 271 m of parked cars, ground 0.00 m off the road at most 
-PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, 196 m of parked cars, ground 0.00 m off the road at most 
-PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, 296 m of parked cars, ground 0.00 m off the road at most 
-PASS  Alameda St: 0 blocked spots on the road, 0 on the sidewalks, 329 m of parked cars, ground 0.00 m off the road at most 
-PASS  Santa Fe Ave: 0 blocked spots on the road, 0 on the sidewalks, 115 m of parked cars, ground 0.00 m off the road at most 
+PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, 188 m of parked cars, ground 0.00 m off the road at most 
+PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, 248 m of parked cars, ground 0.00 m off the road at most 
+PASS  Alameda St: 0 blocked spots on the road, 0 on the sidewalks, 281 m of parked cars, ground 0.00 m off the road at most 
+PASS  Santa Fe Ave: 0 blocked spots on the road, 0 on the sidewalks, 102 m of parked cars, ground 0.00 m off the road at most 
 PASS  I-10: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  I-10: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
 PASS  I-405: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
@@ -87,14 +132,154 @@ PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars,
 PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
-PASS  the mile is closed all round: 3.13 sq km to walk on, 0 ways out
-PASS  drive Sunset Blvd: 481 m in 41 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Sunset Blvd back: 488 m in 42 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
-PASS  drive Santa Monica Blvd: 1035 m in 85 s, stuck 0, bumps 0, 10 m short of the end
-PASS  drive Santa Monica Blvd back: 1031 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  San Diego Fwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
+PASS  Ventura Blvd: 0 blocked spots on the road, 0 on the sidewalks, 206 m of parked cars, ground 0.09 m off the road at most 
+PASS  Burbank Blvd: 0 blocked spots on the road, 0 on the sidewalks, 217 m of parked cars, ground 0.00 m off the road at most 
+PASS  Riverside Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Victory Blvd: 0 blocked spots on the road, 0 on the sidewalks, 132 m of parked cars, ground 0.00 m off the road at most 
+PASS  Alameda Ave: 0 blocked spots on the road, 0 on the sidewalks, 93 m of parked cars, ground 0.00 m off the road at most 
+PASS  Colorado St: 0 blocked spots on the road, 0 on the sidewalks, 69 m of parked cars, ground 0.00 m off the road at most 
+PASS  Sherman Way: 0 blocked spots on the road, 0 on the sidewalks, 277 m of parked cars, ground 0.00 m off the road at most 
+PASS  Magnolia Blvd: 0 blocked spots on the road, 0 on the sidewalks, 160 m of parked cars, ground 0.00 m off the road at most 
+PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, 167 m of parked cars, ground 0.00 m off the road at most 
+PASS  Roscoe Blvd: 0 blocked spots on the road, 0 on the sidewalks, 170 m of parked cars, ground 0.04 m off the road at most 
+PASS  Glenoaks Blvd: 0 blocked spots on the road, 0 on the sidewalks, 165 m of parked cars, ground 0.04 m off the road at most 
+PASS  Fenwick St: 0 blocked spots on the road, 0 on the sidewalks, 136 m of parked cars, ground 0.03 m off the road at most 
+PASS  Honolulu Ave: 0 blocked spots on the road, 0 on the sidewalks, 96 m of parked cars, ground 0.03 m off the road at most 
+PASS  Foothill Blvd: 0 blocked spots on the road, 0 on the sidewalks, 226 m of parked cars, ground 0.00 m off the road at most 
+PASS  Balboa Blvd: 0 blocked spots on the road, 0 on the sidewalks, 36 m of parked cars, ground 0.00 m off the road at most 
+PASS  Woodley Ave: 0 blocked spots on the road, 0 on the sidewalks, 80 m of parked cars, ground 0.00 m off the road at most 
+PASS  Haskell Ave: 0 blocked spots on the road, 0 on the sidewalks, 107 m of parked cars, ground 0.00 m off the road at most 
+PASS  Orion Ave: 0 blocked spots on the road, 0 on the sidewalks, 63 m of parked cars, ground 0.00 m off the road at most 
+PASS  Sepulveda Blvd: 0 blocked spots on the road, 0 on the sidewalks, 19 m of parked cars, ground 0.00 m off the road at most 
+PASS  Kester Ave: 0 blocked spots on the road, 0 on the sidewalks, 30 m of parked cars, ground 0.00 m off the road at most 
+PASS  Van Nuys Blvd: 0 blocked spots on the road, 0 on the sidewalks, 23 m of parked cars, ground 0.00 m off the road at most 
+PASS  Woodman Ave: 0 blocked spots on the road, 0 on the sidewalks, 40 m of parked cars, ground 0.00 m off the road at most 
+PASS  Coldwater Canyon Ave: 0 blocked spots on the road, 0 on the sidewalks, 75 m of parked cars, ground 0.00 m off the road at most 
+PASS  Laurel Canyon Blvd: 0 blocked spots on the road, 0 on the sidewalks, 66 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lankershim Blvd: 0 blocked spots on the road, 0 on the sidewalks, 22 m of parked cars, ground 0.00 m off the road at most 
+PASS  Cahuenga Blvd: 0 blocked spots on the road, 0 on the sidewalks, 5 m of parked cars, ground 0.00 m off the road at most 
+PASS  Hollywood Way: 0 blocked spots on the road, 0 on the sidewalks, 5 m of parked cars, ground 0.00 m off the road at most 
+PASS  Buena Vista St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Buena Vista St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Olive Ave: 0 blocked spots on the road, 0 on the sidewalks, 9 m of parked cars, ground 0.00 m off the road at most 
+PASS  San Fernando Blvd: 0 blocked spots on the road, 0 on the sidewalks, 5 m of parked cars, ground 0.00 m off the road at most 
+PASS  1st St: 0 blocked spots on the road, 0 on the sidewalks, 22 m of parked cars, ground 0.00 m off the road at most 
+PASS  Western Ave: 0 blocked spots on the road, 0 on the sidewalks, 54 m of parked cars, ground 0.00 m off the road at most 
+PASS  Central Ave: 0 blocked spots on the road, 0 on the sidewalks, 53 m of parked cars, ground 0.00 m off the road at most 
+PASS  Brand Blvd: 0 blocked spots on the road, 0 on the sidewalks, 31 m of parked cars, ground 0.00 m off the road at most 
+PASS  Glendale Ave: 0 blocked spots on the road, 0 on the sidewalks, 31 m of parked cars, ground 0.00 m off the road at most 
+PASS  Verdugo Rd: 0 blocked spots on the road, 0 on the sidewalks, 26 m of parked cars, ground 0.00 m off the road at most 
+PASS  Chevy Chase Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Maclay Ave: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  Osborne St: 0 blocked spots on the road, 0 on the sidewalks, 53 m of parked cars, ground 0.00 m off the road at most 
+PASS  Sunland Blvd: 0 blocked spots on the road, 0 on the sidewalks, 56 m of parked cars, ground 0.00 m off the road at most 
+PASS  Mt Gleason Ave: 0 blocked spots on the road, 0 on the sidewalks, 30 m of parked cars, ground 0.00 m off the road at most 
+PASS  Oro Vista Ave: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  Commerce Ave: 0 blocked spots on the road, 0 on the sidewalks, 31 m of parked cars, ground 0.00 m off the road at most 
+PASS  Tujunga Canyon Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lowell Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Pennsylvania Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  La Crescenta Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ramsdell Ave: 0 blocked spots on the road, 0 on the sidewalks, 31 m of parked cars, ground 0.00 m off the road at most 
+PASS  Briggs Ave: 0 blocked spots on the road, 0 on the sidewalks, 58 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ocean View Blvd: 0 blocked spots on the road, 0 on the sidewalks, 57 m of parked cars, ground 0.00 m off the road at most 
+PASS  Verdugo Blvd: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  Cahuenga Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.05 m off the road at most 
+PASS  Sunland Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Verdugo Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
+PASS  Ventura Fwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ventura Fwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  San Diego Fwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  San Diego Fwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Mulholland Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.27 m off the road at most at -1448,1189
+PASS  Laurel Canyon Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.26 m off the road at most at -1497,1789
+PASS  Coldwater Canyon Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.19 m off the road at most at -1519,1616
+PASS  Beverly Glen Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.14 m off the road at most at -1499,1314
+PASS  Entrada Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Topanga Canyon Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.18 m off the road at most at -2416,211
+PASS  Pico Blvd: 0 blocked spots on the road, 0 on the sidewalks, 57 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ocean Park Blvd: 0 blocked spots on the road, 0 on the sidewalks, 31 m of parked cars, ground 0.02 m off the road at most 
+PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  5th St: 0 blocked spots on the road, 0 on the sidewalks, 36 m of parked cars, ground 0.00 m off the road at most 
+PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
+PASS  4th St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  4th Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lincoln Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lincoln Blvd: 0 blocked spots on the road, 0 on the sidewalks, 106 m of parked cars, ground 0.00 m off the road at most 
+PASS  Marine St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Rose Ave: 0 blocked spots on the road, 0 on the sidewalks, 22 m of parked cars, ground 0.00 m off the road at most 
+PASS  Brooks Ave: 0 blocked spots on the road, 0 on the sidewalks, 37 m of parked cars, ground 0.00 m off the road at most 
+PASS  Westminster Ave: 0 blocked spots on the road, 0 on the sidewalks, 39 m of parked cars, ground 0.00 m off the road at most 
+PASS  Windward Ave: 0 blocked spots on the road, 0 on the sidewalks, 42 m of parked cars, ground 0.00 m off the road at most 
+PASS  Venice Blvd: 0 blocked spots on the road, 0 on the sidewalks, 38 m of parked cars, ground 0.00 m off the road at most 
+PASS  6th Ave: 0 blocked spots on the road, 0 on the sidewalks, 54 m of parked cars, ground 0.00 m off the road at most 
+PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, 44 m of parked cars, ground 0.00 m off the road at most 
+PASS  Admiralty Way: 0 blocked spots on the road, 0 on the sidewalks, 26 m of parked cars, ground 0.00 m off the road at most 
+PASS  Via Marina: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Mindanao Way: 0 blocked spots on the road, 0 on the sidewalks, 18 m of parked cars, ground 0.00 m off the road at most 
+PASS  Getty Center Dr: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Vermont Canyon Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.12 m off the road at most at -1517,2694
+PASS  Sepulveda Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Airport Blvd: 0 blocked spots on the road, 0 on the sidewalks, 97 m of parked cars, ground 0.00 m off the road at most 
+PASS  Aviation Blvd: 0 blocked spots on the road, 0 on the sidewalks, 241 m of parked cars, ground 0.00 m off the road at most 
+PASS  Hindry Ave: 0 blocked spots on the road, 0 on the sidewalks, 244 m of parked cars, ground 0.00 m off the road at most 
+PASS  Inglewood Ave: 0 blocked spots on the road, 0 on the sidewalks, 199 m of parked cars, ground 0.00 m off the road at most 
+PASS  Eucalyptus Ave: 0 blocked spots on the road, 0 on the sidewalks, 144 m of parked cars, ground 0.00 m off the road at most 
+PASS  Fir Ave: 0 blocked spots on the road, 0 on the sidewalks, 177 m of parked cars, ground 0.00 m off the road at most 
+PASS  La Cienega Blvd: 0 blocked spots on the road, 0 on the sidewalks, 234 m of parked cars, ground 0.00 m off the road at most 
+PASS  Market St: 0 blocked spots on the road, 0 on the sidewalks, 163 m of parked cars, ground 0.00 m off the road at most 
+PASS  La Brea Ave: 0 blocked spots on the road, 0 on the sidewalks, 89 m of parked cars, ground 0.00 m off the road at most 
+PASS  Prairie Ave: 0 blocked spots on the road, 0 on the sidewalks, 44 m of parked cars, ground 0.00 m off the road at most 
+PASS  Crenshaw Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Slauson Ave: 0 blocked spots on the road, 0 on the sidewalks, 243 m of parked cars, ground 0.00 m off the road at most 
+PASS  Florence Ave: 0 blocked spots on the road, 0 on the sidewalks, 346 m of parked cars, ground 0.00 m off the road at most 
+PASS  Manchester Blvd: 0 blocked spots on the road, 0 on the sidewalks, 486 m of parked cars, ground 0.00 m off the road at most 
+PASS  Arbor Vitae St: 0 blocked spots on the road, 0 on the sidewalks, 432 m of parked cars, ground 0.00 m off the road at most 
+PASS  Century Blvd: 0 blocked spots on the road, 0 on the sidewalks, 304 m of parked cars, ground 0.00 m off the road at most 
+PASS  Imperial Hwy: 0 blocked spots on the road, 0 on the sidewalks, 133 m of parked cars, ground 0.00 m off the road at most 
+PASS  Jefferson Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.04 m off the road at most 
+PASS  World Way: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  I-405: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  I-405: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+FAIL  the mile is closed all round: 3.30 sq km to walk on, 486 ways out -1347.0,2340.0 -1345.5,2340.0 -1345.5,2341.5 -1345.5,2343.0 -1342.5,2344.5 -1342.5,2326.5 -1342.5,2308.5 -1342.5,2290.5 -1342.5,2272.5 -1342.5,2254.5 -1342.5,2236.5 -1342.5,2218.5 -1342.5,2200.5 -1342.5,2182.5 -1332.0,2175.0 -1314.0,2175.0 -1296.0,2175.0 -1278.0,2175.0 -1260.0,2175.0 -1242.0,2175.0 -1224.0,2175.0 -1206.0,2175.0 -1192.5,2170.5 -1192.5,2152.5 -1177.5,2149.5 | -1107.0,1980.0 -1105.5,1980.0 -1105.5,1981.5 -1105.5,1983.0 -1105.5,1996.5 -1105.5,2014.5 -1105.5,2032.5 -1105.5,2050.5 -1108.5,2065.5 -1126.5,2065.5 -1144.5,2065.5 -1162.5,2065.5 -1180.5,2065.5 -1198.5,2065.5 -1216.5,2065.5 -1234.5,2065.5 -1252.5,2065.5 -1270.5,2065.5 -1288.5,2065.5 -1306.5,2065.5 -1324.5,2065.5 -1342.5,2065.5 -1345.5,2080.5 -1345.5,2098.5 -1345.5,2116.5 -1345.5,2134.5 -1345.5,2152.5 -1345.5,2170.5 -1345.5,2188.5 -1345.5,2206.5 -1345.5,2224.5 -1345.5,2242.5 -1345.5,2260.5 -1345.5,2278.5 -1345.5,2296.5 -1345.5,2314.5 -1345.5,2332.5 -1344.0,2349.0 -1342.5,2332.5 -1342.5,2314.5 -1342.5,2296.5 -1342.5,2278.5 -1342.5,2260.5 -1342.5,2242.5 -1342.5,2224.5 -1342.5,2206.5 -1342.5,2188.5 -1338.0,2175.0 -1320.0,2175.0 -1302.0,2175.0 -1284.0,2175.0 -1266.0,2175.0 -1248.0,2175.0 -1230.0,2175.0 -1212.0,2175.0 -1194.0,2175.0 -1192.5,2158.5 -1183.5,2149.5
+PASS  drive Sunset Blvd: 482 m in 41 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sunset Blvd back: 488 m in 43 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Santa Monica Blvd: 1034 m in 85 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Santa Monica Blvd back: 1032 m in 84 s, stuck 0, bumps 0, 10 m short of the end
 PASS  drive Lincoln Blvd: 965 m in 79 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Lincoln Blvd back: 965 m in 81 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Blvd back: 965 m in 80 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Figueroa St: 1065 m in 87 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Figueroa St back: 1065 m in 87 s, stuck 0, bumps 0, 11 m short of the end
-PASS  0 of 8936 shapes missing 
+PASS  drive Lincoln Blvd: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Blvd back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Blvd: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
+  stuck at shore 610,486 height 0.0: moved on; in front:  bl-sprint -0.7 to the side, 4 m on, 0.0 m/s (shoved);  (in the world at 6986.2,-15210.1, 0.0 m/s, gas 0, brake False, turning 0.20, step 32 of 200, 7.9 m to go, nothing solid round it)
+FAIL  drive Lincoln Blvd back: 761 m in 84 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  0 of 10132 shapes missing 
 no errors
