@@ -1,0 +1,18 @@
+ok    the cruiser: It's yours
+ok    the last yacht is in the slip
+ok    all three are in My Places
+ok    Coastline 42 Cruiser has a card
+ok    Aurora 65 Motor Yacht has a card
+ok    Reel Deal 38 Sportfisher has a card
+ok    press "Coastline 42 Cruiser"
+ok    its own page
+ok    press "Take me there"
+ok    the page closes and the way is on
+ok    she's in the slip before you get there
+ok    one pin for the slip, one for the sportfisher
+ok    the trip is over at the dock
+ok    Take her out
+ok    at the wheel
+ok    no swap while you're out on her
+ok    back at the dock: now the other one comes
+done
