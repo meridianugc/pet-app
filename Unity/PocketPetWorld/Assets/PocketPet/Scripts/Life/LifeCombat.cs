@@ -508,6 +508,7 @@ namespace PocketPet
                 }
 
                 if (f.Held_) continue;
+                if (f.Manned && ManTick(f, dt)) { if (dying) return; continue; }
                 if (f.Calm) { CalmTick(f, dt); continue; }
                 if (ImpactTick(f, me, d, !hidden && Clear(p, me), dt)) { if (dying) return; continue; }
                 if (f.Team == 0 && ally == null && !hidden && KnifeFoe(f, me, d, dt)) { if (dying) return; continue; }
@@ -546,7 +547,7 @@ namespace PocketPet
                     if (job && !hidden && lost > 14f) Flank(f, me);
                 }
                 Believes(f, sees, ally != null || hidden || arresting, ref me, ref to, ref d);
-                float lo = arresting ? 0 : 5, hi = arresting ? 1.2f : gun.Range * 0.75f;
+                float lo = arresting ? 0 : muleOn ? 8 : 5, hi = arresting ? 1.2f : gun.Range * 0.75f;
                 Vector3 move = Vector3.zero, face = to; float speed = 0; bool mayFire = true;
                 bool stacked = shooter && !hidden && Stack(f, me, d, sees, ref move, ref speed, ref face, ref mayFire);
                 bool covering = stacked || shooter && !arresting && !hidden && FoeCover(f, me, d, gun, dt, sees, out move, out speed, out face, out mayFire);

@@ -323,6 +323,14 @@ namespace PocketPet
             }
         }
 
+        static readonly Dictionary<Transform, Sheet> worn = new Dictionary<Transform, Sheet>();
+        /// A mark on something that moves, given in the space of turn: it hangs under on, and goes when that goes.
+        public static void MarkOn(Transform on, Transform turn, Vector3 at, Vector3 n, float size)
+        {
+            var b = I; if (!worn.TryGetValue(on, out var s) || s.Go == null) { foreach (var k in new List<Transform>(worn.Keys)) if (k == null) worn.Remove(k); s = worn[on] = new Sheet(on, b.shade, 14, "Dents"); s.Go.transform.SetPositionAndRotation(turn.position, turn.rotation); var big = on.lossyScale; s.Go.transform.localScale = new Vector3(1 / big.x, 1 / big.y, 1 / big.z); }
+            s.Add(at + n * 0.002f, n, Vector3.up, size, Tile(Random.Range(0, 4), 1), Random.value < 0.5f, new Color32(255, 255, 255, 255));
+        }
+
         /// Leaves the mark: on a wall or the ground, or stuck to a car so it drives off with it.
         public static void Mark(Vector3 at, Vector3 n, Kind kind, float power, Car car = null)
         {
