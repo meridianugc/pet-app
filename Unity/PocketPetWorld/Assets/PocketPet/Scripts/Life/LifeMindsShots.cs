@@ -157,11 +157,14 @@ namespace PocketPet
                 // Blotchy clothes up close in some pictures: three people, each with and without the corner shading. Seen from where you
                 // stand, which is open ground (from their own front the camera once stood in a wall).
                 var near = passers.FindAll(p => p.Look != null && p.Look.isActiveAndEnabled && !p.Look.Limp && (p.Look.transform.position - YouAt).magnitude > 3.2f); near.Sort((a, b) => (a.Look.transform.position - YouAt).sqrMagnitude.CompareTo((b.Look.transform.position - YouAt).sqrMagnitude));
+                Note("INFO  people hung on: " + Avatar.HungOn);
                 Time.timeScale = 0; var m0 = Rig.Mode; Rig.Mode = CameraRig.View.Scope;
                 for (int n = 0; n < Mathf.Min(3, near.Count); n++)
                 {
                     var a = near[n].Look; var group = a.GetComponentInChildren<LODGroup>(); var to = YouAt - a.transform.position; to.y = 0;
                     Rig.Cam.transform.position = a.transform.position + to.normalized * 2.4f + Vector3.up * 1.4f; Rig.Cam.transform.LookAt(a.transform.position + Vector3.up * 1.05f); Rig.Cam.fieldOfView = 50; if (group != null) group.ForceLOD(0);
+                    var legs = new List<Material>(); foreach (var q in a.GetComponentsInChildren<SkinnedMeshRenderer>()) foreach (var m in q.sharedMaterials) if (m != null && m.HasProperty("_Behind") && m.GetFloat("_Behind") > 0 && !legs.Contains(m)) legs.Add(m);
+                    OnePass.Corners = false; foreach (var m in legs) m.SetFloat("_Behind", 0); for (int w = 0; w < 4; w++) yield return null; yield return snap((3430 + n) + "-person-" + (n + 1) + "-trousers-as-before", 0); foreach (var m in legs) m.SetFloat("_Behind", 0.04f);
                     foreach (bool on in new[] { true, false }) { OnePass.Corners = on; for (int w = 0; w < 4; w++) yield return null; yield return snap((3420 + n * 2 + (on ? 0 : 1)) + "-person-" + (n + 1) + (on ? "-with" : "-without") + "-corner-shading", 0); }
                     OnePass.Corners = true; if (group != null) group.ForceLOD(-1);
                 }
