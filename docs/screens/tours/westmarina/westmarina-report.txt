@@ -1,58 +1,64 @@
-land and horizon: 19.1 s, 2246 MB held
-3800-2nd-into-main: draws 2320, triangles 1445560, 2557 MB held, 496 pieces up (11.5 s)
-3801-main-shops: draws 1994, triangles 1352937, 2424 MB held, 529 pieces up (0.8 s)
-3802-main-down-the-hill: draws 1811, triangles 1030864, 2372 MB held, 535 pieces up (0.8 s)
-3803-main-back-up: draws 2669, triangles 1560692, 2419 MB held, 506 pieces up (1.7 s)
-3804-main-to-abbot-kinney: draws 3440, triangles 1698176, 2465 MB held, 506 pieces up (0.0 s)
-3805-ocean-view-park: draws 2582, triangles 1413872, 2502 MB held, 509 pieces up (0.0 s)
-3806-ocean-park-homes: draws 2308, triangles 1634808, 2470 MB held, 527 pieces up (0.7 s)
-3807-marine-street: draws 2298, triangles 1561797, 2429 MB held, 528 pieces up (0.0 s)
-3808-pico: draws 2425, triangles 1394691, 2525 MB held, 567 pieces up (3.4 s)
-3809-4th-down-the-hill: draws 1752, triangles 984018, 2493 MB held, 568 pieces up (0.4 s)
-3810-lincoln-down-the-hill: draws 1726, triangles 1099549, 2470 MB held, 577 pieces up (1.2 s)
-3811-rose-from-abbot: draws 3338, triangles 2325430, 2480 MB held, 516 pieces up (2.8 s)
-3812-4th-avenue-venice: draws 2760, triangles 1707200, 2535 MB held, 523 pieces up (1.5 s)
-3813-6th-avenue: draws 3135, triangles 2381503, 2504 MB held, 469 pieces up (1.1 s)
-3814-lincoln-venice: draws 2338, triangles 1891356, 2537 MB held, 422 pieces up (0.6 s)
-3815-venice-blvd: draws 3491, triangles 2598783, 2562 MB held, 373 pieces up (2.2 s)
-3816-dell-to-4th: draws 3063, triangles 2289942, 2676 MB held, 355 pieces up (0.9 s)
-3817-washington-from-the-beach: draws 4303, triangles 2829110, 2645 MB held, 287 pieces up (1.3 s)
-     over four pictures: 4053 draws, 2638k triangles; the heaviest 4238 and 2748k
-      / The West's land: 95 shapes, 847 draws, 500k triangles
-         biggest:  Coast 700 12k at 750,1775  Coast 3475 11k at 3838,1775  Coast 2025 11k at 2388,1775  Coast 1300 11k at 1663,1775  Coast 2750 11k at 3113,1775  Coast 800 11k at 850,1775
-     cars: 101 shapes, 492 draws, 208k triangles
-         biggest:  Body 17k at 988,188  Body 15k at 902,303  Body 15k at 988,220  Body 14k at 970,294  Body 14k at 1292,280  Body 14k at 1167,108
-     City shops / Wall parts: 142 shapes, 101 draws, 145k triangles
+land and horizon: 14.4 s, 2256 MB held
+3800-2nd-into-main: draws 2618, triangles 1648766, 2588 MB held, 496 pieces up (11.4 s)
+3801-main-shops: draws 2017, triangles 1380765, 2443 MB held, 529 pieces up (0.8 s)
+3802-main-down-the-hill: draws 1818, triangles 1053376, 2407 MB held, 536 pieces up (0.8 s)
+3803-main-back-up: draws 2925, triangles 1738588, 2441 MB held, 507 pieces up (1.7 s)
+3804-main-to-abbot-kinney: draws 3531, triangles 1748459, 2517 MB held, 507 pieces up (0.0 s)
+3805-ocean-view-park: draws 2576, triangles 1460257, 2505 MB held, 510 pieces up (0.0 s)
+3806-ocean-park-homes: draws 2491, triangles 1714347, 2515 MB held, 528 pieces up (0.6 s)
+3807-marine-street: draws 2328, triangles 1576396, 2483 MB held, 529 pieces up (0.0 s)
+3808-pico: draws 2762, triangles 1579761, 2501 MB held, 567 pieces up (3.3 s)
+3809-4th-down-the-hill: draws 1692, triangles 969395, 2514 MB held, 568 pieces up (0.4 s)
+3810-lincoln-down-the-hill: draws 1721, triangles 1096031, 2482 MB held, 577 pieces up (1.0 s)
+3811-rose-from-abbot: draws 3552, triangles 2459276, 2515 MB held, 517 pieces up (2.8 s)
+3812-4th-avenue-venice: draws 2819, triangles 1723225, 2578 MB held, 524 pieces up (1.5 s)
+3813-6th-avenue: draws 2687, triangles 2107680, 2586 MB held, 470 pieces up (1.1 s)
+3814-lincoln-venice: draws 2396, triangles 1964009, 2538 MB held, 423 pieces up (0.8 s)
+3815-venice-blvd: draws 3274, triangles 2462873, 2656 MB held, 374 pieces up (2.2 s)
+3816-dell-to-4th: draws 3049, triangles 2230851, 2717 MB held, 356 pieces up (0.6 s)
+3817-washington-from-the-beach: draws 4280, triangles 2840052, 2613 MB held, 288 pieces up (1.3 s)
+     over four pictures: 3936 draws, 2579k triangles; the heaviest 3972 and 2635k
+      / The West's land: 95 shapes, 757 draws, 451k triangles
+         biggest:  Coast 2750 16k at 3113,1775  Coast 3475 16k at 3838,1775  Coast 1300 16k at 1663,1775  Coast 2025 15k at 2388,1775  Coast 700 12k at 750,1775  Coast 800 11k at 850,1775
+     cars: 85 shapes, 327 draws, 114k triangles
+         biggest:  Body 17k at 988,284  Body 15k at 988,193  Body 15k at 902,310  Body 14k at 988,105  Body 14k at 992,151  Body 14k at 1077,292
+     City shops / Wall parts: 142 shapes, 160 draws, 186k triangles
          biggest:  Chart 0.38 28k at 970,39  Chart 0.38 15k at 1026,94  Chart 0.38 14k at 988,40  Chart 0.38 10k at 989,77  Leaf#4C7D3A 8k at 984,163  Chart 0.38 7k at 989,82
-     LA far wide - / LA far: 89 shapes, 179 draws, 171k triangles
-         biggest:  Chart 0.15 28k at -425,2114  Chart 0.15 28k at -526,1251  Chart 0.15 19k at -445,2915  Chart 0.15 11k at -373,643  Chart 0.15 10k at -1060,2114  Chart 0.15 9k at -1975,2115
-     LA block / Wall parts: 72 shapes, 107 draws, 219k triangles
-     people: 36 shapes, 563 draws, 344k triangles
-     LA block / LA block: 203 shapes, 297 draws, 193k triangles
-      / Hills: 6 shapes, 96 draws, 189k triangles
-      / Yachts: 20 shapes, -27 draws, 61k triangles
-      / Near grass: 35 shapes, 125 draws, 161k triangles
-      / Parked cars: 22 shapes, 112 draws, 155k triangles
-     LA block / Room: 47 shapes, 137 draws, 146k triangles
-      / Venice block: 80 shapes, 174 draws, 139k triangles
-      / Canal homes: 281 shapes, 302 draws, 90k triangles
-     LA far wide / LA far: 44 shapes, 134 draws, 94k triangles
-      / Marina: 33 shapes, 57 draws, 52k triangles
-     all the shadows: 572 draws, 511k triangles
+     LA far wide - / LA far: 93 shapes, 105 draws, 127k triangles
+         biggest:  Chart 0.15 29k at -425,2114  Chart 0.15 28k at -526,1251  Chart 0.15 19k at -445,2915  Chart 0.15 11k at -373,643  Chart 0.15 10k at -1060,2114  Chart 0.15 9k at -1975,2115
+     LA block / Wall parts: 72 shapes, 97 draws, 216k triangles
+     LA block / LA block: 203 shapes, 149 draws, 98k triangles
+     people: 33 shapes, 470 draws, 302k triangles
+      / Hills: 6 shapes, 18 draws, 141k triangles
+      / Yachts: 20 shapes, -38 draws, 54k triangles
+      / Near grass: 35 shapes, -23 draws, 65k triangles
+      / Parked cars: 22 shapes, 34 draws, 106k triangles
+     LA block / Room: 47 shapes, 59 draws, 98k triangles
+      / Venice block: 80 shapes, 26 draws, 44k triangles
+      / Canal homes: 281 shapes, 222 draws, 39k triangles
+     LA far wide / LA far: 44 shapes, -14 draws, 0k triangles
+      / Marina: 33 shapes, 47 draws, 49k triangles
+     all the shadows: 467 draws, 462k triangles
      the trees without their shadows: 30 draws, 81k triangles
-     all the trees together: 120 draws, 162k triangles
+     all the trees together: -11 draws, 72k triangles
      trees: 54 x Near thin 6 204 ; 43 x Near thin 6 204 ; 54 x Near thin 6 144 ; 20 x Linden 1 2 340 ; 43 x Near thin 6 144 ; 29 x Near thin 6 204 ; 23 x Near thin 6 204 shadow only; 29 x Near thin 6 144 ; 12 x Linden 0 2 340 ; 3 x Near 1224 ; 9 x Near thin 3 408 ; 10 x Linden 2 2 340 
-     and whole again: 3963 draws, 2571k triangles
-3818-village: draws 2406, triangles 1870559, 2679 MB held, 287 pieces up (0.1 s)
-3819-promenade: draws 1179, triangles 944570, 2637 MB held, 287 pieces up (0.0 s)
-3820-lighthouse: draws 3531, triangles 2146856, 2701 MB held, 298 pieces up (0.2 s)
-3821-east-quay: draws 1029, triangles 948401, 2614 MB held, 285 pieces up (1.0 s)
-3822-marina-evening: draws 2556, triangles 1662470, 2603 MB held, 287 pieces up (0.1 s)
-3823-admiralty: draws 1565, triangles 1303402, 2593 MB held, 287 pieces up (0.0 s)
-3824-marina-from-above: draws 1622, triangles 1220374, 2663 MB held, 295 pieces up (2.8 s)
-3825-ocean-park-from-above: draws 2645, triangles 1256733, 2610 MB held, 466 pieces up (7.4 s)
-3826-venice-from-above: draws 1623, triangles 935070, 2585 MB held, 468 pieces up (2.8 s)
-3827-end-wall: draws 713, triangles 661379, 2553 MB held, 192 pieces up (1.8 s)
-3828-marina-night: draws 1142, triangles 944666, 2614 MB held, 251 pieces up (1.9 s)
-3829-boardwalk-end: draws 1155, triangles 875895, 2616 MB held, 234 pieces up (0.3 s)
+     and whole again: 3925 draws, 2560k triangles
+3818-village: draws 2436, triangles 1893671, 2655 MB held, 288 pieces up (0.1 s)
+3819-promenade: draws 1112, triangles 940966, 2632 MB held, 288 pieces up (0.0 s)
+3820-lighthouse: draws 3649, triangles 2180751, 2648 MB held, 299 pieces up (0.2 s)
+3821-east-quay: draws 1004, triangles 956788, 2596 MB held, 286 pieces up (0.9 s)
+3822-marina-evening: draws 2426, triangles 1674129, 2617 MB held, 288 pieces up (0.1 s)
+3823-admiralty: draws 1803, triangles 1430815, 2590 MB held, 288 pieces up (0.0 s)
+3824-marina-from-above: draws 1690, triangles 1243590, 2671 MB held, 296 pieces up (2.8 s)
+3825-ocean-park-from-above: draws 2661, triangles 1271752, 2592 MB held, 466 pieces up (7.3 s)
+3826-venice-from-above: draws 1764, triangles 1032482, 2597 MB held, 468 pieces up (2.7 s)
+3827-end-wall: draws 785, triangles 688750, 2541 MB held, 193 pieces up (1.8 s)
+3828-marina-night: draws 1029, triangles 803948, 2597 MB held, 252 pieces up (1.7 s)
+3829-boardwalk-end: draws 1114, triangles 885656, 2599 MB held, 235 pieces up (0.3 s)
+3830-fishing-pier-foot: draws 640, triangles 563222, 2640 MB held, 244 pieces up (1.1 s)
+3831-fishing-pier-deck: draws 630, triangles 499575, 2636 MB held, 241 pieces up (0.0 s)
+3832-fishing-pier-head: draws 395, triangles 353451, 2537 MB held, 195 pieces up (0.0 s)
+3833-fishing-pier-back: draws 2920, triangles 1510569, 2553 MB held, 188 pieces up (0.0 s)
+3834-fishing-pier-from-the-sand: draws 619, triangles 585156, 2575 MB held, 212 pieces up (0.7 s)
+3835-fishing-pier-from-above: draws 3013, triangles 1353688, 2530 MB held, 164 pieces up (0.0 s)
 no errors
