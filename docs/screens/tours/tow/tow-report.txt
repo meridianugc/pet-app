@@ -1,0 +1,45 @@
+ok    two trailers for sale
+ok    nobody walks through one
+ok    the ramp lets you on
+ok    bought the open one
+ranger 44 supra 17
+  ball (-371.20, 0.00, 85.11) coupler (-371.90, 0.00, 85.00) speed 0.00 says Drop it on the ball
+ok    backed up to the ball by the pedals
+ok    hitched
+ok    the truck is kept on the hitch
+ok    chains
+ok    ramp
+ok    ramp is down
+ok    the truck stayed hitched in the fleet
+  behind the ramp it says 
+  on the deck it says Park it here  ·  balanced, at (0.00, 0.24) height 0.55
+ok    drove on
+ok    the car is kept on the deck
+  you stand at (-376.0, 0.0, 86.7) walkable True
+ok    four straps
+  weight 5550 tongue 13.6 sways from 85 mph
+ok    trailer is in the save
+ok    all back after a restart
+ok    the truck is found
+ok    driving with it on
+ok    pulls out of the yard
+  truck (-300.0, 0.0, 88.3) trailer (-307.1, 0.0, 88.0) yaw 87
+  Ranger, Supra on the open trailer: 54 mph after 12.7 s, stops in 35 m, most sway 0.8
+  bump 2.3 truck (-308.9, 0.0, 776.5) trailer (-303.6, 0.0, 772.2) yaw -66
+  thumb right for 7 s: trailer turned -64, folded -30
+ok    the trailer swings the way you push, no jackknife
+  let go: folded -17
+FAIL  it straightens when you let go
+ok    a Maverick takes it too
+  Maverick, Supra on the open trailer: 0 mph after 40.2 s, stops in 0 m, most sway 0.0
+ok    bought the enclosed one
+  behind the box it says 
+FAIL  the winch is offered
+FAIL  winched on and parked
+  Supra at (0.00, -9.98) height 0.00
+  nothing to do at strapR
+  nothing to do at strapF
+FAIL  four straps in the box
+FAIL  driving the F-250
+  F-250, Supra in the enclosed trailer: 61 mph after 5.2 s, stops in 28 m, most sway 0.0
+5 FAILED
