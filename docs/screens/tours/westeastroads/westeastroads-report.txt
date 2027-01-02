@@ -1,0 +1,46 @@
+PASS  Cesar E Chavez Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  1st St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  7th St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Whittier Blvd: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  4th St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  8th St: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  Olympic Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Mission Rd: 0 blocked spots on the road, 0 on the sidewalks, 35 m of parked cars, ground 0.00 m off the road at most 
+PASS  Boyle Ave: 0 blocked spots on the road, 0 on the sidewalks, 34 m of parked cars, ground 0.00 m off the road at most 
+PASS  Soto St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Mission Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Boyle Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Soto St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  drive through the river: 1460 m in 135 s, stuck 0, bumps 0, 7 m short of the end, 0.0 m off its height
+PASS  drive through the river back: 1459 m in 135 s, stuck 0, bumps 0, 7 m short of the end, 0.0 m off its height
+PASS  drive Cesar E Chavez Ave: 329 m in 29 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Cesar E Chavez Ave back: 329 m in 29 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 1st St: 330 m in 32 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 1st St back: 329 m in 28 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 7th St: 105 m in 11 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 7th St back: 105 m in 11 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Whittier Blvd: 197 m in 18 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Whittier Blvd back: 197 m in 18 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Washington Blvd: 329 m in 29 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Washington Blvd back: 329 m in 28 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 4th St: 197 m in 19 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 4th St back: 197 m in 18 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 8th St: 197 m in 18 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 8th St back: 197 m in 18 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Olympic Blvd: 197 m in 18 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Olympic Blvd back: 197 m in 18 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mission Rd: 497 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mission Rd back: 497 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Boyle Ave: 497 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Boyle Ave back: 497 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Soto St: 497 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Soto St back: 497 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mission Rd: 125 m in 13 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Mission Rd back: 125 m in 12 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Boyle Ave: 125 m in 12 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Boyle Ave back: 125 m in 12 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Soto St: 125 m in 13 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Soto St back: 125 m in 12 s, stuck 0, bumps 0, 11 m short of the end
+PASS  0 of 9745 shapes missing 
+no errors
