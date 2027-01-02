@@ -221,9 +221,26 @@ namespace PocketPet
         /// A lumpy rock: a ball pushed in and out, flat shaded, sunk a little into the ground.
         static void Boulder(Kit k, Vector3 at, float r, float h, int seed, string hex, float longer = 1)
         {
-            const int S = 9, T = 5; var m = CragMat(hex.Substring(1)); var turn = Quaternion.Euler(0, seed * 47 % 360, 0); float N(int a, int b) { float v = Mathf.Sin((a % S) * 12.99f + b * 78.2f + seed * 3.7f) * 43758.5f; return v - Mathf.Floor(v); }
-            Vector3 P(int i, int j) { float a = i * Mathf.PI * 2 / S, b = (j / (float)T) * Mathf.PI * 0.58f; float q = j == 0 ? 0.92f : 0.78f + N(i, j) * 0.38f; return at + turn * V(Mathf.Sin(b) * Mathf.Cos(a) * r * q * longer, Mathf.Cos(b) * h * q - h * 0.05f, Mathf.Sin(b) * Mathf.Sin(a) * r * q); }
+            const int S = 9, T = 5; var m = CragMat(hex.Substring(1)); Vector3 P(int i, int j) => BoulderAt(at, r, h, seed, longer, i, j);
             for (int j = 0; j < T; j++) for (int i = 0; i < S; i++) { Vector3 a = P(i, j + 1), b = P(i, j), c = P(i + 1, j), d = P(i + 1, j + 1); Vector2 U(Vector3 v) => new Vector2(v.x + v.z, v.y) / CragUv; if (j > 0) k.Tri(m, a, b, c, U(a), U(b), U(c)); k.Tri(m, a, c, d, U(a), U(c), U(d)); }
+        }
+
+        static Vector3 BoulderAt(Vector3 at, float r, float h, int seed, float longer, int i, int j)
+        {
+            const int S = 9, T = 5; var turn = Quaternion.Euler(0, seed * 47 % 360, 0); float v = Mathf.Sin((i % S) * 12.99f + j * 78.2f + seed * 3.7f) * 43758.5f; v -= Mathf.Floor(v); float a = i * Mathf.PI * 2 / S, b = (j / (float)T) * Mathf.PI * 0.58f, q = j == 0 ? 0.92f : 0.78f + v * 0.38f;
+            return at + turn * V(Mathf.Sin(b) * Mathf.Cos(a) * r * q * longer, Mathf.Cos(b) * h * q - h * 0.05f, Mathf.Sin(b) * Mathf.Sin(a) * r * q);
+        }
+
+        /// What a big boulder stops you with: its own outline at knee height, in strips.
+        void SolidBoulder(Vector3 at, float r, float h, int seed, float longer = 1)
+        {
+            var o = new Vector2[9]; for (int i = 0; i < 9; i++) for (int j = 4; j >= 0; j--) { Vector3 a = BoulderAt(at, r, h, seed, longer, i, j + 1), b = BoulderAt(at, r, h, seed, longer, i, j); if (b.y < 0.6f) continue; var p = Vector3.Lerp(a, b, Mathf.Clamp01((0.6f - a.y) / Mathf.Max(b.y - a.y, 0.01f))); o[i] = new Vector2(p.x, p.z); break; }
+            float z0 = 1e9f, z1 = -1e9f; foreach (var p in o) { z0 = Mathf.Min(z0, p.y); z1 = Mathf.Max(z1, p.y); } int n = Mathf.Max(3, Mathf.CeilToInt((z1 - z0) / 0.8f)); float d = (z1 - z0) / n;
+            for (int i = 0; i < n; i++)
+            {
+                float z = z0 + d * (i + 0.5f), x0 = 1e9f, x1 = -1e9f; for (int j = 0; j < 9; j++) { var a = o[j]; var b = o[(j + 1) % 9]; if ((z - a.y) * (z - b.y) > 0 || a.y == b.y) continue; float x = Mathf.Lerp(a.x, b.x, (z - a.y) / (b.y - a.y)); x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); }
+                if (x1 > x0) Solids.Add(Rect.MinMaxRect(x0, z - d / 2, x1, z + d / 2));
+            }
         }
 
         /// Smooth noise from 0 to 1, the same every time.

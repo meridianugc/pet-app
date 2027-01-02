@@ -38,6 +38,7 @@ sky.sun_elevation = math.radians(25); sky.sun_rotation = math.radians(60)
 nt.links.new(sky.outputs[0], bg.inputs["Color"])
 bg.inputs["Strength"].default_value = 0.035
 
+if os.environ.get("DAY"): bg.inputs["Strength"].default_value = .16; b.inputs["Base Color"].default_value = (.5, .5, .52, 1); b.inputs["Roughness"].default_value = .6
 def area(name, loc, size, energy, color=(1, 1, 1)):
     ld = bpy.data.lights.new(name, 'AREA'); ld.size = size; ld.energy = energy; ld.color = color
     o = bpy.data.objects.new(name, ld); sc.collection.objects.link(o); o.location = loc
@@ -87,6 +88,8 @@ SHOTS = {
     "nose": ((4.6, 1.5, 1.0), (1.6, 0, .55), 60),
     "tail": ((-4.9, 1.5, 1.2), (-1.6, 0, .62), 60),
     "cabin": ((.6, 3.2, 1.75), (-.2, 0, .85), 60),
+    "game": ((5.6, 2.9, .75), (.6, 0, .72), 50),      # as the showroom's and the street's camera sees it; with DAY=1 in its light
+    "corner": ((4.6, 2.6, 1.15), (2.2, .75, .85), 75),
     "arch": ((3.0, 2.2, .75), (1.4, .8, .55), 85),
     "wheel": ((2.4, 2.4, 0.5), (1.33, 0.8, 0.35), 50),
 }

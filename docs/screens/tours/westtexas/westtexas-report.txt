@@ -1,24 +1,24 @@
-land and horizon: 9.8 s, 2311 MB held
-2400-river-bridge: draws 542, triangles 848249, 2490 MB held, 354 pieces up (5.0 s)
-2401-bridge-side: draws 1371, triangles 1400708, 2385 MB held, 355 pieces up (0.1 s)
-2402-state-line: draws 612, triangles 980536, 2303 MB held, 329 pieces up (0.8 s)
-2403-ranch-road: draws 1018, triangles 1239233, 2417 MB held, 220 pieces up (2.2 s)
-2404-bluebonnets: draws 786, triangles 1250801, 2450 MB held, 233 pieces up (0.9 s)
-2405-ranch-gate: draws 1156, triangles 1109381, 2492 MB held, 239 pieces up (1.7 s)
-2406-ranch-house: draws 876, triangles 1200880, 2488 MB held, 242 pieces up (0.1 s)
-2407-barn: draws 713, triangles 1057107, 2485 MB held, 250 pieces up (0.4 s)
-2408-horses: draws 766, triangles 1007323, 2484 MB held, 254 pieces up (0.5 s)
-2409-ranch-above: draws 1229, triangles 1035663, 2454 MB held, 242 pieces up (0.9 s)
-2410-pump-jacks: draws 1094, triangles 1000874, 2430 MB held, 246 pieces up (0.1 s)
-2411-derrick: draws 961, triangles 894313, 2349 MB held, 262 pieces up (1.1 s)
-2412-oil-above: draws 1093, triangles 791768, 2374 MB held, 244 pieces up (1.8 s)
-2413-cedar-gap: draws 2042, triangles 1806863, 2477 MB held, 284 pieces up (2.6 s)
-2414-cedar-gap-light: draws 2358, triangles 2199146, 2470 MB held, 284 pieces up (0.0 s)
-2415-friday-field: draws 1250, triangles 1376095, 2524 MB held, 288 pieces up (0.9 s)
-2416-friday-night: draws 1234, triangles 1363026, 2528 MB held, 289 pieces up (0.1 s)
-2417-lake-dock: draws 809, triangles 676893, 2439 MB held, 267 pieces up (1.2 s)
-2418-pasture: draws 841, triangles 1103988, 2434 MB held, 243 pieces up (2.0 s)
-2419-longhorns-close: draws 771, triangles 1003423, 2451 MB held, 249 pieces up (0.4 s)
+land and horizon: 10.3 s, 2265 MB held
+2400-river-bridge: draws 659, triangles 963462, 2346 MB held, 355 pieces up (5.6 s)
+2401-bridge-side: draws 1462, triangles 1422209, 2267 MB held, 356 pieces up (0.2 s)
+2402-state-line: draws 656, triangles 1013036, 2197 MB held, 330 pieces up (1.1 s)
+2403-ranch-road: draws 1122, triangles 1323321, 2356 MB held, 220 pieces up (2.7 s)
+2404-bluebonnets: draws 880, triangles 1206110, 2393 MB held, 233 pieces up (1.0 s)
+2405-ranch-gate: draws 1136, triangles 1102643, 2363 MB held, 239 pieces up (1.9 s)
+2406-ranch-house: draws 946, triangles 1157662, 2377 MB held, 242 pieces up (0.0 s)
+2407-barn: draws 792, triangles 1109155, 2364 MB held, 250 pieces up (0.4 s)
+2408-horses: draws 878, triangles 1068991, 2365 MB held, 254 pieces up (0.6 s)
+2409-ranch-above: draws 1031, triangles 1028176, 2394 MB held, 242 pieces up (1.1 s)
+2410-pump-jacks: draws 1086, triangles 986522, 2409 MB held, 246 pieces up (0.1 s)
+2411-derrick: draws 1026, triangles 918643, 2331 MB held, 262 pieces up (1.2 s)
+2412-oil-above: draws 1026, triangles 747009, 2354 MB held, 244 pieces up (2.0 s)
+2413-cedar-gap: draws 1904, triangles 1674260, 2422 MB held, 284 pieces up (2.7 s)
+2414-cedar-gap-light: draws 2199, triangles 2090906, 2439 MB held, 284 pieces up (0.0 s)
+2415-friday-field: draws 1160, triangles 1253475, 2407 MB held, 288 pieces up (0.9 s)
+2416-friday-night: draws 1094, triangles 1220366, 2420 MB held, 289 pieces up (0.1 s)
+2417-lake-dock: draws 811, triangles 676031, 2380 MB held, 267 pieces up (1.4 s)
+2418-pasture: draws 876, triangles 1191907, 2344 MB held, 244 pieces up (2.4 s)
+2419-longhorns-close: draws 780, triangles 1012671, 2360 MB held, 250 pieces up (0.4 s)
 PASS  walk over the river bridge: 150 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk in at the ranch gate: 96 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk out on the dock: 40 m, 0 blocked steps, biggest step up or down 0.20 m, ends at height 18.2
@@ -40,5 +40,5 @@ PASS  Cowtown Feed & Seed: 15.1 square metres to walk in
 PASS  Rusty Star Antiques: 12.6 square metres to walk in
 PASS  Dairy Star Drive-In: 5.7 square metres to walk in
 PASS  Cedar Gap Hardware: 15.1 square metres to walk in
-PASS  0 of 17939 shapes missing 
+PASS  0 of 19553 shapes missing 
 no errors

@@ -16,6 +16,7 @@ namespace PocketPet
             public string Name; public Rect Box;            // where it stands in the world
             public float Up = 420, First;                   // how near you have to be, and what goes up earlier (metres it counts as nearer)
             public float Lo = -4, Hi = 1e6f;                // its walls stand between these heights above its zero
+            public Parcel AllHigh(bool on) { if (on) Hi = 1e5f; return this; }
             public System.Func<Town, IEnumerator> Make;
             public Vector3 At; public float Yaw;            // where its zero stands
             public readonly List<(string text, Vector3 at, float yaw, string hex, float w, float h)> Signs = new List<(string, Vector3, float, string, float, float)>();
