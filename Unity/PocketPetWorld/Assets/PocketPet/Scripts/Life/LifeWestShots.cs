@@ -103,6 +103,7 @@ namespace PocketPet
             else if (OnlyShots == "westtexasroads") yield return TexasRoadTour(snap, Note);
             else if (OnlyShots == "westmountainroads") yield return MountainRoadTour(snap, Note);
             else if (OnlyShots == "westclosed") yield return WestClosedTour(snap, Note);
+            else if (OnlyShots == "westwalls") yield return WestWallsTour(snap, Note);
             else if (OnlyShots == "weststeps") yield return WestStepsTour(snap, Note);
             else if (OnlyShots == "westhillroads") yield return HillRoadTour(snap, Note);
             else if (OnlyShots == "westmarinaroads") yield return MarinaRoadTour(snap, Note);

@@ -59,15 +59,21 @@ namespace PocketPet
             {
                 if (ParcelRegion(p) != region || p.Name.StartsWith("LA far") || wallsOnly != null && !p.Name.StartsWith(wallsOnly)) continue; if (++done % 150 == 0) yield return snap($"1796-walls-{done / 150:00}", 1);
                 if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); if (p.Solids.Count == 0) { Town.ParcelDown(p); continue; }
-                var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.Lo < -20 || p.Name.StartsWith("Ski ") || p.Name == "Boreas Pass" ? Abroad.H(x, z) : p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
+                var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.Lo >= 3 && p.At.y > 1 ? Abroad.Level(x, z, p.At.y + p.Lo + 1.6f) /* a room up in a tower or over a flight of steps */ : p.Lo < -20 || p.Name.StartsWith("Ski ") || p.Name == "Boreas Pass" ? Abroad.H(x, z) : p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
                 void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + (p.Name.StartsWith("Garage court") ? 0.19f : 0.3f) || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
+                // Water stops you too, and it lies flat: every square it covers counts as something you can see.
+                void Wet(Vector3 a, Vector3 b, Vector3 c)
+                {
+                    float Side(Vector3 u, Vector3 v, float x, float z) => (v.x - u.x) * (z - u.z) - (v.z - u.z) * (x - u.x); int x0 = Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)) / Cell), x1 = Mathf.FloorToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x)) / Cell), z0 = Mathf.FloorToInt(Mathf.Min(a.z, Mathf.Min(b.z, c.z)) / Cell), z1 = Mathf.FloorToInt(Mathf.Max(a.z, Mathf.Max(b.z, c.z)) / Cell); if ((long)(x1 - x0 + 1) * (z1 - z0 + 1) > 4000000) return;
+                    for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) { float u = (x + 0.5f) * Cell, w = (z + 0.5f) * Cell, s = Side(a, b, u, w), t = Side(b, c, u, w), r = Side(c, a, u, w); if (s >= 0 && t >= 0 && r >= 0 || s <= 0 && t <= 0 && r <= 0) seen.Add(Key(x, z)); }
+                }
                 void Read(Transform under)
                 {
                 foreach (var r in under.GetComponentsInChildren<Renderer>(true))
                 {
                     var mf = r.GetComponent<MeshFilter>(); var mesh = mf != null ? mf.sharedMesh : null; if (mesh == null || !mesh.isReadable) { closed++; Mark(r.bounds.min, r.bounds.max); continue; }
                     var m = r.transform.localToWorldMatrix; var v = mesh.vertices; for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
-                    for (int sub = 0; sub < mesh.subMeshCount; sub++) { if (mesh.GetTopology(sub) != MeshTopology.Triangles) continue; var t = mesh.GetTriangles(sub); for (int i = 0; i + 2 < t.Length; i += 3) { Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]]; Mark(Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c))); } }
+                    for (int sub = 0; sub < mesh.subMeshCount; sub++) { if (mesh.GetTopology(sub) != MeshTopology.Triangles) continue; var mats = r.sharedMaterials; bool wet = mats.Length > 0 && mats[Mathf.Min(sub, mats.Length - 1)] != null && mats[Mathf.Min(sub, mats.Length - 1)].name == "Surf sea"; var t = mesh.GetTriangles(sub); for (int i = 0; i + 2 < t.Length; i += 3) { Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]]; if (wet) { Wet(a, b, c); continue; } Mark(Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c))); } }
                 }
                 }
                 // Pumps, signs and the small things of shops and stands only go up when you're near: put them all out for the look.
@@ -125,6 +131,14 @@ namespace PocketPet
             var at = West.W(14, 0, 57); at.y = Abroad.Level(at.x, at.z, 60); Abroad.Feet = at.y; You.Place(at, 0); yield return null;
             foreach (var p in Town.WestParcels) { if (ParcelRegion(p) != 0 || p.Name.StartsWith("LA far")) continue; if (++done % 150 == 0) yield return snap($"1795-pieces-{done / 150:00}", 1); if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); Town.ParcelDown(p); }
             WestClosed(land, note); yield return snap("1796-checked", 1);
+        }
+
+        /// The pieces the long wall checks can't settle, looked at by themselves: "westwalls".
+        IEnumerator WestWallsTour(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
+            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; var at = West.W(14, 0, 57); at.y = Abroad.Level(at.x, at.z, 60); Abroad.Feet = at.y; You.Place(at, 0); yield return null;
+            foreach (var (name, region) in new[] { ("Courthouse", 3), ("Reunion", 3), ("Lone Star", 3), ("Stadium", 3), ("Balboa", 1), ("Beverly Hills golf", 1), ("Back yards", 1), ("Farmers Market", 1), ("The Chateau", 1) }) { note(name + ":"); wallsOnly = name; yield return WestWalls(land, note, snap, region); } wallsOnly = null; yield return snap("1798-walls-checked", 1);
         }
 
         /// How far inland Malibu's fences and gates stand at x.
