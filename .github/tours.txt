@@ -1,6 +1,5 @@
-wings
-flying
 memory
-outofsight
-suitwest
+westmem
 wallscan
+wallscanwest
+wallscanwest2
