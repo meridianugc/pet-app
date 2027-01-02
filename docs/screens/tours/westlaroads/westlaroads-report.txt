@@ -1,45 +1,36 @@
-FAIL  walls with nothing to see: 6 of 47308
-FAIL  walls that stick out past what you see: 213 (57790 shapes could only be checked by their size)
-  STICKS OUT 5.8 m  Balboa Park close at shore -2073,719, 6.8 by 2.0 m
-  STICKS OUT 17.1 m  Balboa Park close at shore -2069,723, 25.6 by 2.0 m
-  STICKS OUT 32.8 m  Balboa Park close at shore -2067,727, 34.4 by 2.0 m
-  STICKS OUT 15.3 m  Balboa Park close at shore -2065,733, 40.3 by 2.0 m
-  NOTHING THERE  Balboa Park close at shore -2065,735, 41.5 by 2.0 m
-  NOTHING THERE  Balboa Park close at shore -2064,737, 42.5 by 2.0 m
-  STICKS OUT 26.1 m  Balboa Park close at shore -2064,739, 43.5 by 2.0 m
-  STICKS OUT 10.2 m  Balboa Park close at shore -2063,741, 44.6 by 2.0 m
-  STICKS OUT 46.2 m  Balboa Park close at shore -2062,745, 47.2 by 2.0 m
-  NOTHING THERE  Balboa Park close at shore -2062,747, 48.7 by 2.0 m
-  STICKS OUT 11.0 m  Balboa Park close at shore -2062,749, 50.5 by 2.0 m
-  STICKS OUT 27.4 m  Balboa Park close at shore -2062,757, 56.6 by 2.0 m
-  STICKS OUT 18.3 m  Balboa Park close at shore -2062,761, 57.9 by 2.0 m
-  STICKS OUT 18.2 m  Balboa Park close at shore -2062,763, 58.1 by 2.0 m
-  STICKS OUT 41.3 m  Balboa Park close at shore -2063,765, 57.7 by 2.0 m
-  STICKS OUT 17.4 m  Balboa Park close at shore -2064,771, 53.1 by 2.0 m
-  STICKS OUT 50.3 m  Balboa Park close at shore -2064,773, 50.1 by 2.0 m
-  STICKS OUT 2.6 m  Balboa Park close at shore -2065,775, 45.6 by 2.0 m
-  STICKS OUT 36.1 m  Balboa Park close at shore -2067,777, 39.2 by 2.0 m
-  STICKS OUT 2.8 m  Balboa Park close at shore -2068,779, 32.9 by 2.0 m
-  STICKS OUT 26.8 m  Balboa Park close at shore -2068,781, 27.9 by 2.0 m
-  NOTHING THERE  Balboa Park close at shore -2068,783, 23.1 by 2.0 m
-  STICKS OUT 14.9 m  Balboa Park close at shore -2068,785, 17.8 by 2.0 m
-  STICKS OUT 3.4 m  Balboa Park close at shore -2024,829, 3.5 by 4.4 m
-  STICKS OUT 4.4 m  Beverly Hills golf course life at shore -940,1395, 12.8 by 1.5 m
-  STICKS OUT 14.1 m  Beverly Hills golf course life at shore -940,1396, 14.1 by 1.5 m
-  STICKS OUT 4.4 m  Beverly Hills golf course life at shore -788,1421, 12.8 by 1.5 m
-  STICKS OUT 14.1 m  Beverly Hills golf course life at shore -788,1422, 14.1 by 1.5 m
-  STICKS OUT 4.4 m  Beverly Hills golf course life at shore -636,1447, 12.8 by 1.5 m
-  STICKS OUT 14.1 m  Beverly Hills golf course life at shore -636,1448, 14.1 by 1.5 m
-  STICKS OUT 7.1 m  Back yards 35 at shore -548,546, 8.0 by 4.4 m
-  STICKS OUT 6.7 m  Back yards 40 at shore -621,546, 8.0 by 4.4 m
-  STICKS OUT 5.1 m  Back yards 80 at shore -548,680, 6.0 by 5.2 m
-  STICKS OUT 5.2 m  Back yards 80 at shore -521,705, 6.0 by 5.2 m
-  STICKS OUT 5.0 m  Back yards 85 at shore -621,680, 6.0 by 5.2 m
-  STICKS OUT 6.9 m  Back yards 85 at shore -675,705, 8.0 by 4.4 m
-  STICKS OUT 7.1 m  Back yards 125 at shore -548,814, 8.0 by 4.4 m
-  STICKS OUT 6.7 m  Back yards 125 at shore -521,840, 8.0 by 4.4 m
-  STICKS OUT 6.7 m  Back yards 130 at shore -621,814, 8.0 by 4.4 m
-  STICKS OUT 5.2 m  Back yards 130 at shore -675,840, 6.0 by 5.2 m
+FAIL  walls with nothing to see: 31 of 50143
+PASS  walls that stick out past what you see: 0 (59455 shapes could only be checked by their size)
+  NOTHING THERE  LA River 0 at shore -684,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 0 at shore -624,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 0 at shore -600,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 1 at shore -565,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 1 at shore -505,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 1 at shore -481,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 2 at shore -447,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 2 at shore -423,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 2 at shore -387,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 2 at shore -363,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 3 at shore -328,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 3 at shore -304,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 3 at shore -244,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 4 at shore -185,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 4 at shore -125,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 5 at shore -91,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 5 at shore -67,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 5 at shore -31,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 6 at shore 28,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 6 at shore 88,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 7 at shore 147,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 7 at shore 171,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 7 at shore 207,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 7 at shore 231,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 8 at shore 266,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 8 at shore 326,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 8 at shore 350,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 9 at shore 384,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 9 at shore 408,3873, 4.0 by 5.2 m
+  NOTHING THERE  LA River 9 at shore 444,3815, 4.0 by 5.2 m
+  NOTHING THERE  LA River 9 at shore 468,3873, 4.0 by 5.2 m
 PASS  Rose Ave: 0 blocked spots on the road, 0 on the sidewalks, 22 m of parked cars, ground 0.00 m off the road at most 
 PASS  Brooks Ave: 0 blocked spots on the road, 0 on the sidewalks, 37 m of parked cars, ground 0.00 m off the road at most 
 PASS  Westminster Ave: 0 blocked spots on the road, 0 on the sidewalks, 39 m of parked cars, ground 0.00 m off the road at most 
@@ -267,19 +258,32 @@ PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars,
 PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
-PASS  the mile is closed all round: 3.42 sq km to walk on, 0 ways out
-PASS  drive Sunset Blvd: 482 m in 41 s, stuck 0, bumps 0, 11 m short of the end
+PASS  Cesar E Chavez Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  1st St: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  7th St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Whittier Blvd: 0 blocked spots on the road, 0 on the sidewalks, 53 m of parked cars, ground 0.00 m off the road at most 
+PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, 41 m of parked cars, ground 0.00 m off the road at most 
+PASS  4th St: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  8th St: 0 blocked spots on the road, 0 on the sidewalks, 53 m of parked cars, ground 0.00 m off the road at most 
+PASS  Olympic Blvd: 0 blocked spots on the road, 0 on the sidewalks, 41 m of parked cars, ground 0.00 m off the road at most 
+PASS  Mission Rd: 0 blocked spots on the road, 0 on the sidewalks, 70 m of parked cars, ground 0.00 m off the road at most 
+PASS  Boyle Ave: 0 blocked spots on the road, 0 on the sidewalks, 99 m of parked cars, ground 0.00 m off the road at most 
+PASS  Soto St: 0 blocked spots on the road, 0 on the sidewalks, 35 m of parked cars, ground 0.00 m off the road at most 
+PASS  Mission Rd: 0 blocked spots on the road, 0 on the sidewalks, 9 m of parked cars, ground 0.00 m off the road at most 
+PASS  Boyle Ave: 0 blocked spots on the road, 0 on the sidewalks, 57 m of parked cars, ground 0.00 m off the road at most 
+PASS  Soto St: 0 blocked spots on the road, 0 on the sidewalks, 36 m of parked cars, ground 0.00 m off the road at most 
+FAIL  the mile is closed all round: 3.42 sq km to walk on, 46 ways out -132.0,3799.5 -132.0,3798.0 -132.0,3796.5 -132.0,3795.0 -132.0,3781.5 -132.0,3763.5 -132.0,3745.5 -132.0,3727.5 -132.0,3709.5 -132.0,3691.5 -132.0,3673.5 -132.0,3655.5 -132.0,3637.5 -132.0,3619.5 -132.0,3601.5 -132.0,3583.5 -132.0,3565.5 -132.0,3547.5 -132.0,3529.5 -132.0,3511.5 -132.0,3493.5 -132.0,3475.5 -132.0,3457.5 -132.0,3439.5
+PASS  drive Sunset Blvd: 481 m in 41 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Sunset Blvd back: 488 m in 41 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Santa Monica Blvd: 1034 m in 85 s, stuck 0, bumps 0, 10 m short of the end
-PASS  drive Santa Monica Blvd back: 1031 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Santa Monica Blvd: 1035 m in 85 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Santa Monica Blvd back: 1032 m in 84 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 965 m in 79 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd back: 965 m in 79 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Figueroa St: 1065 m in 87 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore -534,3205 height 18.0: moved on; in front:  van -0.5 to the side, 5 m on, 1.7 m/s (shoved);  bl-sprint -3.7 to the side, 2 m on, 3.5 m/s (shoved);  (in the world at 9705.5,-14065.5, 7.2 m/s, gas 0, brake True, turning -0.13, step 31 of 270, 8.5 m to go, nothing solid round it)
-FAIL  drive Figueroa St back: 1041 m in 92 s, stuck 1, bumps 0 (and 2 against other cars), 11 m short of the end
+PASS  drive Figueroa St back: 1065 m in 87 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Lincoln Blvd: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Lincoln Blvd back: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
-PASS  0 of 10132 shapes missing 
+PASS  drive Lincoln Blvd back: 786 m in 72 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  0 of 10133 shapes missing 
 no errors
