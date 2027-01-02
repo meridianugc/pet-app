@@ -397,7 +397,8 @@ namespace PocketPet
 
         void Update()
         {
-            if (Back != null && modal == null && !MenuUp) Back = null;
+            if (modal == null && !MenuUp) { Back = null; Rail = false; }
+            if (modal != null && Rail && fitPage != null && Screen.orientation != fitFor) { fitFor = Screen.orientation; fitPage(); }
             using var part = FrameParts.In("screen");
             var s = life.Save;
             int h = (int)(s.minute / 60) % 24, m = (int)s.minute % 60;
@@ -606,7 +607,7 @@ namespace PocketPet
 
             // As big as fits between the notch and the round corners, and never smaller than it was drawn.
             float w = Root.rect.width, h = Root.rect.height, unit = Canvas.scaleFactor > 0 ? Canvas.scaleFactor : 1; var safe = Screen.safeArea;
-            float notch = Mathf.Max(safe.xMin, Screen.width - safe.xMax) / unit, edge = notch > 60 ? notch - 44 : 24;
+            float notch = TestNotch > 0 ? TestNotch : Mathf.Max(safe.xMin, Screen.width - safe.xMax) / unit, edge = notch > 60 ? notch - 44 : 24;
             float scale = Mathf.Min(Mathf.Min((w - notch * 2) / (size.x - 60), (h - 8) / size.y), 1.4f);
             scale = Mathf.Max(scale, Mathf.Min(1, (w - 30) / size.x));
             if (see) scale = Mathf.Min(scale, 1.05f);
@@ -615,8 +616,24 @@ namespace PocketPet
             if (!see) card.GetComponent<Shadow>().enabled = false;
             Ui.Place(card.rectTransform, new Vector2(0.5f, see ? 0 : 0.5f), new Vector2(0.5f, see ? 0 : 0.5f), new Vector2(0, see ? 10 : 0), size);
             card.rectTransform.localScale = new Vector3(scale, scale, 1);
-            float left = (w - size.x * scale) / 2;
-            float inset = Back != null ? Mathf.Max(34, (edge + 92 - left) / scale) : 34;
+            float left = (w - size.x * scale) / 2, backAt = edge, closeAt = edge, topAt = 14;
+            fitPage = null;
+            if (Rail && !see && RailFill != null)
+            {
+                // The phone's six buttons keep the left side. The page takes everything beside them, right up to the edge on the side without the camera.
+                var rail = Ui.Rect("Rail", shade.transform); var cardAt = card.rectTransform; RectTransform x = null, arrowAt = null;
+                fitPage = () =>
+                {
+                    bool flipped = Screen.orientation == ScreenOrientation.LandscapeRight; float l = flipped || notch < 50 ? 30 : notch - 18, r = flipped && notch >= 50 ? notch - 18 : notch < 50 ? 24 : 40, x0 = l + RailW + 18, x1 = w - r;
+                    Ui.Place(rail, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(l, 0), new Vector2(RailW, h));
+                    scale = Mathf.Min(Mathf.Min((x1 - x0) / size.x, (h - 8) / size.y), 1.4f); cardAt.localScale = new Vector3(scale, scale, 1); cardAt.anchoredPosition = new Vector2((x0 + x1 - w) / 2, 0);
+                    float full = Mathf.Min(Mathf.Min((x1 - x0) / RailPage.x, (h - 8) / RailPage.y), 1.4f);      // the phone's own page: X stays where it is there, whatever the size of this one
+                    left = (x0 + x1 - size.x * scale) / 2; backAt = x0; closeAt = w - (x0 + x1 + RailPage.x * full) / 2; topAt = (h - RailPage.y * full) / 2 + 9 * full;
+                    if (x != null) x.anchoredPosition = new Vector2(-closeAt, -topAt); if (arrowAt != null) arrowAt.anchoredPosition = new Vector2(backAt, -topAt);
+                };
+                railX = t => x = t; railArrow = t => arrowAt = t; fitFor = Screen.orientation; fitPage(); RailFill(rail);
+            }
+            float inset = Back != null ? Mathf.Max(34, (backAt + 92 - left) / scale) : 34;
             var t = Ui.Label("Title", card.transform, title, 34, Text, true, TextAnchor.UpperLeft);
             Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(inset, -26), new Vector2(size.x - 86 - inset, 48));
             body = Ui.Rect("Body", card.transform);
@@ -624,23 +641,29 @@ namespace PocketPet
 
             RoundButton(shade.transform, "close", new Color(1, 1, 1, 0.16f), Color.white, 76, CloseModal, out var close);
             close.type = Image.Type.Simple; close.GetComponent<Shadow>().enabled = false;
-            Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-edge, -14), new Vector2(76, 76));
+            Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-closeAt, -topAt), new Vector2(76, 76)); if (fitPage != null) railX(close.rectTransform);
             if (Back != null)
             {
                 var to = Back;
                 RoundButton(shade.transform, "arrow", new Color(1, 1, 1, 0.16f), Color.white, 76, () => { Back = null; to(); }, out var back);
                 back.type = Image.Type.Simple; back.GetComponent<Shadow>().enabled = false;
-                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(edge, -14), new Vector2(76, 76));
+                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(backAt, -topAt), new Vector2(76, 76)); if (fitPage != null) railArrow(back.rectTransform);
                 var arrow = back.transform.Find("Icon").GetComponent<Image>(); arrow.sprite = ActIcons.Art("left-arrow"); arrow.preserveAspect = true;
             }
             tint = true; if (!see) HideWorld(true);
             return card.rectTransform;
         }
 
+        /// While the phone is up every page keeps its six buttons on the left (LifePhoneHome.cs fills them in), the older
+        /// screens behind them too. Forgotten as soon as nothing is open, like Back.
+        public bool Rail; public Action<RectTransform> RailFill; public const float RailW = 150; public static readonly Vector2 RailPage = new Vector2(1600, 838);
+        public static float TestNotch;   // test tours only: lays pages out as on a phone with a camera cutout this wide
+        Action fitPage; ScreenOrientation fitFor; Action<RectTransform> railX, railArrow;
+
         /// Something happened: a big picture of it on the left, what it means and what you can do on the right.
         public RectTransform OpenStory(string icon, string title, Vector2 size, out RectTransform body)
         {
-            const float side = 330; var card = OpenModal(title, new Vector2(size.x + side + 30, size.y), out var all);
+            const float side = 330; Rail = false; var card = OpenModal(title, new Vector2(size.x + side + 30, size.y), out var all);
             // Clear of the notch, even when that makes it a little smaller.
             var safe = Screen.safeArea; float notch = Mathf.Max(50, Mathf.Max(safe.xMin, Screen.width - safe.xMax) / Mathf.Max(0.01f, Canvas.scaleFactor)), fits = (Root.rect.width - notch * 2) / (size.x + side - 30);
             if (card.localScale.x > fits) card.localScale = new Vector3(fits, fits, 1);

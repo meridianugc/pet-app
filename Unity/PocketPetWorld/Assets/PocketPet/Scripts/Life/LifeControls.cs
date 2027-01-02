@@ -411,33 +411,28 @@ namespace PocketPet
 
         // ---------- The dials ----------
 
-        /// Holding the phone: straight to the things you open most.
+        /// Holding the phone: what you'd open it for most, without opening it.
         void QuickDial()
         {
-            int need = EmpireBadge();
+            int need = EmpireBadge(), texts = Unread; var home = HomeNow; string car = MyCarWhy;
             var items = new List<RadialDial.Item>
             {
-                new RadialDial.Item { Label = "My Places", Sub = "Everything you own, and the way there", Icon = "key", Pick = OpenMyPlaces },
-                new RadialDial.Item { Label = need > 0 ? "Needs you" : "Businesses", Sub = need == 0 ? "All running fine" : need == 1 ? "One decision is waiting" : need + " decisions are waiting", Tag = need > 0 ? need.ToString() : null, Icon = need > 0 ? "bell" : "chart-increasing", Tint = need > 0 ? Hud.Coral : (Color?)null, Pick = () => OpenBusinesses() },
+                new RadialDial.Item { Label = "Home", Sub = AtYourPlace ? "You're there" : "Take me to " + home.Name, Icon = "house-with-garden", Pick = () => TakeMeThere(home) },
+                new RadialDial.Item { Label = "My car", Sub = car ?? "Bring it to me", Icon = "automobile", Enabled = car == null, Pick = () => CallCar(-1) },
+                new RadialDial.Item { Label = need > 0 ? "Decide" : "Businesses", Sub = need == 0 ? "All running fine" : need == 1 ? "One decision is waiting" : need + " decisions are waiting", Tag = need > 0 ? need.ToString() : null, Icon = need > 0 ? "bell" : "chart-increasing", Tint = need > 0 ? Hud.Coral : (Color?)null, Pick = need > 0 ? OpenPhone : (Action)(() => OpenBusinesses()) },
+                new RadialDial.Item { Label = "Texts", Sub = texts == 0 ? "Nothing new" : texts == 1 ? "One new" : texts + " new", Tag = texts > 0 ? texts.ToString() : null, Icon = "speech-balloon", Pick = OpenMessages },
             };
+            var boat = EveryPlace.Find(p => p.Boat >= 0 && AtDock(p.Boat));
+            if (boat != null) items.Add(new RadialDial.Item { Label = boat.Name, Sub = "Take me to the dock", Icon = BoatIcon(boat), Pick = () => TakeMeThere(boat) });
             if (Save.dealOn)
             {
-                items.Add(new RadialDial.Item { Label = "Runners", Sub = "Who's out selling, city by city", Icon = "man-running", Pick = () => OpenRunners() });
-                items.Add(new RadialDial.Item { Label = "Crew", Sub = "Your people and what they're on", Icon = "busts-in-silhouette", Pick = OpenCrewApp });
-                items.Add(new RadialDial.Item { Label = "Kingpin", Sub = "The big picture", Icon = "crown", Pick = OpenKingpin });
-                items.Add(new RadialDial.Item { Label = "Stash", Sub = "Stock, prices and heat", Icon = "herb", Pick = OpenStreetApp });
+                items.Add(new RadialDial.Item { Label = "Restock", Sub = Stock() + " bags left", Icon = "package", Pick = OrderStock });
+                items.Add(new RadialDial.Item { Label = "Corners", Sub = "Who's out selling, city by city", Icon = "man-running", Pick = () => OpenRunners() });
             }
-            else
-            {
-                items.Add(new RadialDial.Item { Label = "Map", Sub = "The whole world", Icon = "world-map", Pick = () => OpenMap() });
-                items.Add(new RadialDial.Item { Label = "Work", Sub = "Jobs and gigs", Icon = "briefcase", Pick = OpenWorkApp });
-                items.Add(new RadialDial.Item { Label = "Money", Sub = "Bills, loans and savings", Icon = "money-bag", Pick = OpenMoneyApp });
-            }
+            items.Add(new RadialDial.Item { Label = "My places", Sub = "Everything you own, and the way there", Icon = "key", Pick = OpenMyPlaces });
             if (MineOpen && !Deployed && !InMine) items.Add(new RadialDial.Item { Label = Pit.next < 1 ? "A job in Varos" : "The salt mine", Sub = Pit.next < 1 ? "A mine wants an engineer. The convoy leaves tonight" : "Back down to level nine", Icon = "hammer", Pick = GoToMine });
             if (!Deployed) items.Add(new RadialDial.Item { Label = "Harrow Group", Sub = "A contract overseas", Icon = "shield", Pick = OpenHarrow });
             if (SuitCallable) items.Add(new RadialDial.Item { Label = "The suit", Sub = WingsOpen && Save.suits.next <= WingLast ? "Ines has something for you" : "Have it fly to you", Icon = "shield", Pick = SuitDial });
-            items.Add(new RadialDial.Item { Label = "My cars", Sub = "Have one brought to you", Icon = "automobile", Pick = OpenRidesApp });
-            items.Add(new RadialDial.Item { Label = "Call", Sub = "Friends and family", Icon = "telephone-receiver", Pick = OpenPeople });
             Hud.OpenDial("Phone", items);
             Hud.SlideFromPhone();
         }

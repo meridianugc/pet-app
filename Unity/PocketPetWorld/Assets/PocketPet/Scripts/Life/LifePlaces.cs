@@ -120,59 +120,6 @@ namespace PocketPet
 
         string placesLand = "all", placesGroup = "All"; string placesPick;
 
-        void OpenMyPlaces()
-        {
-            var body = PhonePage("My Places", "key");
-            var mine = EveryPlace.FindAll(Owns);
-            // Countries on the left, kinds on the right.
-            float x = 0;
-            foreach (var land in new List<string>(NationIds) { "west" })
-            {
-                var l = land; int n = mine.FindAll(p => Nation(p.Land) == l).Count; if (n == 0 && l != "" && l != Nation(Save.abroad)) continue;
-                x += LandChip(body, x, 0, l, LandName(l), n, placesLand == l, () => { placesLand = placesLand == l ? "all" : l; placesPick = null; OpenMyPlaces(); });
-            }
-            bool boats = mine.Exists(p => p.Boat >= 0); if (!boats && placesGroup == "Boats") placesGroup = "All";
-            float r = PhoneW - 226; Badge(IconButton(body, r - 84 * (boats ? 5 : 4) - 214, 0, 200, 62, "chart-increasing", "Businesses", Panel2, Color.white, () => OpenBusinesses(), 21), EmpireBadge(), -6, -6); IconButton(body, r, 0, 226, 62, "world-map", "See on map", Panel2, Color.white, () => OpenMap(placesLand == "all" ? null : MainLand(placesLand), null, "Mine"), 22);
-            foreach (var (g, icon) in new[] { ("Boats", "motor-boat"), ("Cars", "automobile"), ("Business", "briefcase"), ("Homes", "house-with-garden"), ("All", "key") })
-            {
-                if (g == "Boats" && !boats) continue;
-                string k = g; r -= 84; var b = Box(body, r, 0, 72, 62, placesGroup == k ? Hud.Mint : Panel1, () => { if (k == "Cars") { OpenRidesApp(); return; } placesGroup = k; placesPick = null; OpenMyPlaces(); });
-                Pic(b.transform, icon, 14, 9, 44);
-            }
-            var list = mine.FindAll(p => (placesLand == "all" || Nation(p.Land) == placesLand) && (placesGroup == "All" || (placesGroup == "Business" ? p.Group != "Homes" && p.Group != "Boats" : p.Group == placesGroup)));
-            const float top = 80; float h = PhoneH - top;
-            if (list.Count == 0)
-            {
-                var none = PhotoCard(body, 0, top, PhoneW, h, PlacePhoto("app-sale"), null, Panel1, false, OpenForSale);
-                CardWords(none, "Nothing here yet", "See what's for sale", 40, 110);
-                IconButton(none, 16, h - 100, 330, 80, "house-with-garden", "For Sale", Hud.Mint, Hud.Ink, OpenForSale);
-                return;
-            }
-            // The last one you bought leads, then what's in this country.
-            var latest = LatestPlace;
-            list.Sort((a, b) => a == b ? 0 : a == latest ? -1 : b == latest ? 1 : (a.Land == Save.abroad) != (b.Land == Save.abroad) ? (a.Land == Save.abroad ? -1 : 1) : EveryPlace.IndexOf(a).CompareTo(EveryPlace.IndexOf(b)));
-            var pick = list.Find(p => p.Key == placesPick) ?? list[0];
-            var big = PhotoCard(body, 0, top, 530, h, PhotoOf(pick), ArtOf(pick), ColorOf(pick), true, () => OpenPlace(pick, OpenMyPlaces));
-            FlagTag(big, pick.Land, LandName(pick.Land), 20, 20);
-            CardWords(big, pick.Name, WhereOf(pick), 36, 104);
-            IconButton(big, 20, h - 104, 490, 84, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(pick), 28);
-            const float cw = 335, ch = 272, gap = 14; var rest = list.FindAll(p => p != pick);
-            var grid = Drag(body, 548, top, PhoneW - 548, h, new Vector2(PhoneW - 548, Mathf.Max(h, (rest.Count + 2) / 3 * (ch + gap) - gap)), "myplaces");
-            for (int i = 0; i < rest.Count; i++)
-            {
-                var p = rest[i];
-                var c = PhotoCard(grid, i % 3 * (cw + gap), i / 3 * (ch + gap), cw, ch, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => { placesPick = p.Key; if (p.Biz != null && NeedsYou(E.Get(p.Key))) OpenBusinesses(p.Key); else OpenPlace(p, OpenMyPlaces); });
-                Flag(c, p.Land, 14, 14, 48); CardWords(c, p.Name, WhereOf(p));
-                // What it has: car garage, vault, a problem to look at.
-                float fx = cw - 14;
-                void Has(string icon, Color bg) { fx -= 48; var b = Ui.Panel("Has", c, bg, false, 2f); b.raycastTarget = false; At(b.rectTransform, fx, 14, 44, 44); Pic(b.transform, icon, 6, 6, 32); }
-                var biz = p.Biz != null ? E.Get(p.Key) : null; var dark = new Color(0.06f, 0.08f, 0.14f, 0.88f);
-                if (biz != null && (biz.evt >= 0 || biz.report >= 0)) Has("bell", Hud.Coral);
-                if (p.Boat >= 0 && AtDock(p.Boat)) Has("anchor", dark);
-                if (p.Home != null) { if (HasUp(p.Home, UpVault)) Has("locked", dark); if (HasUp(p.Home, UpGarage)) Has("automobile", dark); if (OwnsHome(p.Home) == 2) Has("luggage", Hud.Gold); }
-            }
-        }
-
         // ---------- One place ----------
 
         void OpenPlace(OwnPlace p, Action back = null)
@@ -314,7 +261,7 @@ namespace PocketPet
                 Instantiate(side.gameObject, layer).name = "Side 2";      // twice, so the photo's edge melts all the way into the dark
                 var veil = Ui.Panel("Veil", layer, new Color(0.05f, 0.08f, 0.14f, 0.45f)); veil.sprite = null; veil.raycastTarget = false; Ui.Stretch(veil.rectTransform, -200, -200, -100, -100);
             }
-            var box = Ui.Rect("Words", layer); Ui.Place(box, Center, Center, Vector2.zero, new Vector2(PageW, PageH));
+            var box = Ui.Rect("Words", layer); Ui.Place(box, Center, Center, Vector2.zero, new Vector2(1660, 780));
             Pic(box, "party-popper", 60, 56, 86); Words(box, "It's yours", 166, 62, 500, 74, 40, Hud.Gold);
             Words(box, p.Name, 60, 158, 900, 100, 82, Color.white);
             Flag(box, RegionOf(p), 60, 282, 74); Words(box, p.Land == "west" || p.Land == Save.abroad && p.Land == "" ? "It's in " + WhereOf(p) : "It's in " + CityOf(p.Land) + ", " + LandName(p.Land), 154, 276, 800, 62, 40, Color.white);
@@ -370,7 +317,7 @@ namespace PocketPet
             if (!DoorOf(p, out var at, out float face)) { Toast("There's no road to " + p.Name + " yet.", true); return; }
             // The yacht you're heading for has to be in the water when you get there.
             if (p.Boat >= 0 && Owns(p) && !AtDock(p.Boat) && !ToSlip(p.Boat)) return;
-            TakeMeThere(p.Name, p.Land, at, face);
+            PhoneUsed("go:" + p.Key); TakeMeThere(p.Name, p.Land, at, face);
         }
 
         void TakeMeThere(string name, string land, Vector3 at, float face)

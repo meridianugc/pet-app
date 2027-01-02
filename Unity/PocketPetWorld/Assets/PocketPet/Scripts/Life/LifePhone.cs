@@ -44,6 +44,7 @@ namespace PocketPet
             Hud.CloseModal();
             var a = phone.Get(name);
             if (a == null) return;
+            if (name == "Order pizza") PhoneUsed("food");
             string why = a.Blocked?.Invoke(Save);
             if (why != null) { Toast(why, true); return; }
             if (!CanBuy(Save, CostOf(a))) { Toast(ShortBy(Save, CostOf(a)), true); return; }
@@ -82,10 +83,8 @@ namespace PocketPet
 
         public void OpenMessages()
         {
-            var card = Hud.OpenModal("Messages", new Vector2(1400, 760), out var body);
-            const float cw = 658;
-            card.GetComponent<Image>().color = PhoneBg;
             foreach (var msg in inbox) msg.Read = true;
+            var body = PhonePage("Messages", "envelope"); const float cw = 792;
             PhoneBadge();
             if (inbox.Count == 0)
             {
@@ -162,7 +161,7 @@ namespace PocketPet
                 }
                 down[col] -= hh + 14;
             }
-            Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1332, -Mathf.Min(down[0], down[1])));
+            Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1600, -Mathf.Min(down[0], down[1])));
             KeepScroll(scroll, "messages");
             if (inbox.Count > 0)
             {
@@ -171,8 +170,6 @@ namespace PocketPet
             }
             var text2 = Hud.Pill(body, "Text a friend", new Color(1, 1, 1, 0.12f), Color.white, 22, () => PhoneDo("Text a friend"));
             Ui.Place((RectTransform)text2.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
-            var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);
-            Ui.Place((RectTransform)back.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(240, 66));
         }
 
         // ---------- Bank ----------

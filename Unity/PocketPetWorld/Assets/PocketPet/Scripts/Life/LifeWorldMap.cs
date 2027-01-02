@@ -28,7 +28,7 @@ namespace PocketPet
             {
                 if (homeBits != null && homeBitsOf == Town.Map.Count + Town.Roads.Count + Town.Ways.Count) return homeBits;
                 homeBitsOf = Town.Map.Count + Town.Roads.Count + Town.Ways.Count;
-                float point = 1 / Mathf.Min(1180 / Town.World.width, 676 / Town.World.height);   // metres to a point on the big map
+                float point = 1 / Mathf.Min(1130 / Town.World.width, 666 / Town.World.height);   // metres to a point on the big map
                 homeBits = new List<MapArt.Bit>();
                 void Area(Rect r, Color c, float grow = 0, float round = 0) => homeBits.Add(new MapArt.Bit { A = new Vector2(r.xMin - grow, r.center.y), B = new Vector2(r.xMax + grow, r.center.y), Half = r.height / 2 + grow, Round = round, C = c });
                 Area(Town.World, Shapes.Hex("#7FAF72"));
@@ -164,21 +164,19 @@ namespace PocketPet
 
         void MapHeader(RectTransform card)
         {
-            var phone = Box(card, 30, 18, 62, 62, Panel2, OpenPhone);
-            for (int i = 0; i < 4; i++) { var d = Ui.Panel("Dot", phone.transform, Color.white, false, 6f); d.raycastTarget = false; At(d.rectTransform, 16 + i % 2 * 17, 16 + i / 2 * 17, 13, 13); }
-            Pic(Box(card, 106, 18, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
-            float x = 192;
+            Pic(Box(card, 0, HeadH, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
+            float x = 86;
             // Home, the country you're looking at, the one you're in, those where you own something, the West, then the rest as far as they fit. Only the one you look at says its name.
-            float end = 1740 - 100 - 74 * MapCats.Length - 20; var lands = new List<string> { "" }; void Want(string id) { if (!lands.Contains(id)) lands.Add(id); }
+            float end = PhoneW - 74 * MapCats.Length - 20; var lands = new List<string> { "" }; void Want(string id) { if (!lands.Contains(id)) lands.Add(id); }
             Want(Nation(mapView)); Want(Nation(Save.abroad)); foreach (var p in EveryPlace) if (Owns(p)) Want(Nation(p.Land)); Want("west"); foreach (var id in NationIds) Want(id);
             foreach (var land in lands)
             {
                 var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count; if (x + LandChipWide(Nation(mapView) == l ? LandName(l) : "", n) > end) break;
-                x += LandChip(card, x, 18, l, Nation(mapView) == l ? LandName(l) : "", n, Nation(mapView) == l, () => OpenMap(MainLand(l)));
+                x += LandChip(card, x, HeadH, l, Nation(mapView) == l ? LandName(l) : "", n, Nation(mapView) == l, () => OpenMap(MainLand(l)));
             }
-            if (Nation(mapView) == "sweden" && x + 170 < end) LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
+            if (Nation(mapView) == "sweden" && x + 170 < end) LandChip(card, x, HeadH, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
             // Pictures that pick what the map shows.
-            float r = 1740 - 100;
+            float r = PhoneW + 10;
             for (int i = MapCats.Length - 1; i >= 0; i--) { r -= 74; MapFilterButton(card, r, i); }
             mapChips.Reverse(); PaintChips();
         }
@@ -186,8 +184,8 @@ namespace PocketPet
         void MapFilterButton(RectTransform card, float x, int i)
         {
             string cat = MapCats[i];
-            var chip = Box(card, x, 18, 64, 62, Panel1, () => { mapFilter = cat; PaintChips(); FillMapList(); if (cat == "Mine") mapPad.FlyTo(Vector2.zero, 1); MapRefresh(); });
-            chip.rectTransform.pivot = Center; chip.rectTransform.anchoredPosition = new Vector2(x + 32, -49);
+            var chip = Box(card, x, HeadH, 64, 62, Panel1, () => { mapFilter = cat; PaintChips(); FillMapList(); if (cat == "Mine") mapPad.FlyTo(Vector2.zero, 1); MapRefresh(); });
+            chip.rectTransform.pivot = Center; chip.rectTransform.anchoredPosition = new Vector2(x + 32, -HeadH - 31);
             Pic(chip.transform, cat == "Mine" ? "key" : cat == "All" ? "round-pushpin" : CatPic(cat), 11, 10, 42);
             mapChips.Add(chip);
         }

@@ -284,8 +284,7 @@ namespace PocketPet
             var file = LandMap.Of(view); var built = LandHere != null && LandHere.Id == view ? LandHere : null;
             if (view != "" && file == null && built == null) { Toast("There's no map of " + LandName(view) + " yet."); return; }
             mapView = view; if (filter != null) mapFilter = filter; else if (pick != null) mapFilter = "All";
-            var card = Hud.OpenModal("", new Vector2(1740, 796), out var body);
-            Hud.Back = null;
+            var card = PhoneCard("Map", null, null); var body = Ui.Rect("Map page", card); At(body, 0, HeadH + 76, PhoneW, PhoneH - 76);
             mapUp = card.gameObject;
             Freeze(true);
             bool away = view != "";
@@ -297,7 +296,7 @@ namespace PocketPet
             MapHeader(card); Took("header");
 
             // The map viewport.
-            float vw = 1180, vh = body.rect.height > 10 ? body.rect.height : 676;
+            const float vw = 1130, vh = PhoneH - 76;
             var frame = Ui.Panel("Map", body, Shapes.Hex(!away ? "#7FAF72" : "#8FB9D2"), false, 2f);
             Ui.Place(frame.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(vw, vh));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -387,7 +386,7 @@ namespace PocketPet
             mapPad.Moved += MapRefresh;
 
             // The side panel: what you picked, then the list.
-            float px = vw + 22, pw = body.rect.width > 10 ? body.rect.width - px : 1672 - px;
+            float px = vw + 22, pw = PhoneW - px;
             mapCard = Hud.Card("Picked", body, new Color(1, 1, 1, 0.06f)).rectTransform;
             Ui.Place(mapCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(px, 0), new Vector2(pw, PickH));
             var listView = Ui.Rect("List", body);
