@@ -13,7 +13,8 @@ namespace PocketPet
         /// Set before Build: what shines in the windows after dark, a kit that only shows then. Null: no such light.
         public static Kit Dusk;
         /// The windows that light up after dark and are dark glass by day, kept beside a building's own lamps.
-        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Kit, Kit> after = new System.Runtime.CompilerServices.ConditionalWeakTable<Kit, Kit>(); public static Kit After(Kit lit) => after.GetValue(lit, _ => new Kit());
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Kit, Kit> after = new System.Runtime.CompilerServices.ConditionalWeakTable<Kit, Kit>(); /// Lamplight behind a big public building's glass.
+        public static Material Lamp() => Tone != null ? Tone("#F0CE92") : Warm(); public static Kit After(Kit lit) => after.GetValue(lit, _ => new Kit());
         public const int Kinds = 5; public static readonly float[] DoorX = { -1.2f, -0.71f, 2.8f, 1.1f, -1.25f }, DoorZ = { -0.5f, -0.6f, 0.75f, -0.7f, -0.45f }, DriveX = { 6.4f, 5.3f, 7.2f, 6.3f, 6.3f }; static readonly string[] Doors = { "#D9632B", "#2F6F86", "#C7A13A", "#8E2F2A", "#1F2226", "#3E6B4A" }, Cars = { "#1F2226", "#C9CDD1", "#8E1F24", "#23426B" };
 
         /// 'ground' tells how high the land is at x, z; 'lift' raises the house onto a garage where the hill comes up to the street.

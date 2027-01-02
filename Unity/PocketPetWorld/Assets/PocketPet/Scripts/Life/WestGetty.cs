@@ -42,7 +42,7 @@ namespace PocketPet
         static void Window(Kit k, Kit lit, float x, float z, int nx, int nz, float y0, float wide, float high, int panes)
         {
             bool alongX = nz != 0; Vector3 Size(float w, float h, float t) => alongX ? V(w, h, t) : V(t, h, w); var n = V(nx, 0, nz); var a = alongX ? Vector3.right : Vector3.forward; var c = V(x, y0 + high / 2, z);
-            k.Box(white, c + n * 0.05f, Size(wide + 0.3f, high + 0.3f, 0.16f), 0, 0.5f, true, true); k.Box(glass, c + n * 0.08f, Size(wide, high, 0.13f)); HillHouses.After(lit).Box(HillHouses.Warm(), c + n * 0.197f, Size(wide - 0.06f, high - 0.06f, 0.006f));
+            k.Box(white, c + n * 0.05f, Size(wide + 0.3f, high + 0.3f, 0.16f), 0, 0.5f, true, true); k.Box(glass, c + n * 0.08f, Size(wide, high, 0.13f)); HillHouses.After(lit).Box(HillHouses.Lamp(), c + n * 0.197f, Size(wide - 0.06f, high - 0.06f, 0.006f));
             for (int i = 1; i < panes; i++) k.Box(white, c + n * 0.13f + a * (wide * i / panes - wide / 2), Size(0.07f, high, 0.1f)); int rows = Mathf.Max(1, Mathf.RoundToInt(high / 1.6f)); for (int i = 1; i < rows; i++) k.Box(white, c + n * 0.13f + Vector3.up * (high * i / rows - high / 2), Size(wide, 0.07f, 0.1f));
         }
 
@@ -52,7 +52,7 @@ namespace PocketPet
             var c = V((x0 + x1) / 2, 0, (z0 + z1) / 2); float w = x1 - x0, d = z1 - z0; k.Block(white, c, V(w, high, d)); Joints(k, x0, x1, z0, z1, foot, high);
             if (foot > 0.5f) { k.Block(stone, c, V(w + 0.24f, foot, d + 0.24f)); for (float y = 0.76f; y < foot - 0.2f; y += 0.76f) k.Box(pale, c + Vector3.up * y, V(w + 0.26f, 0.025f, d + 0.26f), 0, 0.5f, false); k.Box(white, c + Vector3.up * (foot + 0.04f), V(w + 0.34f, 0.1f, d + 0.34f), 0, 0.5f, true, true); }
             k.Box(white, c + Vector3.up * (high + 0.1f), V(w + 0.5f, 0.3f, d + 0.5f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { k.Box(white, c + V(e * (w / 2 - 0.1f), high + 0.55f, 0), V(0.2f, 0.7f, d)); k.Box(white, c + V(0, high + 0.55f, e * (d / 2 - 0.1f)), V(w, 0.7f, 0.2f)); }
-            for (int i = 0; i < lanterns; i++) { float x = x0 + w * (i + 0.5f) / lanterns, s = Mathf.Min(w / lanterns, d) * 0.55f; k.Block(white, V(x, high, c.z), V(s, 1.5f, s)); k.Hip(glass, V(x, high + 1.5f, c.z), s, s, 1.4f, 0, 0.1f); HillHouses.After(lit).Hip(HillHouses.Warm(), V(x, high + 1.53f, c.z), s + 0.1f, s + 0.1f, 1.42f, 0, 0.1f); }
+            for (int i = 0; i < lanterns; i++) { float x = x0 + w * (i + 0.5f) / lanterns, s = Mathf.Min(w / lanterns, d) * 0.55f; k.Block(white, V(x, high, c.z), V(s, 1.5f, s)); k.Hip(glass, V(x, high + 1.5f, c.z), s, s, 1.4f, 0, 0.1f); HillHouses.After(lit).Hip(HillHouses.Lamp(), V(x, high + 1.53f, c.z), s + 0.1f, s + 0.1f, 1.42f, 0, 0.1f); }
             Solid(x0 - 0.12f, x1 + 0.12f, z0 - 0.12f, z1 + 0.12f);
         }
 
@@ -61,7 +61,7 @@ namespace PocketPet
         {
             var c = V(x, 0, z); int n = r > 10 ? 48 : 32; k.Cyl(white, c, r, high, n); if (foot > 0) { k.Cyl(stone, c, r + 0.12f, foot, n); k.Cyl(white, c + Vector3.up * foot, r + 0.18f, 0.1f, n); for (float y = 0.76f; y < foot - 0.2f; y += 0.76f) k.Ring(pale, c + Vector3.up * y, r + 0.13f, 0.03f, n); }
             for (float y = Mathf.Max(foot, 0) + 1.5f; y < high - 0.3f; y += 1.5f) if (y < band0 || y > band1) k.Ring(groove, c + Vector3.up * y, r + 0.014f, 0.035f, n); int cut = Mathf.RoundToInt(r * 2 * Mathf.PI / 1.6f); for (int i = 0; i < cut; i++) { float a = i * Mathf.PI * 2 / cut; k.Box(groove, V(x + Mathf.Cos(a) * r, (foot + high) / 2, z + Mathf.Sin(a) * r), V(0.03f, high - foot, 0.035f), -a * Mathf.Rad2Deg, 0.5f, false); }
-            if (band1 > band0) { k.Ring(glass, c + Vector3.up * band0, r + 0.05f, band1 - band0, n); HillHouses.After(lit).Ring(HillHouses.Warm(), c + Vector3.up * band0, r + 0.13f, band1 - band0, n); foreach (float y in new[] { band0, (band0 + band1) / 2, band1 }) k.Ring(white, c + Vector3.up * (y - 0.05f), r + 0.1f, 0.1f, n); for (int i = 0; i < cut; i++) { float a = i * Mathf.PI * 2 / cut; k.Box(white, V(x + Mathf.Cos(a) * (r + 0.07f), (band0 + band1) / 2, z + Mathf.Sin(a) * (r + 0.07f)), V(0.1f, band1 - band0, 0.07f), -a * Mathf.Rad2Deg, 0.5f, false); } }
+            if (band1 > band0) { k.Ring(glass, c + Vector3.up * band0, r + 0.05f, band1 - band0, n); HillHouses.After(lit).Ring(HillHouses.Lamp(), c + Vector3.up * band0, r + 0.13f, band1 - band0, n); foreach (float y in new[] { band0, (band0 + band1) / 2, band1 }) k.Ring(white, c + Vector3.up * (y - 0.05f), r + 0.1f, 0.1f, n); for (int i = 0; i < cut; i++) { float a = i * Mathf.PI * 2 / cut; k.Box(white, V(x + Mathf.Cos(a) * (r + 0.07f), (band0 + band1) / 2, z + Mathf.Sin(a) * (r + 0.07f)), V(0.1f, band1 - band0, 0.07f), -a * Mathf.Rad2Deg, 0.5f, false); } }
             k.Cyl(white, c + Vector3.up * high, r + 0.25f, 0.3f, n); k.Ring(white, c + Vector3.up * (high + 0.3f), r, 0.6f, n); k.Ring(white, c + Vector3.up * (high + 0.3f), r - 0.2f, 0.6f, n, 0, 360, true); round(new Vector2(x, z), r + 0.1f);
         }
 
@@ -199,7 +199,7 @@ namespace PocketPet
 
         IEnumerator GettySteps()
         {
-            HillHousePaints(); Hilltop.Statue = EuroStatue; Hilltop.Leaves = LeafMat("#4F7D3A"); var k = new Kit { Chart = true }; var lit = new Kit(); var see = new Kit(); var g = West.Getty; foreach (int _ in Hilltop.Build(k, lit, see, Solids, (c, r) => SolidRound(c, r, r), (x, z) => West.Ground(g.xMin + x, g.yMin + z) - West.GettyY)) yield return null;
+            HillHousePaints(); Hilltop.Statue = EuroStatue; Hilltop.Leaves = LeafMat("4F7D3A"); var k = new Kit { Chart = true }; var lit = new Kit(); var see = new Kit(); var g = West.Getty; foreach (int _ in Hilltop.Build(k, lit, see, Solids, (c, r) => SolidRound(c, r, r), (x, z) => West.Ground(g.xMin + x, g.yMin + z) - West.GettyY)) yield return null;
             void M(float x0, float z0, float x1, float z1, string hex, int layer) => Map.Add((Rect.MinMaxRect(x0, z0, x1, z1), Shapes.Hex(hex), layer)); M(0, 0, 122, 110, "#E3D7BF", 1); M(0, 0, 48, 72, "#8FB45F", 2); foreach (var (x0, z0, x1, z1) in new[] { (52f, 8f, 82f, 25f), (88, 60, 112, 79), (58, 66, 80, 80), (99, 25, 117, 51), (50, 39, 66, 55), (13, 5, 35, 27) }) M(x0, z0, x1, z1, "#F4F1E8", 3);
             Sign(V(11, 1.1f, 78.32f), 0, "GETTY CENTER", "#8A7650", 7, 0.85f, root); Sign(V(99, 6.3f, 38), 270, "PAINTINGS", "#8A8478", 3.4f, 0.5f, root); yield return null;
             lit.Build(root, "Getty lights", false, true); LitAfterDark(HillHouses.After(lit), root, "Windows after dark"); see.Build(root, "Getty glass", false, true); var up = Steps(k, root, "Getty Center"); while (up.MoveNext()) yield return null;
