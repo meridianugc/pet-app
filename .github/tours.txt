@@ -1,4 +1,6 @@
-westgetty
-westgriffith
-westhillroads
-# Getty and Griffith again
+westsouthbay
+westsouthroads
+wallscanwest10
+westclosed
+westmarinaroads
+# Inglewood and LAX
