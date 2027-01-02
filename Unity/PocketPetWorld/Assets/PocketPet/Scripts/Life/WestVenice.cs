@@ -164,8 +164,8 @@ namespace PocketPet
 
         IEnumerator VeniceBlockSteps(int b, int row)
         {
-            var (x0, x1) = VeniceX[b]; var (z0, z1) = VeniceZ[row]; if (b == 5 && row == 2) z1 = 88; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, z0, x1, z1)); fronts.Pick = b % 2 == 0 ? WestPromenade : WestPick;
-            foreach (var (foot, look, floors, streets, joined, seed) in VeniceBlock(b, row)) { CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed); ShadeFoot(kit, foot); yield return null; }
+            var (x0, x1) = VeniceX[b]; var (z0, z1) = VeniceZ[row]; if (b == 5 && row == 2) z1 = 88; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, z0, x1, z1)); fronts.Pick = b % 2 == 0 ? WestPromenade : WestPick; yield return null;
+            foreach (var (foot, look, floors, streets, joined, seed) in VeniceBlock(b, row)) { CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed); if (Pace.Long) yield return null; ShadeFoot(kit, foot); yield return null; }
             if (row > 0) ShopsPutOut(fronts);
             if (row == 0 && WalkRow(b))
             {

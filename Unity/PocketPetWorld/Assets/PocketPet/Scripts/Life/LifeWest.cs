@@ -25,6 +25,7 @@ namespace PocketPet
         {
             if (land.Root == null) { land.Root = new GameObject("The West").transform; land.Root.SetParent(transform, false); }
             land.Root.gameObject.SetActive(Abroad.Here == land); land.Built = true; westWhole = false;
+            PocketPet.Surf.Warm("concrete", "slabs", "asphalt", "marks", "grass", "stucco", "brick", "plaster", "siding", "shingle", "rooftile", "ashlar", "timber", "boards", "brushed", "corrugated", "gravel", "dirt", "paving", "marble", "terrazzo", "planks");
             West.Road.Quick = false; Town.WestStage = "plan of the land"; var plan = West.PlanSteps(land); while (plan.MoveNext()) yield return null; West.Road.Quick = true; yield return null; land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.WestStage = "plan of the pieces"; plan = Town.PlanWestSteps(); while (plan.MoveNext()) yield return null; yield return null;
             WestSpots((n, x, y, z, yaw) => land.Spots.Add((n, West.W(x, y, z), yaw)));
             WireCliffHouse(land); WireWestEstate(land); yield return null;

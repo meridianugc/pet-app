@@ -95,16 +95,16 @@ namespace PocketPet
         IEnumerator WestBlockSteps(int i, int row)
         {
             var list = WestBlock(i, row); float x0 = West.StreetX(i + 1) + 10, x1 = West.StreetX(i) - 10; var (rz0, rz1) = WestRowZ[row]; bool mall = i == 0 && (row == 1 || row == 2), strip = i >= 1 && i <= 3;
-            var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, rz0, x1, rz1)); fronts.Pick = mall || strip && (row == 1 || row == 2) ? WestPromenade : WestPick; int cinema = i == 2 && row == 2 ? 1 : -1, at = 0;
+            var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, rz0, x1, rz1)); fronts.Pick = mall || strip && (row == 1 || row == 2) ? WestPromenade : WestPick; int cinema = i == 2 && row == 2 ? 1 : -1, at = 0; yield return null;
             foreach (var (foot, look, floors, streets, joined, seed) in list)
             {
                 // The first blocks on the park have the old deco hotels; everywhere else tall fronts and shop rows.
                 if (row == 0 && i >= 0 && i < 2 && foot.y < 90 && foot.width < 40) DecoHotel(kit, fronts, lit, foot, DecoHouses[(i * 3 + seed) % DecoHouses.Length], Mathf.Min(floors, 7), streets, 0, seed, -1);
                 else if (at == cinema) { CityBuilding(kit, fronts, foot, 11, 3, streets, joined, seed, lobby: "The Crescendo", shops: false); WestMarquee(kit, lit, fronts, V(foot.center.x, 0, foot.yMin)); }
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
-                ShadeFoot(kit, foot); WestFooting(kit, foot, West.TownY); at++; yield return null;
+                if (Pace.Long) yield return null; ShadeFoot(kit, foot); WestFooting(kit, foot, West.TownY); at++; yield return null;
             }
-            ShopsPutOut(fronts); BlockMural(kit, list, i + row); DowntownLife(kit, list, i, row); yield return null;
+            ShopsPutOut(fronts); BlockMural(kit, list, i + row); if (Pace.Long) yield return null; DowntownLife(kit, list, i, row); yield return null;
             // Behind the fronts: their parking and a service lane.
             (float a, float b) lot = row == 0 ? (101, 113.5f) : row == 1 ? (166, 186) : row == 2 ? i % 2 == 0 ? (241.5f, 257.5f) : (242, 263) : i % 2 == 1 ? (326.5f, 342.5f) : (321, 342);
             if (!mall && row < 4) { PalmLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, lot.a, x1 - 2, lot.b)); yield return null; }

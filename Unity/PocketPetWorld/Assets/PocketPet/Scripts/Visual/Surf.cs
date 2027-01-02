@@ -72,6 +72,17 @@ namespace PocketPet
             return t;
         }
 
+        /// Reads these surfaces in on another core, so the first wall that wants one doesn't hold the picture up for it.
+        public static void Warm(params string[] names)
+        {
+            if (!Ready) return;
+            foreach (string set in names) foreach (string part in new[] { "_c", "_n", "_m" })
+            {
+                string file = set + part; if (maps.ContainsKey(file)) continue;
+                var load = Resources.LoadAsync<Texture2D>("PocketPet/Surf/" + file); load.completed += _ => { if (!maps.TryGetValue(file, out var t) || t == null) maps[file] = load.asset as Texture2D; };
+            }
+        }
+
         /// A surface by name. tint null keeps its own color. zoom above 1 makes the pattern smaller.
         /// patches lays big soft light and dark areas over it, so wide ground doesn't look tiled.
         /// Null when the maps aren't there (then callers fall back to their plain look).

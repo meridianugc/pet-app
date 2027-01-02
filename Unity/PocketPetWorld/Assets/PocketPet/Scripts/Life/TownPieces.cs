@@ -108,7 +108,9 @@ namespace PocketPet
             var steps = shell.BuildSteps(root, name, true, true); while (steps.MoveNext()) yield return null;
             var go = shell.Built; steps = f.FarKit.BuildSteps(go.transform, "Shop windows from afar", false, true); while (steps.MoveNext()) yield return null; f.Far = f.FarKit.Built; yield return null;
             steps = f.Glow.BuildSteps(go.transform, "Window light", false, true); while (steps.MoveNext()) yield return null; foreach (var r in f.Glow.Built.GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; r.enabled = false; r.gameObject.layer = 22; LampGlows.Add(r); }
-            if (lit != null) LitAfterDark(lit, go.transform, name + " lights");
+            if (lit == null) yield break;
+            yield return null; steps = lit.BuildSteps(go.transform, name + " lights", false, true); while (steps.MoveNext()) yield return null;
+            foreach (var r in lit.Built.GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; r.enabled = false; LampGlows.Add(r); }
         }
     }
 }

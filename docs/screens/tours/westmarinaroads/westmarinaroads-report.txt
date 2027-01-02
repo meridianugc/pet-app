@@ -31,65 +31,65 @@ PASS  Pacific Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parke
 PASS  drive Pacific Ave: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Pacific Ave back: 569 m in 47 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Abbot Kinney Blvd: 393 m in 34 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Abbot Kinney Blvd back: 393 m in 34 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Abbot Kinney Blvd back: 393 m in 35 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Rose Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Rose Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Brooks Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Brooks Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Westminster Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Westminster Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Westminster Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+  stuck at shore 698,387 height 0.0: moved on; in front:  bl-sprint 0.2 to the side, 3 m on, 1.0 m/s (shoved);  (in the world at 6887.1,-15297.6, 0.0 m/s, gas 0, brake False, turning 0.05, step 25 of 114, 9.6 m to go, nothing solid round it)
+FAIL  drive Westminster Ave back: 416 m in 42 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Windward Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Windward Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Venice Blvd: 441 m in 39 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Venice Blvd back: 442 m in 44 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Venice Blvd: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Venice Blvd back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Dell Ave: 202 m in 17 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Dell Ave back: 201 m in 18 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Pico Blvd: 325 m in 29 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Pico Blvd back: 325 m in 28 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ocean Park Blvd: 325 m in 29 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ocean Park Blvd back: 325 m in 33 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ocean Park Blvd back: 325 m in 30 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 3rd St: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 3rd St back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 5th St: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive 5th St back: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Main St: 353 m in 34 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Main St back: 353 m in 30 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive 5th St back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St: 353 m in 31 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St back: 353 m in 31 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 4th St: 353 m in 31 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 4th St back: 353 m in 30 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive 4th Ave: 570 m in 48 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive 4th Ave: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 4th Ave back: 569 m in 47 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 610,486 height 0.0: moved on; in front:  van -2.0 to the side, 6 m on, 1.0 m/s (shoved);  bl-hatch -3.1 to the side, -2 m on, 2.0 m/s (shoved);  (in the world at 6985.8,-15210.5, 1.6 m/s, gas 1, brake False, turning 0.08, step 32 of 200, 7.5 m to go, nothing solid round it)
-FAIL  drive Lincoln Blvd back: 762 m in 70 s, stuck 1, bumps 0 (and 2 against other cars), 11 m short of the end
+  stuck at shore 611,486 height 0.0: moved on; in front:  taxi 0.6 to the side, 8 m on, 1.0 m/s (shoved);  (in the world at 6986.5,-15211.0, 0.0 m/s, gas 0, brake False, turning 0.54, step 33 of 200, 11.0 m to go, nothing solid round it)
+FAIL  drive Lincoln Blvd back: 759 m in 71 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Marine St: 321 m in 28 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Marine St back: 321 m in 28 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Rose Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 515,214 height 0.0: moved on; in front: nothing (in the world at 6714.2,-15114.6, 0.1 m/s, gas 1, brake False, turning -0.04, step 68 of 114, 9.0 m to go, solid toward 270)
-FAIL  drive Rose Ave back: 418 m in 42 s, stuck 1, bumps 2 515,227 515,214, 11 m short of the end
-PASS  drive Brooks Ave: 441 m in 38 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rose Ave: 442 m in 40 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Rose Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Brooks Ave: 441 m in 41 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive Brooks Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Westminster Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Westminster Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Westminster Ave: 441 m in 45 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Westminster Ave back: 441 m in 44 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Windward Ave: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Windward Ave back: 441 m in 40 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Venice Blvd: 442 m in 38 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
-PASS  drive Venice Blvd back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Windward Ave back: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Venice Blvd: 441 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Venice Blvd back: 442 m in 45 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 6th Ave: 529 m in 45 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive 6th Ave back: 529 m in 44 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Dell Ave: 201 m in 19 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Dell Ave back: 201 m in 18 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Washington Blvd: 453 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Washington Blvd: 453 m in 38 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Washington Blvd back: 453 m in 38 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Admiralty Way: 189 m in 18 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Admiralty Way back: 189 m in 17 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Via Marina: 189 m in 17 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Via Marina back: 190 m in 20 s, stuck 0, bumps 0 (and 3 against other cars), 11 m short of the end
+  stuck at shore 1159,105 height 0.0: moved on; in front: nothing (in the world at 6604.6,-15758.8, 0.1 m/s, gas 1, brake False, turning -0.18, step 20 of 51, 7.6 m to go, solid toward 180 (wall 4166 of 10988 (x:6604.25, y:-15765.25, width:1.70, height:4.30)))
+FAIL  drive Via Marina back: 167 m in 21 s, stuck 1, bumps 1 1159,105, 11 m short of the end
 PASS  drive Mindanao Way: 353 m in 30 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 1285,323 height 0.0: moved on; in front:  taxi -3.4 to the side, -3 m on, 13.5 m/s; Maple Police -2.0 to the side, -2 m on, 10.0 m/s;  (in the world at 6822.8,-15884.6, 0.1 m/s, gas 1, brake False, turning 0.11, step 47 of 92, 32.8 m to go, nothing solid round it)
-FAIL  drive Mindanao Way back: 350 m in 34 s, stuck 1, bumps 0 (and 272 against other cars), 11 m short of the end
-PASS  drive Pacific Ave: 569 m in 50 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Pacific Ave back: 569 m in 53 s, stuck 0, bumps 0, 11 m short of the end
-PASS  0 of 11167 shapes missing 
+PASS  drive Mindanao Way back: 353 m in 35 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Pacific Ave: 569 m in 48 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Pacific Ave back: 569 m in 56 s, stuck 0, bumps 0, 11 m short of the end
+PASS  0 of 11141 shapes missing 
 no errors

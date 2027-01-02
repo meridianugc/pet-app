@@ -203,6 +203,7 @@ namespace PocketPet
             void Tree(float x, float z, float h) { var c = P(x, -0.25f, z); Fir(k, k, c, h, h * 0.24f, n * 7 + (int)(x * 3), 9, 0.75f, true); Solids.Add(new Rect(c.x - 0.35f, c.z - 0.35f, 0.7f, 0.7f)); }
             // Off the valley floor the ground is made level with a bank of snow.
             if (!o.Walk) { k.Cyl(PineSnow, at - Vector3.up * 4, 25, 4, 30, true, 0.5f, 17); for (int i = 0; i < 14; i++) { float a = i * 0.45f; if (Pace.Long) yield return null; if (Pace.Long) yield return null; snow.Heap(P(Mathf.Cos(a) * 16.4f, -0.3f, Mathf.Sin(a) * 16.4f), 2.2f, 0.5f + i % 3 * 0.25f, 0.7f, i * 40); } }
+            yield return null;
             switch (o.Kind)
             {
                 case 0:     // a homestead with its smoke, its wood and its gate
