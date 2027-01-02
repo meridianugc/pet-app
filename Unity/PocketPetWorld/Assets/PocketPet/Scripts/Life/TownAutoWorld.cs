@@ -548,6 +548,7 @@ namespace PocketPet
         /// everything else that's being read in at that moment.
         public static void Ask(string kit) { if (Pace.Aside && !(made.TryGetValue(kit, out var s) && s != null) && !coming.ContainsKey(kit)) coming[kit] = Resources.LoadAsync<Texture2D>("PocketPet/CarTiles/" + kit.Substring(3)); }
         public static bool Here(string kit) => !Pace.Aside || !coming.TryGetValue(kit, out var r) || r.isDone;
+        public static bool Coming { get { foreach (var r in coming.Values) if (!r.isDone) return true; return false; } }
         public static Sprite Get(string kit)
         {
             if (made.TryGetValue(kit, out var s) && s != null) return s;
