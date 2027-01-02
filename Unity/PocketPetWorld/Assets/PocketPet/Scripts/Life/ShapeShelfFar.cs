@@ -54,7 +54,7 @@ namespace PocketPet
         /// dots at most, so past a kilometer seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
         static float Unseen(int tier) => tier < 2 ? 0.5f : tier < 3 ? 0.6f : 0.7f; const float Specks = 8;
         /// Tests: how many parts were left out for that.
-        public static int FarSpecks;
+        public static int FarSpecks; public static readonly List<string> FarWhyBroken = new List<string>();
         static bool roomy;
 
         static readonly List<Square> squares = new List<Square>(); static readonly ConcurrentQueue<Piece> pieces = new ConcurrentQueue<Piece>();
@@ -97,12 +97,24 @@ namespace PocketPet
         /// Tests: why this is drawn on its own in the view from the air, and not in a joined piece.
         public static string FarWhy(MeshRenderer r, Vector3 eye)
         {
-            if (farRoot != null && r.transform.IsChildOf(farRoot)) return "joined"; if (Beyond.Owns(r.transform)) return "past the edge";
+            if (r == null) { if (whySquare != null) return ""; } else if (farRoot != null && r.transform.IsChildOf(farRoot)) return "joined"; if (r != null && Beyond.Owns(r.transform)) return "past the edge";
             if (whySquare == null) { whySquare = new Dictionary<MeshRenderer, Square>(); foreach (var s in squares) foreach (var x in s.Of) if (x.R != null) whySquare[x.R] = s; whyStand = new Dictionary<MeshRenderer, Stand>(); foreach (var x in stands) if (x.R != null) whyStand[x.R] = x; }
+            if (r == null) return "";
             if (whySquare.TryGetValue(r, out var sq)) { float a = sq.Away(eye); return sq.Broken ? "square given up" : sq.Shown ? "square shown?" : a < FarFrom ? "square too near" : "square not ready"; }
             if (r.GetComponentInParent<LODGroup>() != null) return "tree"; if (r.gameObject.layer != 0) return "layer " + r.gameObject.layer; if (!whyStand.TryGetValue(r, out var st)) return "not in the file"; if (!st.S.Saved) return "not saved"; if (r.HasPropertyBlock()) return "own colors";
             if (comes != null && Limit(r.transform, null, comes) > 0) return "comes and goes"; if (FarAway.Owns(r.transform)) return "far copy"; foreach (var m in r.sharedMaterials) if (m == null || m.renderQueue > 2500 || m == Trees.Material) return "see-through";
             var e = r.bounds.extents; return e.x > 260 || e.z > 260 ? "too big" : "other";
+        }
+        /// Tests: what stands within reach of your eye and isn't drawn though nothing stands in for it: no shape, switched off, or left out as out of sight.
+        public static string FarHoles(Vector3 eye, float reach, out int holes)
+        {
+            FarWhyAgain(); FarWhy(stands.Count > 0 ? stands[0].R : null, eye); int bare = 0, off = 0, unseen = 0; var say = new List<string>(); holes = 0;
+            foreach (var st in stands)
+            {
+                var r = st.R; if (r == null || !Drawn(r) || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || r.gameObject.layer != 0) continue; var b = Reach.Bounds(r); if (b.SqrDistance(eye) > reach * reach || comes != null && Limit(r.transform, null, comes) > 0 || FarAway.Owns(r.transform) || whySquare.TryGetValue(r, out var q) && q.Shown) continue;
+                bool no = !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null; if (no) bare++; else if (r.forceRenderingOff) off++; else if (r.renderingLayerMask == 0) unseen++; else continue; if (say.Count < 4) say.Add((r.transform.parent != null ? r.transform.parent.name + "/" : "") + r.name + " " + FarState(r, eye));
+            }
+            holes = bare + off + unseen; return holes == 0 ? "" : $"{bare} without a shape, {off} off, {unseen} out of sight: " + string.Join(" | ", say);
         }
         /// Tests: everything about how something is drawn from the air right now.
         public static string FarState(MeshRenderer r, Vector3 eye)
@@ -137,12 +149,14 @@ namespace PocketPet
                     if (turn < nextAway) { next = s; nextAway = turn; s.Work = tier; }
                 }
                 if (s.Shown) { shown++; hidden += s.Of.Count; }
-                if (!s.Built || s.Broken) continue;
+                if (!s.Built || s.Broken && !s.Shown) continue;
                 // Right over it, or on the ground again with the town's own shapes back: the joined ones go at once.
                 if (!s.Shown && (!farOn || away < FarDrop)) { if (!s.Busy) Drop(s); continue; }
                 if (!s.Shown) { if (farOn && away > FarFrom && Same(s, true)) Swap(s, true); continue; }
                 // Something in it changed (a building went up, a sign was swapped): show the real thing from now on.
-                if (!Same(s, false)) { s.Broken = true; FarBroken++; Swap(s, false); continue; }
+                // (also when a finer make of it went wrong), once all of it is back from the file: taken down before that, it left a hole.
+                if (!s.Broken && !Same(s, false)) { s.Broken = true; FarBroken++; }
+                if (s.Broken) { if (!s.Wanted) { s.Wanted = true; Near(s, true); } if (AllHere(s) || away < FarDrop || away > 1000) Swap(s, false); continue; }
                 bool want = away < FarFetch || !farOn && away < 1000; if (want != s.Wanted) { s.Wanted = want; Near(s, want); }
                 if (away < FarBack || !farOn) if (!farOn && away >= 1000 || AllHere(s)) Swap(s, false);
             }
@@ -159,7 +173,10 @@ namespace PocketPet
             for (int i = 0; i < k; i++)
             {
                 var (st, p, looks) = s.Parts[s.Check = (s.Check + 1) % n]; var r = st.R;
-                if (r == null || !Drawn(r) || r.forceRenderingOff == all || r.sharedMaterial != looks[0] || ((Vector3)p.M.GetColumn(3) - r.transform.position).sqrMagnitude > 0.01f) return false;
+                if (r == null || !Drawn(r) || r.forceRenderingOff == all || r.sharedMaterial != looks[0] || ((Vector3)p.M.GetColumn(3) - r.transform.position).sqrMagnitude > 0.01f)
+                {
+                    if (!all && FarWhyBroken.Count < 20) FarWhyBroken.Add(r == null ? "something gone" : (r.transform.parent != null ? r.transform.parent.name + "/" : "") + r.name + (!Drawn(r) ? " not drawn" : r.forceRenderingOff == all ? " switched back on" : r.sharedMaterial != looks[0] ? " painted" : " moved")); return false;
+                }
             }
             return true;
         }
