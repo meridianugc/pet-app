@@ -1102,7 +1102,7 @@ namespace PocketPet
             if (OnlyShots == "veteran") { yield return VeteranShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "theaters") { yield return TheaterShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "jets") { yield return JetShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "ships" || OnlyShots == "shipsnavy" || OnlyShots == "shipsaway" || OnlyShots == "shipscity" || OnlyShots == "buildhome" || OnlyShots == "buildbelow") { yield return ShipShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "ships" || OnlyShots == "shipsnavy" || OnlyShots == "shipsaway" || OnlyShots == "shipscity" || OnlyShots == "buildhome" || OnlyShots == "buildbelow" || OnlyShots == "buildvault") { yield return ShipShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "navy") { yield return NavyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "heli") { yield return HeliShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "armor") { yield return ArmorShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

@@ -119,6 +119,7 @@ namespace PocketPet
         }
         void CloseBuildScreen()
         {
+            DropBelow();
             if (buildUi != null) Destroy(buildUi.gameObject); buildUi = null; if (buildGhost != null) Destroy(buildGhost.gameObject); buildGhost = null; stroke = 0; Hud.ShowCorner(true); Hud.SetGameUi(false); SetSpeed(1);
             if (buildNear > 0) { Rig.Cam.nearClipPlane = buildNear; buildNear = 0; } Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Pitch = 46; Rig.Distance = 13; Rig.Snap(); if (buildLot != null && buildLot.Look != null) ShowAll(buildLot.Look);
         }
@@ -139,7 +140,7 @@ namespace PocketPet
         {
             int bill = HomePlan.Bill(buildWas, buildPlan.Pieces()); if (buildPlan.Deep) bill = Mathf.Max(0, bill);      // the ready-made rooms came with it: taking them down pays nothing
             if (check && bill > Mathf.Max(buildBill, 0) && !CanBuy(Save, bill)) { Toast(ShortBy(Save, bill), true); Sfx("ui_error_004", 0.4f); if (buildUndo.Count > 0) { buildPlan.Read(buildUndo[buildUndo.Count - 1]); buildUndo.RemoveAt(buildUndo.Count - 1); } return false; }
-            buildBill = bill; StandHome(buildLot, buildPlan); buildSave.draft = JsonUtility.ToJson(buildPlan.Write(new BuiltHome())); ShowLevels(); return true;
+            buildBill = bill; StandHome(buildLot, buildPlan); buildSave.draft = JsonUtility.ToJson(buildPlan.Write(new BuiltHome())); ShowLevels(); if (belowOn) StandBelow(); return true;
         }
         public void BuildUndo() { if (buildUndo.Count == 0) { Sfx("ui_error_004", 0.3f); return; } buildPlan.Read(buildUndo[buildUndo.Count - 1]); buildUndo.RemoveAt(buildUndo.Count - 1); BuildChanged(false); Sfx("ui_close_002", 0.4f); }
 
@@ -205,6 +206,7 @@ namespace PocketPet
         float buildUp, buildNear;
         void BuildCamera()
         {
+            if (belowOn && belowStage != null) { BelowCamera(); return; }
             buildPitch = Mathf.Clamp(buildPitch, 22, 88); buildFar = Mathf.Clamp(buildFar, 9, 62); buildUp = Mathf.MoveTowards(buildUp, HomePlan.FloorY(buildLevel), Time.unscaledDeltaTime * 14); var rot = Quaternion.Euler(buildPitch, buildYaw, 0); var look = buildFocus + Vector3.up * (buildUp + 0.8f);
             Rig.Cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * buildFar, rot); Rig.Focus = buildFocus; Rig.Cam.nearClipPlane = Mathf.Max(0.3f, buildFar - 27);      // looks through a building across the street that's in the way
             if (Rig.Cam.fieldOfView != 42) Rig.Cam.fieldOfView = 42;
@@ -217,7 +219,7 @@ namespace PocketPet
 
         void BuildInput()
         {
-            if (Hud.Busy) { stroke = 0; HideGhost(); return; }
+            if (Hud.Busy) { stroke = 0; HideGhost(); return; } if (belowOn) { BelowInput(); return; }
             if (Input.touchCount >= 2)
             {
                 Vector2 a = Input.GetTouch(0).position, b = Input.GetTouch(1).position, mid = (a + b) / 2; float pinch = Mathf.Max(10, Vector2.Distance(a, b)), twist = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
@@ -475,7 +477,7 @@ namespace PocketPet
                 It("Stairs", "Up to the next story. It builds one if there's none", "$" + HomePlan.StairPrice.ToString("N0"), "stairs", () => PickTool(BuildTool.Stairs), BuildTool.Stairs), It("Patio", "Floor without walls: a patio, or a terrace upstairs", null, "patio", () => PickTool(BuildTool.Floor), BuildTool.Floor),
                 It("Ramp", "Down from the street to your own parking garage", "$" + HomePlan.RampPrice.ToString("N0"), "ramp", () => PickTool(BuildTool.Ramp), BuildTool.Ramp), It("Elevator", "To every story, your garage and everything below", "$" + HomePlan.LiftPrice.ToString("N0"), "lift", () => PickTool(BuildTool.Lift), BuildTool.Lift),
                 new RadialDial.Item { Label = "Colors", Sub = "Walls, floors, frames, doors and the roof", Icon = "artist-palette", Current = buildTool == BuildTool.Paint, Pick = ColorDial }, new RadialDial.Item { Label = "Delete", Sub = "Tap a piece or a room, or drag a box round what has to go", Icon = "wastebasket", Current = buildTool == BuildTool.Take, Pick = () => PickTool(BuildTool.Take) },
-                new RadialDial.Item { Label = "Ready-made", Sub = "Clears the lot and puts up a modern two-story house", Model = g => HomePhoto(g, null), ModelKey = "home-starter", Pick = () => { Remember(); buildPlan.Starter(); buildLevel = 0; BuildChanged(); } },
+                new RadialDial.Item { Label = "Ready-made", Sub = "Clears the lot and puts up a modern two-story house", Model = g => HomePhoto(g, null), ModelKey = "home-starter", Pick = () => { ShowBelow(false); Remember(); buildPlan.Starter(); buildLevel = 0; BuildChanged(); } },
                 new RadialDial.Item { Label = "Clear the lot", Sub = "Everything goes. Undo brings it back", Icon = "broom", Pick = () => { Remember(); buildPlan.Read(new BuiltHome { roof = buildPlan.Roof }); buildLevel = 0; BuildChanged(); } },
             });
         }
@@ -530,9 +532,9 @@ namespace PocketPet
             var list = new List<RadialDial.Item>(); for (int i = 0; i < Basement.Looks.Length; i++) { int k = i; list.Add(new RadialDial.Item { Label = Basement.Looks[i].name, Current = buildPlan.Garage == i, Model = g => PocketPet.Town.GarageSample(g, k), ModelKey = "home-garage-" + i, Pick = () => { if (buildPlan.Garage == k) return; Remember(); buildPlan.Garage = k; if (BuildChanged()) Sfx("ui_drop_002", 0.5f); } }); }
             Hud.OpenDial("Garage walls", list);
         }
-        public void PickTool(BuildTool t) { if (t == BuildTool.Ramp || t == BuildTool.Lift) buildLevel = 0; buildTool = t; if (t != BuildTool.Hand && t != BuildTool.Paint) buildRoof = false; ShowLevels(); }
+        public void PickTool(BuildTool t) { ShowBelow(false); if (t == BuildTool.Ramp || t == BuildTool.Lift) buildLevel = 0; buildTool = t; if (t != BuildTool.Hand && t != BuildTool.Paint) buildRoof = false; ShowLevels(); }
         void PaintEverywhere() { paintAll = true; PaintAt(new BuildHit()); paintAll = false; }
-        public void BuildLevelBy(int d) { if (buildPlan.Deep) return; int l = Mathf.Clamp(buildLevel + d, 0, HomePlan.Levels - 1); if (l == buildLevel) { No(d > 0 ? "Three stories is the most" : "The ground floor is the lowest"); return; } buildLevel = l; buildRoof = false; Sfx("ui_select_003", 0.4f); ShowLevels(); }
+        public void BuildLevelBy(int d) { if (buildPlan.Deep) return; if (belowOn) { if (d > 0) ShowBelow(false); else No("That's as deep as it goes"); return; } int l = Mathf.Clamp(buildLevel + d, 0, HomePlan.Levels - 1); if (l == buildLevel) { if (d > 0) No("Three stories is the most"); else ShowBelow(true); return; } buildLevel = l; buildRoof = false; Sfx("ui_select_003", 0.4f); ShowLevels(); }
 
         /// A photo of one piece: the same shapes that go in the house.
         static GameObject PiecePhoto(Transform on, string key)
@@ -567,7 +569,7 @@ namespace PocketPet
             var card = Hud.Card("Bill", safe, glass); card.raycastTarget = false; Ui.Place(card.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(440, 92)); billText = Ui.Label("Cost", card.transform, "", 36, Hud.Gold, true); Ui.Place(billText.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(420, 44)); sizeText = Ui.Label("Size", card.transform, "", 22, Color.white, true); Ui.Place(sizeText.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(420, 28)); Hud.Fit(sizeText, 12);
             // Right: which story, the roof, step inside.
             BuildButton(safe, "Up", "elevator", glass, new Vector2(1, 0.5f), new Vector2(-88, 236), 92, () => BuildLevelBy(1)); var lv = Hud.Card("Story", safe, glass); Ui.Place(lv.rectTransform, new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-88, 134), new Vector2(150, 56)); levelText = Ui.Label("Level", lv.transform, "", 24, Color.white, true); Ui.Stretch(levelText.rectTransform); Hud.Fit(levelText, 12); var swipe = lv.gameObject.AddComponent<BuildSwipe>(); swipe.Moved = BuildLevelBy;
-            BuildButton(safe, "Down", "ladder", glass, new Vector2(1, 0.5f), new Vector2(-88, 46), 92, () => BuildLevelBy(-1)); roofRing = BuildButton(safe, "Roof", "house", glass, new Vector2(1, 0.5f), new Vector2(-88, -84), 92, () => { buildRoof = !buildRoof; ShowLevels(); }); BuildButton(safe, "Step inside", "man-standing", new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f), new Vector2(1, 0), new Vector2(-100, 128), 124, StepInsideHome);
+            BuildButton(safe, "Down", "ladder", glass, new Vector2(1, 0.5f), new Vector2(-88, 46), 92, () => BuildLevelBy(-1)); roofRing = BuildButton(safe, "Roof", "house", glass, new Vector2(1, 0.5f), new Vector2(-88, -84), 92, () => { ShowBelow(false); buildRoof = !buildRoof; ShowLevels(); }); BuildButton(safe, "Step inside", "man-standing", new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f), new Vector2(1, 0), new Vector2(-100, 128), 124, StepInsideHome);
             // Bottom: the wheel, and the free hand for looking round and moving pieces.
             toolRing = BuildButton(safe, "Pieces", "building-construction", new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f), new Vector2(0.5f, 0), new Vector2(0, 110), 132, OpenPieceDial); toolText = toolRing.transform.Find("Caption").GetComponent<Text>(); BuildButton(safe, "Look and move", "compass", glass, new Vector2(0.5f, 0), new Vector2(-170, 100), 100, () => PickTool(BuildTool.Hand)); turnButton = BuildButton(safe, "Turn", "right-arrow", glass, new Vector2(0.5f, 0), new Vector2(312, 100), 100, () => { buildTurn = (buildTurn + 1) & 3; }).gameObject; deleteRing = BuildButton(safe, "Delete", "wastebasket", glass, new Vector2(0.5f, 0), new Vector2(170, 100), 112, () => PickTool(buildTool == BuildTool.Take ? BuildTool.Hand : BuildTool.Take)); allButton = BuildButton(safe, "Everywhere", "house-with-garden", glass, new Vector2(0.5f, 0), new Vector2(312, 100), 100, PaintEverywhere).gameObject;
             hintCard = Hud.Card("Hint", safe, new Color(0.07f, 0.09f, 0.14f, 0.8f)); hintCard.raycastTarget = false; Ui.Place(hintCard.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -122), new Vector2(900, 44)); hintText = Ui.Label("Words", hintCard.transform, "", 22, Color.white, true); Ui.Stretch(hintText.rectTransform); hintText.raycastTarget = false; Hud.Fit(hintText, 12);
@@ -577,8 +579,8 @@ namespace PocketPet
         void BuildLabels()
         {
             if (buildUi == null || buildPeek || billText == null) return; billText.text = buildBill > 0 ? "$" + buildBill.ToString("N0") : buildBill < 0 ? "+$" + (-buildBill).ToString("N0") + " back" : "Nothing to pay"; int feet = buildPlan.Feet(); sizeText.text = feet > 0 ? feet.ToString("N0") + " sq ft  ·  pay when you're done" : "Pay when you're done";
-            levelText.text = buildPlan.Deep ? "Inner vault" : buildLevel == 0 ? "Ground" : buildLevel == 1 ? "2nd story" : "3rd story"; toolText.text = buildTool == BuildTool.Hand || buildTool == BuildTool.Take ? "Pieces" : buildTool == BuildTool.Gap ? HomePlan.Kinds[buildGap].Name : buildTool == BuildTool.Fix ? VaultUp.All[buildFix].Name : buildTool == BuildTool.Lift ? "Elevator" : buildTool == BuildTool.Floor ? "Patio" : buildTool == BuildTool.Paint ? "Colors" : buildTool.ToString();
-            hintText.text = buildTool == BuildTool.Fix ? "Drag it to a wall and let go" : buildTool == BuildTool.Hand ? "Drag to look round. Slide a door or window along its wall, or tap any piece to change it" : buildTool == BuildTool.Room ? "Drag a box for the room. Tap a room to change or delete it" : buildTool == BuildTool.Wall ? "Drag a line for the wall" : buildTool == BuildTool.Gap ? "Drag it onto a wall and let go" : buildTool == BuildTool.Stairs ? "Drag the stairs into place and let go" : buildTool == BuildTool.Lift ? "Drag the elevator to a spot in a room and let go" : buildTool == BuildTool.Ramp ? "Slide the ramp along the street and let go" : buildTool == BuildTool.Floor ? (buildLevel == 0 ? "Drag a box for the patio" : "Drag a box for the terrace") : buildTool == BuildTool.Paint ? (paintWhat == 2 ? "Tap a floor" : paintWhat >= 3 ? "Tap a door or window" : "Tap a wall") + ", or do it everywhere at once" : "Tap a wall, door, window, stairs or room to delete it";
+            levelText.text = belowOn ? "Below" : buildPlan.Deep ? "Inner vault" : buildLevel == 0 ? "Ground" : buildLevel == 1 ? "2nd story" : "3rd story"; toolText.text = buildTool == BuildTool.Hand || buildTool == BuildTool.Take ? "Pieces" : buildTool == BuildTool.Gap ? HomePlan.Kinds[buildGap].Name : buildTool == BuildTool.Fix ? VaultUp.All[buildFix].Name : buildTool == BuildTool.Lift ? "Elevator" : buildTool == BuildTool.Floor ? "Patio" : buildTool == BuildTool.Paint ? "Colors" : buildTool.ToString();
+            hintText.text = belowOn ? "Tap a part to add it, move it or change its look. Drag to look along" : buildTool == BuildTool.Fix ? "Drag it to a wall and let go" : buildTool == BuildTool.Hand ? "Drag to look round. Slide a door or window along its wall, or tap any piece to change it" : buildTool == BuildTool.Room ? "Drag a box for the room. Tap a room to change or delete it" : buildTool == BuildTool.Wall ? "Drag a line for the wall" : buildTool == BuildTool.Gap ? "Drag it onto a wall and let go" : buildTool == BuildTool.Stairs ? "Drag the stairs into place and let go" : buildTool == BuildTool.Lift ? "Drag the elevator to a spot in a room and let go" : buildTool == BuildTool.Ramp ? "Slide the ramp along the street and let go" : buildTool == BuildTool.Floor ? (buildLevel == 0 ? "Drag a box for the patio" : "Drag a box for the terrace") : buildTool == BuildTool.Paint ? (paintWhat == 2 ? "Tap a floor" : paintWhat >= 3 ? "Tap a door or window" : "Tap a wall") + ", or do it everywhere at once" : "Tap a wall, door, window, stairs or room to delete it";
             hintCard.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(hintText.text.Length * 11.5f + 50, 260, 1050), 44); turnButton.SetActive(buildTool == BuildTool.Stairs || buildTool == BuildTool.Lift || buildTool == BuildTool.Fix); allButton.SetActive(buildTool == BuildTool.Paint); deleteRing.color = buildTool == BuildTool.Take ? new Color(1, 0.95f, 0.93f, 0.97f) : Hud.Glass; roofRing.color = buildRoof ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f) : Hud.Glass;
         }
 
