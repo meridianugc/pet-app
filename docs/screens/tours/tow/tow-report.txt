@@ -3,40 +3,50 @@ ok    nobody walks through one
 ok    the ramp lets you on
 ok    bought the open one
 ranger 44 supra 17
-  ball (-371.20, 0.00, 85.11) coupler (-371.90, 0.00, 85.00) speed 0.00 says Drop it on the ball
-ok    backed up to the ball by the pedals
+  ball (-371.38, 0.00, 85.10) coupler (-371.90, 0.00, 85.00) speed -1.21 says 
+FAIL  backed up to the ball by the pedals
 ok    hitched
 ok    the truck is kept on the hitch
 ok    chains
 ok    ramp
-ok    ramp is down
+FAIL  ramp is down
 ok    the truck stayed hitched in the fleet
-  behind the ramp it says 
-  on the deck it says Park it here  ·  balanced, at (0.00, 0.24) height 0.55
+  behind the ramp it says Winch it on
+  on the deck it says Park it here  ·  balanced, at (0.00, 0.17) height 0.55
 ok    drove on
 ok    the car is kept on the deck
   you stand at (-376.0, 0.0, 86.7) walkable True
 ok    four straps
-  weight 5550 tongue 13.6 sways from 85 mph
+  weight 5550 tongue 13.1 sways from 85 mph
 ok    trailer is in the save
 ok    all back after a restart
 ok    the truck is found
 ok    driving with it on
 ok    pulls out of the yard
-  truck (-300.0, 0.0, 88.3) trailer (-307.1, 0.0, 88.0) yaw 87
-  Ranger, Supra on the open trailer: 54 mph after 12.7 s, stops in 35 m, most sway 0.8
-  bump 2.3 truck (-308.9, 0.0, 776.5) trailer (-303.6, 0.0, 772.2) yaw -66
-  thumb right for 7 s: trailer turned -64, folded -30
+  truck (-299.8, 0.0, 85.0) trailer (-307.0, 0.0, 85.0) yaw 90
+    at (-305.50, 0.00, 549.51) speed 1.59 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+  Ranger, Supra on the open trailer: 54 mph after 12.7 s, stops in 35 m, most sway 0.9
+  thumb right for 4.5 s: trailer turned -43, folded -34
 ok    the trailer swings the way you push, no jackknife
-  let go: folded -17
-FAIL  it straightens when you let go
+  let go: folded 4
+ok    it straightens when you let go
 ok    a Maverick takes it too
-  Maverick, Supra on the open trailer: 0 mph after 40.2 s, stops in 0 m, most sway 0.0
+    at (-305.50, 0.00, 549.46) speed 1.42 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+    at (-305.50, 0.00, 553.30) speed 0.00 gas 1.0 brake 0.0 hit 4.4 against something 1.20 WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+  Maverick, Supra on the open trailer: 0 mph after 40.3 s, stops in 0 m, most sway 0.0
 ok    bought the enclosed one
-  behind the box it says 
-FAIL  the winch is offered
+  behind the box it says Winch it on
+ok    the winch is offered
 FAIL  winched on and parked
-  Supra at (0.00, -9.98) height 0.00
+  Supra at (0.00, -9.13) height 0.00
   nothing to do at strapR
   nothing to do at strapF
 FAIL  four straps in the box
