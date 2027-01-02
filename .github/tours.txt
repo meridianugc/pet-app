@@ -1,6 +1,3 @@
-callrideswest
-westfreeways
-westlaroads
-westtexasroads2
-westtexasroads3
-# Whole-map checks after Inglewood and LAX
+westtexasroads
+weststeps
+# Texas streets driven again, step times after the split
