@@ -1,4 +1,3 @@
-westgetty
-westhillroads
-wallscanwest2
-# The Getty Center
+westgriffith
+wallscanwest8
+# Griffith Park
