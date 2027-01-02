@@ -3,10 +3,16 @@ west: BEVERLY HILLS EXOTICS, 15 of 15 cars out: LaFerrari, P1, 918 Spyder, Huayr
   next one: SF90 Stradale PASS
   test drive PASS, you stand at (-0.92, -18.01, -4.40)
   bought LaFerrari PASS at (0.00, -0.01, -4.40)
-  drove 10.3 m off the lot PASS
+  drove 10.7 m off the lot PASS
 west: VAN NUYS AUTO ROW, 15 of 15 cars out: Model 3 Performance, Model Y Long Range, Tacoma TRD Off-Road, 4Runner TRD Pro, Prius, Model S Plaid, Cybertruck Cyberbeast, R1S Quad Motor, G70 3.3T Sport, Golf R, FJ Cruiser, Mustang Dark Horse, Bronco Badlands 2-Door, Wrangler Rubicon 392, Ioniq 5 N PASS
   on foot from the street to the desk and every car PASS
+  next one: Model Y Long Range PASS
+  test drive PASS, you stand at (-4.40, -18.01, 0.91)
+  bought Model 3 Performance PASS at (-4.40, -0.01, 0.00)
+  drove 10.0 m off the lot PASS
+west: LITTLE TOKYO IMPORTS, 15 of 15 cars out: Skyline GT-R R34, Supra RZ, RX-7 FD, NSX, Silvia S15, Sprinter Trueno AE86, 240Z 1971, Lancer Evolution IX, WRX STI, S2000, Civic Type R EK9, Eclipse GSX 1995, MX-5 Miata 1990, Z Performance, GT-R Nismo PASS
+  on foot from the street to the desk and every car PASS
 GLITCH Exception: IndexOutOfRangeException: Index was outside the bounds of the array.
-PocketPet.Life+<DealerShots>d__2652.MoveNext () (at <b81793474ecd4438a1853bf870abb763>:0)
+PocketPet.Life+<DealerShots>d__2652.MoveNext () (at <8a665de4a4284742af00976d5c1575e6>:0)
 UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
 
