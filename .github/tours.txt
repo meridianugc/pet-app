@@ -1,7 +1,4 @@
-wallscanwest
-wallscanwest3
-wallscanwest4
-wallscanwest5
-wallscanwest6
-wallscanwest7
-# All the other West walls on the joined game
+westgetty
+westhillroads
+wallscanwest2
+# The Getty Center
