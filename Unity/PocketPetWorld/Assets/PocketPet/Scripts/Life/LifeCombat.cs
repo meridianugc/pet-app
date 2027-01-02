@@ -210,21 +210,21 @@ namespace PocketPet
             HoldGun(inHand);
             WearVest();
 
-            AimTick(dt, show);
+            PerfLog.At("aiming"); AimTick(dt, show);
             if (knifeOut || HandsBusy) KnifeTrigger(show); else if ((firing || shotOwed && Time.time - shotOwedAt < 0.6f) && show && Speed > 0) TryFire(); else shotOwed = false;
             if (reloadUntil > 0 && Time.time >= reloadUntil) FinishReload();
 
-            StealthTick(dt, show);
-            FoesTick(dt);
-            KnifeTick(dt, show);
+            PerfLog.At("sneaking"); StealthTick(dt, show);
+            PerfLog.At("FoesTick"); FoesTick(dt);
+            PerfLog.At("knife and fists"); KnifeTick(dt, show);
             FistTick(dt); ShoveTick(dt); ScrapTick(dt); StickTick(dt); SwagTick(); PocketTick(dt); BurglarTick(dt); JailTick(dt); FistHudTick();
-            BodiesTick(dt, show);
-            ChaseTick(dt);
-            PoliceTick(dt);
-            WantedTick(dt);
-            JobTick(dt);
+            PerfLog.At("BodiesTick"); BodiesTick(dt, show);
+            PerfLog.At("ChaseTick"); ChaseTick(dt);
+            PerfLog.At("PoliceTick"); PoliceTick(dt);
+            PerfLog.At("WantedTick"); WantedTick(dt);
+            PerfLog.At("JobTick"); JobTick(dt);
             CloseHitTick();
-            BreachTick(dt, show); PlateTick(show); RadioTick(dt, show); NightTick(show); EarsTick();
+            PerfLog.At("CombatTick"); BreachTick(dt, show); PlateTick(show); RadioTick(dt, show); NightTick(show); EarsTick();
             TacticsTick(dt); TossTick(); BurnTick(dt); BlindTick(); WindowTick(dt); OrderHudTick();
             RaidTick(dt);
             RangeTick(dt);
