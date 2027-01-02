@@ -69,6 +69,7 @@ namespace PocketPet
             foreach (var s in West.Shelves)
             {
                 var one = s; var r = s.R; if (s.View) { Put("Overlook " + s.N, r.xMin, r.yMin, r.xMax, r.yMax, 420, s.Y, t => t.OverlookSteps(one)); continue; }
+                if (s.Place == "Getty Center") PlanGettyParcels(r);
                 if (s.Place == "Canyon School") Put(s.Place, r.xMin, r.yMin, r.xMax, r.yMax, 420, s.Y, t => t.CanyonSchoolSteps(r)); if (s.Place == "Polo Field") Put(s.Place, r.xMin, r.yMin, r.xMax, r.yMax, 560, s.Y, t => t.PoloSteps(r));
                 if (s.Place == "Rustic Canyon Park") { float m = r.xMax - 47; Put("Rustic Canyon Park", m, r.yMin, r.xMax, r.yMax, 420, s.Y, t => t.VillageParkSteps(Rect.MinMaxRect(m, r.yMin, r.xMax, r.yMax), "RUSTIC CANYON PARK")); Put("Rustic Canyon pool", r.xMin, r.yMin, m, r.yMax, 420, s.Y, t => t.RusticSteps(Rect.MinMaxRect(r.xMin, r.yMin, m, r.yMax))); }
             }

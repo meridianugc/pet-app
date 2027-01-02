@@ -39,7 +39,7 @@ namespace PocketPet
                 float wide = Mathf.Lerp(460, 120, Smooth(1420, 1640, z) * (1 - Smooth(3500, 3900, z)));      // the San Gabriels stand steep between Foothill Boulevard and the desert
                 h = Mathf.Lerp(h, TownY, 1 - Smooth(0, wide, Mathf.Sqrt(dx * dx + dz * dz))); if (z > dzFlat.yMax) h = Mathf.Lerp(TownY, h, Smooth(20, 300, Mathf.Abs(x + 4150)));     // where US 40 leaves for the mountains
             }
-            h = LieOfHills(x, z, Crest(x, z, h));
+            h = LieOfHills(x, z, GriffithHill(x, z, Crest(x, z, h)));
             foreach (var p in HillRoads) { if (!p.R.Near(x, z, p.Wide)) continue; float lat = p.R.Off(x, z, out float y, out _); if (lat < p.Wide) h = Mathf.Lerp(Mathf.Lerp(y, h, Smooth(15, p.Wide, lat)), h, Smooth(-1110, -1050, x)); }
             return h;
         }

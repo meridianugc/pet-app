@@ -44,7 +44,7 @@ namespace PocketPet
             float u = (to - from) / n; for (int i = 0; i < n; i++)
             {
                 float a = from + (i + 0.5f) * u; void B(Material m, float at, float up, float wide, float high, float deep) => k.Box(m, alongZ ? V(wall + e * deep / 2, up, at) : V(at, up, wall + e * deep / 2), alongZ ? V(deep, high, wide) : V(wide, high, deep), 0, 0.5f, true, true);
-                B(frame, a, y, w + 0.3f, h + 0.3f, 0.07f); B(glass, a, y, w, h, 0.1f); B(frame, a, y - h / 2 - 0.12f, w + 0.5f, 0.12f, 0.26f); B(frame, a, y, 0.07f, h, 0.14f); if (h > 1.8f) B(frame, a, y + h * 0.18f, w, 0.06f, 0.14f);
+                B(frame, a, y, w + 0.3f, h + 0.3f, 0.07f); B(glass, a, y, w, h, 0.17f); B(frame, a, y - h / 2 - 0.12f, w + 0.5f, 0.12f, 0.26f); B(frame, a, y, 0.07f, h, 0.21f); if (h > 1.8f) B(frame, a, y + h * 0.18f, w, 0.06f, 0.21f);
             }
         }
         /// A pair of glass doors with a canopy.

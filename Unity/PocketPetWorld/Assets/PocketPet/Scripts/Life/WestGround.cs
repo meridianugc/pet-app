@@ -291,7 +291,7 @@ namespace PocketPet
                         // The last rows straighten out and end where the net of the east begins (WestTexasBuild.cs), the very last one under its edge.
                         float z = rows[j] < 3000 ? c + rows[j] : rows[j] + c * Mathf.Clamp01((West.TxFrom - rows[j]) / (West.TxFrom - 3000)), y = j == h - 1 ? West.NetX0 < x && x < West.NetX1 ? West.East(x, West.TxFrom) - 6 : West.East(x, West.TxFrom) - 0.06f : West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
-                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800 || West.InOceanPark(x, z)) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
+                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800 || West.InOceanPark(x, z) || West.OnRunway(x, z)) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
                         // Its first row lies on the edge of the coarse land, straight from point to point.
                         if (fine > 0 && j == 0) { float x0 = a + Mathf.Floor((x - a) / 25 + 0.001f) * 25, u = (x - x0) / 25; y = Mathf.Lerp(West.Ground(x0, West.C(x0) + rows[0]), West.Ground(x0 + 25, West.C(x0 + 25) + rows[0]), u); z = Mathf.Lerp(West.C(x0), West.C(x0 + 25), u) + rows[0]; }
                         p[i, j] = V(x, y, z);

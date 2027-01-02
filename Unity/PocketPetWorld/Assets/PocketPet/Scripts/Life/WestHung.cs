@@ -34,7 +34,7 @@ namespace PocketPet
             var f = FenceOf(r, s, e); var p = r.At(s, out var d); d.y = 0; d.Normalize(); var o = new Vector2(d.z, -d.x) * e; var h = new HungHome { R = r, S = s, E = e, Lift = lift, Kind = kind, N = n, Turn = Mathf.Atan2(-o.x, -o.y) * Mathf.Rad2Deg, At = new Vector3(f.x, p.y, f.y) }; h.Sin = Mathf.Sin(h.Turn * Mathf.Deg2Rad); h.Cos = Mathf.Cos(h.Turn * Mathf.Deg2Rad);
             float lo = 0, hi = 0; for (float t = -14; t <= 14; t += 1) { var q = FenceOf(r, s + t, e); var l = h.In(q.x, q.y); if (Mathf.Abs(l.x) > 11) continue; lo = Mathf.Min(lo, l.y); hi = Mathf.Max(hi, l.y); } float back = 1.5f - lo; h.At += new Vector3(o.x, 0, o.y) * back; h.Reach = hi + back; return h;
         }
-        static void PlanHung() { Hung.Clear(); var roads = HungRoads; foreach (var q in hungAt) Hung.Add(Hang(roads[q.road], q.s, q.e, q.lift, q.kind, Hung.Count)); }
+        static void PlanHung() { Hung.Clear(); var roads = HungRoads; for (int i = 0; i < hungAt.Length; i++) { var q = hungAt[i]; if (i != GettyGate) Hung.Add(Hang(roads[q.road], q.s, q.e, q.lift, q.kind, i)); } }
         /// The hill is dug away for a house that it would otherwise come into.
         static float UnderHung(float x, float z, float h)
         {

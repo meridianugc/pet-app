@@ -1,16 +1,16 @@
 west7: reading the shapes; fences 0 m, walls cut to their outline: 0
-west7: 140971 shapes, 129561k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west7: 23667 shapes, 26196k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 305 s
-  edges tried: 95482 on foot, 95379 by car
+  rules known after 431 s
+  edges tried: 94112 on foot, 94009 by car
 PASS  west7, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
-    7769691 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
-    1208073 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
+    7769984 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
+    1208371 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
 PASS  west7, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
-    7769691 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
-    1208073 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
+    7769984 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
+    1208371 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
 PASS  west7, rails and center barriers: 0 stretches you can't see
 ALL PASS
 done

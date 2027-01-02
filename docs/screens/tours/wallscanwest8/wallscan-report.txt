@@ -1,14 +1,14 @@
 west8: reading the shapes; fences 0 m, walls cut to their outline: 0
-west8: 80309 shapes, 96156k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west8: 81111 shapes, 96954k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 168 s
-  edges tried: 290355 on foot, 289540 by car
+  rules known after 199 s
+  edges tried: 298280 on foot, 297465 by car
 PASS  west8, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 16 pieces over 300 m2
-    1252201 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
+    1225489 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
     260654 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
     242710 m2, x 7120..7759 z -12316..-11840, one spot (7200, -12315)
-    219206 m2, x 7120..7616 z -13490..-12236, one spot (7195, -13490)
+    205440 m2, x 7120..7616 z -13490..-12236, one spot (7195, -13490)
     94761 m2, x 7785..8183 z -13490..-13144, one spot (7791, -13490)
     79473 m2, x 7770..8158 z -13219..-12935, one spot (7923, -13218)
     68023 m2, x 8116..8436 z -13490..-13169, one spot (8192, -13490)
@@ -23,10 +23,10 @@ PASS  west8, on foot: 0 spots, about 0 m, where nothing you can see stops you
     439 m2, x 7156..7179 z -12219..-12186, one spot (7159, -12218)
 PASS  west8, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 16 pieces over 300 m2
-    1252201 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
+    1225489 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
     260654 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
     242710 m2, x 7120..7759 z -12316..-11840, one spot (7200, -12315)
-    219206 m2, x 7120..7616 z -13490..-12236, one spot (7195, -13490)
+    205440 m2, x 7120..7616 z -13490..-12236, one spot (7195, -13490)
     94761 m2, x 7785..8183 z -13490..-13144, one spot (7791, -13490)
     79473 m2, x 7770..8158 z -13219..-12935, one spot (7923, -13218)
     68023 m2, x 8116..8436 z -13490..-13169, one spot (8192, -13490)
