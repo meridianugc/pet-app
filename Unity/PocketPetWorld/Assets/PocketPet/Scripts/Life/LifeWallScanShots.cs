@@ -9,7 +9,7 @@ namespace PocketPet
 {
     /// Is there anything invisible that stops you? OnlyShots "wallscan" does the whole home map, "wallscanitaly",
     /// "wallscansweden" and "wallscannorrland" one land each (an hour or so; "wallscanabroad" is all three, too long for
-    /// one tour machine), "wallscanwest" the West around Santa Monica, "wallscanwest1" Malibu, 2 Los Angeles, 3 the desert, 4 and 5 Texas, 6 Steamboat, 7 Breckenridge, 8 the Valley, 9 Ocean Park to Marina del Rey (2100-2139 are pictures of the longest spots). How it looks:
+    /// one tour machine), "wallscanwest" the West around Santa Monica, "wallscanwest1" Malibu, 2 Los Angeles, 3 the desert, 4 and 5 Texas, 6 Steamboat, 7 Breckenridge, 8 the Valley, 9 Ocean Park to Marina del Rey, 10 Inglewood and the airport (2100-2139 are pictures of the longest spots). How it looks:
     /// TownWallScan.cs. wallscan-report.txt says PASS or FAIL and lists every spot; the maps next to it hold every square.
     public partial class Life
     {
@@ -144,11 +144,11 @@ namespace PocketPet
                 foreach (var id in OnlyShots == "wallscanabroad" ? new[] { "italy", "sweden", "norrland" } : new[] { OnlyShots.Substring(8) })
                 {
                     // The West is a map of its own size, so it's scanned a part at a time.
-                    int part = id.StartsWith("west") ? id.Length > 4 ? id[4] - '0' : 0 : -1; bool west = part >= 0; Save.abroad = west ? "west" : id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
+                    int part = id.StartsWith("west") ? id.Length > 4 ? int.Parse(id.Substring(4)) : 0 : -1; bool west = part >= 0; Save.abroad = west ? "west" : id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
                     Rect area = land.Area; var start = land.Arrive;
                     if (west)
                     {
-                        var (r, x, z) = new[] { (Rect.MinMaxRect(-2100, -620, 1110, 478), -30f, 60f), (Rect.MinMaxRect(-9000, -1100, -2100, 560), -4356f, -706f), (Rect.MinMaxRect(-1400, 470, 520, 3860), -394f, 700f), (Rect.MinMaxRect(-6300, 900, -2740, 4100), -3500f, 1700f), (Rect.MinMaxRect(TxPartX, 3790, 960, 7600), 3f, 6600f), (Rect.MinMaxRect(TxPartX, 7600, 960, 9860), -129f, 8199f), (Rect.MinMaxRect(-6400, 4040, TxPartX, 6900), West.LincolnX + 3, 5601f), (Rect.MinMaxRect(-6400, 6900, TxPartX, 9860), -4170f, 8001f), (Rect.MinMaxRect(-2760, 620, -1110, 3540), -2117f, 1660f), (Rect.MinMaxRect(95, -120, 1318, 900), 903f, 490f) }[part];
+                        var (r, x, z) = new[] { (Rect.MinMaxRect(-2100, -620, 1110, 478), -30f, 60f), (Rect.MinMaxRect(-9000, -1100, -2100, 560), -4356f, -706f), (Rect.MinMaxRect(-1400, 470, 520, 3860), -394f, 700f), (Rect.MinMaxRect(-6300, 900, -2740, 4100), -3500f, 1700f), (Rect.MinMaxRect(TxPartX, 3790, 960, 7600), 3f, 6600f), (Rect.MinMaxRect(TxPartX, 7600, 960, 9860), -129f, 8199f), (Rect.MinMaxRect(-6400, 4040, TxPartX, 6900), West.LincolnX + 3, 5601f), (Rect.MinMaxRect(-6400, 6900, TxPartX, 9860), -4170f, 8001f), (Rect.MinMaxRect(-2760, 620, -1110, 3540), -2117f, 1660f), (Rect.MinMaxRect(95, -120, 1318, 900), 903f, 490f), (Rect.MinMaxRect(470, 580, 1430, 2520), 850f, 1500f) }[part];
                         Vector3 a = West.W(r.xMin, 0, r.yMin), b = West.W(r.xMax, 0, r.yMax); area = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)); start = West.W(x, West.Ground(x, z), z);
                     }
                     if (west) foreach (var g in Town.WestFarGround) far.Add(g.transform);      // Malibu's coarse land, gone where the fine one lies

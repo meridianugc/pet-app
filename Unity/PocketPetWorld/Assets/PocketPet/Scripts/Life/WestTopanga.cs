@@ -42,7 +42,7 @@ namespace PocketPet
         /// For the test that walks the edge: between the fences of the roads laid over the hills, or on a level place beside one.
         public static bool OnHillRoad(float x, float z)
         {
-            foreach (var r in new[] { Mulholland, Laurel, Coldwater, Glen, Entrada, SunsetOn, TopangaOn, MulHwy, GettyDrive, VermontCanyon }) if (r.Near(x, z, r.Half + 6) && r.Off(x, z, out _, out _) < r.Half + 5.5f) return true;
+            foreach (var r in new[] { Mulholland, Laurel, Coldwater, Glen, Entrada, SunsetOn, TopangaOn, MulHwy, GettyDrive, VermontCanyon, Jefferson }) if (r.Near(x, z, r.Half + 6) && r.Off(x, z, out _, out _) < r.Half + 5.5f) return true;
             return AtShelf(x, z, 1.5f);
         }
         static float topangaFrom => TopangaOn.P[0].z + 0.2f;
