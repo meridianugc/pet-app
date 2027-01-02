@@ -1,6 +1,5 @@
-westsouthbay
 wallscanwest10
-westgetty
-westgriffith
 westmarinaroads
-# South Bay fixes
+westsouthbay
+westgetty
+# Stadium entrances
