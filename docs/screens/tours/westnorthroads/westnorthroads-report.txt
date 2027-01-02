@@ -1,0 +1,26 @@
+PASS  Echo Park Ave: 0 blocked spots on the road, 0 on the sidewalks, 31 m of parked cars, ground 0.00 m off the road at most 
+PASS  N Broadway: 0 blocked spots on the road, 0 on the sidewalks, 53 m of parked cars, ground 0.00 m off the road at most 
+PASS  N Main St: 0 blocked spots on the road, 0 on the sidewalks, 39 m of parked cars, ground 0.00 m off the road at most 
+PASS  N Spring St: 0 blocked spots on the road, 0 on the sidewalks, 13 m of parked cars, ground 0.00 m off the road at most 
+PASS  Glendale Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  College St: 0 blocked spots on the road, 0 on the sidewalks, 80 m of parked cars, ground 0.00 m off the road at most 
+PASS  Academy Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Baxter St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  drive Echo Park Ave: 365 m in 32 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Echo Park Ave back: 365 m in 31 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive N Broadway: 365 m in 32 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive N Broadway back: 365 m in 31 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive N Main St: 225 m in 20 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive N Main St back: 225 m in 20 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive N Spring St: 365 m in 31 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive N Spring St back: 365 m in 34 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Glendale Blvd: 245 m in 22 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Glendale Blvd back: 245 m in 22 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive College St: 433 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive College St back: 433 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Academy Rd: 313 m in 27 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Academy Rd back: 313 m in 27 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Baxter St: 433 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Baxter St back: 433 m in 37 s, stuck 0, bumps 0, 11 m short of the end
+PASS  0 of 9279 shapes missing 
+no errors
