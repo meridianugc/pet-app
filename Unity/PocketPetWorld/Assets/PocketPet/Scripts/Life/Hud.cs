@@ -607,7 +607,7 @@ namespace PocketPet
 
             // As big as fits between the notch and the round corners, and never smaller than it was drawn.
             float w = Root.rect.width, h = Root.rect.height, unit = Canvas.scaleFactor > 0 ? Canvas.scaleFactor : 1; var safe = Screen.safeArea;
-            float notch = Mathf.Max(safe.xMin, Screen.width - safe.xMax) / unit, edge = notch > 60 ? notch - 44 : 24;
+            float notch = TestNotch > 0 ? TestNotch : Mathf.Max(safe.xMin, Screen.width - safe.xMax) / unit, edge = notch > 60 ? notch - 44 : 24;
             float scale = Mathf.Min(Mathf.Min((w - notch * 2) / (size.x - 60), (h - 8) / size.y), 1.4f);
             scale = Mathf.Max(scale, Mathf.Min(1, (w - 30) / size.x));
             if (see) scale = Mathf.Min(scale, 1.05f);
@@ -627,7 +627,8 @@ namespace PocketPet
                     bool flipped = Screen.orientation == ScreenOrientation.LandscapeRight; float l = flipped || notch < 50 ? 30 : notch - 18, r = flipped && notch >= 50 ? notch - 18 : notch < 50 ? 24 : 40, x0 = l + RailW + 18, x1 = w - r;
                     Ui.Place(rail, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(l, 0), new Vector2(RailW, h));
                     scale = Mathf.Min(Mathf.Min((x1 - x0) / size.x, (h - 8) / size.y), 1.4f); cardAt.localScale = new Vector3(scale, scale, 1); cardAt.anchoredPosition = new Vector2((x0 + x1 - w) / 2, 0);
-                    left = (x0 + x1 - size.x * scale) / 2; backAt = x0; closeAt = w - (left + size.x * scale); topAt = (h - size.y * scale) / 2 + 9 * scale;
+                    float full = Mathf.Min(Mathf.Min((x1 - x0) / RailPage.x, (h - 8) / RailPage.y), 1.4f);      // the phone's own page: X stays where it is there, whatever the size of this one
+                    left = (x0 + x1 - size.x * scale) / 2; backAt = x0; closeAt = w - (x0 + x1 + RailPage.x * full) / 2; topAt = (h - RailPage.y * full) / 2 + 9 * full;
                     if (x != null) x.anchoredPosition = new Vector2(-closeAt, -topAt); if (arrowAt != null) arrowAt.anchoredPosition = new Vector2(backAt, -topAt);
                 };
                 railX = t => x = t; railArrow = t => arrowAt = t; fitFor = Screen.orientation; fitPage(); RailFill(rail);
@@ -655,7 +656,8 @@ namespace PocketPet
 
         /// While the phone is up every page keeps its six buttons on the left (LifePhoneHome.cs fills them in), the older
         /// screens behind them too. Forgotten as soon as nothing is open, like Back.
-        public bool Rail; public Action<RectTransform> RailFill; public const float RailW = 150;
+        public bool Rail; public Action<RectTransform> RailFill; public const float RailW = 150; public static readonly Vector2 RailPage = new Vector2(1600, 838);
+        public static float TestNotch;   // test tours only: lays pages out as on a phone with a camera cutout this wide
         Action fitPage; ScreenOrientation fitFor; Action<RectTransform> railX, railArrow;
 
         /// Something happened: a big picture of it on the left, what it means and what you can do on the right.

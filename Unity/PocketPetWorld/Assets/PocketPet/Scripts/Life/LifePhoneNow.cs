@@ -170,7 +170,7 @@ namespace PocketPet
 
             var more_ = new List<(float score, Action draw)>(); var last = LatestPlace;
             if (HasTicket) more_.Add((99, () => Tile("Your flight", airIn != null ? "To " + CityOf(Save.ticketTo) : "To the airport", "luggage", PlacePhoto("app-travel"), null, Shapes.Hex("#2D6CDF"), () => { if (airIn != null) { OpenTravelApp(); return; } string from = Save.abroad; Hud.CloseModal(); SetWaypoint(GateOf(from, false), AirportName(from)); })));
-            if (!StoryOn && StoryReady) more_.Add((50, () => Tile("Story", "Somebody has a job for you", "clapper-board", null, null, Shapes.Hex("#7A1F2B"), OpenStoryApp)));
+            if (!StoryOn && StoryReady) more_.Add((50, () => Tile("Story", "Somebody has a job for you", "clapper-board", null, ActIcons.Art("handshake"), Shapes.Hex("#B0303F"), OpenStoryApp)));
             foreach (var q in EveryPlace) { if (q == home || !Owns(q)) continue; var p = q; float used = Uses("go:" + p.Key); more_.Add((used + (p == last ? 3 : 0) + (p.Boat >= 0 ? AtDock(p.Boat) ? 2.2f : 0.6f : p.Biz != null ? 0.8f : 0.7f) + (p.Land == Save.abroad ? 0.1f : 0), () => PlaceTile(p, null))); }
             if (Save.dealOn) more_.Add((2.5f + Uses("stock"), () => Tile("Restock", Stock() + " bags left", "package", PlacePhoto("app-street"), null, Shapes.Hex("#5E4B8B"), () => OpenFrom(OpenPhone, OrderStock))));
             if (Save.abroad == "") more_.Add((2 + Uses("food") + (Save.needs[0] < 40 ? 1.5f : 0), () => Tile("Order food", "You're at " + Mathf.RoundToInt(Save.needs[0]) + "%", "pizza", PlacePhoto("me-food"), null, Shapes.Hex("#E5484D"), () => PhoneDo("Order pizza"))));
@@ -213,7 +213,7 @@ namespace PocketPet
             if (spots.Count > 0)
             {
                 if (me) { lo = Vector2.Min(lo, Flat2(MapMe)); hi = Vector2.Max(hi, Flat2(MapMe)); }
-                var mid = (lo + hi) / 2; float scale = Mathf.Min(0.9f, Mathf.Min((mw - 170) / Mathf.Max(1, hi.x - lo.x), (h - 300) / Mathf.Max(1, hi.y - lo.y))); mid.y -= 34 / scale; MapInto(map, shown, mid, scale, mw, h);
+                var mid = (lo + hi) / 2; float scale = Mathf.Min(0.9f, Mathf.Min((mw - 170) / Mathf.Max(1, hi.x - lo.x), (h - 300) / Mathf.Max(1, hi.y - lo.y))); mid.y -= 80 / scale; MapInto(map, shown, mid, scale, mw, h);
                 Vector2 On(Vector2 at) { var v = (at - mid) * scale; return new Vector2(mw / 2 + v.x, h / 2 - v.y); }
                 if (me) { var v = On(Flat2(MapMe)); YouDot(map, v.x, v.y); }
                 // The picked one is biggest and on top. Where two would cover each other, the lesser one is a dot that can still be tapped.
@@ -238,7 +238,8 @@ namespace PocketPet
 
             // The photos: tap one for its page, or its green button to go right now.
             const float gx = mw + 16; float cw = (PhoneW - gx - gap) / 2, ch = (h - gap * 2) / 3; var cards = new List<OwnPlace> { pick }; cards.AddRange(list.FindAll(p => p != pick));
-            var grid = Drag(body, gx, top, PhoneW - gx, h, new Vector2(PhoneW - gx, Mathf.Max(h, (cards.Count + 1) / 2 * (ch + gap) - gap)), "myplaces");
+            var grid = Drag(body, gx, top, PhoneW - gx, h, new Vector2(PhoneW - gx, Mathf.Max(h, (cards.Count + 2) / 2 * (ch + gap) - gap)), "myplaces");
+            { int i = cards.Count; var buy = PhotoCard(grid, i % 2 * (cw + gap), i / 2 * (ch + gap), cw, ch, PlacePhoto("app-sale"), null, Panel1, false, OpenForSale); Pic(buy, "label", 16, 16, 60); CardWords(buy, "Buy another", "See what's for sale", 25); }
             for (int i = 0; i < cards.Count; i++)
             {
                 var p = cards[i]; var c = PhotoCard(grid, i % 2 * (cw + gap), i / 2 * (ch + gap), cw, ch, PhotoOf(p), ArtOf(p), ColorOf(p), p == pick, () => OpenPlace(p, OpenMyPlaces)); c.name = "Place " + p.Key;
@@ -287,7 +288,7 @@ namespace PocketPet
                 float cx = i % 2 * (cw + gap), cy = i / 2 * (ch + gap);
                 if (i == cards.Count) { var buy = PhotoCard(grid, cx, cy, cw, ch, PlacePhoto("app-sale"), null, Panel1, false, () => { saleGroup = "Business"; OpenForSale(); }); Pic(buy, "label", 16, 16, 60); CardWords(buy, "Buy another", "See what's for sale", 25); break; }
                 var k = cards[i]; var c = PhotoCard(grid, cx, cy, cw, ch, PhotoOf(k.p), AgentArt(k.p), ColorOf(k.p), i == at, () => OpenBusinesses(k.p.Key)); c.name = "Business " + k.p.Key;
-                Words(c, k.p.Name, 16, ch - 76, cw - 28, 38, 26, Color.white); Words(c, Money(k.profit) + " yesterday", 16, ch - 42, cw - 28, 30, 20, k.profit >= 0 ? Hud.Mint : Hud.Coral); if (k.p.Land != "") Flag(c, k.p.Land, 14, 14, 48);
+                Words(c, k.p.Name, 16, ch - 84, cw - 28, 38, 26, Color.white); var gain = Box(c, 12, ch - 46, 214, 36, new Color(0.06f, 0.08f, 0.14f, 0.9f)); Words(gain.transform, Money(k.profit) + " yesterday", 10, 0, 196, 36, 20, k.profit >= 0 ? Hud.Mint : Hud.Coral, TextAnchor.MiddleCenter); if (k.p.Land != "") Flag(c, k.p.Land, 14, 14, 48);
                 if (k.b != null) Badge(c, (k.b.evt >= 0 ? 1 : 0) + (k.b.report >= 0 ? 1 : 0), 12, 12);
                 var runs = k.b != null ? AgentOf(k.b) : AgentFor(far.Find(s => s.Key == k.p.Key)?.Sector ?? "property"); if (runs != null && (k.b == null || !NeedsYou(k.b))) AgentFace(c, cw - 70, 12, 58, runs);
             }
@@ -340,10 +341,13 @@ namespace PocketPet
             string land = EuroCity.All.Find(c => new Rect(c.Origin.x + c.Ground.xMin, c.Origin.y + c.Ground.yMin, c.Ground.width, c.Ground.height).Contains(Flat2(here[0].At)))?.Id ?? (here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 && here[0].At.x > 3500 ? "west" : here[0].At.z < -5000 ? "italy" : "");
             var mid = (lo + hi) / 2; float scale = Mathf.Min(1.4f, Mathf.Min((mw - 260) / Mathf.Max(1, hi.x - lo.x), (h - 220) / Mathf.Max(1, hi.y - lo.y)));
             var map = PhotoCard(body, 0, top, mw, h, null, null, Panel1, false, null); MapInto(map, land, mid, scale, mw, h); var fadeOut = map.Find("Frame/Fade"); if (fadeOut != null) fadeOut.gameObject.SetActive(false);
-            const float d = 100; var named = new List<Rect>(); foreach (var m in here) { var v = (Flat2(m.At) - mid) * scale; named.Add(new Rect(mw / 2 + v.x - d / 2, h / 2 - v.y - d / 2, d, d)); }
+            const float d = 100; var named = new List<Rect>(); var spot = here.ConvertAll(m => { var v = (Flat2(m.At) - mid) * scale; return new Vector2(mw / 2 + v.x, h / 2 - v.y); });
+            // Spots close together move apart until a thumb can tell them from each other.
+            for (int turn = 0; turn < 40; turn++) for (int i = 0; i < spot.Count; i++) for (int j = i + 1; j < spot.Count; j++) { var off = spot[j] - spot[i]; float far = off.magnitude; if (far >= d + 14) continue; var push = (far > 1 ? off / far : Vector2.right) * (d + 15 - far) / 2; spot[i] -= push; spot[j] += push; }
+            for (int i = 0; i < spot.Count; i++) { spot[i] = new Vector2(Mathf.Clamp(spot[i].x, d / 2 + 8, mw - d / 2 - 8), Mathf.Clamp(spot[i].y, d / 2 + 8, h - d / 2 - 8)); named.Add(new Rect(spot[i].x - d / 2, spot[i].y - d / 2, d, d)); }
             foreach (var m in here)
             {
-                var mm = m; var c = CornerOf(m); int n = c == null ? 0 : CornerWorkers(c); var v = (Flat2(m.At) - mid) * scale; float px = mw / 2 + v.x, py = h / 2 - v.y;
+                var mm = m; var c = CornerOf(m); int n = c == null ? 0 : CornerWorkers(c); float px = spot[here.IndexOf(m)].x, py = spot[here.IndexOf(m)].y;
                 var ring = Ui.Panel("Spot " + SpotName(m), map, n > 0 ? Hud.Mint : Hud.Glass, true); ring.type = Image.Type.Simple; At(ring.rectTransform, px - d / 2, py - d / 2, d, d); Ui.Shadow(ring, 0.4f, 4); ring.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); CornerDial(mm, true); });
                 Pic(ring.transform, n > 0 ? "man-running" : "triangular-flag", 20, 16, 62); if (n > 0) Badge(ring.transform, n, -6, -6);
                 // The name and what it made go under the spot, over it, or beside it: wherever nothing else is.

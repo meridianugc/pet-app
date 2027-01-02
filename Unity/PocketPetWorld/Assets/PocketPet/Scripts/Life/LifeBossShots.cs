@@ -128,6 +128,9 @@ namespace PocketPet
             bolt.evt = 0; Hud.CloseModal(); yield return null; yield return null; QuickDial(); yield return snap("1174-quick-wheel", 2); Check("the quick wheel", Wheel("Phone")); yield return Press("Decide"); Check("Decide goes straight to the choices", On("Now") && Find("Choice") != null);
             Hud.CloseModal(); ClearWaypoint(false); yield return null; yield return null; QuickDial(); yield return Press("Home"); Check("Home from the wheel", waypoint.HasValue);
 
+            // The same pages on a phone with a camera cutout.
+            Hud.TestNotch = 122; yield return Fresh(); yield return snap("1180-notch-now", 2); yield return Tap("Phone Go"); yield return snap("1181-notch-go", 2); yield return Tap("Tab Map"); yield return snap("1182-notch-map", 2); yield return Tap("Phone Business"); yield return snap("1183-notch-business", 2); yield return Tap("Tab Money", "Bank"); yield return snap("1184-notch-bank", 2); yield return Tap("Phone Street"); yield return snap("1185-notch-street", 2); Hud.TestNotch = 0;
+
             // Not dealing: no Street button, Together is there instead.
             Save.dealOn = false; yield return Fresh(); Check("no Street button when you don't deal", Find("Phone Street") == null && Find("Phone Together") != null); yield return snap("1175-now-no-deals", 7); yield return Tap("Phone Together"); yield return snap("1176-together", 2); yield return Tap("Phone Me"); Check("and out of it in one tap", On("Me"));
             Hud.CloseModal(); log.AppendLine("done"); File.WriteAllText(Path.Combine(folder, "boss-report.txt"), log.ToString());
