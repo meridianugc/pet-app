@@ -544,14 +544,10 @@ namespace PocketPet
     {
         static readonly Dictionary<string, Sprite> made = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, ResourceRequest> coming = new Dictionary<string, ResourceRequest>();
-        /// Reads one in on the side: Get on a picture that isn't here waits for everything else being read in at that moment.
-        public static IEnumerable<int> Fetch(string kit)
-        {
-            if (made.TryGetValue(kit, out var s) && s != null) yield break;
-            if (!coming.TryGetValue(kit, out var r)) coming[kit] = r = Resources.LoadAsync<Texture2D>("PocketPet/CarTiles/" + kit.Substring(3));
-            // Someone who wants it all now, without letting a picture go by, doesn't get it that way: then Get waits for it.
-            int frame = Time.frameCount; float from = Time.realtimeSinceStartup; while (!r.isDone && (Time.frameCount != frame || Time.realtimeSinceStartup - from < 0.05f)) { if (Time.frameCount != frame) { frame = Time.frameCount; from = Time.realtimeSinceStartup; } yield return 0; }
-        }
+        /// Reads some in on the side, for a piece that goes up while you drive: Get on a picture that isn't here waits for
+        /// everything else that's being read in at that moment.
+        public static void Ask(string kit) { if (Pace.Aside && !(made.TryGetValue(kit, out var s) && s != null) && !coming.ContainsKey(kit)) coming[kit] = Resources.LoadAsync<Texture2D>("PocketPet/CarTiles/" + kit.Substring(3)); }
+        public static bool Here(string kit) => !Pace.Aside || !coming.TryGetValue(kit, out var r) || r.isDone;
         public static Sprite Get(string kit)
         {
             if (made.TryGetValue(kit, out var s) && s != null) return s;
