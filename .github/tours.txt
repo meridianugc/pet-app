@@ -1,3 +1,4 @@
-minds
-real
-westmem
+boss
+phone
+comeback
+memory
