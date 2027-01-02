@@ -43,14 +43,14 @@ namespace PocketPet
             k.Dome(copper, c + Vector3.up * (y1 + 0.1f), r * 0.97f, rise, n, 10); Vector3 On(float a, float t) { float u = t * Mathf.PI / 2; return c + V(Mathf.Cos(a) * Mathf.Cos(u) * r * 0.975f, y1 + 0.1f + Mathf.Sin(u) * rise * 1.004f, Mathf.Sin(a) * Mathf.Cos(u) * r * 0.975f); }
             for (int i = 0; i < n / 2; i++) { float a = i * Mathf.PI * 4 / n; for (int j = 0; j < 6; j++) k.Tube(rib, On(a, j / 6.4f), On(a, (j + 1) / 6.4f), 0.05f, 4, false); } k.Cyl(copper, c + Vector3.up * (y1 + rise), 0.5f, 0.7f, 12); k.Dome(copper, c + Vector3.up * (y1 + rise + 0.7f), 0.5f, 0.4f, 12, 3);
             if (slit) for (int j = 0; j < 8; j++) { float t0 = 0.1f + j * 0.11f, t1 = t0 + 0.11f; Vector3 a0 = On(Mathf.PI - 0.13f, t0), a1 = On(Mathf.PI - 0.13f, t1), b0 = On(Mathf.PI + 0.13f, t0), b1 = On(Mathf.PI + 0.13f, t1); var o = V(-0.06f, 0.05f, 0); k.Quad(glass, b0 + o, b1 + o, a1 + o, a0 + o, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(glass, a0 + o, a1 + o, b1 + o, b0 + o, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
-            int cut = Mathf.Max(8, Mathf.RoundToInt(r * 1.5f)); for (int i = 0; i < cut; i++) { float a = (i + 0.5f) * Mathf.PI * 2 / cut; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); float h = (y1 - y0) * 0.5f, y = y0 + (y1 - y0) * 0.22f; k.Box(trim, c + o * r + Vector3.up * (y + h / 2), V(0.18f, h + 0.3f, 1.5f), -a * Mathf.Rad2Deg, 0.5f, true, true); k.Box(glass, c + o * (r + 0.05f) + Vector3.up * (y + h / 2), V(0.16f, h, 1.2f), -a * Mathf.Rad2Deg); lit.Box(HillHouses.Glow(), c + o * (r + 0.135f) + Vector3.up * (y + h / 2), V(0.006f, h - 0.05f, 1.15f), -a * Mathf.Rad2Deg); k.Box(bronze, c + o * (r + 0.1f) + Vector3.up * (y + h / 2), V(0.1f, h, 0.06f), -a * Mathf.Rad2Deg); }
+            int cut = Mathf.Max(8, Mathf.RoundToInt(r * 1.5f)); for (int i = 0; i < cut; i++) { float a = (i + 0.5f) * Mathf.PI * 2 / cut; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); float h = (y1 - y0) * 0.5f, y = y0 + (y1 - y0) * 0.22f; k.Box(trim, c + o * r + Vector3.up * (y + h / 2), V(0.18f, h + 0.3f, 1.5f), -a * Mathf.Rad2Deg, 0.5f, true, true); k.Box(glass, c + o * (r + 0.05f) + Vector3.up * (y + h / 2), V(0.16f, h, 1.2f), -a * Mathf.Rad2Deg); HillHouses.After(lit).Box(HillHouses.Warm(), c + o * (r + 0.19f) + Vector3.up * (y + h / 2), V(0.006f, h - 0.05f, 1.15f), -a * Mathf.Rad2Deg); k.Box(bronze, c + o * (r + 0.1f) + Vector3.up * (y + h / 2), V(0.1f, h, 0.06f), -a * Mathf.Rad2Deg); }
             round(new Vector2(x, z), r + 0.1f);
         }
 
         /// A tall window in a stepped stone frame, on a wall that looks along x. e: which way.
         static void Tall(Kit k, Kit lit, float x, float z, int e, float y, float w, float h)
         {
-            k.Box(trim, V(x + e * 0.04f, y + h / 2, z), V(0.16f, h + 0.5f, w + 0.5f), 0, 0.5f, true, true); k.Box(glass, V(x + e * 0.08f, y + h / 2, z), V(0.14f, h, w)); lit.Box(HillHouses.Glow(), V(x + e * 0.153f, y + h / 2, z), V(0.006f, h - 0.05f, w - 0.05f)); foreach (float q in new[] { -w / 6, w / 6 }) k.Box(bronze, V(x + e * 0.13f, y + h / 2, z + q), V(0.08f, h, 0.05f)); for (int i = 1; i < 4; i++) k.Box(bronze, V(x + e * 0.13f, y + h * i / 4, z), V(0.08f, 0.05f, w));
+            k.Box(trim, V(x + e * 0.04f, y + h / 2, z), V(0.16f, h + 0.5f, w + 0.5f), 0, 0.5f, true, true); k.Box(glass, V(x + e * 0.08f, y + h / 2, z), V(0.14f, h, w)); HillHouses.After(lit).Box(HillHouses.Warm(), V(x + e * 0.21f, y + h / 2, z), V(0.006f, h - 0.05f, w - 0.05f)); foreach (float q in new[] { -w / 6, w / 6 }) k.Box(bronze, V(x + e * 0.13f, y + h / 2, z + q), V(0.08f, h, 0.05f)); for (int i = 1; i < 4; i++) k.Box(bronze, V(x + e * 0.13f, y + h * i / 4, z), V(0.08f, 0.05f, w));
         }
         /// A band of Greek key along a wall that looks along x.
         static void Key(Kit k, float x, float z0, float z1, int e, float y)
@@ -116,7 +116,7 @@ namespace PocketPet
             for (int i = 0; i < 9; i++) { float x = 15.6f - i * 1.4f, h = 0.5f + i * 0.5f; k.Block(stone, V(x, 0, C - 4.3f), V(1.4f, h, 36)); k.Box(red, V(x - 0.1f, h + 0.2f, C - 4.3f), V(0.5f, 0.08f, 35), 0, 0.5f, true, true); for (int j = 0; j < 8; j++) k.Box(dark, V(x - 0.1f, h + 0.1f, C - 21.5f + j * 4.9f), V(0.4f, 0.2f, 0.06f)); } Solid(3.7f, 16.3f, C - 22.3f, C + 13.7f); k.Block(stone, V(3.2f, 0, C - 4.3f), V(1, 6.2f, 36.4f)); Solid(2.7f, 3.7f, C - 22.5f, C + 13.9f); foreach (float z in new[] { C - 18, C - 4, C + 10 }) { k.Cyl(steel, V(3.2f, 6.2f, z), 0.1f, 4, 8); k.Box(dark, V(3.5f, 10, z), V(0.4f, 0.8f, 2.4f), 0, 0.5f, true, true); lit.Box(HillHouses.Glow(), V(3.72f, 10, z), V(0.02f, 0.6f, 2.2f), 0, 0.5f, true, true); } yield return 0;
             // The gate by the road: two stone piers and the name between, the box office, a tall case with who's playing.
             foreach (float z in new[] { 46f, 64f }) { k.Block(stone, V(-5, 0, z), V(1.4f, 5, 1.4f)); k.Box(trim, V(-5, 5.1f, z), V(1.7f, 0.25f, 1.7f), 0, 0.5f, true, true); Solid(-5.7f, -4.3f, z - 0.7f, z + 0.7f); } k.Box(dark, V(-5, 5.6f, 55), V(0.35f, 1.5f, 18), 0, 0.5f, true, true); k.Box(gold, V(-5, 6.4f, 55), V(0.4f, 0.1f, 18.1f), 0, 0.5f, true, true); k.Box(gold, V(-5, 4.82f, 55), V(0.4f, 0.1f, 18.1f), 0, 0.5f, true, true);
-            k.Block(stone, V(20, 0, 61.5f), V(9, 3.4f, 5)); k.Hip(roof, V(20, 3.4f, 61.5f), 9.4f, 5.4f, 1.6f, 0, 0.5f); Solid(15.5f, 24.5f, 59, 64); for (int i = 0; i < 3; i++) { float x = 17.2f + i * 2.8f; k.Box(trim, V(x, 1.75f, 58.97f), V(1.8f, 1.5f, 0.1f), 0, 0.5f, true, true); k.Box(glass, V(x, 1.75f, 58.93f), V(1.5f, 1.2f, 0.1f)); lit.Box(HillHouses.Glow(), V(x, 1.75f, 58.875f), V(1.45f, 1.15f, 0.005f)); k.Box(trim, V(x, 1, 58.8f), V(1.8f, 0.07f, 0.4f), 0, 0.5f, true, true); } yield return 0;
+            k.Block(stone, V(20, 0, 61.5f), V(9, 3.4f, 5)); k.Hip(roof, V(20, 3.4f, 61.5f), 9.4f, 5.4f, 1.6f, 0, 0.5f); Solid(15.5f, 24.5f, 59, 64); for (int i = 0; i < 3; i++) { float x = 17.2f + i * 2.8f; k.Box(trim, V(x, 1.75f, 58.97f), V(1.8f, 1.5f, 0.1f), 0, 0.5f, true, true); k.Box(glass, V(x, 1.75f, 58.93f), V(1.5f, 1.2f, 0.1f)); HillHouses.After(lit).Box(HillHouses.Warm(), V(x, 1.75f, 58.83f), V(1.45f, 1.15f, 0.005f)); k.Box(trim, V(x, 1, 58.8f), V(1.8f, 0.07f, 0.4f), 0, 0.5f, true, true); } yield return 0;
         }
     }
 
@@ -134,7 +134,7 @@ namespace PocketPet
             HillHousePaints(); Stars.Statue = EuroStatue; var k = new Kit { Chart = true }; var lit = new Kit(); foreach (int _ in Stars.Observatory(k, lit, Solids, (c, r) => SolidRound(c, r, r))) yield return null;
             void M(float x0, float z0, float x1, float z1, string hex, int layer) => Map.Add((Rect.MinMaxRect(x0, z0, x1, z1), Shapes.Hex(hex), layer)); M(0, 0, 86, 100, "#DDD3BF", 1); M(14, 20, 46, 74, "#8FB45F", 2); M(50, 12, 64, 88, "#F4F1E8", 3); M(63, 40, 83, 60, "#4F7A6C", 3);
             Sign(V(49.9f, 7.15f, 50), 270, "GRIFFITH OBSERVATORY", "#E0D8C6", 9, 0.7f, root); Sign(V(18, 0.72f, 71.91f), 0, "GRIFFITH OBSERVATORY", "#6A4A2A", 6.6f, 0.7f, root); yield return null;
-            lit.Build(root, "Observatory lights", false, true); var up = Steps(k, root, "Observatory"); while (up.MoveNext()) yield return null;
+            lit.Build(root, "Observatory lights", false, true); LitAfterDark(HillHouses.After(lit), root, "Windows after dark"); var up = Steps(k, root, "Observatory"); while (up.MoveNext()) yield return null;
         }
 
         /// Cars in the lot, trees, people on the grass and at the rail.
@@ -155,7 +155,7 @@ namespace PocketPet
             foreach (var (x, z) in new[] { (4f, 63f), (12, 63), (30, 62), (40, 62), (50, 62), (30, 47.5f), (50, 50) }) { StreetTree(V(x, 0, z), (int)(x * 3 + z)); } yield return null; for (int i = 0; i < 6; i++) { Gum(k, V(i < 3 ? 1.2f : 28 + (i - 3) * 9, 0, i < 3 ? 4 + i * 18 : 3.2f), 15 + i % 3 * 2, i + 40); yield return null; } foreach (float x in new[] { 2f, 27, 46 }) GlobeLamp(k, V(x, 0, 50), 3.9f);
             foreach (var (x, z, yaw) in new[] { (18f, 57f, 0f), (21, 57.4f, 10), (8, 52, 240), (9.2f, 51.4f, 60), (36.6f, 45.6f, 120) }) SeatAt(V(x, 0, z), yaw, Rest.Stand);
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); foreach (float x in new[] { 8f, 34, 44 }) Bench(p, x, 64.4f, 180); for (int i = 0; i < 8; i++) Shrub(p, -6.6f + i * 0.2f, 47.6f + i % 2, 0.4f, "5B8B45", "#D9472F", i); Bin(d, V(26, 0, 57)); });
-            var done = Done(k, lit, fronts, "Greek Theatre"); while (done.MoveNext()) yield return null;
+            LitAfterDark(HillHouses.After(lit), root, "Windows after dark"); var done = Done(k, lit, fronts, "Greek Theatre"); while (done.MoveNext()) yield return null;
         }
     }
 }
