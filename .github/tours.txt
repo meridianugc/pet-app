@@ -1,1 +1,3 @@
-minds
+weststeps
+westmem
+outofsight
