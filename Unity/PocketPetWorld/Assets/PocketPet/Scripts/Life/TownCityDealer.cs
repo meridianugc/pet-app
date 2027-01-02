@@ -81,7 +81,7 @@ namespace PocketPet
 
             // Lines of light along both side walls, and the cars they sell in big lit frames.
             foreach (int e in new[] { -1, 1 }) { float w0 = e * (half - 0.3f), w1 = e * (half - 0.36f); B(neon, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 4.62f, 4.68f, F + 0.7f, D - 0.6f); B(neon, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 0.16f, 0.2f, F + 0.7f, D - 0.6f); }
-            if (pictures) foreach (var _ in CarLotPictures(k, c, at)) { }
+            if (pictures) foreach (var _ in CarLotPictures(k, c, at, false)) { }
             // ----- The sign at the street, flags on both sides, and strings of bulbs over the cars.
             foreach (int e in new[] { -1, 1 })
             {
@@ -92,12 +92,12 @@ namespace PocketPet
         }
 
         /// The cars they sell, in big lit frames along both side walls: one a step, for each picture has to be read in.
-        static IEnumerable<int> CarLotPictures(Kit k, CarLot c, Func<Vector3, Transform> at)
+        static IEnumerable<int> CarLotPictures(Kit k, CarLot c, Func<Vector3, Transform> at, bool aside = true)
         {
             float half = c.Wide / 2; var q = c.Q; var black = Pt("#17191D", 0.55f); var neon = Shapes.Glow(Shapes.Hex(c.Who.Hex)); void B(Material m, float u0, float u1, float y0, float y1, float v0, float v1) { if (u1 - u0 > 0.004f && y1 - y0 > 0.004f && v1 - v0 > 0.004f) k.Box(m, c.W((u0 + u1) / 2, (y0 + y1) / 2, (v0 + v1) / 2), new Vector3(u1 - u0, y1 - y0, v1 - v0), q, Vector2.one * 0.5f, true, true); }
             var models = c.Who.Models; int hung = 0; foreach (var (e, v) in CarLotFrames(c))
             {
-                if (models.Length == 0) break; var pic = CarTiles.Get(Car.Lineup[models[hung % models.Length]].Kit); hung++; if (pic == null) continue; yield return hung; float w0 = e * (half - 0.3f), w1 = e * (half - 0.38f); B(black, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 1.5f, 3.9f, v - 1.75f, v + 1.75f); B(neon, Mathf.Min(w0, w1 - e * 0.01f), Mathf.Max(w0, w1 - e * 0.01f), 1.42f, 1.5f, v - 1.75f, v + 1.75f);
+                if (models.Length == 0) break; string kit = Car.Lineup[models[hung % models.Length]].Kit; if (aside) foreach (var _ in CarTiles.Fetch(kit)) yield return hung; var pic = CarTiles.Get(kit); hung++; if (pic == null) continue; yield return hung; float w0 = e * (half - 0.3f), w1 = e * (half - 0.38f); B(black, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 1.5f, 3.9f, v - 1.75f, v + 1.75f); B(neon, Mathf.Min(w0, w1 - e * 0.01f), Mathf.Max(w0, w1 - e * 0.01f), 1.42f, 1.5f, v - 1.75f, v + 1.75f);
                 var spot = c.W(e * (half - 0.45f), 2.7f, v); CarFrame(at(spot), spot, c.Yaw + e * 90, pic, c.Who.Hex);
                 yield return hung;
             }

@@ -543,10 +543,19 @@ namespace PocketPet
     public static class CarTiles
     {
         static readonly Dictionary<string, Sprite> made = new Dictionary<string, Sprite>();
+        static readonly Dictionary<string, ResourceRequest> coming = new Dictionary<string, ResourceRequest>();
+        /// Reads one in on the side: Get on a picture that isn't here waits for everything else being read in at that moment.
+        public static IEnumerable<int> Fetch(string kit)
+        {
+            if (made.TryGetValue(kit, out var s) && s != null) yield break;
+            if (!coming.TryGetValue(kit, out var r)) coming[kit] = r = Resources.LoadAsync<Texture2D>("PocketPet/CarTiles/" + kit.Substring(3));
+            // Someone who wants it all now, without letting a picture go by, doesn't get it that way: then Get waits for it.
+            int frame = Time.frameCount; float from = Time.realtimeSinceStartup; while (!r.isDone && (Time.frameCount != frame || Time.realtimeSinceStartup - from < 0.05f)) { if (Time.frameCount != frame) { frame = Time.frameCount; from = Time.realtimeSinceStartup; } yield return 0; }
+        }
         public static Sprite Get(string kit)
         {
             if (made.TryGetValue(kit, out var s) && s != null) return s;
-            var t = Resources.Load<Texture2D>("PocketPet/CarTiles/" + kit.Substring(3));
+            Texture2D t; if (coming.TryGetValue(kit, out var r)) { t = r.asset as Texture2D; coming.Remove(kit); } else t = Resources.Load<Texture2D>("PocketPet/CarTiles/" + kit.Substring(3));
             // The picture is the middle 384 x 216 of 512 x 256: the phone only squeezes pictures with small copies when
             // their sides are powers of two (these took 68 MB before).
             return made[kit] = t != null ? Sprite.Create(t, new Rect((t.width - 384) / 2, (t.height - 216) / 2, 384, 216), new Vector2(0.5f, 0.5f), 100) : null;
