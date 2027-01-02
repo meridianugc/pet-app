@@ -1,0 +1,14 @@
+west12: reading the shapes; fences 0 m, walls cut to their outline: 0
+west12: 6244 shapes, 9505k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 9 s
+  edges tried: 24175 on foot, 24175 by car
+PASS  west12, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
+    9770 m2, x 9690..10192 z -13896..-13528, one spot (9695, -13895)
+PASS  west12, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 1 pieces over 300 m2
+    9770 m2, x 9690..10192 z -13896..-13528, one spot (9695, -13895)
+PASS  west12, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done
