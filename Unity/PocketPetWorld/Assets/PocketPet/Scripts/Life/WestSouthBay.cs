@@ -110,6 +110,9 @@ namespace PocketPet
         static void PlanSouthMap(System.Action<string, int, float, float, float, float> M)
         {
             M("#D9D3C6", 1, SoFlat.xMin, SoFlat.yMin, SoFlat.xMax, SoFlat.yMax); M("#D9D3C6", 1, LaxFlat.xMin, LaxFlat.yMin, LaxFlat.xMax, LaxFlat.yMax); M("#9BB77C", 1, RunwayFlat.xMin + 2, RunwayFlat.yMin, RunwayFlat.xMax, RunwayFlat.yMax); M("#8E8D8A", 2, RunwayX - 23, LaxZ0 + 20, RunwayX + 23, SoFlat.yMax - 20); M("#BDB8AC", 2, Lax.xMin, Lax.yMin, Lax.xMax, Lax.yMax);
+            // What you find your way by: the stadium with its field, the Forum, the lake and the casino, the terminals round their loop, the arches.
+            void Oval(string hex, int layer, float x, float z, float rx, float rz) { for (int i = 0; i < 9; i++) { float a = -1 + i * 2f / 9, b = a + 2f / 9, w = rz * Mathf.Sqrt(1 - Mathf.Pow((a + b) / 2, 2)); M(hex, layer, x + a * rx, z - w, x + b * rx, z + w); } }
+            Oval("#F1F3F4", 3, 996, 2360.5f, 92, 88); M("#5C9A48", 4, 972, 2310, 1020, 2410); Oval("#B4432F", 3, 774, 2430.5f, 47, 47); Oval("#6FB3C8", 3, 1197, 2303, 34, 46); M("#D9C7AE", 3, 1152, 2398, 1242, 2456); foreach (var (x, z) in new[] { (1058f, 942f), (1058, 874), (1058, 806), (1181, 806), (1181, 874), (1181, 942) }) M("#F4F1E8", 3, x, z, x + 21, z + 62); M("#F4F1E8", 3, 1084, 774, 1176, 786); Oval("#F7F5EE", 3, 1130, 862, 13, 13); foreach (float z in new[] { 790f, 902 }) M("#9FB0B8", 3, 868, z, 912, z + 96);
         }
 
         static void SouthDistricts(System.Action<string, float, float, float, float> D)
