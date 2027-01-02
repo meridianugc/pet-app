@@ -165,7 +165,7 @@ namespace PocketPet
             Fourth = Lay("4th St", 7, 3, 2, false, new Vector3(100, TownY, 292), new Vector3(-790, TownY, 292)); Fifth = Lay("5th St", 6, 3, 2, false, new Vector3(100, TownY, 370), new Vector3(-790, TownY, 370));
             foreach (var r in new[] { Second, Third, ThirdSouth, Fourth, Fifth }) r.Flat = true;
             for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, LincolnZ));
-            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanMarinaRoads(); PlanHighway(); PlanGetty(); PlanGriffith(); PlanSouthRoads(); PlanHung(); PlanLaCells(); PlanGas();
+            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanMarinaRoads(); PlanHighway(); PlanGetty(); PlanGriffith(); PlanSouthRoads(); PlanEastRoads(); PlanHung(); PlanLaCells(); PlanGas();
             foreach (var r in new[] { Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean, Topanga, MalibuCanyon, Tyler, Westward }) r.Verge = true;
             Canyon.Onto = Sunset.Onto = new[] { Pch }; Chautauqua.Onto = Ocean.Onto = new[] { Canyon }; Bluffs.Onto = new[] { Sunset };
             PlanHomes();
@@ -323,7 +323,7 @@ namespace PocketPet
         {
             l.Decks.Add(Deck("Pier bridge", 6, 0, PierRamp));
             foreach (var r in PierDecks) l.Decks.Add(Deck("Santa Monica Pier", r.width / 2, 0, new[] { new Vector3(r.center.x, PierY, r.yMax + (r.yMax < -40 ? 0.4f : 0)), new Vector3(r.center.x, PierY, r.yMin) }));
-            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); PlanPierStairs(l); l.Decks.Add(Deck("Santa Monica Stairs", LongHalf, 0, LongStairs)); if (Pace.Long) yield return null; PlanVenice(l); PlanMarina(l); if (Pace.Long) yield return null; var part = PlanFreewayDecks(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null; PlanTexas(l); if (Pace.Long) yield return null; part = PlanMountains(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null;
+            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); PlanPierStairs(l); l.Decks.Add(Deck("Santa Monica Stairs", LongHalf, 0, LongStairs)); if (Pace.Long) yield return null; PlanVenice(l); PlanMarina(l); PlanRiver(l); if (Pace.Long) yield return null; var part = PlanFreewayDecks(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null; PlanTexas(l); if (Pace.Long) yield return null; part = PlanMountains(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null;
             Tube = Deck("I-10 tunnel", Town.WestTubeHalf, 8.2f, TubeLine()); l.Decks.Add(Tube);
             foreach (var r in Roads)
             {

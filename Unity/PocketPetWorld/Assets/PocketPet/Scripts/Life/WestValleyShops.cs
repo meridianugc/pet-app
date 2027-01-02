@@ -56,8 +56,16 @@ namespace PocketPet
             new MainShop { Name = "Crescenta Drug", Color = "#2F7A4B", Kind = "pharmacy", Frame = "#F4F0E4", Awning = "#3E7A55" },
             new MainShop { Name = "Verdugo Wool", Color = "#5B4A72", Kind = "clothes", Frame = "#F3ECE4", Awning = "#8573A8" },
             new MainShop { Name = "Blackbird Bakery", Color = "#22272E", Kind = "bakery", Frame = "#F1EADC", Awning = "#C97F4E" },
+            new MainShop { Name = "Panaderia Mariachi", Color = "#D9577F", Kind = "bakery", Frame = "#F6E7B8", Awning = "#E0702B" },
+            new MainShop { Name = "Birrieria Don Beto", Color = "#A8281E", Kind = "diner", Frame = "#F6E7B8", Awning = "#2F7A4B" },
+            new MainShop { Name = "Trajes El Charro", Color = "#1F2226", Kind = "clothes", Frame = "#D9B24A", Awning = "#1F2226" },
+            new MainShop { Name = "Guitarras de la Plaza", Color = "#8E5A3A", Kind = "tech", Frame = "#F4ECD8", Awning = "#C9A227" },
+            new MainShop { Name = "Mariscos Boyle", Color = "#2F7F86", Kind = "diner", Frame = "#F4F1E8", Awning = "#4FB3BF" },
+            new MainShop { Name = "Botanica La Rosa", Color = "#8E4F9A", Kind = "flowers", Frame = "#F7F1E6", Awning = "#E88AA0" },
+            new MainShop { Name = "Whittier Lowrider Supply", Color = "#5A3A7A", Kind = "parts", Frame = "#D9B24A", Awning = "#5A3A7A" },
+            new MainShop { Name = "Eastside Records", Color = "#22586B", Kind = "books", Frame = "#F1EADC", Awning = "#E0702B" },
         };
-        static readonly int[] VenturaPick = { 9000, 9001, 9002, 9003, 9004, 9005, 9006 }, VanNuysPick = { 9007, 9008, 9009, 9010, 9011, 9012, 9013 }, NohoPick = { 9014, 9015, 9016, 9017, 9018, 9019, 9020 }, BurbankPick = { 9021, 9022, 9023, 9024, 9025, 9026, 9027 }, GlendalePick = { 9028, 9029, 9030, 9031, 9032, 9033 }, FoothillPick = { 9034, 9035, 9036, 9037, 9038, 9039, 9040 }, MontrosePick = { 9041, 9042, 9043, 9044, 9045, 9046, 9047 };
+        static readonly int[] BoylePick = { 9048, 9049, 9050, 9051, 9052, 9053, 9054, 9055 }, VenturaPick = { 9000, 9001, 9002, 9003, 9004, 9005, 9006 }, VanNuysPick = { 9007, 9008, 9009, 9010, 9011, 9012, 9013 }, NohoPick = { 9014, 9015, 9016, 9017, 9018, 9019, 9020 }, BurbankPick = { 9021, 9022, 9023, 9024, 9025, 9026, 9027 }, GlendalePick = { 9028, 9029, 9030, 9031, 9032, 9033 }, FoothillPick = { 9034, 9035, 9036, 9037, 9038, 9039, 9040 }, MontrosePick = { 9041, 9042, 9043, 9044, 9045, 9046, 9047 };
 
         static int[] VaPick(Vector2 at) => at.x < -2400 ? at.y > 3000 ? MontrosePick : FoothillPick : at.y > West.GlendaleZ ? GlendalePick : at.y > West.BurbankZ ? BurbankPick : at.x > -1936 ? VenturaPick : at.y > 1650 ? NohoPick : VanNuysPick;
         static bool InTheValley(Vector2 at) => at.x < -1650 && at.x > West.DzFrom && at.y > 600 && at.y < 3560;

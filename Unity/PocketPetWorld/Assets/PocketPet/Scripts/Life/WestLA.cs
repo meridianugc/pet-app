@@ -31,7 +31,7 @@ namespace PocketPet
         public static readonly List<Cell> Cells = new List<Cell>();
         public static readonly List<Road> LaRoads = new List<Road>();
         public static Road MonicaSlant, SunsetSlant;
-        static readonly List<Rect> laFlat = new List<Rect> { Rect.MinMaxRect(LaBack, 385, 341, 1040), Rect.MinMaxRect(LaHills, 1010, LaSouth, 3960), Rect.MinMaxRect(LaTop, 2060, -1000, 2940), Rect.MinMaxRect(-70, 3950, 70, 4200) };
+        static readonly List<Rect> laFlat = new List<Rect> { Rect.MinMaxRect(LaBack, 385, 341, 1040), Rect.MinMaxRect(LaHills, 1010, LaSouth, 3960), Rect.MinMaxRect(LaTop, 2060, -1000, 2940), Rect.MinMaxRect(-70, 3950, 70, 4200), Rect.MinMaxRect(EaX0 - 8, 3886, EaX1 + 8, EaEnd + 6) };
 
         /// Inside the city's flat ground, or within pad metres of it.
         public static bool InLA(float x, float z, float pad = 0)
@@ -122,7 +122,7 @@ namespace PocketPet
             // Echo Park, under the 101: gardens between Vermont, Sunset where it runs aslant, and Beverly.
             foreach (var (x0, z0, x1, z1, near) in new[] { (-1036f, 2931f, -672f, 3040f, 3f), (-881, 3060, -672, 3198, 3) }) Cells.Add(new Cell { N = Cells.Count, R = Rect.MinMaxRect(x0, z0, x1, z1), Kind = Lot.Homes, Least = 1, Most = 1, Z0 = near });
             PlanLaMore();
-            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block); PlanValleyCells(Block); PlanArlingtonCells(Block); PlanMarinaCells(); PlanSouthCells(Block);
+            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block); PlanValleyCells(Block); PlanArlingtonCells(Block); PlanMarinaCells(); PlanSouthCells(Block); PlanEastCells(Block);
 
             void Block(float x0, float z0, float x1, float z1)
             {
@@ -219,6 +219,9 @@ namespace PocketPet
                     case "Library Tower": Stand(new Rect(r.xMin + 2, r.yMin + 2, 34, 32), 5, 34, 5, 0, 5051); Stand(new Rect(r.xMin + 2, r.yMax - 34, 34, 32), 4, 42, 6, 0, 5052); Stand(new Rect(r.xMax - 36, r.yMin + 2, 34, 32), 2, 16, 9, 0, 5053); break;
                     case "City Hall": Stand(new Rect(r.xMin + 22, r.yMin + 6, r.width - 44, 26), 12, 3, 1, 0, 5061); Stand(new Rect(r.xMin + 22, r.yMax - 32, r.width - 44, 26), 12, 3, 2, 0, 5062); break;
                     case "Exposition Park": case "Pershing Square": break;
+                    case "Mariachi Plaza": Row(4, r.yMin, r.yMax - 2, LaLow, 3, 0); Stand(Rect.MinMaxRect(r.xMax - 25, r.yMin + 2, r.xMax - 1, r.yMin + 27), 1, 4, 9, 0, 8150); break;
+                    case "El Mercadito": Row(8, r.yMin, r.yMax, LaLow, 2, 31); Stand(Rect.MinMaxRect(r.xMin + 6, r.yMin + 24, r.xMin + 74, r.yMax - 8), 8, 3, 3, 0, 8250); break;
+                    case "Olympic Tower": Row(8, r.yMin, r.center.y - 6, LaLow, 2, 31); Stand(Rect.MinMaxRect(r.xMax - 45, r.center.y + 6, r.xMax - 3, r.center.y + 50), 12, 14, 3, 0, 8350); break;
                 }
                 break;
                 case Lot.Homes:
@@ -285,7 +288,7 @@ namespace PocketPet
         static void PlanLaEdges(EdgeAdd add)
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float End = InlandEnd + 1;
-            add(Rim.Wall, null, V(LaSouth - 140, 504), V(LaSouth - 140, LaZ0 - 12.5f), V(LaSouth, LaZ0 - 12.5f)); add(Rim.Fence, null, V(LaSouth, LaRiver), V(BridgeSide, LaRiver)); add(Rim.Fence, null, V(-BridgeSide, LaRiver), V(-706, LaRiver));
+            add(Rim.Wall, null, V(LaSouth - 140, 504), V(LaSouth - 140, LaZ0 - 12.5f), V(LaSouth, LaZ0 - 12.5f));
             add(Rim.Wall, null, V(-792, 381), V(-792, End), V(LaBack, End), V(LaBack, LaZ0 - 12.5f), V(-1050 + 11, LaZ0 - 12.5f)); add(Rim.Wall, null, V(-1050 - 11, LaZ0 - 12.5f), V(LaHills, LaZ0 - 12.5f)); add(Rim.Fence, null, V(LaHills, LaZ0 - 12.5f), V(LaHills, FourOhFiveZ - PassHalf - 4)); Gapped(add, LaHills, FourOhFiveZ + PassHalf + 4, 2067, (1280, Glen.Half), (1680, Coldwater.Half), (1940, Laurel.Half)); add(Rim.Fence, null, V(LaHills, 2067), V(LaTop, 2067), V(LaTop, 2348)); Gapped(add, LaTop, 2372, 2934, (2920, VermontCanyon.Half));
             // Down behind Sunset where it leaves the grid, then along the north side of Chavez.
             var l = new List<Vector2> { V(LaTop, 2934), V(-1070, 2934) }; for (float s = 60; s < SunsetSlant.Len - 24; s += 24) { var p = SunsetSlant.At(s, out var d); var side = new Vector3(d.z, 0, -d.x); if (side.x > 0) side = -side; p += side * 14; l.Add(V(p.x, p.z)); } l.Add(V(-706, 3224)); l.Add(V(-706, LaRiver)); add(Rim.Wall, null, l.ToArray());
@@ -294,13 +297,13 @@ namespace PocketPet
         static void PlanLaMap(System.Action<string, int, float, float, float, float> M)
         {
             PlanMarinaMap(M); PlanSouthMap(M);
-            M("#D9D3C6", 1, LaBack, InlandEnd, 341, LaZ0); M("#D9D3C6", 1, LaHills, LaZ0, LaSouth, LaRiver); M("#D9D3C6", 1, LaTop, 2067, LaHills, 2934); M("#B9B5AA", 2, -706, 3806, LaSouth, 3882);
+            M("#D9D3C6", 1, LaBack, InlandEnd, 341, LaZ0); M("#D9D3C6", 1, LaHills, LaZ0, LaSouth, LaRiver); M("#D9D3C6", 1, LaTop, 2067, LaHills, 2934); PlanEastMap(M);
             foreach (var c in Cells) if (c.Green) M("#9BB77C", 2, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax);
         }
 
         static void LaDistricts(System.Action<string, float, float, float, float> D)
         {
-            SouthDistricts(D); foreach (var (name, x0, z0, x1, z1) in LaKeeps) D(name, x0, z0, x1, z1); LaMoreDistricts(D); D("Hollywood Hills", -1664, 1590, LaHills - 1, 2215); D("Beverly Glen", -1664, 1180, LaHills - 1, 1590); D("Bel Air Hills", -1664, 745, LaHills - 1, 1180);
+            SouthDistricts(D); EastDistricts(D); foreach (var (name, x0, z0, x1, z1) in LaKeeps) D(name, x0, z0, x1, z1); LaMoreDistricts(D); D("Hollywood Hills", -1664, 1590, LaHills - 1, 2215); D("Beverly Glen", -1664, 1180, LaHills - 1, 1590); D("Bel Air Hills", -1664, 745, LaHills - 1, 1180);
             D("West Los Angeles", -760, LincolnZ, 341, LaZ0); D("Westwood", -530, LaZ0, 0, 1280); D("Bel Air", -1104, LaZ0, -530, 1280); D("Century City", -400, 1280, 0, 1570); D("Rodeo Drive", -660, 1555, -400, 1585); D("Beverly Hills", -1050, 1430, -265, 1870); D("Sunset Strip", -1104, 1570, -920, 2080); D("West Hollywood", -920, 1800, -660, 2080); D("Fairfax District", -920, 2080, -530, 2290); D("Miracle Mile", -530, 1940, -200, 2360);
             D("Hollywood", -1344, 2080, -790, 2710); D("Los Feliz", -1344, 2710, -920, 2940); D("Silver Lake", -1050, 2640, -660, 3210); D("Koreatown", -660, 2570, 0, 2920); D("Westlake", -660, 2920, 0, 3210); D("Little Tokyo", -530, 3550, -265, 3670); D("Arts District", -530, 3670, 430, 3900); D("Civic Center", -706, 3210, -530, 3780); D("Downtown Los Angeles", -530, 3210, 290, 3670); D("Culver City", 0, LaZ0, 481, 1940); D("South Los Angeles", 140, 1940, 481, 3900); D("Los Angeles", -1344, LaZ0, 481, 3900);
         }

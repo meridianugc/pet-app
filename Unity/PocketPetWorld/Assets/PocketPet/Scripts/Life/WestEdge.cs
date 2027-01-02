@@ -61,7 +61,7 @@ namespace PocketPet
             Add(Rim.Fence, null, Arc(112, -45.6f, 0, new[] { V(478, 15.5f), V(199, 15) }, V(232, 103.9f))); Add(Rim.Fence, null, Arc(78, -90, 0, new[] { V(106, 17) }, V(198, 103.9f)));
             // The town: garden walls, and hoardings where its streets are still being built.
             const float End = InlandEnd + 1;
-            Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(112.2f, 78.8f)); PlanVeniceEdges(Add); PlanMarinaEdges(Add); PlanSouthEdges(Add);
+            Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(112.2f, 78.8f)); PlanVeniceEdges(Add); PlanMarinaEdges(Add); PlanSouthEdges(Add); PlanEastEdges(Add);
             PlanLaEdges(Add); PlanDesertEdges(Add); PlanValleyEdges(Add); PlanTexasEdges(Add); PlanMountainEdges(Add); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225));
             // The canyon and the Palisades: ranch fence behind the last gardens. From its last home on the road runs on between the hills (WestCanyon.cs).
             PlanCanyonEdges(Add, can0, can1, sun0, sun1);
