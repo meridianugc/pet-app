@@ -1,0 +1,38 @@
+west11: reading the shapes; fences 0 m, walls cut to their outline: 0
+west11: 10341 shapes, 13685k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 19 s
+  edges tried: 48282 on foot, 48282 by car
+FAIL  west11, on foot: 6 spots, about 36 m, where nothing you can see stops you
+  10.0 m at (10300.3, -14469.8), x 10298..10303 z -14470..-14469, by box [10297.8,-14470.0 0.8x0.8]
+  10.0 m at (10300.3, -14460.8), x 10298..10303 z -14461..-14460, by box [10297.8,-14460.8 0.8x0.8]
+  4.0 m at (10386.3, -14744.3), x 10386..10388 z -14745..-14744, by box [10386.0,-14745.0 0.8x0.8]
+  4.0 m at (10391.3, -14744.3), x 10391..10393 z -14745..-14744, by box [10390.9,-14745.0 0.8x0.8]
+  4.0 m at (10386.3, -14735.3), x 10386..10388 z -14736..-14735, by box [10386.0,-14735.8 0.8x0.8]
+  4.0 m at (10391.3, -14735.3), x 10391..10393 z -14736..-14735, by box [10390.9,-14735.8 0.8x0.8]
+  ground you can't get to although nothing stands on it: 2 pieces over 300 m2
+    49513 m2, x 10284..10656 z -15085..-14615, one spot (10284, -15085)
+    13280 m2, x 10284..10656 z -14585..-13888, one spot (10652, -14585)
+FAIL  west11, by car: 6 spots, about 36 m, where nothing you can see stops you
+  10.0 m at (10300.3, -14469.8), x 10298..10303 z -14470..-14469, by box [10297.8,-14470.0 0.8x0.8]
+  10.0 m at (10300.3, -14460.8), x 10298..10303 z -14461..-14460, by box [10297.8,-14460.8 0.8x0.8]
+  4.0 m at (10386.3, -14744.3), x 10386..10388 z -14745..-14744, by box [10386.0,-14745.0 0.8x0.8]
+  4.0 m at (10391.3, -14744.3), x 10391..10393 z -14745..-14744, by box [10390.9,-14745.0 0.8x0.8]
+  4.0 m at (10386.3, -14735.3), x 10386..10388 z -14736..-14735, by box [10386.0,-14735.8 0.8x0.8]
+  4.0 m at (10391.3, -14735.3), x 10391..10393 z -14736..-14735, by box [10390.9,-14735.8 0.8x0.8]
+  ground you can't get to although nothing stands on it: 2 pieces over 300 m2
+    49513 m2, x 10284..10656 z -15085..-14615, one spot (10284, -15085)
+    13280 m2, x 10284..10656 z -14585..-13888, one spot (10652, -14585)
+PASS  west11, rails and center barriers: 0 stretches you can't see
+  picture 2100: foot spot 1
+  picture 2101: foot spot 2
+  picture 2102: foot spot 3
+  picture 2103: foot spot 4
+  picture 2104: foot spot 5
+  picture 2105: foot spot 6
+  picture 2106: car spot 1
+  picture 2107: car spot 2
+  picture 2108: car spot 3
+  picture 2109: car spot 4
+12 FAILED
+done
