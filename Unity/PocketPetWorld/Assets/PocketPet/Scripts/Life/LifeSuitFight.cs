@@ -297,7 +297,7 @@ namespace PocketPet
         void SuitLoses(int stage)
         {
             suit.Damage = stage; var at = suit.Middle + Vector3.up * 0.4f; Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Metal, 4); PlayClip(CarSound.Any("crash"), 0.7f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.8f);
-            Hud.Say(stage == 1 ? "The plates are dented." : stage == 2 ? "Lost a shoulder plate." : stage == 3 ? "The left wing is dead. You're slower now." : "The visor is going. Get home and mend.", Hud.Coral, 2.6f);
+            Hud.Say(stage == 1 ? "The plates are dented." : stage == 2 ? "Lost a shoulder plate." : stage == 3 ? "The left jets are dead. You're slower now." : "The visor is going. Get home and mend.", Hud.Coral, 2.6f);
         }
 
         /// Nothing left to stop anything with: it carries you home on what the cell has.

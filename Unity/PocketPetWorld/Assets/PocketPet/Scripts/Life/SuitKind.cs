@@ -57,7 +57,7 @@ namespace PocketPet
             new SuitKind { Name = "Frostline", Id = "frostline", Top = 88, Dive = 110, Snow = true, Thin = 0.9f, Splinters = 10 },
             // You climb into this one. It doesn't fly, it lands.
             new SuitKind { Name = "Anvil", Id = "anvil", Top = 30, Dive = 40, Quick = 0.8f, Thin = 0.38f, Warm = 1.15f, Splinters = 24, Big = 1.9f, Heavy = true, Bare = true },
-            // A bell for a helmet, fins for wings, and torpedoes instead of Splinters. On land it's a wardrobe.
+            // A bell for a helmet, fins on its feet, and torpedoes instead of Splinters. On land it's a wardrobe.
             new SuitKind { Name = "Undertow", Id = "undertow", Top = 46, Dive = 60, Quick = 0.5f, Thin = 0.72f, Splinters = 10, Swims = true, Bare = true },
             // The last one, made out of pieces of all the others. What it soaks up it can give back.
             new SuitKind { Name = "Daybreak", Id = "daybreak", Top = 112, Dive = 150, Plunge = 46, Quick = 1.3f, Thin = 0.62f, DiveCools = 0.03f, Splinters = 18, Dawn = true, Bare = true },
