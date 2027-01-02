@@ -20,6 +20,7 @@ Shader "PocketPet/Person"
         _Camo1 ("Light patches", Color) = (1, 1, 1, 1)
         _Camo2 ("Dark patches", Color) = (1, 1, 1, 1)
         _Camo3 ("Flecks", Color) = (1, 1, 1, 1)
+        _Behind ("Trousers near the hips drawn this many metres farther back", Float) = 0
         _Gear ("Gloves and sleeves on the arms (0 bare)", Float) = 0
         _Sleeve ("The sleeve's own color", Color) = (1, 1, 1, 1)
         [KeywordEnum(Cloth, Skin, Hair, Eye)] _Kind ("Kind", Float) = 0
@@ -43,7 +44,7 @@ Shader "PocketPet/Person"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor, _Camo1, _Camo2, _Camo3, _Sleeve;
-            float _Gain, _Smoothness, _Bump, _FineTile, _FineBump, _CamoTile, _Gear;
+            float _Gain, _Smoothness, _Bump, _FineTile, _FineBump, _CamoTile, _Gear, _Behind;
             float4 _InkPick;
             float _Kind, _SmoothEdges, _AlphaToMask, _Cull, _Soft, _SrcBlend, _DstBlend, _ZWrite;
         CBUFFER_END
@@ -52,6 +53,21 @@ Shader "PocketPet/Person"
         TEXTURE2D(_Fine); SAMPLER(sampler_Fine);
         TEXTURE2D(_Ink); SAMPLER(sampler_Ink);
         TEXTURE2D(_Camo); SAMPLER(sampler_Camo);
+
+        /// Where a corner lands on the screen. Trousers near the hips count as a little farther off than they are, so a bent
+        /// body never pushes them through the jacket over them. People are drawn from their Body bone, so 0 is the hips.
+        /// Every pass that draws people by depth has to use this one.
+        float4 PersonClip(float3 ws)
+        {
+            float4 at = TransformWorldToHClip(ws);
+            if (_Behind > 0)
+            {
+                float back = _Behind * saturate((0.34 - distance(ws, TransformObjectToWorld(float3(0, 0, 0)))) * 10);
+                float4 q = TransformWorldToHClip(ws - GetWorldSpaceNormalizeViewDir(ws) * back);
+                at.z = q.z / q.w * at.w;
+            }
+            return at;
+        }
         ENDHLSL
 
         Pass
@@ -97,7 +113,7 @@ Shader "PocketPet/Person"
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(i);
                 o.positionWS = TransformObjectToWorld(i.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = PersonClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.tangentWS = half4(TransformObjectToWorldDir(i.tangentOS.xyz), i.tangentOS.w * GetOddNegativeScale());
                 o.uv = i.uv;
@@ -282,7 +298,7 @@ Shader "PocketPet/Person"
             {
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(i);
-                o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.uv = i.uv;
+                o.positionCS = PersonClip(TransformObjectToWorld(i.positionOS.xyz)); o.uv = i.uv;
                 return o;
             }
             half frag(Varyings i) : SV_Target
