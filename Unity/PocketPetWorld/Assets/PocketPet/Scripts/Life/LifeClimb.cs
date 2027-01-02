@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 namespace PocketPet
 {
     /// The end of act 1: Teo is caught with one of your parts and says nothing, you get into the Mule for the first time, and then
-    /// there are eight levels between you and the night. Every gate you break is kept: shot to a stop, you stand up again at
+    /// there are eight levels between you and the night. Every gate you break is kept: blown off your feet, you stand up again at
     /// the last one. Teo holds the wheel of the gate that nobody can hold and walk through. Outside, the suit dies on the salt.
     public partial class Life
     {
@@ -19,7 +19,7 @@ namespace PocketPet
         /// The next place, with everything in this one put away. Only ever while it's dark.
         void MineBecomes(string id)
         {
-            var old = mine; workOn = false; PutMineLoad(); goalAt = null; foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); gaveUpToast = false; lockFoe = null; foreach (var d in diggers) { if (d.Held != null) Destroy(d.Held); if (d.Look != null) Destroy(d.Look.gameObject); } diggers.Clear(); teo = ines = pike = null; NoMule(); mineSeer = null; mineSeen = 0;
+            var old = mine; workOn = false; PutMineLoad(); goalAt = null; foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); HeaviesGone(true); shellBoxes.Clear(); muleDark = 0; gaveUpToast = false; lockFoe = null; foreach (var d in diggers) { if (d.Held != null) Destroy(d.Held); if (d.Look != null) Destroy(d.Look.gameObject); } diggers.Clear(); teo = ines = pike = null; NoMule(); mineSeer = null; mineSeen = 0;
             if (mineMark != null) Destroy(mineMark.gameObject); mineMark = null; mineCell = null; WarLight.End(); FightMap.Stop(); FightMap.Exact = null; FightMap.ExactTops = null; mine = Workplace.Build(transform, id, new Vector3(4800, 0, id == "climb" ? 820 : id == "saltflat" ? 1000 : 420)); ShopIn = mine; TakeDown(ref old);
             WarLight.You = mine.Entry; WarLight.Begin(id == "saltflat", mine.War.Lamps); WarLight.Lamps = 1; WarLight.Moon = id == "saltflat" ? 3 : 1; WarLight.Sea = id == "ice"; WarLight.Storm = id == "aloft"; if (WarLight.Storm) WarLight.Warm = mine.ShipWarm; if (id == "saltflat") CameraRig.Cave = OverTheSalt; else CameraRig.Cave = mine.MineCamera; mineNight = 0; for (int i = 0; i < gateHits.Length; i++) gateHits[i] = 0; lastHits = 0; doorPunched = doorDown = false; muleDoorAt = -1; climbUsed = false; trail.Clear(); MineBounds();
         }
@@ -84,7 +84,7 @@ namespace PocketPet
 
             // Everybody heard that.
             Sfx("under_alarm", 0.1f); AirSounds.Under("alarm", 0.6f); foreach (var d in diggers.ToArray()) if (d.Guard) { if (d.Held != null) Destroy(d.Held); Destroy(d.Look.gameObject); diggers.Remove(d); } foreach (var d in diggers) if (d != teo && d != ines && d != pike) SendTo(d, Dig(24 + diggers.IndexOf(d) % 5, 36 + diggers.IndexOf(d) % 3), 0, true);
-            var first = Dig(70, 79); var spots = new[] { (57.2f, 66.5f, "ak47"), (50f, 60f, "ak47"), (62f, 55f, "ak47"), (74f, 56f, "ak47"), (44f, 52.6f, "pkm") }; void Post() { foreach (var s in spots) PitFoe(s.Item1, s.Item2, s.Item3, 75); } Post(); Aside(Ines, "They know. Hit them before they stop being surprised!", ines);
+            var first = Dig(70, 79); var spots = new[] { (57.2f, 66.5f, "ak47"), (50f, 60f, "ak47"), (62f, 55f, "ak47"), (74f, 56f, "ak47"), (44f, 52.6f, "pkm") }; void Post() { foreach (var s in spots) PitFoe(s.Item1, s.Item2, s.Item3, 75); } Post(); muleDark = 1; Aside(Ines, "They know. Let them shoot. That's tank plate. Hold the torch down, I opened the valve all the way!", ines);
             Goal("boxing-glove", "Get through the guards"); goalAt = null; float since = Time.time; int left = 5; while (PitFight) { if (muleFell) { yield return StandUp(first, 270, 0, null); Post(); since = Time.time; left = 5; Goal("boxing-glove", "Get through the guards"); } int now = foes.FindAll(f => f.Active).Count; if (now != left) { left = now; since = Time.time; } if (Time.time - since > 75) FoesGone(); var near = foes.Find(f => f.Active); goalAt = near?.Pos; yield return null; }
             muleHull = Mathf.Max(muleHull, 60); SendTo(ines, Dig(13, 49), 270, true); yield return MuleReach("door", "Get Teo out of the cage", Dig(10.2f, 49.6f), 2.6f); yield return Says(teo, Teo, "It looks like a mule. It sounds like a train."); yield return Says(teo, Teo, "I didn't tell them anything."); yield return Tell(Me, "I know. I heard you not saying it.", null);
             yield return Says(pike, Pike, "I'm too old for nine levels. Take the boy and go, forty-one."); SendTo(ines, Dig(6.6f, 48.7f), 90, true); yield return MuleReach("elevator", "Everybody into the cage", Dig(7.5f, 49.6f), 1.5f);
@@ -94,7 +94,7 @@ namespace PocketPet
         /// Shot to a stop: dark, and on your feet again where it's safe, with the plates you had then.
         IEnumerator StandUp(Vector3 at, float yaw, int lost, string say)
         {
-            mulePinned = true; for (float t = 0; t < 1; t += Time.deltaTime / 0.9f) { mule.Slump = t; yield return null; } yield return Curtain(1, 0.5f); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; mule.Slump = 0; mule.Whole(lost); muleLost = lost; muleHull = 100; muleHeat = muleBase; muleStuckTill = -9; muleFell = false; trail.Clear(); MulePut(at, yaw);
+            mulePinned = true; for (float t = 0; t < 1; t += Time.deltaTime / 0.9f) { mule.Slump = t; yield return null; } yield return Curtain(1, 0.5f); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); HeaviesGone(true); lockFoe = null; gaveUpToast = false; mule.Slump = 0; mule.Whole(lost); muleLost = lost; muleHull = 100; muleHeat = muleBase; muleStuckTill = -9; muleFell = false; trail.Clear(); MulePut(at, yaw);
             foreach (var d in new[] { teo, ines }) if (d != null && mine.Id == "climb") { d.Look.transform.position = d.Goal = mine.MineNear(at.x - mine.O.x, at.z - mine.O.z); d.Path = null; } yield return PitWait(0.8f); Sfx("suit_light", 0.6f); yield return Curtain(0, 0.7f); mulePinned = false; if (say != null) Aside(Ines, say, ines);
         }
 
@@ -104,13 +104,13 @@ namespace PocketPet
         static readonly (string say, bool teo, (float x, float z, string gun, float hp)[] who)[] Levels =
         {
             ("They cut the cable, so we walk. Eight more, and every gate is shut.", false, new[] { (39f, 12f, "ak47", 70f), (43f, 21f, "ak47", 70f), (47f, 17f, "ak47", 70f) }),
-            ("Pump hall. Stay off the flywheels, that's where they'll sit.", false, new[] { (84f, 13f, "ak47", 75f), (92f, 24f, "ak47", 75f), (101f, 13f, "ak47", 75f), (100f, 23f, "ak47", 75f) }),
-            ("Ore hall. This is as big as it gets down here. Watch the pillars.", true, new[] { (90f, 60f, "ak47", 75f), (78f, 52f, "ak47", 75f), (72f, 64f, "ak47", 75f), (84f, 66f, "ak47", 75f), (68f, 54f, "pkm", 90f) }),
-            ("The stores. Somebody piled those bags up for exactly this.", false, new[] { (36f, 52f, "ak47", 80f), (30f, 63f, "ak47", 80f), (21f, 54f, "ak47", 80f), (24f, 65f, "ak47", 80f) }),
+            ("Pump hall. Rifles are nothing. But one of them has a rocket, and that's not nothing.", false, new[] { (84f, 13f, "ak47", 75f), (92f, 24f, "ak47", 75f), (101f, 13f, "rpg", 75f), (100f, 23f, "ak47", 75f) }),
+            ("Ore hall. They've dragged the big gun down. Put a pillar between you and it till it stops!", true, new[] { (90f, 60f, "ak47", 75f), (78f, 52f, "ak47", 75f), (72f, 64f, "ak47", 75f), (84f, 66f, "ak47", 75f), (70.5f, 60f, "heavy", 90f) }),
+            ("The stores. Somebody piled those bags up for exactly this.", false, new[] { (36f, 52f, "ak47", 80f), (30f, 63f, "ak47", 80f), (21f, 54f, "rpg", 80f), (24f, 65f, "ak47", 80f) }),
             ("This is where they sleep.", true, new[] { (24f, 92.6f, "ak47", 80f), (31f, 92.6f, "ak47", 80f), (12f, 92.8f, "ak47", 80f), (34f, 93.4f, "pkm", 100f) }),
-            ("The old miners cut themselves a church, a wall at a time. Try not to break the saints.", true, new[] { (65f, 98f, "ak47", 85f), (72f, 85f, "ak47", 85f), (74f, 96f, "ak47", 85f), (62f, 83f, "ak47", 85f), (66f, 89f, "pkm", 100f) }),
-            ("The engines. It's hot enough in there without you. Let it cool between them.", false, new[] { (104f, 84f, "ak47", 85f), (108f, 96f, "ak47", 85f), (99f, 98f, "ak47", 85f), (95f, 84f, "ak47", 85f), (104f, 100f, "pkm", 110f) }),
-            ("I can smell outside.", true, new[] { (90f, 113f, "ak47", 85f), (84f, 114.6f, "ak47", 85f), (77f, 113f, "ak47", 85f), (70f, 114.6f, "pkm", 110f) }),
+            ("The old miners cut themselves a church, a wall at a time. Try not to break the saints.", true, new[] { (65f, 98f, "ak47", 85f), (72f, 85f, "heavy", 85f), (74f, 96f, "ak47", 85f), (62f, 83f, "ak47", 85f), (66f, 89f, "pkm", 100f) }),
+            ("The engines. It's hot enough in there without you. Let it cool between them.", false, new[] { (104f, 84f, "ak47", 85f), (108f, 96f, "rpg", 85f), (99f, 98f, "ak47", 85f), (95f, 84f, "ak47", 85f), (104f, 100f, "pkm", 110f) }),
+            ("I can smell outside.", true, new[] { (90f, 113f, "ak47", 85f), (84f, 114.6f, "ak47", 85f), (77f, 113f, "ak47", 85f), (70f, 114.6f, "rpg", 110f) }),
         };
 
         IEnumerator NineLevelsUp()
@@ -138,7 +138,7 @@ namespace PocketPet
                 {
                     Follow(); quiet = PitFight ? 0 : quiet + Time.deltaTime; if (!told && quiet > 1.2f && !mine.PitGateOpen(i)) { told = true; if (i == 0) Aside(Ines, "Hit it. Or hold the torch on it, if you've got the heat to spare.", ines); else if (i == 3) Aside(Teo, "I'm counting plates. You're running out of plates.", teo); } if (mine.PitGateOpen(i)) goalAt = gate + ahead * 3; yield return null;
                 }
-                if (!muleFell) break; if (mine.PitGateOpen(i)) { muleFell = false; muleHull = 25; break; } falls++; gateHits[i] = 0; mine.GateBend(i, 0, 0); yield return StandUp(from, yaw, lost, falls == 1 ? "Up. Get up. It still runs, I can hear it." : "Slower. Let them come to you, and hit them when they do."); Post(i);
+                if (!muleFell) break; if (mine.PitGateOpen(i)) { muleFell = false; muleHull = 25; break; } falls++; gateHits[i] = 0; mine.GateBend(i, 0, 0); yield return StandUp(from, yaw, lost, falls == 1 ? "Up. Get up. It still runs, I can hear it." : "Only the rockets and the big gun. Nothing else down here can touch you. Keep a rock between you and those."); Post(i);
             }
             // Anybody still behind you can stay there. A few hits with a hammer, and on.
             FoesGone(); if (muleLost < PlatesBy(i)) LosePlate(-ahead); muleHull = 100; Sfx("shop_wrench", 0.4f); climbAt = i + 1; Pit.level = i + 1; Pit.lost = muleLost;
@@ -158,7 +158,7 @@ namespace PocketPet
             mulePinned = true; goalAt = null; yield return Tell(Teo, "One of us has to hold it, and I can count. Go on, forty-one.", teo.Look); for (float v = 0; high > 0;) { v += Time.deltaTime * 13; high = Mathf.Max(0, high - v * Time.deltaTime); mine.LastGate(high, turn); yield return null; }
             Sfx("blast", 0.5f); PlayClip(CarSound.Any("crash"), 1); Haptics.Hit(1); muleShake = 1.6f; for (int k = -2; k <= 2; k++) Bullets.Burst(gate + new Vector3(-0.3f, mine.MineFloor(gate) + 0.1f, k * 0.7f), Vector3.up + Vector3.left, Vector3.down, Bullets.Kind.Stone, 2.6f); FoesGone(); if (teo != null) { diggers.Remove(teo); Destroy(teo.Look.gameObject); teo = null; } mulePinned = false;
             yield return Tell(Me, "Teo!", null); lastHits = 0; Goal("boxing-glove", "Get him out"); goalAt = At(60.4f, 113.8f); for (float t = 0; t < 16 && lastHits < 4; t += Time.deltaTime) yield return null; yield return Tell(Teo, "It's a foot thick! Come back with something that flies!", null); yield return Tell(Rusk, "Hands. Let me see his hands.", null);
-            Goal("man-standing", "He's alive"); goalAt = null; yield return Says(ines, Ines, "They need him alive. He's the only one who knows how it was built. Now walk."); Remember("teo"); trail.Clear(); Aside(Ines, "He knew. When he took the wheel, he knew.", ines); SendTo(ines, At(47, 113.2f), 270, true); Goal("door", "Out"); goalAt = At(45, 113.8f); while (muleAt.x > mine.O.x + 47.5f) yield return null; mulePinned = true; Pit.lost = muleLost; yield return Curtain(1, 1.4f);
+            Goal("man-standing", "He's alive"); goalAt = null; yield return Says(ines, Ines, "They need him alive. He's the only one who knows how it was built. Now walk."); Remember("teo"); trail.Clear(); Aside(Ines, "He knew. When he took the wheel, he knew.", ines); yield return PitWait(2.5f); yield return AtTheMouth(gate); SendTo(ines, At(47, 113.2f), 270, true); Goal("door", "Out"); goalAt = At(45, 113.8f); while (muleAt.x > mine.O.x + 47.5f) yield return null; mulePinned = true; Pit.lost = muleLost; yield return Curtain(1, 1.4f);
         }
 
         /// White salt, black water, a fence at the far end. The suit gives out about half way.
@@ -166,7 +166,7 @@ namespace PocketPet
         {
             int lost = Mathf.Clamp(muleLost, 3, 6); MineBecomes("saltflat"); yield return null; yield return null; Resources.UnloadUnusedAssets(); ines = Mate(Ines, 31.6f, 15, 0); muleBase = 0; MuleUp(mine.FlatAt(0.5f), 0, lost); StandInMule(); muleHeat = 0.6f; muleHull = 14; Vector3 On(float z, float side = 0) { var p = mine.FlatAt(z, side); return mine.MineNear(p.x - mine.O.x, p.z - mine.O.z); } float Z() => (muleOn ? muleAt : You.transform.position).z - mine.FlatO.z;
             void Beside(float ahead, bool run) { if (ines == null) return; var to = On(Mathf.Min(Z() + ahead, 184), 1.3f); if (Flat(to - ines.Goal).magnitude > 2.5f) SendTo(ines, to, 0, run); }
-            yield return PitWait(0.8f); yield return Curtain(0, 2.2f); Aside(Ines, "Air. I'd forgotten it was cold.", ines); Goal("man-standing", "Walk to the border"); goalAt = On(40); bool lamp = false, claw = false, said = false; float next = 12;
+            StartCoroutine(MineBurns()); yield return PitWait(0.8f); yield return Curtain(0, 2.2f); Aside(Ines, "Air. I'd forgotten it was cold.", ines); Goal("man-standing", "Walk to the border"); goalAt = On(40); bool lamp = false, claw = false, said = false; float next = 12;
             while (Z() < 72)
             {
                 float z = Z(); Beside(3, z > 30 ? false : true); goalAt = On(Mathf.Max(40, z + 30)); muleTired = Mathf.Lerp(1, 0.32f, Mathf.InverseLerp(18, 72, z)); muleHeat = Mathf.Max(muleHeat, Mathf.Lerp(0.6f, 0.06f, z / 72)); if (z > next) { next += 13; LosePlate(new Vector3(Random_(0.5f) ? 1 : -1, 0, -0.4f)); if (Random_(0.6f)) Steam(1); }
