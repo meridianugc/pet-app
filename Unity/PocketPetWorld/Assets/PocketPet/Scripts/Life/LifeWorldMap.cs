@@ -28,7 +28,7 @@ namespace PocketPet
             {
                 if (homeBits != null && homeBitsOf == Town.Map.Count + Town.Roads.Count + Town.Ways.Count) return homeBits;
                 homeBitsOf = Town.Map.Count + Town.Roads.Count + Town.Ways.Count;
-                float point = 1 / Mathf.Min(1180 / Town.World.width, 676 / Town.World.height);   // metres to a point on the big map
+                float point = 1 / Mathf.Min(1130 / Town.World.width, 666 / Town.World.height);   // metres to a point on the big map
                 homeBits = new List<MapArt.Bit>();
                 void Area(Rect r, Color c, float grow = 0, float round = 0) => homeBits.Add(new MapArt.Bit { A = new Vector2(r.xMin - grow, r.center.y), B = new Vector2(r.xMax + grow, r.center.y), Half = r.height / 2 + grow, Round = round, C = c });
                 Area(Town.World, Shapes.Hex("#7FAF72"));
@@ -149,13 +149,13 @@ namespace PocketPet
             list.RemoveAll(p => p.Name == "Your shops");
             foreach (var m in EveryPlace)
             {
-                if (m.Land != "" || !DoorOf(m, out var at, out _)) continue;
+                if (m.Land != "" || m.Boat >= 0 && !AtDock(m.Boat) || !DoorOf(m, out var at, out _)) continue;
                 bool mine = Owns(m);
                 var same = list.FindAll(p => p.Name == m.Name || PinOf.TryGetValue(p.Name, out var k) && k == m.Key);
                 var pin = same.Count > 0 ? same[0] : null;
                 for (int i = 1; i < same.Count; i++) list.Remove(same[i]);
                 if (pin == null) list.Add(pin = new MapPlace { At = Flat2(at), Name = m.Name, Color = ColorOf(m) });
-                pin.Own = m; pin.Mine = mine; pin.Go = at; pin.Cat = m.Group == "Homes" ? "Home" : m.Group == "Offices" ? "Towers" : "Shops"; pin.Prio = mine ? 1 : m.Group == "Offices" ? 4 : 6;
+                pin.Own = m; pin.Mine = mine; pin.Go = at; pin.Cat = m.Group == "Homes" ? "Home" : m.Boat >= 0 ? "Fun" : m.Group == "Offices" ? "Towers" : "Shops"; pin.Prio = mine ? 1 : m.Group == "Offices" ? 4 : 6;
                 if (mine) { pin.Color = Hud.Mint; pin.Name = m.Name; }
             }
         }
@@ -164,21 +164,19 @@ namespace PocketPet
 
         void MapHeader(RectTransform card)
         {
-            var phone = Box(card, 30, 18, 62, 62, Panel2, OpenPhone);
-            for (int i = 0; i < 4; i++) { var d = Ui.Panel("Dot", phone.transform, Color.white, false, 6f); d.raycastTarget = false; At(d.rectTransform, 16 + i % 2 * 17, 16 + i / 2 * 17, 13, 13); }
-            Pic(Box(card, 106, 18, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
-            float x = 192;
+            Pic(Box(card, 0, HeadH, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
+            float x = 86;
             // Home, the country you're looking at, the one you're in, those where you own something, the West, then the rest as far as they fit. Only the one you look at says its name.
-            float end = 1740 - 100 - 74 * MapCats.Length - 20; var lands = new List<string> { "" }; void Want(string id) { if (!lands.Contains(id)) lands.Add(id); }
+            float end = PhoneW - 74 * MapCats.Length - 20; var lands = new List<string> { "" }; void Want(string id) { if (!lands.Contains(id)) lands.Add(id); }
             Want(Nation(mapView)); Want(Nation(Save.abroad)); foreach (var p in EveryPlace) if (Owns(p)) Want(Nation(p.Land)); Want("west"); foreach (var id in NationIds) Want(id);
             foreach (var land in lands)
             {
                 var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count; if (x + LandChipWide(Nation(mapView) == l ? LandName(l) : "", n) > end) break;
-                x += LandChip(card, x, 18, l, Nation(mapView) == l ? LandName(l) : "", n, Nation(mapView) == l, () => OpenMap(MainLand(l)));
+                x += LandChip(card, x, HeadH, l, Nation(mapView) == l ? LandName(l) : "", n, Nation(mapView) == l, () => OpenMap(MainLand(l)));
             }
-            if (Nation(mapView) == "sweden" && x + 170 < end) LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
+            if (Nation(mapView) == "sweden" && x + 170 < end) LandChip(card, x, HeadH, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
             // Pictures that pick what the map shows.
-            float r = 1740 - 100;
+            float r = PhoneW + 10;
             for (int i = MapCats.Length - 1; i >= 0; i--) { r -= 74; MapFilterButton(card, r, i); }
             mapChips.Reverse(); PaintChips();
         }
@@ -186,8 +184,8 @@ namespace PocketPet
         void MapFilterButton(RectTransform card, float x, int i)
         {
             string cat = MapCats[i];
-            var chip = Box(card, x, 18, 64, 62, Panel1, () => { mapFilter = cat; PaintChips(); FillMapList(); if (cat == "Mine") mapPad.FlyTo(Vector2.zero, 1); MapRefresh(); });
-            chip.rectTransform.pivot = Center; chip.rectTransform.anchoredPosition = new Vector2(x + 32, -49);
+            var chip = Box(card, x, HeadH, 64, 62, Panel1, () => { mapFilter = cat; PaintChips(); FillMapList(); if (cat == "Mine") mapPad.FlyTo(Vector2.zero, 1); MapRefresh(); });
+            chip.rectTransform.pivot = Center; chip.rectTransform.anchoredPosition = new Vector2(x + 32, -HeadH - 31);
             Pic(chip.transform, cat == "Mine" ? "key" : cat == "All" ? "round-pushpin" : CatPic(cat), 11, 10, 42);
             mapChips.Add(chip);
         }
@@ -233,7 +231,7 @@ namespace PocketPet
                 card = PhotoCard(mapCard, 0, 0, w, PickH, own != null ? PhotoOf(own) : null, PlaceArt(p), p.Color, p.Mine, own != null ? () => OpenPlace(own, () => OpenMap(land, own.Key)) : (Action)null);
                 FlagTag(card, land, p.Mine ? "Yours" : own != null ? "For sale" : p.Cat == "Now" ? "Right now" : p.Cat, 14, 14);
                 if (p.ForSale) PriceTag(card, "$" + own.Price.ToString("N0"), 14, 68);
-                CardWords(card, name, Area(p.At) + Far(p.At), 27, 84);
+                CardWords(card, name, (p.Own != null && p.Own.Boat >= 0 ? WhereOf(p.Own) : Area(p.At)) + Far(p.At), 27, 84);
             }
             bool more = p != null && p.Own != null, isWay = waypoint != null && (Flat2(waypoint.Value) - Flat2(go)).sqrMagnitude < 4; float bw = more ? w - 28 - 96 : w - 28;
             if (isWay) IconButton(card, 14, PickH - 86, bw, 72, "cross-mark", "Clear waypoint", new Color(0.2f, 0.25f, 0.38f), Color.white, () => { Save.trip = ""; ClearWaypoint(false); Hud.CloseModal(); mapPad = null; });
@@ -281,7 +279,7 @@ namespace PocketPet
                 var c = PhotoCard(sea.transform, x, y, w, h, null, null, Color.white, here, () => OpenMap(land)); MapInto(c, land, world.center, scale, w, h); ShadeBottom(c);
                 foreach (var p in mine)
                 {
-                    if (p.Land != land || !DoorOf(p, out var at, out _)) continue;
+                    if (p.Land != land || p.Boat >= 0 && !AtDock(p.Boat) || !DoorOf(p, out var at, out _)) continue;
                     var v = (Flat2(at) - world.center) * scale; float px = Mathf.Clamp(w / 2 + v.x, 30, w - 30), py = Mathf.Clamp(h / 2 - v.y, 30, h - 90);
                     var ring = Ui.Panel("Ring", c, p.Group == "Homes" ? Hud.Mint : Hud.Gold, true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, px - 23, py - 23, 46, 46); RoundPhoto(ring.transform, p, 38, 4);
                 }

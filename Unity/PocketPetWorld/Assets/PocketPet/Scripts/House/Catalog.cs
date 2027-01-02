@@ -40,6 +40,9 @@ namespace PocketPet
             return null;
         }
 
+        /// The same model, read in the background.
+        public static ResourceRequest Ask(string name) { if (index == null) BuildIndex(); if (Remodeled.TryGetValue(name, out var bl) && index.TryGetValue(bl, out var nicer)) return Resources.LoadAsync<GameObject>(nicer); return index.TryGetValue(name, out var found) ? Resources.LoadAsync<GameObject>(found) : null; }
+
         static readonly Dictionary<string, string> Remodeled = new Dictionary<string, string>
         {
             { "police", "bl-police" }, { "taxi", "bl-taxi" }, { "van", "bl-van" }, { "delivery", "bl-delivery" }, { "race", "bl-phantom" },

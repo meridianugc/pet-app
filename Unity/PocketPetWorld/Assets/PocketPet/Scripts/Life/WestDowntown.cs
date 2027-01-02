@@ -39,6 +39,13 @@ namespace PocketPet
         static readonly (float z0, float z1)[] WestRowZ = { (76, 130), (147, 204), (224.5f, 281), (303, 360), (380, 397) };
 
         /// (shape, look, floors, sides on a street, sides joined, seed) of every building in a block, for the real one and its far twin.
+        /// Where the land falls away under a building's edge (the canyon's rim) its foundation goes on down into it.
+        static void WestFooting(Kit k, Rect r, float floor)
+        {
+            float low = floor; for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) low = Mathf.Min(low, West.Ground(Mathf.Lerp(r.xMin, r.xMax, i / 4f), Mathf.Lerp(r.yMin, r.yMax, j / 4f))); if (low > floor - 0.06f) return;
+            k.Block(Sf("concrete", "#A9A296"), V(r.center.x, low - floor - 0.5f, r.center.y), V(r.width + 0.06f, floor - low + 0.52f, r.height + 0.06f));
+        }
+
         static List<(Rect foot, int look, int floors, int streets, int joined, int seed)> WestBlock(int i, int row)
         {
             var l = new List<(Rect, int, int, int, int, int)>(); float x0 = West.StreetX(i + 1) + 11, x1 = West.StreetX(i) - 11, wide = x1 - x0;
@@ -95,7 +102,7 @@ namespace PocketPet
                 if (row == 0 && i >= 0 && i < 2 && foot.y < 90 && foot.width < 40) DecoHotel(kit, fronts, lit, foot, DecoHouses[(i * 3 + seed) % DecoHouses.Length], Mathf.Min(floors, 7), streets, 0, seed, -1);
                 else if (at == cinema) { CityBuilding(kit, fronts, foot, 11, 3, streets, joined, seed, lobby: "The Crescendo", shops: false); WestMarquee(kit, lit, fronts, V(foot.center.x, 0, foot.yMin)); }
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
-                ShadeFoot(kit, foot); at++; yield return null;
+                ShadeFoot(kit, foot); WestFooting(kit, foot, West.TownY); at++; yield return null;
             }
             ShopsPutOut(fronts); BlockMural(kit, list, i + row); DowntownLife(kit, list, i, row); yield return null;
             // Behind the fronts: their parking and a service lane.

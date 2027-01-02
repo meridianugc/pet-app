@@ -7,7 +7,9 @@ namespace PocketPet
     public abstract partial class EuroCity
     {
         readonly List<(float x, float level, float z, float yaw, bool sail, float len, string hex)> yachts = new List<(float, float, float, float, bool, float, string)>();
-        readonly List<(float x, float level, float z, float yaw, string hull, string cabin, int seed)> homeboats = new List<(float, float, float, float, string, string, int)>();
+        readonly List<(float x, float level, float z, float yaw, string hull, string cabin, int seed, System.Action plain)> homeboats = new List<(float, float, float, float, string, string, int, System.Action)>();
+        /// Tokyo's party boats: tied up at the nearest quay, or drawn by `plain` out on the water.
+        protected readonly List<(float x, float level, float z, float yaw, int seed, System.Action plain)> yakas = new List<(float, float, float, float, int, System.Action)>();
         /// A yacht in a marina, her bow along yaw, her stern near a jetty. Under sail or far from one she's only to look at.
         protected void Yacht(float x, float level, float z, float yaw, bool sail, float len = 11, string hex = "#F4F6F7") { if (AutoYards) yachts.Add((x, level, z, yaw, sail, len, hex)); else YachtOut(x, level, z, yaw, sail, len, hex); }
         void YachtOut(float x, float level, float z, float yaw, bool sail, float len, string hex) => Town.EuroThing(L, P(x, level, z), len * 0.7f, 14, (k, p) => { if (sail) Town.EuroYacht(k, p, yaw, false); else Town.EuroMotorYacht(k, p, yaw, len, hex); });
@@ -30,7 +32,7 @@ namespace PocketPet
                 }
                 if (!done) { Debug.Log($"yacht {x:0},{z:0}: no jetty behind her ({near:0.0} m{why}), out on the water"); YachtOut(x, level, z, yaw0, sail, len0, hex); }
             }
-            if (yachts.Count > 0) Debug.Log($"marina: {tied} of {yachts.Count} yachts tied up"); yachts.Clear(); foreach (var (x, level, z, yaw, hull, cabin, seed) in homeboats) { n++; if (!Berth(x, level, z, yaw, hull, n, 2, cabin, seed)) HouseboatOut(x, level, z, yaw, hull, cabin, seed); } homeboats.Clear();
+            if (yachts.Count > 0) Debug.Log($"marina: {tied} of {yachts.Count} yachts tied up"); yachts.Clear(); foreach (var (x, level, z, yaw, hull, cabin, seed, plainly) in homeboats) { n++; if (Berth(x, level, z, yaw, hull, n, 2, cabin, seed)) continue; if (plainly != null) plainly(); else HouseboatOut(x, level, z, yaw, hull, cabin, seed); } homeboats.Clear(); foreach (var (x, level, z, yaw, seed, plainly) in yakas) { n++; if (!Berth(x, level, z, yaw, "", n, 4, null, seed)) plainly(); } yakas.Clear();
         }
     }
 }

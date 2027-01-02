@@ -17,7 +17,7 @@ namespace PocketPet
 
         void PitTick()
         {
-            WarLight.Lamps = Mathf.MoveTowards(WarLight.Lamps, Mathf.Lerp(1, 0.62f, mineNight), Time.deltaTime * 0.6f);
+            WarLight.Lamps = Mathf.MoveTowards(WarLight.Lamps, Mathf.Lerp(1, 0.62f, mineNight) * (1 - 0.72f * muleDark * (Mathf.PerlinNoise(Time.time * 7, 1) > 0.66f ? 0.45f : 1)), Time.deltaTime * (muleDark > 0 ? 3.5f : 0.6f));
             for (int guard = 0; guard < 40 && mineRun.Count > 0; guard++)
             {
                 var top = mineRun.Peek(); bool more; try { more = top.MoveNext(); } catch (Exception e) { Debug.LogException(e); mineRun.Clear(); LeaveMine(); return; }

@@ -7,7 +7,7 @@ namespace PocketPet
     /// and up in the Palisades. There are never more than these few; whoever falls far behind turns up on another walk ahead.
     public partial class Life
     {
-        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving, Jogs; public float Y; public Passer Friend; public Gesture Hands; public GameObject Pram; public Pup Dog; public HungBag Bag; public float Busy; public float Blocked, Aside, Want, Through; public Vector3 At; }
+        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving, Jogs; public float Y; public Passer Friend; public Gesture Hands; public GameObject Pram; public Pup Dog; public HungBag Bag; public float Busy; public float Blocked, Weave, Aside, Want, Through; public Vector3 At; }
 
         class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
 
@@ -32,6 +32,7 @@ namespace PocketPet
             foreach (float z in new[] { 206.2f, 221.8f }) Walk(0.8f, 4, new Vector3(-112, T, z), new Vector3(-388, T, z)); foreach (float z in new[] { 211f, 217f }) Walk(0.5f, 3, new Vector3(-112, T, z), new Vector3(-388, T, z)); Walk(0.8f, 2, new Vector3(-14, T, 208.8f), new Vector3(-108, T, 208.8f));
             foreach (var (z, share) in new[] { (283.6f, 1.6f), (300.4f, 1.6f), (362.6f, 1), (377.4f, 1) }) Walk(0.5f, share, new Vector3(-6, T, z), new Vector3(-780, T, z)); foreach (float z in new[] { 206.6f, 221.4f }) Walk(0.5f, 1, new Vector3(-412, T, z), new Vector3(-780, T, z));
             Walk(3, 1.2f, new Vector3(0, T, 53), new Vector3(0, 13, 14), new Vector3(0, West.PierY, West.PierFoot)); Walk(2.9f, 4, new Vector3(0, West.PierY, West.PierFoot - 2), new Vector3(0, West.PierY, -262)); all[all.Count - 1].Clear = 1.5f;
+            foreach (var s in West.PierStairs) if (Mathf.Abs(s[0].x) < 11) { var down = new List<Vector3> { new Vector3(s[0].x * 0.5f, West.PierY, s[0].z) }; down.AddRange(s); var foot = s[s.Length - 1]; down.Add(new Vector3(foot.x * 1.15f, foot.y, foot.z - 7)); Walk(0.5f, 1, down.ToArray()); }
             var path = new List<Vector3>(); for (float x = 90; x > -1700; x -= 30) path.Add(new Vector3(x, 0, West.C(x) - 47.5f)); Walk(1, 5, path.ToArray());
             var hill = new List<Vector3>(); foreach (var p in West.Bluffs.P) if (p.x < -1130 && p.x > -1560) hill.Add(p + new Vector3(0, 0, -6)); if (hill.Count > 1) Walk(0.4f, 1, hill.ToArray());
             MalibuWalks((room, share, line) => Walk(room, share, line)); LaWalks((room, share, line) => Walk(room, share, line)); VillageWalks((room, share, line) => Walk(room, share, line)); VeniceWalks((room, share, line) => Walk(room, share, line));
@@ -61,7 +62,7 @@ namespace PocketPet
                 // Round whoever stands or comes there, and only waiting when there's no way round.
                 if (far < 45) { if (!Way(p, dt, out bool aside)) { if (p.Moving != aside) { p.Moving = aside; p.Look.Play(!aside ? "idle" : p.Jogs ? "run" : "walk", false, true); } Stand(p, dt); continue; } } else p.Aside = Mathf.MoveTowards(p.Aside, 0, dt);
                 if (!p.Moving) { p.Moving = true; p.Look.Play(p.Jogs ? "run" : "walk", false, true); }
-                p.S += (p.Back ? -1 : 1) * p.Pace * dt; float len = w.L[w.L.Count - 1]; if (p.S < 0 || p.S > len) { p.S = Mathf.Clamp(p.S, 0, len); About(p); } else if (Random.value < 0.0006f) p.Rest = Random.Range(2f, 6f);
+                float high = MindOf(p.Look).High; p.S += (p.Back ? -1 : 1) * p.Pace * (p.Jogs ? 1 : 1 - 0.42f * high) * dt; if (high > 0 && !p.Jogs) { p.Weave = Mathf.Sin(Time.time * 0.9f + p.Side * 9) * 0.3f * high; if (Random.value < 0.0025f * high) p.Rest = Random.Range(2f, 7f); } else p.Weave = 0; float len = w.L[w.L.Count - 1]; if (p.S < 0 || p.S > len) { p.S = Mathf.Clamp(p.S, 0, len); About(p); } else if (Random.value < 0.0006f) p.Rest = Random.Range(2f, 6f);
                 Stand(p, dt);
             }
             // Turning round: they were on the right of the way there, and that's the left of the way back.
@@ -116,7 +117,7 @@ namespace PocketPet
             }
             void Stand(Passer p, float step)
             {
-                var w = promenades[p.Walk]; var at = PasserAt(w, p.S, out var dir); if (p.Back) dir = -dir; at += Vector3.Cross(Vector3.up, dir) * (Mathf.Abs(p.Side) * w.Room + w.Clear + p.Aside);
+                var w = promenades[p.Walk]; var at = PasserAt(w, p.S, out var dir); if (p.Back) dir = -dir; at += Vector3.Cross(Vector3.up, dir) * (Mathf.Abs(p.Side) * w.Room + w.Clear + p.Aside + p.Weave);
                 at.y = p.Y = Abroad.Level(at.x, at.z, p.Y); var t = p.Look.transform; t.position = at + Vector3.up * 0.1f * (w.Room < 1 ? 1 : 0); var turn = Quaternion.LookRotation(dir); t.rotation = step > 0 ? Quaternion.RotateTowards(t.rotation, turn, 300 * step) : turn;
                 if (p.Pram != null) { p.Pram.transform.SetPositionAndRotation(t.position + t.forward * 0.98f, t.rotation); var bar = t.position + t.forward * 0.44f + Vector3.up * 1.03f; if (p.Hands.Now != PocketPet.Gesture.Kind.Push) p.Hands.Set(PocketPet.Gesture.Kind.Push, bar); p.Hands.At = bar; }
                 if (p.Dog != null) { var d = p.Dog.transform.position; d.y = Abroad.Level(d.x, d.z, p.Y); p.Dog.transform.position = d; }

@@ -1,3 +1,4 @@
+WRONG no door on the map: biz-heron The Night Heron
 ok    1100-phone-new opens
 ok    1101-places-new opens
 ok    1102-money-new opens

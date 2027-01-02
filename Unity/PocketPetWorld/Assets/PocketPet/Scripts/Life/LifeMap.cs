@@ -41,7 +41,8 @@ namespace PocketPet
             Shapes.Cylinder(wayBeam.transform, new Vector3(0, 0.03f, 0), new Vector3(2.2f, 0.02f, 2.2f), glow, "Ring").GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var pin = Shapes.Ball(wayBeam.transform, new Vector3(0, 3, 0), 0.9f, glow, "Pin");
             pin.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            wayBeam.SetActive(false);
+            wayBeam.SetActive(false); WayTower.At = () => waypoint != null && !Inside && wayBeam.activeSelf ? suitOn && SuitWay(out var on, out _, out _) ? new Vector3(on.x, PocketPet.Town.GroundY(on.x, on.z, 0), on.z) : wayBeam.transform.position : (Vector3?)null;
+            WayTower.Make(transform, DriveHud.WayColor);
 
             // The guide pill at the top: an arrow that points the way and the distance left.
             var pill = Hud.Card("Nav", Hud.Root, Hud.Glass);
@@ -70,7 +71,7 @@ namespace PocketPet
         /// The country you're out and about in, or null at home (and inside, up in the air or on a train).
         Abroad.Land LandHere { get { var l = Abroad.Here; return l != null && l.Built && !Inside && l.Area.Contains(Flat2(MePos)) ? l : null; } }
 
-        Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : YouAt;
+        Vector3 MePos => suitOn && !InMine ? Flat(suitFly.Pos) : InCar && MyCar != null ? MyCar.transform.position : YouAt;
         /// Where you stand, with your feet on the ground there: abroad your place on the map is kept flat and only your body is lifted.
         Vector3 YouAt { get { var p = You.transform.position; if (p.z < -5000 && p.y < 0.05f && p.y > -0.05f && !Inside && Basement.Here == null) p.y = Abroad.Feet; return p; } }
 
@@ -93,7 +94,7 @@ namespace PocketPet
             wayBeam.transform.position = new Vector3(at.x, Town.GroundY(at.x, at.z, 0), at.z);
             wayBeam.SetActive(true);
             Dash.SetWaypoint(at);
-            navPill.gameObject.SetActive(true);
+            navPill.gameObject.SetActive(!suitOn);
             navPill.localScale = Vector3.one * 1.12f;
             navAngle = float.NaN;
             Sfx("ui_select_003", 0.5f);
@@ -125,9 +126,10 @@ namespace PocketPet
         {
             ExitSignTick();
             bool away = OffMap;
-            RouteTick(waypoint != null && InCar && !away);
+            RouteTick(waypoint != null && InCar && !away && (tail is null || tailGone > 1.2f));
             if (!away) lastOutside = MePos;
             if (waypoint == null) return;
+            if (Tailing && !away) return;      // a car you follow: its tag says it all (LifeTail.cs)
             if (EuroAboard) { navPill.gameObject.SetActive(false); return; }      // the train's own banner says where you are
             if (away)
             {
@@ -138,11 +140,12 @@ namespace PocketPet
                 return;
             }
             waySetInside = false;
-            var me = MePos;
-            navPill.gameObject.SetActive(true);
+            var me = MePos; if (InClouds) { navPill.gameObject.SetActive(false); return; }
+            navPill.gameObject.SetActive(!suitOn);
             var d = waypoint.Value - me; d.y = 0;
             float dist = d.magnitude;
-            if (dist < (InCar ? wayReachCar : wayReach)) { ClearWaypoint(true); return; }
+            if (dist < (InCar ? wayReachCar : suitOn ? wayReach + 8 : wayReach) && (!suitOn || suitFly.Now == SuitFlight.Way.Stand)) { ClearWaypoint(true); return; }
+            bool turns = FootTurn(me, waypoint.Value, out var turnAt, out float round); if (turns) { d = turnAt - me; d.y = 0; }
             // Point the arrow the way to go, relative to where the camera looks. Eased, so it never snaps around.
             var fwd = Rig.Cam.transform.forward; fwd.y = 0;
             float ang = Vector3.SignedAngle(fwd.sqrMagnitude > 0.001f ? fwd : Vector3.forward, d, Vector3.up);
@@ -150,7 +153,7 @@ namespace PocketPet
             navArrow.localRotation = Quaternion.Euler(0, 0, 90 - navAngle);
             navArrow.gameObject.SetActive(!InCar);   // driving: the blue line on the road shows the way
             // Driving shows the distance left on the road route.
-            float left = InCar && routeRaw.Count > 1 ? PathLength(routeRaw) + (routeRaw[0] - Flat(me)).magnitude : dist;
+            float left = InCar && routeRaw.Count > 1 ? PathLength(routeRaw) + (routeRaw[0] - Flat(me)).magnitude : turns ? round : dist;
             string far = left >= 1000 ? (left / 1000f).ToString("0.0") + " km" : left >= 100 ? (Mathf.Round(left / 10) * 10).ToString("0") + " m" : Mathf.RoundToInt(left) + " m";
             navText.text = waypointName + "  ·  " + far;
             navPill.localScale = Vector3.Lerp(navPill.localScale, Vector3.one, Time.unscaledDeltaTime * 6);
@@ -239,6 +242,7 @@ namespace PocketPet
                 var v = BlockAt(Save.turfHit);
                 list.Add(new MapPlace { At = new Vector2(v.x, v.z), Go = v, Color = Hud.Coral, Name = "Vipers on your turf", Cat = "Now" });
             }
+            foreach (var t in Trailer.All) if (!t.ForSale && t.Puller == null) list.Add(new MapPlace { At = new Vector2(t.A.x, t.A.z), Go = t.A, Color = Hud.Gold, Name = "Your trailer", Cat = "Now" });
             if (StoryPin(out var sp, out var sn)) list.Add(new MapPlace { At = new Vector2(sp.x, sp.z), Go = sp, Color = Hud.Gold, Name = sn, Cat = "Now" });
             foreach (var p in list)
             {
@@ -280,8 +284,7 @@ namespace PocketPet
             var file = LandMap.Of(view); var built = LandHere != null && LandHere.Id == view ? LandHere : null;
             if (view != "" && file == null && built == null) { Toast("There's no map of " + LandName(view) + " yet."); return; }
             mapView = view; if (filter != null) mapFilter = filter; else if (pick != null) mapFilter = "All";
-            var card = Hud.OpenModal("", new Vector2(1740, 796), out var body);
-            Hud.Back = null;
+            var card = PhoneCard("Map", null, null); var body = Ui.Rect("Map page", card); At(body, 0, HeadH + 76, PhoneW, PhoneH - 76);
             mapUp = card.gameObject;
             Freeze(true);
             bool away = view != "";
@@ -293,7 +296,7 @@ namespace PocketPet
             MapHeader(card); Took("header");
 
             // The map viewport.
-            float vw = 1180, vh = body.rect.height > 10 ? body.rect.height : 676;
+            const float vw = 1130, vh = PhoneH - 76;
             var frame = Ui.Panel("Map", body, Shapes.Hex(!away ? "#7FAF72" : "#8FB9D2"), false, 2f);
             Ui.Place(frame.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(vw, vh));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -383,7 +386,7 @@ namespace PocketPet
             mapPad.Moved += MapRefresh;
 
             // The side panel: what you picked, then the list.
-            float px = vw + 22, pw = body.rect.width > 10 ? body.rect.width - px : 1672 - px;
+            float px = vw + 22, pw = PhoneW - px;
             mapCard = Hud.Card("Picked", body, new Color(1, 1, 1, 0.06f)).rectTransform;
             Ui.Place(mapCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(px, 0), new Vector2(pw, PickH));
             var listView = Ui.Rect("List", body);

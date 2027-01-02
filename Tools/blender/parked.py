@@ -14,10 +14,11 @@ from mathutils.bvhtree import BVHTree
 out, files = sys.argv[1], sys.argv[2:]
 HERE = os.path.dirname(os.path.abspath(__file__)); TABLE = os.path.join(HERE, "parked-colors.json")
 colors = json.load(open(TABLE)) if os.path.exists(TABLE) else []
-FIXED = {"Trim": "#141416", "Carbon": "#1C1D21", "Chrome": "#C9CDD3", "Tire": "#19191A", "HeadLens": "#E9EEF5", "HeadHousing": "#A9B0BA", "HeadBezel": "#0B0B0D", "TailLens": "#8E1010",
+FIXED = {"Trim": "#141416", "Carbon": "#1C1D21", "Slat": "#33353A", "Chrome": "#C9CDD3", "Tire": "#19191A", "HeadLens": "#E9EEF5", "HeadHousing": "#A9B0BA", "HeadBezel": "#0B0B0D", "TailLens": "#8E1010",
          "Indicator": "#E58A25", "Disc": "#8A8B8E", "SirenRed": "#B3161A", "SirenBlue": "#1E3FB3", "Titanium": "#8F88B0", "Gauge": "#1C1D21", "Interior": "#141416", "Seat": "#141416", "SeatAccent": "#141416", "Badge": "#D9DCE0"}
 PAINTS = ["#B9BEC4", "#1F2226", "#E9E8E4", "#8E1F24", "#23426B", "#5C6369", "#2F4A3C", "#C9A45C", "#E0702B", "#3B6E8F", "#F2B83A", "#1E2A50", "#E9A71E", "#7FB2B8", "#6E7B5A", "#C8322E"]
 PAINT, GLASS = 158, 159
+PICKUPS = {"bl-hauler", "bl-f150", "bl-f250", "bl-silverado", "bl-sierra", "bl-tacoma", "bl-c10"}      # flat-sided, so they need more of their trim to look right up close
 N = 16      # squares across; the wheel face takes the 6x6 squares in the last corner
 
 def srgb(v): return max(0, min(1, 12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055))
@@ -73,7 +74,7 @@ def one(f):
         bmesh.ops.delete(g, geom=kill, context='FACES'); bmesh.ops.delete(g, geom=[v for v in g.verts if not v.link_faces], context='VERTS')
         bmesh.ops.remove_doubles(g, verts=g.verts, dist=.0004)
     # ---- thin each part, then put it all together
-    far = {k: g.copy() for k, g in parts.items()}; objs = thin(sc, parts, dict(Shell=1700, Cabin=900, Glass=360, Bits=4200), .003); objs.append(wheel_mesh(sc, wheels, 16))
+    far = {k: g.copy() for k, g in parts.items()}; objs = thin(sc, parts, dict(Shell=2600, Cabin=1000, Glass=400, Bits=6400) if name in PICKUPS else dict(Shell=1700, Cabin=900, Glass=360, Bits=4200), .003); objs.append(wheel_mesh(sc, wheels, 16))
     finish(sc, objs, name + "-park", before)
     keep = [o for o in sc.objects if o.name == name + "-park"]; [bpy.data.objects.remove(o) for o in keep]
     dot = {k: g.copy() for k, g in far.items()}

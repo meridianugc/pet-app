@@ -1,0 +1,200 @@
+16:Forcing GfxDevice: OpenGL Core
+17:kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+18-GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+19-Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+20-Vendor:   Mesa
+21-Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+22-GLES:     0
+23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+--
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 137142848
+31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+34-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+35-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+36-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+--
+39:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+40-Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+41-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+42-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+43-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+44-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+45-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+--
+49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+51-Begin MonoManager ReloadAssembly
+52-- Loaded All Assemblies, in  0.083 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
+54-[Physics::Module] Selected backend.
+55-[Physics::Module] Name: PhysX
+--
+70:[PocketPet] Catalog has 861 models.
+71-SPOILT PIECE in Lumen Labs (Town), Chart 0.15: point 608 of 14208 is (NaN, NaN, NaN), the last good one (1171.89, 43.76, 166.90), paint (0.99, 0.20)
+72-SPOILT PIECE in Maple Trust Bank (Town), Chart 0.15: point 800 of 3328 is (NaN, NaN, NaN), the last good one (1260.08, 2.24, 160.78), paint (0.98, 0.20)
+73:[PocketPet] Northfield: 301 groves
+74-[nests] bay_fin on roof (x:1337.50, y:163.50, width:40.00, height:21.00) top 11.0 at (1357.50, 11.00, 164.90) yaw 180
+75-[nests] bay_old on roof (x:994.83, y:18.50, width:11.33, height:13.00) top 18.7 at (1000.50, 18.70, 30.10) yaw 0
+76-[nests] palm_strip on roof (x:685.75, y:-632.10, width:28.25, height:18.00) top 9.7 at (712.60, 9.65, -623.10) yaw 90
+77-[nests] palm_surf on roof (x:249.00, y:-632.30, width:10.40, height:11.00) top 7.1 at (254.20, 7.10, -630.90) yaw 180
+78-[nests] pine_main on roof (x:-1432.30, y:309.50, width:17.80, height:13.70) top 7.3 at (-1430.90, 7.30, 316.35) yaw 270
+79-[nests] flats on roof (x:181.20, y:-129.20, width:9.60, height:9.00) top 7.4 at (186.00, 7.40, -121.60) yaw 0
+--
+81:[PocketPet] Groves on open land: 303
+82:[PocketPet] Street paint: 17079 pieces into 722
+83:[PocketPet] Sorted by size: 21160 and 3823
+84:[PocketPet] Spare mesh copies freed: 196 meshes, 0 MB
+85:[PocketPet] Town shapes: 11702 shapes, 570 MB, can come and go; 1328k of 1921k kit triangles are fine; file 582 MB, 18905 written so far. Staying put, used for copies 12 MB, off: Elevator cab 1 MB, off: Winter Festival 0 MB, off: Elevator door 0 MB, off: Jet plate 0 MB, off: Halcyon shutter 0 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+86:[PocketPet] 06:30:05 0 fps of 60, 0% uneven, slowest 0 ms, 2.20 GB used, 0.00 GB left (engine 490 of 659 MB, scripts 353 of 364 MB, graphics 0 MB, town shapes 570 of 570 MB), cool, look 0, home on foot (5, 0, 2)
+87-  processor, ms a frame (longest): physics 12.0 (12) | in scripts: MovesTick 276.7 (277), HustleTick 230.1 (230), near and far town 162.8 (163), main street rooms 103.6 (102), ControlsTick 102.5 (103), CombatTick 61.3 (61), shop fronts 56.0 (56), AirportTick 54.6 (55), DayLight 49.1 (49), FlyTick 43.8 (44), what's in view 28.5 (29), HomeLotTick 28.3 (28)
+88:[PocketPet] LAUNCH 39.0 s: 10.2 s before the game's code ran (engine 5.5), 28.8 s building the world, script memory cleaned 225 times. Shared jobs: filling kits (with packing) 7.0 s (4271), kits with shade in squares 3.9 s (253), packing 1.2 s (10939), mountain cuts 0.6 s (1), kits with a huge part 0.5 s (6), kits with a huge shade 0.3 s (4), kits after all 0.3 s (456), filling shapes 0.2 s (3497), saving shapes 0.2 s (10939), waiting for other cores 0.0 s (3497), to the graphics chip 0.0 s (10939), giant kits 0.0 s (6), waiting for the file 0.0 s (18905), waiting for mountain heights 0.0 s (1), waiting for groves 0.0 s (1), waiting for mountain paint 0.0 s (1). Slowest steps: home, people and screens 2.78 (cleaned 42), PalmShores 2.01 (cleaned 20), WorldEdge 1.97, CleanUpWorld 1.91 (cleaned 11), SilverBay 1.79 (cleaned 11), MountainGround 1.42 (cleaned 5), PineTown 1.14 (cleaned 6), rest 1.13, ShapeShelf.Open 0.92, street things 0.77 (cleaned 21), first pictures 0.76, StreetLife 0.74 (cleaned 3), road plan 0.71 (cleaned 25), Bundle 0.70
+89:[PocketPet] Launch steps: your save 10, home, people and screens 2783 (42), SetUpMochi 1, SetUpShower 5, SetUpOutside 0, SetUpPhone 1, road plan 713 (25), PlanOverpasses 3, PlanI10 6, PlanI35 13, PlanDiagonals 34 (1), PlanBeltway 18 (1), PlanI10West 5, I10WestBeltCuts 0, PlanUS287 3, PlanCargo 1, mountains begun 4 (1), first road 5, roads 568 (1), Houses 176 (5), Shops 513 (13), Park 16, GasStation 1, Dealer 4, Willow 130 (2), Highway 6, Flats 82 (2), LoopHighway 50, City 535 (6), Skyline 473 (3), Overpasses 120 (6), boards and billboards 22, StackDressing 5, WorldEdge 1969, HighwayExtras 0, DuneLand 31 (1), CottageLand 33, SilverBay 1787 (11), I10Dressing 115 (1), I35Dressing 77 (1), DiagonalDressing 170, BeltwayDressing 556 (3), I-10 West road 41, I-10 West piers 583, I-10 West tunnel 7, I10WestDressing 12, US287Dressing 26, PalmShores 2007 (20), Pinecrest heights 1, MountainGround 1420 (5), mountain roads 112, SnowShed 6, Lookouts 13, PassSigns 13, CrystalLake 116 (1), PineTown 1139 (6), PinecrestMountain 152 (1), PinecrestBiz 118 (1), Forest 235 (6), Pinecrest 0, Airport 419 (3), Northfield 267 (3), DragStrip 85 (1), Legends 32, IronHorse 69 (1), DriftPark 50, F1Circuit 205 (2), EastgateField 34, FarPlaces 663 (5), HomeDriveways 11, Lamps 1, street things 774 (21), street names 7, StreetLife 740 (3), HomeLots 2, HideBehind 7, town, the rest 1, traffic 51, driving screen 155, your car 32, SetUpTown 52, SetUpWork 109, SetUpHustles 149 (1), SetUpPeople 181 (2), SetUpCapybaras 36, SetUpCars 635, SetUpGigs 130 (2), SetUpRooms 0, SetUpEstate 0, SetUpMap 3, SetUpCombat 342 (1), SetUpMoves 8, SetUpControls 9, SetUpWillow 2, SetUpGarage 46, SetUpGunRoom 58, SetUpSuperCar 13, RestoreOldCars 0, RefreshFleet 2, SetUpLiftRide 6, SetUpStreetSales 1, SetUpFlats 15, SetUpPolice 17, SetUpClub 17, SetUpLounge 1, SetUpCeo 13, SetUpDunes 22, SetUpPalm 27, SetUpPalmLife 30, SetUpPinecrest 26, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 53, SetUpSniper 273 (1), SetUpCooking 2, SetUpAirport 33, SetUpPhoneApps 0, SetUpStrip 33, SetUpSlide 6, SetUpCircuit 0, SetUpGarages 1, SetUpBasements 1, SetUpLegends 0, SetUpAutoWorld 1, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 29, SetUpFun 4, SetUpAuto 30, SetUpField 62, SetUpMotoShop 1, SetUpScores 0, SetUpCrowd 24, SetUpStory 2, SetUpHigh 1, the last kits 0, CleanUpWorld 1911 (11), Wild 22 (1), Bundle 703, Sort 111, MeshDiet 62, ShapeShelf.Open 916 (1), rest 1131 (1), first pictures 756. Script memory asked for: box object 1592 KB in 29405, box shape 5816 KB in 29405, box surface 1000 KB in 29405, sheet 1120 KB in 1417, road 2880 KB in 142, crossing 3652 KB in 352
+90-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+91-Unloading 5065 unused Assets to reduce memory usage. Loaded Objects now: 323540.
+92-Total: 114.532510 ms (FindLiveObjects: 28.115692 ms CreateObjectMapping: 3.462195 ms MarkObjects: 77.999506 ms  DeleteObjects: 4.954684 ms)
+93-
+94:[PocketPet] cleaning all script memory once: 48 ms, 132 MB held
+95:[PocketPet] DRAWN Together (1 looks a dot), checked in 7623 ms: Together matches (1.2 of 255, 0.3% of dots far off), up in one step DIFFERS (156.9 of 255, spots 154.2, 100.0% of dots far off)
+96:[PocketPet] Gun probe: works
+97:[PocketPet] 06:30:21 0 fps of 60, 0% uneven, slowest 0 ms, 2.43 GB used, 0.00 GB left (engine 492 of 663 MB, scripts 135 of 364 MB, graphics 0 MB, town shapes 567 of 570 MB), cool, look 0, home on foot (3, 0, 2)
+98-  processor, ms a frame (longest): drawing 2592.7 (7066), coroutines 2567.8 (7696), updates 378.0 (1044), loading 38.3 (115), late updates 24.8 (60), screen layout 5.1 (7), screen shapes 1.8 (3), physics 1.6 (4), movers 0.5 (1) | in scripts: HustleTick 12.0 (23), your car 8.4 (7), SlideTick 6.2 (17), gas stations 5.1 (12), ShapeShelf 4.2 (10), shop fronts 2.7 (4), traffic 2.2 (5), DayLight 1.7 (3), OutOfSight 1.5 (2), main street rooms 1.5 (2), hands 1.4 (3), DoorsTick 1.2 (4)
+99:[PocketPet] World built, holding 2.43 GB (engine 492 of 663 MB, scripts 135 of 364 MB, graphics 0 MB, town shapes 567 of 570 MB)
+100:[PocketPet] 06:30:36 2 fps of 60, 0% uneven, slowest 616 ms, game 426 ms, draw calls 621 ms, graphics chip 0 ms, 2.43 GB used, 0.00 GB left (engine 490 of 665 MB, scripts 137 of 364 MB, graphics 0 MB, town shapes 508 of 570 MB), cool, look 1, home on foot (3, 0, 2)
+101-  processor, ms a frame (longest): drawing 562.2 (1228), updates 8.1 (16), screen shapes 3.1 (4), physics 2.4 (6), screen layout 2.1 (5), late updates 1.8 (3), movers 0.6 (1), animation end 0.1 (0), coroutines 0.1 (2) | in scripts: your car 5.3 (2), traffic 1.3 (6), ShapeShelf 0.7 (1), OutOfSight 0.5 (1), people 0.3 (0), street lights 0.2 (0), people late 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+102:[PocketPet] 06:30:52 2 fps of 60, 0% uneven, slowest 589 ms, game 48 ms, draw calls 340 ms, graphics chip 0 ms, 2.38 GB used, 0.00 GB left (engine 489 of 667 MB, scripts 138 of 364 MB, graphics 0 MB, town shapes 448 of 570 MB), cool, look 2, home on foot (3, 0, 2)
+103-  processor, ms a frame (longest): drawing 534.6 (570), updates 7.9 (10), screen shapes 3.4 (4), physics 2.6 (7), screen layout 2.2 (5), late updates 1.6 (2), movers 0.7 (1), animation end 0.1 (0), animation 0.1 (0) | in scripts: your car 5.2 (3), traffic 1.0 (1), ShapeShelf 0.7 (1), OutOfSight 0.4 (1), people 0.2 (0), street lights 0.1 (0), people late 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+104:[PocketPet] 06:31:07 3 fps of 60, 0% uneven, slowest 606 ms, game 69 ms, draw calls 343 ms, graphics chip 0 ms, 2.34 GB used, 0.00 GB left (engine 487 of 667 MB, scripts 140 of 364 MB, graphics 0 MB, town shapes 406 of 570 MB), cool, look 2, home on foot (3, 0, 2)
+105-  processor, ms a frame (longest): drawing 512.4 (580), updates 8.1 (16), screen shapes 3.3 (6), physics 3.2 (6), screen layout 2.0 (3), late updates 1.6 (2), movers 1.0 (3), coroutines 0.2 (2), animation end 0.1 (0) | in scripts: your car 5.4 (3), traffic 1.0 (1), ShapeShelf 0.7 (1), OutOfSight 0.4 (1), people 0.2 (0), street lights 0.1 (0), people late 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+106:[PocketPet] 06:31:40 0 fps of 60, 0% uneven, slowest 902 ms, game 111 ms, draw calls 367 ms, graphics chip 0 ms, 2.25 GB used, 0.00 GB left (engine 543 of 699 MB, scripts 164 of 235 MB, graphics 0 MB, town shapes 385 of 570 MB), cool, look 2, west on foot (6641, 0, -14815)
+107-  processor, ms a frame (longest): coroutines 891.1 (18686), drawing 418.3 (559), late updates 90.9 (1049), updates 39.8 (548), screen shapes 2.8 (4), screen layout 2.1 (5), physics 1.7 (6), movers 0.8 (2), animation end 0.1 (0) | in scripts: gun shine 88.5 (1047), MovesTick 24.9 (516), AirportTick 18.6 (389), your car 4.9 (1), ControlsTick 4.0 (82), HustleTick 3.9 (25), WarmTick 3.2 (45), gas stations 1.3 (7), traffic 1.1 (3), main street rooms 1.1 (16), SlideTick 1.1 (10), shop fronts 1.0 (5)
+108:[PocketPet] 116 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4352 m inside
+109:[PocketPet] 27 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4353 m inside
+110:[PocketPet] 31 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4351 m inside
+111:[PocketPet] 42 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4348 m inside
+112:[PocketPet] 85 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4352 m inside
+113:[PocketPet] 168 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4355 m inside
+114:[PocketPet] 304 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4350 m inside
+115:[PocketPet] 78 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4344 m inside
+116:[PocketPet] 166 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4346 m inside
+117:[PocketPet] 417 town shapes late at (-2.26, 10.48, -6.22), moved 0.0 m, view ends at 3600, lens 42, zoom 1.38, nearest 4353 m inside
+118:[PocketPet] 06:31:55 2 fps of 60, 0% uneven, slowest 881 ms, game 769 ms, draw calls 420 ms, graphics chip 0 ms, 2.30 GB used, 0.00 GB left (engine 548 of 731 MB, scripts 197 of 239 MB, graphics 0 MB, town shapes 431 of 570 MB), cool, look 2, west on foot (6641, 0, -14815)
+119-  processor, ms a frame (longest): drawing 232.2 (561), coroutines 165.0 (1857), updates 65.9 (541), late updates 17.2 (392), screen shapes 2.4 (5), screen layout 2.3 (5), movers 0.7 (1), physics 0.5 (1), animation end 0.2 (0) | in scripts: gun shine 13.2 (389), AirportTick 13.1 (19), SniperTick 11.8 (17), HustleTick 9.0 (17), your car 7.3 (3), main street rooms 3.7 (12), shop fronts 3.7 (7), WarmTick 1.8 (15), ShapeShelf 1.8 (5), traffic 1.1 (4), MovesTick 1.0 (3), sidewalks 0.7 (1)
+120-[Voice] M2: Yeah, it's Big Reggie, Low End ninety-seven three.
+121-[nests] sm_city no roof yet: 143 roofs, size 0, height 0 (1000000000--1000000000 m), district 143 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+122-[nests] sm_canyon no roof yet: 143 roofs, size 0, height 0 (1000000000--1000000000 m), district 143 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+123-SPOILT PIECE in Wall parts (City shops), Chart 0.15: point 5640 of 8024 is (NaN, NaN, NaN), the last good one (1001.54, 1.94, 46.36), paint (0.52, 0.63)
+124-SPOILT PIECE in Wall parts (City shops), Chart 0.15: point 1900 of 3700 is (NaN, NaN, NaN), the last good one (1055.96, 2.85, 46.37), paint (0.51, 0.63)
+--
+129:[PocketPet] 06:32:10 47 fps of 60, 0% uneven, slowest 478 ms, game 40 ms, draw calls 22 ms, graphics chip 0 ms, 2.18 GB used, 0.00 GB left (engine 556 of 767 MB, scripts 236 of 280 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6568, 0, -15575)
+130-  processor, ms a frame (longest): updates 27.5 (2526), drawing 10.9 (1171), coroutines 7.2 (1260), physics 1.4 (66), late updates 1.3 (29), screen layout 1.2 (9), movers 0.5 (4), animation end 0.2 (0), screen shapes 0.1 (5) | in scripts: HustleTick 8.3 (576), shop fronts 7.0 (574), RadioTick 6.7 (1874), AirportTick 4.9 (21), near and far town 2.1 (575), SniperTick 1.6 (15), your car 1.5 (15), MovesTick 1.5 (357), sidewalks 1.0 (4), DayLight 0.9 (206), traffic 0.8 (5), ShapeShelf 0.5 (8)
+131-[nests] sm_city no roof yet: 213 roofs, size 0, height 0 (1000000000--1000000000 m), district 213 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+132-[nests] sm_canyon no roof yet: 213 roofs, size 0, height 0 (1000000000--1000000000 m), district 213 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+133-[nests] sm_city no roof yet: 261 roofs, size 1, height 0 (1000000000--1000000000 m), district 260 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+134-[nests] sm_canyon no roof yet: 261 roofs, size 1, height 0 (1000000000--1000000000 m), district 260 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+135-[nests] sm_city no roof yet: 295 roofs, size 1, height 0 (1000000000--1000000000 m), district 294 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+--
+138:[PocketPet] 06:32:25 53 fps of 60, 0% uneven, slowest 63 ms, game 22 ms, draw calls 1 ms, graphics chip 0 ms, 2.24 GB used, 0.00 GB left (engine 579 of 776 MB, scripts 215 of 277 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6568, 0, -15264)
+139-  processor, ms a frame (longest): updates 15.7 (58), screen layout 1.4 (2), coroutines 1.3 (4), late updates 1.2 (2), physics 1.1 (11), movers 0.6 (2), animation end 0.2 (0), drawing 0.2 (15), animation 0.1 (1) | in scripts: HustleTick 7.1 (48), AirportTick 4.9 (17), shop fronts 3.6 (46), sidewalks 3.4 (39), your car 1.2 (1), traffic 0.8 (4), ShapeShelf 0.5 (1), camera 0.3 (0), people 0.2 (0), DayLight 0.2 (3), people late 0.2 (0), MovesTick 0.1 (5)
+140-[nests] sm_city no roof yet: 286 roofs, size 1, height 0 (1000000000--1000000000 m), district 285 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+141-[nests] sm_canyon no roof yet: 282 roofs, size 1, height 0 (1000000000--1000000000 m), district 281 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+142-[Voice] M32293993: Hit me! Go on! I need the money!
+143-[Voice] F64748576: My lawyer is going to love you!
+144-[Voice] M86575946: My lawyer is going to love you!
+--
+148:[PocketPet] 06:32:40 2 fps of 60, 0% uneven, slowest 977 ms, game 21 ms, draw calls 17 ms, graphics chip 0 ms, 2.40 GB used, 0.00 GB left (engine 589 of 792 MB, scripts 229 of 273 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6568, 0, -15102)
+149-  processor, ms a frame (longest): drawing 20.8 (872), updates 13.6 (49), screen layout 1.6 (4), late updates 1.4 (32), physics 1.4 (48), coroutines 1.3 (3), movers 0.8 (3), animation end 0.3 (1), animation 0.1 (0) | in scripts: AirportTick 5.4 (21), HustleTick 3.6 (12), shop fronts 2.4 (10), your car 1.7 (8), sidewalks 1.1 (8), traffic 0.9 (6), ShapeShelf 0.5 (3), camera 0.3 (0), people 0.3 (3), DayLight 0.2 (4), people late 0.2 (0), MovesTick 0.2 (12)
+150-[nests] sm_city on roof (x:6615.00, y:-14738.91, width:14.00, height:15.46) top 26.2 at (6627.60, 26.20, -14731.18) yaw 90
+151-[nests] sm_canyon no roof yet: 263 roofs, size 1, height 0 (1000000000--1000000000 m), district 262 (Ocean Front Walk, Venice, Abbot Kinney, Santa Monica), near 0, street 0
+152-[nests] sm_canyon no roof yet: 263 roofs, size 1, height 0 (1000000000--1000000000 m), district 262 (Ocean Front Walk, Venice, Abbot Kinney, Santa Monica), near 0, street 0
+153-[nests] sm_city no roof yet: 238 roofs, size 1, height 0 (1000000000--1000000000 m), district 237 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+154-[nests] sm_canyon no roof yet: 280 roofs, size 1, height 0 (1000000000--1000000000 m), district 279 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+155:[PocketPet] 06:32:55 53 fps of 60, 0% uneven, slowest 561 ms, game 20 ms, draw calls 6 ms, graphics chip 0 ms, 2.46 GB used, 0.00 GB left (engine 589 of 792 MB, scripts 209 of 263 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6560, 0, -15352)
+156-  processor, ms a frame (longest): updates 10.3 (44), drawing 3.8 (1194), physics 1.8 (10), screen layout 1.5 (4), coroutines 1.4 (11), late updates 1.3 (29), movers 0.8 (2), animation end 0.3 (0), animation 0.1 (0) | in scripts: AirportTick 2.9 (14), HustleTick 2.8 (17), shop fronts 2.3 (17), your car 1.4 (3), traffic 0.9 (4), ShapeShelf 0.5 (1), sidewalks 0.3 (9), camera 0.3 (0), people 0.2 (0), sidewalk people 0.2 (24), people late 0.2 (0), SniperTick 0.2 (17)
+157-[nests] sm_city no roof yet: 277 roofs, size 1, height 0 (1000000000--1000000000 m), district 276 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+158-SPOILT PIECE in Wall parts (City shops), Chart 0.15: point 5640 of 8024 is (NaN, NaN, NaN), the last good one (1001.54, 1.94, 46.36), paint (0.52, 0.63)
+159-[nests] sm_canyon no roof yet: 301 roofs, size 1, height 0 (1000000000--1000000000 m), district 300 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+160-SPOILT PIECE in Wall parts (City shops), Chart 0.15: point 1900 of 3700 is (NaN, NaN, NaN), the last good one (1055.96, 2.85, 46.37), paint (0.51, 0.63)
+161-[nests] sm_city no roof yet: 295 roofs, size 1, height 0 (1000000000--1000000000 m), district 294 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+--
+166:[PocketPet] 06:33:10 2 fps of 60, 0% uneven, slowest 616 ms, game 19 ms, draw calls 2 ms, graphics chip 0 ms, 2.45 GB used, 0.00 GB left (engine 585 of 792 MB, scripts 215 of 283 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6560, 0, -15660)
+167-  processor, ms a frame (longest): updates 10.8 (31), drawing 3.6 (592), physics 1.7 (8), screen layout 1.6 (3), coroutines 1.4 (4), late updates 1.2 (6), movers 0.8 (2), animation end 0.3 (0), animation 0.1 (0) | in scripts: HustleTick 3.6 (21), shop fronts 3.4 (19), AirportTick 2.9 (17), your car 1.4 (3), traffic 0.9 (7), ShapeShelf 0.5 (1), camera 0.3 (0), people 0.3 (0), people late 0.2 (0), DayLight 0.2 (3), MovesTick 0.1 (13), gas stations 0.1 (8)
+168-[nests] sm_canyon no roof yet: 240 roofs, size 0, height 0 (1000000000--1000000000 m), district 240 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+169-[nests] sm_city no roof yet: 240 roofs, size 0, height 0 (1000000000--1000000000 m), district 240 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+170-[nests] sm_canyon no roof yet: 300 roofs, size 1, height 0 (1000000000--1000000000 m), district 299 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+171-[nests] sm_city no roof yet: 316 roofs, size 1, height 0 (1000000000--1000000000 m), district 315 (Venice, Abbot Kinney, Ocean Front Walk, Venice Canals), near 0, street 0
+172:[PocketPet] 06:33:25 50 fps of 60, 0% uneven, slowest 773 ms, game 25 ms, draw calls 33 ms, graphics chip 0 ms, 2.48 GB used, 0.00 GB left (engine 592 of 792 MB, scripts 212 of 286 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6648, 0, -15399)
+173-  processor, ms a frame (longest): drawing 27.3 (734), updates 14.2 (37), coroutines 1.7 (119), screen layout 1.7 (5), late updates 1.5 (20), physics 1.2 (10), movers 0.8 (8), animation end 0.2 (1), screen shapes 0.2 (6) | in scripts: HustleTick 5.2 (21), shop fronts 4.5 (21), AirportTick 4.4 (11), your car 1.5 (5), traffic 0.8 (4), ShapeShelf 0.6 (9), gas stations 0.6 (13), camera 0.3 (0), people 0.2 (2), DayLight 0.2 (3), near and far town 0.2 (12), people late 0.2 (2)
+174-[nests] sm_canyon no roof yet: 339 roofs, size 1, height 0 (1000000000--1000000000 m), district 338 (Abbot Kinney, Ocean Front Walk, Venice, Venice Canals), near 0, street 0
+175-[nests] sm_city no roof yet: 361 roofs, size 1, height 0 (1000000000--1000000000 m), district 360 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+176-[nests] sm_canyon no roof yet: 370 roofs, size 1, height 0 (1000000000--1000000000 m), district 369 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+177-[Voice] F19886559: Have you eaten?
+178-[nests] sm_city no roof yet: 345 roofs, size 1, height 0 (1000000000--1000000000 m), district 344 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+--
+181:[PocketPet] 06:33:40 2 fps of 60, 0% uneven, slowest 676 ms, game 21 ms, draw calls 1 ms, graphics chip 0 ms, 2.53 GB used, 0.00 GB left (engine 601 of 808 MB, scripts 227 of 274 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6648, 0, -15103)
+182-  processor, ms a frame (longest): updates 13.5 (29), drawing 3.1 (650), screen layout 1.6 (6), late updates 1.4 (12), coroutines 1.4 (6), physics 1.0 (9), movers 0.8 (5), animation end 0.2 (0), animation 0.1 (0) | in scripts: AirportTick 5.3 (21), HustleTick 4.1 (17), shop fronts 3.9 (17), your car 1.2 (2), traffic 0.9 (2), ShapeShelf 0.6 (1), camera 0.3 (0), people 0.2 (0), DayLight 0.2 (3), people late 0.2 (0), MovesTick 0.1 (6), near and far town 0.1 (3)
+183-[Voice] M2: Here's Slow Pour. Windows down.
+184-[nests] sm_city on roof (x:6615.00, y:-14738.91, width:14.00, height:15.46) top 26.2 at (6627.60, 26.20, -14731.18) yaw 90
+185-[nests] sm_canyon no roof yet: 313 roofs, size 1, height 0 (1000000000--1000000000 m), district 312 (Ocean Front Walk, Venice, Abbot Kinney, Santa Monica), near 0, street 0
+186-[Voice] M56846308: They moved the ocean two inches and NOBODY noticed!
+187:[PocketPet] 06:33:55 52 fps of 60, 0% uneven, slowest 853 ms, game 24 ms, draw calls 48 ms, graphics chip 0 ms, 2.58 GB used, 0.00 GB left (engine 599 of 808 MB, scripts 231 of 278 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6641, 0, -15162)
+188-  processor, ms a frame (longest): drawing 40.4 (825), updates 11.8 (54), screen layout 1.9 (7), late updates 1.6 (8), physics 1.4 (8), coroutines 1.3 (7), movers 0.9 (2), animation end 0.3 (0), screen shapes 0.3 (8) | in scripts: AirportTick 3.7 (10), HustleTick 2.2 (25), shop fronts 2.1 (23), your car 1.9 (3), traffic 0.9 (5), ShapeShelf 0.6 (1), SniperTick 0.5 (17), camera 0.3 (0), people 0.3 (0), DayLight 0.3 (3), near and far town 0.2 (3), people late 0.2 (0)
+189-[Voice] F11777586: I got your plate! I got your PLATE!
+190-[nests] sm_canyon no roof yet: 313 roofs, size 1, height 0 (1000000000--1000000000 m), district 312 (Ocean Front Walk, Venice, Abbot Kinney, Santa Monica), near 0, street 0
+191-[nests] sm_city no roof yet: 287 roofs, size 1, height 0 (1000000000--1000000000 m), district 286 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+192-[Voice] F60778744: I GOT THE PART! I GOT THE PART!
+193-[nests] sm_canyon no roof yet: 339 roofs, size 1, height 0 (1000000000--1000000000 m), district 338 (Ocean Front Walk, Venice, Abbot Kinney, Venice Canals), near 0, street 0
+--
+197:[PocketPet] 06:34:11 26 fps of 60, 0% uneven, slowest 720 ms, game 20 ms, draw calls 1 ms, graphics chip 0 ms, 2.60 GB used, 0.00 GB left (engine 600 of 808 MB, scripts 243 of 281 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6641, 0, -15485)
+198-  processor, ms a frame (longest): updates 12.1 (31), drawing 2.2 (679), screen layout 2.0 (7), late updates 1.5 (49), coroutines 1.4 (6), movers 0.9 (4), physics 0.9 (9), animation end 0.3 (1), animation 0.2 (0) | in scripts: HustleTick 3.8 (23), shop fronts 3.4 (23), AirportTick 3.3 (16), your car 1.4 (2), traffic 1.0 (2), ShapeShelf 0.6 (1), gas stations 0.4 (16), people 0.3 (0), camera 0.3 (0), DayLight 0.2 (3), people late 0.2 (2), near and far town 0.1 (3)
+199-[nests] sm_city no roof yet: 345 roofs, size 1, height 0 (1000000000--1000000000 m), district 344 (Venice, Abbot Kinney, Ocean Front Walk, Venice Canals), near 0, street 0
+200-[nests] sm_canyon no roof yet: 345 roofs, size 1, height 0 (1000000000--1000000000 m), district 344 (Venice, Abbot Kinney, Ocean Front Walk, Venice Canals), near 0, street 0
+201:[PocketPet] 06:34:26 43 fps of 60, 0% uneven, slowest 737 ms, game 39 ms, draw calls 115 ms, graphics chip 0 ms, 2.51 GB used, 0.00 GB left (engine 590 of 808 MB, scripts 200 of 300 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6539, 0, -15123)
+202-  processor, ms a frame (longest): drawing 104.2 (1036), updates 16.6 (129), coroutines 6.3 (533), screen layout 2.2 (6), late updates 2.1 (17), movers 1.0 (4), physics 0.7 (8), screen shapes 0.4 (6), animation end 0.3 (0) | in scripts: AirportTick 6.2 (15), HustleTick 4.1 (102), shop fronts 4.0 (101), your car 2.4 (3), near and far town 1.2 (102), traffic 0.9 (1), ShapeShelf 0.7 (9), DayLight 0.3 (4), people 0.3 (0), camera 0.3 (0), people late 0.2 (2), MovesTick 0.2 (2)
+203-[nests] sm_city no roof yet: 279 roofs, size 1, height 0 (1000000000--1000000000 m), district 278 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+204-[nests] sm_canyon no roof yet: 279 roofs, size 1, height 0 (1000000000--1000000000 m), district 278 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+205-[Voice] F11777586: You! You nearly killed me with that car!
+206-[Voice] F64748576: You! You nearly killed me with that car!
+207-[Voice] F77912694: You heard me.
+--
+212:[PocketPet] 06:34:41 49 fps of 60, 0% uneven, slowest 44 ms, game 21 ms, draw calls 2 ms, graphics chip 0 ms, 2.57 GB used, 0.00 GB left (engine 627 of 832 MB, scripts 262 of 280 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6860, 0, -15123)
+213-  processor, ms a frame (longest): updates 13.4 (36), screen layout 2.0 (4), late updates 1.4 (2), coroutines 1.4 (4), movers 0.9 (2), physics 0.9 (10), animation end 0.3 (0), drawing 0.2 (13), animation 0.1 (0) | in scripts: AirportTick 4.7 (27), HustleTick 3.7 (16), shop fronts 3.6 (16), your car 1.4 (1), traffic 0.9 (10), ShapeShelf 0.6 (1), people 0.3 (2), camera 0.3 (0), DayLight 0.2 (3), people late 0.2 (0), MovesTick 0.2 (17), near and far town 0.1 (3)
+214-[nests] sm_city no roof yet: 333 roofs, size 1, height 0 (1000000000--1000000000 m), district 332 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+215-[nests] sm_canyon no roof yet: 298 roofs, size 1, height 0 (1000000000--1000000000 m), district 297 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+216-[nests] sm_city no roof yet: 299 roofs, size 1, height 0 (1000000000--1000000000 m), district 298 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+217:[PocketPet] 06:34:57 1 fps of 60, 0% uneven, slowest 662 ms, game 22 ms, draw calls 35 ms, graphics chip 0 ms, 2.55 GB used, 0.00 GB left (engine 631 of 832 MB, scripts 230 of 267 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6967, 0, -15123)
+218-  processor, ms a frame (longest): drawing 40.2 (629), updates 13.8 (36), screen layout 2.2 (10), late updates 1.8 (24), coroutines 1.3 (3), movers 1.0 (3), physics 0.6 (9), animation end 0.3 (2), screen shapes 0.3 (6) | in scripts: AirportTick 4.2 (16), HustleTick 3.7 (10), shop fronts 3.6 (10), your car 1.8 (5), traffic 1.0 (1), ShapeShelf 0.6 (1), people 0.3 (0), DayLight 0.3 (4), camera 0.3 (0), near and far town 0.2 (3), people late 0.2 (3), MovesTick 0.2 (6)
+219-[Voice] M29169748: The pigeons work for the studios! Wake up!
+220-[nests] sm_canyon no roof yet: 287 roofs, size 1, height 0 (1000000000--1000000000 m), district 286 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+221-[nests] sm_city no roof yet: 287 roofs, size 1, height 0 (1000000000--1000000000 m), district 286 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+222-[Voice] F46297549: Smash that heart if you love this city!
+223-[nests] sm_canyon no roof yet: 287 roofs, size 1, height 0 (1000000000--1000000000 m), district 286 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+--
+229:[PocketPet] 06:35:12 51 fps of 60, 0% uneven, slowest 814 ms, game 21 ms, draw calls 4 ms, graphics chip 0 ms, 2.52 GB used, 0.00 GB left (engine 628 of 832 MB, scripts 239 of 259 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6682, 0, -15117)
+230-  processor, ms a frame (longest): updates 11.5 (34), screen layout 2.0 (3), late updates 1.5 (5), drawing 1.4 (780), coroutines 1.4 (5), physics 1.2 (9), movers 0.9 (2), animation end 0.3 (1), animation 0.2 (0) | in scripts: AirportTick 3.9 (15), HustleTick 2.5 (22), shop fronts 2.4 (22), your car 1.4 (2), traffic 1.0 (2), ShapeShelf 0.6 (1), people 0.3 (0), camera 0.3 (0), DayLight 0.2 (3), people late 0.2 (0), near and far town 0.1 (3), CombatTick 0.1 (0)
+231-[Voice] M2: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
+232-[nests] sm_canyon no roof yet: 291 roofs, size 1, height 0 (1000000000--1000000000 m), district 290 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+233-[Voice] F74095048: Hit me! Go on! I need the money!
+234-[nests] sm_city no roof yet: 281 roofs, size 1, height 0 (1000000000--1000000000 m), district 280 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+235-[Voice] M2: Mattress Barn. It's a barn. It's full of mattresses. We don't know what else to tell you.
+--
+238:[PocketPet] 06:35:27 2 fps of 60, 0% uneven, slowest 928 ms, game 21 ms, draw calls 22 ms, graphics chip 0 ms, 2.50 GB used, 0.00 GB left (engine 625 of 832 MB, scripts 218 of 266 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6526, 0, -15213)
+239-  processor, ms a frame (longest): drawing 23.3 (530), updates 11.4 (34), screen layout 2.1 (6), coroutines 2.0 (200), late updates 1.6 (14), physics 1.2 (8), movers 0.9 (2), animation end 0.3 (4), screen shapes 0.2 (5) | in scripts: AirportTick 3.4 (11), HustleTick 2.2 (20), shop fronts 2.1 (19), your car 1.8 (3), traffic 1.0 (2), ShapeShelf 0.7 (9), people 0.3 (0), camera 0.3 (0), DayLight 0.3 (3), people late 0.2 (0), near and far town 0.2 (4), CombatTick 0.2 (9)
+240-[nests] sm_city no roof yet: 282 roofs, size 1, height 0 (1000000000--1000000000 m), district 281 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+241-[nests] sm_canyon no roof yet: 282 roofs, size 1, height 0 (1000000000--1000000000 m), district 281 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+242-[nests] sm_city no roof yet: 282 roofs, size 1, height 0 (1000000000--1000000000 m), district 281 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+243-[nests] sm_canyon no roof yet: 309 roofs, size 1, height 0 (1000000000--1000000000 m), district 308 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+244-[nests] sm_city no roof yet: 321 roofs, size 1, height 0 (1000000000--1000000000 m), district 320 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+--
+247:[PocketPet] 06:35:42 47 fps of 60, 0% uneven, slowest 681 ms, game 20 ms, draw calls 3 ms, graphics chip 0 ms, 2.66 GB used, 0.00 GB left (engine 633 of 832 MB, scripts 198 of 279 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6838, 0, -15213)
+248-  processor, ms a frame (longest): updates 10.7 (27), screen layout 1.6 (4), physics 1.5 (9), late updates 1.4 (2), coroutines 1.3 (3), drawing 1.2 (649), movers 0.8 (3), animation end 0.3 (3), animation 0.1 (0) | in scripts: AirportTick 3.4 (16), HustleTick 2.8 (16), shop fronts 2.7 (16), your car 1.4 (17), traffic 0.9 (4), ShapeShelf 0.6 (1), camera 0.3 (0), people 0.2 (0), DayLight 0.2 (3), people late 0.2 (0), near and far town 0.1 (6), MovesTick 0.1 (6)
+249-[nests] sm_city no roof yet: 370 roofs, size 1, height 0 (1000000000--1000000000 m), district 369 (Ocean Front Walk, Venice, Abbot Kinney, Ocean Park), near 0, street 0
+250-[nests] sm_canyon no roof yet: 351 roofs, size 1, height 0 (1000000000--1000000000 m), district 350 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+251-[Voice] F13603776: You! You nearly killed me with that car!
+252-[nests] sm_city no roof yet: 335 roofs, size 1, height 0 (1000000000--1000000000 m), district 334 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+253:[PocketPet] 06:35:58 1 fps of 60, 0% uneven, slowest 673 ms, game 20 ms, draw calls 28 ms, graphics chip 0 ms, 2.64 GB used, 0.00 GB left (engine 640 of 840 MB, scripts 252 of 273 MB, graphics 0 MB, town shapes 1 of 570 MB), cool, look 2, west driving (6967, 0, -15213)
+254-  processor, ms a frame (longest): drawing 32.5 (637), updates 12.3 (29), screen layout 1.5 (10), late updates 1.5 (12), coroutines 1.3 (4), physics 1.2 (8), movers 0.8 (7), screen shapes 0.2 (6), animation end 0.2 (0) | in scripts: HustleTick 3.9 (17), AirportTick 3.9 (16), shop fronts 3.8 (17), your car 1.5 (2), traffic 0.9 (2), ShapeShelf 0.6 (1), camera 0.3 (0), DayLight 0.2 (3), people 0.2 (0), near and far town 0.2 (3), MovesTick 0.2 (7), people late 0.1 (0)
+255-[nests] sm_canyon no roof yet: 335 roofs, size 1, height 0 (1000000000--1000000000 m), district 334 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+256-[nests] sm_city no roof yet: 322 roofs, size 1, height 0 (1000000000--1000000000 m), district 321 (Venice, Abbot Kinney, Ocean Park, Marina del Rey), near 0, street 0
+257-[Voice] F89784997: You! You nearly killed me with that car!

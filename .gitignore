@@ -13,3 +13,4 @@ PetCore/.build/
 Config/Signing.local.xcconfig
 UnityExport/
 Unity/PocketPetWorld/Packages/com.unity.render-pipelines.universal/
+mono_crash.*

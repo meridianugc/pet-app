@@ -17,7 +17,7 @@ namespace PocketPet
             PerfLog.At("ShapeShelf");
             ShapeShelf.Away = Game != null && (Game.Underground || Game.OnContract || Game.DeepAway || Abroad.Here != null && Abroad.Here.Id == "west");
             ShapeShelf.Tick(Rig.Cam, z > Workplace.From);
-            PerfLog.At("OutOfSight"); OutOfSight.Tick(z > Workplace.From || Abroad.Here != null || ShapeShelf.Away || Horizon.Off);
+            PerfLog.At("OutOfSight"); OutOfSight.Tick(z > Workplace.From || Abroad.Here != null || ShapeShelf.Away || Horizon.Off && Rig.Cam.transform.position.y > 70);      // in a plane there's nothing to be behind; hovering between the houses there is
             PerfLog.At("");
         }
     }

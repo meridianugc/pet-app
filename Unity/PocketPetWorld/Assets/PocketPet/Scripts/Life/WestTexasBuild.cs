@@ -90,15 +90,10 @@ namespace PocketPet
         }
         static void HayRoll(Kit k, Vector3 at, float yaw) { var hay = Surf.Get("weave", "#CDAE62", 1.5f); var o = Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.75f; var c = at + Vector3.up * 0.82f; k.Tube(hay, c - o, c + o, 0.88f, 18); foreach (float u in new[] { -0.5f, 0, 0.5f }) k.Tube(Pt("#9A8048", 0.1f), c + o * (u - 0.03f), c + o * (u + 0.03f), 0.9f, 18, false); }
 
-        /// A longhorn or a black angus, nose along +z. Built from rounded parts; the horns reach nearly two metres on the big ones.
+        /// A longhorn or a black angus, nose along +z. Shapes in Livestock.cs; the horns reach nearly two metres on the big ones.
         static void Cow(Kit k, Vector3 at, float yaw, int seed, bool grazing, bool horns = true)
         {
-            var q = Quaternion.Euler(0, yaw, 0); Vector3 P(float x, float y, float z) => at + q * V(x, y, z); string[] coats = { "#8A4B2C", "#B9764A", "#E3D6C2", "#5A3526", "#2A2422", "#C99A6C" }; var coat = Pt(coats[seed % 6], 0.2f); var patch = Pt(coats[(seed + 2) % 6], 0.2f); var hoof = Pt("#2B2420", 0.3f); var horn = Pt("#E7DDC6", 0.5f); var pink = Pt("#B98A7C", 0.25f);
-            k.Tube(coat, P(0, 1.02f, -0.92f), P(0, 1.05f, -0.2f), 0.36f, 12, true, 0.42f); k.Tube(coat, P(0, 1.05f, -0.2f), P(0, 1.06f, 0.62f), 0.42f, 12, true, 0.37f); k.Dome(patch, P(0, 1.14f, -0.35f), 0.4f, 0.31f, 12, 4); k.Dome(coat, P(0, 1.22f, 0.45f), 0.26f, 0.24f, 10, 3);
-            foreach (int e in new[] { -1, 1 }) foreach (float z in new[] { -0.8f, 0.52f }) { k.Tube(coat, P(e * 0.21f, 1, z), P(e * 0.2f, 0.52f, z + (z < 0 ? -0.07f : 0.03f)), 0.14f, 8, false, 0.08f); k.Tube(seed % 2 == 0 ? patch : coat, P(e * 0.2f, 0.52f, z + (z < 0 ? -0.07f : 0.03f)), P(e * 0.2f, 0.1f, z), 0.075f, 7, false, 0.06f); k.Cyl(hoof, P(e * 0.2f, 0, z), 0.085f, 0.11f, 8); }
-            Vector3 neck = P(0, 1.14f, 0.6f), poll = grazing ? P(0, 0.66f, 1.12f) : P(0, 1.42f, 1.04f), nose = grazing ? P(0, 0.16f, 1.34f) : P(0, 1.2f, 1.46f); k.Tube(coat, neck, poll, 0.27f, 10, true, 0.17f); k.Tube(coat, poll, Vector3.Lerp(poll, nose, 0.7f), 0.17f, 10, true, 0.115f); k.Tube(pink, Vector3.Lerp(poll, nose, 0.7f), nose, 0.115f, 9, true, 0.09f);
-            var up = grazing ? q * V(0, 0.55f, 0.8f).normalized : q * V(0, 1, 0.1f); foreach (int e in new[] { -1, 1 }) { var side = q * V(e, 0, 0); k.Tube(coat, poll + side * 0.14f, poll + side * 0.36f - up * 0.06f, 0.055f, 6, true, 0.02f); k.Dome(hoof, Vector3.Lerp(poll, nose, 0.35f) + side * 0.125f, 0.028f, 0.03f, 6, 2); if (horns && seed % 6 != 4) { Vector3 a = poll + up * 0.13f + side * 0.08f, b = a + side * 0.46f + up * 0.05f, c = b + side * 0.32f + up * 0.24f; k.Tube(horn, a, b, 0.05f, 7, false, 0.036f); k.Tube(horn, b, c, 0.036f, 6, true, 0.007f); } }
-            k.Tube(coat, P(0, 1.2f, -0.98f), P(0.03f, 0.62f, -1.1f), 0.03f, 5, false); k.Dome(hoof, P(0.03f, 0.44f, -1.1f), 0.055f, 0.2f, 6, 3);
+            string[] coats = { "#8A4B2C", "#B9764A", "#E3D6C2", "#5A3526", "#2A2422", "#C99A6C" }; Livestock.Cow(k, at, yaw, seed, coats[seed % 6], coats[(seed + 2) % 6], grazing, !horns || seed % 6 == 4 ? 0 : 1);
         }
 
         /// The kind that pumps water for cattle: a steel lattice, a wheel of tin blades that turns, a round tank below.

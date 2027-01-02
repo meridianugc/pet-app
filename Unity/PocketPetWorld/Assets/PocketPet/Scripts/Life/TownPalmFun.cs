@@ -183,7 +183,7 @@ namespace PocketPet
         {
             Waves();
             // The buoy lines: as far out as the lifeguards let you swim, and across the ends of a beach where nothing else closes it.
-            var k = new Kit { Chart = true }; var orange = Pt("#F2803A", 0.5f); var white = Pt("#F4F1EA", 0.5f); var rope = Pt("#E8DDB8", 0.2f);
+            var lines = new SortedDictionary<int, Kit>(); Kit Near(float x) { int at = Mathf.FloorToInt(x / 200); if (!lines.TryGetValue(at, out var had)) lines[at] = had = new Kit { Chart = true }; return had; } var orange = Pt("#F2803A", 0.5f); var white = Pt("#F4F1EA", 0.5f); var rope = Pt("#E8DDB8", 0.2f);
             void Buoys(Vector3 a, Vector3 b)
             {
                 float len = (b - a).magnitude; var d = (b - a) / len; var turn = Quaternion.LookRotation(d); int n = Mathf.Max(1, Mathf.RoundToInt(len / 9)); float gap = len / n; a.y = 0;
@@ -191,7 +191,7 @@ namespace PocketPet
                 for (int j = 0; j <= n; j++)
                 {
                     if (Pier(j * gap)) continue;
-                    var c = a + d * (j * gap) + Vector3.up * (OceanY - 0.1f); k.Cyl(orange, c, 0.34f, 0.42f, 12, false, 0.5f, 0.3f); k.Cyl(white, c + Vector3.up * 0.42f, 0.305f, 0.13f, 12, false, 0.5f, 0.27f); k.Dome(orange, c + Vector3.up * 0.55f, 0.27f, 0.24f, 12, 4); k.Tube(white, c + Vector3.up * 0.75f, c + Vector3.up * 1.0f, 0.03f, 6);
+                    var c = a + d * (j * gap) + Vector3.up * (OceanY - 0.1f); var k = Near(c.x); k.Cyl(orange, c, 0.34f, 0.42f, 12, false, 0.5f, 0.3f); k.Cyl(white, c + Vector3.up * 0.42f, 0.305f, 0.13f, 12, false, 0.5f, 0.27f); k.Dome(orange, c + Vector3.up * 0.55f, 0.27f, 0.24f, 12, 4); k.Tube(white, c + Vector3.up * 0.75f, c + Vector3.up * 1.0f, 0.03f, 6);
                     if (j == n || Pier((j + 1) * gap)) continue;
                     for (int i = 1; i < 6; i++) { var p = a + d * (j * gap + i * gap / 5) + Vector3.up * (OceanY + 0.05f); k.Tube(rope, p - d * (gap / 5), p, 0.03f, 4, false); if (i < 5) k.Tube(i % 2 == 0 ? orange : white, p - d * 0.13f, p + d * 0.13f, 0.09f, 7); }
                 }
@@ -199,7 +199,7 @@ namespace PocketPet
             float z = SwimOut + 0.6f, wet = SandEdge - 11.5f; Buoys(V(SwimArea.xMin + 2, 0, z), V(SwimArea.xMax - 2, 0, z));
             Buoys(V(MalibuSwim.xMin + 0.6f, 0, wet), V(MalibuSwim.xMin + 0.6f, 0, z)); Buoys(V(MalibuSwim.xMin + 0.6f, 0, z), V(MalibuSwim.xMax, 0, z));
             Buoys(V(CliffSwim.xMin + 0.6f, 0, wet), V(CliffSwim.xMin + 0.6f, 0, z)); Buoys(V(CliffSwim.xMin + 0.6f, 0, z), V(CliffSwim.xMax - 0.6f, 0, z)); Buoys(V(CliffSwim.xMax - 0.6f, 0, z), V(CliffSwim.xMax - 0.6f, 0, wet));
-            k.Build(root, "Buoy line", false, true);
+            foreach (var l in lines.Values) l.Build(root, "Buoy line", false, true);
             MarinaHut();
         }
 

@@ -20,12 +20,14 @@ namespace PocketPet
     /// Left out means a rendering layer of none: the shadows are still cast, and nobody else's switches are touched.
     public static class OutOfSight
     {
-        public static bool On = true;
+        /// Its tour shows the same pictures with and without (Jan 1): 6,532 to 3,953 draws on Main Street.
+        public const bool Shipped = true;
+        public static bool On = Shipped;
         /// How many parts are left out now, of how many it knows; and how often everything was brought back at once.
         public static int Hidden => hiddenCount;
         public static int Known => parts.Count;
         public static int Cleared { get; private set; }
-        public static string Word => !On ? ", out of sight off" : ", out of sight " + hiddenCount + " of " + parts.Count + (votes == 0 ? " (no way up yet)" : flipped ? " (flipped)" : "") + (Cleared > 0 ? ", back " + Cleared + " times" : "");
+        public static string Word => !On ? ", out of sight off" : ", out of sight " + hiddenCount + " of " + parts.Count + (moreMid != null ? ", far squares " + moreCount + " of " + moreMid.Length : "") + (votes == 0 ? " (no way up yet)" : flipped ? " (flipped)" : "") + (Cleared > 0 ? ", back " + Cleared + " times" : "");
 
         const int Tile = 16;
         const float Most = 9;               // meters your eye can be from where the look was made
@@ -44,7 +46,7 @@ namespace PocketPet
         static RTHandle small; static Material mat; static int pass = -1; static bool broken, flipped; static int votes;
         class Look { public Matrix4x4 VP; public Vector3 Eye, Ahead, Right, Up; public float Zoom; public int W, H, FullW, FullH; public float[] Far; public float When; }
         static readonly Look[] looks = { new Look(), new Look(), new Look() }; static int ticket;     // taken in turns: nothing new to clean up each picture
-        static bool waiting; static float askedAt;
+        static bool waiting; static float askedAt; static int askedFrame;
         static volatile Look ready;
         static bool answered; static Vector3 usedEye; static float usedZoom;
         static Camera cam;
@@ -71,13 +73,35 @@ namespace PocketPet
             for (int i = 0; i < parts.Count; i++) { mid[i] = parts[i].Mid; half[i] = parts[i].Half; layer[i] = (byte)(parts[i].R != null ? parts[i].R.gameObject.layer : 0); }
         }
 
+        // The joined squares of the far view: as few as a few hundred boxes, looked at every time.
+        static Vector3[] moreMid, moreHalf; static bool[] moreHid, moreNow; static Action<int, bool> moreSet; static int moreCount;
+        /// Boxes that somebody else draws: set is told when one of them is behind something, and when it isn't any more. Nothing: they're gone.
+        public static void More(Vector3[] middles, Vector3[] halves, Action<int, bool> set) { Clear(); moreMid = middles; moreHalf = halves; moreSet = set; moreHid = middles != null ? new bool[middles.Length] : null; moreCount = 0; }
+        static void ShowMore() { if (moreCount == 0 || moreHid == null) return; for (int i = 0; i < moreHid.Length; i++) if (moreHid[i]) { moreHid[i] = false; moreSet(i, false); } moreCount = 0; }
+
         /// Everything is drawn again, now.
         public static void Clear()
         {
-            stamp++;
+            stamp++; ShowMore();
             if (hiddenCount == 0) return;
             foreach (var p in parts) if (p.Hid) { p.Hid = false; if (p.R != null) p.R.renderingLayerMask = p.Mask; }
             Array.Clear(hid, 0, hid.Length); hiddenCount = 0; Cleared++;
+        }
+
+        // Why things stay drawn, for the test: too far anyway, near, not wholly in view, large, seen; behind something; then how often a look was asked for, came, was gone through, counted.
+        static readonly int[] why = new int[12]; static Look lastLook;
+        public static string Why()
+        {
+            int moves = 0; foreach (var p in parts) if (p.Moves) moves++;
+            var s = $"too far {why[0]}, near {why[1]}, not wholly in view {why[2]}, large {why[3]}, seen {why[4]}, behind {why[5]}; looks asked {why[6]}, came {why[7]}, gone through {why[8]}, counted {why[9]}, errors {why[10]}, too fast {why[11]}; {moves} move, way up {votes}, ready {ready != null}, working {work != null}, waiting {waiting}, pause {pauseUntil - Time.frameCount}, {cam.fieldOfView:0} wide";
+            Array.Clear(why, 0, why.Length); return s;
+        }
+        /// The small depth as rows of meters, the top row first, and how far each square hides.
+        public static string Map()
+        {
+            var l = lastLook; if (l == null || l.Far == null) return "no look yet"; var b = new System.Text.StringBuilder($"{l.W} x {l.H} of {l.FullW} x {l.FullH}\n");
+            for (int y = l.H - 1; y >= 0; y -= 2) { for (int x = 0; x < l.W; x += 4) { int i = (flipped ? l.H - 1 - y : y) * l.W + x; b.Append($"{Mathf.Min(l.Far[i], 9999):0}/{(safe.Length > y * l.W + x ? Mathf.Min(safe[y * l.W + x], 9999) : -1):0} "); } b.Append('\n'); }
+            return b.ToString();
         }
 
         static int stamp;       // answers from before a Clear don't count
@@ -85,7 +109,7 @@ namespace PocketPet
         /// Every camera, just before it looks for what to draw.
         static void Begin(ScriptableRenderContext context, Camera which)
         {
-            if (hiddenCount == 0 || cam == null) return;
+            if (hiddenCount + moreCount == 0 || cam == null) return;
             var at = which.transform.position;
             if (which == cam)
             {
@@ -122,10 +146,10 @@ namespace PocketPet
             ready = null;
             // Where your eye is now, seen from where the look was made, and where it will be when the next answer takes its place.
             Vector3 now = eye - look.Eye, then = now + pace * Mathf.Min(dt * 5, 0.25f);
-            if (now.magnitude > Most || then.magnitude > Most) { Clear(); return; }
+            if (now.magnitude > Most || then.magnitude > Most) { why[11]++; Clear(); return; }
             if (Time.frameCount - reachAt > 120) { reachAt = Time.frameCount; var d = cam.layerCullDistances; for (int i = 0; i < 32; i++) reach[i] = (d[i] > 0 ? d[i] : cam.farClipPlane) * 1.1f; }
-            workStamp = stamp; workLook = look; int from = turnAt, count = mid.Length == 0 ? 0 : Mathf.Max(mid.Length / 6, 1); turnAt = mid.Length == 0 ? 0 : (turnAt + count) % mid.Length;
-            bool flip = flipped; work = Task.Run(() => Judge(look, now, then, from, count, flip));
+            why[8]++; lastLook = look; workStamp = stamp; workLook = look; int from = turnAt, count = mid.Length == 0 ? 0 : Mathf.Max(mid.Length / 6, 1); turnAt = mid.Length == 0 ? 0 : (turnAt + count) % mid.Length;
+            bool flip = flipped; Vector3[] ms = moreMid, hs = moreHalf; var res = ms != null ? moreNow = new bool[ms.Length] : null; work = Task.Run(() => Judge(look, now, then, from, count, flip, ms, hs, res));
         }
 
         static void Settle()
@@ -134,8 +158,9 @@ namespace PocketPet
             var done = work; work = null;
             if (done.Status != TaskStatus.RanToCompletion) { broken = true; Clear(); Debug.LogError("[PocketPet] OutOfSight: " + done.Exception?.GetBaseException()); return; }
             if (workStamp != stamp || !On) return;
-            answered = true; usedEye = workLook.Eye; usedZoom = workLook.Zoom;
+            why[9]++; answered = true; usedEye = workLook.Eye; usedZoom = workLook.Zoom;
             foreach (int i in show) Show(i);
+            if (moreHid != null && moreNow != null && moreNow.Length == moreHid.Length) for (int i = 0; i < moreHid.Length; i++) if (moreHid[i] != moreNow[i]) { moreHid[i] = moreNow[i]; moreCount += moreNow[i] ? 1 : -1; moreSet(i, moreNow[i]); }
             foreach (int i in hide)
             {
                 var p = parts[i]; if (p.Hid || p.Moves || p.R == null) continue;
@@ -169,7 +194,7 @@ namespace PocketPet
         static float[] turned = new float[0], safe = new float[0]; static readonly float[] reach = new float[32]; static byte[] layer = new byte[0];
 
         /// Only numbers in here. All the ones left out are looked at again each time, the rest by turns.
-        static void Judge(Look l, Vector3 now, Vector3 then, int from, int count, bool flip)
+        static void Judge(Look l, Vector3 now, Vector3 then, int from, int count, bool flip, Vector3[] ms, Vector3[] hs, bool[] res)
         {
             int w = l.W, h = l.H; var far = l.Far;
             if (turned.Length != far.Length) { turned = new float[far.Length]; safe = new float[far.Length]; }
@@ -194,15 +219,17 @@ namespace PocketPet
             hide.Clear(); show.Clear();
             for (int i = 0; i < hid.Length; i++) if (hid[i] && !Behind(l, i, moved)) show.Add(i);
             for (int n = 0; n < count; n++) { int i = (from + n) % mid.Length; if (!hid[i] && Behind(l, i, moved + 0.3f)) hide.Add(i); }
+            if (res != null) for (int i = 0; i < res.Length; i++) res[i] = Behind(l, ms[i], hs[i], reach[0], 2500, moved + 0.3f);
         }
 
-        static bool Behind(Look l, int i, float moved)
+        static bool Behind(Look l, int i, float moved) => Behind(l, mid[i], half[i], reach[layer[i]], 900, moved);
+        static bool Behind(Look l, Vector3 c, Vector3 e, float until, int most, float moved)
         {
-            Vector3 c = mid[i], e = half[i]; float tx = c.x - l.Eye.x, ty = c.y - l.Eye.y, tz = c.z - l.Eye.z, until = reach[layer[i]];
+            float tx = c.x - l.Eye.x, ty = c.y - l.Eye.y, tz = c.z - l.Eye.z;
             // Too far off to be drawn at all: nothing to save.
-            if (tx * tx + ty * ty + tz * tz > until * until) return false;
+            if (tx * tx + ty * ty + tz * tz > until * until) { why[0]++; return false; }
             float size = Math.Abs(l.Ahead.x) * e.x + Math.Abs(l.Ahead.y) * e.y + Math.Abs(l.Ahead.z) * e.z, front = tx * l.Ahead.x + ty * l.Ahead.y + tz * l.Ahead.z - size;
-            if (front < Near) return false;
+            if (front < Near) { why[1]++; return false; }
             float x0 = 9, x1 = -9, y0 = 9, y1 = -9; ref var m = ref l.VP;
             for (int k = 0; k < 8; k++)
             {
@@ -211,13 +238,13 @@ namespace PocketPet
                 if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
             }
             // Only what was wholly in that picture: whatever comes in at the edge is drawn.
-            if (x0 < -1 || x1 > 1 || y0 < -1 || y1 > 1) return false;
+            if (x0 < -1 || x1 > 1 || y0 < -1 || y1 > 1) { why[2]++; return false; }
             float fx = l.FullW / (2f * Tile), fy = l.FullH / (2f * Tile), own = l.Zoom * l.FullH / (2f * Tile) * (moved + 0.2f) / front + 0.1f;
             int a = (int)Math.Floor((x0 + 1) * fx - own), b = (int)Math.Floor((x1 + 1) * fx + own), s = (int)Math.Floor((y0 + 1) * fy - own), n = (int)Math.Floor((y1 + 1) * fy + own);
-            if (a < 0 || s < 0 || b >= l.W || n >= l.H || (b - a + 1) * (n - s + 1) > 900) return false;
+            if (a < 0 || s < 0 || b >= l.W || n >= l.H || (b - a + 1) * (n - s + 1) > most) { why[3]++; return false; }
             float limit = front * 0.99f - Loose;
-            for (int y = s; y <= n; y++) for (int x = a; x <= b; x++) if (safe[y * l.W + x] >= limit) return false;
-            return true;
+            for (int y = s; y <= n; y++) for (int x = a; x <= b; x++) if (safe[y * l.W + x] >= limit) { why[4]++; return false; }
+            why[5]++; return true;
         }
 
         // ---------- Reading the depth back ----------
@@ -229,14 +256,15 @@ namespace PocketPet
         public static void Record(RenderGraph graph, TextureHandle depth, RTHandle size, UniversalCameraData view, Material with)
         {
             if (!On || Hold || broken || size == null || size.rt == null || cam == null || view.camera != cam || found != null || parts.Count == 0) return;
-            if (waiting && Time.unscaledTime - askedAt < 1 || ready != null) return;
+            // An answer that never comes: asked again. By time and by pictures, as a test machine takes a second for each.
+            if (waiting && (Time.unscaledTime - askedAt < 1 || Time.frameCount - askedFrame < 30) || ready != null) return;
             if (!SystemInfo.supportsAsyncGPUReadback) { broken = true; return; }
             if (mat != with) { mat = with; pass = with.FindPass("Farthest"); if (pass < 0) { broken = true; return; } }
             int fullW = size.rt.width, fullH = size.rt.height, w = (fullW + Tile - 1) / Tile, h = (fullH + Tile - 1) / Tile; if (w < 4 || h < 4) return;
             if (small == null || small.rt == null || small.rt.width != w || small.rt.height != h) { small?.Release(); small = RTHandles.Alloc(w, h, GraphicsFormat.R32_SFloat, filterMode: FilterMode.Point, wrapMode: TextureWrapMode.Clamp, name: "Farthest"); }
             var c = view.camera; var look = looks[++ticket % looks.Length]; if (look == workLook && work != null) return;
             look.VP = view.GetProjectionMatrix() * view.GetViewMatrix(); look.Eye = c.transform.position; look.Ahead = c.transform.forward; look.Right = c.transform.right; look.Up = c.transform.up; look.Zoom = Zoom(c); look.W = w; look.H = h; look.FullW = fullW; look.FullH = fullH; look.When = Time.time;
-            waiting = true; askedAt = Time.unscaledTime; int mine = ticket; var to = graph.ImportTexture(small);
+            why[6]++; waiting = true; askedAt = Time.unscaledTime; askedFrame = Time.frameCount; int mine = ticket; var to = graph.ImportTexture(small);
             using (var builder = graph.AddRasterRenderPass<Step>("Farthest", out var step))
             {
                 step.From = depth; step.Mat = mat; step.Pass = pass; builder.UseTexture(depth); builder.SetRenderAttachment(to, 0, AccessFlags.WriteAll); builder.AllowPassCulling(false);
@@ -251,8 +279,8 @@ namespace PocketPet
 
         static void Got(AsyncGPUReadbackRequest done, Look look, int mine)
         {
-            if (mine != ticket) return; waiting = false;
-            if (done.hasError) return;
+            if (mine != ticket) return; waiting = false; why[7]++;
+            if (done.hasError) { why[10]++; return; }
             var data = done.GetData<float>(); int w = look.W, h = look.H, all = w * h; if (data.Length < all) { broken = true; return; }
             if (look.Far == null || look.Far.Length != all) look.Far = new float[all];
             NativeArray<float>.Copy(data, 0, look.Far, 0, all);

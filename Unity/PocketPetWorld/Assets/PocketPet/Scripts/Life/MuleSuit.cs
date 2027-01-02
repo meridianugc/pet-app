@@ -50,6 +50,7 @@ namespace PocketPet
                 string n = Joints[i, 0], on = Joints[i, 1]; if (!found.TryGetValue(n, out var shape)) { Debug.LogError("[PocketPet] The Mule has no " + n + "."); continue; }
                 var j = new GameObject(n).transform; j.SetParent(on == "" ? body : parts[on].T, false); j.position = shape.position; j.rotation = transform.rotation; shape.SetParent(j, true); shape.name = n + " shape"; parts[n] = new Part { T = j, Shape = shape.gameObject };
             }
+            DentSpots();
             for (int i = 0; i < 2; i++)
             {
                 var l = blade[i] = new GameObject("Torch") { layer = 1 }.AddComponent<LineRenderer>(); l.transform.SetParent(transform, false); l.useWorldSpace = true; l.positionCount = 3; l.sharedMaterial = Suit.Soft(); l.shadowCastingMode = ShadowCastingMode.Off; l.enabled = false; l.widthCurve = new AnimationCurve(new Keyframe(0, 0.3f), new Keyframe(0.2f, 1), new Keyframe(0.7f, 0.9f), new Keyframe(1, 0.2f));
@@ -84,6 +85,19 @@ namespace PocketPet
 
         /// Nobody sees their own head from inside it.
         public void Inside(bool on) { inside = on; if (parts.TryGetValue("Head", out var h)) h.Shape.GetComponent<Renderer>().shadowCastingMode = on ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On; if (parts.TryGetValue("Lamp", out h)) h.Shape.GetComponent<Renderer>().shadowCastingMode = on ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On; }
+        // Where a bullet can leave its mark on each piece (Tools/blender/suit/mule_dents.py), in its own meters while it stands up straight.
+        readonly List<(Part on, Vector3 at, Vector3 n)> dents = new List<(Part, Vector3, Vector3)>();
+        void DentSpots()
+        {
+            var t = Resources.Load<TextAsset>("PocketPet/Suit/mule_dents"); if (t == null) { Debug.LogError("[PocketPet] The Mule's dents are missing."); return; } var inv = System.Globalization.CultureInfo.InvariantCulture; float F(string s) => float.Parse(s, inv);
+            foreach (string row in t.text.Split('\n')) { var w = row.Trim().Split(' '); if (w.Length == 7 && parts.TryGetValue(w[0], out var p)) dents.Add((p, p.T.InverseTransformPoint(transform.TransformPoint(F(w[1]), F(w[2]), F(w[3]))), p.T.InverseTransformDirection(transform.TransformDirection(F(w[4]), F(w[5]), F(w[6]))))); } Resources.UnloadAsset(t);
+        }
+        /// A mark on the plate nearest to where it was hit, on the side it came from.
+        public void Dent(Vector3 at, Vector3 way)
+        {
+            float best = 0.5f; int which = -1; for (int k = 0; k < 120 && k < dents.Count; k++) { int i = Random.Range(0, dents.Count); var d = dents[i]; if (!d.on.Shape.activeInHierarchy || Vector3.Dot(d.on.T.TransformDirection(d.n), way) > -0.25f) continue; float far = (d.on.T.TransformPoint(d.at) - at).magnitude; if (far < best) { best = far; which = i; } }
+            if (which >= 0) Bullets.MarkOn(dents[which].on.Shape.transform, dents[which].on.T, dents[which].at, dents[which].n, Random.Range(0.055f, 0.085f));
+        }
         public void Punch() => punchAt = Time.time;
         public void Knock() => knockAt = Time.time;
         public bool Punching => Time.time - punchAt < 0.62f;

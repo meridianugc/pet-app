@@ -107,6 +107,12 @@ Shader "PocketPet/Grass"
                     flower = _Kind < 0.5; tall = lerp(0.2, 0.36, r.x);
                     if (i.uv.y > 0.4) { col = mine < 0.05 ? half3(0.80, 0.13, 0.05) : lerp(half3(0.06, 0.08, 0.46), half3(0.22, 0.26, 0.74), r.z); wide = _Kind < 0.5 ? 0.017 : 0.034; }
                 }
+                // Meadows abroad: poppies in one place, cornflowers, buttercups or ox-eye daisies in the next.
+                if (_Kind < 1.5 && wild && open > 0.5 && root.x < 11000 && root.z < -5000 && r.w * 0.5 + mine * 0.5 < 0.24 * smoothstep(0.5, 0.72, Patches(root.xz * 0.041)))
+                {
+                    flower = _Kind < 0.5; tall = lerp(0.24, 0.44, r.x); float sort = saturate(Patches(root.xz * 0.013 + 40) + (r.z - 0.5) * 0.35);
+                    if (i.uv.y > 0.4) { col = sort < 0.34 ? half3(0.72, 0.045, 0.02) : sort < 0.5 ? half3(0.10, 0.14, 0.66) : sort < 0.68 ? half3(0.92, 0.66, 0.05) : half3(0.90, 0.89, 0.82); wide = _Kind < 0.5 ? 0.016 : 0.032; }
+                }
                 tall *= 1 - 0.72 * saturate(white * 1.2); if (_Kind > 1.5) tall *= 1 - 0.35 * _SeasonGrass.w;
                 col = lerp(col, half3(0.80, 0.84, 0.90), saturate(white * 1.3 - 0.35 * i.uv.y));
                 tall *= show; wide *= show > 0.001 ? (_Kind < 0.5 ? 1 + away * 0.13 : 1) : 0;

@@ -61,7 +61,7 @@ namespace PocketPet
                     for (int i = 0; i < 160 && !fired; i++)
                     {
                         var to = spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position; var q = Quaternion.LookRotation(to).eulerAngles; var now = Rig.Cam.transform.eulerAngles; aimYaw += Mathf.DeltaAngle(now.y, q.y); aimPitch += Mathf.DeltaAngle(now.x, q.x); breath = 1; holding = true; Hold(); yield return null;
-                        off = Vector3.Angle(Rig.Cam.transform.forward, spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position) * Mathf.Deg2Rad * d; if (i > 6 && off < 0.02f) { if (!still && spot == 0 && d > 40) { still = true; yield return Still(pic++ + "-prone-on-his-forehead"); } SniperFire(); fired = true; }
+                        off = Vector3.Angle(Rig.Cam.transform.forward, spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position) * Mathf.Deg2Rad * d; if (i > 6 && off < 0.02f) { if (!still && spot == 0 && d > 40) { still = true; yield return Still(pic++ + "-prone-on-his-forehead"); continue; } SniperFire(); fired = true; }
                     }
                     yield return Play(0.6f); bool down = !f.Active; shots++; if (down) hits++; if (spot < 3) { headTried++; if (f.HitPart == BodyParts.Part.Head) head++; }
                     if (!down || !fired) { Note("MISS  prone, " + Arms.Guns[gun].Name + ", " + d + " m, " + spots[spot].name + (calm ? ", unnoticed" : ", noticed") + ": " + (fired ? "stopped by " + (gunStopped == "" ? "nothing" : gunStopped) : "never on target, " + off.ToString("0.00") + " m off")); if (pic < 3446) yield return Still(pic++ + "-missed"); }
@@ -80,7 +80,7 @@ namespace PocketPet
                     int spot = tried % 2 == 0 ? 1 : 3; int used = 0; float hp = f.Hp;
                     for (int i = 0; i < 8 && f.Active && f.Hp >= hp; i++)
                     {
-                        for (int k = 0; k < 14; k++) { var to = spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position; var q = Quaternion.LookRotation(to).eulerAngles; var now = Rig.Cam.transform.eulerAngles; Rig.Yaw += Mathf.DeltaAngle(now.y, q.y); Rig.ShoulderPitch += Mathf.DeltaAngle(now.x, q.x); aimOn = true; Hold(); yield return null; }
+                        for (int k = 0; k < 14 || k < 70 && !aimOnFoe; k++) { var to = spots[spot].at(BodyParts.Of(f.Body)) - Rig.Cam.transform.position; var q = Quaternion.LookRotation(to).eulerAngles; var now = Rig.Cam.transform.eulerAngles; Rig.Yaw += Mathf.DeltaAngle(now.y, q.y); Rig.ShoulderPitch += Mathf.DeltaAngle(now.x, q.x); aimOn = true; Hold(); yield return null; }
                         bloom = 0; nextShot = 0; reloadUntil = 0; TryFire(); used++; yield return null;
                     }
                     tried++; bool ok = !f.Active || f.Hp < hp; if (ok && used == 1) firsts++; if (ok) hit++; else Note("MISS  " + (low ? "crouched" : "standing") + ", " + Arms.Guns[g].Name + ", " + d + " m, " + spots[spot].name + ", aimed at " + (aimOnFoe ? "them" : "something else, " + (aimPoint - Rig.Cam.transform.position).magnitude.ToString("0") + " m away")); if (ok && used > 3) poor.Add(Arms.Guns[g].Name + " at " + d + " m took " + used);
@@ -136,6 +136,15 @@ namespace PocketPet
                 var la = PasserAt(promenades[walk], s0, out var along); la.y = Abroad.Level(la.x, la.z, 400); yield return Settle(la, Quaternion.LookRotation(along).eulerAngles.y); float t0 = Time.time; while (passers.Count < WestCrowd && Time.time - t0 < 30) yield return Play(0.5f);
                 ran = knocked = 0; ranDown = ranDead = 0; used2.Clear();
                 for (int i = 0; i < 12; i++) { var p = passers.Find(q => q.Look != null && !q.Look.Limp && !q.Look.Floored && q.Rest <= 0 && q.Look.isActiveAndEnabled && !used2.Contains(q.Look) && Flat(q.Look.transform.position - la).magnitude < 130); if (p == null) { yield return Play(3); continue; } used2.Add(p.Look); ran++; yield return Drive(p.Look, i % 2 == 0 ? 7 : 17, ok => { if (ok) knocked++; }, i < 2); }
+                // ---------- Somebody with a stroller, and whoever walks beside them: never ----------
+                {
+                    int prams = 0, hitThem = 0; for (int i = 0; i < 8; i++)
+                    {
+                        var p = passers.Find(q => q.Look != null && !q.Look.Limp && !q.Look.Floored && q.Look.isActiveAndEnabled && !used2.Contains(q.Look) && !q.Jogs && q.Dog == null && Flat(q.Look.transform.position - la).magnitude < 130); if (p == null) { yield return Play(3); continue; }
+                        used2.Add(p.Look); if (p.Pram == null) { p.Pram = StreetThings.Pram(transform); p.Busy = 1e9f; } yield return Play(0.1f); prams++; var who = p.Look; yield return Drive(who, i % 2 == 0 ? 7 : 17, _ => { }, i == 0); if (who == null || who.Limp || who.Floored || hitWhen.ContainsKey(who) || Acting.Of(who) is { Now: Acting.Doing.Down }) hitThem++;
+                    }
+                    Check("Los Angeles: nobody with a stroller is ever hit", prams >= 5 && hitThem == 0, hitThem + " of " + prams);
+                }
                 Check("Los Angeles: people can be run over", knocked >= ran * 0.4f && ran >= 6, knocked + " of " + ran + ", " + ranDown + " knocked down, " + ranDead + " dead"); Check("Los Angeles: some get out of the way, some don't", knocked < ran || ran < 6, knocked + " of " + ran);
             }
             Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count.ToString()); foreach (var e in errors) Note(e); Note(bad == 0 ? "ALL PASS" : bad + " FAILED"); Time.captureDeltaTime = 0;

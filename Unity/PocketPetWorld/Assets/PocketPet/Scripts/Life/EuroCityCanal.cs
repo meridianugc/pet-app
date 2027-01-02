@@ -77,7 +77,7 @@ namespace PocketPet
         }
 
         /// Somebody's home on the water: a long hull with a cabin on it, plants and chairs on the roof. yaw 0 lies north and south.
-        protected void Houseboat(float x, float level, float z, float yaw, string hull, string cabin, int seed) { if (AutoYards) homeboats.Add((x, level, z, yaw, hull, cabin, seed)); else HouseboatOut(x, level, z, yaw, hull, cabin, seed); }
+        protected void Houseboat(float x, float level, float z, float yaw, string hull, string cabin, int seed, System.Action plain = null) { if (AutoYards) homeboats.Add((x, level, z, yaw, hull, cabin, seed, plain)); else if (plain != null) plain(); else HouseboatOut(x, level, z, yaw, hull, cabin, seed); }
         protected void HouseboatOut(float x, float level, float z, float yaw, string hull, string cabin, int seed) => Town.EuroThing(L, P(x, level, z), 12, 5, (k, at) => HouseboatDraw(k, at, yaw, hull, cabin, seed));
         void HouseboatDraw(Kit k, Vector3 at, float yaw, string hull, string cabin, int seed)
         {

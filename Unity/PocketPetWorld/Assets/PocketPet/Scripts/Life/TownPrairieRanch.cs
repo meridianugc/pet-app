@@ -250,27 +250,10 @@ namespace PocketPet
             n.Build(holder, "Ranch bits", true, true);
         }
 
-        /// A horse built from tubes, nose along +z. Grazing ones have their head down.
+        /// A horse (Livestock.cs), nose along +z. Grazing ones have their head down.
         public static void Horse(Kit n, Vector3 at, float yaw, string hex, bool grazing, int seed)
         {
-            var q = Quaternion.Euler(0, yaw, 0); Vector3 P(float x, float y, float z) => at + q * new Vector3(x, y, z);
-            var coat = Shapes.Mat(Shapes.Hex(hex), 0.35f); var mane = Shapes.Mat(Shapes.Hex(seed % 4 == 3 ? "#DCD6CC" : "#1B1512"), 0.3f); var hoof = Shapes.Mat(Shapes.Hex("#2A2420"), 0.3f);
-            n.Tube(coat, P(0, 1.32f, -0.75f), P(0, 1.38f, 0.7f), 0.36f, 12, true, 0.4f);
-            n.Dome(coat, P(0, 1.06f, -0.85f), 0.38f, 0.55f, 10, 4);
-            foreach (int e in new[] { -1, 1 }) foreach (var z in new[] { -0.75f, 0.65f })
-            {
-                bool hind = z < 0;
-                n.Tube(coat, P(e * 0.18f, 1.2f, z), P(e * 0.18f, 0.55f, z + (hind ? -0.08f : 0.04f)), hind ? 0.13f : 0.11f, 7, false, 0.07f);
-                n.Tube(coat, P(e * 0.18f, 0.55f, z + (hind ? -0.08f : 0.04f)), P(e * 0.18f, 0.1f, z), 0.065f, 6, false, 0.06f);
-                n.Cyl(hoof, P(e * 0.18f, 0, z), 0.08f, 0.1f, 8);
-            }
-            Vector3 neck0 = P(0, 1.5f, 0.65f), neck1 = grazing ? P(0, 0.75f, 1.35f) : P(0, 2.05f, 1.05f), nose = grazing ? P(0, 0.12f, 1.62f) : P(0, 1.72f, 1.5f);
-            n.Tube(coat, neck0, neck1, 0.26f, 10, true, 0.17f);
-            n.Tube(coat, neck1, nose, 0.15f, 9, true, 0.1f);
-            n.Tube(mane, neck0 + q * new Vector3(0, 0.22f, -0.05f), neck1 + q * new Vector3(0, 0.15f, -0.04f), 0.05f, 5, false);
-            foreach (int e in new[] { -1, 1 }) n.Tube(coat, neck1 + q * new Vector3(e * 0.07f, 0.12f, -0.02f), neck1 + q * new Vector3(e * 0.09f, 0.3f, grazing ? 0.05f : -0.04f), 0.035f, 5, true, 0.01f);
-            n.Tube(mane, P(0, 1.42f, -1.05f), P(0, 0.55f, -1.25f - (seed % 3) * 0.06f), 0.09f, 6, true, 0.04f);
-            if (seed % 4 == 1) n.Box(Shapes.Mat(Shapes.Hex(seed % 8 == 1 ? "#2D6CDF" : "#B3342B"), 0.3f), P(0, 1.72f, 0.0f), new Vector3(0.82f, 0.05f, 1.1f), yaw);
+            Livestock.Horse(n, at, yaw, hex, grazing, seed, seed % 4 == 1 && !grazing);
         }
     }
 

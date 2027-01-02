@@ -60,6 +60,7 @@ def materials(spec):
     mat("StripeDark", tuple(c * 0.25 for c in sc) if spec.get("stripe") else paint, metal=0.4, rough=0.3, coat=0.8)
     mat("Accent", hex3(spec.get("accent", "#1A1B20")), metal=0.3, rough=0.35, coat=0.6)
     mat("Trim", (0.018, 0.018, 0.020), rough=0.55)
+    mat("Slat", (0.045, 0.047, 0.052), rough=0.5)
     mat("Carbon", (0.03, 0.03, 0.035), metal=0.3, rough=0.25, coat=0.6)
     mat("Glass", (0.02, 0.03, 0.045), rough=0.02, coat=1.0, alpha=0.62)
     mat("Interior", hex3(spec.get("interior", "#141417")), rough=0.7)

@@ -441,6 +441,7 @@ namespace PocketPet
             var hold = f.Held != null ? f.Held.GetComponent<GunHold>() : null;
             var start = f.Pos + Vector3.up * ((FightMap.On ? FightMap.GroundAt(f.Pos) - f.Pos.y : 0) + (f.Floor == 2 ? 0.34f : 1.42f - f.CrouchNow * 0.52f));
             var muzzle = Muzzle(f.Held, start);
+            if (ally == null && MuleTakesIt(f, gun, start, muzzle, d)) { if (hold != null) { hold.Fired(0.7f); if (d < 18) Bullets.Case(hold.Port, hold.transform.right, false); } return; }
             var b = BodyParts.Of(ally != null ? ally.Body : You.Look);
             var goal = b.Chest;
             if (FightMap.On && !FightMap.Clear(start, goal) && FightMap.Clear(start, b.Head)) goal = b.Head;

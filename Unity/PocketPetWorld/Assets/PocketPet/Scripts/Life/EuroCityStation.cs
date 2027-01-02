@@ -58,7 +58,7 @@ namespace PocketPet
         IEnumerator Station()
         {
             float x0 = SX - HallW, x1 = SX + HallW, z0 = SZ + Hall0, z1 = SZ + Hall1, H = HallHigh; var k = K(SX, SZ - 30);
-            Square(); yield return null;
+            Square(); yield return null; yield return Forecourt();
             Hall(k, x0, x1, z0, z1, H); yield return null;
             Front(k, x0, x1, z0, H); yield return null;
             Platforms(); yield return null;
@@ -79,8 +79,8 @@ namespace PocketPet
             Cafes(SX - 50, SZ - 54, SX - 30, SZ - 54, 4); for (int i = 0; i < 3; i++) { if (CarFree) LondonRides.EBox(K(SX - 40, SZ - 66), P(SX - 40 + i * 6.5f, SZ - 66), Quaternion.Euler(0, 90, 0), i == 1 ? "#B5242B" : "#F2F0EA"); else Town.EuroCar(L, P(SX - 40 + i * 6.5f, SZ - 66), 90, 0); Solid(SX - 41.9f + i * 6.5f, SZ - 66.9f, SX - 38.1f + i * 6.5f, SZ - 65.1f); }
         }
 
-        protected virtual Material HallWall => pale;
-        protected virtual Material HallTrim => marble;
+        protected virtual Material HallWall => OwnWall;
+        protected virtual Material HallTrim => OwnTrim;
         protected virtual string FloorHex => "#E4DAC6";
         /// What's written over the counters, and the cities on the posters.
         protected virtual string TicketSign => Language == "Swedish" ? "BILJETTER" : Language == "Danish" ? "BILLETTER" : "BIGLIETTI";
@@ -128,6 +128,7 @@ namespace PocketPet
         /// What the street sees over the arches: every city has its own.
         protected virtual void Front(Kit k, float x0, float x1, float z, float H)
         {
+            var own = Own; if (own != null) { Facing(own, k, x0, x1, z, H); return; }
             Town.EuroLedge(k, HallTrim, P(x0, 9, z), P(x1, 9, z), 0.7f, 0.7f); Town.EuroLedge(k, HallTrim, P(x0, H - 0.2f, z), P(x1, H - 0.2f, z), 1, 1); Windows(k, x0, x1, z, 14, 10.2f, H - 1.2f, 3);
             Letters(P(SX, H + 1.6f, z - 0.3f), 180, Net.Station.ToUpperInvariant(), "#3B3128", 30, 1.3f);
         }

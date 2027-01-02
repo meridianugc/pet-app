@@ -275,7 +275,7 @@ namespace PocketPet
 
         void StoryPage()
         {
-            var body = PhonePage("Untouchable", "clapper-board", OpenPhone); const float gap = 16, top = 104; float tab = (PhoneW - gap * 5) / 6; int open = Tale.next < StoryCount ? Tales[Tale.next].Act : 5;
+            var body = PhonePage("Untouchable", "clapper-board"); const float gap = 16, top = 104; float tab = (PhoneW - gap * 5) / 6; int open = Tale.next < StoryCount ? Tales[Tale.next].Act : 5;
             for (int a = 0; a < 6; a++)
             {
                 int act = a; bool there = a <= open && Array.Exists(Tales, x => x.Act == act); var t = PhotoCard(body, a * (tab + gap), 0, tab, top, null, null, Shapes.Hex(!there ? "#20242F" : a == storyAct ? "#C2872B" : "#234B63"), a == storyAct, there ? () => { storyAct = act; StoryPage(); } : (Action)null);

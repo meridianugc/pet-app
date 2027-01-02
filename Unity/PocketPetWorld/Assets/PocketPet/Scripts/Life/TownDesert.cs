@@ -77,15 +77,7 @@ namespace PocketPet
         }
 
         /// A long white motor yacht, three decks, black glass. at: on the waterline.
-        public static void EuroMotorYacht(Kit k, Vector3 at, float yaw, float len, string hex = "#F4F6F7")
-        {
-            var q = Quaternion.Euler(0, yaw, 0); float h = len / 2, w = len * 0.12f; Vector3 A(float x, float y, float z) => at + q * V(x, y, z); var hull = Pt(hex, 0.7f); var glass = Pt("#1C262E", 0.92f); var teak = PocketPet.Look.Wood("#B48A5A"); const int N = 10; float high = len * 0.085f;
-            float W(float t) => w * (t < 0.6f ? 1 : Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow((t - 0.6f) / 0.4f, 2)))); float Z(float t) => -h + t * len; float Y(float t) => high * (1 + 0.35f * t * t);
-            for (int i = 0; i < N; i++) { float a = i / (float)N, b = (i + 1f) / N; foreach (int e in new[] { -1, 1 }) { Vector3 S(float t, bool up) => up ? A(e * W(t), Y(t), Z(t)) : A(e * W(t) * 0.8f, -1, Z(t) - t * len * 0.05f); if (e > 0) k.Face(hull, S(a, false), S(a, true), S(b, true), S(b, false), Vector2.one); else k.Face(hull, S(b, false), S(b, true), S(a, true), S(a, false), Vector2.one); if (i > 1 && i < 8) { Vector3 G(float t, float y) => A(e * (Mathf.Lerp(W(t) * 0.8f, W(t), (y + 1) / (Y(t) + 1)) + 0.03f), y, Z(t) - (1 - (y + 1) / (Y(t) + 1)) * t * len * 0.05f); if (e > 0) k.Face(glass, G(a, high * 0.45f), G(a, high * 0.72f), G(b, high * 0.72f), G(b, high * 0.45f), Vector2.one); else k.Face(glass, G(b, high * 0.45f), G(b, high * 0.72f), G(a, high * 0.72f), G(a, high * 0.45f), Vector2.one); } } k.Quad(teak, A(-W(a), Y(a) - 0.05f, Z(a)), A(-W(b), Y(b) - 0.05f, Z(b)), A(W(b), Y(b) - 0.05f, Z(b)), A(W(a), Y(a) - 0.05f, Z(a)), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
-            k.Box(hull, A(0, high * 0.4f, -h), V(w * 1.9f, high * 1.2f, 0.1f), q, Vector2.one, true, true); k.Box(teak, A(0, 0.35f, -h - len * 0.03f), V(w * 1.7f, 0.2f, len * 0.06f), q, Vector2.one, true, true);
-            float y0 = high; foreach (var (z0, z1, wide) in new[] { (-0.3f, 0.24f, 0.86f), (-0.22f, 0.12f, 0.72f), (-0.1f, 0.03f, 0.5f) }) { float f = len * 0.052f, zc = (z0 + z1) / 2 * len, d = (z1 - z0) * len; k.Box(hull, A(0, y0 + f * 0.12f, zc), V(w * 2 * wide, f * 0.24f, d), q, Vector2.one, true); k.Box(glass, A(0, y0 + f * 0.5f, zc - d * 0.02f), V(w * 2 * wide - 0.3f, f * 0.55f, d * 0.94f), q, Vector2.one, true); k.Box(hull, A(0, y0 + f * 0.88f, zc - d * 0.06f), V(w * 2 * wide + 0.1f, f * 0.24f, d * 1.14f), q, Vector2.one, true, true); y0 += f; }
-            k.Tube(hull, A(0, y0, -len * 0.04f), A(0, y0 + len * 0.07f, -len * 0.09f), len * 0.012f, 6, true, len * 0.004f); k.Dome(hull, A(0, y0 + len * 0.03f, -len * 0.1f), len * 0.014f, len * 0.022f, 10, 4);
-        }
+        public static void EuroMotorYacht(Kit k, Vector3 at, float yaw, float len, string hex = "#F4F6F7") { Yachts.Paint = (h, g) => Pt(h, g); Yachts.Teak = () => PocketPet.Look.Wood("#B48A5A"); Yachts.Motor(k, at, yaw, len, hex); }
 
         /// The little open boat everybody crosses the creek in: a bench down the middle, a canvas roof, the engine under your feet. Its middle at zero, bow to +x.
         public static void EuroAbra(Kit k, Vector3 at, float yaw)

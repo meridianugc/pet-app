@@ -1,0 +1,56 @@
+ok    two trailers for sale
+ok    nobody walks through one
+ok    the ramp lets you on
+ok    bought the open one
+ok    standing at the 18-foot open trailer it offers 18-foot open trailer: Buy it  ·  $9,400
+ok    standing at the 24-foot enclosed trailer it offers 24-foot enclosed trailer: Buy it  ·  $16,900
+ok    standing at the ramp it offers Ramp: Drop the ramp
+ranger 44 supra 17
+  ball (-371.74, 0.00, 85.10) coupler (-371.90, 0.00, 85.00) speed -0.52 says Drop it on the ball
+ok    backed up to the ball by the pedals
+ok    hitched
+ok    the truck is kept on the hitch
+ok    standing at the hitch it offers Hitch: Clip the chains
+ok    chains
+ok    ramp
+ok    ramp is down
+ok    the truck stayed hitched in the fleet
+  behind the ramp it says Winch it on
+  on the deck it says Park it here  ·  balanced, at (0.00, 0.19) height 0.55
+ok    drove on
+ok    the car is kept on the deck
+  you stand at (-376.0, 0.0, 86.7) walkable True
+ok    standing at the strap it offers Strap: Ratchet the strap
+ok    standing at the strap it offers Strap: Ratchet the strap
+ok    standing at the strap it offers Strap: Ratchet the strap
+ok    standing at the strap it offers Strap: Ratchet the strap
+ok    four straps
+  weight 5550 tongue 13.3 sways from 85 mph
+ok    trailer is in the save
+ok    all back after a restart
+ok    the truck is found
+ok    driving with it on
+ok    pulls out of the yard
+  truck (-299.8, 0.0, 87.8) trailer (-306.8, 0.0, 87.5) yaw 88
+    at (-305.50, 0.00, 549.51) speed 1.59 gas 1.0 brake 0.0 hit 0.0  touched  ramp False straps 15
+  Ranger, Supra on the open trailer: 54 mph after 12.7 s, stops in 35 m, most sway 1.6
+  thumb right for 3.5 s: trailer turned -31, folded -34
+ok    the trailer swings the way you push, no jackknife
+  let go: folded 2
+ok    it straightens when you let go
+ok    a Maverick takes it too
+    at (-305.50, 0.00, 549.50) speed 1.49 gas 1.0 brake 0.0 hit 0.0  touched WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+  Maverick, Supra on the open trailer: 54 mph after 14.8 s, stops in 45 m, most sway 1.6
+ok    bought the enclosed one
+  behind the box it says Winch it on
+ok    the winch is offered
+ok    winched on and parked
+  Supra at (0.00, -0.05) height 0.50
+ok    standing at the back straps it offers Back straps: Strap it down
+ok    standing at the front straps it offers Front straps: Strap it down
+ok    standing at the ramp it offers Ramp: Close the ramp
+ok    four straps in the box
+ok    driving the F-250
+    at (-305.50, 0.00, 549.42) speed 1.31 gas 1.0 brake 0.0 hit 0.0  touched WRX STI (-305.5, 542.7) 0.9x2.2 ramp False straps 15
+  F-250, Supra in the enclosed trailer: 60 mph after 20.4 s, stops in 49 m, most sway 0.6
+ALL GOOD

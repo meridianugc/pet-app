@@ -73,7 +73,7 @@ namespace PocketPet
                 Hang(l); made++;
             }
             // One nobody has worked out yet.
-            if (ladderPlanning || !GunProbe.Works || InCar || !CanClimbWalls || Rooftops.On != null || OnLadder || Leaping) return;
+            if (ladderPlanning || !GunProbe.Works || InCar || suitOn || !CanClimbWalls || Rooftops.On != null || OnLadder || Leaping) return;
             Rect next = default; float top = 0, best = 60;
             foreach (var (foot, high) in ladderBuildings)
             {
@@ -182,6 +182,8 @@ namespace PocketPet
         IEnumerator PlanLadder(Rect foot, float top)
         {
             ladderPlanning = true; SideLadder best = null; ladderWhy = "";
+            // A long wall has hundreds of spots to try: a few thousandths of a second of it a picture (0.1 s at once on the phone, before).
+            yield return null; var clock = System.Diagnostics.Stopwatch.StartNew(); bool Long() => clock.Elapsed.TotalMilliseconds > (Shooting ? 40 : 3);      // (the test machines show a picture a second)
             // A second, easier look where the first finds nothing: deep eaves, a wall set back from its lot, a door close by.
             if (!HasLadder(foot)) for (int pass = 0; pass < 2 && best == null; pass++)
             {
@@ -196,6 +198,7 @@ namespace PocketPet
                     var spots = new List<float>();
                     for (float s = -wide / 2 + 0.6f; s <= wide / 2 - 0.6f; s += 0.25f)
                     {
+                        if (Long()) { yield return null; clock.Restart(); }
                         var p = mid + along * s; if (CanStandAt(p - into * 1.25f) && (easy || CanStandAt(p - into * 1.7f)) && (!DoorBeside(p - into) || easy && wide < 9)) spots.Add(s);
                     }
                     stood += spots.Count; if (spots.Count == 0) continue;
@@ -208,7 +211,7 @@ namespace PocketPet
                     float cell = half * 2 / pic.Size; cellOf = Mathf.Max(cellOf, cell > 0.2f ? cell : 0); int span = 0;
                     foreach (var s in spots)
                     {
-                        if (++span % 24 == 0) yield return null;
+                        if (++span % 24 == 0 || Long()) { yield return null; clock.Restart(); }
                         float q = s - middle; if (Mathf.Abs(q) > half - 0.5f) continue;
                         if (LadderColumn(pic, q, ground, cell, Out, easy ? 3.5f : 1.3f, out float edge, out float far, out float rough, out float eave) is false) continue;
                         wall++; float high = edge - ground; bool lean = high < 7.2f && eave > 0.2f;

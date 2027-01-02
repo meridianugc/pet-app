@@ -15,6 +15,7 @@ namespace PocketPet
         class CityFronts
         {
             public Rect Area;
+            public bool Plaza;      // its towers stand on a square: the sides that face it get a lobby and windows too
             public GameObject Far, Near;
             public readonly Kit FarKit = new Kit { Chart = true }, Glow = new Kit();
             public readonly List<(int unit, Vector3 at, Quaternion turn)> Shops = new List<(int, Vector3, Quaternion)>();
@@ -213,7 +214,8 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 var e = new Side(foot, i);
-                if ((streets & (1 << i)) == 0)
+                bool plaza = (streets & (1 << i)) == 0 && fronts.Plaza && e.Wide > 14;
+                if ((streets & (1 << i)) == 0 && !plaza)
                 {
                     e.Wall(k, s.Plain, 0, e.Wide, 0, ShopTall);
                     if (e.Wide > 6) { float dx = e.Wide * 0.3f; e.Box(k, Pt("#4B4F55", 0.4f), dx, dx + 1.0f, 0, 2.1f, 0.05f); e.Box(k, s.Stone, dx - 0.1f, dx + 1.1f, 2.1f, 2.25f, 0.08f); fronts.Details.Add(d => AlleyParts(d, e, seed)); }
@@ -221,7 +223,8 @@ namespace PocketPet
                 }
                 var spots = new List<float>();
                 int n;
-                if (i == main || i < 2)
+                if (plaza) spots.Add((e.Wide - ShopWide) / 2);
+                else if (i == main || i < 2)
                 {
                     n = Mathf.FloorToInt((e.Wide - 0.8f) / ShopWide);
                     float gap = (e.Wide - n * ShopWide) / (n + 1);
@@ -262,7 +265,7 @@ namespace PocketPet
                     float x = spots[j];
                     int unit = named != null && i == main && j < named.Length ? named[j] : fronts.Pick != null ? fronts.Pick[(seed * 5 + i * 7 + j * 11) % fronts.Pick.Length] : (seed * 5 + i * 7 + j * 11) % CityPick;
                     if (fronts.Frame != null) unit = WestEstate.UnitAt(fronts.Frame.At + Quaternion.Euler(0, fronts.Frame.Yaw, 0) * (e.P(x + ShopWide / 2, 0, 0) + fronts.Shift), unit);
-                    bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
+                    bool hall = plaza || i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
                     string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : ShopOf(unit).Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);
                     e.Wall(fronts.FarKit, ShopWall, x, x + ShopWide, 0, 3.2f, -0.12f, unit * 9);
@@ -273,17 +276,17 @@ namespace PocketPet
                         e.Box(k, Pt(s.Top == Crown.Glass ? "#2B2F34" : "#3A2E24", 0.5f), x + 2.3f, x + ShopWide - 2.3f, 3.0f, 3.62f, 1.9f, 0);
                         k.Box(Shapes.Glow(Shapes.Hex("#FFE6BE")), e.P(x + ShopWide / 2, 2.99f, 0.95f), V(3.6f, 0.02f, 1.3f), e.Turn, Vector2.one * 0.5f, true, true);
                         foreach (float t in new[] { 2.5f, ShopWide - 2.5f }) k.Tube(metal, e.P(x + t, 3.6f, 1.7f), e.P(x + t, 4.7f, 0.05f), 0.025f, 5, false);
-                        string name = lobby ?? TowerNames[(seed * 3 + i) % TowerNames.Length]; bool light = s.Top != Crown.Glass;
+                        string name = lobby ?? TowerNames[(seed * 3 + (plaza ? main : i)) % TowerNames.Length]; bool light = s.Top != Crown.Glass;
                         var signAt = e.P(x + ShopWide / 2, 3.31f, 1.915f); var turn = e.Turn;
                         fronts.Details.Add(d => { var t = new GameObject("Tower name").transform; t.SetParent(fronts.Near.transform, false); t.SetPositionAndRotation(signAt, turn); Letters(t, Vector3.zero, name.ToUpperInvariant(), Shapes.Hex(light ? "#F6E3B4" : "#E9EDF0"), 6.8f, 0.5f); });
                         unit = LobbyUnit + seed % LobbyLooks.Length;
                     }
                     fronts.Shops.Add((unit, e.P(x + ShopWide / 2, 0), e.Turn));
                     // Light from the window on the sidewalk after dark.
-                    var c0 = e.P(x + 0.2f, 0.145f, 0.05f); var c1 = e.P(x + ShopWide - 0.2f, 0.145f, 0.05f); var o = e.Out * 4.2f;
+                    float low = plaza ? 0.075f : 0.145f; var c0 = e.P(x + 0.2f, low, 0.05f); var c1 = e.P(x + ShopWide - 0.2f, low, 0.05f); var o = e.Out * 4.2f;
                     fronts.Glow.Quad(PoolSoft, c0 + o, c0 - e.Out * 1.2f, c1 - e.Out * 1.2f, c1 + o, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
                 }
-                if (s.Masonry) { int f = floors; var kept = e; int sd = seed + kept.Wide.GetHashCode() % 7; bool up = roofed && f <= 7; float roofAt = up ? roof.Y + roof.Wall : 0; if (ladders) FileEscape(s, kept, Mathf.Min(f, 7), sd, up ? roof : null); fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), sd, kept.Out, roofAt)); if (fronts.Frame != null) fronts.Details.Add(d => CoastWall(d, s, kept, f, sd)); }
+                if (s.Masonry && !plaza) { int f = floors; var kept = e; int sd = seed + kept.Wide.GetHashCode() % 7; bool up = roofed && f <= 7; float roofAt = up ? roof.Y + roof.Wall : 0; if (ladders) FileEscape(s, kept, Mathf.Min(f, 7), sd, up ? roof : null); fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), sd, kept.Out, roofAt)); if (fronts.Frame != null) fronts.Details.Add(d => CoastWall(d, s, kept, f, sd)); }
             }
         }
 

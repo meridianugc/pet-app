@@ -53,7 +53,7 @@ namespace PocketPet
             {
                 var track = tracks[i % tracks.Count];
                 string kit = i % 4 == 1 ? "taxi" : kits[(i * 5 + 2) % kits.Length];
-                if (kit == "police") kit = "taxi";
+                if (kit == "police") kit = "taxi"; kit = Pickups.Mix(kit, i);
                 Ride(track, i, track.Len * ((i * 0.37f + 0.1f) % 1f), kit, kit == "taxi" ? "#F2C14E" : paints[i % paints.Length], 13.5f + i % 5, i % 2 == 0 ? 1 : -1);
             }
             Show(false);
@@ -72,7 +72,7 @@ namespace PocketPet
             for (int i = 0; i < t.P.Count; i++) { var p = t.P[i]; if (CargoTunnel.GroundY(p.x, p.z, -5, out float y)) { p.y = y; t.P[i] = p; } }
             tracks.Add(t);
             string[] kits = { "bl-tractor", "delivery", "bl-hauler", "delivery", "bl-tractor", "bl-hauler" }, paints = { "#5E3FA8", "#F2F2EE", "#5E3FA8", "#D9A441", "#C7CCD3", "#7A1F24" };
-            for (int i = 0; i < kits.Length; i++) Ride(t, i, t.Len * ((i + 0.35f) / kits.Length), kits[i], paints[i], 12 + i % 3, 0);
+            for (int i = 0; i < kits.Length; i++) Ride(t, i, t.Len * ((i + 0.35f) / kits.Length), Pickups.Mix(kits[i], i), paints[i], 12 + i % 3, 0);
             Show(false);
         }
 

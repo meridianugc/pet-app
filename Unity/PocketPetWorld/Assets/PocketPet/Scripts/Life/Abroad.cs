@@ -135,6 +135,13 @@ namespace PocketPet
                 return false;
             }
 
+            /// The wall that stands at a spot, in words, for the test drives' reports.
+            public string What(Vector2 q, float y)
+            {
+                if (hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) foreach (var i in l) if (Solids[i].Contains(q) && Reaches(i, y)) return "wall " + i + " of " + Solids.Count + " " + Solids[i];
+                return OnWater(q) ? "water" : "no wall";
+            }
+
             public bool OnWater(Vector2 q)
             {
                 foreach (var c in Canals) if (c.Contains(q)) return true;
@@ -254,7 +261,7 @@ namespace PocketPet
             Lands.Add(new Land
             {
                 Id = "west", Name = "Santa Monica", Airport = "I-10", Code = "WST", Language = "English", Hello = "Welcome to the coast!", Thanks = "Thanks!", Currency = "dollar",
-                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 1300, West.O.y - 1200, West.O.x + 9880, West.O.y + 6700), Height = West.Height,
+                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 1300, West.O.y - 1330, West.O.x + 9880, West.O.y + 6700), Height = West.Height,
             });
             AddCities();
         }
@@ -417,7 +424,10 @@ namespace PocketPet
                 var c = new Vector3((kv.Key.x + 0.5f) * TileSize, 0, (kv.Key.y + 0.5f) * TileSize);
                 var tile = L.Tile(c);
                 if (Here != L && tile.gameObject.activeSelf) tile.gameObject.SetActive(false);
-                kv.Value.Build(tile, prefix + " " + kv.Key, true, true);
+                var made = kv.Value.Build(tile, prefix + " " + kv.Key, true, true);
+                // Blades and wildflowers stand on the ground abroad too (Meadow): lawns are mown, all other grass grows wild.
+                foreach (var r in made.GetComponentsInChildren<MeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m != null && m != Look.Lawn(1) && m.name.StartsWith("Surf grass")) Meadow.Country.Add(m);
+                Meadow.Learn(made.transform, true);
                 if (++n % 6 == 0) yield return null;
             }
             kits.Clear();

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -27,16 +28,27 @@ namespace PocketPet
         public void CallSuit()
         { if (handOn) { Toast("There's no cell in it.", true); return; }
             Hud.CloseModal(); if (suitOn || suitComing >= 0) return; var me = You.transform.position;
-            if (InCar || InPlane || Inside || ShopIn != null || AtWork || Underground || Deployed || InMine || InPrison || Lab.Down || InVilla || Abroad.Here != null || me.z < -5000) { Toast("Call it from outside, on your own feet.", true); return; }
+            if (InCar || InPlane || Inside || ShopIn != null || AtWork || Underground || Deployed || InMine || InPrison || Lab.Down || InVilla || Abroad.Here != null && Abroad.Here != Abroad.Coast) { Toast("Call it from outside, on your own feet.", true); return; }
             var ahead = Flat(Rig.Cam.transform.forward).normalized; if (!OpenSpot(me + ahead * 4.5f, 0, 14, 1.2f, out var at)) { Toast("It needs a bit more room to land.", true); return; }
-            SuitAway(); if (!suitMade) FindSuitHome(); comeTo = at; comeYaw = Yaw(at, me); comeFrom = at - ahead * 60 + Vector3.up * 120 + Right(ahead) * 150f; suitComing = 0;
-            suit = Suit.Build(transform, comeFrom, comeYaw, SuitIs); suit.Damage = SuitStage; suit.Wear(); PlayClip(AirSounds.Clip("suit_light"), 0.2f); Hud.Say(SuitKind.Of(SuitIs).Name + " is on its way.", Hud.Gold, 2.5f);
+            SuitAway(); if (!suitMade) FindSuitHome(); comeTo = at; comeYaw = Yaw(at, me); comeFrom = at - ahead * 60 + Vector3.up * 120 + Right(ahead) * 150f; suitComing = 0; StartCoroutine(SuitSetsOff()); PlayClip(AirSounds.Clip("suit_light"), 0.2f); Hud.Say(SuitKind.Of(SuitIs).Name + " is on its way.", Hud.Gold, 2.5f);
         }
 
-        /// In on a long curve with its wings out, up on its tail over the spot, and down on one knee.
+        bool suitGetting, suitSetsOff;
+        /// Everything it takes to draw it and its dials, a little at a time, while it's still out of sight.
+        IEnumerator GetSuit(int which)
+        {
+            suitGetting = true; yield return Suit.Ready(which, Rig.Cam); if (suitUi == null) { PerfLog.Did("suit dials"); MakeSuitHud(); suitUi.gameObject.SetActive(false); if (visorUi != null) visorUi.SetActive(false); yield return null; } suitGetting = false;
+        }
+        IEnumerator SuitSetsOff()
+        {
+            int which = SuitIs; suitSetsOff = true; while (suitGetting) yield return null; yield return GetSuit(which); suitSetsOff = false; if (suitComing != 0 || suitOn || InPlane || SuitIs != which) { if (suitComing == 0) suitComing = -1; yield break; }
+            SuitAway(); PerfLog.Did("suit built"); suit = Suit.Build(transform, comeFrom, comeYaw, which); suit.Damage = SuitStage; suit.Wear();
+        }
+
+        /// In on a long curve, flat out, up on its tail over the spot, and down on one knee.
         bool SuitComes(float dt)
         {
-            if (suitComing < 0) return false; if (suit == null || suitOn || InPlane) { suitComing = -1; return false; }
+            if (suitComing < 0) return false; if (suitSetsOff) return true; if (suit == null || suitOn || InPlane) { suitComing = -1; return false; }
             suitComing += dt / ComeTime; float k = Mathf.Clamp01(suitComing), fly = Mathf.Clamp01(k / 0.72f), down = Mathf.InverseLerp(0.72f, 1, k); var over = comeTo + Vector3.up * 16;
             Vector3 Way(float q) { var mid = Vector3.Lerp(comeFrom, over, 0.55f) + Vector3.down * 34; q = 1 - (1 - q) * (1 - q) * (1 - q * 0.35f); return Vector3.Lerp(Vector3.Lerp(comeFrom, mid, q), Vector3.Lerp(mid, over, q), q); }
             var p = fly < 1 ? Way(fly) : Vector3.Lerp(over, comeTo, down * down * (1.7f - 0.7f * down)); var v = fly < 1 ? (Way(Mathf.Min(1, fly + 0.01f)) - Way(Mathf.Max(0, fly - 0.01f))) : Vector3.down; bool cruise = fly < 0.86f;

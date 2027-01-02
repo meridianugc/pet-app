@@ -1,0 +1,24 @@
+west10: reading the shapes; fences 0 m, walls cut to their outline: 0
+west10: 46008 shapes, 74687k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 53 s
+  edges tried: 190562 on foot, 190562 by car
+PASS  west10, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 6 pieces over 300 m2
+    335990 m2, x 7080..9020 z -16030..-15082, one spot (7080, -16030)
+    174291 m2, x 7088..7517 z -15663..-15070, one spot (7088, -15663)
+    1220 m2, x 7307..7368 z -15802..-15782, one spot (7307, -15801)
+    1220 m2, x 7375..7436 z -15802..-15782, one spot (7375, -15801)
+    1220 m2, x 7307..7368 z -15679..-15659, one spot (7307, -15678)
+    1220 m2, x 7375..7436 z -15679..-15659, one spot (7375, -15678)
+PASS  west10, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 6 pieces over 300 m2
+    335990 m2, x 7080..9020 z -16030..-15082, one spot (7080, -16030)
+    174291 m2, x 7088..7517 z -15663..-15070, one spot (7088, -15663)
+    1220 m2, x 7307..7368 z -15802..-15782, one spot (7307, -15801)
+    1220 m2, x 7375..7436 z -15802..-15782, one spot (7375, -15801)
+    1220 m2, x 7307..7368 z -15679..-15659, one spot (7307, -15678)
+    1220 m2, x 7375..7436 z -15679..-15659, one spot (7375, -15678)
+PASS  west10, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

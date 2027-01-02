@@ -28,6 +28,7 @@ namespace PocketPet
         public static readonly Rect Area = Rect.MinMaxRect(243, -922, 314, -774);
 
         static readonly RailCurve rail = new RailCurve(Points, new Vector3(310.7f, 1.2f, -877.2f), 5.5f);
+        public static RailCurve Rail => rail;
 
         public static float Length => rail.Length;
         /// How far round the ride the top of the lift hill is.

@@ -183,6 +183,9 @@ namespace PocketPet
 
         // ---------- Outside ----------
 
+        /// The trailer yard at the west end of the north lot (LifeTow): where the ones for sale stand, and where its gravel stops.
+        public const float YardEnd = -354, YardX = -391.5f; public static readonly float[] YardZ = { 90.2f, 80.4f };
+
         IEnumerator AutoWorldShell(Transform holder)
         {
             var H = WorldHall; float mid = WorldMidZ;
@@ -201,15 +204,21 @@ namespace PocketPet
             Look.Ground(holder, Rect.MinMaxRect(H.xMin, H.yMax, WorldFront, 76), 0.03f, Look.Concrete(0.4f), "Auto World north walk");
             // Bays: along the front of the lot by the road, and down the north fence.
             for (float z = 10; z < 93; z += 3.2f) if (Mathf.Abs(z - mid) > 7.5f) k.Box(paint, V(-182.2f, 0.028f, z), V(5.2f, 0.01f, 0.11f));
-            for (float x = H.xMin + 3; x < front.xMin - 2; x += 3.2f) if (x < -222 || x > -198) k.Box(paint, V(x, 0.028f, 91.2f), V(0.11f, 0.01f, 5.2f));
+            for (float x = H.xMin + 3; x < front.xMin - 2; x += 3.2f) if (x > YardEnd && (x < -222 || x > -198)) k.Box(paint, V(x, 0.028f, 91.2f), V(0.11f, 0.01f, 5.2f));
             foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 3; i++) k.Box(paint, V(-189.2f - i * 0.9f, 0.029f, mid + e * (6.6f + i * 0.5f)), V(0.5f, 0.01f, 2.2f), Quaternion.Euler(0, e * 35, 0), Vector2.one * 0.5f);
             // Kerbed islands with lamp posts, at the lot's corners and between the two lots.
-            foreach (var p in new[] { V(-190.6f, 0, 12), V(-190.6f, 0, 32), V(-190.6f, 0, 90.4f), V(-226, 0, 82), V(-262, 0, 82), V(-298, 0, 82), V(-334, 0, 82), V(-370, 0, 82), V(-394, 0, 82) })
+            foreach (var p in new[] { V(-190.6f, 0, 12), V(-190.6f, 0, 32), V(-190.6f, 0, 90.4f), V(-226, 0, 82), V(-262, 0, 82), V(-298, 0, 82), V(-334, 0, 82), V(YardEnd, 0, 77.6f), V(H.xMin + 1.5f, 0, 85) })
             {
                 k.Cyl(slab, p, 0.8f, 0.16f, 20); k.Cyl(black, p, 0.09f, 7.2f, 12, true, 0.5f, 0.06f); k.Box(black, p + V(0, 7.2f, 0), V(2.6f, 0.09f, 0.22f)); k.Box(lamp, p + V(0, 7.13f, 0), V(2.4f, 0.03f, 0.16f), 0, 0.5f, false, true);
                 Solids.Add(new Rect(p.x - 0.7f, p.z - 0.7f, 1.4f, 1.4f));
             }
             Flush("Auto World lot paint", false);
+            // The trailer yard at the far end: gravel, a timber curb, a sign over the way in.
+            Look.Ground(holder, Rect.MinMaxRect(H.xMin + 0.3f, 76.4f, YardEnd - 0.4f, 93.6f), 0.024f, gravel, "Trailer yard gravel");
+            foreach (float z in new[] { 76.4f, 93.6f }) k.Box(timber, V((H.xMin + YardEnd) / 2, 0.09f, z), V(YardEnd - H.xMin - 1, 0.16f, 0.16f), 0, 0.5f, true, true);
+            foreach (float z in new[] { 76.9f, 93.3f }) { k.Box(slab, V(YardEnd - 0.4f, 0.2f, z), V(0.7f, 0.4f, 0.7f)); k.Box(black, V(YardEnd - 0.4f, 2.9f, z), V(0.24f, 5.4f, 0.24f)); Solids.Add(new Rect(YardEnd - 0.75f, z - 0.35f, 0.7f, 0.7f)); }
+            k.Box(black, V(YardEnd - 0.4f, 5.5f, 85.1f), V(0.2f, 1.15f, 16.6f)); k.Box(orange, V(YardEnd - 0.4f, 4.88f, 85.1f), V(0.24f, 0.08f, 16.6f));
+            Flush("Trailer yard"); WorldLetters(holder, V(YardEnd - 0.27f, 5.5f, 85.1f), 90, "TRAILERS", 0.9f, "#FFB04A", 12);
             yield return null;
 
             // ----- The halls' outer walls: ribbed dark metal on a concrete base, a timber band, a strip of high windows, a fin between brands.

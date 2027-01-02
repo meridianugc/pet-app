@@ -1,8 +1,8 @@
 norrland: reading the shapes; fences 18000 m, walls cut to their outline: 5
-norrland: 139337 shapes, 432736k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+norrland: 139301 shapes, 432753k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 93 s
-  edges tried: 336302 on foot, 336221 by car
+  rules known after 117 s
+  edges tried: 336267 on foot, 336186 by car
 PASS  norrland, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 0 pieces over 300 m2
 PASS  norrland, by car: 0 spots, about 0 m, where nothing you can see stops you

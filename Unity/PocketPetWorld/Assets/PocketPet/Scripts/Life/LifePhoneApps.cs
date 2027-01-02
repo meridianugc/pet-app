@@ -17,7 +17,7 @@ namespace PocketPet
         {
             if (saleLand == null || saleLand == "west") saleLand = RegionHere;
             var body = PhonePage("For Sale", "house-with-garden");
-            List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => RegionOf(p) == land && p.Key != "west0" && (group == null || p.Group == group) && !Owns(p));
+            List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => RegionOf(p) == land && p.Key != "west0" && p.Boat < 0 && (group == null || p.Group == group) && !Owns(p));
             float x = 0;
             // Only the one you are looking at says its name: the others are flags.
             string Says(string l) => saleLand == l ? RegionName(l) : ""; float chips = PhoneW - (saleLand == "" ? 606 : 404) - 10; var regions = new List<string>(NationIds); regions.InsertRange(1, new[] { WestEstate.CA, WestEstate.TX, WestEstate.CO }); var offers = regions.FindAll(l => l == "" || l == saleLand || Open(l, null).Count > 0); float all = 0; foreach (var l in offers) all += LandChipWide(Says(l), 1); var strip = all > chips ? Drag(body, 0, 0, chips, 66, new Vector2(all, 66), "salelands") : body;
@@ -162,7 +162,7 @@ namespace PocketPet
             var body = PhonePage("Rides", "automobile");
             var all = new List<(string key, string name, string where, string why, string land, Func<Transform, GameObject> model, Action call)>();
             string bikes = BikeBlocked(), cars = CarCallBlocked();
-            string Kept(int garage) { var g = garage > 0 ? ParkingGarage.All.Find(x => x.Id == garage) : null; return g != null ? g.Name : Save.garage >= 2 ? "Your car vault" : "At home"; }
+            string Kept(int garage) { if (CarBays.ById(garage) is Trailer on) return "With " + on.Name; var g = garage > 0 ? ParkingGarage.All.Find(x => x.Id == garage) : null; return g != null ? g.Name : Save.garage >= 2 ? "Your car vault" : "At home"; }
             if (renting && rental != null) all.Add(("rental", rental.Spec.Full, "Your rental in " + LandName(Save.abroad), "It's parked where you left it", Save.abroad, r => { var o = Car.Spawn(r, rental.Spec, r.position, 0); o.Running = false; o.enabled = false; Car.All.Remove(o); return o.gameObject; }, () => { }));
             var mine = PackCurrent(); var real = OwnedOne(); bool here = real != null && LandHere != null && LandHere.Area.Contains(Flat2(real.transform.position));
             if (Save.carClaimed) all.Add((CarKey(mine), CarName(Save.car), carStolen ? MateName + " has it" : Save.repo ? "Repossessed" : InCar && !riding ? "You're in it" : real != null && (here || Save.abroad == "" && !riding && Save.carGarage == 0) ? Town.District(real.transform.position) : Kept(Save.carGarage),
@@ -202,7 +202,7 @@ namespace PocketPet
 
         void OpenWorkApp()
         {
-            var body = PhonePage("Work", "briefcase"); const float gap = 18; float w = (PhoneW - gap * 3) / 4; const float h = 400;
+            var body = PhonePage("Work", "briefcase"); const float gap = 18; float w = (PhoneW - gap * 3) / 4; const float h = 500;
             void Tile4(int i, string icon, string name, string sub, string photo, string color, Action open, int badge = 0)
             {
                 var c = PhotoCard(body, i * (w + gap), 0, w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, () => OpenFrom(OpenWorkApp, open));
@@ -263,7 +263,7 @@ namespace PocketPet
             string where = pick.Mode == 1 ? "At your place" : pick.Mode == 2 ? "On a date with you" : !pick.Out && !pick.Far ? "At home" : pick.SpotIndex >= 0 ? People.Spots[pick.SpotIndex].place : "Out and about";
             PicLine(side.transform, new Vector2(26, -108), 330, "round-pushpin", where, 20);
             float my = 160; var said = inbox.FindAll(m => m.From == pick.P.Name || m.From == pick.P.First);
-            for (int i = 0; i < Mathf.Min(3, said.Count); i++) { var m = said[i]; var bub = Box(side.transform, 26, my, 320, 104, i == 0 ? new Color(0.24f, 0.32f, 0.52f) : new Color(0.2f, 0.26f, 0.42f), () => OpenFrom(OpenPeopleApp, OpenMessages)); Words(bub.transform, m.Text, 16, 6, 290, 92, 19, Color.white, TextAnchor.MiddleLeft, false); my += 116; }
+            for (int i = 0; i < Mathf.Min(3, said.Count); i++) { var m = said[i]; var bub = Box(side.transform, 26, my, 320, 104, i == 0 ? new Color(0.24f, 0.32f, 0.52f) : new Color(0.2f, 0.26f, 0.42f), () => OpenMessages()); Words(bub.transform, m.Text, 16, 6, 290, 92, 19, Color.white, TextAnchor.MiddleLeft, false); my += 116; }
             if (said.Count == 0)
             {
                 var likes = new List<string>(); for (int i = 0; i < People.Topics.Length; i++) if ((b0.likes & (1 << i)) != 0) likes.Add(People.Topics[i].ToLower());
@@ -281,13 +281,10 @@ namespace PocketPet
                 Pic(btn.transform, icon, 34, 16, 56).color = new Color(1, 1, 1, on ? 1 : 0.35f); Words(btn.transform, name, 8, 76, 108, 30, 20, on ? Color.white : Hud.Muted, TextAnchor.MiddleCenter);
             }
             Wedge(0, -146, "telephone-receiver", "Call", b0.met, () => { if (!b0.met) { Toast("Meet them first."); return; } Hud.CloseModal(); CallPerson(pick); });
-            Wedge(146, 0, "speech-balloon", "Texts", true, () => OpenFrom(OpenPeopleApp, OpenMessages));
+            Wedge(146, 0, "speech-balloon", "Texts", true, () => OpenMessages());
             Wedge(0, 146, "compass", "Find", pick.Out && Save.abroad == "", () => { if (!pick.Out || Save.abroad != "") { Toast(Save.abroad != "" ? pick.P.First + " is back home." : "They're home for the night."); return; } Hud.CloseModal(); SetWaypoint(pick.Look.transform.position, b0.met ? pick.P.First : "Someone new"); });
             Wedge(-146, 0, "party-popper", "Invite", host, () => { if (!host) { Toast(Save.abroad != "" ? "They'd need a plane ticket." : b0.friend < 25 ? "Get a little closer first." : "Invite people over between 8 AM and 8 PM.", true); return; } Hud.CloseModal(); Invite(pick); });
-            float fw = (w - 28) / 3, fy = PhoneH - 90;
-            var texts = IconButton(body, x0, fy, fw, 90, "envelope", "All texts", Panel2, Color.white, () => OpenFrom(OpenPeopleApp, OpenMessages)); Badge(texts, Unread, 8, 8);
-            IconButton(body, x0 + fw + 14, fy, fw, 90, "speech-balloon", "Text a friend", Panel2, Color.white, () => PhoneDo("Text a friend"));
-            IconButton(body, x0 + (fw + 14) * 2, fy, fw, 90, "handshake", "Two players", Panel2, Color.white, () => OpenFrom(OpenPeopleApp, OpenTogether));
+            IconButton(body, x0, PhoneH - 90, w, 90, "speech-balloon", "Text a friend", Panel2, Color.white, () => PhoneDo("Text a friend"));
         }
 
         // ---------- Money ----------
@@ -318,7 +315,7 @@ namespace PocketPet
                 if (m.p != null) Flag(c, m.p.Land, 6, 6, 30); Words(chart.transform, m.name, x - 14, floor + 92, bw + 28, 32, 17, Hud.Muted, TextAnchor.MiddleCenter);
             }
             bool late = !Save.billsOff && (Overdue >= 7 || Save.powerOff); float tw = (w - gap * 2) / 3;
-            void Small(int i, string icon, string name, string sub, Color c, Action go) { var b = Box(body, x0 + i * (tw + gap), 460 + gap, tw, PhoneH - 460 - gap, Panel1, go); Pic(b.transform, icon, 24, 42, 78); Words(b.transform, name, 118, 34, tw - 130, 46, 29, Color.white); Words(b.transform, sub, 118, 80, tw - 130, 40, 21, c); }
+            void Small(int i, string icon, string name, string sub, Color c, Action go) { var b = Box(body, x0 + i * (tw + gap), 460 + gap, tw, PhoneH - 460 - gap, Panel1, go); Pic(b.transform, icon, 24, 92, 78); Words(b.transform, name, 118, 84, tw - 130, 46, 29, Color.white); Words(b.transform, sub, 118, 130, tw - 130, 40, 21, c); }
             Small(0, "bell", "Bills", Save.powerOff ? "Power is off!" : Save.billsOff ? "Turned off" : Save.billsDue > 0 ? "$" + Save.billsDue.ToString("N0") + (late ? " late" : " due") : "All paid", late ? Hud.Coral : Save.billsDue > 0 ? Hud.Gold : Hud.Mint, () => { if (Save.billsDue > 0 && !Save.billsOff && CanBuy(Save, Save.billsDue)) PhoneDo("Pay bills online"); else OpenFrom(OpenMoneyApp, OpenBank); });
             Small(1, "bank", "Bank", "Credit " + Save.credit + (Save.loanLeft > 0 ? " · loan $" + Save.loanLeft.ToString("N0") : ""), Hud.Muted, () => OpenFrom(OpenMoneyApp, OpenBank));
             int wash = RealtyCleanPerNight; foreach (var b in E.owned) wash += b.lastWashed; Small(2, "soap", "Clean it", wash > 0 ? "$" + wash.ToString("N0") + " a night" : E.owned.Count > 0 || R.biz.Count > 0 ? "Nothing washed yet" : "Own a business to clean cash", wash > 0 ? Hud.Mint : Hud.Muted, () => { if (E.owned.Count > 0) OpenBusinesses(); else { saleGroup = "Business"; OpenForSale(); } });
@@ -357,7 +354,7 @@ namespace PocketPet
 
         void OpenStreetApp()
         {
-            var body = PhonePage("Stash", "herb"); StreetTabs(body, 0); const float lw = 440, gap = 16; float heat = Mathf.Clamp(Save.heat, 0, 100); var hot = heat >= 60 ? Hud.Coral : heat >= 30 ? Hud.Gold : Hud.Mint;
+            var body = PhonePage("Stash", "herb"); const float lw = 440, gap = 16; float heat = Mathf.Clamp(Save.heat, 0, 100); var hot = heat >= 60 ? Hud.Coral : heat >= 30 ? Hud.Gold : Hud.Mint;
             var side = PhotoCard(body, 0, 0, lw, PhoneH, PlacePhoto("app-street"), null, Color.Lerp(Shapes.Hex("#241A38"), Hud.Coral, heat / 300), false, () => OpenFrom(OpenStreetApp, () => OpenMarket(3)));
             foreach (bool full in new[] { true, false })
             {
@@ -394,47 +391,6 @@ namespace PocketPet
         }
 
         // ---------- Runners ----------
-
-        string runnerCity;
-
-        void OpenRunners(string city = null)
-        {
-            if (city != null) runnerCity = city; if (runnerCity == null) runnerCity = Markets[0].City;
-            var body = PhonePage("Runners", "man-running"); StreetTabs(body, 2); var cities = new List<string>(); foreach (var m in Markets) if (!cities.Contains(m.City)) cities.Add(m.City);
-            const float gap = 12; float cw = Mathf.Min(250, (PhoneW - 340 - gap * cities.Count) / cities.Count), x = 0; int bags = 0, pay = 0;
-            foreach (var c in Save.corners) if (CornerWorkers(c) > 0) { bags += c.today; pay += c.todayPay; }
-            foreach (var c in cities)
-            {
-                string k = c; int n = 0; foreach (var m in Markets) if (m.City == c && CornerOf(m) != null) n += CornerWorkers(CornerOf(m)); bool on = c == runnerCity;
-                var chip = Box(body, x, 0, cw, 66, on ? Hud.Mint : Panel1, () => OpenRunners(k)); Words(chip.transform, c, 18, 0, cw - 76, 66, 23, on ? Hud.Ink : Color.white);
-                var dot = Ui.Panel("N", chip.transform, on ? Hud.Ink : n > 0 ? Hud.Mint : new Color(1, 1, 1, 0.15f), true); dot.type = Image.Type.Simple; dot.raycastTarget = false; At(dot.rectTransform, cw - 54, 13, 40, 40); Ui.Stretch(Ui.Label("N", dot.transform, n.ToString(), 20, on || n == 0 ? Color.white : Hud.Ink, true).rectTransform); x += cw + gap;
-            }
-            Words(body, bags + " bags · +$" + pay.ToString("N0") + " today", PhoneW - 330, 0, 330, 66, 27, Hud.Mint, TextAnchor.MiddleRight);
-            var here = Markets.FindAll(m => m.City == runnerCity); const float top = 84, mw = 980; float h = PhoneH - top; Vector2 lo = new Vector2(1e9f, 1e9f), hi = -lo;
-            foreach (var m in here) { lo = Vector2.Min(lo, Flat2(m.At)); hi = Vector2.Max(hi, Flat2(m.At)); }
-            string land = EuroCity.All.Find(c => new Rect(c.Origin.x + c.Ground.xMin, c.Origin.y + c.Ground.yMin, c.Ground.width, c.Ground.height).Contains(Flat2(here[0].At)))?.Id ?? (here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 && here[0].At.x > 3500 ? "west" : here[0].At.z < -5000 ? "italy" : "");
-            var mid = (lo + hi) / 2; float scale = Mathf.Min(1.4f, Mathf.Min((mw - 260) / Mathf.Max(1, hi.x - lo.x), (h - 200) / Mathf.Max(1, hi.y - lo.y)));
-            var map = PhotoCard(body, 0, top, mw, h, null, null, Panel1, false, null); MapInto(map, land, mid, scale, mw, h);
-            var fadeOut = map.Find("Frame/Fade"); if (fadeOut != null) fadeOut.gameObject.SetActive(false);
-            var named = new List<Rect>(); foreach (var m in here) { var v = (Flat2(m.At) - mid) * scale; named.Add(new Rect(mw / 2 + v.x - 42, h / 2 - v.y - 42, 84, 84)); }
-            foreach (var m in here)
-            {
-                var mm = m; var c = CornerOf(m); int n = c == null ? 0 : CornerWorkers(c); var v = (Flat2(m.At) - mid) * scale; float px = mw / 2 + v.x, py = h / 2 - v.y;
-                var ring = Ui.Panel("Spot", map, n > 0 ? Hud.Mint : Hud.Glass, true); ring.type = Image.Type.Simple; At(ring.rectTransform, px - 42, py - 42, 84, 84); Ui.Shadow(ring, 0.4f, 4); ring.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); CornerDial(mm, true); });
-                Pic(ring.transform, n > 0 ? "man-running" : "triangular-flag", 16, 12, 52); if (n > 0) Badge(ring.transform, n, -8, -8);
-                // The name goes under the spot, over it, or beside it: wherever nothing else is.
-                var where = new Rect(px - 105, py + 46, 210, 34); foreach (var at in new[] { (-105f, 46f), (-105f, -82f), (48f, -17f), (-258f, -17f) }) { var r = new Rect(px + at.Item1, py + at.Item2, 210, 34); if (r.xMin < 4 || r.xMax > mw - 4 || r.yMin < 4 || r.yMax > h - 4 || named.Exists(o => o.Overlaps(r))) continue; where = r; break; }
-                named.Add(where); var tag = Ui.Panel("Tag", map, new Color(0.06f, 0.08f, 0.14f, 0.9f), false, 2.2f); tag.raycastTarget = false; At(tag.rectTransform, where.x, where.y, 210, 34); Words(tag.transform, SpotName(m), 6, 0, 198, 34, 18, Color.white, TextAnchor.MiddleCenter);
-            }
-            // The same spots as cards: who's there and what they sold today.
-            float gx = mw + 16, gw = PhoneW - gx; const float ch = 132; var list = Drag(body, gx, top, gw, h, new Vector2(gw, Mathf.Max(h, here.Count * (ch + gap) - gap)), "runners");
-            for (int i = 0; i < here.Count; i++)
-            {
-                var m = here[i]; var c = CornerOf(m); int n = c == null ? 0 : CornerWorkers(c); var b = Box(list, 0, i * (ch + gap), gw, ch, n > 0 ? new Color(0.24f, 0.86f, 0.59f, 0.2f) : Panel1, () => CornerDial(m, true));
-                Pic(b.transform, n > 0 ? "man-running" : "triangular-flag", 20, 28, 76); Words(b.transform, SpotName(m), 114, 14, gw - 270, 42, 25, Color.white); Words(b.transform, n > 0 ? n + (n == 1 ? " runner" : " runners") : "Nobody here yet", 114, 54, gw - 270, 32, 20, n > 0 ? Hud.Mint : Hud.Muted);
-                Words(b.transform, n > 0 ? c.today + " bags today" : "Tap to send one", 114, 84, gw - 270, 32, 19, Hud.Muted); if (n > 0) Words(b.transform, "+$" + c.todayPay.ToString("N0"), gw - 160, 0, 144, ch, 26, Hud.Gold, TextAnchor.MiddleRight);
-            }
-        }
 
         static string SpotName(Market m) => m.Place.StartsWith("the ") ? char.ToUpper(m.Place[4]) + m.Place.Substring(5) : m.Place;
     }

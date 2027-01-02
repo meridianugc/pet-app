@@ -112,10 +112,10 @@ namespace PocketPet
         {
             public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>(); public readonly List<Vector2> U = new List<Vector2>(); public readonly List<Color> C = new List<Color>(); public readonly List<int> T = new List<int>();
         }
-        public static Mix[] Blend(List<Spot> spots)
+        public static Mix[] Blend(List<Spot> spots, int makes = 3)
         {
-            var set = new Mix[3];
-            for (int level = 0; level < 3; level++)
+            var set = new Mix[makes];
+            for (int level = 0; level < makes; level++)
             {
                 var m = set[level] = new Mix();
                 // Room for all of it at once: lists that grow as they fill leave twice their size behind.
@@ -152,8 +152,8 @@ namespace PocketPet
         public static Mesh[] Clump(string name, List<Spot> spots) => Clump(name, Blend(spots));
         public static Mesh[] Clump(string name, Mix[] mix)
         {
-            var set = new Mesh[3];
-            for (int i = 0; i < 3; i++) set[i] = Finish(name + " " + i, mix[i].V, mix[i].N, mix[i].U, mix[i].C, mix[i].T);
+            var set = new Mesh[mix.Length];
+            for (int i = 0; i < set.Length; i++) set[i] = Finish(name + " " + i, mix[i].V, mix[i].N, mix[i].U, mix[i].C, mix[i].T);
             return set;
         }
 
@@ -166,16 +166,18 @@ namespace PocketPet
             return go;
         }
 
+        /// Under this much of the screen (two dozen dots high) a grove is the same few big leaves as the woods on the horizon.
+        const float Farthest = 0.018f;
         static void Levels(Transform t, Mesh[] set, float near, float mid, Material coat = null)
         {
             var levels = new LOD[set.Length];
             for (int i = 0; i < set.Length; i++)
             {
-                var go = new GameObject(i == 0 ? "Near" : i == 1 ? "Mid" : "Far"); go.transform.SetParent(t, false);
+                var go = new GameObject(i == 0 ? "Near" : i == 1 ? "Mid" : i == 2 ? "Far" : "Farthest"); go.transform.SetParent(t, false);
                 go.AddComponent<MeshFilter>().sharedMesh = set[i];
                 var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = coat != null ? coat : Material;
                 r.shadowCastingMode = i < 2 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-                levels[i] = new LOD(i == 0 ? near : i == 1 ? mid : 0.008f, new Renderer[] { r });
+                levels[i] = new LOD(i == 0 ? near : i == 1 ? mid : i == 2 && set.Length > 3 ? Farthest : 0.008f, new Renderer[] { r });
             }
             var group = t.gameObject.AddComponent<LODGroup>(); group.SetLODs(levels); group.RecalculateBounds();
         }

@@ -90,7 +90,8 @@ namespace PocketPet
         }
 
         /// A motor yacht of three decks, with a helicopter pad on the long ones.
-        void Superyacht(float x, float z, float yaw, float len, string hull, string band)
+        void Superyacht(float x, float z, float yaw, float len, string hull, string band) => Super(x, Sea0, z, yaw, hull, band, () => SuperyachtOut(x, z, yaw, len, hull, band));
+        void SuperyachtOut(float x, float z, float yaw, float len, string hull, string band)
         {
             var at = P(x, Sea0, z); var k = K(x, z); var q = Quaternion.Euler(0, yaw, 0); var h = M(hull, 0.75f); var b = M(band, 0.6f); var teak = PocketPet.Look.Wood("#B98A5A"); var w = M("#F7F8FA", 0.7f); float wide = len * 0.17f, high = len * 0.075f; Town.EuroHull(k, at, q, h, teak, len, wide, high, len * 0.03f, 0.2f, 0.62f); void Bx(Material m, float bx, float y, float bz, float sx, float sy, float sz) => k.Box(m, at + q * new Vector3(bx, y, bz), new Vector3(sx, sy, sz), q, Vector2.one * 0.5f, true, true);
             float y0 = high; for (int d = 0; d < 3; d++) { float dl = len * (0.62f - d * 0.15f), dw = wide * (0.82f - d * 0.12f), dz = -len * 0.06f - d * 0.4f; Bx(w, 0, y0 + 0.3f, dz, dw, 0.6f, dl); Bx(dark, 0, y0 + 1.25f, dz, dw - 0.2f, 1.3f, dl - 0.6f); Bx(w, 0, y0 + 2.2f, dz - 0.8f, dw + 0.5f, 0.6f, dl + 1.6f); y0 += 2.5f; } Bx(b, 0, high * 0.8f, 0, wide * 0.99f, 0.3f, len * 0.6f);

@@ -65,7 +65,7 @@ namespace PocketPet
             yield return Tell(Dot, "She burns a fuel you can't buy. It smells like cough medicine. It comes on a truck, and the truck comes with papers."); yield return Tell(Me, "And the papers say where it goes."); yield return Tell(Dot, "Papers always say. That's the only reason anybody ever gets caught.");
         }
 
-        IEnumerator TruckChase() => ChaseCar("the fuel truck", "van", "#D9D6CC", Known("Palmdale"), "Palmdale", new[] { Known("The BLVD, Lancaster"), Known("Joshua Tree Inn"), Known("Blackbird Airpark"), Known("Palmdale") }, 24, "He's seen you. He's putting his foot down!");
+        IEnumerator TruckChase() => ChaseCar("the fuel truck", "bl-hauler", "#E9E8E4", Known("Palmdale"), "Palmdale", new[] { Known("The BLVD, Lancaster"), Known("Joshua Tree Inn"), Known("Blackbird Airpark"), Known("Palmdale") }, 24, "He's seen you. He's putting his foot down!");
 
         IEnumerator TruckPapers()
         {

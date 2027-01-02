@@ -73,7 +73,7 @@ namespace PocketPet
             var start = WestStart; Goal("motorway", "Catch Crane on I-10 West. Take a fast car", start, "I-10 West"); while (!InCar || Flat(MePos - start).magnitude > 130) { if (!InCar && Flat(MePos - start).magnitude < 160) GoalText("You need a car for this"); yield return null; }
             var first = OnInterstate(start.x - 70); var crane = StoryCar("bl-luxe", "#141519", first, 270); crane.transform.position = first; { var b = OnInterstate(start.x + 40); if (InCar) Mark(MePos, MyCar.transform.eulerAngles.y, true); else Mark(b, 270, true); }
             ClearWaypoint(false, true); var end = WestDive.Mouth + new Vector3(-70, 0, 0); end.y = WestDive.Line[WestDive.Line.Count - 1].y; var w = DriveTo(crane, WestDive.Mouth + new Vector3(4, 0, 0), 26, true); foreach (var p in WestDive.Line) if (p.x < WestDive.Mouth.x) w.Path.Add(Flat(p)); Relimit(w, 26);
-            Goal("motorway", "Stay with Crane's car. Josie's in it"); Chaser("bl-suv", "#1B1D22", 42); float t0 = Time.time, lost = 0, all = w.Left, lineAt = Time.time + 8; int sent = 1, said = 0;
+            Goal("motorway", "Stay with Crane's car. Josie's in it"); Watch(crane, "Crane", "#E24A3B"); Chaser("bl-suv", "#1B1D22", 42); float t0 = Time.time, lost = 0, all = w.Left, lineAt = Time.time + 8; int sent = 1, said = 0;
             var lines = new (Who who, string line)[] { (Crane, "You do turn up. I'll give you that."), (Josie, "I'm in the back! He took my phone, but he forgot the other one!"), (Crane, "Do you know what's at the other end of this road? The ocean. I've bought most of it."), (Josie, "The notebook! I'm going to throw it! Look for red!") };
             while (WestDive.In(crane.transform.position) < 30 && !w.There)
             {
@@ -82,7 +82,7 @@ namespace PocketPet
                 if (Time.time > lineAt && said < 3) { var l = lines[said++]; lineAt = Time.time + 17; StoryLine(l.who, l.line); } if (said < 4 && WestDive.In(crane.transform.position) > -120) { said = 4; StoryLine(lines[3].who, lines[3].line); }
                 GoalBar(Mathf.Clamp01(1 - d / 230), d < 120 ? Hud.Mint : Hud.Coral); yield return null;
             }
-            crane.gameObject.SetActive(false); foreach (var h in hounds) h.Out = true;
+            Unwatch(); crane.gameObject.SetActive(false); foreach (var h in hounds) h.Out = true;
         }
 
         void Relimit(Wheel w, float top) { int n = w.Path.Count; var l = new float[n]; for (int i = 0; i < n; i++) l[i] = i < w.Limit.Length - 60 ? w.Limit[i] : top; w.Limit = l; w.Top = top; }
