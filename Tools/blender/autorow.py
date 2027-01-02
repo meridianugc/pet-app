@@ -93,27 +93,7 @@ CARS["bl-luxe"] = dict(cockpit=True, doors=4, rear_seats=True, paint="#1E1E24", 
         ("roof_spoiler", -1.94, .62, .22), ("rear_wiper", 1.24, -.1, .36), ("mirrors", .86), ("antenna", -1.6),
     ])
 
-# Torro Hauler: full-size regular-cab pickup with an open bed and chrome everywhere
-CARS["bl-hauler"] = dict(cockpit=True, paint="#E8E4DC", paint_metal=.3, seat="#5A5D64", seat_accent="#3A3D45",
-    top=[(2.72, 1.04), (2.66, 1.11), (2.2, 1.16), (1.75, 1.18), (1.2, 1.20), (.3, 1.20), (-.8, 1.20), (-2.0, 1.20), (-2.72, 1.20)],
-    sh=[(2.72, .92), (2.2, 1.05), (1.75, 1.08), (.3, 1.09), (-1.6, 1.10), (-2.72, 1.10)],
-    wid=[(2.72, .88), (2.5, .945), (1.7, .965), (.4, .955), (-1.6, .965), (-2.6, .95), (-2.72, .93)],
-    bot=[(2.72, .46), (2.3, .40), (-2.3, .42), (-2.72, .52)],
-    tuck=.045, low=.05, rs=.07, p=3.8, crown=.025, ff=(.03, .0, .46), rf=(.03, .0, .48), nose_r=.055, tail_r=.03, nose_bow=.09, tail_bow=.02, sharp=28,
-    cab=dict(x0=1.22, x1=.56, xm=.10, x2=-.50, x3=-.72, z=1.86, z1=1.825, z2=1.82, hb=.865, hr=.72, bow=.09, bow2=.02, rr=.085, glass_curve=.015,
-             win=dict(end=(-.44, -.50), pillars=[]), rail=.07, rear_side=.13, rear_in=.12),
-    interior_x=(1.12, -.62), door=(1.08, -.52), hood=(2.52, 1.20), trunk=None, handle_m="Chrome",
-    wheels=dict(x=[1.75, -1.62], r=.40, width=.27, rim="five", rim_color="#D4D7DC", caliper="#2A2B30", rim_size=.66),
-    details=[
-        BB(rr(-.56, .56, .74, 1.05, .05), "Chrome", "F", .010), BB(rr(-.52, .52, .775, 1.015, .035), "Trim", "F", .018), M(rr(-.52, .52, .775, 1.015, .035), "Disc", .03, dy=.05, lift=.020), ("ribbon", "F", [(-.52, .895), (.52, .895)], .05, "Chrome", dict(mirror=False, lift=.030)), ("text", "F", "TORRO", 0, .897, .040, "Trim"),
-        B(rr(.60, .86, .76, 1.03, .03)), B(rr(.615, .845, .905, 1.015, .015), "HeadHousing", lift=.010), ("lamp", "F", .69, .96, .042, "HeadLens", "Chrome"), ("lamp", "F", .785, .96, .038, "HeadLens", "Chrome"), B(rr(.615, .845, .855, .893, .01), "Indicator", lift=.011), B(rr(.615, .845, .775, .842, .01), "HeadHousing", lift=.011),
-        ("bumper", True, .60, .22, .055, "Chrome"), BB(rr(-.34, .34, .555, .64, .02), "Trim", "F", .072), B(rr(.56, .72, .565, .635, .015), "HeadLens", lift=.074), ("tow_hooks", .44, .475, "Trim"),
-        ("truck_bed", -.84, -2.64, .80, .76), ("tailgate", .72, 1.18, .76), ("text", "R", "TORRO", 0, .92, .13, "Chrome"), B(rr(.80, .895, .80, 1.12, .02), "HeadBezel", "R"), B(rr(.810, .885, .955, 1.108, .012), "TailLens", "R", .010), B(rr(.810, .885, .89, .945, .008), "HeadHousing", "R", .010), B(rr(.810, .885, .815, .88, .008), "TailLens", "R", .010),
-        ("bumper", False, .60, .18, .07, "Chrome"), BB(rr(-.20, .20, .555, .65, .01), "Trim", "R", .085), ("tailpipe", -.62, .44, .045), ("ribbon", "S", [(-.775, 1.17), (-.775, .50)], .012, "HeadBezel", dict(lift=.002)),
-        ("steps", 1.02, -.62, .40, "Chrome"), ("side_line", .70, .70, 1.25, -1.15, "Chrome", .022), ("window_trim",), ("mirrors", 1.0, "Chrome", dict(out=.17)), ("text", "S", "V8", 1.16, .92, .06, "Chrome", dict(side=1)), ("text", "S", "V8", 1.16, .92, .06, "Chrome", dict(side=-1)), ("ribbon", "S", [(-2.20, .92), (-2.36, .92), (-2.36, 1.04), (-2.20, 1.04), (-2.20, .92)], .007, "HeadBezel", dict(lift=.0015)),
-    ])
-
-# Torro Trail: the same truck lifted for the dunes: bull bar, snorkel, light bar, spare in the bed
+# Torro Trail: a pickup (the Hauler is in trucks.py) lifted for the dunes: bull bar, snorkel, light bar, spare in the bed
 CARS["bl-trail"] = dict(cockpit=True, paint="#3E6E4C", paint_metal=.35, seat="#3A3D45", seat_accent="#8A6E50",
     top=[(2.46, 1.10), (2.40, 1.17), (2.0, 1.22), (1.58, 1.24), (1.1, 1.25), (.3, 1.25), (-.7, 1.25), (-2.0, 1.25), (-2.46, 1.25)],
     sh=[(2.46, .99), (2.0, 1.11), (1.58, 1.14), (.3, 1.15), (-1.45, 1.16), (-2.46, 1.15)],

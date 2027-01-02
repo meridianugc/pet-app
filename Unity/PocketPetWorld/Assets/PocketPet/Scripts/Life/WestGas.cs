@@ -47,18 +47,19 @@ namespace PocketPet
                 ("Lincoln Blvd", -50f, 465f, LookBeach), ("Wilshire Blvd", -430, 450, LookCity), ("Washington Ave", -640, 430, LookBeach),
                 ("West Los Angeles", -250, 760, LookCity), ("Hollywood", -1130, 2400, LookCity), ("Fairfax", -600, 2150, LookBay), ("Koreatown", -250, 2790, LookBay), ("South Los Angeles", 380, 2500, LookCity), ("Arts District", 150, 3730, LookCity),
                 ("Palmdale", -3500, 1600, LookDesert), ("Lancaster", -5470, 1600, LookDesert), ("Cedar Gap", -1260, 5550, LookMesa), ("Fort Worth", -430, 6500, LookMesa), ("Fort Worth South", 80, 6700, LookCity), ("Dallas", -300, 8010, LookCity), ("Deep Ellum", -350, 9000, LookMesa),
-                ("Steamboat Springs", -5000, 5400, LookPine), ("Breckenridge", -4170, 8100, LookPine), ("Van Nuys", -2120, 1600, LookBay), ("Burbank", -2120, 2640, LookCity), ("Sunland", -2665, 2240, LookMesa), ("Studio City", -1720, 1700, LookBeach),
+                ("Steamboat Springs", -5000, 5400, LookPine), ("Breckenridge", -4170, 8100, LookPine), ("Van Nuys", -2120, 1600, LookBay), ("Burbank", -2120, 2640, LookCity), ("Sunland", -2665, 2240, LookMesa), ("Studio City", -1720, 1700, LookBeach), ("Arlington", -430, 7130, LookCity),
             })
                 if (!FindGas(name, x, z, look)) GasMissed.Add(name);
+            foreach (var (name, x, z) in new[] { ("Ocean Park", 215f, 450f), ("Marina del Rey", 980, 470) }) if (!FindGas(name, x, z, LookBeach, null, true)) GasMissed.Add(name);
             PlanDeals();
         }
 
-        static bool FindGas(string name, float tx, float tz, int look, CityDealer deal = null)
+        static bool FindGas(string name, float tx, float tz, int look, CityDealer deal = null, bool south = false)
         {
             Cell best = null; float cost = 1e9f, bx = 0, bz = 0, yaw = 0, walk = 0; bool full = false;
             foreach (var c in Cells)
             {
-                if (c.Kind != Lot.Shops && c.Kind != Lot.Mid && c.Kind != Lot.Arts && c.Kind != Lot.Vic && !(c.Kind == Lot.Flats && c.Busy)) continue; var r = c.R; float away = (r.center - new Vector2(tx, tz)).magnitude; if (away > 420) continue;
+                if (c.N >= marinaCells != south) continue; if (c.Kind != Lot.Shops && c.Kind != Lot.Mid && c.Kind != Lot.Arts && c.Kind != Lot.Vic && !(c.Kind == Lot.Flats && c.Busy)) continue; var r = c.R; float away = (r.center - new Vector2(tx, tz)).magnitude; if (away > 420) continue;
                 bool used = false; foreach (var g in GasSites) used |= g.In == c; if (used) continue; var plot = MakePlot(c);
                 foreach (bool big in deal != null ? new[] { true } : new[] { true, false }) for (int side = 0; side < 4; side++)
                 {
@@ -69,15 +70,15 @@ namespace PocketPet
                         var pad = side == 0 ? new Rect(r.xMin, s, deep, len) : side == 1 ? new Rect(r.xMax - deep, s, deep, len) : side == 2 ? new Rect(s, r.yMin, len, deep) : new Rect(s, r.yMax - deep, len, deep); var way = side == 0 ? Vector2.left : side == 1 ? Vector2.right : side == 2 ? Vector2.down : Vector2.up;
                         if (bare) for (w = 0; w < 6; w += 0.25f) { var e = pad.center + way * (deep / 2 + w); if (StreetAt(e.x, e.y, 0)) break; }      // no sidewalk out here: the lot ends at the shoulder
                         var road = pad.center + way * (deep / 2 + w + 3);
-                        if (!LaFree(Rect.MinMaxRect(pad.xMin - 2, pad.yMin - 2, pad.xMax + 2, pad.yMax + 2)) || LaOnSlope(pad) || !StreetAt(road.x, road.y, 0) || deal != null && !DealFree(pad)) continue; int gone = 0; foreach (var q in plot.Shells) if (q.Foot.Overlaps(pad)) gone++;
+                        if (!LaFree(Rect.MinMaxRect(pad.xMin - 2, pad.yMin - 2, pad.xMax + 2, pad.yMax + 2)) || LaOnSlope(pad, c.Y) || !StreetAt(road.x, road.y, 0) || deal != null && !DealFree(pad)) continue; int gone = 0; foreach (var q in plot.Shells) if (q.Foot.Overlaps(pad)) gone++;
                         float now = (pad.center - new Vector2(tx, tz)).magnitude + gone * 7 + (big ? 0 : 25) + (s < a0 + 1 || s > a1 - len - 1 ? 0 : 12); if (now >= cost) continue;
                         cost = now; best = c; bx = pad.center.x; bz = pad.center.y; yaw = side == 0 ? 90 : side == 1 ? 270 : side == 2 ? 0 : 180; walk = w; full = big;
                     }
                 }
             }
-            if (best == null) return false; GasAt(name, bx, bz, TownY, yaw, full, look, walk, best, deal); return true;
+            if (best == null) return false; GasAt(name, bx, bz, best.Y, yaw, full, look, walk, best, deal); return true;
         }
-        static bool LaOnSlope(Rect r) => Mathf.Abs(Ground(r.xMin, r.yMin) - TownY) > 0.4f || Mathf.Abs(Ground(r.xMax, r.yMax) - TownY) > 0.4f;
+        static bool LaOnSlope(Rect r, float y) => Mathf.Abs(Ground(r.xMin, r.yMin) - y) > 0.4f || Mathf.Abs(Ground(r.xMax, r.yMax) - y) > 0.4f;
 
         /// A block with a station on it: the shops where it stands make way, the parking behind them ends at its lot.
         static void ClearForGas(Cell c, Plot p)

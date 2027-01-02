@@ -94,7 +94,7 @@ namespace PocketPet
                 var town = FarTownFor("homes" + Mathf.FloorToInt(h.At.x / 500), row); FarGrow(town, new Rect(c.x - 7, c.z - 6, 14, 12));
                 foreach (var (q, o) in new[] { (k, c), (town.Kit, c + Vector3.up * h.At.y) }) { q.Block(Pt(wall[s % 4], 0.2f), o, V(13, high, deep), 0, 0.5f, false); q.Block(Pt(tile[s % 3], 0.15f), o + Vector3.up * high, V(13.8f, 0.6f, deep + 0.8f)); q.Box(FarPane, o + Vector3.up * 2.4f, V(9, 1.5f, deep + 0.06f)); }
             }
-            foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }
+            { var hills = HillFar(holder); while (hills.MoveNext()) yield return null; } foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }
         }
 
         IEnumerator VillageBlockSteps(int b, int row)
@@ -105,7 +105,7 @@ namespace PocketPet
                 // The picture house on Antioch Street.
                 if (b == 1 && row == 1 && i == 1) { CityBuilding(kit, fronts, foot, 11, 2, streets, joined, seed, lobby: "Bayside", shops: false); WestMarquee(kit, lit, fronts, V(foot.center.x, 0, foot.yMin), "BAYSIDE"); }
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
-                ShadeFoot(kit, foot); i++; yield return null;
+                ShadeFoot(kit, foot); WestFooting(kit, foot, West.BluffY); i++; yield return null;
             }
             ShopsPutOut(fronts);
             if (row == 0) { CoastLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, 193, x1 - 2, 212.5f)); yield return null; }

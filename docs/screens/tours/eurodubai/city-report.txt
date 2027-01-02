@@ -1,9 +1,6 @@
-Dubai built in 158.8 s, longest frame 2990 ms, 2.25 GB used, 677 MB reserved
-    can't stand at counter Beach Canteen -320.4,429.6
-    can't stand at door biz-beachclub -320.4,220.0
-    can't stand at spot Burj Khalifa 130.0,20.0
-    37 of 40 doors, counters and map spots can be reached
-    spot Burj Khalifa: 130,20
+Dubai built in 144.7 s, longest frame 2252 ms, 2.25 GB used, 682 MB reserved
+    40 of 40 doors, counters and map spots can be reached
+    spot Burj Khalifa: 124,44
     spot The Dancing Fountain: 190,-40
     spot The Great Mall: 258,46
     spot The Dubai Frame: 194,172
@@ -41,7 +38,7 @@ ok    floor 101 can be stood on
 ok    the parachute opened
 ok    you came down
 ok    the skydive ended
-ok    the fountain dances, 50 m
+ok    the fountain dances, 18 m
 ok    ten bars bought
 ok    and sold for the same
 ok    the patrol car's yours
@@ -54,15 +51,15 @@ ok    once round the wheel in 88 s, 60 m up, never more than 0.00 m off its floo
 ok    Kite Beach sundown is open at 22.5
 ok    Kite Beach sundown: 26 people after 26 s, 3 lights
 ok    Kite Beach sundown: you move to the beat
-ok    Kite Beach sundown: nobody has grown (1.63 m to the head)
+ok    Kite Beach sundown: nobody has grown (1.64 m to the head)
 ok    Marina deck is open at 23.5
-ok    Marina deck: 18 people after 17 s, 3 lights
+ok    Marina deck: 18 people after 18 s, 3 lights
 ok    Marina deck: you move to the beat
-ok    Marina deck: nobody has grown (1.63 m to the head)
+ok    Marina deck: nobody has grown (1.62 m to the head)
 ok    Desert camp is open at 23.5
 ok    Desert camp: 12 people after 12 s, 3 lights
 ok    Desert camp: you move to the beat
 ok    Desert camp: nobody has grown (1.63 m to the head)
 ok    the party stays behind
-2.11 GB used, 796 MB reserved at the end, worst street step 2156 ms
+2.19 GB used, 815 MB reserved at the end, worst street step 2245 ms
 PASS

@@ -1,8 +1,8 @@
 west4: reading the shapes; fences 0 m, walls cut to their outline: 0
-west4: 49562 shapes, 78180k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west4: 311405 shapes, 266932k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 378 s
-  edges tried: 246792 on foot, 246619 by car
+  rules known after 466 s
+  edges tried: 246775 on foot, 246602 by car
 PASS  west4, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)

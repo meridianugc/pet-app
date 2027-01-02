@@ -1,5 +1,5 @@
-Copenhagen built in 44.7 s, longest frame 1916 ms, 2.12 GB used, 663 MB reserved
-    19 of 19 doors, counters and map spots can be reached
+Copenhagen built in 35.5 s, longest frame 1506 ms, 2.16 GB used, 666 MB reserved
+    20 of 20 doors, counters and map spots can be reached
     spot Nyhavn: 262,-46
     spot Tivoli: -160,162
     spot Rådhuspladsen: -160,128
@@ -11,7 +11,8 @@ Copenhagen built in 44.7 s, longest frame 1916 ms, 2.12 GB used, 663 MB reserved
     spot Den lille havfrue: 432,566
     spot Kastellet: 330,500
     spot København H: -320,212
+    spot Operaen: 568,-228
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.21 GB used, 776 MB reserved at the end, worst street step 930 ms
+2.29 GB used, 767 MB reserved at the end, worst street step 928 ms
 PASS

@@ -9,7 +9,7 @@ namespace PocketPet
     {
         static readonly string[] FerryNames = { "Vaxholm", "Saltsjön", "Sandhamn", "Waxö", "Solöga", "Västan", "Norrskär", "Silverö" };
         /// A ferry alongside: `e` the side her quay is on (1 starboard), `gap` from her middle to the quay's edge.
-        public static void MoorFerry(Transform root, Vector3 at, float yaw, int e, float gap, int i) => Moor(root, new Vessel("ferry" + i, FerryNames[i % 8], at, yaw, 0), y => FerryShell(y, e, gap, FerryNames[i % 8]), y => FerryDeck(y, e, gap), y => FerryRooms(y, i), 30);
+        public static void MoorFerry(Transform root, Vector3 at, float yaw, int e, float gap, int i, float shore = 0, string id = null) => Moor(root, new Vessel(id ?? "ferry" + i, FerryNames[i % 8], at, yaw, shore), y => FerryShell(y, e, gap, FerryNames[i % 8]), y => FerryDeck(y, e, gap), y => FerryRooms(y, i), 30);
         public static void MoorTall(Transform root, Vector3 at, float gap) => Moor(root, new Vessel("vindros", "Vindros", at, 0, 0), y => TallShell(y, gap), TallDeck, TallRooms, 34);
         public static void MoorSail(Transform root, string id, Vector3 at, float yaw, float len, string paint, int seed, int e, float shore) => MoorBoat(root, id, BoatNames[seed % BoatNames.Length], at, yaw, 0, len, paint, seed, e, shore);
         public static float SailGap(float len) => BoatBeam(0, len) + 0.55f;
@@ -17,6 +17,8 @@ namespace PocketPet
         // ---------- The ferry ----------
 
         const float FerA = 1.55f, FerB = 4.0f, FerC = 6.45f, FerGate = -8.5f;
+        /// How far from the quay's edge her middle lies: farther from a high quay, so that the gangway isn't a ladder.
+        public static float FerryGap(float quay) => 3.55f + Mathf.Max(0, Mathf.Abs(quay - FerA) - 0.7f) * 1.3f; public const float FerryGate = FerGate;
         static float FerHalf(float z) { float t = z / 27.2f + 0.5f; return 3.05f * Mathf.Clamp(Mathf.Pow(Mathf.Clamp01((1 - t) / 0.32f + 0.004f), 0.55f), 0.06f, 1) * (0.72f + 0.28f * Mathf.Clamp01(t / 0.18f)); }
         static readonly Rect FerSaloon = Rect.MinMaxRect(-2.3f, -10.5f, 2.3f, 6.6f), FerUpper = Rect.MinMaxRect(-2.05f, -5.6f, 2.05f, 4.6f), FerIn = Rect.MinMaxRect(1.1f, -4.8f, 1.95f, -1.4f), FerOut = Rect.MinMaxRect(-1.9f, -9.6f, -1.05f, -6.2f), FerWheel = Rect.MinMaxRect(-1.5f, 1.0f, 1.5f, 4.0f);
 

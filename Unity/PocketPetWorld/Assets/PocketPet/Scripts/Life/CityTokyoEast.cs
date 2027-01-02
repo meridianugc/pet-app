@@ -12,7 +12,7 @@ namespace PocketPet
         void Riverside()
         {
             for (int i = 0; i < 30; i++) { float x = -462 + i * 32; bool bridge = false; foreach (float b in new[] { -473f, -353, -240, -133, -24, 92, 228, 350, 473 }) bridge |= Mathf.Abs(x - b) < 11; if (bridge || x > 466) continue; Trees(Town.EuroPlant.Cherry, 6.5f, x, RivS - 1.9f, x + 8, RivN + 1.9f); }
-            foreach (var (x, z, yaw) in new[] { (-180f, -316f, 90f), (30f, -310f, -90f), (290f, -320f, 90f), (600f, -314f, 90f), (820f, 120f, 30f), (790f, -300f, 200f) }) Houseboat(P(x, Low, z), yaw); Lamps(-470, RivN + 1.4f, 466, RivN + 1.4f, 16);
+            foreach (var (x, z, yaw) in new[] { (-180f, -316f, 90f), (30f, -310f, -90f), (290f, -320f, 90f), (600f, -314f, 90f), (820f, 120f, 30f), (790f, -300f, 200f) }) { float bx = x, bz = z, by = yaw; void Plainly() => Houseboat(P(bx, Low, bz), by); if (AutoYards) yakas.Add((x, Low, z, yaw, Mathf.Abs((int)x) / 30, Plainly)); else Plainly(); } Lamps(-470, RivN + 1.4f, 466, RivN + 1.4f, 16);
         }
 
         /// A low wooden boat with a long roof, sliding windows and a row of red lanterns.

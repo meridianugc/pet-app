@@ -143,6 +143,8 @@ namespace PocketPet
 
         /// Only this city's station, in a country that has a city already (Stockholm): first the line and what's on the map...
         public void PlanInto(Abroad.Land land) { Begin(land); PlanStation(false); }
+        /// A country with streets of its own borrows a city's tools (Rome: AureliaRoma.cs).
+        protected void Into(Abroad.Land land) => Begin(land); protected Dictionary<Vector2Int, Kit> Kits => kits;
         /// ...then, once the streets lie there, its ground, the station and what stands round it.
         public IEnumerator BuildInto()
         {
@@ -187,7 +189,7 @@ namespace PocketPet
         }
 
         /// Runs one part of the city; if something in it breaks, the rest of the city still gets built and the log says what broke.
-        IEnumerator Guarded(IEnumerator part)
+        protected IEnumerator Guarded(IEnumerator part)
         {
             var stack = new Stack<IEnumerator>(); stack.Push(part);
             while (stack.Count > 0)
@@ -334,7 +336,9 @@ namespace PocketPet
             for (float z = z0; z <= z1 + 0.1f; z += panel) { float c = Mathf.Clamp(z, z0 + 0.3f, z1 - 0.3f); K((x0 + x1) / 2, c).Ground(b, L.R(x0, c - 0.3f, x1, c + 0.3f), 0.02f, 0.5f); }
         }
         protected void Lamps(float x0, float z0, float x1, float z1, int n) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f), x = Mathf.Lerp(x0, x1, t), z = Mathf.Lerp(z0, z1, t); Town.EuroLamp(L, G(x, z), 1, 0); } }
-        protected void Benches(float x0, float z0, float x1, float z1, int n, float yaw) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroBenchAt(L, G(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), yaw, false); } }
+        protected void Benches(float x0, float z0, float x1, float z1, int n, float yaw) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f), x = Mathf.Lerp(x0, x1, t), z = Mathf.Lerp(z0, z1, t); if (!InView(x, z, 1.5f)) Town.EuroBenchAt(L, G(x, z), yaw, false); } }
+        /// Right between somebody who came to look at a sight, and the sight?
+        protected bool InView(float x, float z, float half) { foreach (var (_, at, yaw) in L.Spots) { var d = P(x, z) - at; d.y = 0; if (d.magnitude > 16) continue; var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; if (Vector3.Dot(d, f) > 0 && Mathf.Abs(d.x * f.z - d.z * f.x) < half) return true; } return false; }
         protected void Cafes(float x0, float z0, float x1, float z1, int n, string canopy = null) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroCafe(L, P(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), i * 40 % 90, canopy ?? Awning, false); } }
         /// Mountain lands: ground without seams on steep slopes, woods you still see from a summit, and nothing flat past the edge.
         /// No cars in the streets: nothing parked at the curb, and only the electric boxes drive.
