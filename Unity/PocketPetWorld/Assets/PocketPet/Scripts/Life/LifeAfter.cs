@@ -204,7 +204,7 @@ namespace PocketPet
             // Down off your shoulders and onto its own wheels.
             var set = suitFly.Pos + Quaternion.Euler(0, plane.transform.eulerAngles.y, 0) * V3(-5.2f, 0, 0); set.y = FlyFloor(set); var from = plane.transform.position; var turnTo = Quaternion.Euler(0, plane.transform.eulerAngles.y, 0); plane.Legs = plane.Down = true; suitFly.Vel = Vector3.zero; for (float t = 0; t < 1; t += Mathf.Min(Time.deltaTime, 0.1f) / 1.3f) { float q = Mathf.SmoothStep(0, 1, t); plane.transform.SetPositionAndRotation(Vector3.Lerp(from, set, q) + Vector3.up * Mathf.Sin(q * Mathf.PI) * 0.7f, turnTo); yield return null; }
             plane.transform.SetPositionAndRotation(set, turnTo); PlayClip(CarSound.Any("thud"), 0.7f); Haptics.Hit(0.6f); bool field = PocketPet.Town.FieldArea.Contains(new Vector2(set.x, set.z)); if (pilot != null) Destroy(pilot.gameObject); var out_ = Passerby(5, OnGround(set + turnTo * V3(-1.9f, 0, 0.4f)), 0); Turn(out_, suitFly.Pos); out_.Play("victory", true, true);
-            yield return WSay(pilotWho, field ? "That's the best landing I've ever made, and I didn't make it." : "This isn't the airport. I don't care. I don't care! I love it here."); yield return WSay(Ines, field ? "The tower wants to know your call sign. I said, white, with wings." : "Close enough. They'll come for it with a truck.");
+            yield return WSay(pilotWho, field ? "That's the best landing I've ever made, and I didn't make it." : "This isn't the airport. I don't care. I don't care! I love it here."); yield return WSay(Ines, field ? "The tower wants to know your call sign. I said, white, and on fire." : "Close enough. They'll come for it with a truck.");
         }
 
         // ---------- One of his ----------

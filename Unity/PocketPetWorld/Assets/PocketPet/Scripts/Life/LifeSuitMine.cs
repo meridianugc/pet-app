@@ -19,7 +19,7 @@ namespace PocketPet
         bool AirHit(Vector3 q) => InMine ? mine.RockAt(q) || HoldWall(q) || InTruck(q) != null : flyAir != null && flyAir.Hit(q) || trucks.Count > 0 && InTruck(q) != null;
 
         static readonly Vector2[] bodyRound = { Vector2.zero, Vector2.right, Vector2.left, Vector2.up, Vector2.down };
-        /// Would the whole of you, wings folded, be in the rock here?
+        /// Would the whole of you be in the rock here?
         bool BodyInRock(Vector3 p, float floor)
         {
             float big = SuitNow.Big, r = 0.42f * big, tall = 1.95f * big;

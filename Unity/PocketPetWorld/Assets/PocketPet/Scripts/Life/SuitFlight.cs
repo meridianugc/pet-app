@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// How a suit moves: standing and walking, hovering on its jets, and cruising flat out with the wings open.
+    /// How a suit moves: standing and walking, hovering on its jets, and cruising flat out on its jets.
     /// The suit flies where you look. The salt cell on its back is the limit: speed, climbing and firing heat it, and
     /// standing still, height, rain and water cool it. Let it get too hot and the jets lock until it has cooled off;
-    /// the wings still glide. Nothing here knows about the town: whoever runs it says how high the ground is and what
+    /// it still glides a long way. Nothing here knows about the town: whoever runs it says how high the ground is and what
     /// was hit. Pos is where the feet are when it stands upright.
     public class SuitFlight
     {
@@ -15,7 +15,7 @@ namespace PocketPet
         public Vector3 Pos, Vel;
         public float Yaw, Pitch, Bank;          // the body's heading, how far up its path points, and how far it leans into a turn
         public float Heat, Thrust;              // both 0 to 1
-        public float Weak = 1;                  // less than 1 with a dead wing: how much of its speed is left
+        public float Weak = 1;                  // less than 1 with a dead jet: how much of its speed is left
         public float Stagger;                   // seconds left of being knocked about
         /// The cell got too hot: no jets until it has cooled.
         public bool Locked { get; private set; }
@@ -110,12 +110,12 @@ namespace PocketPet
             return Mathf.Clamp01(0.45f + 0.55f * (goal / Top)) * (slope < -0.35f ? 0.55f : 1);
         }
 
-        /// No jets. With some speed the wings carry you a long way; without it you drop, and they brake you at the end.
+        /// No jets. With some speed you sail a long way, arms out; without it you drop, and a last puff brakes you at the end.
         void Falling(float dt, Hands h, float ground, bool water)
         {
             float high = Pos.y - ground, v = new Vector2(Vel.x, Vel.z).magnitude, yaw = v > 2 ? Mathf.Atan2(Vel.x, Vel.z) * Mathf.Rad2Deg : h.Yaw;
             float off = Mathf.DeltaAngle(yaw, h.Yaw); bool easy = Quiet && !Locked, slow = h.Down || h.Stick.y < -0.3f; float most = easy ? 72 : 48; yaw += Mathf.Clamp(off * 2.2f, -most, most) * dt;
-            // Out like a lamp on purpose, it's a real glider: look down and it goes faster, ask for down and it stands on its wings and drops.
+            // Out like a lamp on purpose, it's a real glider: look down and it goes faster, ask for down and it rears up and drops.
             float nose = easy ? Mathf.InverseLerp(4, 50, -h.Pitch) : 0, want = easy ? slow ? 7 : Mathf.Lerp(27, 56, nose) : Glide; v = Mathf.MoveTowards(v, want, dt * (v > want ? easy && slow ? 16 : 5 : easy ? 5 + nose * 12 : 3));
             float sink = -Mathf.Lerp(30, 8, Mathf.InverseLerp(8, Glide, v)); if (easy) sink = h.Down ? -11 : -Mathf.Lerp(3.2f, 27, nose); if (high < 26) sink = Mathf.Max(sink, -Mathf.Lerp(easy ? 4.5f : 8.5f, 26, high / 26));
             Vel = Quaternion.Euler(0, yaw, 0) * Vector3.forward * v + Vector3.up * Mathf.MoveTowards(Vel.y, sink, dt * (Vel.y < sink ? 34 : 13)); Pos += Vel * dt;
