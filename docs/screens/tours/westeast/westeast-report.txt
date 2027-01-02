@@ -1,103 +1,133 @@
-land and horizon: 20.1 s, 2256 MB held
-4060-river-from-7th: draws 2028, triangles 1258372, 2481 MB held, 467 pieces up (8.8 s)
-4061-river-bed: draws 1781, triangles 1218741, 2414 MB held, 485 pieces up (0.2 s)
-4062-cat-drains: draws 2364, triangles 1474991, 2440 MB held, 463 pieces up (1.5 s)
-4063-mural-bank: draws 2106, triangles 1313874, 2466 MB held, 472 pieces up (1.0 s)
-4064-river-from-above: draws 2681, triangles 1962813, 2494 MB held, 498 pieces up (2.6 s)
-4065-ramp-top: draws 1267, triangles 1150582, 2442 MB held, 503 pieces up (0.0 s)
-4066-ramp-down: draws 2263, triangles 1374721, 2581 MB held, 507 pieces up (1.7 s)
-4067-ramp-east: draws 3214, triangles 2062909, 2677 MB held, 469 pieces up (1.0 s)
-4068-bridge-chavez: draws 1106, triangles 1143880, 2489 MB held, 416 pieces up (1.0 s)
-4069-bridge-chavez-under: draws 1098, triangles 854789, 2490 MB held, 438 pieces up (1.2 s)
-4070-bridge-1st: draws 1397, triangles 1133570, 2539 MB held, 450 pieces up (0.9 s)
-4071-bridge-7th: draws 1446, triangles 1196885, 2561 MB held, 514 pieces up (1.6 s)
-4072-bridge-7th-under: draws 2631, triangles 1684221, 2530 MB held, 523 pieces up (0.7 s)
-4073-bridge-washington: draws 1112, triangles 1180008, 2519 MB held, 450 pieces up (1.5 s)
-4074-bridge-washington-under: draws 3288, triangles 1766070, 2512 MB held, 430 pieces up (0.7 s)
-4075-interstate-under: draws 2129, triangles 1519298, 2618 MB held, 452 pieces up (2.6 s)
-4076-trains: draws 2183, triangles 1472487, 2548 MB held, 500 pieces up (2.4 s)
-4077-train-yard: draws 1454, triangles 1058229, 2537 MB held, 437 pieces up (1.7 s)
-4078-pylons: draws 2346, triangles 1672128, 2568 MB held, 504 pieces up (2.4 s)
-4079-river-night: draws 2404, triangles 1329299, 2568 MB held, 510 pieces up (0.7 s)
-4080-plaza: draws 3098, triangles 2796174, 2697 MB held, 491 pieces up (1.9 s)
-4081-plaza-hotel: draws 3209, triangles 2527831, 2660 MB held, 492 pieces up (0.0 s)
-4082-plaza-metro: draws 3293, triangles 2267488, 2731 MB held, 494 pieces up (0.3 s)
-4083-plaza-murals: draws 2265, triangles 1851520, 2712 MB held, 494 pieces up (0.0 s)
-4084-plaza-from-above: draws 4461, triangles 2704041, 2745 MB held, 487 pieces up (0.2 s)
-     over four pictures: 4337 draws, 2583k triangles; the heaviest 4338 and 2583k
-      / The West's land: 114 shapes, 1023 draws, 445k triangles
-         biggest:  Coast -8060 11k at -7670,1422  Coast -7280 11k at -6890,1422  Coast afar -1700 8k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast -800 7k at -750,1775  Coast -6500 6k at -6400,1422
-     LA far wide - / LA far: 167 shapes, 167 draws, 176k triangles
+land and horizon: 8.6 s, 2244 MB held
+4060-river-from-7th: draws 2055, triangles 1303078, 2451 MB held, 472 pieces up (6.4 s)
+4061-river-bed: draws 1870, triangles 1293440, 2379 MB held, 490 pieces up (0.2 s)
+4062-cat-drains: draws 2321, triangles 1434748, 2416 MB held, 468 pieces up (0.9 s)
+4063-mural-bank: draws 2202, triangles 1329682, 2423 MB held, 477 pieces up (0.6 s)
+4064-river-from-above: draws 2500, triangles 1937043, 2506 MB held, 503 pieces up (1.6 s)
+4065-ramp-top: draws 1255, triangles 1252243, 2456 MB held, 508 pieces up (0.0 s)
+4066-ramp-down: draws 2271, triangles 1405734, 2565 MB held, 512 pieces up (1.1 s)
+4067-ramp-east: draws 3174, triangles 2081807, 2601 MB held, 474 pieces up (0.6 s)
+4068-bridge-chavez: draws 1142, triangles 1253570, 2410 MB held, 421 pieces up (0.7 s)
+4069-bridge-chavez-under: draws 1141, triangles 864697, 2449 MB held, 443 pieces up (0.7 s)
+4070-bridge-1st: draws 1289, triangles 1234813, 2494 MB held, 455 pieces up (0.5 s)
+4071-bridge-7th: draws 1355, triangles 1201790, 2523 MB held, 519 pieces up (0.9 s)
+4072-bridge-7th-under: draws 2656, triangles 1653120, 2525 MB held, 528 pieces up (0.5 s)
+4073-bridge-washington: draws 1002, triangles 1132178, 2474 MB held, 455 pieces up (1.0 s)
+4074-bridge-washington-under: draws 3200, triangles 1863869, 2460 MB held, 435 pieces up (0.4 s)
+4075-interstate-under: draws 2198, triangles 1627963, 2550 MB held, 457 pieces up (1.8 s)
+4076-trains: draws 2402, triangles 1626244, 2540 MB held, 505 pieces up (1.5 s)
+4077-train-yard: draws 1449, triangles 1048519, 2484 MB held, 442 pieces up (1.1 s)
+4078-pylons: draws 2383, triangles 1706256, 2586 MB held, 509 pieces up (1.6 s)
+4079-river-night: draws 2481, triangles 1386292, 2569 MB held, 515 pieces up (0.5 s)
+4080-plaza: draws 2929, triangles 2722538, 2731 MB held, 496 pieces up (1.3 s)
+4081-plaza-hotel: draws 3148, triangles 2600621, 2653 MB held, 497 pieces up (0.0 s)
+4082-plaza-metro: draws 3231, triangles 2343809, 2684 MB held, 499 pieces up (0.1 s)
+4083-plaza-murals: draws 2145, triangles 1763466, 2634 MB held, 499 pieces up (0.0 s)
+4084-plaza-from-above: draws 4504, triangles 2706047, 2733 MB held, 492 pieces up (0.1 s)
+     over four pictures: 4389 draws, 2580k triangles; the heaviest 4472 and 2645k
+      / The West's land: 114 shapes, 1051 draws, 469k triangles
+         biggest:  Coast -8060 11k at -7670,1422  Coast -7280 11k at -6890,1422  Coast -800 8k at -750,1775  Coast afar -1700 8k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast -6500 6k at -6400,1422
+     LA far wide - / LA far: 167 shapes, 195 draws, 197k triangles
          biggest:  Chart 0.15 29k at -425,2114  Chart 0.15 28k at -526,1251  Chart 0.15 25k at -3776,2056  Chart 0.15 19k at -445,2915  Chart 0.15 15k at -3802,2947  Chart 0.15 11k at -373,643
-     LA block / Wall parts: 104 shapes, 110 draws, 191k triangles
+     LA block / Wall parts: 124 shapes, 138 draws, 213k triangles
          biggest:  Chart 0.38 13k at -595,3941  Chart 0.38 12k at -465,3966  Chart 0.38 11k at -595,3966  Chart 0.38 10k at -465,3966  Chart 0.38 8k at -465,3967  Chart 0.38 7k at -594,4078
-     people: 49 shapes, 714 draws, 397k triangles
-         biggest:  Person_LOD2 4k at -521,3963  Person_LOD2 4k at -597,4013  Person_LOD2 3k at -539,3939  Person_LOD2 3k at -537,3992  Person_LOD2 3k at -539,4000  Person_LOD2 3k at -539,3999
-     cars: 61 shapes, 471 draws, 191k triangles
-      / Ballpark: 15 shapes, 15 draws, 49k triangles
-      / Hills: 5 shapes, 5 draws, 119k triangles
-     City shops / Wall parts: 34 shapes, 34 draws, 103k triangles
-      / Mariachi plaza: 57 shapes, 64 draws, 122k triangles
-     LA block / LA block: 94 shapes, 102 draws, 85k triangles
-      / Chinatown: 23 shapes, 23 draws, 22k triangles
-     LA far wide / LA far: 31 shapes, 31 draws, 40k triangles
-     LA River / River: 45 shapes, 34 draws, 31k triangles
-      / Far town: 44 shapes, 44 draws, 30k triangles
-     LA freeway US- / Freeway: 40 shapes, 40 draws, 27k triangles
-      / Observatory: 10 shapes, 10 draws, 13k triangles
-     all the shadows: 911 draws, 660k triangles
-     the trees without their shadows: 27 draws, 67k triangles
-     all the trees together: 15 draws, 145k triangles
-     trees: 45 x Near thin 6 204 shadow only; 8 x Linden 0 1 976 ; 21 x Linden 1 2 340 ; 20 x Linden 2 2 340 ; 45 x Near thin 6 144 shadow only; 19 x Linden 0 2 340 ; 31 x Near thin 6 204 shadow only; 6 x Linden 2 1 976 ; 5 x Linden 1 1 976 ; 23 x Near thin 6 204 ; 22 x Near thin 6 204 shadow only; 31 x Near thin 6 144 shadow only
-     and whole again: 4337 draws, 2583k triangles
-4085-plaza-night: draws 2862, triangles 2558969, 2624 MB held, 487 pieces up (0.0 s)
-4086-chavez-shops: draws 3025, triangles 2243376, 2605 MB held, 470 pieces up (0.0 s)
-4087-mercadito: draws 2154, triangles 1741964, 2597 MB held, 480 pieces up (0.1 s)
-4088-mercadito-lowriders: draws 2445, triangles 1798768, 2621 MB held, 480 pieces up (0.0 s)
-4089-mercadito-inside: draws 1875, triangles 1720051, 2616 MB held, 479 pieces up (0.5 s)
-4090-mercadito-aisle: draws 2531, triangles 1707026, 2634 MB held, 480 pieces up (0.5 s)
-4091-mercadito-night: draws 2440, triangles 1766014, 2684 MB held, 480 pieces up (0.0 s)
-4092-whittier-arch: draws 2164, triangles 2149524, 2623 MB held, 513 pieces up (0.9 s)
-4093-whittier-night: draws 2084, triangles 1953192, 2622 MB held, 513 pieces up (0.0 s)
-4094-whittier-shops: draws 2787, triangles 2121773, 2622 MB held, 524 pieces up (0.4 s)
-4095-boyle-homes: draws 2625, triangles 1888461, 2618 MB held, 524 pieces up (0.0 s)
-4096-boyle-flats: draws 2959, triangles 1922400, 2647 MB held, 520 pieces up (1.4 s)
-4097-park-lake: draws 2480, triangles 2822661, 2799 MB held, 503 pieces up (1.1 s)
-4098-park-bridge: draws 2827, triangles 2661696, 2818 MB held, 498 pieces up (0.0 s)
-4099-park-boathouse: draws 3138, triangles 2691650, 2754 MB held, 498 pieces up (0.0 s)
-4100-park-near-end: draws 3349, triangles 2430884, 2739 MB held, 505 pieces up (0.1 s)
-4101-park-from-above: draws 2667, triangles 2160492, 2817 MB held, 504 pieces up (0.4 s)
-4102-olympic-tower: draws 1902, triangles 1632377, 2751 MB held, 496 pieces up (0.6 s)
-4103-olympic-tower-door: draws 1975, triangles 1467153, 2720 MB held, 482 pieces up (0.5 s)
-4104-olympic-from-street: draws 2162, triangles 2014008, 2725 MB held, 465 pieces up (0.0 s)
-4105-arts-warehouses: draws 4633, triangles 2729884, 2661 MB held, 439 pieces up (0.1 s)
-     over four pictures: 4558 draws, 2678k triangles; the heaviest 4605 and 2713k
-      / The West's land: 110 shapes, 848 draws, 411k triangles
+     people: 59 shapes, 879 draws, 484k triangles
+         biggest:  Person_LOD2 4k at -590,4014  Person_LOD2 4k at -521,3980  Person_LOD2 4k at -579,4014  Person_LOD2 3k at -607,3995  Person_LOD2 3k at -538,3944  Person_LOD2 3k at -538,3973
+      / Ballpark: 15 shapes, 43 draws, 71k triangles
+     cars: 54 shapes, 334 draws, 123k triangles
+      / Hills: 5 shapes, 33 draws, 141k triangles
+      / Mariachi plaza: 57 shapes, 92 draws, 146k triangles
+     City shops / Wall parts: 29 shapes, 57 draws, 113k triangles
+     LA block / LA block: 98 shapes, 130 draws, 106k triangles
+      / Chinatown: 23 shapes, 51 draws, 44k triangles
+     LA far wide / LA far: 31 shapes, 59 draws, 62k triangles
+     LA River / River: 45 shapes, 62 draws, 53k triangles
+      / Far town: 44 shapes, 72 draws, 52k triangles
+     LA freeway US- / Freeway: 40 shapes, 68 draws, 49k triangles
+     LA block / Front: 201 shapes, 218 draws, 40k triangles
+     all the shadows: 954 draws, 689k triangles
+     the trees without their shadows: 27 draws, 65k triangles
+     all the trees together: 44 draws, 166k triangles
+     trees: 44 x Near thin 6 204 shadow only; 21 x Linden 1 2 340 ; 7 x Linden 0 1 976 ; 20 x Linden 2 2 340 ; 19 x Linden 0 2 340 ; 44 x Near thin 6 144 shadow only; 31 x Near thin 6 204 shadow only; 6 x Linden 2 1 976 ; 5 x Linden 1 1 976 ; 23 x Near thin 6 204 ; 22 x Near thin 6 204 shadow only; 31 x Near thin 6 144 shadow only
+     and whole again: 4361 draws, 2558k triangles
+4085-plaza-night: draws 2996, triangles 2698594, 2661 MB held, 492 pieces up (0.0 s)
+4086-chavez-shops: draws 2818, triangles 2249832, 2681 MB held, 475 pieces up (0.0 s)
+4087-mercadito: draws 2123, triangles 1764725, 2672 MB held, 485 pieces up (0.0 s)
+4088-mercadito-lowriders: draws 2497, triangles 1887392, 2660 MB held, 485 pieces up (0.0 s)
+4089-mercadito-inside: draws 1880, triangles 1787170, 2679 MB held, 484 pieces up (0.2 s)
+4090-mercadito-aisle: draws 2430, triangles 1807032, 2683 MB held, 485 pieces up (0.4 s)
+4091-mercadito-night: draws 2414, triangles 1932789, 2676 MB held, 485 pieces up (0.0 s)
+4092-whittier-arch: draws 2211, triangles 2286734, 2664 MB held, 518 pieces up (0.6 s)
+4093-whittier-night: draws 2099, triangles 2134229, 2655 MB held, 518 pieces up (0.0 s)
+4094-whittier-shops: draws 2617, triangles 2205039, 2694 MB held, 529 pieces up (0.3 s)
+4095-boyle-homes: draws 2641, triangles 1942110, 2706 MB held, 529 pieces up (0.0 s)
+4096-boyle-flats: draws 3016, triangles 2111432, 2704 MB held, 525 pieces up (0.7 s)
+4097-park-lake: draws 2670, triangles 3025539, 2727 MB held, 508 pieces up (0.7 s)
+     over four pictures: 2547 draws, 2931k triangles; the heaviest 2548 and 2931k
+     LA far wide - / LA far: 58 shapes, 27 draws, 269k triangles
+         biggest:  Chart 0.15 29k at -1982,7123  Chart 0.15 29k at -1977,4651  Chart 0.15 29k at -1261,6253  Chart 0.15 29k at -1267,7131  Chart 0.15 29k at -462,5447  Chart 0.15 29k at -434,6271
+      / The West's land: 58 shapes, 514 draws, 264k triangles
+         biggest:  Coast -8840 11k at -8450,1422  Coast -8060 11k at -7670,1422  Coast -9620 11k at -9230,1422  Coast -7280 11k at -6890,1422  Coast afar -1700 8k at -1650,1717  Coast afar -1800 7k at -1750,1704
+     City shops / Wall parts: 20 shapes, 41 draws, 603k triangles
+         biggest:  Leaf#5B8B45 29k at -23,4070  Leaf#5B8B45 29k at -101,4035  Leaf#5B8B45 27k at -48,4039  Leaf#5B8B45 25k at -24,3971  Leaf#5B8B45 25k at -120,3965  Leaf#5B8B45 23k at -114,4044
+     LA far wide / LA far: 24 shapes, -7 draws, 116k triangles
+         biggest:  Chart 0.15 29k at 416,5443  Chart 0.15 29k at 428,7133  Chart 0.15 29k at 419,6283  Chart 0.15 28k at 420,7120  Chart 0.15 23k at 417,5450  Chart 0.15 16k at 417,6269
+     people: 44 shapes, 483 draws, 271k triangles
+      / Range: 36 shapes, 5 draws, 62k triangles
+     City shops / Tiny: 5 shapes, -57 draws, 83k triangles
+      / Hills: 5 shapes, -26 draws, 95k triangles
+     City Terrace / City Terrace: 15 shapes, 15 draws, 107k triangles
+      / Near grass: 36 shapes, 5 draws, 73k triangles
+      / Parked cars: 16 shapes, -15 draws, 47k triangles
+     LA block / LA block: 92 shapes, 30 draws, 4k triangles
+      / Hollenbeck Park: 37 shapes, 14 draws, 46k triangles
+     Texas / The West's land: 20 shapes, 182 draws, 60k triangles
+      / Grass: 19 shapes, -12 draws, -17k triangles
+      / Mariachi plaza: 37 shapes, 37 draws, 43k triangles
+     all the shadows: 377 draws, 568k triangles
+     the trees without their shadows: 35 draws, 102k triangles
+     all the trees together: 0 draws, 63k triangles
+     trees: 53 x Near thin 6 204 ; 29 x Linden 0 2 340 ; 23 x Linden 2 2 340 ; 53 x Near thin 6 144 ; 22 x Linden 1 2 340 ; 7 x Linden 0 1 976 ; 29 x Near thin 6 204 ; 27 x Near thin 6 204 ; 2 x Linden 0 0 2302 shadow only; 2 x Linden 0 0 2302 +shadow; 11 x Near thin 3 408 ; 11 x Near thin 3 408 
+     and whole again: 2578 draws, 2955k triangles
+4098-park-bridge: draws 2724, triangles 2633943, 2808 MB held, 503 pieces up (0.0 s)
+4099-park-boathouse: draws 2960, triangles 2685596, 2750 MB held, 503 pieces up (0.0 s)
+4100-park-near-end: draws 3276, triangles 2487515, 2745 MB held, 510 pieces up (0.0 s)
+4101-park-from-above: draws 2678, triangles 2246953, 2758 MB held, 509 pieces up (0.2 s)
+4102-olympic-tower: draws 1885, triangles 1682552, 2795 MB held, 501 pieces up (0.3 s)
+4103-olympic-tower-door: draws 1982, triangles 1529561, 2766 MB held, 487 pieces up (0.2 s)
+4104-olympic-from-street: draws 2161, triangles 2058536, 2766 MB held, 470 pieces up (0.0 s)
+4105-arts-warehouses: draws 4556, triangles 2649243, 2682 MB held, 444 pieces up (0.1 s)
+     over four pictures: 4492 draws, 2603k triangles; the heaviest 4493 and 2603k
+      / The West's land: 110 shapes, 833 draws, 401k triangles
          biggest:  Coast 1300 16k at 1663,1775  Coast afar -1700 8k at -1650,1717  Coast afar -1800 7k at -1750,1704  Coast afar -1600 6k at -1550,1729  Coast afar -1900 6k at -1850,1689  Coast -3100 6k at -3000,1440
-     people: 61 shapes, 735 draws, 413k triangles
-         biggest:  Person_LOD2 4k at 130,3965  Person_LOD2 4k at 151,3989  Person_LOD2 4k at 150,3922  Person_LOD2 4k at 151,3946  Person_LOD2 4k at 151,3984  Person_LOD2 4k at 151,3991
-     cars: 83 shapes, 320 draws, 203k triangles
-         biggest:  Body 17k at 254,3778  Body 15k at 142,3999  Body 15k at 274,3778  Body 14k at 142,3981  Body 14k at 142,4013  bl-sierra 10k at 197,3985
-     LA block / Wall parts: 147 shapes, 141 draws, 202k triangles
+     LA block / Wall parts: 168 shapes, 123 draws, 207k triangles
          biggest:  Chart 0.15 14k at 117,4001  Chart 0.15 13k at 208,3953  Chart 0.38 12k at 215,3966  Chart 0.15 9k at 107,3996  Chart 0.38 9k at 75,4026  Chart 0.38 9k at 101,4001
-     LA far wide - / LA far: 55 shapes, 70 draws, 157k triangles
-     LA block / LA block: 193 shapes, 221 draws, 145k triangles
-      / Hills: 5 shapes, 20 draws, 130k triangles
-      / Near grass: 40 shapes, 55 draws, 119k triangles
-      / Parked cars: 21 shapes, 36 draws, 107k triangles
-     LA far wide / LA far: 77 shapes, 92 draws, 72k triangles
-     LA River / River: 42 shapes, 52 draws, 46k triangles
-     City shops / Wall parts: 53 shapes, 68 draws, 48k triangles
-      / Hollenbeck Park: 19 shapes, 33 draws, 48k triangles
-      / Olympic tower: 38 shapes, 54 draws, 46k triangles
-     LA block / Front: 240 shapes, 256 draws, 44k triangles
-      / El Mercadito: 31 shapes, 48 draws, 34k triangles
-     all the shadows: 695 draws, 483k triangles
+     people: 61 shapes, 691 draws, 355k triangles
+         biggest:  Person_LOD2 4k at 129,3962  Person_LOD2 4k at 131,3979  Person_LOD2 4k at 130,3992  Person_LOD2 3k at 151,3962  Person_LOD2 3k at 130,3935  Person_LOD2 3k at 148,3968
+     cars: 74 shapes, 290 draws, 165k triangles
+         biggest:  Body 14k at 142,3980  Body 13k at 4,4037  Body 13k at 264,3778  Body 13k at 142,4019  bl-sierra 10k at 197,3985  bl-luxe 7k at 200,4008
+     LA far wide - / LA far: 55 shapes, 55 draws, 146k triangles
+     LA block / LA block: 203 shapes, 206 draws, 133k triangles
+      / Hills: 5 shapes, 5 draws, 119k triangles
+      / Near grass: 40 shapes, 40 draws, 108k triangles
+      / Parked cars: 21 shapes, 21 draws, 96k triangles
+     LA far wide / LA far: 77 shapes, 77 draws, 60k triangles
+     LA River / River: 42 shapes, 37 draws, 34k triangles
+     City shops / Wall parts: 53 shapes, 53 draws, 37k triangles
+     LA block / Front: 273 shapes, 241 draws, 32k triangles
+      / El Mercadito: 32 shapes, 34 draws, 25k triangles
+     LA block / Room: 68 shapes, 38 draws, 19k triangles
+      / Hollenbeck Park: 19 shapes, 18 draws, 36k triangles
+     all the shadows: 659 draws, 444k triangles
      the trees without their shadows: 35 draws, 66k triangles
-     all the trees together: 107 draws, 150k triangles
+     all the trees together: 84 draws, 135k triangles
      trees: 40 x Near thin 6 204 ; 32 x Near thin 6 204 shadow only; 18 x Linden 0 2 340 ; 40 x Near thin 6 144 ; 12 x Near thin 3 408 ; 14 x Linden 2 2 340 ; 32 x Near thin 6 144 shadow only; 22 x Near thin 6 204 ; 8 x Near thin 3 408 ; 22 x Near thin 6 144 ; 9 x Linden 1 2 340 ; 2 x Near 1224 
-     and whole again: 4543 draws, 2666k triangles
-4106-skyline-from-boyle: draws 3706, triangles 2414160, 2695 MB held, 508 pieces up (2.1 s)
-4107-boyle-from-above: draws 2512, triangles 1241226, 2695 MB held, 429 pieces up (2.3 s)
-4108-boyle-night-above: draws 2650, triangles 1289841, 2696 MB held, 429 pieces up (0.5 s)
+     and whole again: 4492 draws, 2603k triangles
+4106-skyline-from-boyle: draws 3531, triangles 2213278, 2693 MB held, 513 pieces up (1.4 s)
+4107-city-terrace: draws 945, triangles 1312941, 2739 MB held, 501 pieces up (0.8 s)
+4108-city-terrace-from-the-park: draws 1600, triangles 2522531, 2789 MB held, 488 pieces up (1.2 s)
+4109-city-terrace-from-the-10: draws 1130, triangles 1846816, 2804 MB held, 487 pieces up (0.1 s)
+4110-city-terrace-evening: draws 1828, triangles 1595156, 2767 MB held, 500 pieces up (0.6 s)
+4111-boyle-from-above: draws 2561, triangles 1341786, 2686 MB held, 434 pieces up (1.6 s)
+4112-boyle-night-above: draws 2803, triangles 1410489, 2688 MB held, 434 pieces up (0.4 s)
 no errors
