@@ -1,0 +1,74 @@
+land and horizon: 7.4 s, 2240 MB held
+3400-taco-truck: draws 2663, triangles 2052000, 2522 MB held, 505 pieces up (9.5 s)
+3401-half-court: draws 2272, triangles 1688424, 2404 MB held, 457 pieces up (2.9 s)
+3402-garden: draws 2963, triangles 2195203, 2578 MB held, 466 pieces up (1.0 s)
+3403-flower-stand: draws 2889, triangles 2033836, 2449 MB held, 566 pieces up (2.9 s)
+3404-flea-market: draws 3751, triangles 2490187, 2383 MB held, 450 pieces up (2.4 s), nobody could stand here
+3405-little-square: draws 2666, triangles 2235393, 2556 MB held, 473 pieces up (3.0 s)
+3406-taco-truck-evening: draws 2660, triangles 1981319, 2503 MB held, 537 pieces up (2.9 s)
+3410-tent-bar: draws 2532, triangles 1784387, 2639 MB held, 588 pieces up (8.2 s)
+3411-tent-bar-night: draws 2024, triangles 1744082, 2592 MB held, 592 pieces up (3.9 s)
+3412-korea-neon: draws 2915, triangles 2405187, 2650 MB held, 638 pieces up (3.1 s)
+3413-korea-day: draws 3640, triangles 2644792, 2680 MB held, 638 pieces up (0.0 s)
+3420-hollywood-board: draws 2919, triangles 2340590, 2591 MB held, 563 pieces up (3.5 s)
+3421-hollywood-neon: draws 2509, triangles 2100076, 2634 MB held, 579 pieces up (0.5 s)
+3422-hollywood-day: draws 2574, triangles 2243080, 2624 MB held, 579 pieces up (0.0 s)
+3423-hollywood-above: draws 3864, triangles 2928404, 2616 MB held, 579 pieces up (0.0 s)
+     over four pictures: 3485 draws, 2516k triangles; the heaviest 3524 and 2644k
+     LA block / Wall parts: 200 shapes, 229 draws, 447k triangles
+         biggest:  Chart 0.38 19k at -966,2148  Chart 0.38 13k at -1115,2150  Leaf#4E7A3C 12k at -985,2158  Chart 0.38 11k at -1115,2290  Chart 0.38 11k at -985,2290  Chart 0.38 10k at -979,2290
+     LA block / LA block: 339 shapes, 348 draws, 312k triangles
+         biggest:  Chart 0.38 7k at -854,2431  Chart 0.38 7k at -854,2150  Chart 0.38 7k at -985,2150  Chart 0.38 5k at -854,2290  Chart glow 5k at -854,2435  Chart glow 5k at -854,2150
+     cars: 114 shapes, 367 draws, 280k triangles
+         biggest:  Body 15k at -950,2218  Body 14k at -999,2358  Body 13k at -1048,2226  Body 13k at -963,2358  bl-suv 7k at -1079,2227  bl-hatch 5k at -1043,2191
+      / The West's land: 31 shapes, 43 draws, 104k triangles
+         biggest:  Coast -1400 15k at -1350,1749  Coast -1300 13k at -1250,1757  Coast -1200 13k at -1150,1764  Coast 1825 11k at 2188,1775  Coast 3275 11k at 3638,1775  Coast 1100 11k at 1463,1775
+      / Ballpark: 15 shapes, -46 draws, 33k triangles
+     LA far wide - / LA far: 31 shapes, -30 draws, 95k triangles
+     LA far wide / LA far: 26 shapes, 38 draws, 150k triangles
+      / Parked cars: 30 shapes, -31 draws, 105k triangles
+      / Hills: 5 shapes, -130 draws, 37k triangles
+     LA block / Front: 404 shapes, 416 draws, 92k triangles
+     LA far - / LA far: 170 shapes, 182 draws, 92k triangles
+      / Dome life: 11 shapes, 21 draws, 63k triangles
+     people: 13 shapes, 221 draws, 154k triangles
+     Texas / The West's land: 10 shapes, 88 draws, 72k triangles
+     LA freeway US- / Freeway: 40 shapes, 52 draws, 69k triangles
+     City to the horizon / City to the horizon: 1 shapes, 13 draws, 68k triangles
+     all the shadows: 491 draws, 582k triangles
+     the trees without their shadows: 27 draws, 74k triangles
+     all the trees together: 19 draws, 235k triangles
+     trees: 72 x Near thin 6 204 shadow only; 72 x Near thin 6 144 shadow only; 43 x Near thin 6 204 shadow only; 41 x Near thin 6 204 ; 31 x Near thin 6 204 shadow only; 31 x Near thin 6 204 ; 43 x Near thin 6 144 shadow only; 41 x Near thin 6 144 ; 17 x Linden 0 2 340 ; 17 x Linden 2 2 340 ; 5 x Linden 1 1 976 ; 11 x Near thin 3 408 
+     and whole again: 3473 draws, 2474k triangles
+3430-smokehouse: draws 3184, triangles 2363930, 2665 MB held, 265 pieces up (4.4 s)
+3431-worth-flea-market: draws 2669, triangles 1694901, 2648 MB held, 393 pieces up (3.4 s)
+3432-worth-truck: draws 2298, triangles 1910985, 2684 MB held, 332 pieces up (2.3 s)
+3433-worth-square: draws 3062, triangles 2127343, 2648 MB held, 394 pieces up (1.9 s)
+3434-smokehouse-dusk: draws 2908, triangles 1848587, 2691 MB held, 391 pieces up (0.6 s)
+3450-woodall-lawn: draws 1833, triangles 1200789, 2686 MB held, 392 pieces up (4.5 s)
+3451-woodall-band: draws 1978, triangles 1259051, 2762 MB held, 404 pieces up (0.9 s)
+3452-woodall-tables: draws 2796, triangles 1813601, 2791 MB held, 409 pieces up (0.3 s)
+3453-sundance-band: draws 2195, triangles 1777882, 2838 MB held, 317 pieces up (5.3 s)
+3454-sundance-carts: draws 1951, triangles 1418122, 2874 MB held, 327 pieces up (0.6 s)
+3455-court-rider: draws 2133, triangles 1565696, 2888 MB held, 360 pieces up (2.0 s)
+3456-court-beds: draws 2352, triangles 1793309, 2892 MB held, 364 pieces up (0.1 s)
+3457-eye-lawn: draws 2060, triangles 1592299, 2814 MB held, 376 pieces up (4.1 s)
+3458-emerald-lunch: draws 2297, triangles 1648976, 2703 MB held, 391 pieces up (2.5 s)
+3459-prism-lunch: draws 2080, triangles 1349668, 2792 MB held, 400 pieces up (1.1 s)
+3470-riverwalk: draws 2072, triangles 1036390, 2691 MB held, 389 pieces up (4.0 s)
+3471-snow-art: draws 3303, triangles 1605093, 2728 MB held, 401 pieces up (0.3 s)
+3472-peak-8-gate: draws 1468, triangles 1461641, 2712 MB held, 405 pieces up (1.1 s)
+3473-peak-8-front: draws 1299, triangles 1157924, 2713 MB held, 405 pieces up (0.0 s)
+3474-peak-8-art: draws 1647, triangles 1837052, 2700 MB held, 393 pieces up (0.2 s)
+3475-peak-9-bus: draws 1731, triangles 1360278, 2701 MB held, 352 pieces up (2.3 s)
+3476-riverwalk-night: draws 2372, triangles 1181158, 2705 MB held, 406 pieces up (2.1 s)
+3480-prom-band: draws 3132, triangles 2072325, 2695 MB held, 447 pieces up (9.8 s)
+3481-prom-painter: draws 2660, triangles 1738503, 2736 MB held, 485 pieces up (0.9 s)
+3482-prom-dancers: draws 3718, triangles 2613849, 2768 MB held, 485 pieces up (0.0 s)
+3483-second-neon: draws 2663, triangles 1865944, 2764 MB held, 492 pieces up (0.5 s)
+3484-lot-murals: draws 2926, triangles 1750173, 2836 MB held, 495 pieces up (0.0 s)
+3485-fourth-night: draws 3066, triangles 2076624, 2819 MB held, 519 pieces up (0.8 s)
+3440-desert-truck: draws 2762, triangles 2432795, 2742 MB held, 329 pieces up (3.7 s)
+3441-desert-court: draws 2910, triangles 2184598, 2726 MB held, 384 pieces up (0.6 s)
+3442-desert-market: draws 3161, triangles 2184551, 2717 MB held, 411 pieces up (0.4 s)
+no errors

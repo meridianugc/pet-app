@@ -10,8 +10,8 @@ PASS  nothing of yours is touched  ($600 and $48000)
 ---- 10. Locals Only
 PASS  the phone rings  ()
       part 1 done in 16 s
-      part 2 done in 302 s
-PASS  Locals Only can be played through  (medals 15, 0 sent back, 338 s, 7 pictures)
+      part 2 done in 317 s
+PASS  Locals Only can be played through  (medals 15, 0 sent back, 353 s, 8 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 PASS  a finished one can be played again  ()
 PASS  and put down again  ()

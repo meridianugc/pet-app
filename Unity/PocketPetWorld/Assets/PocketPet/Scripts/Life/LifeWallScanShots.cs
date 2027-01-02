@@ -9,7 +9,7 @@ namespace PocketPet
 {
     /// Is there anything invisible that stops you? OnlyShots "wallscan" does the whole home map, "wallscanitaly",
     /// "wallscansweden" and "wallscannorrland" one land each (an hour or so; "wallscanabroad" is all three, too long for
-    /// one tour machine), "wallscanwest" the West around Santa Monica, "wallscanwest1" Malibu, 2 Los Angeles, 3 the desert, 4 and 5 Texas, 6 Steamboat, 7 Breckenridge (2100-2139 are pictures of the longest spots). How it looks:
+    /// one tour machine), "wallscanwest" the West around Santa Monica, "wallscanwest1" Malibu, 2 Los Angeles, 3 the desert, 4 and 5 Texas, 6 Steamboat, 7 Breckenridge, 8 the Valley, 9 Ocean Park to Marina del Rey (2100-2139 are pictures of the longest spots). How it looks:
     /// TownWallScan.cs. wallscan-report.txt says PASS or FAIL and lists every spot; the maps next to it hold every square.
     public partial class Life
     {
@@ -100,7 +100,7 @@ namespace PocketPet
             }
             IEnumerator Scan(Town.WallScan scan, string name, Vector3 from)
             {
-                float t0 = Time.realtimeSinceStartup; var cars = ParkedCars.StandAll(); scan.AtOnce = true; for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } scan.AtOnce = false; Destroy(cars.gameObject); Note(name + ": " + scan.Shapes + " shapes, " + scan.Triangles / 1000 + "k triangles read; shapes that couldn't be read: " + scan.Closed + " (" + scan.ClosedOnes() + "); triangles with no place: " + scan.Broken + "\n" + scan.Log);
+                Beat(name + ": everything read, " + scan.Shapes + " shapes");                 float t0 = Time.realtimeSinceStartup; var cars = ParkedCars.StandAll(); scan.AtOnce = true; for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } scan.AtOnce = false; Destroy(cars.gameObject); Note(name + ": " + scan.Shapes + " shapes, " + scan.Triangles / 1000 + "k triangles read; shapes that couldn't be read: " + scan.Closed + " (" + scan.ClosedOnes() + "); triangles with no place: " + scan.Broken + "\n" + scan.Log);
                 yield return scan.Rules(Car.Solids); Note("  rules known after " + (Time.realtimeSinceStartup - t0).ToString("0") + " s"); yield return null;
                 int f = scan.Fill(scan.Foot, from, false); yield return null; int d = scan.Fill(scan.Drive, from, true); Note("  edges tried: " + f + " on foot, " + d + " by car"); yield return null;
                 scan.Save(folder, "map-" + name); Report(scan, name, false); yield return null; Report(scan, name, true); yield return null;
@@ -140,6 +140,7 @@ namespace PocketPet
             }
             else
             {
+                PocketPet.Town.WestHideOff = true;
                 foreach (var id in OnlyShots == "wallscanabroad" ? new[] { "italy", "sweden", "norrland" } : new[] { OnlyShots.Substring(8) })
                 {
                     // The West is a map of its own size, so it's scanned a part at a time.
@@ -147,9 +148,10 @@ namespace PocketPet
                     Rect area = land.Area; var start = land.Arrive;
                     if (west)
                     {
-                        var (r, x, z) = new[] { (Rect.MinMaxRect(-2100, -620, 1110, 478), -30f, 60f), (Rect.MinMaxRect(-9000, -800, -2100, 480), -4300f, 0f), (Rect.MinMaxRect(-1400, 470, 520, 3860), -394f, 700f), (Rect.MinMaxRect(-6300, 900, -1110, 4100), -3500f, 1700f), (Rect.MinMaxRect(TxPartX, 3790, 960, 7600), 3f, 6600f), (Rect.MinMaxRect(TxPartX, 7600, 960, 9860), -129f, 8199f), (Rect.MinMaxRect(-6400, 4040, TxPartX, 6900), West.LincolnX + 3, 5601f), (Rect.MinMaxRect(-6400, 6900, TxPartX, 9860), -4170f, 8001f) }[part];
+                        var (r, x, z) = new[] { (Rect.MinMaxRect(-2100, -620, 1110, 478), -30f, 60f), (Rect.MinMaxRect(-9000, -1100, -2100, 560), -4356f, -706f), (Rect.MinMaxRect(-1400, 470, 520, 3860), -394f, 700f), (Rect.MinMaxRect(-6300, 900, -2740, 4100), -3500f, 1700f), (Rect.MinMaxRect(TxPartX, 3790, 960, 7600), 3f, 6600f), (Rect.MinMaxRect(TxPartX, 7600, 960, 9860), -129f, 8199f), (Rect.MinMaxRect(-6400, 4040, TxPartX, 6900), West.LincolnX + 3, 5601f), (Rect.MinMaxRect(-6400, 6900, TxPartX, 9860), -4170f, 8001f), (Rect.MinMaxRect(-2760, 620, -1110, 3540), -2117f, 1660f), (Rect.MinMaxRect(95, -120, 1318, 900), 903f, 490f) }[part];
                         Vector3 a = West.W(r.xMin, 0, r.yMin), b = West.W(r.xMax, 0, r.yMax); area = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)); start = West.W(x, West.Ground(x, z), z);
                     }
+                    if (west) foreach (var g in Town.WestFarGround) far.Add(g.transform);      // Malibu's coarse land, gone where the fine one lies
                     var scan = new Town.WallScan(Town, area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes; fences " + land.LimitMetres.ToString("0") + " m, walls cut to their outline: " + land.Fitted); yield return scan.Read(transform, null, Hides);
                     // Streets and woods come and go with you: stand everywhere once.
                     var spots = Town.EuroSpots(land); if (west) spots.Clear(); else for (float z = land.Area.yMin + 100; z < land.Area.yMax + 100; z += 200) for (float x = land.Area.xMin + 100; x < land.Area.xMax + 100; x += 200) spots.Add(new Vector3(x, 0, z));
@@ -157,18 +159,20 @@ namespace PocketPet
                     foreach (var p in spots)
                     {
                         if (!seen.Add(new Vector2Int(Mathf.FloorToInt(p.x / 36), Mathf.FloorToInt(p.z / 36)))) continue;
-                        var me = new Vector3(p.x, 0, p.z); You.transform.position = me; Rig.Cam.transform.position = me + Vector3.up * 3; for (int i = 0; i < 40; i++) { Abroad.Stream(me, true); if (!PocketPet.Town.EuroBusy) break; }
-                        scan.AtOnce = true; foreach (Transform t in land.Root) if (t.name.StartsWith("Streets of") || t.name == "Woods") for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false;
-                        if (++stood % 5 == 0) Beat(id + ": stood at " + stood + " spots, " + scan.Shapes + " shapes"); yield return null;
+                        Beat(id + ": spot " + (stood + 1) + " of " + spots.Count + " at " + p.x.ToString("0") + ", " + p.z.ToString("0") + ", " + scan.Shapes + " shapes, coming up"); var me = new Vector3(p.x, Abroad.H(p.x, p.z), p.z); You.transform.position = me; Rig.Cam.transform.position = me + Vector3.up * 3; for (int i = 0; i < 40; i++) { Abroad.Stream(me, true); if (!PocketPet.Town.EuroBusy) break; }
+                        Beat(id + ": spot " + (stood + 1) + " of " + spots.Count + " at " + p.x.ToString("0") + ", " + p.z.ToString("0") + ", " + scan.Shapes + " shapes, reading"); scan.AtOnce = true; foreach (Transform t in land.Root) if (t.name.StartsWith("Streets of") || t.name == "Woods") for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false;
+                        stood++; yield return null;
                     }
                     // The coast's blocks go up as you come near, its houses in full only from a hundred metres: read each with everything out.
                     if (west) foreach (var p in Town.WestParcels)
                     {
                         if (!p.Box.Overlaps(area)) continue;
                         var mid = new Vector3(p.Box.center.x, 0, p.Box.center.y); You.transform.position = mid; WestRush(mid, 30); if (p.Root == null) { Note("FAIL  " + p.Name + " didn't go up"); bad++; continue; }
-                        foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true);
-                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } for (var e = Town.GasEach(p.Root, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } { var cars = ParkedCars.StandAll(p.Root); for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } Destroy(cars.gameObject); } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
+                        // A house's shapes come off the shelf a moment after it is switched on.
+                        void Out() { foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true); } Out(); if (p.Swaps.Count > 0) { for (float t = 0; t < 0.8f; t += Time.unscaledDeltaTime) yield return null; Out(); }
+                        scan.Forget(); scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } for (var e = Town.GasEach(p.Root, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } { var cars = ParkedCars.StandAll(p.Root); for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } Destroy(cars.gameObject); } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
                     }
+                    if (id == "zurich") land.Shut(r => r == Zurich.DoorShut || r == Zurich.DoorSwung, false);      // the round door may have swung since its shape was read
                     yield return Scan(scan, id, start); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
                 }
             }

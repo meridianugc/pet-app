@@ -1,2 +1,2 @@
-PASS  the mile is closed all round: 2.35 sq km to walk on, 0 ways out
+PASS  the mile is closed all round: 2.77 sq km to walk on, 0 ways out
 no errors

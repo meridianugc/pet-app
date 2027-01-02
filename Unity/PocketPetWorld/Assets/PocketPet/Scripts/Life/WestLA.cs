@@ -18,12 +18,13 @@ namespace PocketPet
         /// Where the freeways stand over the city: the 10 along x, the 405 and the 110 along z.
         public const float TenX = 215, FourOhFiveZ = 1085, OneTenZ = 3130;
 
-        public enum Lot { Homes, Flats, Shops, Mid, Tall, Under, Arts, Keep, Desert, Range, Vic, Alpine }
+        public enum Lot { Homes, Flats, Shops, Mid, Tall, Under, Arts, Keep, Desert, Range, Vic, Alpine, Strip }
         public class Cell
         {
             public Rect R;                      // between the sidewalks
             public Lot Kind; public int N, Least, Most; public string Name;   // Name: what a Keep block is
-            public bool Busy;                   // shops on its boulevards
+            public bool Busy, Valley, Late;           // shops on its boulevards; over the hills
+            public float Y = TownY; public int Side;      // how high it lies; Strip: the side its shops look to, and its open ends
             public float X0, X1, Z0, Z1;        // how wide the sidewalk is on each side
             public Vector2 Mid => R.center; public bool Green => Kind == Lot.Homes || Name != null && (Name.Contains("Park") || Name.Contains("golf") || Name.Contains("campus"));
         }
@@ -35,13 +36,13 @@ namespace PocketPet
         /// Inside the city's flat ground, or within pad metres of it.
         public static bool InLA(float x, float z, float pad = 0)
         {
-            if (z < InlandEnd - pad) return false; foreach (var r in laFlat) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true; return false;
+            if (z < InlandEnd - pad) return false; if (x > 453 - pad && x < MarinaX1 + pad) return z < MarinaZ1 + pad; if (x < -1600) return InValleyLA(x, z, pad); foreach (var r in laFlat) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true; return false;
         }
         /// The city lies as level as Santa Monica; the hills begin gently behind it, and the river runs in its concrete bed.
         static float LaGround(float x, float z, float h)
         {
             if (z < 385 || x < -1900 || x > 1100) return h; float w = 0;
-            for (int i = 0; i < laFlat.Count; i++) { var r = laFlat[i]; float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0); w = Mathf.Max(w, 1 - Smooth(0, i == 0 ? 40 : 430, Mathf.Sqrt(dx * dx + dz * dz))); }
+            for (int i = 0; i < laFlat.Count; i++) { var r = laFlat[i]; float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); w = Mathf.Max(w, 1 - Smooth(0, i == 0 ? 40 : 430, Mathf.Sqrt(dx * dx + dz * dz))); }
             h = Mathf.Lerp(h, TownY, w); if (x > -800 && z > 3806 && z < 3882) h = Mathf.Min(h, TownY - 6.5f * Mathf.Min(Smooth(3806, 3816, z), 1 - Smooth(3872, 3882, z))); return h;
         }
 
@@ -49,7 +50,7 @@ namespace PocketPet
         {
             var r = new Road { Name = name, Half = half, Walk = walk, Lanes = lanes, Main = main, Flat = true, City = true, Rise = inland ? 0.03f : 0.018f };
             // Straight, with a point wherever another street could cross it.
-            float from = inland ? a.z : a.x, to = inland ? b.z : b.x; var at = new List<float> { from }; foreach (float q in inland ? LaZ : LaX) at.Add(q); foreach (float q in inland ? LaWZ : LaWX) at.Add(q); if (b.z > TxFrom) { foreach (float q in inland ? TxCrossZ : TxCrossX) at.Add(q); foreach (float q in inland ? MtCrossZ : MtCrossX) at.Add(q); } if (a.x < DzFrom) { foreach (float q in inland ? PalmZ : PalmX) at.Add(q); foreach (float q in inland ? LancZ : LancX) at.Add(q); foreach (float q in inland ? new[] { 2700f, 3300 } : new[] { -4150f, -4600 }) at.Add(q); }
+            float from = inland ? a.z : a.x, to = inland ? b.z : b.x; var at = new List<float> { from }; foreach (float q in inland ? LaZ : LaX) at.Add(q); foreach (float q in inland ? LaWZ : LaWX) at.Add(q); if (b.z > TxFrom) { foreach (float q in inland ? TxCrossZ : TxCrossX) at.Add(q); foreach (float q in inland ? MtCrossZ : MtCrossX) at.Add(q); } if (a.x < -1700 && a.x > DzFrom) { foreach (float q in inland ? VaZ : VaX) at.Add(q); foreach (float q in inland ? BuZ : FootX) at.Add(q); foreach (float q in FootZ) if (inland) at.Add(q); } if (a.x < DzFrom) { foreach (float q in inland ? PalmZ : PalmX) at.Add(q); foreach (float q in inland ? LancZ : LancX) at.Add(q); foreach (float q in inland ? new[] { 2700f, 3300 } : new[] { -4150f, -4600 }) at.Add(q); }
             bool up = to > from; at.RemoveAll(q => up ? q < from || q > to : q > from || q < to); at.Add(to); at.Sort(); if (!up) at.Reverse(); float last = float.NaN;
             foreach (float q in at) { if (!float.IsNaN(last) && Mathf.Abs(q - last) < 0.5f) continue; last = q; r.P.Add(inland ? new Vector3(a.x, TownY, q) : new Vector3(q, TownY, a.z)); }
             Close(r); LaRoads.Add(r); return r;
@@ -120,7 +121,8 @@ namespace PocketPet
 
             // Echo Park, under the 101: gardens between Vermont, Sunset where it runs aslant, and Beverly.
             foreach (var (x0, z0, x1, z1, near) in new[] { (-1036f, 2931f, -672f, 3040f, 3f), (-881, 3060, -672, 3198, 3) }) Cells.Add(new Cell { N = Cells.Count, R = Rect.MinMaxRect(x0, z0, x1, z1), Kind = Lot.Homes, Least = 1, Most = 1, Z0 = near });
-            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block);
+            PlanLaMore();
+            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block); PlanValleyCells(Block); PlanArlingtonCells(Block); PlanMarinaCells();
 
             void Block(float x0, float z0, float x1, float z1)
             {
@@ -131,7 +133,7 @@ namespace PocketPet
         /// What a block is made of, by where it lies.
         static void Kind(Cell c, float x, float z)
         {
-            void Is(Lot k, int least, int most, bool busy) { c.Kind = k; c.Least = least; c.Most = most; c.Busy = busy; } bool On(float x0, float x1) => x > x0 && x < x1; int dice = (c.N * 7 + 3) % 5; if (InMountains(x, z)) { MtKind(c, x, z); return; } if (z > TxFrom) { TxKind(c, x, z); return; } if (x < DzFrom) { DzKind(c, x, z); return; }
+            void Is(Lot k, int least, int most, bool busy) { c.Kind = k; c.Least = least; c.Most = most; c.Busy = busy; } bool On(float x0, float x1) => x > x0 && x < x1; int dice = (c.N * 7 + 3) % 5; if (InMountains(x, z)) { MtKind(c, x, z); return; } if (z > TxFrom) { TxKind(c, x, z); return; } if (x < DzFrom) { DzKind(c, x, z); return; } if (x < -1600) { VaKind(c, x, z); return; }
             if (On(140, 290)) { Is(Lot.Under, 1, 2, true); return; }
             if (z > LaZ0 && z < 1140 || z > 3050 && z < 3210) { Is(Lot.Under, 1, 3, false); return; }
             if (z < LaZ0) { if (x > 0) Is(Lot.Flats, 2, 3, true); else if (x > -100) Is(Lot.Shops, 1, 2, true); else if (x > -200) Is(Lot.Mid, 3, 6, true); else if (x > -300) Is(Lot.Flats, 2, 4, true); else if (x > -500) Is(z > 760 ? Lot.Mid : Lot.Flats, 3, z > 760 ? 9 : 4, true); else Is(Lot.Homes, 1, 1, false); return; }
@@ -162,7 +164,7 @@ namespace PocketPet
         static bool LaFree(Rect r)
         {
             if (Roofed(r, 1.6f)) return false;
-            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass })
+            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass, Newhall, Cahuenga, SunlandRoad, VerdugoRoad, SunsetOn, Entrada, Mulholland, Laurel, Coldwater, Glen, TopangaOn, MulHwy })
             {
                 float pad = o.Half + o.Walk + 1.5f; if (r.xMax < o.Box.xMin - pad || r.xMin > o.Box.xMax + pad || r.yMax < o.Box.yMin - pad || r.yMin > o.Box.yMax + pad) continue; float most = pad + 0.13f * Mathf.Max(r.width, r.height); if (o.Off(r.center.x, r.center.y, out _, out _) > most + Mathf.Sqrt(r.width * r.width + r.height * r.height) / 2 + 0.05f) continue;
                 for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) if (o.Off(Mathf.Lerp(r.xMin, r.xMax, i / 4f), Mathf.Lerp(r.yMin, r.yMax, j / 4f), out _, out _) < most) return false;
@@ -239,6 +241,13 @@ namespace PocketPet
                 {
                     float tw = Mathf.Min(38, w * 0.36f), td = Mathf.Min(36, d * 0.36f); p.Open.Add((r, false)); int i = 0; foreach (bool low in new[] { true, false }) foreach (bool near in new[] { true, false }) { int k = i++; if ((s + k) % 5 == 4) continue; float inset = (s + k * 3) % 3 * 2; Stand(new Rect(low ? r.xMin + inset : r.xMax - tw - inset, near ? r.yMin + inset : r.yMax - td - inset, tw, td), Pick(LaTall, k), High(k * 3), (low ? 4 : 8) | (near ? 1 : 2), 0, s + k * 9); } break;
                 }
+                case Lot.Strip:
+                {
+                    // One closed row of shops along one side, a yard behind.
+                    bool alongX = c.Z0 + c.Z1 > 0; int side = alongX ? c.Z0 > 0 ? 1 : 2 : c.X0 > 0 ? 4 : 8, ends = c.Side & (alongX ? 12 : 3); float from = alongX ? r.xMin : r.yMin, len = alongX ? w : d; int n = Mathf.Max(2, Mathf.RoundToInt(len / 15)); float u = len / n; int lo = alongX ? 4 : 1, hi = alongX ? 8 : 2;
+                    for (int j = 0; j < n; j++) Stand(alongX ? new Rect(from + j * u, side == 1 ? r.yMin : r.yMax - Deep, u, Deep) : new Rect(side == 4 ? r.xMin : r.xMax - Deep, from + j * u, Deep, u), Pick(LaLow, j), High(j * 3), side | (j == 0 ? ends & lo : 0) | (j == n - 1 ? ends & hi : 0), (j == 0 ? 0 : lo) | (j == n - 1 ? 0 : hi), s + j * 5);
+                    float back = (alongX ? d : w) - Deep; if (back > 1) p.Open.Add((alongX ? new Rect(r.xMin, side == 1 ? r.yMin + Deep : r.yMin, w, back) : new Rect(side == 4 ? r.xMin + Deep : r.xMin, r.yMin, back, d), back > 12)); break;
+                }
                 case Lot.Arts:
                 {
                     // Brick warehouses: long low halls right up to the sidewalk, a yard between.
@@ -248,7 +257,7 @@ namespace PocketPet
                 case Lot.Under:
                 {
                     // Beside a freeway: shops or workshops along the streets, gravel and weeds under it.
-                    p.Open.Add((r, false)); if (r.center.x > 140 && r.center.x < 290) { Row(4, r.yMin, r.yMax, LaLow, 2, 0); Row(8, r.yMin, r.yMax, LaLow, 2, 31); }
+                    p.Open.Add((r, false)); if (r.center.x > 140 && r.center.x < 290 || c.Valley && c.Busy) { Row(4, r.yMin, r.yMax, LaLow, 2, 0); Row(8, r.yMin, r.yMax, LaLow, 2, 31); }
                     else { int n = Mathf.Max(1, Mathf.FloorToInt(w / 24)); float u = w / n; for (int j = 0; j < n; j++) foreach (bool near in new[] { true, false }) if ((s + j * 3 + (near ? 1 : 0)) % 4 != 0) Stand(new Rect(r.xMin + j * u + 1, near ? r.yMin : r.yMax - 16, u - 2, 16), Pick(LaLow, j + (near ? 0 : 3)), High(j + (near ? 0 : 2)), near ? 1 : 2, 0, s + j * 11 + (near ? 0 : 5)); }
                     break;
                 }
@@ -260,35 +269,38 @@ namespace PocketPet
         static void PlanLaHomes()
         {
             int n = 0; const float Gap = 4.4f, U = 23.4f; void Add(float x, float z, float turn) { var front = new Vector2(Mathf.Sin(turn * Mathf.Deg2Rad), Mathf.Cos(turn * Mathf.Deg2Rad)); var a = new Vector2(x, z) + front * Gap; var b = new Vector2(x, z) - front * 27; var side = new Vector2(Mathf.Abs(front.y), Mathf.Abs(front.x)) * 11.4f; var lo = Vector2.Min(a, b) - side; var hi = Vector2.Max(a, b) + side; n++; if (LaFree(Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y))) Homes.Add(new Home { At = new Vector3(x, TownY, z), Turn = turn, Gap = Gap, N = n, Village = true, City = true }); }
-            foreach (var c in Cells)
+            // The Valley's come last, so that every other house keeps its number, and with it its looks.
+            void Quiet(int stage) { foreach (var c in Cells)
             {
-                if (c.Kind != Lot.Homes) continue; float a = c.R.xMin + (c.Busy ? 15 : 0), b = c.R.xMax - (c.Busy ? 15 : 0); int m = Mathf.Max(1, Mathf.FloorToInt((b - a) / U)); float u = (b - a) / m; for (int j = 0; j < m; j++) { float x = a + (j + 0.5f) * u; Add(x, c.R.yMin + Gap, 180); Add(x, c.R.yMax - Gap, 0); }
-            }
+                if (c.Kind != Lot.Homes || (c.Late ? 2 : c.Valley ? 1 : 0) != stage || c.N >= marinaCells) continue; float a = c.R.xMin + (c.Busy ? 15 : 0), b = c.R.xMax - (c.Busy ? 15 : 0); int m = Mathf.Max(1, Mathf.FloorToInt((b - a) / U)); float u = (b - a) / m; for (int j = 0; j < m; j++) { float x = a + (j + 0.5f) * u; Add(x, c.R.yMin + Gap, 180); Add(x, c.R.yMax - Gap, 0); }
+            } }
+            Quiet(0);
             // One row behind Adams, Idaho, Sunset's hill side and Franklin, looking at the street.
             void Fringe(float street, float half, bool south, float z0, float z1) { int m = Mathf.FloorToInt((z1 - z0) / U); float u = (z1 - z0) / m, x = street + (south ? 1 : -1) * (half + Gap); for (int j = 0; j < m; j++) { float z = z0 + (j + 0.5f) * u; Add(x, z, south ? -90 : 90); } }
             void Fringes(float street, float half, bool south, float z0, float z1, float[] cross) { float a = z0; foreach (float q in cross) if (q > z0 + 1 && q < z1 - 1) { Fringe(street, half, south, a, q - 12); a = q + 12; } Fringe(street, half, south, a, z1); }
             Fringes(430, 10, true, LaZ0 + 14, LaZ1 - 12, new[] { 1140f, 1280, 1430, 1570, 1680, 1800, 1940, 2080, 2220, 2360, 2500, 2640, 2780, 2920, 3050, 3210, 3330, 3440, 3550, 3670 }); Fringes(290, 12, true, LincolnZ + 14, LaZ0 - 12, new[] { 625f, 760, 895 }); Fringes(-700, 9, false, LincolnZ + 14, LaZ0 - 12, new[] { 625f, 760, 895 });
-            Fringe(-700, 9, false, 402, LincolnZ - 12); Fringes(-1050, 12, false, LaZ0 + 14, 2064, new[] { 1140f, 1280, 1570, 1680, 1800, 1940 }); Fringes(-1290, 9, false, 2094, 2904, new[] { 2220f, 2360, 2500, 2640, 2780 }); PlanDesertHomes(Fringes); PlanTexasHomes(Fringes); PlanMountainHomes(Fringes);
+            Fringe(-700, 9, false, 402, LincolnZ - 12); Fringes(-1050, 12, false, LaZ0 + 14, 2064, new[] { 1140f, 1280, 1570, 1680, 1800, 1940 }); Fringes(-1290, 9, false, 2094, 2904, new[] { 2220f, 2360, 2500, 2640, 2780 }); PlanDesertHomes(Fringes); PlanTexasHomes(Fringes); PlanMountainHomes(Fringes); Quiet(1); PlanValleyHomes(Fringes); Quiet(2); Fringes(-780, 11, false, 6974, 7286, new[] { 7075f, 7185 });
         }
 
         static void PlanLaEdges(EdgeAdd add)
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float End = InlandEnd + 1;
-            add(Rim.Wall, null, V(106, End), V(106, 478), V(LaSouth - 140, 478), V(LaSouth - 140, LaZ0 - 12.5f), V(LaSouth, LaZ0 - 12.5f), V(LaSouth, LaRiver)); add(Rim.Fence, null, V(LaSouth, LaRiver), V(BridgeSide, LaRiver)); add(Rim.Fence, null, V(-BridgeSide, LaRiver), V(-706, LaRiver));
-            add(Rim.Wall, null, V(-792, 381), V(-792, End), V(LaBack, End), V(LaBack, LaZ0 - 12.5f), V(LaHills, LaZ0 - 12.5f)); add(Rim.Fence, null, V(LaHills, LaZ0 - 12.5f), V(LaHills, FourOhFiveZ - PassHalf - 4)); add(Rim.Fence, null, V(LaHills, FourOhFiveZ + PassHalf + 4), V(LaHills, 2067), V(LaTop, 2067), V(LaTop, 2934));
+            add(Rim.Wall, null, V(LaSouth - 140, 504), V(LaSouth - 140, LaZ0 - 12.5f), V(LaSouth, LaZ0 - 12.5f), V(LaSouth, LaRiver)); add(Rim.Fence, null, V(LaSouth, LaRiver), V(BridgeSide, LaRiver)); add(Rim.Fence, null, V(-BridgeSide, LaRiver), V(-706, LaRiver));
+            add(Rim.Wall, null, V(-792, 381), V(-792, End), V(LaBack, End), V(LaBack, LaZ0 - 12.5f), V(-1050 + 11, LaZ0 - 12.5f)); add(Rim.Wall, null, V(-1050 - 11, LaZ0 - 12.5f), V(LaHills, LaZ0 - 12.5f)); add(Rim.Fence, null, V(LaHills, LaZ0 - 12.5f), V(LaHills, FourOhFiveZ - PassHalf - 4)); Gapped(add, LaHills, FourOhFiveZ + PassHalf + 4, 2067, (1280, Glen.Half), (1680, Coldwater.Half), (1940, Laurel.Half)); add(Rim.Fence, null, V(LaHills, 2067), V(LaTop, 2067), V(LaTop, 2348)); add(Rim.Fence, null, V(LaTop, 2372), V(LaTop, 2934));
             // Down behind Sunset where it leaves the grid, then along the north side of Chavez.
             var l = new List<Vector2> { V(LaTop, 2934), V(-1070, 2934) }; for (float s = 60; s < SunsetSlant.Len - 24; s += 24) { var p = SunsetSlant.At(s, out var d); var side = new Vector3(d.z, 0, -d.x); if (side.x > 0) side = -side; p += side * 14; l.Add(V(p.x, p.z)); } l.Add(V(-706, 3224)); l.Add(V(-706, LaRiver)); add(Rim.Wall, null, l.ToArray());
         }
 
         static void PlanLaMap(System.Action<string, int, float, float, float, float> M)
         {
+            PlanMarinaMap(M);
             M("#D9D3C6", 1, LaBack, InlandEnd, 341, LaZ0); M("#D9D3C6", 1, LaHills, LaZ0, LaSouth, LaRiver); M("#D9D3C6", 1, LaTop, 2067, LaHills, 2934); M("#B9B5AA", 2, -706, 3806, LaSouth, 3882);
             foreach (var c in Cells) if (c.Green) M("#9BB77C", 2, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax);
         }
 
         static void LaDistricts(System.Action<string, float, float, float, float> D)
         {
-            foreach (var (name, x0, z0, x1, z1) in LaKeeps) D(name, x0, z0, x1, z1);
+            foreach (var (name, x0, z0, x1, z1) in LaKeeps) D(name, x0, z0, x1, z1); LaMoreDistricts(D); D("Hollywood Hills", -1664, 1590, LaHills - 1, 2215); D("Beverly Glen", -1664, 1180, LaHills - 1, 1590); D("Bel Air Hills", -1664, 745, LaHills - 1, 1180);
             D("West Los Angeles", -760, LincolnZ, 341, LaZ0); D("Westwood", -530, LaZ0, 0, 1280); D("Bel Air", -1104, LaZ0, -530, 1280); D("Century City", -400, 1280, 0, 1570); D("Rodeo Drive", -660, 1555, -400, 1585); D("Beverly Hills", -1050, 1430, -265, 1870); D("Sunset Strip", -1104, 1570, -920, 2080); D("West Hollywood", -920, 1800, -660, 2080); D("Fairfax District", -920, 2080, -530, 2290); D("Miracle Mile", -530, 1940, -200, 2360);
             D("Hollywood", -1344, 2080, -790, 2710); D("Los Feliz", -1344, 2710, -920, 2940); D("Silver Lake", -1050, 2640, -660, 3210); D("Koreatown", -660, 2570, 0, 2920); D("Westlake", -660, 2920, 0, 3210); D("Little Tokyo", -530, 3550, -265, 3670); D("Arts District", -530, 3670, 430, 3900); D("Civic Center", -706, 3210, -530, 3780); D("Downtown Los Angeles", -530, 3210, 290, 3670); D("Culver City", 0, LaZ0, 481, 1940); D("South Los Angeles", 140, 1940, 481, 3900); D("Los Angeles", -1344, LaZ0, 481, 3900);
         }

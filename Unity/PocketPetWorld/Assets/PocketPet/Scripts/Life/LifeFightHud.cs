@@ -133,7 +133,7 @@ namespace PocketPet
             healthRing.fillAmount = Save.hp / 100f; armorRing.fillAmount = ArmorFull > 0 ? Save.armor / ArmorFull : 0;
             if (!aimed) return;
             var tint = aimOnFoe ? Shapes.Hex("#FF5A4E") : Color.white; crossDot.color = tint; float a = Mathf.Clamp01(1 - (Time.unscaledTime - hitShownAt - 0.12f) / 0.16f);
-            for (int i = 0; i < 4; i++) { arms[i].color = new Color(1, 1, 1, 0); ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, hitKill ? 19 : 15); ticks[i].color = hitKill ? new Color(1, 0.22f, 0.16f, a) : new Color(1, 1, 1, a); }
+            for (int i = 0; i < 4; i++) { arms[i].color = new Color(1, 1, 1, 0); ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, (hitKill ? 19 : 15) * HitPop); ticks[i].color = HitTint(a); }
         }
 
         void StartReload(int g)
@@ -195,8 +195,8 @@ namespace PocketPet
                 arms[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, i * 90) * new Vector3(0, gap);
                 arms[i].color = Clear(tint);
                 float age = Time.unscaledTime - hitShownAt, a = Mathf.Clamp01(1 - (age - 0.12f) / 0.16f);
-                ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, hitKill ? 19 : 15);
-                ticks[i].color = hitKill ? new Color(1, 0.22f, 0.16f, a) : new Color(1, 1, 1, a);
+                ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, (hitKill ? 19 : 15) * HitPop);
+                ticks[i].color = HitTint(a);
             }
             crossDot.color = Clear(tint);
         }

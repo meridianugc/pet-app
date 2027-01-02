@@ -1,0 +1,82 @@
+land and horizon: 10.1 s, 2260 MB held
+3300-golf-halfway-house: draws 1821, triangles 1313151, 2347 MB held, 501 pieces up (4.7 s)
+3301-golf-first-tee: draws 1906, triangles 1443885, 2410 MB held, 539 pieces up (1.1 s)
+3302-golf-pond: draws 2218, triangles 1493963, 2391 MB held, 551 pieces up (0.1 s)
+3303-golf-above: draws 2269, triangles 1681633, 2408 MB held, 537 pieces up (0.0 s)
+3304-rodeo-gardens-sign: draws 2280, triangles 1588672, 2430 MB held, 617 pieces up (1.4 s)
+3305-rodeo-gardens-walk: draws 2156, triangles 1653533, 2461 MB held, 615 pieces up (0.0 s)
+3306-campus-bear: draws 2376, triangles 1497912, 2477 MB held, 537 pieces up (1.5 s)
+3307-campus-club-fair: draws 2580, triangles 1698715, 2452 MB held, 533 pieces up (0.0 s)
+3308-campus-library: draws 2808, triangles 1892134, 2531 MB held, 533 pieces up (0.0 s)
+3310-theatre-court: draws 2335, triangles 1774681, 2644 MB held, 530 pieces up (4.9 s)
+3311-theatre-wall: draws 3145, triangles 2448609, 2547 MB held, 534 pieces up (0.0 s)
+3312-dome-tickets: draws 3009, triangles 2418612, 2551 MB held, 581 pieces up (1.0 s)
+3313-dome-doors: draws 3682, triangles 2721081, 2713 MB held, 587 pieces up (1.0 s)
+3314-museum-boulder: draws 3365, triangles 2427458, 2719 MB held, 648 pieces up (3.8 s), nobody could stand here
+3315-museum-cafe: draws 3483, triangles 2305664, 2783 MB held, 654 pieces up (1.2 s)
+3316-tar-pond: draws 3309, triangles 2227056, 2814 MB held, 668 pieces up (0.6 s)
+3317-swan-boats: draws 2577, triangles 1813038, 2714 MB held, 553 pieces up (4.2 s)
+3318-lake-playground: draws 2768, triangles 1715013, 2713 MB held, 553 pieces up (0.1 s), nobody could stand here
+3319-lake-chess: draws 3407, triangles 2299202, 2775 MB held, 568 pieces up (0.6 s)
+3320-slant-golf: draws 2171, triangles 1654198, 2586 MB held, 491 pieces up (3.4 s)
+3321-slant-sunset: draws 1784, triangles 1423259, 2615 MB held, 519 pieces up (3.1 s)
+3322-promenade-people: draws 3283, triangles 2219220, 2606 MB held, 450 pieces up (8.3 s), nobody could stand here
+3323-ocean-avenue-people: draws 2665, triangles 1761271, 2642 MB held, 475 pieces up (1.0 s)
+3324-hollywood-people: draws 2618, triangles 2893775, 2632 MB held, 485 pieces up (5.1 s)
+     over four pictures: 2170 draws, 2308k triangles; the heaviest 2170 and 2308k
+      / The West's land: 54 shapes, 284 draws, 240k triangles
+         biggest:  Coast -1300 13k at -1250,1757  Coast -1200 13k at -1150,1764  Coast 1100 11k at 1463,1775  Coast -1100 10k at -1050,1769  Coast afar -1700 9k at -1650,1717  Coast afar -1800 7k at -1750,1704
+     LA far wide - / LA far: 62 shapes, 62 draws, 176k triangles
+         biggest:  Chart 0.15 29k at -455,4652  Chart 0.15 29k at -1977,4651  Chart 0.15 29k at -462,5447  Chart 0.15 26k at -1261,5451  Chart 0.15 24k at -1260,4650  Chart 0.15 14k at -1977,5450
+      / Bowl: 35 shapes, 43 draws, 240k triangles
+         biggest:  Chart 0.15 30k at -1259,2430  Chart 0.38 30k at -1265,2429  Chart 0.15 29k at -1241,2431  Chart 0.38 29k at -1235,2431  Shade 18k at -1243,2429  Chart 0.15 11k at -1259,2430
+      / Hills: 6 shapes, 6 draws, 141k triangles
+         biggest:  Chart 0.15 30k at -3710,1608  Chart 0.15 30k at -3738,1715  Chart 0.15 30k at -3736,1592  Chart 0.15 30k at -3719,1603  Chart 0.15 20k at -3707,1605  Chart 0.66 3k at -3707,1600
+     LA block / Wall parts: 99 shapes, 117 draws, 176k triangles
+     people: 29 shapes, 322 draws, 169k triangles
+     City shops / Wall parts: 14 shapes, 27 draws, 236k triangles
+     City shops / Tiny: 5 shapes, -159 draws, -70k triangles
+     LA block / LA block: 150 shapes, -5 draws, -70k triangles
+      / Near grass: 33 shapes, -49 draws, -2k triangles
+      / Parked cars: 10 shapes, -72 draws, -47k triangles
+     Texas / The West's land: 14 shapes, 137 draws, 38k triangles
+     LA block / Room: 12 shapes, 12 draws, 19k triangles
+     cars: 20 shapes, 20 draws, 25k triangles
+     City to the horizon / City to the horizon: 1 shapes, -81 draws, -65k triangles
+     LA far - / LA far: 78 shapes, -4 draws, -71k triangles
+     all the shadows: 442 draws, 610k triangles
+     the trees without their shadows: 40 draws, 66k triangles
+     all the trees together: 99 draws, 88k triangles
+     trees: 24 x Near thin 6 204 ; 22 x Near thin 6 204 ; 4 x Linden 0 1 976 ; 3 x Near 1224 ; 3 x Near 1224 ; 24 x Near thin 6 144 ; 8 x Near thin 3 408 ; 8 x Near thin 3 408 ; 22 x Near thin 6 144 ; 9 x Linden 0 2 340 ; 9 x Linden 2 2 340 ; 14 x Near thin 6 204 
+     and whole again: 2252 draws, 2399k triangles
+3330-venice-island: draws 938, triangles 639364, 2540 MB held, 290 pieces up (3.4 s)
+3331-venice-volleyball: draws 1472, triangles 1041679, 2540 MB held, 291 pieces up (0.0 s)
+3332-venice-towels: draws 755, triangles 592331, 2542 MB held, 295 pieces up (0.2 s)
+3333-venice-drums: draws 1123, triangles 834218, 2569 MB held, 297 pieces up (0.0 s)
+3334-venice-sand-above: draws 2078, triangles 1105831, 2533 MB held, 297 pieces up (0.0 s)
+3340-howelsen-base: draws 864, triangles 1243612, 2556 MB held, 297 pieces up (3.3 s)
+3341-howelsen-above: draws 733, triangles 965564, 2573 MB held, 326 pieces up (0.7 s)
+3342-howelsen-stand: draws 1364, triangles 748089, 2585 MB held, 321 pieces up (0.0 s)
+3350-ellum-curb: draws 2092, triangles 1650430, 2717 MB held, 319 pieces up (5.2 s)
+3351-ellum-curb-back: draws 3813, triangles 2144570, 2707 MB held, 324 pieces up (0.6 s)
+3352-stockyards-curb: draws 1921, triangles 1835160, 2679 MB held, 380 pieces up (4.4 s)
+3353-stockyards-across: draws 1190, triangles 1451625, 2702 MB held, 391 pieces up (0.7 s)
+3354-main-dallas-curb: draws 2007, triangles 1370423, 2723 MB held, 367 pieces up (3.9 s)
+3355-lancaster-curb: draws 2422, triangles 1896663, 2638 MB held, 293 pieces up (2.9 s)
+3356-ellum-dusk: draws 2685, triangles 1763963, 2666 MB held, 330 pieces up (3.7 s)
+3357-stockyards-night: draws 2038, triangles 1914081, 2722 MB held, 381 pieces up (3.9 s)
+3360-fair-cups: draws 1989, triangles 1568237, 2758 MB held, 242 pieces up (3.2 s)
+3361-fair-slide: draws 2207, triangles 1816721, 2802 MB held, 242 pieces up (0.3 s)
+3362-fair-bumpers: draws 915, triangles 854179, 2804 MB held, 250 pieces up (0.4 s)
+3363-fair-games: draws 911, triangles 908207, 2795 MB held, 250 pieces up (0.0 s)
+3364-auto-show: draws 474, triangles 561077, 2781 MB held, 246 pieces up (0.0 s)
+3365-auto-show-in: draws 460, triangles 658505, 2780 MB held, 246 pieces up (0.0 s)
+3366-arts-in: draws 880, triangles 837901, 2761 MB held, 254 pieces up (0.3 s)
+3367-fair-food-row: draws 1267, triangles 1159190, 2757 MB held, 267 pieces up (0.3 s)
+3368-fair-above: draws 1711, triangles 1474088, 2800 MB held, 269 pieces up (0.5 s)
+3369-fair-lights: draws 1108, triangles 1038630, 2798 MB held, 269 pieces up (0.0 s)
+3370-plant-apron: draws 1029, triangles 648152, 2554 MB held, 285 pieces up (2.0 s)
+3371-plant-wing: draws 1122, triangles 757322, 2556 MB held, 311 pieces up (0.3 s)
+3372-plant-jets: draws 1271, triangles 809769, 2561 MB held, 320 pieces up (0.2 s)
+3325-theatre-night: draws 1950, triangles 1546938, 2758 MB held, 485 pieces up (5.7 s)
+no errors

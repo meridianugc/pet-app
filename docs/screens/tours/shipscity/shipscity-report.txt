@@ -1,0 +1,194 @@
+PASS  amsterdam: there are boats of the kind -home  (103 of them)
+PASS  DE ZWAAN: you can stand at the foot of the gangway  (-18388.0,-12925.0)
+PASS  DE ZWAAN: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  DE ZWAAN from the quay: draws 1825, triangles 1158963
+PASS  DE ZWAAN: aboard
+PASS  DE ZWAAN bed-under-the-window  (at 0.5,0.3,-4.2)
+INFO  bed-under-the-window: draws 379, triangles 426251, 2.09 GB
+PASS  DE ZWAAN sofa-by-the-stove  (at 0.3,0.3,0.7)
+INFO  sofa-by-the-stove: draws 1655, triangles 1131258, 2.10 GB
+PASS  DE ZWAAN kitchen  (at -0.6,0.3,-1.6)
+INFO  kitchen: draws 414, triangles 444870, 2.06 GB
+PASS  DE ZWAAN: back on the quay  (height 0.00)
+INFO  longest step putting things up: 4.1 ms, rooms of DE ZWAAN
+PASS  NOORDERLICHT: you can stand at the foot of the gangway  (-17661.0,-12972.0)
+PASS  NOORDERLICHT: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  NOORDERLICHT from the quay: draws 1479, triangles 828011
+PASS  NOORDERLICHT: aboard
+PASS  NOORDERLICHT bed-under-the-window  (at 0.5,0.3,-4.2)
+INFO  bed-under-the-window: draws 298, triangles 422251, 2.14 GB
+PASS  NOORDERLICHT sofa-by-the-stove  (at 0.3,0.3,0.7)
+INFO  sofa-by-the-stove: draws 1272, triangles 833445, 2.16 GB
+PASS  NOORDERLICHT kitchen  (at -0.6,0.3,-1.7)
+INFO  kitchen: draws 334, triangles 395127, 2.11 GB
+PASS  NOORDERLICHT sun-lounger  (at -1.3,3.1,-3.7)
+INFO  sun-lounger: draws 493, triangles 737483, 2.10 GB
+PASS  NOORDERLICHT: back on the quay  (height 0.00)
+INFO  longest step putting things up: 1.5 ms, deck things of HOOP DOET LEVEN
+PASS  amsterdam: there are boats of the kind -tour  (18 of them)
+PASS  OLD FAITHFUL: you can stand at the foot of the gangway  (-18180.0,-12592.5)
+PASS  OLD FAITHFUL: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  OLD FAITHFUL from the quay: draws 2315, triangles 1349858
+PASS  OLD FAITHFUL: aboard
+PASS  OLD FAITHFUL stern  (at 0.3,0.9,-7.6)
+INFO  stern: draws 2417, triangles 1329692, 2.28 GB
+PASS  OLD FAITHFUL bar  (at 0.0,0.2,-5.2)
+INFO  bar: draws 2297, triangles 1557216, 2.28 GB
+PASS  OLD FAITHFUL saloon  (at 0.0,0.2,-0.6)
+INFO  saloon: draws 2281, triangles 1563522, 2.28 GB
+PASS  OLD FAITHFUL wheel  (at 0.0,0.2,4.5)
+INFO  wheel: draws 2083, triangles 1357169, 2.27 GB
+PASS  OLD FAITHFUL: back on the quay  (height 0.00)
+INFO  longest step putting things up: 3.0 ms, rooms of OLD FAITHFUL
+PASS  athens: there are boats of the kind -yacht  (14 of them)
+PASS  MISS PALOMA: you can stand at the foot of the gangway  (-18795.5,-31863.2)
+PASS  MISS PALOMA: the ground there is level with the quay  (feet 0.02, quay 0.02)
+INFO  MISS PALOMA from the quay: draws 671, triangles 765292
+PASS  MISS PALOMA: aboard
+PASS  MISS PALOMA the-wheel  (at 0.4,0.5,-3.7)
+INFO  the-wheel: draws 245, triangles 408052, 2.12 GB
+PASS  MISS PALOMA galley  (at 0.2,-0.4,-0.8)
+INFO  galley: draws 179, triangles 257558, 2.12 GB
+PASS  MISS PALOMA settee-berth  (at 0.2,-0.4,-0.7)
+INFO  settee-berth: draws 228, triangles 352919, 2.12 GB
+PASS  MISS PALOMA: back on the quay  (height 0.00)
+INFO  longest step putting things up: 2.3 ms, deck things of MISS PALOMA
+PASS  DORADO: you can stand at the foot of the gangway  (-18724.6,-31896.3)
+PASS  DORADO: the ground there is level with the quay  (feet 0.02, quay 0.02)
+INFO  DORADO from the quay: draws 1094, triangles 611297
+PASS  DORADO: aboard
+PASS  DORADO flybridge-wheel  (at 0.5,3.1,0.3)
+INFO  flybridge-wheel: draws 192, triangles 259914, 2.13 GB
+PASS  DORADO bow-cabin  (at 0.3,-0.2,2.1)
+INFO  bow-cabin: draws 1050, triangles 548221, 2.12 GB
+PASS  DORADO galley  (at 0.7,1.0,-1.7)
+INFO  galley: draws 171, triangles 247549, 2.11 GB
+PASS  DORADO saloon-sofa  (at 0.2,1.0,-2.0)
+INFO  saloon-sofa: draws 255, triangles 280887, 2.11 GB
+PASS  DORADO: back on the quay  (height 0.00)
+INFO  longest step putting things up: 3.7 ms, rooms of BLUE HOUR
+PASS  bergen: there are boats of the kind -yacht  (3 of them)
+PASS  WANDERER: you can stand at the foot of the gangway  (-26552.8,-27692.3)
+PASS  WANDERER: the ground there is level with the quay  (feet 0.00, quay 0.04)
+INFO  WANDERER from the quay: draws 961, triangles 1162533
+PASS  WANDERER: aboard
+PASS  WANDERER bow-cabin  (at 0.3,-0.3,1.7)
+INFO  bow-cabin: draws 256, triangles 775361, 2.20 GB
+PASS  WANDERER galley  (at 0.3,1.0,-1.1)
+INFO  galley: draws 347, triangles 842120, 2.20 GB
+PASS  WANDERER saloon-sofa  (at 0.3,1.0,-1.6)
+INFO  saloon-sofa: draws 346, triangles 866021, 2.20 GB
+PASS  WANDERER flybridge-wheel  (at 0.3,3.1,-0.2)
+INFO  flybridge-wheel: draws 289, triangles 794674, 2.20 GB
+PASS  WANDERER: back on the quay  (height 0.00)
+INFO  longest step putting things up: 1.8 ms, deck things of MARGIT
+PASS  DORADO: you can stand at the foot of the gangway  (-26558.6,-27779.8)
+PASS  DORADO: the ground there is level with the quay  (feet 0.00, quay 0.04)
+INFO  DORADO from the quay: draws 1729, triangles 1552352
+PASS  DORADO: aboard
+PASS  DORADO flybridge-wheel  (at 0.3,3.1,0.0)
+INFO  flybridge-wheel: draws 297, triangles 883571, 2.23 GB
+PASS  DORADO bow-cabin  (at 0.3,-0.1,1.7)
+INFO  bow-cabin: draws 287, triangles 738210, 2.23 GB
+PASS  DORADO galley  (at 0.3,1.0,-1.4)
+INFO  galley: draws 354, triangles 839641, 2.24 GB
+PASS  DORADO saloon-sofa  (at 0.3,1.0,-1.7)
+INFO  saloon-sofa: draws 293, triangles 806605, 2.24 GB
+PASS  DORADO: back on the quay  (height 0.00)
+INFO  longest step putting things up: 2.1 ms, deck things of DORADO
+PASS  bergen: there are boats of the kind -smack  (7 of them)
+PASS  NORDLYS: you can stand at the foot of the gangway  (-26516.9,-27692.1)
+PASS  NORDLYS: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  NORDLYS from the quay: draws 1604, triangles 1368899
+PASS  NORDLYS: aboard
+PASS  NORDLYS deck  (at 0.7,0.6,1.7)
+INFO  deck: draws 2141, triangles 1656335, 2.28 GB
+PASS  NORDLYS wheelhouse  (at 0.5,0.6,-3.2)
+INFO  wheelhouse: draws 1800, triangles 1507296, 2.30 GB
+PASS  NORDLYS nets  (at 1.3,0.6,-4.4)
+INFO  nets: draws 1028, triangles 1363905, 2.27 GB
+PASS  NORDLYS: back on the quay  (height 0.00)
+INFO  longest step putting things up: 1.8 ms, rooms of NORDLYS
+PASS  hamburg: there are boats of the kind -cargo  (3 of them)
+PASS  Santa Rufina: you can stand at the foot of the gangway  (-22807.0,-18576.3)
+PASS  Santa Rufina: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Santa Rufina from the quay: draws 907, triangles 585719
+PASS  Santa Rufina: aboard
+PASS  Santa Rufina engine-controls  (at 3.8,1.8,-24.2)
+INFO  engine-controls: draws 789, triangles 553193, 2.10 GB
+PASS  Santa Rufina ships-radio  (at 6.3,13.0,-20.7)
+INFO  ships-radio: draws 751, triangles 553936, 2.05 GB
+PASS  Santa Rufina bunk  (at 4.7,7.4,-18.3)
+INFO  bunk: draws 195, triangles 308749, 2.05 GB
+PASS  Santa Rufina bunk  (at -4.6,7.4,-23.7)
+INFO  bunk: draws 496, triangles 581521, 2.04 GB
+PASS  Santa Rufina bunk  (at -4.7,7.4,-18.3)
+INFO  bunk: draws 323, triangles 364304, 2.02 GB
+PASS  Santa Rufina day-room  (at 4.4,4.6,-19.3)
+INFO  day-room: draws 264, triangles 430117, 2.01 GB
+PASS  Santa Rufina galley  (at -6.1,4.6,-23.8)
+INFO  galley: draws 586, triangles 833381, 1.99 GB
+PASS  Santa Rufina crew-mess  (at -4.8,4.6,-18.4)
+INFO  crew-mess: draws 406, triangles 666272, 2.00 GB
+PASS  Santa Rufina chart-table  (at -6.3,13.0,-20.3)
+INFO  chart-table: draws 711, triangles 460325, 2.01 GB
+PASS  Santa Rufina the-wheel  (at -0.2,13.0,-19.0)
+INFO  the-wheel: draws 418, triangles 329004, 2.02 GB
+PASS  Santa Rufina the-captains-bed  (at 4.3,10.2,-18.0)
+INFO  the-captains-bed: draws 771, triangles 423577, 2.02 GB
+PASS  Santa Rufina ships-gym  (at 4.1,7.4,-23.6)
+INFO  ships-gym: draws 195, triangles 316369, 2.02 GB
+PASS  Santa Rufina: back on the quay  (height 0.00)
+INFO  longest step putting things up: 17.3 ms, rooms of Santa Rufina
+INFO  steps over 15 ms: 17.3 rooms part 1
+PASS  hamburg: there are boats of the kind -liner  (1 of them)
+PASS  Blue Meridian: you can stand at the foot of the gangway  (-22047.0,-18576.3)
+PASS  Blue Meridian: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Blue Meridian from the quay: draws 1634, triangles 1166265
+PASS  Blue Meridian: aboard
+PASS  Blue Meridian lobby  (at -6.2,4.6,-13.0)
+INFO  lobby: draws 1580, triangles 1324778, 2.11 GB
+PASS  Blue Meridian dining  (at -0.3,4.6,-18.6)
+INFO  dining: draws 693, triangles 909836, 2.05 GB
+PASS  Blue Meridian show  (at -0.2,4.6,-8.6)
+INFO  show: draws 841, triangles 791766, 2.05 GB
+PASS  Blue Meridian casino  (at 4.6,4.6,7.1)
+INFO  casino: draws 514, triangles 620142, 2.05 GB
+PASS  Blue Meridian library  (at 5.4,7.6,-16.6)
+INFO  library: draws 702, triangles 850750, 2.06 GB
+PASS  Blue Meridian cabin  (at 0.9,7.6,-7.7)
+INFO  cabin: draws 1283, triangles 963060, 2.09 GB
+PASS  Blue Meridian suite  (at -0.7,7.6,-21.8)
+INFO  suite: draws 492, triangles 662648, 2.06 GB
+PASS  Blue Meridian hall  (at -0.2,7.6,13.9)
+INFO  hall: draws 1187, triangles 1277424, 2.10 GB
+PASS  Blue Meridian sun  (at 6.7,10.6,-17.6)
+INFO  sun: draws 457, triangles 567910, 2.06 GB
+PASS  Blue Meridian bar  (at 5.6,10.6,-3.4)
+INFO  bar: draws 561, triangles 677047, 2.06 GB
+PASS  Blue Meridian bridge  (at -2.5,10.6,4.5)
+INFO  bridge: draws 1085, triangles 744249, 2.08 GB
+PASS  Blue Meridian prom  (at -7.5,4.6,-29.5)
+INFO  prom: draws 981, triangles 925021, 2.07 GB
+PASS  Blue Meridian: back on the quay  (height 0.00)
+INFO  longest step putting things up: 14.3 ms, rooms of Blue Meridian
+PASS  inverness: there are boats of the kind -ferry  (1 of them)
+PASS  Silverö: you can stand at the foot of the gangway  (-10764.0,-18356.9)
+PASS  Silverö: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Silverö from the quay: draws 330, triangles 365434
+PASS  Silverö: aboard
+PASS  Silverö saloon  (at 0.1,1.6,-8.7)
+INFO  saloon: draws 462, triangles 370724, 2.01 GB
+PASS  Silverö cafe  (at 0.0,1.6,0.8)
+INFO  cafe: draws 458, triangles 338123, 2.01 GB
+PASS  Silverö upper  (at 0.0,4.0,-4.5)
+INFO  upper: draws 438, triangles 370657, 2.00 GB
+PASS  Silverö sundeck  (at 0.0,6.5,-5.7)
+INFO  sundeck: draws 407, triangles 336330, 1.99 GB
+PASS  Silverö wheelhouse  (at 0.3,6.5,1.4)
+INFO  wheelhouse: draws 379, triangles 333557, 1.99 GB
+PASS  Silverö foredeck  (at 0.0,1.6,7.1)
+INFO  foredeck: draws 314, triangles 188681, 1.99 GB
+PASS  Silverö: back on the quay  (height 0.00)
+INFO  longest step putting things up: 4.2 ms, deck things of Silverö
+ALL PASSED

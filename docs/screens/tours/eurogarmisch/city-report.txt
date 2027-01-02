@@ -1,0 +1,31 @@
+Garmisch built in 132.8 s, longest frame 1961 ms, 2.13 GB used, 659 MB reserved
+    27 of 27 doors, counters and map spots can be reached
+    spot Marienplatz: -60,516
+    spot St. Martin: -140,530
+    spot Kurpark: 34,392
+    spot Start and finish: 294,-18
+    spot The pits: 250,6
+    spot Rasthof Alpenblick: 540,230
+    spot Schloss Schwanenstein: -764,-790
+    spot Throne hall: -688,-796
+    spot Gschwandtner Alm: 440,-870
+    spot Eibsee: -716,443
+    spot St. Bartholomä: -1056,655
+    spot Klosterkirche: 780,476
+    spot The ski jump: 640,912
+    spot The speed trap: 640,206
+    spot Garmisch-Partenkirchen: 160,532
+ok    five cars on the grid after 3 s
+ok    in a team car
+ok    a lap of 5711 m in 98 s, top 203 km/h, 0 s stuck, place 1
+ok    paid $45000
+ok    the team has its car back and you're on foot
+ok    Gasthof zum Gamsbock is open at 23.5
+ok    Gasthof zum Gamsbock: 29 people after 29 s, 3 lights
+ok    Gasthof zum Gamsbock: you move to the beat
+ok    Gasthof zum Gamsbock: nobody has grown (1.60 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.09 GB used, 735 MB reserved at the end, worst street step 944 ms
+PASS

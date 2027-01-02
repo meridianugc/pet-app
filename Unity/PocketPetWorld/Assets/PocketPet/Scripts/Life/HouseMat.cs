@@ -42,7 +42,7 @@ namespace PocketPet
                 if (m.HasProperty("_BumpScale")) m.SetFloat("_BumpScale", k.bump);
                 if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", k.smooth);
                 // The game's sun is warm: white walls lean a little blue so they still read as white.
-                if (kind == "Stucco" && Mathf.Min(tint.r, tint.g, tint.b) > 0.86f) tint = new Color(tint.r * 1.02f, tint.g * 1.06f, tint.b * 1.17f, 1);
+                if (kind == "Stucco" && PocketPet.Num.Min(tint.r, tint.g, tint.b) > 0.86f) tint = new Color(tint.r * 1.02f, tint.g * 1.06f, tint.b * 1.17f, 1);
                 Shapes.SetColor(m, tint);
             }
             else if (kind == "Flat" || kind == "Shine")

@@ -1,0 +1,22 @@
+west8: reading the shapes; fences 0 m, walls cut to their outline: 0
+west8: 694041 shapes, 520535k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 178 s
+  edges tried: 266022 on foot, 265207 by car
+PASS  west8, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 5 pieces over 300 m2
+    1252121 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
+    567504 m2, x 7600..8849 z -13490..-12935, one spot (7600, -13490)
+    548398 m2, x 7120..7759 z -13490..-11840, one spot (7120, -13490)
+    260644 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
+    14904 m2, x 8561..8801 z -12446..-12383, one spot (8574, -12446)
+PASS  west8, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 5 pieces over 300 m2
+    1252121 m2, x 7599..10040 z -13490..-11840, one spot (9435, -13490)
+    567504 m2, x 7600..8849 z -13490..-12935, one spot (7600, -13490)
+    548398 m2, x 7120..7759 z -13490..-11840, one spot (7120, -13490)
+    260644 m2, x 8432..9709 z -12316..-12110, one spot (8432, -12315)
+    14904 m2, x 8561..8801 z -12446..-12383, one spot (8574, -12446)
+PASS  west8, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

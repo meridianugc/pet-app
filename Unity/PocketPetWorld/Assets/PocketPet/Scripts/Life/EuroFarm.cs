@@ -105,7 +105,7 @@ namespace PocketPet
             EuroCottage(l, s.Box(-32, -4, -26, 4), 0, s.Side(3), "#8E2A20", 1, 0, seed + 1, false);
             EuroBarn(s, 10, 2, 32, 14, seed);
             s.Ground(YardStone, -24, -10, 34, 8, 0.03f, 0.5f); s.Ground(YardStone, 8, 8, 34, 16, 0.03f, 0.5f); s.Ground(YardStone, -3, -road, 3, -10, 0.035f, 0.5f);
-            EuroFlag(l, s.P(-5, 11)); EuroCar(l, s.P(-20, -4, 0.02f), s.Yaw(90), 1); s.Solid(-22.2f, -5, -17.8f, -3); EuroTractor(l, s.P(16, -4, 0.02f), s.Yaw(70 + seed % 40), seed); s.Solid(14, -6, 18, -2);
+            EuroFlag(l, s.P(-5, 11)); EuroCar(l, s.P(-20, -4, 0.02f), s.Yaw(90), 1); s.Solid(-22.2f, -5, -17.8f, -3); EuroTractor(l, s.P(16, -4, 0.02f), s.Yaw(70 + seed % 40), seed); s.Solid(14.4f, -5.6f, 17.6f, -2.4f);
             EuroMailbox(l, s.P(4.2f, -road + 1.4f), s.Yaw(180), seed);
             for (int i = 0; i < 5; i++) EuroTree(l, s.P(-23 + i * 4.4f, 5.6f), i % 2 == 0 ? EuroPlant.Flowers : EuroPlant.Bush, 1);
             EuroTree(l, s.P(-24, 14), EuroPlant.Birch, 12); EuroTree(l, s.P(-5, 19), EuroPlant.Linden, 11); EuroTree(l, s.P(-36, -8), EuroPlant.Birch, 11); EuroTree(l, s.P(37, -7), EuroPlant.Linden, 12); EuroTree(l, s.P(-30, 12), EuroPlant.Linden, 6);
@@ -227,6 +227,34 @@ namespace PocketPet
                 k.Tube(coat, A(0, 1.4f, -0.88f), A(0, 0.55f, -1.02f), 0.035f, 5, true, 0.022f); k.Dome(hoof, A(0, 0.45f, -1.02f), 0.06f, 0.16f, 6, 2); if (fine && !lie) { k.Dome(pink, A(0, 0.8f, -0.55f), 0.2f, -0.2f, 9, 2); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) k.Cyl(pink, A(e * 0.07f, 0.53f, -0.55f + f * 0.07f), 0.02f, 0.1f, 5); }
             }
             EuroSwap(l, at, 1.8f, 1.8f, (k, p) => Body(k, p, 6, false), (k, p) => Body(k, p, 13, true));
+        }
+
+        /// A sheep: a woolly barrel on black legs. Some graze, some lie down.
+        public static void EuroSheep(Abroad.Land l, Vector3 at, float yaw, int s)
+        {
+            var wool = Pt(s % 5 == 0 ? "#D9D2C2" : "#EFEBE0", 0.05f); var black = Pt("#26221F", 0.15f); bool lie = s % 4 == 3, graze = s % 4 < 2; float up = lie ? -0.34f : 0;
+            void Body(Kit k, Vector3 p, int n, bool fine)
+            {
+                var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float x, float y, float z) => p + q * V(x, y + up, z);
+                k.Tube(wool, A(0, 0.68f, -0.42f), A(0, 0.7f, 0.36f), 0.31f, n, true, 0.3f); k.Dome(wool, A(0, 0.72f, 0), 0.34f, 0.32f, n, 3); if (fine) for (int i = 0; i < 16; i++) { float a = i * 2.4f, z = -0.42f + i * 0.055f; k.Dome(wool, A(Mathf.Cos(a) * 0.24f, 0.7f + Mathf.Abs(Mathf.Sin(a)) * 0.2f, z), 0.13f, 0.13f, 7, 2); }
+                var nk = A(0, 0.8f, 0.42f); var hd = graze && !lie ? A(0, 0.2f, 0.72f) : A(0, 0.94f, 0.76f); k.Tube(wool, nk, Vector3.Lerp(nk, hd, 0.55f), 0.18f, n, true, 0.12f); k.Tube(black, Vector3.Lerp(nk, hd, 0.5f), hd, 0.1f, n, true, 0.065f); foreach (int e in new[] { -1, 1 }) { var root = Vector3.Lerp(nk, hd, 0.6f); k.Tube(black, root, root + q * V(e * 0.2f, 0.02f, -0.02f), 0.035f, 5, true, 0.012f); if (!lie) foreach (float z in new[] { 0.28f, -0.34f }) k.Tube(black, A(e * 0.14f, 0, z), A(e * 0.15f, 0.5f, z), 0.035f, 6, true, 0.05f); }
+            }
+            EuroSwap(l, at, 0.9f, 1.1f, (k, p) => Body(k, p, 6, false), (k, p) => Body(k, p, 11, true)); l.Solid(new Rect(at.x - 0.35f, at.z - 0.35f, 0.7f, 0.7f));
+        }
+
+        /// A Highland cow: long ginger hair over its eyes and down to its knees, and horns as wide as a doorway.
+        public static void EuroShaggy(Abroad.Land l, Vector3 at, float yaw, int s)
+        {
+            var coat = Pt(new[] { "#A85A2A", "#B8703A", "#8E4624", "#3A2A20" }[s % 4], 0.08f); var pale = Pt("#D9B48A", 0.1f); var horn = Pt("#E3D6B8", 0.4f); var hoof = Pt("#3A322C", 0.2f); bool graze = s % 3 == 0;
+            void Body(Kit k, Vector3 p, int n, bool fine)
+            {
+                var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float x, float y, float z) => p + q * V(x, y, z); k.Tube(coat, A(0, 1.02f, -0.85f), A(0, 1.05f, 0.7f), 0.47f, n, true, 0.45f);
+                var nk = graze ? A(0, 0.72f, 1.25f) : A(0, 1.35f, 1.1f); var hd = graze ? A(0, 0.26f, 1.42f) : A(0, 1.12f, 1.52f); k.Tube(coat, A(0, 1.12f, 0.55f), nk, 0.36f, n, true, 0.24f); k.Tube(coat, nk, hd, 0.22f, n, true, 0.14f); k.Dome(pale, hd, 0.15f, 0.08f, 8, 2);
+                foreach (int e in new[] { -1, 1 }) { foreach (float z in new[] { 0.55f, -0.66f }) { k.Tube(coat, A(e * 0.25f, 0.95f, z), A(e * 0.24f, 0.24f, z), 0.17f, n / 2 + 2, true, 0.13f); k.Cyl(hoof, A(e * 0.24f, 0, z), 0.09f, 0.26f, 7, true, 0.5f, 0.07f); } var r = nk + q * V(e * 0.16f, 0.12f, 0); var m = r + q * V(e * 0.42f, 0.02f, 0.1f); k.Tube(horn, r, m, 0.05f, 7, false, 0.04f); k.Tube(horn, m, m + q * V(e * 0.2f, 0.34f, 0.12f), 0.04f, 7, true, 0.008f); }
+                // The hair: strands over the brow and all along its sides.
+                if (fine) { var d = new System.Random(s); for (int i = 0; i < 90; i++) { int e = i % 2 == 0 ? -1 : 1; float z = -0.85f + i / 90f * 1.6f, o = 0.44f + (float)d.NextDouble() * 0.04f, y = 1.05f + (float)d.NextDouble() * 0.2f; k.Tube(i % 5 == 0 ? pale : coat, A(e * o, y, z), A(e * (o + 0.05f), y - 0.5f - (float)d.NextDouble() * 0.2f, z - 0.06f), 0.035f, 4, false, 0.006f); } for (int i = 0; i < 16; i++) { float x = -0.18f + i * 0.024f; var top = nk + q * V(x, 0.18f, 0); k.Tube(i % 3 == 0 ? pale : coat, top, Vector3.Lerp(nk, hd, 0.8f) + q * V(x * 1.2f, 0.1f, 0.06f), 0.032f, 4, false, 0.008f); } k.Tube(coat, A(0, 1.3f, -0.98f), A(0, 0.35f, -1.12f), 0.05f, 6, true, 0.09f); }
+            }
+            EuroSwap(l, at, 1.8f, 2, (k, p) => Body(k, p, 7, false), (k, p) => Body(k, p, 13, true)); l.Solid(new Rect(at.x - 0.7f, at.z - 0.7f, 1.4f, 1.4f));
         }
 
         /// A moose at the edge of the woods: a hump, a long drooping nose, antlers like open hands.

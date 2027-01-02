@@ -183,6 +183,9 @@ namespace PocketPet.EditorTools
                 if (msaa) m.EnableKeyword("_SMOOTH_EDGES"); else m.DisableKeyword("_SMOOTH_EDGES");
             });
             Save("Rain", "PocketPet/Rain", null);
+            Save("Beam", "PocketPet/Beam", null);
+            // The suit's plates (Suit.cs puts its own sheets in): named here so the phone gets the shader with bumps and metal.
+            Save("Plated", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", SurfMap("asphalt_n.jpg")); m.SetTexture("_MetallicGlossMap", SurfMap("asphalt_m.png")); m.SetFloat("_Smoothness", 1); m.EnableKeyword("_NORMALMAP"); m.EnableKeyword("_METALLICSPECGLOSSMAP"); });
             Save("Pool", "PocketPet/Pool", null);
             Save("Fur", "PocketPet/Fur", null);
             // People: one template for each kind of surface, so every variant ships (Avatar.cs).

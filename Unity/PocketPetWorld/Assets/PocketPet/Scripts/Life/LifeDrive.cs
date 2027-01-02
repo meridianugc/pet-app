@@ -64,7 +64,7 @@ namespace PocketPet
             // Parked in a city garage, it's still in its bay.
             if (keepSpot) Save.carBelow = false;
             var garage = Save.carBelow ? null : CarBays.ById(Save.carGarage);
-            if (garage == null || !garage.Valid(Save.carBay)) { garage = null; Save.carGarage = 0; }
+            if (garage == null || !garage.Valid(Save.carBay) || garage is Basement deep && deep.West && Save.abroad != "west") { garage = null; Save.carGarage = 0; }
             if (garage != null && !keepSpot)
             {
                 var bay = garage.BaySpot(Save.carBay);
@@ -82,7 +82,7 @@ namespace PocketPet
             MyCar.Fuel = Save.carFuel;
             MyCar.SetUpSound();
             MyCar.Running = false;
-            MyCar.Bumped += v => Crash(MyCar, v);
+            MyCar.Bumped += v => Crash(MyCar, v); MyCar.Nudged += (c, v) => { if (IsPolice(c)) HitPolice(c, MyCar.HitMine); };
             carThing = MyCar.gameObject.AddComponent<Thing>();
             carThing.Id = "car";
             carThing.Title = spec.Full;
@@ -99,9 +99,11 @@ namespace PocketPet
         void Crash(Car car, float v)
         {
             if (car.OnlyRubbed) return;       // that has its own sound and rumble
+            if (car == MyCar && IsPolice(car.BumpedInto)) HitPolice(car.BumpedInto, car.HitMine);
             Car.Crunch(car.transform.position, v);
             Haptics.Hit(v / 22);
             Rig.Knock(v);
+            if (car == MyCar && v > 7 && Abroad.Here != null) Stir(car.transform.position, 12 + v, Mathf.Clamp01(v / 30));
         }
 
         /// What the road tells your thumbs: rubbing along something, and tires at their limit.
@@ -261,7 +263,7 @@ namespace PocketPet
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
             if (CarBays.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
-            if (boating) door = BoatLanding();
+            if (boating) door = BoatLanding(); else if (CarBays.At(t.position) == null) door = SafeDoor(door);
             Abroad.Feet = t.position.y;
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
@@ -359,7 +361,7 @@ namespace PocketPet
             HurtDriving();
             if (StripOn) StripControls(g, b);
             if (crewRide) { MyCar.Throttle = MyCar.Steer = MyCar.Brake = 0; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
-            if (NightHeld || raceBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
+            if (NightHeld || raceBot != null || LapHeld || lapBot != null || TougeHeld || tougeBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null || lapBot != null || tougeBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
             if (SlideOn) SlideControls();
             WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
@@ -374,7 +376,7 @@ namespace PocketPet
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
-            else if (StripOn || SlideOn || NightRacing || crewRide) Dash.SetAction(null, null);
+            else if (StripOn || SlideOn || NightRacing || LapOn || TougeOn || crewRide) Dash.SetAction(null, null);
             else if (NightAction(out var nightText, out var nightAct)) Dash.SetAction(nightText, nightAct);
             else if (OnMoto) Dash.SetAction(MotoShopAction(out var text, out var act) || FavorAction(out text, out act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
             else if (RoadsideAction(out var helpText, out var helpAct)) Dash.SetAction(helpText, helpAct);
@@ -389,6 +391,9 @@ namespace PocketPet
             else if (StripAction(out var stripText, out var stripAct)) Dash.SetAction(stripText, stripAct);
             else if (SlideAction(out var slideText, out var slideAct)) Dash.SetAction(slideText, slideAct);
             else if (CircuitAction(out var gpText, out var gpAct)) Dash.SetAction(gpText, gpAct);
+            else if (LapAction(out var lapText, out var lapAct)) Dash.SetAction(lapText, lapAct);
+            else if (TougeAction(out var tougeText, out var tougeAct)) Dash.SetAction(tougeText, tougeAct);
+            else if (CabAction(out var cabText, out var cabAct)) Dash.SetAction(cabText, cabAct);
             else if (FavorAction(out var favText, out var favAct)) Dash.SetAction(favText, favAct);
             else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);

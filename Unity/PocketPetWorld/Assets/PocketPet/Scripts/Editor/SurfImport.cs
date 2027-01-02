@@ -30,6 +30,15 @@ namespace PocketPet.EditorTools
                 war.alphaSource = light ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; war.alphaIsTransparency = false;
                 w.overridden = true; w.maxTextureSize = bumps ? 1024 : 2048; w.format = (p.EndsWith("_c.png") || p.EndsWith("_c.jpg") && !p.EndsWith("/metal_c.jpg") && !p.EndsWith("/timber_c.jpg")) && !p.EndsWith("/metal_c.png") && !p.EndsWith("/wood_c.png") ? TextureImporterFormat.ASTC_8x8 : TextureImporterFormat.ASTC_6x6; war.SetPlatformTextureSettings(w); return;
             }
+            if (p.Contains("/Resources/PocketPet/Suit/") && (p.EndsWith("-n.png") || p.EndsWith("-m.png") || System.IO.File.Exists(assetPath.Replace("-worn.png", ".png").Replace(".png", "-n.png"))))
+            {
+                // A suit painted in full detail (Tools/blender/suit/fine.py): color, -n bumps, -m metal and shine.
+                var suit = (TextureImporter)assetImporter; bool dents = p.EndsWith("-n.png"), metal = p.EndsWith("-m.png"); var own = suit.GetPlatformTextureSettings("iPhone");
+                suit.textureType = dents ? TextureImporterType.NormalMap : TextureImporterType.Default; suit.sRGBTexture = !dents && !metal; suit.alphaSource = metal ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; suit.alphaIsTransparency = false;
+                suit.maxTextureSize = 2048; suit.mipmapEnabled = true; suit.filterMode = FilterMode.Trilinear; suit.anisoLevel = 4; suit.isReadable = false;
+                own.overridden = true; own.maxTextureSize = 2048; own.format = dents ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6; suit.SetPlatformTextureSettings(own);
+                return;
+            }
             if (!p.Contains("/Resources/PocketPet/Surf/")) return;
             var t = (TextureImporter)assetImporter;
             bool bump = p.EndsWith("_n.jpg"), color = p.EndsWith("_c.jpg");

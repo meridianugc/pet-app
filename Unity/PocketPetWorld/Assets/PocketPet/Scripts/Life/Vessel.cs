@@ -37,7 +37,7 @@ namespace PocketPet
         public Vector3 Origin;
         public float Yaw { get; private set; }
         /// How high the quay is that it lies at.
-        public float Shore;
+        public float Shore, Quay;      // Quay: how far off the quay begins, if that is known
         /// Cast off: nobody walks on until she's back.
         public bool Out;
         /// A house you built, not a ship: its windows show the street as sharply as ever.
@@ -93,7 +93,7 @@ namespace PocketPet
         public Vector2 Local(float x, float z) { float dx = x - Origin.x, dz = z - Origin.z; return new Vector2(dx * cos - dz * sin, dx * sin + dz * cos); }
         public Vector2 Local(Vector3 p) => Local(p.x, p.z);
         bool Away(float x, float z) => Mathf.Abs(x - Origin.x) > reach || Mathf.Abs(z - Origin.z) > reach;
-        public float Far(Vector3 p) { if (Away(p.x, p.z) && Mathf.Max(Mathf.Abs(p.x - Origin.x), Mathf.Abs(p.z - Origin.z)) > reach + 200) return 999; var q = Local(p); return new Vector2(Mathf.Max(bounds.xMin - q.x, 0, q.x - bounds.xMax), Mathf.Max(bounds.yMin - q.y, 0, q.y - bounds.yMax)).magnitude; }
+        public float Far(Vector3 p) { if (Away(p.x, p.z) && Mathf.Max(Mathf.Abs(p.x - Origin.x), Mathf.Abs(p.z - Origin.z)) > reach + 200) return 999; var q = Local(p); return new Vector2(PocketPet.Num.Max(bounds.xMin - q.x, 0, q.x - bounds.xMax), PocketPet.Num.Max(bounds.yMin - q.y, 0, q.y - bounds.yMax)).magnitude; }
         public Rect Bounds => bounds;
 
         /// The deck you'd stand on at q (its own meters) coming from height `from`: the highest one that isn't over your knee.

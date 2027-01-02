@@ -65,9 +65,9 @@ namespace PocketPet
         static void PlanMalibuEdges(EdgeAdd add, System.Func<Road, float, Vector2> post)
         {
             Vector2 S(float x, float d) => new Vector2(x, C(x) + d); (Vector2 a, Vector2 b) Gate(Road r) { var a = post(r, 1); var b = post(r, -1); return a.x > b.x ? (a, b) : (b, a); } var (t0, t1) = Gate(Topanga); var (m0, m1) = Gate(MalibuCanyon);
-            add(Rim.Fence, null, S(-1836, 150), S(-1950, 118), S(-2100, 112), S(-2215, 116), S(-2262, 135), S(-2240, 240), S(-2252, 335), t0); add(Rim.Gate, "TOPANGA CANYON CLOSED", t0, t1);
+            add(Rim.Fence, null, S(-1836, 150), S(-1950, 118), S(-2100, 112), S(-2215, 116), S(-2262, 135), S(-2240, 240), S(-2252, 335), t0); PlanTopangaEdges(add, t0, t1);
             var l = new List<Vector2> { t1, S(-2320, 335), S(-2306, 240), S(-2332, 140) }; for (float x = -2400; x > -3380; x -= 70) l.Add(S(x, 112)); l.Add(S(-3420, 84)); l.Add(S(-4090, 84)); l.Add(S(-4124, 120)); l.Add(S(-4150, 200)); l.Add(S(-4165, 345)); l.Add(S(-4585, 345)); l.Add(m0); add(Rim.Fence, null, l.ToArray());
-            add(Rim.Gate, "CANYON RD CLOSED", m0, m1); l = new List<Vector2> { m1, S(-4650, 345), S(-5062, 345), S(-5098, 250), S(-5102, 130) }; for (float x = -5140; x > -6236; x -= 80) l.Add(S(x, 96)); l.Add(S(-6236, 96)); l.Add(S(-6236, 17)); add(Rim.Fence, null, l.ToArray());
+            PlanHighwayEdges(add, m0, m1); l = new List<Vector2> { m1, S(-4650, 345), S(-5062, 345), S(-5098, 250), S(-5102, 130) }; for (float x = -5140; x > -6236; x -= 80) l.Add(S(x, 96)); l.Add(S(-6236, 96)); l.Add(S(-6236, 17)); add(Rim.Fence, null, l.ToArray());
             add(Rim.Rocks, null, S(-6236, 18), S(-6236, 15)); add(Rim.Rocks, null, S(-6236, -15), S(-6236, -152));
         }
 
@@ -75,6 +75,21 @@ namespace PocketPet
         {
             float K = MalibuK; D("Malibu Pier", -4030, K - 320, -3960, K + 60); D("Malibu Lagoon", -4275, K - 300, -4100, K + 60); D("Malibu Country Mart", -4450, K + 14, -4262, K + 345); D("Malibu Colony", -4640, K - 300, -4275, K + 14); D("Legacy Park", -4640, K + 14, -4450, K + 345); D("Pepperdine", -5100, K + 14, -4640, K + 400);
             D("Paradise Cove", -5140, K - 300, -4980, K + 14); D("Point Dume", -5540, K - 400, -5140, K - 14); D("Zuma Beach", -6700, K - 900, -5540, K + 400); D("Carbon Beach", -3960, K - 300, -3400, K + 200); D("Malibu", -5540, K - 900, -3400, K + 900); D("Big Rock", -3400, -1200, -2420, 200); D("Topanga", -2420, -900, -2180, 400);
+        }
+
+        /// The sea follows the foot of Point Dume's cliffs, two metres at a time: dry where you see land, water where you see water.
+        static void PlanDumeShore(Abroad.Land l)
+        {
+            foreach (var (x0, x1) in new[] { (DumeX0 - 84, DumeX0 + 24), (DumeX1 - 24, DumeX1 + 84) })
+                for (float x = x0; x < x1; x += 2)
+                {
+                    float c = C(x + 1), from = 0; int was = 0; float strip = Mathf.Ceil((x + 1) / 20) * 20; bool open = strip > DumeX0 - 20 && strip < DumeX1 + 40;
+                    for (float d = SeaEdge; d >= -250; d -= 2)
+                    {
+                        float h = Mathf.Min(Mathf.Min(Ground(x, c + d), Ground(x + 2, c + d)), Mathf.Min(Ground(x, c + d - 2), Ground(x + 2, c + d - 2))); int now = d <= -249 ? 0 : !open && h > SeaY ? 1 : open && h < SeaY - 0.3f ? 2 : 0;
+                        if (now == was) continue; if (was != 0) (was == 1 ? l.Dry : l.Water).Add(W(Rect.MinMaxRect(x, c + d, x + 2, c + from))); was = now; from = d;
+                    }
+                }
         }
 
         static void PlanMalibu(Abroad.Land l)
@@ -156,7 +171,7 @@ namespace PocketPet
             ShopsPutOut(fronts);
             // Paving in front, palms and agaves in beds, benches.
             float front = r.street == 1 ? K + r.d : K + r.d + 14, o = r.street == 1 ? -1 : 1; kit.Ground(Sf("slabs", "#D6CCBA"), Rect.MinMaxRect(r.x0, Mathf.Min(front, front + o * 3.6f), r.x1, Mathf.Max(front, front + o * 3.6f)), 0.03f);
-            for (float x = r.x0 + 7; x < r.x1 - 3; x += 15) { Palm(V(x, 0, front + o * 2.9f), 8 + (int)-x % 4); GlobeLamp(kit, V(x + 7.5f, 0, front + o * 2.9f), 4.2f); }
+            for (float x = r.x0 + 7; x < r.x1 - 3; x += 15) { Palm(V(x, 0, front + o * 2.9f), 8 + (int)-x % 4); CityLamp(kit, V(x + 7.5f, 0, front + o * 2.9f), 4.2f, true, (int)(x / 15)); }
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (float x = r.x0 + 9; x < r.x1 - 6; x += 15) { Agave(p, x, front + o * 3, 0.8f, (int)x); Shrub(p, x + 1.1f, front + o * 3, 0.42f, "6F8F4A", (int)x % 2 == 0 ? "#E07FA0" : "#F0B03C", (int)x); Bench(p, x + 3.2f, front + o * 2.9f, o < 0 ? 0 : 180); if (sea) Bike(d, V(x + 7.6f, 0.03f, front + o * 2.2f), 90, (int)x % 2 == 0 ? "#2F7F86" : "#E0762B"); } });
             yield return null; var close = CloseFrontsSteps(fronts, kit, lit, "Malibu row"); while (close.MoveNext()) yield return null;
         }
@@ -185,7 +200,7 @@ namespace PocketPet
 
         IEnumerator MalibuRockSteps()
         {
-            var k = new Kit { Chart = true }; var c = V(-2900, 0, West.C(-2900) - 68); Boulder(k, c + V(0, -1.5f, 0), 11, 15, 3, "#9A8A70", 1.25f); Solids.Add(new Rect(c.x - 8.5f, c.z - 6.5f, 17, 13)); yield return null; var rng = new System.Random(12);
+            var k = new Kit { Chart = true }; var c = V(-2900, 0, West.C(-2900) - 68); Boulder(k, c + V(0, -1.5f, 0), 11, 15, 3, "#9A8A70", 1.25f); SolidBoulder(c + V(0, -1.5f, 0), 11, 15, 3, 1.25f); yield return null; var rng = new System.Random(12);
             for (int i = 0; i < 26; i++) { float a = (float)rng.NextDouble() * 6.28f, r = 11 + (float)rng.NextDouble() * 11; Boulder(k, c + V(Mathf.Cos(a) * r, -0.4f, Mathf.Sin(a) * r), 0.7f + (float)rng.NextDouble() * 1.9f, 0.7f + (float)rng.NextDouble() * 1.6f, i, i % 2 == 0 ? "#9A8A70" : "#857860"); if (i % 8 == 7) yield return null; }
             var steps = k.BuildSteps(root, "Big Rock", true, true); while (steps.MoveNext()) yield return null;
         }
@@ -201,6 +216,8 @@ namespace PocketPet
                 k.Box(pile, V(r.center.x, Y - 0.11f, K + r.center.y), V(r.width, 0.18f, r.height), 0, 0.5f, false, true); for (float z = r.yMin; z < r.yMax - 0.01f; z += 20) { float z1 = Mathf.Min(z + 20, r.yMax); k.Quad(plank, V(r.xMin, Y, K + z), V(r.xMin, Y, K + z1), V(r.xMax, Y, K + z1), V(r.xMax, Y, K + z), Uv2(r.xMin, z), Uv2(r.xMin, z1), Uv2(r.xMax, z1), Uv2(r.xMax, z)); }
                 foreach (int e in new[] { -1, 0, 1 }) k.Box(pile, V(r.center.x + e * (r.width / 2 - 0.5f), Y - 0.42f, K + r.center.y), V(0.3f, 0.44f, r.height), 0, 0.5f, true, true); }
             { Vector3 A(float x, float y, float d) => V(X + x, y, K + d); k.Quad(plank, A(-4.2f, 0.3f, -18), A(4.2f, 0.3f, -18), A(4.2f, Y, -46), A(-4.2f, Y, -46), Vector2.zero, Vector2.right * 4.2f, new Vector2(4.2f, 14), Vector2.up * 14); k.Quad(plank, A(-4.2f, 0.03f, -14.4f), A(4.2f, 0.03f, -14.4f), A(4.2f, 0.3f, -18), A(-4.2f, 0.3f, -18), Vector2.zero, Vector2.right * 4.2f, new Vector2(4.2f, 1.8f), Vector2.up * 1.8f); foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 14; i++) { float d0 = -18 - i * 2, y0 = Mathf.Lerp(0.3f, Y, i / 14f), y1 = Mathf.Lerp(0.3f, Y, (i + 1) / 14f); k.Block(white, A(e * 4.1f, -0.3f, d0 - 1), V(0.2f, y0 + 0.25f, 2)); k.Tube(white, A(e * 4.1f, y0 + 1.05f, d0), A(e * 4.1f, y1 + 1.05f, d0 - 2), 0.05f, 7, false); k.Tube(white, A(e * 4.1f, y0 + 0.55f, d0), A(e * 4.1f, y1 + 0.55f, d0 - 2), 0.03f, 6, false); k.Block(white, A(e * 4.1f, y0 - 0.05f, d0), V(0.12f, 1.12f, 0.12f)); } }
+            // Boards close the end under the ramp, where you can't stand up any more.
+            for (int i = 0; i < 12; i++) k.Box(pile, V(X - 3.85f + i * 0.7f, 1.25f, K - 44.85f), V(0.62f, 3.9f, 0.1f), 0, 0.5f, true, true);
             yield return null;
             for (float d = -50; d >= West.MalibuPierTip; d -= 8) { float half = d > -72 ? 12.4f : d < -272 ? 10.4f : 3.7f, bed = West.Ground(X, K + d) - 0.6f; foreach (float x in (half > 5 ? new[] { -half, -half / 2.6f, half / 2.6f, half } : new[] { -half, half })) k.Cyl(pile, V(X + x, bed, K + d), 0.2f, Y - 0.4f - bed, 9); k.Box(pile, V(X, Y - 0.72f, K + d), V(half * 2 + 0.6f, 0.3f, 0.32f), 0, 0.5f, true, true); if ((int)(-d / 8) % 2 == 0) foreach (int e in new[] { -1, 1 }) k.Tube(pile, V(X - e * Mathf.Min(half, 3.7f), Mathf.Max(bed + 0.6f, -1), K + d), V(X + e * Mathf.Min(half, 3.7f), Y - 0.8f, K + d), 0.08f, 6); }
             yield return null;
@@ -253,7 +270,7 @@ namespace PocketPet
                 for (int s = 0; s < 4; s++)
                 {
                     Vector2 a = s == 1 ? new Vector2(r.xMin, r.yMax) : s == 3 ? new Vector2(r.xMax, r.yMin) : new Vector2(r.xMin, r.yMin), d = s < 2 ? Vector2.right : Vector2.up, o = s == 0 ? Vector2.down : s == 1 ? Vector2.up : s == 2 ? Vector2.left : Vector2.right; float len = s < 2 ? r.width : r.height;
-                    for (float t = 0; t < len - 0.01f; t += 2) { var m = a + d * (t + 1) + o * 0.5f; if (West.InLagoon(m.x, m.y)) continue; Vector2 p = a + d * t, q = a + d * Mathf.Min(t + 2, len); float n0 = 2.2f + Mathf.PerlinNoise(p.x * 0.3f + 900, p.y * 0.3f + 900) * 2, n1 = 2.2f + Mathf.PerlinNoise(q.x * 0.3f + 900, q.y * 0.3f + 900) * 2; Vector3 A = V(p.x + o.x * 0.4f, 0.03f, K + p.y + o.y * 0.4f), B = V(q.x + o.x * 0.4f, 0.03f, K + q.y + o.y * 0.4f), C = V(q.x - o.x * n1, -1.1f, K + q.y - o.y * n1), D = V(p.x - o.x * n0, -1.1f, K + p.y - o.y * n0); k.Quad(mud, A, B, C, D, Vector2.zero, Vector2.right, Vector2.one, Vector2.up); k.Quad(mud, D, C, B, A, Vector2.up, Vector2.one, Vector2.right, Vector2.zero); if (Mathf.Abs(p.y) > 18 && rng.Next(3) != 0) reeds.Add(V(p.x - o.x * 0.9f, -0.5f, K + p.y - o.y * 0.9f)); }
+                    for (float t = 0; t < len - 0.01f; t += 2) { var m = a + d * (t + 1) + o * 0.5f; if (West.InLagoon(m.x, m.y)) continue; Vector2 p = a + d * t, q = a + d * Mathf.Min(t + 2, len); float n0 = 0.7f + Mathf.PerlinNoise(p.x * 0.3f + 900, p.y * 0.3f + 900) * 0.9f, n1 = 0.7f + Mathf.PerlinNoise(q.x * 0.3f + 900, q.y * 0.3f + 900) * 0.9f; Vector3 A = V(p.x + o.x * 0.4f, 0.03f, K + p.y + o.y * 0.4f), B = V(q.x + o.x * 0.4f, 0.03f, K + q.y + o.y * 0.4f), C = V(q.x - o.x * n1, -1.1f, K + q.y - o.y * n1), D = V(p.x - o.x * n0, -1.1f, K + p.y - o.y * n0); k.Quad(mud, A, B, C, D, Vector2.zero, Vector2.right, Vector2.one, Vector2.up); k.Quad(mud, D, C, B, A, Vector2.up, Vector2.one, Vector2.right, Vector2.zero); if (Mathf.Abs(p.y) > 18 && rng.Next(3) != 0) reeds.Add(V(p.x - o.x * 0.9f, -0.5f, K + p.y - o.y * 0.9f)); }
                 }
                 yield return null;
             }

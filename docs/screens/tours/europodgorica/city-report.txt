@@ -1,0 +1,22 @@
+Podgorica built in 63.1 s, longest frame 1467 ms, 2.23 GB used, 730 MB reserved
+    17 of 17 doors, counters and map spots can be reached
+    spot Millennium Bridge: -340,-92
+    spot Cathedral of the Resurrection: -560,-46
+    spot Clock Tower: -110,26
+    spot Independence Square: 10,-72
+    spot Ostrog Monastery: 330,-20
+    spot King Nikola: 10,-176
+    spot National Theatre: 132,-70
+    spot Independence Square: 10,-58
+    spot Željeznička stanica Podgorica: -240,-20
+    spot Podgorica: 50,-1012
+ok    Independence Square: you can stand there (0.0)
+ok    Night on Independence Square is open at 23.5
+ok    Night on Independence Square: 30 people after 30 s, 3 lights
+ok    Night on Independence Square: you move to the beat
+ok    Night on Independence Square: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.23 GB used, 789 MB reserved at the end, worst street step 1027 ms
+PASS

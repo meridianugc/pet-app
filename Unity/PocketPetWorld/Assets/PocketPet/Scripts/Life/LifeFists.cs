@@ -172,7 +172,7 @@ namespace PocketPet
 
         void PunchLands()
         {
-            fistDone = true; var arm = Mine.Held; var m = fistMove; var me = YouAt; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
+            fistDone = true; if (handOn && Mine.Held == null && HandLands(Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward)) return; var arm = Mine.Held; var m = fistMove; var me = YouAt; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
             if (m == FistHands.Move.Toss) { TossArm(way); return; }
             float reach = arm != null && m != FistHands.Move.Shove ? arm.Kind.Reach : m == FistHands.Move.Shove ? 1.5f : 1.32f, wide = arm != null ? 62 : 48;
             var b = InReach(reach, wide, out var a);
@@ -437,7 +437,7 @@ namespace PocketPet
 
         void Shift(Scuffle b, Vector3 step)
         {
-            if (step.sqrMagnitude < 1e-9f) return; var t = b.Who.transform; var q = t.position + step; if (GroundOk(q)) { t.position = q; return; }
+            if (step.sqrMagnitude < 1e-9f) return; var t = b.Who.transform; var q = t.position + step; if (Abroad.Here != null) q.y += Abroad.Level(q.x, q.z, q.y + 0.4f) - Abroad.Level(t.position.x, t.position.z, t.position.y + 0.4f); if (GroundOk(q)) { t.position = q; return; }
             var x = new Vector3(step.x, 0, 0); var z = new Vector3(0, 0, step.z); if (GroundOk(t.position + x)) t.position += x; else if (GroundOk(t.position + z)) t.position += z;
         }
 

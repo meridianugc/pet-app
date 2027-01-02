@@ -118,6 +118,9 @@ namespace PocketPet
             for (int level = 0; level < 3; level++)
             {
                 var m = set[level] = new Mix();
+                // Room for all of it at once: lists that grow as they fill leave twice their size behind.
+                int points = 0, corners = 0; foreach (var s in spots) { Of(s.Kind, s.Which % Grown, level).Read(out var v, out _, out _, out _, out var t); points += v.Count; corners += t.Count; }
+                m.V.Capacity = points; m.N.Capacity = points; m.U.Capacity = points; m.C.Capacity = points; m.T.Capacity = corners;
                 foreach (var s in spots) Add(m, Of(s.Kind, s.Which % Grown, level), s.At, Quaternion.Euler(0, s.Yaw, 0), Vector3.one * s.Size);
             }
             return set;

@@ -33,6 +33,7 @@ namespace PocketPet
             foreach (int e in r.height > 15 ? new[] { -1, 1 } : new[] { 1 }) for (int i = 0; i < bays; i++)
             {
                 if (i % 8 == 4 || (i * 7 + seed + e * 3 + 3) % 10 > 2) continue; float x = x0 + i * 2.8f + 1.4f, z = r.center.y + e * (r.height / 2 - 3.1f); if (r.x < -4400 && Mathf.Abs(x + 4356) < 1.5f) continue;      // the way through to the Country Mart's court stays open
+                if (Ramped(V(x, 0, z), 1.6f)) continue;
                 BayCar(V(x, 0.04f, z), e > 0 ? 0 : 180, seed + i * 5 + e); Solids.Add(new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f));
             }
         }
@@ -68,7 +69,7 @@ namespace PocketPet
                 if (c.X1 > 0 && West.RoomToPark(true, r.xMax + c.X1, r.center.y)) runs.Add(new CurbRun { Curb = r.xMax + c.X1, Out = 1, From = r.yMin + End, To = r.yMax - End });
                 if (c.Z0 > 0 && West.RoomToPark(false, r.yMin - c.Z0, r.center.x)) runs.Add(new CurbRun { AlongX = true, Curb = r.yMin - c.Z0, Out = -1, From = r.xMin + End, To = r.xMax - End });
                 if (c.Z1 > 0 && West.RoomToPark(false, r.yMax + c.Z1, r.center.x)) runs.Add(new CurbRun { AlongX = true, Curb = r.yMax + c.Z1, Out = 1, From = r.xMin + End, To = r.xMax - End });
-                if (runs.Count == 0) continue; var all = runs.ToArray(); Put("Curb " + c.N, r.xMin - c.X0 - 2, r.yMin - c.Z0 - 2, r.xMax + c.X1 + 2, r.yMax + c.Z1 + 2, 170, West.TownY, t => t.CurbCarSteps(all, 0, 100 + c.N * 7, (x, z) => ClearCurb(c, x, z)));
+                if (runs.Count == 0) continue; var all = runs.ToArray(); Put("Curb " + c.N, r.xMin - c.X0 - 2, r.yMin - c.Z0 - 2, r.xMax + c.X1 + 2, r.yMax + c.Z1 + 2, 170, c.Y, t => t.CurbCarSteps(all, 0, 100 + c.N * 7, (x, z) => ClearCurb(c, x, z))).AllHigh(c.Y < 3);
             }
         }
 

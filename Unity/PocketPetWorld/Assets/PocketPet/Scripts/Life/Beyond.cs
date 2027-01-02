@@ -48,7 +48,7 @@ namespace PocketPet
             if (root == null || !built || on) return;
             var old = root; root = null; built = false; town.StartCoroutine(Sweep(old, new List<Object>(mine))); mine.Clear();
         }
-        static readonly List<Object> mine = new List<Object>(); static GameObject kept; static readonly GameObject[] farms = new GameObject[2]; static GameObject straw;
+        static readonly List<Object> mine = new List<Object>(); static GameObject kept; static readonly GameObject[] farms = new GameObject[2];
 
         static IEnumerator Sweep(GameObject old, List<Object> shapes)
         {
@@ -151,7 +151,7 @@ namespace PocketPet
 
         static bool Ours(float x, float z) => !(x > West && x < East && z < (Mountains(x) ? Mtn.NorthEnd : North));
         /// How far a place is from the part of the world you can fly over freely.
-        static float Out(float x, float z) { float dx = Mathf.Max(x - East, West - x, 0), dz = Mathf.Max(z - (Mountains(x) ? Mtn.NorthEnd : North), 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+        static float Out(float x, float z) { float dx = PocketPet.Num.Max(x - East, West - x, 0), dz = Mathf.Max(z - (Mountains(x) ? Mtn.NorthEnd : North), 0); return Mathf.Sqrt(dx * dx + dz * dz); }
 
         static Plan Draw()
         {
@@ -389,11 +389,16 @@ namespace PocketPet
                 var sets = Town.GroveSets();
                 foreach (var (kind, p, yaw, size) in plan.Groves) { Trees.Stand(t, sets[kind], p, yaw, size, "Grove", 0.42f, 0.16f); if (Full()) { yield return null; clock.Restart(); } }
             }
-            if (kept == null) { kept = new GameObject("Farm patterns"); kept.transform.SetParent(town.transform, false); kept.SetActive(false); farms[0] = farms[1] = straw = null; }
+            if (kept == null) { kept = new GameObject("Farm patterns"); kept.transform.SetParent(town.transform, false); kept.SetActive(false); farms[0] = farms[1] = null; }
             for (int i = 0; i < 2; i++) { if (farms[i] == null) farms[i] = Farm(kept.transform, i); if (Full()) { yield return null; clock.Restart(); } }
             foreach (var (kind, p, yaw) in plan.Farms) { var f = Object.Instantiate(farms[kind], t); f.name = "Farm"; f.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); f.SetActive(true); if (Full()) { yield return null; clock.Restart(); } }
-            if (straw == null) { var bale = new Kit(); bale.Tube(Surf.Get("weave", "#C9AE6A", 1), new Vector3(-0.65f, 0.72f, 0), new Vector3(0.65f, 0.72f, 0), 0.75f, 14); straw = bale.Build(kept.transform, "Bale"); }
-            foreach (var (_, p, yaw) in plan.Bales) { var o = Object.Instantiate(straw, t); o.name = "Hay bale"; o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.SetActive(true); if (Full()) { yield return null; clock.Restart(); } }
+            // All the bales are one shape: each on its own was a hundred things to draw.
+            if (plan.Bales.Count > 0)
+            {
+                var bales = new Kit(); var weave = Surf.Get("weave", "#C9AE6A", 1); foreach (var (_, p, yaw) in plan.Bales) { var half = Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.65f; bales.Tube(weave, p + Vector3.up * 0.72f - half, p + Vector3.up * 0.72f + half, 0.75f, 14); }
+                foreach (var f in bales.Build(t, "Hay bales").GetComponentsInChildren<MeshFilter>(true)) { f.gameObject.layer = 0; mine.Add(f.sharedMesh); }
+                if (Full()) { yield return null; clock.Restart(); }
+            }
             built = true; Report = $"{plan.Sheets.Count} pieces of land, {points / 1000}k points, {plan.Planted} far trees, {plan.Groves.Count} groves, {plan.Farms.Count} farms, {plan.Bales.Count} bales";
             Debug.Log("[PocketPet] Beyond the map: " + Report);
         }

@@ -56,6 +56,22 @@ Shader "PocketPet/OnePass"
             }
             ENDHLSL
         }
+        // For OutOfSight.cs: how far off the farthest thing is in every 16 x 16 dots, in meters straight ahead. The sky is the end of the view.
+        Pass
+        {
+            Name "Farthest"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            float4 frag(Varyings i) : SV_Target
+            {
+                int2 from = int2(i.positionCS.xy) * 16, last = int2(_BlitTexture_TexelSize.zw) - 1; float far = 0;
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++)
+                    far = max(far, LinearEyeDepth(LOAD_TEXTURE2D_X(_BlitTexture, min(from + int2(x, y), last)).r, _ZBufferParams));
+                return float4(far, 0, 0, 1);
+            }
+            ENDHLSL
+        }
         // Up to the screen's size and sharpened in one step: Snapdragon Game Super Resolution 1, the edge-direction kind,
         // Copyright (c) 2023-2025 Qualcomm Innovation Center, Inc., BSD-3-Clause (Shaders/OnePass-licence.txt).
         // Ours: it weighs brightness as the eye sees it (square roots), since the picture coming in is linear.

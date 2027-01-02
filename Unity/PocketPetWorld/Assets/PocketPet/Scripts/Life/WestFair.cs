@@ -9,7 +9,7 @@ namespace PocketPet
     {
         void PlanTexasFair()
         {
-            const float y = West.TownY; Put("Fair rides west", -130, 9280, -24, 9440, 420, y, t => t.FairWestSteps()); Put("Fair rides east", 24, 9280, 126, 9460, 420, y, t => t.FairEastSteps());
+            const float y = West.TownY; Put("Fair rides west", -130, 9280, -24, 9440, 420, y, t => t.FairWestSteps()); Put("Fair rides east", 24, 9280, 126, 9460, 420, y, t => t.FairEastSteps()); PlanFairGrounds(); PlanFairLife();
         }
 
         IEnumerator FairWestSteps()
@@ -53,7 +53,7 @@ namespace PocketPet
             for (int i = 0; i < 12; i++) Box(i % 2 == 0 ? ma : mb, -2.75f + i * 0.5f, 0.75f, 1.2f, 0.5f, 1.1f, 0.08f); Box(mb, 0, 1.5f, -1.2f, 6, 2.6f, 0.1f); foreach (int e in new[] { -1, 1 }) Box(ma, e * 2.95f, 1.5f, 0, 0.1f, 2.6f, 2.4f); Box(steel, 0, 0.24f, 0, 6, 0.1f, 2.4f); Box(ma, 0, 2.86f, 0.1f, 6.3f, 0.16f, 2.9f); Box(steel, 0, 1.33f, 1.32f, 6, 0.06f, 0.5f); Box(warm, 0, 2.72f, 0.6f, 5.4f, 0.05f, 0.16f); foreach (int e in new[] { -1, 1 }) k.Tube(Pt("#17181A", 0.2f), P(e * 1.8f, 0.3f, 1.05f), P(e * 1.8f, 0.3f, -1.05f), 0.3f, 14);
             for (int i = 0; i < 13; i++) { var m = i % 2 == 0 ? ma : mb; float x0 = -3.25f + i * 0.5f; Vector3 u = P(x0, 2.8f, 1.5f), v = P(x0 + 0.5f, 2.8f, 1.5f), w = P(x0 + 0.5f, 2.4f, 2.4f), z = P(x0, 2.4f, 2.4f); k.Quad(m, u, z, w, v, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, v, w, z, u, Vector2.right, Vector2.one, Vector2.up, Vector2.zero); }
             Box(mb, 0, 3.7f, 0.9f, 5, 1.4f, 0.16f); for (int i = 0; i < 16; i++) { float x = -2.4f + i % 8 * 0.686f; k.Dome(warm, P(x, i < 8 ? 3.1f : 4.32f, 1.0f), 0.06f, 0.06f, 6, 2); } Sign(P(0, 3.7f, 1.0f), yaw, name, a, 4.6f, 0.95f, root);
-            bool flat = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f; Solids.Add(flat ? new Rect(at.x - 1.5f, at.z - 3, 3, 6) : new Rect(at.x - 3, at.z - 1.5f, 6, 3));
+            fronts.Details.Add(d => BoothBack(d, at, yaw, -1.25f, 5.9f, 2.7f, 2.95f, 2.3f, 0, a, b, n)); bool flat = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f; Solids.Add(flat ? new Rect(at.x - 1.5f, at.z - 3, 3, 6) : new Rect(at.x - 3, at.z - 1.5f, 6, 3));
             fronts.Details.Add(d => { var food = Pt(new[] { "#C98F3A", "#F4DE6A", "#D9A860", "#8A4A26", "#F4E6B0", "#7FD0E8" }[n % 6], 0.35f); for (int i = 0; i < 10; i++) { var c = P(-2.4f + i * 0.5f, 1.36f, 1.3f); if (n % 2 == 1) { d.Cyl(Pt(b, 0.5f), c, 0.05f, 0.16f, 9, true, 0.5f, 0.065f); d.Dome(food, c + Vector3.up * 0.16f, 0.065f, 0.05f, 8, 2); } else { d.Tube(Pt("#E3CFA0", 0.2f), c, c + Vector3.up * 0.12f, 0.012f, 5); d.Tube(food, c + Vector3.up * 0.1f, c + Vector3.up * 0.32f, 0.04f, 8); } } d.Box(steel, P(-1.4f, 1.6f, -0.9f), V(1.2f, 0.7f, 0.5f), yaw); d.Box(Pt("#2A2420", 0.2f), P(1.4f, 2.1f, -1.12f), V(2, 0.8f, 0.04f), yaw); for (int i = 0; i < 8; i++) d.Box(Pt("#F1EADA", 0.2f), P(0.9f + i % 2, 2.36f - i / 2 * 0.17f, -1.09f), V(0.8f, 0.04f, 0.01f), yaw); });
         }
 
@@ -83,7 +83,7 @@ namespace PocketPet
         /// The edges of a block of towers: raised beds of hedge and flowers, café tables under umbrellas, a cart, a place to lock bikes.
         void TowerYards(Kit k, CityFronts fronts, West.Cell c, West.Plot plot)
         {
-            var r = c.R; bool Free(float x, float z, float pad) { foreach (var s in plot.Shells) if (x > s.Foot.xMin - pad && x < s.Foot.xMax + pad && z > s.Foot.yMin - pad && z < s.Foot.yMax + pad) return false; foreach (var q in plot.Cars) if (x > q.xMin - 3 && x < q.xMax + 3 && z > q.yMin - 3 && z < q.yMax + 3) return false; return !LaOnSlant(new Vector2(x, z), 4) && !West.Roofed(x, z, 3); }
+            var r = c.R; bool Free(float x, float z, float pad) { foreach (var s in plot.Shells) if (x > s.Foot.xMin - pad && x < s.Foot.xMax + pad && z > s.Foot.yMin - pad && z < s.Foot.yMax + pad) return false; foreach (var q in plot.Cars) if (x > q.xMin - 3 && x < q.xMax + 3 && z > q.yMin - 3 && z < q.yMax + 3) return false; return !West.AtGas(x, z, pad) && !LaOnSlant(new Vector2(x, z), 4) && !West.Roofed(x, z, 3); }
             var stone = Sf("ashlar", "#CFC6B6"); var soil = Sf("dirt", "#5A4634"); int n = c.N; for (int side = 0; side < 4; side++)
             {
                 bool alongX = side < 2; float at = side == 0 ? r.yMin + 1.5f : side == 1 ? r.yMax - 1.5f : side == 2 ? r.xMin + 1.5f : r.xMax - 1.5f, a = alongX ? r.xMin : r.yMin, b = alongX ? r.xMax : r.yMax; float yaw = side == 0 ? 0 : side == 1 ? 180 : side == 2 ? 90 : 270;

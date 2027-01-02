@@ -1,124 +1,124 @@
-10407 of 10407 pieces, 116858 steps in 538 s, 29 over 20 ms (779 ms together), 82 more with a memory clean-up in them
-    44.7 ms      1 of      1 over  LodgeSteps up to stop 3  (Peak 8 base)
-    39.5 ms      1 of      1 over  LodgeSteps up to stop 4  (Peak 8 base)
-    38.3 ms      9 of   1425 over  LaBlockSteps up to stop 14  (LA block 1397)
-    35.9 ms      1 of      2 over  PierRideSteps up to stop 2  (Pier rides)
-    33.7 ms      4 of    590 over  AlpineSteps up to stop 1  (Valley 1548)
-    31.6 ms      1 of      1 over  WestWheelSteps up to stop 3  (Pier wheel)
-    25.9 ms      3 of    798 over  WestHillSteps up to stop 2  (Hillside 57)
-    24.5 ms      3 of   4093 over  LaBlockSteps up to stop 5  (LA block 668)
-    24.3 ms      1 of      1 over  TxRanchSteps up to stop 5  (Lazy T Ranch)
-    22.6 ms      1 of      1 over  TxCourtSteps up to stop 1  (Courthouse)
-    21.7 ms      1 of    300 over  WestHillHomeSteps up to stop 1  (LA garden 3000)
-    21.6 ms      1 of    321 over  RangeSteps up to stop 4  (Range 1220)
-    21.5 ms      1 of     22 over  land: hills  (the ground)
-    20.3 ms      1 of   3469 over  RangeSteps up to stop 7  (Range 971)
-    19.9 ms      0 of    834 over  WestRoadSteps up to stop 2  (Santa Monica Blvd)
-    19.5 ms      0 of     16 over  LaFarSteps up to stop 5  (LA far wide -7 3)
-    19.5 ms      0 of    369 over  WestBlockSteps up to stop 1  (Santa Monica 3 row 3)
-    19.4 ms      0 of     15 over  DesertSquareSteps up to stop 2  (Desert 562)
-    18.9 ms      0 of   3709 over  DesertSquareSteps up to stop 1  (Desert 356)
-    18.6 ms      0 of      1 over  LaPagodaSteps up to stop 1  (Chinese Theatre)
-    18.0 ms      0 of      1 over  InnSteps up to stop 1  (Joshua Tree Inn)
-    17.3 ms      0 of     25 over  MtBankSteps up to stop 7  (Mountain road)
-    17.1 ms      0 of     14 over  land: plan of the land  (the ground)
-    17.0 ms      0 of    483 over  WestEdgeSteps up to stop 3  (Edge 1172)
-    16.4 ms      0 of    115 over  WestStrip up to stop 3  (Malibu ground)
-    16.3 ms      0 of  10407 over  the last step (sorting, showing)  (Beach 98)
-    15.9 ms      0 of    991 over  LaBlockSteps up to stop 6  (LA block 173)
-    15.7 ms      0 of      1 over  TxCourtSteps up to stop 2  (Courthouse)
-    15.6 ms      0 of     21 over  LaFarSteps up to stop 1  (LA far wide -1 7)
-    15.6 ms      0 of    305 over  WestHillHouse up to stop 1  (LA home 2963)
-    15.4 ms      0 of    126 over  OldPlaneSteps up to stop 1  (Old airliner 20)
-    15.3 ms      0 of     74 over  LaBlockSteps up to stop 11  (LA block 1405)
-    15.2 ms      0 of      2 over  TxPastureSteps up to stop 3  (Longhorn pasture)
-    15.0 ms      0 of      1 over  VeniceMuscleSteps up to stop 2  (Muscle Beach)
-    14.8 ms      0 of      1 over  MtSpringsSteps up to stop 3  (Hot springs)
-    14.6 ms      0 of     56 over  WestHillSteps up to stop 3  (Hillside 38)
-    14.1 ms      0 of   1090 over  LaFarSteps up to stop 8  (LA far wide -5 9)
-    14.1 ms      0 of   2735 over  RangeSteps up to stop 1  (Range 1251)
-    14.1 ms      0 of    473 over  LaBlockSteps up to stop 4  (LA block 1371)
-    13.9 ms      0 of      6 over  AlpineSteps up to stop 2  (Valley 1466)
-    13.8 ms      0 of     50 over  LiftSteps up to stop 2  (Ski lift 2)
-    13.8 ms      0 of      1 over  TxPastureSteps up to stop 1  (Longhorn pasture)
-    13.7 ms      0 of    134 over  PoppySteps up to stop 1  (Poppies 6)
-    13.4 ms      0 of      3 over  LodgeSteps up to stop 9  (Peak 9 base)
-    13.3 ms      0 of     24 over  StationSteps up to stop 3  (Gas Deep Ellum)
-    13.3 ms      0 of   2263 over  land: ground  (the ground)
-    13.3 ms      0 of      2 over  WestNeilsonBridgeSteps up to stop 1  (Neilson bridge)
-    12.9 ms      0 of      1 over  VillageCourtSteps up to stop 1  (Palisades recreation center)
-    12.7 ms      0 of      3 over  VeniceBlockSteps up to stop 3  (Venice 5 row 1)
-    12.6 ms      0 of      1 over  LonesomeSteps up to stop 1  (High Lonesome)
-    12.5 ms      0 of   8800 over  WestRoadSteps up to stop 3  (Malibu Canyon Rd)
-    12.4 ms      0 of      7 over  MtBankSteps up to stop 5  (Mountain road)
-    12.4 ms      0 of     14 over  LiftSteps up to stop 1  (Ski lift 0)
-    12.3 ms      0 of      3 over  WestPromenadeSteps up to stop 2  (Promenade 1)
-    12.2 ms      0 of      6 over  MalibuLotSteps up to stop 1  (Mart lot front)
-    11.9 ms      0 of      1 over  MalibuPierSteps up to stop 1  (Malibu Pier)
-    11.9 ms      0 of      1 over  PierRideSteps up to stop 4  (Pier rides)
-    11.7 ms      0 of      1 over  WestPlaceSteps up to stop 1  (Santa Monica Place)
-    11.7 ms      0 of      1 over  LegacyParkSteps up to stop 1  (Legacy pond)
-    11.6 ms      0 of      3 over  WestPromenadeSteps up to stop 3  (Promenade 1)
-    11.5 ms      0 of      3 over  VeniceCanalSteps up to stop 4  (The canals)
-    11.5 ms      0 of     10 over  LodgeSteps up to stop 7  (Howelsen lodge)
-    11.4 ms      0 of     39 over  sorting by size  (Hillside 28)
-    11.4 ms      0 of      3 over  VillageBlockSteps up to stop 2  (Palisades village 2 row 0)
-    11.4 ms      0 of     96 over  MalibuRowSteps up to stop 1  (Pier inn)
-    11.3 ms      0 of     34 over  WestBlockSteps up to stop 2  (Santa Monica 2 row 0)
-    11.2 ms      0 of   1053 over  WestHillHouse up to stop 2  (Village home 1375)
-    11.2 ms      0 of      6 over  LaGolfSteps up to stop 1  (Beverly Hills golf course close)
-    11.1 ms      0 of      1 over  PierArcadeSteps up to stop 5  (Pier arcade)
-    11.1 ms      0 of      5 over  RangeSteps up to stop 6  (Range 1205)
-    11.1 ms      0 of     29 over  MtBankSteps up to stop 1  (Mountain road)
-    11.0 ms      0 of     15 over  RangeSteps up to stop 2  (Range 1011)
-    10.9 ms      0 of     94 over  land: sea  (the ground)
-    10.9 ms      0 of     16 over  VeniceBlockSteps up to stop 2  (Venice 0 row 0)
-    10.8 ms      0 of     76 over  LaFarSteps up to stop 11  (LA far wide -4 1)
-    10.6 ms      0 of      1 over  TxRanchSteps up to stop 7  (Lazy T Ranch)
-    10.6 ms      0 of     78 over  AlpineSteps up to stop 6  (Valley 1590)
-    10.5 ms      0 of     32 over  FreewaySteps up to stop 2  (LA freeway I-635)
-    10.5 ms      0 of      2 over  TxFieldSteps up to stop 1  (Friday night field)
-    10.4 ms      0 of     34 over  MtBankSteps up to stop 4  (Mountain road)
-    10.4 ms      0 of      1 over  MtFallsSteps up to stop 1  (Fish Creek Falls)
-    10.4 ms      0 of     18 over  land: horizon  (the ground)
-    10.2 ms      0 of  10405 over  filing its walls  (Solar farm)
-    10.2 ms      0 of     12 over  TxPensSteps up to stop 1  (Stock pens)
-    10.1 ms      0 of    100 over  VeniceBlockSteps up to stop 1  (Venice 3 row 2)
-    10.1 ms      0 of      1 over  LaStudioSteps up to stop 1  (Movie studio)
-    10.1 ms      0 of      1 over  PierCarouselSteps up to stop 4  (Pier carousel)
-    10.0 ms      0 of      9 over  WestStandSteps up to stop 1  (Pier stands)
-    10.0 ms      0 of      1 over  WestTubeSteps up to stop 1  (Tunnel)
-    10.0 ms      0 of      2 over  LaDomeSteps up to stop 2  (Dome cinema)
+14170 of 14170 pieces, 171866 steps in 650 s, 63 over 20 ms (2418 ms together), 152 more with a memory clean-up in them
+   381.8 ms      2 of      8 over  LoneLotSteps up to stop 4  (Cars Van Nuys)
+   133.2 ms      1 of     16 over  land: plan of the land  (the ground)
+    76.1 ms      3 of     58 over  land: hills  (the ground)
+    52.9 ms      2 of  14169 over  the last step (sorting, showing)  (LA corner)
+    46.8 ms      1 of      2 over  MtPlazaSteps up to stop 1  (Blue River Plaza)
+    43.7 ms      1 of      1 over  LodgeSteps up to stop 1  (Gondola Square)
+    39.8 ms      1 of      1 over  DzStopSteps up to stop 1  (Desert stop 0)
+    38.2 ms      2 of    596 over  WestHillHomeSteps up to stop 1  (LA garden 3638)
+    32.7 ms      5 of      6 over  LiftLineSteps up to stop 31  (Lift line 6)
+    29.8 ms      5 of    529 over  AlpineSteps up to stop 1  (Valley 1502)
+    29.7 ms      1 of      3 over  LodgeSteps up to stop 10  (Howelsen lodge)
+    29.7 ms      1 of      2 over  PierCarouselSteps up to stop 1  (Pier carousel)
+    29.6 ms      1 of      1 over  TxMidwaySteps up to stop 2  (Fair midway)
+    28.7 ms      3 of      6 over  MtStopSteps up to stop 15  (Mountain stop 2)
+    28.3 ms      1 of      6 over  VeniceCanalHomes up to stop 2  (Canal homes 2 0)
+    26.8 ms      9 of   1831 over  LaBlockSteps up to stop 22  (LA block 1346)
+    26.7 ms      1 of      1 over  LodgeSteps up to stop 6  (Peak 9 base)
+    25.9 ms      1 of   1665 over  RangeSteps up to stop 2  (Range 1324)
+    25.8 ms      1 of     49 over  LaFarSteps up to stop 1  (LA far 2 30)
+    25.5 ms      1 of      1 over  WestWheelSteps up to stop 7  (Pier wheel)
+    25.3 ms      1 of   1009 over  LaBlockSteps up to stop 14  (LA block 1)
+    25.0 ms      3 of   5014 over  LaBlockSteps up to stop 7  (LA block 1687)
+    24.8 ms      1 of     62 over  WestHillSteps up to stop 3  (Hillside 158)
+    24.6 ms      1 of      1 over  LaBallparkSteps up to stop 13  (Ravine Ballpark)
+    24.4 ms      1 of      2 over  PierCarouselSteps up to stop 4  (Pier carousel)
+    24.2 ms      2 of    896 over  RangeSteps up to stop 16  (Range 747)
+    23.7 ms      1 of     14 over  BlueWalkSteps up to stop 7  (Riverwalk 11)
+    23.6 ms      2 of    793 over  WestHillSteps up to stop 2  (Hillside 1)
+    23.5 ms      2 of   2144 over  RangeSteps up to stop 13  (Range 1286)
+    22.7 ms      1 of      4 over  VillageStreetSteps up to stop 1  (Village streets 0)
+    22.4 ms      1 of      1 over  MtStopSteps up to stop 8  (Mountain stop 0)
+    22.2 ms      1 of    476 over  WildNearSteps up to stop 1  (Woods close 32)
+    21.1 ms      1 of    304 over  WestHillHouse up to stop 1  (LA home 3487)
+    20.9 ms      1 of      1 over  TxRanchSteps up to stop 10  (Lazy T Ranch)
+    20.5 ms      1 of      1 over  TxFairWheelSteps up to stop 2  (State fair wheel)
+    19.9 ms      0 of    278 over  WestRoadSteps up to stop 4  (Bundy Dr)
+    19.8 ms      0 of   1328 over  WestEdgeSteps up to stop 3  (Edge 770)
+    19.6 ms      0 of      4 over  FairGateSteps up to stop 1  (Fair entrance)
+    19.5 ms      0 of   1318 over  LaFarSteps up to stop 10  (LA far wide -1 4)
+    19.1 ms      0 of    168 over  RangeSteps up to stop 17  (Range 1124)
+    19.1 ms      0 of     12 over  TxArenaSteps up to stop 11  (Coliseum floor)
+    19.0 ms      0 of    155 over  land: far hills  (the ground)
+    19.0 ms      0 of      7 over  LaBlockSteps up to stop 17  (LA block 1396)
+    18.9 ms      0 of     11 over  land: plan of the pieces  (the ground)
+    18.5 ms      0 of   3645 over  DesertSquareSteps up to stop 1  (Desert 398)
+    18.0 ms      0 of      1 over  PierArcadeSteps up to stop 1  (Pier arcade)
+    17.9 ms      0 of    144 over  WildNearSteps up to stop 2  (Woods close 38)
+    17.9 ms      0 of      3 over  RanchBunkSteps up to stop 5  (Ranch bunkhouse)
+    17.7 ms      0 of     19 over  RangeSteps up to stop 9  (Range 1238)
+    17.7 ms      0 of     16 over  VeniceBlockSteps up to stop 2  (Venice 4 row 0)
+    17.7 ms      0 of   6097 over  VergeSteps up to stop 1  (Verge Entrada Dr)
+    17.7 ms      0 of     11 over  WestPierLifeSteps up to stop 4  (Pier life)
+    17.3 ms      0 of    205 over  RanchFenceSteps up to stop 1  (Barbed wire)
+    17.2 ms      0 of     16 over  BlueWalkSteps up to stop 6  (Riverwalk 2)
+    17.1 ms      0 of     48 over  FreewaySteps up to stop 2  (LA freeway Ventura Fwy)
+    17.1 ms      0 of    110 over  WildFarSteps up to stop 1  (Woods 97)
+    17.1 ms      0 of     59 over  AlpineSteps up to stop 5  (Valley 1565)
+    17.0 ms      0 of     18 over  land: horizon  (the ground)
+    16.7 ms      0 of     11 over  LodgeSteps up to stop 7  (Howelsen lodge)
+    16.5 ms      0 of     16 over  MarinaSteps up to stop 3  (Marina del Rey)
+    16.3 ms      0 of     47 over  BlueWalkSteps up to stop 5  (Riverwalk 2)
+    16.3 ms      0 of     80 over  sorting by size  (Hillside 192)
+    16.1 ms      0 of     63 over  RangeSteps up to stop 4  (Range 722)
+    16.1 ms      0 of      1 over  LodgeSteps up to stop 5  (Peak 9 base)
+    16.0 ms      0 of     50 over  LiftSteps up to stop 2  (Ski lift 0)
+    16.0 ms      0 of    714 over  WestBluffSteps up to stop 4  (Bluffs 1)
+    15.8 ms      0 of    731 over  WestHillHouse up to stop 2  (LA home 4941)
+    15.7 ms      0 of      1 over  LonesomeSteps up to stop 5  (High Lonesome)
+    15.7 ms      0 of    107 over  LaFarSteps up to stop 2  (LA far wide -2 8)
+    15.6 ms      0 of      1 over  FairWestSteps up to stop 3  (Fair rides west)
+    15.6 ms      0 of      1 over  TxArenaSteps up to stop 6  (Coliseum floor)
+    15.1 ms      0 of      1 over  LonesomeSteps up to stop 1  (High Lonesome)
+    15.0 ms      0 of    133 over  PoppySteps up to stop 1  (Poppies 14)
+    14.8 ms      0 of      1 over  YardSteps up to stop 1  (Graveyard fence)
+    14.7 ms      0 of     28 over  MtBankSteps up to stop 8  (Mountain road)
+    14.7 ms      0 of      1 over  WestTubeSteps up to stop 1  (Tunnel)
+    14.6 ms      0 of      1 over  VeniceCanalSteps up to stop 1  (The canals)
+    14.4 ms      0 of     11 over  DesertFangSteps up to stop 1  (Desert Fang)
+    14.4 ms      0 of     14 over  BlueWalkSteps up to stop 10  (Riverwalk 1)
+    14.2 ms      0 of      1 over  DesertFangSteps up to stop 3  (Desert Fang)
+    14.1 ms      0 of      6 over  MtStopSteps up to stop 13  (Mountain stop 1)
+    14.1 ms      0 of     17 over  WestCoasterSteps up to stop 1  (Pier coaster)
+    14.0 ms      0 of      7 over  RangeSteps up to stop 7  (Range 1102)
+    13.9 ms      0 of      1 over  LaFlightSteps up to stop 1  (Central Market)
+    13.8 ms      0 of      1 over  VaCourtSteps up to stop 3  (Fountain Court)
+    13.8 ms      0 of    280 over  WestStrip up to stop 3  (Malibu ground)
+    13.8 ms      0 of      1 over  RanchArenaSteps up to stop 4  (Ranch arena)
+    13.8 ms      0 of     24 over  SmallPlaneSteps up to stop 1  (Parked plane)
+    13.4 ms      0 of     10 over  AlpineSteps up to stop 11  (Valley 1418)
+    13.4 ms      0 of    368 over  WestBlockSteps up to stop 1  (Santa Monica 1 row 2)
 main thread time by kind of piece:
-    10.3 s    473 pieces,   21.8 ms each  LA block
-     9.1 s    620 pieces,   14.6 ms each  Range
-     8.3 s     22 pieces,  377.1 ms each  Malibu ground
-     5.1 s    162 pieces,   31.3 ms each  I-
-     5.0 s    262 pieces,   19.2 ms each  Valley
-     3.1 s    220 pieces,   14.1 ms each  Hillside
-     2.6 s    317 pieces,    8.2 ms each  Desert
-     2.0 s     78 pieces,   25.0 ms each  US-
-     1.9 s   1087 pieces,    1.8 ms each  LA garden
-     1.9 s     69 pieces,   27.6 ms each  Mountain road
-     1.9 s   1259 pieces,    1.5 ms each  Edge
-     1.6 s     30 pieces,   53.2 ms each  Sunset Blvd
-     1.2 s     65 pieces,   18.4 ms each  LA far wide -
-     1.2 s    112 pieces,   10.4 ms each  th St
-     1.1 s   1087 pieces,    1.0 ms each  LA home
-     1.1 s    438 pieces,    2.5 ms each  LA far -
-     1.0 s     52 pieces,   19.1 ms each  Ramp
-     0.9 s     69 pieces,   12.7 ms each  Roadside
-     0.8 s      4 pieces,  209.5 ms each  West Channel Rd
-     0.7 s     62 pieces,   11.7 ms each  Bluffs
-     0.7 s      4 pieces,  176.0 ms each  Malibu Canyon Rd
-     0.6 s      4 pieces,  158.7 ms each  Topanga Canyon Blvd
-     0.6 s     40 pieces,   15.7 ms each  Santa Monica  row
-     0.6 s      9 pieces,   66.2 ms each  Ocean Ave
-     0.5 s      7 pieces,   77.8 ms each  Ski lift
-     0.5 s     32 pieces,   16.9 ms each  Wilshire Blvd
-     0.5 s     32 pieces,   16.9 ms each  rd St
-     0.5 s     24 pieces,   22.0 ms each  Flyover
-     0.5 s    117 pieces,    4.4 ms each  Woods
-     0.5 s     15 pieces,   33.3 ms each  Vermont Ave
+    24.9 s    620 pieces,   40.2 ms each  Range
+    13.8 s    614 pieces,   22.4 ms each  LA block
+    12.9 s     22 pieces,  587.8 ms each  Malibu ground
+     7.7 s     41 pieces,  188.1 ms each  Verge Mulholland Hwy
+     6.6 s   1903 pieces,    3.4 ms each  Edge
+     5.5 s    262 pieces,   20.9 ms each  Valley
+     5.0 s    220 pieces,   22.8 ms each  Hillside
+     4.8 s     31 pieces,  155.3 ms each  Verge Mulholland Dr
+     4.2 s    117 pieces,   36.2 ms each  Woods close
+     4.2 s   1532 pieces,    2.7 ms each  LA garden
+     4.1 s    183 pieces,   22.7 ms each  Roadside
+     3.9 s     22 pieces,  177.6 ms each  Verge Topanga Canyon Blvd
+     3.9 s     62 pieces,   62.5 ms each  Bluffs
+     3.5 s     26 pieces,  133.3 ms each  Verge Sunset Blvd
+     2.3 s   1532 pieces,    1.5 ms each  LA home
+     2.2 s    317 pieces,    7.1 ms each  Desert
+     2.1 s    478 pieces,    4.4 ms each  LA far -
+     2.0 s    135 pieces,   14.5 ms each  Barbed wire
+     1.9 s     12 pieces,  157.7 ms each  Verge Laurel Canyon Blvd
+     1.8 s     11 pieces,  167.1 ms each  Verge Coldwater Canyon Dr
+     1.8 s     69 pieces,   25.9 ms each  Mountain road
+     1.7 s     36 pieces,   47.1 ms each  Sunset Blvd
+     1.6 s     70 pieces,   23.0 ms each  LA far wide -
+     1.5 s     11 pieces,  139.9 ms each  Verge Beverly Glen Blvd
+     1.3 s    118 pieces,   11.1 ms each  th St
+     1.2 s     10 pieces,  115.8 ms each  Verge Via De Las Olas
+     1.1 s    305 pieces,    3.5 ms each  LA corner
+     0.9 s     97 pieces,    9.2 ms each  Sand life
+     0.9 s    117 pieces,    7.5 ms each  Woods
+     0.9 s    116 pieces,    7.5 ms each  Hung home
 FAIL  no step longer than 20 ms
 no errors

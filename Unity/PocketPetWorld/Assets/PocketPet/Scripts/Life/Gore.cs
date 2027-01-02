@@ -590,19 +590,31 @@ namespace PocketPet
             }
         }
 
-        void Ground(Vector3 at)
+        /// A car did this: the whole body flies, and slides until the street stops it. by: that car, which they've already left.
+        public void Throw(Vector3 v, Vector3 by)
+        {
+            if (bodies.Count == 0) return; Hold = 0; Physics.SyncTransforms(); Ground(transform.position, 9, by, new Vector3(v.x, 0, v.z));
+            foreach (var rb in bodies) { rb.maxLinearVelocity = 11; rb.linearVelocity = v * Random.Range(0.92f, 1.08f); }
+            var roll = Vector3.Cross(Vector3.up, v).normalized; foreach (var rb in bodies) if (rb.name == "Hips" || rb.name == "Torso") rb.angularVelocity += roll * Mathf.Min(7, v.magnitude * 0.8f) + Random.insideUnitSphere * 2;
+            since = 0; settled = false;
+        }
+
+        void Ground(Vector3 at, float reach = 3.2f, Vector3 not = default, Vector3 way = default)
         {
             if (floor != null) Destroy(floor);
             // An invisible floor right where they stand, so they land on the street or floor.
             floor = new GameObject("Ragdoll floor") { layer = 2 };
             floor.transform.SetParent(transform, false);
             floor.transform.position = at + Vector3.down * 0.1f;
-            floor.transform.rotation = Quaternion.identity;
+            // Thrown along a hill, the floor goes down with it.
+            if (way.sqrMagnitude > 1 && Abroad.Here != null) { var q = at + way.normalized * 4; var along = way.normalized * 4 + Vector3.up * Mathf.Clamp(Abroad.Level(q.x, q.z, at.y + 1) - Abroad.Level(at.x, at.z, at.y + 1), -1.2f, 1.2f); floor.transform.rotation = Quaternion.FromToRotation(way.normalized, along.normalized); floor.transform.position = at - floor.transform.up * 0.1f; }
+            else floor.transform.rotation = Quaternion.identity;
             var fc = floor.AddComponent<BoxCollider>();
-            fc.size = new Vector3(10, 0.2f, 10);
+            fc.size = new Vector3(reach > 4 ? 30 : 10, 0.2f, reach > 4 ? 30 : 10);
             // Walls and cars close by, so they slump over a hood or slide down a shop front instead of falling through it.
-            FightMap.Solids(at, 3.2f, (center, size, turn) =>
+            FightMap.Solids(at, reach, (center, size, turn) =>
             {
+                if (not != default && new Vector2(center.x - not.x, center.z - not.z).sqrMagnitude < 2.5f * 2.5f) return;
                 var side = new GameObject("Solid") { layer = 2 };
                 side.transform.SetPositionAndRotation(center, turn); side.transform.SetParent(floor.transform, true);
                 side.AddComponent<BoxCollider>().size = size;

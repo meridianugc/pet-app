@@ -13,8 +13,8 @@ namespace PocketPet
         /// Snow from the desert's last hills on up; bare rock where it's too steep to lie.
         static Material MtLand(Vector3 c, Vector3 n)
         {
-            float ragged = Mathf.PerlinNoise(c.x * 0.006f + 11, c.z * 0.006f + 37) - 0.5f; if (c.x > -2560 + ragged * 500) return null; float up = c.y - West.TownY; if (c.z < 5000 && up < 26 + ragged * 60 && c.z + ragged * 500 < 4640) return null;
-            if (n.y < 0.7f) return MtRock; if (n.y < 0.77f && ragged > 0) return MtScree; return MtSnowWide;
+            float ragged = Mathf.PerlinNoise(c.x * 0.006f + 11, c.z * 0.006f + 37) - 0.5f; if (c.x > (c.z > 5000 ? -2960 + ragged * 300 : -2560 + ragged * 500)) return null; float up = c.y - West.TownY; if (c.z < 5000 && up < 26 + ragged * 60 && c.z + ragged * 500 < 4640) return null;
+            if (n.y < 0.7f) return MtRock; if (n.y < 0.77f && ragged > 0) return MtScree; if (up > 7 && up < 300 && West.Wooded(c.x, c.z) > 0.6f && !West.OnRun(c.x, c.z, -14)) return MtWoodFloor; return MtSnowWide;
         }
 
         // ---------- Using Pinecrest's workshop for a piece of the West ----------
@@ -27,13 +27,15 @@ namespace PocketPet
             try { make(); }
             finally { pineRoot = keep; for (int i = blocks; i < pineBlocks.Count; i++) westPines.Add(pineBlocks[i]); pineBlocks.RemoveRange(blocks, pineBlocks.Count - blocks); PineSmokes.RemoveRange(smokes, PineSmokes.Count - smokes); pinePaths.RemoveRange(paths, pinePaths.Count - paths); PineDecks.RemoveRange(decks, PineDecks.Count - decks); }
         }
+        /// A home you can buy: its porch is open between the rails, so you can walk up to the door.
+        bool porchWay;
         /// A building of Pinecrest's in a piece of the West: what's solid now (its porch too), its shape a little at a time (PinesUp).
         void HoldPine(PineJob j, float solid)
         {
             Rect On(float x0, float z0, float x1, float z1) { var c0 = j.G.TransformPoint(V(x0, 0, z0)); var c1 = j.G.TransformPoint(V(x1, 0, z1)); return Rect.MinMaxRect(Mathf.Min(c0.x, c1.x), Mathf.Min(c0.z, c1.z), Mathf.Max(c0.x, c1.x), Mathf.Max(c0.z, c1.z)); }
             // A great lodge has no porch rail: you walk right up to its wings, its hall stands out a little, and only the posts of the canopy are in the way.
             var r = On(-j.W / 2 - 0.2f, j.Hall > 0 ? -0.1f : -2.35f, j.W / 2 + 0.2f, j.D + 0.2f); if (j.Hall > 0) { float post = Mathf.Min(j.Hall * 0.62f, 8.5f) / 2 - 0.4f; Solids.Add(On(-j.Hall / 2 - 0.15f, -1.6f, j.Hall / 2 + 0.15f, 0)); foreach (int e in new[] { -1, 1 }) Solids.Add(On(e * post - 0.5f, -3.5f, e * post + 0.5f, -0.8f)); }
-            j.B.Foot = r; Solids.Add(r); Map.Add((r, MapBlock, 3)); heldPines.Add((j, root));
+            j.B.Foot = r; if (porchWay && j.Hall <= 0) { Solids.Add(On(-j.W / 2 - 0.2f, 0, j.W / 2 + 0.2f, j.D + 0.2f)); foreach (int e in new[] { -1, 1 }) Solids.Add(On(e * 1.15f, -2.35f, e * (j.W / 2 + 0.2f), 0)); } else Solids.Add(r); Map.Add((r, MapBlock, 3)); heldPines.Add((j, root));
         }
         IEnumerator PinesUp()
         {
@@ -108,28 +110,28 @@ namespace PocketPet
         void SnowLot(Kit k, SnowPile snow, Rect r)
         {
             k.Ground(Sf("asphalt", "#6A6C70"), r, 0.035f); Map.Add((r, MapLot, 2)); Parking.Add(r); var line = Pt("#F1EFE8", 0.2f); bool alongX = r.width >= r.height; float len = alongX ? r.width : r.height, deep = alongX ? r.height : r.width; int bays = Mathf.FloorToInt((len - 3) / 2.8f); float a0 = -bays * 1.4f; Vector3 P(float a, float b) => alongX ? V(r.center.x + a, 0, r.center.y + b) : V(r.center.x + b, 0, r.center.y - a); void Line(float a, float b0, float b1) { var p = P(a, b0); var q = P(a, b1); k.Ground(line, Rect.MinMaxRect(Mathf.Min(p.x, q.x) - 0.05f, Mathf.Min(p.z, q.z) - 0.05f, Mathf.Max(p.x, q.x) + 0.05f, Mathf.Max(p.z, q.z) + 0.05f), 0.042f); }
-            foreach (int e in deep > 15 ? new[] { -1, 1 } : new[] { 1 }) for (int i = 0; i <= bays; i++) Line(a0 + i * 2.8f, e * deep / 2 - e * 5.2f, e * deep / 2 - e * 0.4f);
+            foreach (int e in deep > 15 ? new[] { -1, 1 } : new[] { 1 }) for (int i = 0; i <= bays; i++) if (!Ramped(P(a0 + i * 2.8f, e * (deep / 2 - 2.8f)), 0.4f)) Line(a0 + i * 2.8f, e * deep / 2 - e * 5.2f, e * deep / 2 - e * 0.4f);
             int n = 0; foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) { var p = P(e * (len / 2 - 0.9f), f * (deep / 2 - 0.9f)); float h = 1.1f + (n++ * 7 + (int)Mathf.Abs(r.x)) % 5 * 0.2f; snow.Heap(p, 1.9f, h, 0.8f, n * 50); snow.Heap(p + V(e * 0.4f, 0, -f * 1.5f), 1.2f, h * 0.6f, 1, n * 30); Solids.Add(new Rect(p.x - 0.9f, p.z - 0.9f, 1.8f, 1.8f)); }
         }
 
         /// The sidewalks of the mountain towns: iron lamps with fir round them, the bank the plow left along the curb, benches, tubs, bulbs over the busy streets.
         IEnumerator MountainSidewalks(Kit k, SnowPile snow, CityFronts fronts, West.Cell c)
         {
-            var r = c.R; int step = c.N; var things = new List<(Vector3 at, float yaw, int kind)>(); for (int side = 0; side < 4; side++)
+            var r = c.R; int step = c.N; var things = new List<(Vector3 at, float yaw, int kind)>(); var gaps = new List<(Vector3 at, float turn)>(); for (int side = 0; side < 4; side++)
             {
                 float walk = side == 0 ? c.X0 : side == 1 ? c.X1 : side == 2 ? c.Z0 : c.Z1; if (walk < 2) continue; bool alongZ = side < 2; float curb = side == 0 ? r.xMin - walk : side == 1 ? r.xMax + walk : side == 2 ? r.yMin - walk : r.yMax + walk; var over = alongZ ? V(side == 0 ? -1 : 1, 0, 0) : V(0, 0, side == 2 ? -1 : 1); float a = alongZ ? r.yMin : r.xMin, b = alongZ ? r.yMax : r.xMax; Vector3 P(float q, float inn) => (alongZ ? V(curb, 0.1f, q) : V(q, 0.1f, curb)) - over * inn;
-                var open = new List<(float, float)>(); for (float q = a + 9; q < b - 6; q += 13) { if (Pace.Long) yield return null; step++; { var g = P(q, 0.8f); if (West.AtGas(g.x, g.z, 0.5f)) { open.Add((q - 6.6f, q + 6.6f)); continue; } } bool lamp = step % 2 == 0; if (lamp) { InPine(() => PineLamp(k, P(q, 0.75f), over, c.Busy ? step % 6 : -1)); } else { things.Add((P(q, 0.8f), alongZ ? side == 0 ? 90 : 270 : side == 2 ? 0 : 180, step / 2 % 5)); open.Add((q - 1.6f, q + 1.6f)); } open.Add((q + 4.6f, q + 7.4f)); }
+                var open = new List<(float, float)>(); for (float q = a + 9; q < b - 6; q += 13) { if (Pace.Long) yield return null; step++; { var g = P(q, 0.8f); if (West.AtGas(g.x, g.z, 0.5f)) { open.Add((q - 6.6f, q + 6.6f)); continue; } } bool lamp = step % 2 == 0; if (lamp && q + 4.4f < b - 6) { gaps.Add((P(q + 2.8f, 0.8f), alongZ ? side == 0 ? 90 : 270 : side == 2 ? 0 : 180)); open.Add((q + 1.2f, q + 4.7f)); } if (lamp) { InPine(() => PineLamp(k, P(q, 0.75f), over, c.Busy ? step % 6 : -1)); } else { things.Add((P(q, 0.8f), alongZ ? side == 0 ? 90 : 270 : side == 2 ? 0 : 180, step / 2 % 5)); open.Add((q - 1.6f, q + 1.6f)); } open.Add((q + 4.6f, q + 7.4f)); }
                 // Down the busy streets bulbs hang from lamp to lamp.
                 if (c.Busy) for (float q = a + 9 + (c.N % 2 == 0 ? 0 : 13); q + 26 < b - 6; q += 26) if (!West.AtGas(P(q, 0.75f).x, P(q, 0.75f).z, 0.6f) && !West.AtGas(P(q + 26, 0.75f).x, P(q + 26, 0.75f).z, 0.6f) && !West.AtGas(P(q + 13, 0.75f).x, P(q + 13, 0.75f).z, 0.6f)) LampString(k, P(q, 0.75f) + Vector3.up * 3.9f, P(q + 26, 0.75f) + Vector3.up * 3.9f, 0.7f, step + (int)q);
                 if (Pace.Long) yield return null; Bank(snow, a + 2, b - 2, 0, open, q => P(q, 0.1f), -over, c.Busy ? 0.42f : 0.6f, 0.75f, c.N * 4 + side);
             }
-            fronts.Details.Add(d => { foreach (var (at, yaw, kind) in things) StreetThing(d, at, yaw, kind); });
+            fronts.Details.Add(d => { foreach (var (at, yaw, kind) in things) StreetThing(d, at, yaw, kind); }); CurbLife(fronts, gaps, SnowCurb, c.N, c.Busy);
         }
 
         /// A gap between two shops: a snowy garden with a fir in it, lit.
         void SnowGap(Kit k, SnowPile snow, CityFronts fronts, Rect q, int n)
         {
-            var c = V(q.center.x, 0, q.center.y); Fir(k, k, c, 6.5f + n % 3, 2.1f, n, 10, 0.7f); Solids.Add(new Rect(c.x - 0.4f, c.z - 0.4f, 0.8f, 0.8f)); for (int i = 0; i < 7; i++) { float a = i * 0.9f + n; snow.Heap(c + V(Mathf.Cos(a) * q.width * 0.36f, 0, Mathf.Sin(a) * q.height * 0.36f), 1.3f, 0.3f + i % 3 * 0.1f, 0.8f, i * 40); }
+            var c = V(q.center.x, 0, q.center.y); if (Ramped(c)) return; Fir(k, k, c, 6.5f + n % 3, 2.1f, n, 10, 0.7f); Solids.Add(new Rect(c.x - 0.4f, c.z - 0.4f, 0.8f, 0.8f)); for (int i = 0; i < 7; i++) { float a = i * 0.9f + n; snow.Heap(c + V(Mathf.Cos(a) * q.width * 0.36f, 0, Mathf.Sin(a) * q.height * 0.36f), 1.3f, 0.3f + i % 3 * 0.1f, 0.8f, i * 40); }
             fronts.Details.Add(d => { for (int i = 0; i < 44; i++) { float t = i / 44f, a = i * 2.4f; d.Dome(PineWarm, c + V(Mathf.Cos(a) * 1.95f * (1 - t), 0.9f + t * 5.4f, Mathf.Sin(a) * 1.95f * (1 - t)), 0.04f, 0.045f, 5, 2); } if (n % 2 == 0) SnowMan(d, c + V(q.width * 0.28f, 0.05f, q.height * 0.24f), n * 50, n); });
         }
 
@@ -138,7 +140,7 @@ namespace PocketPet
         static readonly string[] MtHomeWall = { "#8C5E3C", "#6F8F86", "#B5503C", "#D9C9A4", "#4F6472", "#7A5236" }, MtHomeRoof = { "#4A4E54", "#8B2E2A", "#2F4F3E", "#5A3A2A" };
         IEnumerator MountainHouseSteps(West.Home h)
         {
-            int n = h.N; InPine(() => { if (n % 7 == 3) AFrame(V(0, 0, -3.4f), 0, MtHomeWall[n % 6]); else Cabin(V(0, 0, -2.8f), 0, 12.4f + n % 3 * 1.3f, 8.6f + n % 2, 3.6f, MtHomeWall[n % 6], MtHomeRoof[n % 4], null, null); }); yield return null; var up = PinesUp(); while (up.MoveNext()) yield return null;
+            int n = h.N; porchWay = WestEstate.ForSale(h.At) != null; try { InPine(() => { if (n % 7 == 3) AFrame(V(0, 0, -3.4f), 0, MtHomeWall[n % 6]); else Cabin(V(0, 0, -2.8f), 0, 12.4f + n % 3 * 1.3f, 8.6f + n % 2, 3.6f, MtHomeWall[n % 6], MtHomeRoof[n % 4], null, null); }); } finally { porchWay = false; } yield return null; var up = PinesUp(); while (up.MoveNext()) yield return null;
         }
         /// Round a mountain home: firs, a plowed drive with a car's worth of room, drifts, a stack of skis.
         IEnumerator MountainYardSteps(West.Home h)
@@ -146,6 +148,7 @@ namespace PocketPet
             int n = h.N; var k = new Kit { Chart = true }; var snow = new SnowPile(); int e = n % 2 == 0 ? -1 : 1; float front = h.Gap; void Tree(float x, float z, float tall) { Fir(k, k, V(x, 0, z), tall, tall * 0.26f, n * 3 + (int)x, 9, 0.7f, true); Solids.Add(new Rect(x - 0.35f, z - 0.35f, 0.7f, 0.7f)); }
             k.Ground(Sf("asphalt", "#74767A"), Rect.MinMaxRect(e > 0 ? 7.9f : -10.9f, -4, e > 0 ? 10.9f : -7.9f, front), 0.03f); Tree(-e * 9.6f, 0.5f, 7 + n % 4); Tree(-e * 9.2f, -14, 10 + n % 3); Tree(e * 8.6f, -17, 9 + n % 4); yield return null;
             foreach (int f in new[] { -1, 1 }) for (float z = -3; z < front - 1; z += 1.7f) snow.Heap(V(e * 9.4f + f * 1.9f, 0, z), 1, 0.4f + ((int)(z * 7) & 3) * 0.1f, 0.9f); for (int i = 0; i < 6; i++) snow.Heap(V(-10 + i * 4, 0, -13.5f - i % 2 * 3), 2, 0.5f, 0.7f, i * 33);
+            yield return null; var lit = new Kit(); HomeWinter(k, lit, snow, h); yield return null; lit.Build(root, "Bulbs", false, true);
             snow.Build(root, PineSnow, "Drifts"); yield return null; var up = Steps(k, root, "Yard"); while (up.MoveNext()) yield return null;
         }
         /// What a mountain home looks like from far off, in its own colors.
@@ -175,23 +178,21 @@ namespace PocketPet
         IEnumerator AlpineSteps(West.Cell c)
         {
             var k = new Kit { Chart = true }; var snow = new SnowPile(); var rocks = new SnowPile(); var rng = new System.Random(c.N * 31 + 7); float R() => (float)rng.NextDouble(); int n = 0;
-            foreach (var o in West.FirsOf(c)) { if (o.Seed % 2 == 1) Aspen(k, o.At, o.High, o.Seed); else { Fir(k, k, o.At - Vector3.up * 0.2f, o.High, o.High * 0.24f, o.Seed, 9, 0.75f, true); } if (n % 3 == 0) snow.Heap(o.At - Vector3.up * 0.15f, 1.5f, 0.4f, 1, n * 40, 10, 4); Solids.Add(new Rect(o.At.x - 0.35f, o.At.z - 0.35f, 0.7f, 0.7f)); n++; if (Pace.Long) yield return null; }
-            for (int i = 0; i < 3; i++) { if (Pace.Long) yield return null; float x = c.R.xMin + 8 + R() * (c.R.width - 16), z = c.R.yMin + 8 + R() * (c.R.height - 16), s = 0.7f + R() * 1.3f; if (!West.MtOpen(x, z, 3)) continue; var at = V(x, West.East(x, z) - West.TownY - 0.2f, z); Crag(rocks, at, s, s * 0.9f, c.N + i, 10, 5); snow.Heap(at + V(0, s * 0.72f, 0), s * 0.6f, 0.2f, 1, 0, 9, 4); Solids.Add(new Rect(x - s * 0.7f, z - s * 0.7f, s * 1.4f, s * 1.4f)); }
+            foreach (var o in West.FirsOf(c)) { if (o.Seed % 2 == 1) Aspen(k, o.At, o.High, o.Seed); else { Fir(k, k, o.At - Vector3.up * 0.2f, o.High, o.High * 0.24f, o.Seed, 9, 0.75f, true); } if (n % 3 == 0) snow.Heap(o.At - Vector3.up * 0.15f, 1.5f, 0.4f, 1, n * 40, 10, 4); if (Pace.Long) yield return null; Solids.Add(new Rect(o.At.x - 0.35f, o.At.z - 0.35f, 0.7f, 0.7f)); n++; if (Pace.Long) yield return null; }
+            for (int i = 0; i < 7; i++) { if (Pace.Long) yield return null; float x = c.R.xMin + 8 + R() * (c.R.width - 16), z = c.R.yMin + 8 + R() * (c.R.height - 16), s = 0.7f + R() * 1.3f; if (!West.MtOpen(x, z, 3)) continue; var at = V(x, West.East(x, z) - West.TownY - 0.2f, z); Crag(rocks, at, s, s * 0.9f, c.N + i, 10, 5); if (Pace.Long) yield return null; snow.Heap(at + V(0, s * 0.72f, 0), s * 0.6f, 0.2f, 1, 0, 9, 4); Solids.Add(new Rect(x - s * 0.7f, z - s * 0.7f, s * 1.4f, s * 1.4f)); }
+            // Out in the open: grass and willow through the snow, long drifts, more stone; in some squares elk, hay put up in rolls, a rail fence.
+            for (int i = 0; i < 90; i++) { if (Pace.Long) yield return null; float x = c.R.xMin + R() * c.R.width, z = c.R.yMin + R() * c.R.height, h = 0.36f + R() * 0.5f; if (Pace.Long) yield return null; int seed = rng.Next(900); if (West.MtOpen(x, z, 0.6f)) SnowBrush(k, V(x, West.East(x, z) - West.TownY, z), h, seed); }
+            for (int i = 0; i < 9; i++) { if (Pace.Long) yield return null; float x = c.R.xMin + R() * c.R.width, z = c.R.yMin + R() * c.R.height, r = 2.4f + R() * 3.4f, turn = 60 + R() * 30; if (West.MtOpen(x, z, r)) snow.Heap(V(x, West.East(x, z) - West.TownY - 0.1f, z), r, 0.2f + R() * 0.24f, 0.4f, turn, 12, 4); }
+            float mx = c.R.center.x, mz = c.R.center.y; if (Pace.Long) yield return null; int what = (c.N * 7 + 1) % 6; if (West.MtOpen(mx, mz, 22))
+            {
+                float Y(float x, float z) => West.East(x, z) - West.TownY; if (what == 1) for (int i = 0; i < 8; i++) { float x = mx + (R() - 0.5f) * 34, z = mz + (R() - 0.5f) * 34; Elk(k, V(x, Y(x, z), z), R() * 360, i, i % 3 != 0); Solids.Add(new Rect(x - 0.5f, z - 0.5f, 1, 1)); if (Pace.Long) yield return null; }
+                else if (what == 3) for (int i = 0; i < 8; i++) { float x = mx - 15 + i % 4 * 9 + R() * 3, z = mz - 6 + i / 4 * 11 + R() * 3; if (Pace.Long) yield return null; SnowHay(k, snow, V(x, Y(x, z), z), R() * 180); Solids.Add(new Rect(x - 0.8f, z - 0.8f, 1.6f, 1.6f)); if (Pace.Long) yield return null; }
+                else if (what == 5) for (int i = 0; i < 6; i++) { float x = mx - 20 + i * 7; Vector3 a = V(x, Y(x, mz), mz), b = V(x + 7, Y(x + 7, mz), mz); BuckRail(k, snow, a, b); Solids.Add(new Rect(x, mz - 0.4f, 7, 1)); if (Pace.Long) yield return null; }
+            }
             yield return null; rocks.Build(root, PineRock, "Boulders"); yield return null; snow.Build(root, PineSnow, "Drifts"); yield return null; var up = Steps(k, root, "Woods"); while (up.MoveNext()) yield return null;
         }
 
         const float WoodSize = 480;
-        /// The woods on the ranges round the valleys, seen from everywhere: stands of fir with bare snow between them, none above the tree line.
-        IEnumerator WildWoodSteps(float x0, float z0, int seed)
-        {
-            var k = new Kit(); var rng = new System.Random(seed * 71 + 3); float R() => (float)rng.NextDouble(); int n = 0; for (int s = 0; s < 13; s++)
-            {
-                float cx = x0 + R() * WoodSize, cz = z0 + R() * WoodSize, wide = 26 + R() * 50; int many = 16 + rng.Next(12);
-                for (int i = 0; i < many; i++) { if (Pace.Long) yield return null; float a = R() * 6.28f, q = Mathf.Sqrt(R()) * wide, x = cx + Mathf.Cos(a) * q, z = cz + Mathf.Sin(a) * q; if (x < x0 || x > x0 + WoodSize || z < z0 || z > z0 + WoodSize || West.InValley(x, z, 6) || West.InTexas(x, z, 40) || x < West.NetX0 || z < West.TxFrom || West.RoadAt(x, z, 11) != null) continue; float y = West.East(x, z); if (y > West.TownY + 420 - R() * 70 || West.OnRun(x, z)) continue; if (MtLand(V(x, y, z), Vector3.up) == null) continue; FarPine(k, V(x, y - West.TownY, z), 9 + R() * 9, rng.Next(100)); if (++n % 24 == 0) yield return null; }
-            }
-            if (n == 0) yield break; var up = Steps(k, root, "Woods", false); while (up.MoveNext()) yield return null;
-        }
-
         // ---------- The roads over the mountains ----------
 
         /// Beside a road that climbs: the shoulder down to the land (as West.Ground has it), the bank the plow threw up, orange stakes, firs close enough to brush.
@@ -202,13 +203,14 @@ namespace PocketPet
             bool Clear(Vector3 q, float pad) { var o = West.RoadAt(q.x, q.z, pad); return o == null || o == r; }
             foreach (int e in new[] { -1, 1 })
             {
-                for (float s = s0; s < s1 - 0.05f; s += 4) { if (Pace.Long) yield return null; float t = Mathf.Min(s + 4, s1); for (int i = 0; i + 1 < us.Length; i++) { Vector3 a = Lie(s, e, us[i]), b = Lie(t, e, us[i]), c = Lie(t, e, us[i + 1]), d = Lie(s, e, us[i + 1]); if (!Clear((a + c) / 2, 3.2f)) continue; Vector2 U(Vector3 v) => new Vector2(v.x, v.z) / 2; if (e > 0) k.Quad(PineSnow, a, b, c, d, U(a), U(b), U(c), U(d)); else k.Quad(PineSnow, d, c, b, a, U(d), U(c), U(b), U(a)); } }
-                yield return null; int side = e; var open = new List<(float, float)>(); for (float s = s0; s < s1; s += 2) { if (!Clear(P(s, e * (H + 1), out _), 3)) open.Add((s - 2, s + 3)); if (Pace.Long) yield return null; }
+                for (float s = s0; s < s1 - 0.05f; s += 4) { if (Pace.Long) yield return null; float t = Mathf.Min(s + 4, s1); for (int i = 0; i + 1 < us.Length; i++) { Vector3 a = Lie(s, e, us[i]), b = Lie(t, e, us[i]), c = Lie(t, e, us[i + 1]), d = Lie(s, e, us[i + 1]); if (!Clear((a + c) / 2, 3.2f)) continue; Vector2 U(Vector3 v) => new Vector2(v.x, v.z) / 2; var lie = MtLand((a + c) / 2, Vector3.up) == null ? TxGrass : PineSnow; if (e > 0) k.Quad(lie, a, b, c, d, U(a), U(b), U(c), U(d)); else k.Quad(lie, d, c, b, a, U(d), U(c), U(b), U(a)); } }
+                yield return null; int side = e; var open = new List<(float, float)>(); for (float s = s0; s < s1; s += 2) { if (!Clear(P(s, e * (H + 1), out _), 3) || MtLand(P(s, e * (H + 1), out _), Vector3.up) == null) open.Add((s - 2, s + 3)); if (Pace.Long) yield return null; }
                 // The bank bends with the road, so it's laid in short runs, each straight across its own bit.
                 for (float s = s0; s < s1 - 2; s += 20) { if (Pace.Long) yield return null; float a = s, b = Mathf.Min(s + 20.6f, s1); P((a + b) / 2, 0, out var right); Bank(snow, a, b, 0, open, u => Lie(u, side, 0.5f), right * e, 0.75f, 1.5f, (int)s + e); }
                 for (float s = Mathf.Ceil(s0 / 24) * 24 + 6; s < s1; s += 24) { if (Pace.Long) yield return null; var q = Lie(s, e, 1.6f); if (!Clear(q, 3)) continue; k.Tube(stake, q - Vector3.up * 0.2f, q + Vector3.up * 2.3f, 0.028f, 6); k.Cyl(glint, q + Vector3.up * 2, 0.034f, 0.16f, 6); }
+                { int b = 0; for (float s = s0 + 1; s < s1; s += 2.3f) { b++; var q = Lie(s, e, 3.4f + b * 7 % 9 * 1.2f); if (!Clear(q, 3)) continue; if (MtLand(q, Vector3.up) == null) RangeTuft(k, q, 0.4f + b % 4 * 0.1f, b + (int)s0); else SnowBrush(k, q, 0.34f + b % 5 * 0.09f, b + (int)s0); if (Pace.Long) yield return null; } }
                 yield return null;
-                var rng = new System.Random((int)s0 * 3 + e + 9); for (float s = s0 + 3; s < s1; s += 6.5f) { if (Pace.Long) yield return null; float u = 11 + (float)rng.NextDouble() * 26; var q = P(s, e * (H + u), out _); if (West.InValley(q.x, q.z, 2) || !Clear(q, 9) || West.RoadAt(q.x, q.z, 8) != null || MtLand(q, Vector3.up) == null) continue; float h = 8 + (float)rng.NextDouble() * 9; q.y = West.East(q.x, q.z) - 0.3f; Fir(k, k, q, h, h * 0.24f, rng.Next(900), 7, 0.75f, true); if (((int)s & 3) == 0) yield return null; }
+                var rng = new System.Random((int)s0 * 3 + e + 9); for (float s = s0 + 3; s < s1; s += 6.5f) { if (Pace.Long) yield return null; float u = 11 + (float)rng.NextDouble() * 26; var q = P(s, e * (H + u), out _); if (West.InValley(q.x, q.z, 2) || !Clear(q, 9) || West.RoadAt(q.x, q.z, 8) != null || West.AtStop(q.x, q.z, 1) || MtLand(q, Vector3.up) == null) continue; float h = 8 + (float)rng.NextDouble() * 9; q.y = West.East(q.x, q.z) - 0.3f; Fir(k, k, q, h, h * 0.24f, rng.Next(900), 7, 0.75f, true); if (((int)s & 3) == 0) yield return null; }
             }
             yield return null; snow.Build(root, PineSnow, "Plowed bank"); yield return null; var up = Steps(k, root, "Pass"); while (up.MoveNext()) yield return null;
         }

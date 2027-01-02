@@ -280,13 +280,13 @@ namespace PocketPet
 
         void CoopTick()
         {
-            if (link == null) return;
+            MateSuitTick(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); if (link == null) return;
             link.Tick();
             while (link != null && link.Inbox.Count > 0) Heard(link.Inbox.Dequeue());
             if (!Linked) { if (mate != null && Time.unscaledTime - mateHeard > 45) CoopEnd(); ExtrasTick(); return; }
 
-            sendClock += Time.unscaledDeltaTime;
-            if (sendClock >= 0.1f) { sendClock = 0; link.Send(StateLine(), false); extrasClock++; if (extrasClock % 2 == 0) SendExtras(); }
+            sendClock += Time.unscaledDeltaTime; SendRail(Time.unscaledDeltaTime);
+            if (sendClock >= 0.1f) { sendClock = 0; link.Send(StateLine(), false); SendHound(); extrasClock++; if (extrasClock % 2 == 0) SendExtras(); }
             ExtrasTick();
             if (link.IsHost)
             {
@@ -377,7 +377,7 @@ namespace PocketPet
             if (InCar && MyCar != null) { car = CarKind(MyCar); cp = MyCar.transform.position; cy = MyCar.transform.eulerAngles.y; }
             var air = PlaneState();
             string line = "S|" + place + "|" + F(look.position.x) + "|" + F(look.position.y) + "|" + F(look.position.z) + "|" + F(look.eulerAngles.y) + "|" + pose + "|" + clip + "|" + dance + "|" + (int)myTouch.Now + "|" + F(myTouch.Side) ;
-            return line + (air ?? "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy));
+            return line + (air ?? "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy)) + HighState();
         }
 
         int CarKind(Car c)
@@ -408,9 +408,12 @@ namespace PocketPet
                 case "A": if (p.Length >= 3) InviteAnswered(p[1], true, p[2] == "mine"); break;
                 case "D": if (p.Length >= 2) InviteAnswered(p[1], false, false); break;
                 case "X": if (p.Length >= 2 && p[1] == "bye") { Toast(MateName + " left the game."); DropMate(); visiting = false; together = ""; } else if (p.Length >= 2 && p[1] == together) EndTogether(false); break;
+                case "Y": if (p.Length >= 12) RailHeard(p); break;
+                case "Z": if (p.Length >= 2) MateDinner(false, Pi(p[1])); break;
                 case "G": if (p.Length >= 2) MateGesture(p[1]); break;
                 case "E": if (p.Length >= 13) MirrorSeen(p); break;
                 case "B": if (p.Length >= 2) MateBowl(p); break;
+                case "J": SuitTalk(p); break;
                 case "K": if (p.Length >= 2) MateCook(p); break;
                 case "R": PrankHeard(p); break;
                 case "W": TalkHeard(p); break;
@@ -455,7 +458,7 @@ namespace PocketPet
 
         void DropMate()
         {
-            ClearExtras(); MatePlaneGone(); mateRides = false;
+            ClearExtras(); MatePlaneGone(); MateSuitGone(); mateJoined = false; mateRides = false;
             PranksEnd();
             if (mate != null) Destroy(mate.gameObject);
             mate = null; mateThing = null; mateHello = ""; matePlace = "off"; mateShown = false;
@@ -466,10 +469,9 @@ namespace PocketPet
 
         void MateState(string[] p)
         {
-            if (mate == null) return;
+            if (mate == null) return; p = MateWoozy(p);
             matePlace = p[1];
-            mateWant = new Vector3(Pf(p[2]), Pf(p[3]), Pf(p[4]));
-            mateYaw = Pf(p[5]);
+            if (MateTrain() < 0) { mateWant = new Vector3(Pf(p[2]), Pf(p[3]), Pf(p[4])); mateYaw = Pf(p[5]); }
             int pose = Pi(p[6]);
             string clip = p[7];
             bool dance = p[8] == "1";
@@ -621,6 +623,7 @@ namespace PocketPet
             list.Add(new Hud.Choice { Title = "Kiss on the cheek", Enabled = close, Pick = () => StartCoroutine(Gesture("kiss")) });
             list.Add(new Hud.Choice { Title = holdHands ? "Let go of their hand" : "Hold hands", Sub = holdHands ? null : "Walk side by side", Enabled = close || holdHands, Pick = () => { holdHands = !holdHands; link?.Send("G|" + (holdHands ? "hand" : "nohand"), true); if (holdHands) Burst(You.Head, Pink); } });
             list.Add(new Hud.Choice { Title = "Prank them", Icon = "face-with-tears-of-joy", Sub = "Water balloon, scare, TP, steal their car", Pick = OpenPranks });
+            if (SuitCallable && suitLent == 0) list.Add(new Hud.Choice { Title = "Lend them a suit", Icon = "shield", Sub = "So you can fly together", Pick = Lend });
             list.Add(new Hud.Choice { Title = "Plan something together", Pick = OpenTogether });
             return list;
         }

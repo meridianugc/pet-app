@@ -1,0 +1,18 @@
+53 countries in the passport
+ok    one empty page left
+ok    no letter yet
+ok    the letter comes
+ok    trains stand
+ok    tonight's the night
+ok    aboard
+ok    the last trip
+ok    you know everybody
+8 people, 413 minutes to go
+ok    the conductor stops at your seat
+step 4, 0.9 m away
+ok    the golden ticket
+ok    and he walks on
+ok    morning in Florence (6.4)
+ok    only once
+2.14 GB used
+PASS

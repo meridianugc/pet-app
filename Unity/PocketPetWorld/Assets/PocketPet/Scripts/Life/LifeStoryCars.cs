@@ -88,7 +88,7 @@ namespace PocketPet
         /// Keeps a chase a chase: they pull away from a fast car and wait, a little, for a slow one.
         float ChaseSpeed(Wheel w, float top)
         {
-            float d = Flat(w.Pos - MePos).magnitude, mine = MyCar != null ? Mathf.Max(18, MyCar.Spec.StreetSpeed) : 24; return Mathf.Min(top, mine * (d < 22 ? 0.97f : d < 55 ? 0.86f : d < 95 ? 0.7f : 0.55f));
+            float d = Flat(w.Pos - MePos).magnitude, mine = MyCar != null ? Mathf.Max(18, MyCar.Spec.StreetSpeed) : 24; return Mathf.Min(top, mine * (d < 22 ? 0.97f : d < 55 ? 0.86f : d < 95 ? 0.7f : d < 150 ? 0.52f : 0.3f));
         }
 
         Pursuer Chaser(string kit, string paint, float back)

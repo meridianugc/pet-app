@@ -3,33 +3,33 @@ PASS asleep for somebody on foot
 PASS you can't walk through it
 PASS and you can walk right beside it
 PASS wearing it
-ready after 7 s
+ready after 6 s
 PASS still asleep from 100 m
 PASS wakes for the suit
-  draws 2842, triangles 2427k
-PASS it walks: 11.1 m in 2 s
+  draws 3148, triangles 2445k
+PASS it walks: 9.6 m in 2 s
 PASS standing still gets you hit: 64 left
 PASS the jump lands on you: 78 left, Hover
 PASS the shield stops the jump: Reel, 98 left
 PASS a punch in the nose stops it: Reel, 100 left
-PASS its missiles find you: 3 up, 43 left
+PASS its missiles find you: 3 up, 45 left
 PASS flares draw them off: 100 left
 PASS you can catch it: 100 left
 PASS and send it back: 1228 to 1008
-PASS the Torch takes a plate off: 0.8 s, heat 0.01
-PASS the Lance goes where you look: 1222 of 1300, plates -40 -14, came down 0.9 m from it after 1.7 s
+PASS the Torch takes a plate off: 0.9 s, heat 0.01
+PASS the Lance goes where you look: 1222 of 1300, plates -40 -14, came down 0.6 m from it after 1.7 s
 PASS beaten, you're home: (-146.00, 12.03, -701.00), Sleep
 PASS and it mends there: 100
-PASS a plain fight can be won: 33 s, it has 0, you have 46, worst 2
-PASS and takes a while: 33 s
+PASS a plain fight can be won: 35 s, it has 0, you have 54, worst 1
+PASS and takes a while: 35 s
 PASS counted
-  draws 2800, triangles 2551k
+  draws 2399, triangles 2142k
 PASS there's a car
-PASS lifts a car: liftable True, 31 m from the middle of town
+PASS lifts a car: liftable True, 126 m from the middle of town
 PASS it comes down
-wrecks 0 to 0, wanted 1
+wrecks 0 to 1, wanted 1
 PASS it stays broken when you step out
 PASS out of it with nothing left over
-memory 2.55 GB
+memory 2.57 GB
 stood still under its guns: 36 lost
 ALL PASS

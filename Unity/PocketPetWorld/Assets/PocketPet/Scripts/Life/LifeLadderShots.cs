@@ -134,7 +134,7 @@ namespace PocketPet
             LeaveOffice(); yield return Play(1); Hud.CloseModal();
             var land = Abroad.Lands.Find(l => l.Id == "sweden");
             Rig.Cam.enabled = false; yield return BuildLand(land, null); Rig.Cam.enabled = true; Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
-            var wet = Rooftops.Climbs.FindAll(c => c.Dip && c.A.z < -5000); Note("      " + wet.Count + " mooring ladders in Norrhamn");
+            var wet = Rooftops.Climbs.FindAll(c => c.Dip && c.A.z < -5000); Note("      " + wet.Count + " mooring ladders in Stockholm");
             int shut = 0; foreach (var c in wet) if (!FeetOk(c.Land, c.Land, out _)) shut++; Check("room to stand by the mooring ladders", wet.Count > 0 && shut <= wet.Count / 5, shut + " of " + wet.Count + " blocked");
             for (int kind = 0; kind < 2; kind++)
             {

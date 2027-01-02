@@ -31,7 +31,7 @@ namespace PocketPet
             public Avatar Body;
             public string Name;
             public int Gun;
-            public float Hp = 100, NextShot, DownAt = -1, Strafe = 1, StrafeFlip, BoardAt = -1;
+            public float Hp = 100, NextShot, DownAt = -1, Strafe = 1, StrafeFlip, BoardAt = -1; public bool Dash;
             public bool Down, Aboard, Hired, Frozen;
             public GameObject Held, Stars;
             public Vector3 Pos => Body.transform.position;
@@ -44,7 +44,7 @@ namespace PocketPet
         int raidTarget = -1, raidMuscle;
         Vector3 raidAt, raidMeet;
         long raidUntil;
-        GameObject raidCamp;
+        readonly List<Rect> campSolids = new List<Rect>(); GameObject raidCamp;
         float raidChatter, raidStageAt;
         bool raidSpawned;
 
@@ -334,10 +334,11 @@ namespace PocketPet
                 var off = Quaternion.Euler(0, i * 90 + 45, 0) * Vector3.forward * 5.5f;
                 if (!Town.Walkable(raidAt + off)) continue;
                 var b = Shapes.RoundedBox(raidCamp.transform, off + new Vector3(0, 0.45f, 0), new Vector3(1.3f, 0.9f, 0.9f), crate, "Crate", false, 0.04f);
-                b.transform.localRotation = Quaternion.Euler(0, i * 23, 0);
+                b.transform.localRotation = Quaternion.Euler(0, i * 23, 0); campSolids.Add(new Rect(raidAt.x + off.x - 0.6f, raidAt.z + off.z - 0.5f, 1.2f, 1.0f)); campSolids.Add(new Rect(raidAt.x + off.x + 0.95f, raidAt.z + off.z + 0.25f, 0.3f, 0.3f));
                 Shapes.Cylinder(raidCamp.transform, off + new Vector3(1.1f, 0.5f, 0.4f), new Vector3(0.34f, 0.5f, 0.34f), barrel, "Barrel");
             }
-            // Their flag and the stash table.
+            // Their flag and the stash table. All of it stops bullets, and people.
+            campSolids.Add(new Rect(raidAt.x + 0.55f, raidAt.z - 0.35f, 1.3f, 0.7f)); Town.Solids.AddRange(campSolids); FightMap.Stale();
             Shapes.Cylinder(raidCamp.transform, new Vector3(-1.2f, 1.1f, 0), new Vector3(0.07f, 1.1f, 0.07f), Shapes.Mat(Shapes.Hex("#2C2F36"), 0.4f), "Pole");
             Shapes.RoundedBox(raidCamp.transform, new Vector3(-0.88f, 1.85f, 0), new Vector3(0.6f, 0.4f, 0.03f), Shapes.Mat(c, 0.3f), "Bandana", false, 0.02f);
             Shapes.Ball(raidCamp.transform, new Vector3(-1.2f, 2.3f, 0), 0.16f, Shapes.Glow(c), "Glow");
@@ -481,13 +482,13 @@ namespace PocketPet
                     var to = Flat(target.Pos - p);
                     face = to;
                     bool behind = AllyCover(a, target, td, gun, dt, out move, out speed, out bool fires);
-                    if (Time.time > a.StrafeFlip) { a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + UnityEngine.Random.Range(1.4f, 3f); }
+                    if (Time.time > a.StrafeFlip) { a.Dash = !a.Dash; if (a.Dash) a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + (a.Dash ? UnityEngine.Random.Range(0.6f, 1.1f) : UnityEngine.Random.Range(1.6f, 3.2f)); }
                     if (behind) { if (speed > 0 && !fires) face = move; }
                     else if (order == CrewOrder.Back && td < 20) { move = -to.normalized; speed = 3; }
                     else if (order == CrewOrder.Push && td > 7 && Vector3.Dot(to.normalized, pushWay) > -0.2f) { move = to.normalized; speed = 3.2f; }
                     else if (td > gun.Range * 0.8f) { move = to.normalized; speed = 3f; }
                     else if (td < 4) { move = -to.normalized; speed = 1.8f; }
-                    else { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 1.2f; }
+                    else if (a.Dash) { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 2.9f; }
                     if (fires && sees && Time.time >= a.NextShot && td <= gun.Range)
                     {
                         a.NextShot = Time.time + UnityEngine.Random.Range(0.6f, 1.2f) * (gun.Auto ? 0.7f : 1);
@@ -522,6 +523,7 @@ namespace PocketPet
                     }
                 }
                 if (face.sqrMagnitude > 0.01f) a.Body.transform.rotation = Quaternion.Slerp(a.Body.transform.rotation, Quaternion.LookRotation(face), dt * 8);
+                GunPose.On(a.Body).Strafe = target != null;
                 a.Body.Play(speed > 2.5f ? "run" : speed > 0 ? "walk" : target != null ? "shoot_onehanded" : "idle", false, true);
             }
         }
@@ -551,7 +553,7 @@ namespace PocketPet
             Gore.Hit(at, dir, a.Pos.y, lastShotPower);
             Gore.Wound(a.Body, at);
             a.Hp -= dmg * a.Tough;
-            if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); if (!a.Body.Current.StartsWith("run")) a.Body.Play("recievehit", true); return; }
+            if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); Struck(a.Body, BodyParts.Part.Chest, at); return; }
             a.Down = true; a.DownAt = Time.time;
             a.Body.Play("death", true);
             Gore.Ragdoll(a.Body, at, dir, lastShotPower);
@@ -638,7 +640,7 @@ namespace PocketPet
             foreach (var a in allies.ToArray()) RemoveAlly(a);
             allies.Clear();
             if (raidCamp != null) Destroy(raidCamp);
-            raidCamp = null;
+            raidCamp = null; foreach (var r in campSolids) Town.Solids.Remove(r); campSolids.Clear(); FightMap.Stale();
             if (raidTarget >= 0 && raidSpawned) Town.Pins.RemoveAll(pin => pin.label == Rivals[raidTarget].Name);
             foreach (var f in foes) if (f.Raid && f.Active) GiveUp(f);
             gaveUpToast = false;

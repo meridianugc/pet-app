@@ -29,11 +29,12 @@ namespace PocketPet
             public Vector3 HitAt, HitDir, Post;    // where the last bullet hit them, and which way it was going
             public float HitPower = 1;
             // Cover: what they're behind, where they keep down and where they lean out from, and how they get there.
+            public Vector3 Known; public float KnownAt = -1, HpFull, LookNext; public bool Back, Searching;      // where they think you are, and since when; Back: hurt, and keeping further off
             public FightMap.Face Hide; public bool HasHide, Rush, Closer, LeanEnd, Saw;
             public Vector3 HideAt, PeekAt, StuckAt;
             public readonly List<Vector3> Way = new List<Vector3>();
             public int WayAt, Burst, Phase;         // 0 in the open or running, 1 keeping down, 2 leaning out
-            public float HurtAt = -9, Until, Think, NoSight, StuckFor, CrouchNow, Seen = -9, Pinned = -9;
+            public bool OnKnee, Dash; public float DashWay; public float HurtAt = -9, Until, Think, NoSight, StuckFor, CrouchNow, Seen = -9, Pinned = -9;
             public Vector3 Pos => Body.transform.position;
             /// Still in the fight. Somebody down and crawling, begging or giving up isn't, but a bullet still finds them.
             public bool Active => Body != null && !Down && !Leaving && Last == Ending.None;
@@ -460,7 +461,7 @@ namespace PocketPet
             }
             f.Held = Arms.Make(Town.transform, gun);
             var h = f.Held.AddComponent<GunHold>(); h.Hand = body.Hand; h.Owner = body.transform;
-            f.Style = team == 1 ? Manner.Cop : Manner.Street;
+            f.Style = team == 1 ? Manner.Cop : team == 2 ? Manner.Squad : Manner.Street; f.HpFull = hp;
             foes.Add(f);
             return f;
         }
@@ -508,6 +509,7 @@ namespace PocketPet
 
                 if (f.Held_) continue;
                 if (f.Calm) { CalmTick(f, dt); continue; }
+                if (ImpactTick(f, me, d, !hidden && Clear(p, me), dt)) { if (dying) return; continue; }
                 if (f.Team == 0 && ally == null && !hidden && KnifeFoe(f, me, d, dt)) { if (dying) return; continue; }
 
                 bool arresting = f.Team == 1 && (Save.wanted == 1 || Complying);
@@ -543,17 +545,27 @@ namespace PocketPet
                     // Stuck behind a wall where neither of you can get a shot: they come round the corner.
                     if (job && !hidden && lost > 14f) Flank(f, me);
                 }
+                Believes(f, sees, ally != null || hidden || arresting, ref me, ref to, ref d);
                 float lo = arresting ? 0 : 5, hi = arresting ? 1.2f : gun.Range * 0.75f;
                 Vector3 move = Vector3.zero, face = to; float speed = 0; bool mayFire = true;
                 bool stacked = shooter && !hidden && Stack(f, me, d, sees, ref move, ref speed, ref face, ref mayFire);
                 bool covering = stacked || shooter && !arresting && !hidden && FoeCover(f, me, d, gun, dt, sees, out move, out speed, out face, out mayFire);
                 if (covering) { }
+                else if (shooter && !hidden && Searches(f, d, dt, out move, out speed, ref face)) { mayFire = sees; f.OnKnee = false; }
                 else if (!hidden)
                 {
-                    if (Time.time > f.StrafeFlip) { f.Strafe = -f.Strafe; f.StrafeFlip = Time.time + Random.Range(1.4f, 3.2f); }
+                    if (Time.time > f.StrafeFlip)
+                    {
+                        // Nothing to hide behind: a quick dash to somewhere else, then they stop (often down on a knee) and shoot from there.
+                        f.Dash = !f.Dash && shooter; if (f.Dash && Random.value < 0.65f) f.Strafe = -f.Strafe;
+                        f.StrafeFlip = Time.time + (f.Dash ? Random.Range(0.7f, 1.3f) : Random.Range(1.6f, 3.2f)); f.DashWay = d < 9 ? -0.5f : d > 16 ? 0.55f : Random.Range(-0.4f, 0.5f);
+                        f.OnKnee = !f.Dash && shooter && d > 9 && f.LegHurt < 0 && Random.value < 0.65f;
+                    }
                     if (d > hi) { move = to.normalized; speed = d > 12 ? 3.3f : 2.4f; }
                     else if (d < lo) { move = -to.normalized; speed = 1.8f; }
-                    else if (shooter) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = 1.4f; }
+                    else if (shooter && f.Dash) { move = (Vector3.Cross(Vector3.up, to.normalized) * f.Strafe + to.normalized * f.DashWay).normalized; speed = 3.1f; }
+                    // Nobody fights shoulder to shoulder.
+                    if (shooter) { var off = Apart(f); if (off != Vector3.zero) { f.OnKnee = false; if (speed > 0) move = (move + off * 1.2f).normalized; else { move = off; speed = 1.5f; } } }
                 }
                 else if (f.Team == 1 && d < 60 && !InCar)
                 {
@@ -568,6 +580,7 @@ namespace PocketPet
                 if (f.Guard != null) { if (f.Held != null && !f.Held.activeSelf) f.Held.SetActive(true); if (!covering && !sees) { var way = GuardWay(f, me); if (way != Vector3.zero) { move = way.normalized; speed = 3.2f; face = way; } } }
                 // A guard holds near their post unless you're right on top of them.
                 if (!covering && f.Posted && speed > 0 && d > 14 && Flat(p + move - f.Post).magnitude > 5 && Vector3.Dot(move, f.Post - p) <= 0) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = Flat(p - f.Post).magnitude > 6 ? 0 : 1.2f; }
+                if (covering || hidden || speed > 0) f.OnKnee = false;
                 WoundTick(f, dt, ref speed, ref mayFire);
                 var was = p;
                 if (HoldsFire(f)) mayFire = false;
@@ -585,6 +598,7 @@ namespace PocketPet
                     if (f.ArrestClock > 2.4f) { Arrested(); return; }
                 }
 
+                if (shooter && !sees && mayFire && !hidden && !InCar && ally == null) BlindFire(f, gun);
                 // Shooting back.
                 if (shooter && sees && mayFire && f.Held != null && Time.time >= f.NextShot && d <= gun.Range * 1.1f)
                 {
@@ -655,6 +669,19 @@ namespace PocketPet
         /// Abroad the ground isn't flat: their feet stay on it.
         static void OnGround(Foe f) { var p = f.Pos; if (p.z >= -5000) return; p.y = PocketPet.Town.GroundY(p.x, p.z, p.y); f.Body.transform.position = p; }
 
+        /// Away from whoever on their side is right next to them; zero when there's room.
+        Vector3 Apart(Foe f)
+        {
+            var off = Vector3.zero; var p = f.Pos;
+            foreach (var o in foes)
+            {
+                if (o == f || !o.Active || o.Team != f.Team) continue;
+                var by = Flat(p - o.Pos); float m = by.magnitude; if (m >= 1.9f) continue;
+                off += m > 0.05f ? by / m * (1.9f - m) : new Vector3(f.Strafe, 0, 0.3f);
+            }
+            return off.sqrMagnitude < 0.01f ? Vector3.zero : off.normalized;
+        }
+
         void Step(Foe f, Vector3 dir, float speed, float dt, bool loose)
         {
             var p = f.Pos;
@@ -692,12 +719,13 @@ namespace PocketPet
         {
             float h = 1.55f;
             if (Flat(p - YouAt).sqrMagnitude < 0.02f) { h -= crouchNow * 0.55f; p += LeanOff; }
-            return new Vector3(p.x, (OnFront ? p.y > 0.3f ? p.y : SandFeet.Ground(Flat(p)) : FightMap.Ground) + h, p.z);
+            return new Vector3(p.x, (OnFront ? p.y > 0.3f ? p.y : SandFeet.Ground(Flat(p)) : FightMap.GroundAt(p)) + h, p.z);
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
         bool WalkableHere(Vector3 q) => InMine ? mine.Grid.Stand(q, 0.05f) : Deployed && deployMap != null ? deployMap.Grid.Stand(q) && !WarCity.Wet(q) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
+        float hitFor;
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
             if (f.Body == null || f.Down) return; if (paintOn && f.Team == 2) { PaintOut(f, at, dmg); return; }
@@ -708,7 +736,7 @@ namespace PocketPet
             bool body = part == BodyParts.Part.Chest, vest = body && f.Armor > dmg * 0.5f;
             Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.5f);
             if (body && f.Armor > 0) { float soak = Mathf.Min(f.Armor, dmg * 0.7f); f.Armor -= soak; dmg -= soak; }
-            f.Hp -= dmg;
+            f.Hp -= dmg; hitFor = dmg;
             f.Engaged = f.HurtAt = Time.time;
             // Blood: a vest catches most of it (sparks off the plate), skin doesn't.
             if (vest) { Spark(at, true); Gore.Hit(at, dir, f.Pos.y, lastShotPower * 0.45f); }

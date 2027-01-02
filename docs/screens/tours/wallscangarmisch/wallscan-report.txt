@@ -1,0 +1,40 @@
+garmisch: reading the shapes; fences 9584 m, walls cut to their outline: 0
+garmisch: 31046 shapes, 28674k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 37 s
+  edges tried: 93248 on foot, 93248 by car
+PASS  garmisch, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 14 pieces over 300 m2
+    4262 m2, x -25884..-25792 z -15600..-15554, one spot (-25883, -15600)
+    4083 m2, x -26002..-25930 z -15413..-15356, one spot (-26002, -15412)
+    3799 m2, x -25883..-25793 z -15688..-15645, one spot (-25882, -15687)
+    3728 m2, x -26001..-25931 z -15506..-15453, one spot (-26001, -15506)
+    3229 m2, x -25999..-25933 z -15314..-15264, one spot (-25999, -15313)
+    2985 m2, x -26108..-26049 z -15314..-15264, one spot (-26108, -15314)
+    2941 m2, x -26209..-26152 z -15315..-15263, one spot (-26209, -15314)
+    2933 m2, x -26109..-26048 z -15601..-15553, one spot (-26109, -15601)
+    2918 m2, x -26210..-26151 z -15602..-15552, one spot (-26210, -15601)
+    2846 m2, x -26107..-26050 z -15409..-15359, one spot (-26107, -15409)
+    2833 m2, x -25999..-25933 z -15688..-15645, one spot (-25999, -15688)
+    2802 m2, x -26208..-26153 z -15410..-15359, one spot (-26208, -15409)
+    2620 m2, x -26108..-26049 z -15689..-15644, one spot (-26108, -15688)
+    2577 m2, x -26209..-26152 z -15689..-15644, one spot (-26209, -15689)
+PASS  garmisch, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 14 pieces over 300 m2
+    4262 m2, x -25884..-25792 z -15600..-15554, one spot (-25883, -15600)
+    4083 m2, x -26002..-25930 z -15413..-15356, one spot (-26002, -15412)
+    3799 m2, x -25883..-25793 z -15688..-15645, one spot (-25882, -15687)
+    3728 m2, x -26001..-25931 z -15506..-15453, one spot (-26001, -15506)
+    3229 m2, x -25999..-25933 z -15314..-15264, one spot (-25999, -15313)
+    2985 m2, x -26108..-26049 z -15314..-15264, one spot (-26108, -15314)
+    2941 m2, x -26209..-26152 z -15315..-15263, one spot (-26209, -15314)
+    2933 m2, x -26109..-26048 z -15601..-15553, one spot (-26109, -15601)
+    2918 m2, x -26210..-26151 z -15602..-15552, one spot (-26210, -15601)
+    2846 m2, x -26107..-26050 z -15409..-15359, one spot (-26107, -15409)
+    2833 m2, x -25999..-25933 z -15688..-15645, one spot (-25999, -15688)
+    2802 m2, x -26208..-26153 z -15410..-15359, one spot (-26208, -15409)
+    2620 m2, x -26108..-26049 z -15689..-15644, one spot (-26108, -15688)
+    2577 m2, x -26209..-26152 z -15689..-15644, one spot (-26209, -15689)
+PASS  garmisch, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

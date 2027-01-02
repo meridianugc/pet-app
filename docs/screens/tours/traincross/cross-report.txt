@@ -1,0 +1,72 @@
+ok    trains stand
+2.35 GB used in Rome
+ok    Rome: the phone finds a train to Florence
+ok    Rome: it comes in
+ok    Rome: aboard
+ok    fare to Florence taken
+into the dark after 38 s
+ok    crossing to Florence
+Rome to Florence: 566 s outside, longest frame 924 ms at 1 s, 1101 over 50 ms, 2 frames a second, 1.96 GB
+ok    came out near Florence
+ok    still in your seat
+ok    stands in Florence
+ok    the clock moved 76 minutes, really 76
+ok    stepped off in Florence
+ok    Florence: the phone finds a train to Milan
+ok    Florence: it comes in
+ok    Florence: aboard
+ok    fare to Milan taken
+ok    crossing to Milan
+Florence to Milan: 121 s outside, longest frame 1195 ms at 13 s, 245 over 50 ms, 2 frames a second, 2.05 GB
+ok    came out near Milan
+ok    still in your seat
+ok    stands in Milan
+ok    the clock moved 100 minutes, really 100
+ok    stepped off in Milan
+ok    Milan: the phone finds a train to Naples
+ok    Milan: it comes in
+ok    Milan: aboard
+ok    fare to Naples taken
+ok    crossing to Naples
+Milan to Naples: 178 s outside, longest frame 647 ms at 1 s, 384 over 50 ms, 2 frames a second, 2.16 GB
+ok    came out near Naples
+ok    still in your seat
+ok    stands in Naples
+ok    the clock moved 270 minutes, really 270
+ok    stepped off in Naples
+ok    Naples: the phone finds a train to Venice
+ok    Naples: it comes in
+ok    Naples: aboard
+ok    fare to Venice taken
+ok    crossing to Venice
+Naples to Venice: 299 s outside, longest frame 748 ms at 1 s, 583 over 50 ms, 2 frames a second, 2.15 GB
+ok    came out near Venice
+ok    still in your seat
+ok    stands in Venice
+ok    the clock moved 315 minutes, really 315
+ok    stepped off in Venice
+ok    Venice: the phone finds a train to Naples
+ok    Venice: it comes in
+ok    Venice: aboard
+ok    fare to Naples taken
+ok    crossing to Naples
+Venice to Naples: 175 s outside, longest frame 710 ms at 1 s, 375 over 50 ms, 2 frames a second, 2.14 GB
+ok    came out near Naples
+ok    still in your seat
+ok    stands in Naples
+ok    the clock moved 315 minutes, really 315
+ok    stepped off in Naples
+ok    Naples: the phone finds a train to Rome
+ok    Naples: it comes in
+ok    Naples: aboard
+ok    fare to Rome taken
+ok    crossing to Rome
+Naples to Rome: 340 s outside, longest frame 874 ms at 2 s, 633 over 50 ms, 2 frames a second, 2.23 GB
+ok    came out near Rome
+ok    still in your seat
+ok    stands in Rome
+ok    the clock moved 72 minutes, really 70
+ok    stepped off in Rome
+ok    border police came down the aisle
+2.22 GB used, 736 MB reserved at the end
+PASS

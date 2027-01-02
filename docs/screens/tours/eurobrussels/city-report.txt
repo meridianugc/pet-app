@@ -1,0 +1,20 @@
+Brussels built in 74.6 s, longest frame 2390 ms, 2.17 GB used, 678 MB reserved
+    26 of 26 doors, counters and map spots can be reached
+    spot Grand-Place: -36,24
+    spot Galeries Royales: 71,13
+    spot Manneken Pis: -74,-87
+    spot Cathédrale Saints-Michel-et-Gudule: 236,13
+    spot Palais Royal: 352,-204
+    spot Mont des Arts: 188,-130
+    spot Palais de Justice: 0,-352
+    spot Marché aux Puces: -230,-366
+    spot Berlaymont: 552,24
+    spot Cinquantenaire: 780,40
+    spot Atomium: -660,60
+    spot Butte du Lion: -636,-556
+    spot Bruxelles-Midi: 0,212
+    spot Brussels Airport: 50,-1012
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.33 GB used, 770 MB reserved at the end, worst street step 991 ms
+PASS

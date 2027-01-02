@@ -1,0 +1,59 @@
+Barcelona built in 111.6 s, longest frame 2308 ms, 2.33 GB used, 677 MB reserved
+    45 of 45 doors, counters and map spots can be reached
+    spot Sagrada Família: 150,180
+    spot La Pedrera: 24,180
+    spot Casa Batlló: 0,33
+    spot Plaça de Catalunya: 10,-70
+    spot Mercat de la Boqueria: 0,-225
+    spot Catedral: 122,-225
+    spot Santa Maria del Mar: 208,-336
+    spot Mercat del Born: 210,-297
+    spot Palau de la Música: 108,-136
+    spot Pont del Bisbe: 100,-300
+    spot Arc de Triomf: 376,-104
+    spot La Cascada: 376,-228
+    spot Torre Glòries: 318,196
+    spot Mirador de Colom: 10,-462
+    spot Barceloneta beach: 486,-200
+    spot The Golden Fish: 500,-60
+    spot Port Vell: 130,-494
+    spot The Sail hotel: 440,-668
+    spot The Magic Fountain: -250,-462
+    spot The National Palace: -250,-556
+    spot Montjuïc Castle: -190,-700
+    spot Park Güell: -640,74
+    spot Tibidabo: -850,572
+    spot The football ground: -600,-200
+    spot Montjuïc funicular: -34,-494
+    spot Barcelona Sants: -240,132
+    spot Barcelona El Prat: 50,-1012
+ok    his way over the roofs is open
+ok    Montse's in the street
+ok    the thief's up there
+ok    he runs when you come up
+ok    he's getting away
+ok    you got the bag
+ok    Quim's in the square
+ok    you're in the base
+ok    five floors stood
+ok    you can walk away
+ok    and falls when it leans
+ok    the roof of the Quarry
+ok    the fountain dances
+ok    Platja Club at sundown is open at 23.5
+ok    Platja Club at sundown: 26 people after 25 s, 3 lights
+ok    Platja Club at sundown: you move to the beat
+ok    Platja Club at sundown: nobody has grown (1.63 m to the head)
+ok    Maremar deck is open at 23.5
+ok    Maremar deck: 14 people after 14 s, 3 lights
+ok    Maremar deck: you move to the beat
+ok    Maremar deck: nobody has grown (1.61 m to the head)
+ok    Verbena on the square is open at 23.5
+ok    Verbena on the square: 18 people after 18 s, 3 lights
+ok    Verbena on the square: you move to the beat
+ok    Verbena on the square: nobody has grown (1.65 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.51 GB used, 803 MB reserved at the end, worst street step 1829 ms
+PASS

@@ -24,8 +24,10 @@ Shader "PocketPet/Grass"
             float _Kind;
         CBUFFER_END
         float4 _GrassMapAt;     // x, z of the middle, 1 / width, height of its bottom
+        float4 _GrassSlope;     // how the land leans here, x and z: the map lies along the hillside
         float4 _GrassAt;        // where you are, w: how much grass (0 to 1)
         #include "Season.hlsl"
+        float Lean(float2 xz) { return dot(xz - _GrassMapAt.xy, _GrassSlope.xy); }
         ENDHLSL
 
         Pass
@@ -105,6 +107,12 @@ Shader "PocketPet/Grass"
                     flower = _Kind < 0.5; tall = lerp(0.2, 0.36, r.x);
                     if (i.uv.y > 0.4) { col = mine < 0.05 ? half3(0.80, 0.13, 0.05) : lerp(half3(0.06, 0.08, 0.46), half3(0.22, 0.26, 0.74), r.z); wide = _Kind < 0.5 ? 0.017 : 0.034; }
                 }
+                // Meadows abroad: poppies in one place, cornflowers, buttercups or ox-eye daisies in the next.
+                if (_Kind < 1.5 && wild && open > 0.5 && root.x < 11000 && root.z < -5000 && r.w * 0.5 + mine * 0.5 < 0.24 * smoothstep(0.5, 0.72, Patches(root.xz * 0.041)))
+                {
+                    flower = _Kind < 0.5; tall = lerp(0.24, 0.44, r.x); float sort = saturate(Patches(root.xz * 0.013 + 40) + (r.z - 0.5) * 0.35);
+                    if (i.uv.y > 0.4) { col = sort < 0.34 ? half3(0.72, 0.045, 0.02) : sort < 0.5 ? half3(0.10, 0.14, 0.66) : sort < 0.68 ? half3(0.92, 0.66, 0.05) : half3(0.90, 0.89, 0.82); wide = _Kind < 0.5 ? 0.016 : 0.032; }
+                }
                 tall *= 1 - 0.72 * saturate(white * 1.2); if (_Kind > 1.5) tall *= 1 - 0.35 * _SeasonGrass.w;
                 col = lerp(col, half3(0.80, 0.84, 0.90), saturate(white * 1.3 - 0.35 * i.uv.y));
                 tall *= show; wide *= show > 0.001 ? (_Kind < 0.5 ? 1 + away * 0.13 : 1) : 0;
@@ -114,7 +122,7 @@ Shader "PocketPet/Grass"
                 float along = dot(root.xz, float2(0.09, 0.055));
                 float gust = 0.45 + 0.35 * sin(time * 0.55 - along) + 0.2 * sin(time * 1.4 - along * 2.7);
                 float sway = (0.10 + gust * 0.34) + 0.12 * sin(time * 2.6 + r.w * 6.28 + root.x * 1.3);
-                float3 ws = root; ws.y = _GrassMapAt.w + land - 0.004;
+                float3 ws = root; ws.y = _GrassMapAt.w + Lean(root.xz) + land - 0.004;
                 ws.xz += dir * i.uv.x * wide * (_Kind > 1.5 ? 1 : flower ? 1 - 0.55 * t : 1 - t * t);
                 ws.y += t * tall;
                 float2 lean = float2(-dir.y, dir.x) * (_Kind > 1.5 ? 0.1 : lerp(0.15, 0.75, r.w)) + float2(0.86, 0.5) * sway;
@@ -165,7 +173,7 @@ Shader "PocketPet/Grass"
             {
                 Varyings o;
                 float3 ws = TransformObjectToWorld(p.xyz);
-                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w;
+                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w - Lean(ws.xz);
                 float z = o.high / MapDeep;
                 #if UNITY_REVERSED_Z
                     o.positionCS = float4(at, z, 1);
@@ -230,7 +238,7 @@ Shader "PocketPet/Grass"
             {
                 Varyings o;
                 float3 ws = TransformObjectToWorld(p.xyz);
-                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w;
+                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w - Lean(ws.xz);
                 float z = o.high / MapDeep;
                 #if UNITY_REVERSED_Z
                     o.positionCS = float4(at, z, 1);

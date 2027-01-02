@@ -31,7 +31,7 @@ namespace PocketPet
             if (x0 < 0 || z0 < 0 || x1 > TowerW || z1 > PlateD) return false;
             foreach (var k in keep)
             {
-                float dx = Mathf.Max(x0 - k.x, 0, k.x - x1), dz = Mathf.Max(z0 - k.z, 0, k.z - z1);
+                float dx = PocketPet.Num.Max(x0 - k.x, 0, k.x - x1), dz = PocketPet.Num.Max(z0 - k.z, 0, k.z - z1);
                 if (dx * dx + dz * dz < k.y * k.y) return false;
             }
             for (int x = Mathf.FloorToInt(x0 + 0.02f) - 1; x <= Mathf.FloorToInt(x1 - 0.02f) + 1; x++)

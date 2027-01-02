@@ -21,7 +21,7 @@ namespace PocketPet
             foreach (var a in Avatar.Live)
             {
                 if (a == null) continue; var to = a.transform.position - me; if (to.x * to.x + to.z * to.z > 0.72f * 0.72f || Mathf.Abs(to.y) > 1) continue; to.y = 0;
-                if (Vector3.Dot(v.normalized, to.normalized) < 0.25f || !Fightable(a) || Scared.On(a)) continue; Bump(a, v); break;
+                if (Vector3.Dot(v.normalized, to.normalized) < 0.25f || !Fightable(a) || Scared.On(a) && !Acting.On(a)) continue; Bump(a, v); break;
             }
         }
 
@@ -31,8 +31,8 @@ namespace PocketPet
             if (b == null) bumps.Add(b = new Bumped { Who = a }); b.Times++; b.At = now; var way = v.normalized; bool friend = townies.Exists(t => t.Is(a));
             WoundPose.On(a).Jolt(way, 0.45f); WoundPose.On(You.Look).Jolt(-way, 0.3f); Rig.KickBy(0.3f, Random.Range(-0.5f, 0.5f)); Sfx("impactSoft_medium_000", 0.4f); Remember(a, "bumped", 0.1f);
             if (friend) { NpcLine(a, "Oh! Hey, you.", 2); return; }
-            float temper = Nature(a, 1);
-            if (b.Times == 1 && temper < 0.93f) { NpcLine(a, Pick(Grumbles), 2.2f); return; }
+            float temper = Abroad.Here != null ? MindOf(a).Temper : Nature(a, 1);
+            if (b.Times == 1 && temper < 0.93f) { NpcLine(a, Grumble(a), 2.2f); return; }
             var f = StartBrawl(a, true, true); if (f == null) return; f.OnlyShoves = temper < 0.62f && b.Times < 3; f.Now = Scuffle.Do.Shove; f.Since = now; f.For = 0.6f; f.Landed = false; NpcLine(a, Pick(Pushed), 2.4f); if (!f.OnlyShoves) Crowd(a.transform.position);
         }
 

@@ -8,7 +8,7 @@ namespace PocketPet
     /// height under them on hills, beaches and abroad.
     public partial class Life
     {
-        readonly List<(Rect foot, float top)> nestRoofs = new List<(Rect, float)>();
+        readonly List<(Rect foot, float top, float floor)> nestRoofs = new List<(Rect, float, float)>();
         float nestGround;
 
         /// The buildings within reach of this nest, gathered once when you lie down.
@@ -16,19 +16,27 @@ namespace PocketPet
         {
             nestRoofs.Clear();
             var c = new Vector2(perch.Roof.x, perch.Roof.z); float reach = perch.Far + 60;
-            void Take(Rect f, float top)
+            void Take(Rect f, float top, float stands = 0)
             {
-                float dx = Mathf.Max(f.xMin - c.x, c.x - f.xMax, 0), dz = Mathf.Max(f.yMin - c.y, c.y - f.yMax, 0);
-                if (dx * dx + dz * dz < reach * reach) nestRoofs.Add((f, top));
+                float dx = PocketPet.Num.Max(f.xMin - c.x, c.x - f.xMax, 0), dz = PocketPet.Num.Max(f.yMin - c.y, c.y - f.yMax, 0);
+                if (dx * dx + dz * dz < reach * reach) nestRoofs.Add((f, top, UnderFloor(f, top, stands)));
             }
             foreach (var r in Town.Roofs) Take(r.foot, r.top);
             if (Abroad.At(perch.Roof) != null) foreach (var r in Town.EuroRoofs) Take(r.foot, r.top);
             if (Town.I != null)
                 foreach (var s in Town.I.WestParcels)
-                    if (s.Ready) foreach (var r in s.Roofs) Take(s.W(r.foot), s.At.y + r.top);
+                    if (s.Ready) foreach (var r in s.Roofs) Take(s.W(r.foot), s.At.y + r.top, s.At.y);
             // Your own roof by the box it's filed under, if it is.
             if (perch.Own.width <= 0)
                 foreach (var r in nestRoofs) if (r.foot.Contains(c) && Mathf.Abs(r.top - perch.Roof.y) < 3) { perch.Own = r.foot; break; }
+        }
+
+        /// Where a building's walls begin. One on a pier stands on the pier: on the sand below it there's nothing in a bullet's way.
+        static float UnderFloor(Rect f, float top, float stands)
+        {
+            var c = f.center; var l = c.y > -5000 ? null : Abroad.At(c); if (l == null) return 0; float floor = stands > Abroad.H(c.x, c.y) + 2 ? stands - 0.3f : 0;
+            foreach (var (r, y) in l.Piers) if (r.Contains(c) && y < top - 1 && y > Abroad.H(c.x, c.y) + 2) floor = Mathf.Max(floor, y - 0.3f);
+            return floor;
         }
 
         Vector3 StreetY(Vector3 p, float from = 0.5f) { p.y = Town.GroundY(p.x, p.z, from); return p; }

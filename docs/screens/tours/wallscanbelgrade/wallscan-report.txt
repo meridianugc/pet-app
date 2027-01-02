@@ -1,0 +1,50 @@
+belgrade: reading the shapes; fences 7032 m, walls cut to their outline: 0
+belgrade: 25566 shapes, 32926k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 25 s
+  edges tried: 125525 on foot, 125525 by car
+PASS  belgrade, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 19 pieces over 300 m2
+    3874 m2, x -6282..-6199 z -31560..-31513, one spot (-6281, -31559)
+    3568 m2, x -6394..-6330 z -31374..-31318, one spot (-6394, -31374)
+    3466 m2, x -6395..-6330 z -30916..-30862, one spot (-6394, -30915)
+    3312 m2, x -6394..-6331 z -31011..-30958, one spot (-6393, -31010)
+    3256 m2, x -6286..-6195 z -31187..-31151, one spot (-6285, -31186)
+    2640 m2, x -6571..-6525 z -31375..-31317, one spot (-6571, -31375)
+    2538 m2, x -6485..-6440 z -31375..-31318, one spot (-6484, -31374)
+    2214 m2, x -6570..-6527 z -31106..-31054, one spot (-6569, -31105)
+    2098 m2, x -6570..-6526 z -31468..-31420, one spot (-6570, -31468)
+    2005 m2, x -6484..-6441 z -31468..-31421, one spot (-6483, -31467)
+    1993 m2, x -6483..-6442 z -31561..-31512, one spot (-6482, -31560)
+    1844 m2, x -6568..-6529 z -30913..-30865, one spot (-6567, -30912)
+    1820 m2, x -6151..-6117 z -31563..-31509, one spot (-6151, -31563)
+    1618 m2, x -6568..-6528 z -31274..-31233, one spot (-6568, -31274)
+    1586 m2, x -6150..-6119 z -30915..-30863, one spot (-6149, -30914)
+    1419 m2, x -6150..-6118 z -31276..-31231, one spot (-6150, -31276)
+    1282 m2, x -6569..-6527 z -31184..-31153, one spot (-6569, -31184)
+    1209 m2, x -6483..-6442 z -31184..-31154, one spot (-6482, -31183)
+    1188 m2, x -6148..-6120 z -31466..-31422, one spot (-6148, -31466)
+PASS  belgrade, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 19 pieces over 300 m2
+    3874 m2, x -6282..-6199 z -31560..-31513, one spot (-6281, -31559)
+    3568 m2, x -6394..-6330 z -31374..-31318, one spot (-6394, -31374)
+    3466 m2, x -6395..-6330 z -30916..-30862, one spot (-6394, -30915)
+    3312 m2, x -6394..-6331 z -31011..-30958, one spot (-6393, -31010)
+    3256 m2, x -6286..-6195 z -31187..-31151, one spot (-6285, -31186)
+    2640 m2, x -6571..-6525 z -31375..-31317, one spot (-6571, -31375)
+    2538 m2, x -6485..-6440 z -31375..-31318, one spot (-6484, -31374)
+    2214 m2, x -6570..-6527 z -31106..-31054, one spot (-6569, -31105)
+    2098 m2, x -6570..-6526 z -31468..-31420, one spot (-6570, -31468)
+    2005 m2, x -6484..-6441 z -31468..-31421, one spot (-6483, -31467)
+    1993 m2, x -6483..-6442 z -31561..-31512, one spot (-6482, -31560)
+    1844 m2, x -6568..-6529 z -30913..-30865, one spot (-6567, -30912)
+    1820 m2, x -6151..-6117 z -31563..-31509, one spot (-6151, -31563)
+    1618 m2, x -6568..-6528 z -31274..-31233, one spot (-6568, -31274)
+    1586 m2, x -6150..-6119 z -30915..-30863, one spot (-6149, -30914)
+    1419 m2, x -6150..-6118 z -31276..-31231, one spot (-6150, -31276)
+    1282 m2, x -6569..-6527 z -31184..-31153, one spot (-6569, -31184)
+    1209 m2, x -6483..-6442 z -31184..-31154, one spot (-6482, -31183)
+    1188 m2, x -6148..-6120 z -31466..-31422, one spot (-6148, -31466)
+PASS  belgrade, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

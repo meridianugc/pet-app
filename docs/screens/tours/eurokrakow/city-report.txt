@@ -1,0 +1,70 @@
+Kraków built in 106.7 s, longest frame 1917 ms, 2.24 GB used, 683 MB reserved
+    47 of 47 doors, counters and map spots can be reached
+    spot Sukiennice: -71,60
+    spot Kościół Mariacki: -14,152
+    spot Wieża Ratuszowa: -108,84
+    spot Kościół św. Wojciecha: -36,66
+    spot Brama Floriańska: -14,284
+    spot Barbakan: -14,350
+    spot Teatr Słowackiego: 8,306
+    spot Piotr i Paweł: -16,-20
+    spot Collegium Maius: -128,6
+    spot Smok Wawelski: -212,-520
+    spot Katedra Wawelska: -132,-388
+    spot Zamek Królewski: -72,-424
+    spot Plac Nowy: 112,-407
+    spot Stara Synagoga: 200,-420
+    spot Kościół Bożego Ciała: 100,-470
+    spot Kładka Bernatka: 150,-548
+    spot Forum: -312,-560
+    spot Plac Bohaterów Getta: 272,-696
+    spot Fabryka Emalia: 326,-748
+    spot Kościół św. Józefa: 60,-704
+    spot Kopalnia Soli: 690,-744
+    spot Plac Centralny: 640,-84
+    spot Arka Pana: 760,14
+    spot Brama Huty: 640,190
+    spot Kopiec Kościuszki: -602,-30
+    spot Zamek na Skale: -780,556
+    spot Maczuga Herkulesa: -706,516
+    spot Willa Halny: -918,368
+    spot Kraków Główny: 160,132
+    spot Kraków Balice Airport: 50,-1012
+ok    window 1 can be stood at
+ok    window 2 can be stood at
+ok    window 3 can be stood at
+ok    window 4 can be stood at
+ok    the trumpeter's in his room
+ok    the trumpet is yours
+ok    you stop where he stopped: 52%
+ok    the dragon breathes fire
+ok    the cage is up
+ok    down 42 m
+ok    somebody's counting
+ok    crystal 1 can be reached
+ok    crystal 2 can be reached
+ok    crystal 3 can be reached
+ok    crystal 4 can be reached
+ok    crystal 5 can be reached
+ok    crystal 6 can be reached
+ok    crystal 7 can be reached
+ok    the book is closed
+ok    a lamp is lit
+ok    one crystal glows
+ok    and back up to the day
+ok    the light's back
+ok    you can stand by the bell
+ok    the bell rings
+ok    Forum lawn is open at 23.5
+ok    Forum lawn: 24 people after 24 s, 3 lights
+ok    Forum lawn: you move to the beat
+ok    Forum lawn: nobody has grown (1.64 m to the head)
+ok    Plac Nowy is open at 23.5
+ok    Plac Nowy: 16 people after 16 s, 3 lights
+ok    Plac Nowy: you move to the beat
+ok    Plac Nowy: nobody has grown (1.61 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.33 GB used, 812 MB reserved at the end, worst street step 972 ms
+PASS

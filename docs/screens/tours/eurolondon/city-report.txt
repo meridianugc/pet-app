@@ -1,0 +1,42 @@
+London built in 67.5 s, longest frame 2003 ms, 2.16 GB used, 662 MB reserved
+    36 of 36 doors, counters and map spots can be reached
+    spot Big Ben: -127,-98
+    spot Houses of Parliament: -250,-78
+    spot Westminster Abbey: -180,32
+    spot Buckingham Palace: -548,74
+    spot Hyde Park: -494,246
+    spot Trafalgar Square: -36,8
+    spot Piccadilly Circus: -78,164
+    spot British Museum: 106,162
+    spot Covent Garden: 106,8
+    spot St Paul's Cathedral: 162,32
+    spot The City: 470,8
+    spot Tower of London: 390,-42
+    spot Tower Bridge: 553,-76
+    spot London Eye: -36,-174
+    spot Tate Modern: 154,-174
+    spot The Globe: 200,-174
+    spot The Shard: 300,-174
+    spot Borough Market: 470,-174
+    spot Battersea Power Station: -440,-174
+    spot Albion Park: -240,-338
+    spot Cab rank: 28,7
+    spot London St Pancras: 320,212
+    spot London Heathrow: 50,-1012
+ok    the Shard's lift is there
+ok    Shard lift up to 172 m in 20 s
+ok    Shard lift down to 0 m in 25 s
+ok    the wheel is there
+ok    once round the wheel in 88 s, 108 m up, never more than 0.07 m off its floor
+ok    you're in a black cab
+ok    somebody waves
+ok    they get in, bound for Borough Market
+ok    fare paid: $109
+ok    your own car's yours again
+ok    cars keep left (724 times left, 1 right), a cab: True, a bus: True
+ok    the sides are out
+ok    the match was played: 0 won of 1, 120 minutes in 103 s, gone True, 2 frames a second, longest 623 ms
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.24 GB used, 758 MB reserved at the end, worst street step 956 ms
+PASS

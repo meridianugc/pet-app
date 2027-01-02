@@ -40,7 +40,7 @@ namespace PocketPet
         {
             seed = Random.value * 100f;
             actClock = Random.Range(2f, 9f);
-            look = GetComponent<Avatar>();
+            look = GetComponent<Avatar>(); BonesBack.On(gameObject);
         }
 
         void Find()
@@ -271,7 +271,7 @@ namespace PocketPet
             actT += Time.deltaTime;
             if (actT > actLen) { actT = -1; return 0; }
             float k = actT / actLen;
-            return Mathf.SmoothStep(0, 1, Mathf.Min(k * 4, (1 - k) * 4, 1));
+            return Mathf.SmoothStep(0, 1, PocketPet.Num.Min(k * 4, (1 - k) * 4, 1));
         }
 
         void Arms(float amp, float s, float half, float onBeat, Vector3 up, Vector3 fwd, Vector3 right)

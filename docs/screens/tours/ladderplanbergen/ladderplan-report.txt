@@ -1,0 +1,4 @@
+height check works
+592 buildings, 901 already planned
+592 looked at, 591 new ladders, 0 had one, 1 without:
+-26428, -27713  9 by 12, 0 m tall: 32 spots, 20 walls, 0 near, 0 led nowhere, then 32 spots, 31 walls, 0 near, 0 led nowhere

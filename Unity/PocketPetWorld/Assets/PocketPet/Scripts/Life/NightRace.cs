@@ -18,7 +18,7 @@ namespace PocketPet
             {
                 Vector3 a = corners[i - 1] - corners[i], b = corners[i + 1] - corners[i]; float la = a.magnitude, lb = b.magnitude;
                 if (la < 0.1f || lb < 0.1f || Vector3.Dot(a / la, b / lb) < -0.985f) { round.Add(corners[i]); continue; }
-                float cut = Mathf.Min(10, la * 0.48f, lb * 0.48f); Vector3 p0 = corners[i] + a / la * cut, p2 = corners[i] + b / lb * cut;
+                float cut = PocketPet.Num.Min(10, la * 0.48f, lb * 0.48f); Vector3 p0 = corners[i] + a / la * cut, p2 = corners[i] + b / lb * cut;
                 for (int k = 0; k <= 6; k++) { float t = k / 6f; round.Add((1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * corners[i] + t * t * p2); }
             }
             round.Add(corners[corners.Count - 1]);
@@ -57,7 +57,7 @@ namespace PocketPet
     /// Somebody driving a race line: brakes for the bends, goes round whatever is in the way, never sees the future.
     public class RaceDriver
     {
-        public Car Car; public RaceLine Line; public float S, V, Lat, Accel, Top, Nerve = 1, Push = 1; public bool Done;
+        public Car Car; public RaceLine Line; public float S, V, Lat, Accel, Top, Nerve = 1, Push = 1, Slide; public bool Done;
         float aim, seen, yaw; readonly float[] safe; readonly CarPower real;
 
         /// With a real car's power it pulls exactly the way that car does; otherwise from accel and top alone.
@@ -97,7 +97,7 @@ namespace PocketPet
             V = Mathf.Clamp(V, 0, top); S += V * dt; if (S >= Line.Length - 1) { S = Line.Length - 1; Done = true; }
             var p = Line.At(S) + RaceLine.Right(Line.Way(S)) * Lat; var face = Line.Way(S + 3) ; float to = Quaternion.LookRotation(face).eulerAngles.y;
             yaw = Mathf.MoveTowardsAngle(yaw, to, (40 + V * 9) * dt);
-            Car.AiGas = V > before ? 1 : 0; Car.Drive(p, Quaternion.Euler(-Mathf.Asin(Mathf.Clamp(face.y, -0.5f, 0.5f)) * Mathf.Rad2Deg, yaw, 0), V, V < before - 0.02f);
+            Car.AiGas = V > before ? 1 : 0; Car.Drive(p, Quaternion.Euler(-Mathf.Asin(Mathf.Clamp(face.y, -0.5f, 0.5f)) * Mathf.Rad2Deg, yaw + Slide, 0), V, V < before - 0.02f);
         }
     }
 

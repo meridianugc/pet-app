@@ -9,10 +9,10 @@ namespace PocketPet
     /// It's only kept while a gun is out or somebody is shooting.
     public static class FightMap
     {
-        public const float Half = 24, Tall = 99;
-        const int Cells = 96;                       // half-meter squares for finding a way around things
+        public const float Half = 40, Inner = 24, Tall = 99;
+        const int Cells = 160;                      // half-meter squares for finding a way around things
 
-        public class Box { public Rect R; public float Top; public bool Post, Known; }
+        public class Box { public Rect R; public float Top, Base; public bool Post, Known; }      // Base: the ground it stands on, over the middle's (hills)
 
         public struct Hit
         {
@@ -47,6 +47,14 @@ namespace PocketPet
         public static int Count => boxes.Count;
         /// Close enough to the middle to find a way from here.
         public static bool Inside(Vector3 p) => On && Mathf.Abs(p.x - center.x) < Half - 1 && Mathf.Abs(p.z - center.z) < Half - 1;
+        /// Where the other side is: when that's far off, heights get measured around them too.
+        public static Vector3? Focus;
+        static Vector3 probe; static float nextProbe;
+        static readonly Dictionary<Rect, float> tops = new Dictionary<Rect, float>();      // heights found before
+        static bool hills;
+        /// The ground at a spot: the same all over in town, up and down abroad.
+        public static float GroundAt(Vector3 p) => On && hills ? Town.GroundY(p.x, p.z, ground) : ground;
+        public static void Stale() => center.y = -9999;
         /// How many of the boxes got their height by looking (for the test tour).
         public static int Measured { get; private set; }
 
@@ -55,19 +63,28 @@ namespace PocketPet
         public static void Tick(Vector3 me, float groundY, bool town, System.Func<Vector3, bool> canStand)
         {
             walkable = canStand;
-            if (!On || Mathf.Abs(groundY - ground) > 1.2f || (new Vector2(me.x - center.x, me.z - center.z)).sqrMagnitude > 12 * 12) Build(me, groundY, town);
+            // A big land goes up block by block: new walls since the last look mean a new map.
+            if (On && town && hills && Time.time > nextCount) { nextCount = Time.time + 1; var l = Abroad.At(new Vector2(me.x, me.z)); if (l != null && l.Solids.Count != counted) center.y = -1000; }
+            if (!On || center.y < -999 || Mathf.Abs(groundY - ground) > 1.2f || (new Vector2(me.x - center.x, me.z - center.z)).sqrMagnitude > 12 * 12) Build(me, groundY, town);
             // Two looks from above, a frame apart: under the awnings and trees first, then over everything.
             if (step == 1)
             {
                 int v = version;
-                if (GunProbe.FromAbove(center, Half, ground + 2.15f, ground - 0.6f, look => { if (v == version) low = look.Far; })) step = 2;
+                if (GunProbe.FromAbove(probe, Inner, ground + 2.15f, ground - 0.6f, look => { if (v == version) low = look.Far; })) step = 2;
             }
             else if (step == 2 && low != null)
             {
                 int v = version;
-                if (GunProbe.FromAbove(center, Half, ground + 40, ground - 0.6f, look => { if (v == version && low != null) Measure(low, look.Far, look.Size, town); })) step = 3;
+                if (GunProbe.FromAbove(probe, Inner, ground + 40, ground - 0.6f, look => { if (v == version && low != null) Measure(low, look.Far, look.Size, town); })) step = 3;
+            }
+            else if (step == 3 && low == null && Focus.HasValue && Time.time > nextProbe)
+            {
+                var off = Focus.Value - center; off.y = 0; off = Vector3.ClampMagnitude(off, 32); var at = center + off; at = new Vector3(Mathf.Round(at.x), 0, Mathf.Round(at.z));
+                if ((at - probe).sqrMagnitude > 15 * 15) { probe = at; step = 1; nextProbe = Time.time + 4; }
             }
         }
+
+        static int counted; static float nextCount;
 
         public static void Stop()
         {
@@ -79,10 +96,24 @@ namespace PocketPet
         static void Build(Vector3 me, float groundY, bool town)
         {
             On = true; version++; step = 1; low = null; Measured = 0;
-            center = new Vector3(Mathf.Round(me.x), 0, Mathf.Round(me.z)); ground = groundY;
+            center = probe = new Vector3(Mathf.Round(me.x), 0, Mathf.Round(me.z)); ground = groundY; nextProbe = 0; hills = Exact == null && me.z < -5000;
             boxes.Clear(); windows.Clear();
             var area = new Rect(center.x - 60, center.z - 60, 120, 120);
-            if (town && Town.I != null)
+            var land = town && hills ? Abroad.At(new Vector2(me.x, me.z)) : null;
+            if (land != null)
+            {
+                counted = land.Solids.Count;
+                // Another country or the West: its own walls, each on its own piece of ground. Some only stand between two heights.
+                for (int i = 0; i < land.Solids.Count; i++)
+                {
+                    var r = land.Solids[i]; if (!r.Overlaps(area)) continue;
+                    float at = Town.GroundY(r.center.x, r.center.y, ground), side = Mathf.Min(r.width, r.height), top = side < 0.8f ? 3.2f : Tall;
+                    if (i < land.Tall.Count && land.Tall[i].y < 1e5f) { if (land.Tall[i].y < at + 0.3f || land.Tall[i].x > at + 2) continue; top = land.Tall[i].y - at; }
+                    boxes.Add(new Box { R = r, Top = tops.TryGetValue(r, out float seen) ? seen : top, Base = at - ground, Post = Mathf.Max(r.width, r.height) < 0.8f });
+                }
+                foreach (var w in Town.I.Windows) if (w.Shop != null && area.Contains(new Vector2(w.Shop.position.x, w.Shop.position.z))) windows.Add(w);
+            }
+            else if (town && Town.I != null)
             {
                 foreach (var r in Town.I.Solids)
                 {
@@ -96,6 +127,7 @@ namespace PocketPet
                     if (!foot.Overlaps(area)) continue;
                     foreach (var b in boxes) if (b.Top >= Tall && foot.Contains(b.R.center) && b.R.width * b.R.height > 6) b.Top = Mathf.Max(3, top);
                 }
+                foreach (var b in boxes) if (tops.TryGetValue(b.R, out float t)) b.Top = t;
             }
             else if (Exact != null)
             {
@@ -106,17 +138,24 @@ namespace PocketPet
             }
             else
             {
-                // Spot by spot, in strips, close by only.
-                const float S = 0.5f;
-                for (int z = 0; z < Cells; z++)
+                // Spot by spot, in strips: finely close by, coarser further out.
+                Scan(-Inner, -Inner, Inner * 2, Inner * 2, 0.5f);
+                Scan(-Half, -Half, Half * 2, Half - Inner, 1); Scan(-Half, Inner, Half * 2, Half - Inner, 1); Scan(-Half, -Inner, Half - Inner, Inner * 2, 1); Scan(Inner, -Inner, Half - Inner, Inner * 2, 1);
+                if (hills) foreach (var b in boxes) b.Base = Town.GroundY(b.R.center.x, b.R.center.y, ground) - ground;
+            }
+            void Scan(float xa, float za, float wide, float deep, float S)
+            {
+                int nx = Mathf.RoundToInt(wide / S), nz = Mathf.RoundToInt(deep / S); xa += center.x; za += center.z;
+                for (int z = 0; z < nz; z++)
                 {
                     int start = -1;
-                    for (int x = 0; x <= Cells; x++)
+                    for (int x = 0; x <= nx; x++)
                     {
-                        bool solid = x < Cells && !walkable(new Vector3(center.x - Half + (x + 0.5f) * S, me.y, center.z - Half + (z + 0.5f) * S));
+                        float px = xa + (x + 0.5f) * S, pz = za + (z + 0.5f) * S;
+                        bool solid = x < nx && !walkable(new Vector3(px, hills ? Town.GroundY(px, pz, me.y) : me.y, pz));
                         if (solid && start < 0) start = x;
                         if (solid || start < 0) continue;
-                        var r = new Rect(center.x - Half + start * S, center.z - Half + z * S, (x - start) * S, S);
+                        var r = new Rect(xa + start * S, za + z * S, (x - start) * S, S);
                         var above = boxes.Count > 0 ? boxes.FindLast(b => Mathf.Abs(b.R.xMin - r.xMin) < 0.01f && Mathf.Abs(b.R.xMax - r.xMax) < 0.01f && Mathf.Abs(b.R.yMax - r.yMin) < 0.01f) : null;
                         if (above != null) above.R = new Rect(above.R.x, above.R.y, above.R.width, above.R.height + S); else boxes.Add(new Box { R = r, Top = Tall });
                         start = -1;
@@ -130,11 +169,12 @@ namespace PocketPet
 
         static void Measure(float[] under, float[] over, int size, bool town)
         {
-            float cell = Half * 2 / size, x0 = center.x - Half, z0 = center.z - Half;
+            float cell = Inner * 2 / size, x0 = probe.x - Inner, z0 = probe.z - Inner;
+            if (tops.Count > 1500) tops.Clear();
             foreach (var b in boxes)
             {
                 if (b.Known || b.Top <= 0 || Sills.Contains(b)) continue;
-                if (b.R.xMax < x0 + 0.5f || b.R.xMin > x0 + Half * 2 - 0.5f || b.R.yMax < z0 + 0.5f || b.R.yMin > z0 + Half * 2 - 0.5f) continue;
+                if (b.R.xMax < x0 + 0.5f || b.R.xMin > x0 + Inner * 2 - 0.5f || b.R.yMax < z0 + 0.5f || b.R.yMin > z0 + Inner * 2 - 0.5f) continue;
                 a.Clear(); b2.Clear();
                 int i0 = Mathf.Clamp(Mathf.FloorToInt((b.R.xMin - x0) / cell), 0, size - 1), i1 = Mathf.Clamp(Mathf.CeilToInt((b.R.xMax - x0) / cell) - 1, i0, size - 1);
                 int j0 = Mathf.Clamp(Mathf.FloorToInt((b.R.yMin - z0) / cell), 0, size - 1), j1 = Mathf.Clamp(Mathf.CeilToInt((b.R.yMax - z0) / cell) - 1, j0, size - 1);
@@ -147,10 +187,12 @@ namespace PocketPet
                     }
                 a.Sort(); b2.Sort();
                 float lo = a[Mathf.Min(a.Count - 1, a.Count * 6 / 10)], hi = b2[Mathf.Min(b2.Count - 1, b2.Count * 6 / 10)];
-                if (lo > 0.3f && lo < 2.1f) b.Top = lo;
+                if (Mathf.Abs(b.Base) > 0.35f) { hi -= b.Base; lo = 0; if (hi > 0.3f) b.Top = hi; }      // on a slope only the look from high up counts
+                else if (lo > 0.3f && lo < 2.1f) b.Top = lo;
                 else if (hi > 2.1f) b.Top = Mathf.Max(hi, 2.2f);
                 else if (b.Post) b.Top = Mathf.Max(b2[b2.Count - 1], 1);
-                else if (town) b.Top = Mathf.Max(lo, hi, 0);      // a pond, a flower bed, a painted-off corner
+                else if (town) b.Top = PocketPet.Num.Max(lo, hi, 0);      // a pond, a flower bed, a painted-off corner
+                if (town) tops[b.R] = b.Top;
                 Measured++;
             }
             low = null;
@@ -199,7 +241,7 @@ namespace PocketPet
 
         /// A bullet against one car. The body is a low box with a smaller one of glass and pillars on top; a van is
         /// one tall box. The first fifth is the engine.
-        static bool RayCar(Car c, Vector3 p, Vector3 d, float max, out Hit hit)
+        internal static bool RayCar(Car c, Vector3 p, Vector3 d, float max, out Hit hit)
         {
             hit = default;
             var t = c.transform;
@@ -248,11 +290,11 @@ namespace PocketPet
             foreach (var b in boxes)
             {
                 if (b.Top < 0.25f || b == skipBox) continue;
-                if (!Slab(p, d, new Vector3(b.R.xMin, ground - 1, b.R.yMin), new Vector3(b.R.xMax, ground + b.Top, b.R.yMax), hit.Distance, out float at, out var n)) continue;
+                if (!Slab(p, d, new Vector3(b.R.xMin, ground + b.Base - 1, b.R.yMin), new Vector3(b.R.xMax, ground + b.Base + b.Top, b.R.yMax), hit.Distance, out float at, out var n)) continue;
                 hit = new Hit { Distance = at, Point = p + d * at, Normal = n, Box = b }; any = true;
             }
             foreach (var b in Leaves)
-                if (Slab(p, d, new Vector3(b.R.xMin, ground - 1, b.R.yMin), new Vector3(b.R.xMax, ground + b.Top, b.R.yMax), hit.Distance, out float at, out var n)) { hit = new Hit { Distance = at, Point = p + d * at, Normal = n, Box = b }; any = true; }
+                if (Slab(p, d, new Vector3(b.R.xMin, ground + b.Base - 1, b.R.yMin), new Vector3(b.R.xMax, ground + b.Base + b.Top, b.R.yMax), hit.Distance, out float at, out var n)) { hit = new Hit { Distance = at, Point = p + d * at, Normal = n, Box = b }; any = true; }
             if (cars)
                 foreach (var c in Car.All)
                 {
@@ -260,7 +302,15 @@ namespace PocketPet
                     if (RayCar(c, p, d, hit.Distance, out var h)) { hit = h; any = true; }
                 }
             if (WarCity.Earth(p, d, hit.Distance, out float dirt)) { hit = new Hit { Distance = dirt, Point = p + d * dirt, Normal = d.y < -0.3f ? Vector3.up : -new Vector3(d.x, 0, d.z).normalized, Ground = true }; any = true; }
-            if (floor && d.y < -1e-4f && !(WarCity.Here != null && WarCity.Here.Zone == 3))
+            if (floor && hills)
+            {
+                for (float at = 1.5f; at < hit.Distance; at += 1.5f)
+                {
+                    var q = p + d * at; if (q.y > Town.GroundY(q.x, q.z, q.y)) continue;
+                    hit = new Hit { Distance = at - 0.75f, Point = p + d * (at - 0.75f), Normal = Vector3.up, Ground = true }; any = true; break;
+                }
+            }
+            else if (floor && d.y < -1e-4f && !(WarCity.Here != null && WarCity.Here.Zone == 3))
             {
                 float at = (ground - p.y) / d.y;
                 if (at > 0 && at < hit.Distance) { hit = new Hit { Distance = at, Point = p + d * at, Normal = Vector3.up, Ground = true }; any = true; }
@@ -291,8 +341,9 @@ namespace PocketPet
             var d = b - a; float len = d.magnitude;
             if (len < 0.05f) return true;
             d /= len; if (WarCity.Earth(a, d, len - 0.3f, out _)) return false;
+            if (hills) for (int i = 1; i < 6; i++) { var q = a + d * (len * i / 6); if (q.y < Town.GroundY(q.x, q.z, q.y)) return false; }      // over the brow of a hill
             foreach (var x in boxes)
-                if (x.Top >= 0.25f && !x.Post && Slab(a, d, new Vector3(x.R.xMin, ground - 1, x.R.yMin), new Vector3(x.R.xMax, ground + x.Top, x.R.yMax), len, out _, out _)) return false;
+                if (x.Top >= 0.25f && !x.Post && Slab(a, d, new Vector3(x.R.xMin, ground + x.Base - 1, x.R.yMin), new Vector3(x.R.xMax, ground + x.Base + x.Top, x.R.yMax), len, out _, out _)) return false;
             foreach (var x in Leaves) if (Slab(a, d, new Vector3(x.R.xMin, ground - 1, x.R.yMin), new Vector3(x.R.xMax, ground + x.Top, x.R.yMax), len, out _, out _)) return false;
             foreach (var c in Car.All)
                 if (Counts(c) && RayCar(c, a, d, len, out var h) && h.Part != CarPart.Glass) return false;
@@ -326,7 +377,7 @@ namespace PocketPet
             {
                 if (b.Top < 0.25f || b.R.xMin - p.x > reach || p.x - b.R.xMax > reach || b.R.yMin - p.z > reach || p.z - b.R.yMax > reach) continue;
                 float top = Mathf.Min(b.Top, 4);
-                each(new Vector3(b.R.center.x, ground + top / 2, b.R.center.y), new Vector3(b.R.width, top, b.R.height), Quaternion.identity);
+                each(new Vector3(b.R.center.x, ground + b.Base + top / 2, b.R.center.y), new Vector3(b.R.width, top, b.R.height), Quaternion.identity);
             }
             foreach (var c in CarsNear(p, reach))
             {

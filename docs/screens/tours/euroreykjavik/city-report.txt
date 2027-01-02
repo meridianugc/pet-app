@@ -1,0 +1,53 @@
+Reykjavik built in 86.9 s, longest frame 1445 ms, 2.21 GB used, 678 MB reserved
+    37 of 37 doors, counters and map spots can be reached
+    spot Hallgrímskirkja: 18,210
+    spot The rainbow street: 18,44
+    spot Harpa: 24,-424
+    spot Sun Voyager: 190,-402
+    spot Tjörnin: -190,-129
+    spot Alþingi: -108,-300
+    spot Kolaportið flea market: 145,-300
+    spot The hot pools: 244,-45
+    spot Handball hall: 244,118
+    spot Perlan: -440,87
+    spot The Blue Lagoon: -520,-306
+    spot Grótta lighthouse: -742,-478
+    spot The black beach: -770,0
+    spot Basalt cave: -776,206
+    spot Strokkur geyser: 440,-14
+    spot The turf farm: 430,-196
+    spot Seljalandsfoss: 500,270
+    spot The volcano: 610,440
+    spot The ice cave: -620,528
+    spot Tölt oval: -440,296
+    spot Keflavík: 50,-1012
+ok    the horse is there
+ok    you can stand by the horse
+ok    you're up
+ok    round with some beer left (1.00)
+ok    you got off
+ok    you can stand on the rim
+ok    on the board
+ok    down at the camp
+ok    Björgvin's in goal
+ok    goals (5)
+ok    the geyser goes off
+ok    6 springs steam
+ok    in the ice cave
+ok    behind the waterfall
+ok    inside Harpa
+ok    Runtur on the rainbow street is open at 23.5
+ok    Runtur on the rainbow street: 26 people after 26 s, 3 lights
+ok    Runtur on the rainbow street: you move to the beat
+ok    Runtur on the rainbow street: nobody has grown (1.64 m to the head)
+ok    Rave in the ice cave is open at 23.5
+ok    Rave in the ice cave: 22 people after 16 s, 3 lights
+ok    Rave in the ice cave: you move to the beat
+ok    Rave in the ice cave: nobody has grown (1.63 m to the head)
+ok    Airwaves in Harpa is open at 23.5
+ok    Airwaves in Harpa: 34 people after 34 s, 3 lights
+ok    Airwaves in Harpa: you move to the beat
+ok    Airwaves in Harpa: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+2.07 GB used, 748 MB reserved at the end, worst street step 913 ms
+PASS

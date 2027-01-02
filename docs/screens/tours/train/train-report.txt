@@ -1,0 +1,65 @@
+Italia built in 438 s, 2.40 GB used, 690 MB reserved
+    35 of 35 doors, counters and map spots can be reached
+ok    the country has its railway
+ok    both trains stand
+line 4164 m, ride 105.3 s, a round 294.6 s, 2.63 GB with the trains
+ok    you can stand at the front of Roma Termini
+ok    you can stand at the tracks of Roma Termini
+ok    you can stand on platform 1 of Roma Termini
+ok    you can stand on platform 2 of Roma Termini
+ok    you can stand at the front of Venezia Santa Lucia
+ok    you can stand at the tracks of Venezia Santa Lucia
+ok    you can stand on platform 1 of Venezia Santa Lucia
+ok    you can stand on platform 2 of Venezia Santa Lucia
+ok    a train stands in Rome
+ok    its doors open
+ok    you can stand at its door
+ok    walked on through the door
+ok    the aisle is open from one end to the other
+ok    there's a free seat beside you
+ok    it leaves
+ok    the fare is taken
+ok    you're still aboard, in your seat
+ok    1422-window-rome: aboard
+ok    1423-window-viaduct: aboard
+ok    1424-window-hills: aboard
+ok    1425-window-lagoon: aboard
+ok    shark: comes down the aisle
+ok    shark: sits across from you
+ok    shark: the wheel opens
+ok    the first cut is yours
+ok    runaway: comes down the aisle
+ok    runaway: sits across from you
+ok    runaway: the wheel opens
+ok    buyer: comes down the aisle
+ok    buyer: sits across from you
+ok    buyer: the wheel opens
+ok    cop: comes down the aisle
+ok    cop: sits across from you
+ok    cop: the wheel opens
+ok    friend: comes down the aisle
+ok    friend: sits across from you
+ok    friend: the wheel opens
+ok    you know somebody there now
+ok    you're at the cab door
+ok    your hand's on the lever
+ok    it brakes (46.3 to 42.3 m/s)
+ok    stopped at the board, 90 cm off
+ok    the seat's given back at the platform
+ok    stood up in the aisle
+ok    still aboard in the bar car
+ok    skipped to Venice
+clock moved 384 minutes (part of the ride was jumped over by the test)
+FAIL  the clock moved on
+ok    stepped off
+ok    onto the platform in Venice
+ok    solid ground under you
+ok    walked from the street to platform 1 of Roma Termini
+ok    walked from the street to platform 2 of Roma Termini
+ok    walked from the street to platform 1 of Venezia Santa Lucia
+ok    walked from the street to platform 2 of Venezia Santa Lucia
+gate 1 turned 0 degrees with the train far away
+gate 1 turned 96 degrees with the train leaving
+ok    gate opens for the train
+2.26 GB used, 797 MB reserved at the end
+FAILED: 1

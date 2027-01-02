@@ -1,0 +1,66 @@
+New York built in 133.4 s, longest frame 2371 ms, 2.26 GB used, 687 MB reserved
+    48 of 48 doors, counters and map spots can be reached
+    spot Battery Park: -140,-392
+    spot One World: -262,-296
+    spot The two pools: -236,-312
+    spot Wall Street: -56,-354
+    spot Woolworth Building: -63,-296
+    spot City Hall: -8,-284
+    spot Washington Square: -26,-54
+    spot The High Line: -245,14
+    spot The Honeycomb: -228,156
+    spot Flatiron Building: -44,136
+    spot Empire State Building: -35,148
+    spot Public Library: 24,182
+    spot Grand Central: 73,222
+    spot Times Square: -94,258
+    spot Chrysler Building: 179,222
+    spot Rockefeller Center: 60,304
+    spot St. Patrick's: 78,331
+    spot The Plaza: -20,366
+    spot United Nations: 146,158
+    spot Bethesda Fountain: -120,446
+    spot Belvedere Castle: -40,544
+    spot The Met: 26,490
+    spot The Spiral Museum: 26,572
+    spot Apollo Theater: -40,620
+    spot Brooklyn Bridge: 250,-225
+    spot Brooklyn Bridge Park: 390,-262
+    spot The Unisphere: 484,402
+    spot Diamond Field: 484,520
+    spot Statue of Liberty: -140,-650
+    spot Coney Island: 620,-604
+    spot Wonder Wheel: 700,-640
+    spot Palisades Overlook: -570,296
+    spot New York JFK: 50,-1012
+ok    a train comes and opens its doors
+ok    a door is where you stand
+ok    you're on it
+ok    it brought you to 59 St, Central Park
+ok    and you're on the platform
+ok    the pier can be stood on
+ok    the ferry's in
+ok    you're on deck
+ok    and on her island (1.00 of the way, glide -1.0, deck False, (0.00, 0.00, -16.80))
+ok    2456-off-the-empire has a deck
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand
+ok    2458-off-the-torch has a deck
+ok    there's room at the edge
+ok    you jumped
+ok    you came down somewhere you can stand
+ok    the cards are out
+ok    the lady pays
+ok    the ball came down (minute 0, 30 m off)
+ok    Washington Square is open at 23.5
+ok    Washington Square: 18 people after 17 s, 3 lights
+ok    Washington Square: you move to the beat
+ok    Washington Square: nobody has grown (1.62 m to the head)
+ok    Coney Island boardwalk is open at 23.5
+ok    Coney Island boardwalk: 22 people after 22 s, 3 lights
+ok    Coney Island boardwalk: you move to the beat
+ok    Coney Island boardwalk: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+2.17 GB used, 803 MB reserved at the end, worst street step 2980 ms
+PASS

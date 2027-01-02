@@ -1,0 +1,23 @@
+Edinburgh built in 57.8 s, longest frame 1765 ms, 2.12 GB used, 659 MB reserved
+    27 of 27 doors, counters and map spots can be reached
+    spot Edinburgh Castle: -270,-145
+    spot Castle courtyard: -350,-145
+    spot Royal Mile: -180,-145
+    spot St Giles' Cathedral: -103,-186
+    spot Scott Monument: -63,28
+    spot National Gallery: -166,28
+    spot Princes Street Gardens: -250,0
+    spot The Balmoral: 120,34
+    spot Greyfriars Kirk: -166,-227
+    spot Old College: 120,-227
+    spot Palace of Holyrood: 386,-137
+    spot Calton Hill: 372,206
+    spot Arthur's Seat: 752,-344
+    spot Salisbury Crags: 520,-330
+    spot Forth Bridge: -470,626
+    spot Edinburgh Waverley: 120,212
+    spot Edinburgh Airport: 50,-1012
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.10 GB used, 722 MB reserved at the end, worst street step 934 ms
+PASS

@@ -1,0 +1,21 @@
+San Marino built in 107.2 s, longest frame 2440 ms, 2.28 GB used, 728 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot Palazzo Pubblico: 10,-72
+    spot Basilica of the Saint: -110,26
+    spot Crossbow quarry: 132,-72
+    spot Porta San Francesco: 10,-178
+    spot The state stamps: -240,-284
+    spot Guaita, the first tower: -500,-196
+    spot Cesta, the second tower: -500,10
+    spot Montale, the third tower: -506,112
+    spot The cable car: -322,-30
+    spot The crossbow quarry: 132,-46
+    spot San Marino: 50,-1012
+ok    The crossbow quarry: you can stand there (0.0)
+ok    Medieval Days is open at 23.5
+ok    Medieval Days: 30 people after 30 s, 3 lights
+ok    Medieval Days: you move to the beat
+ok    Medieval Days: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+2.09 GB used, 768 MB reserved at the end, worst street step 980 ms
+PASS

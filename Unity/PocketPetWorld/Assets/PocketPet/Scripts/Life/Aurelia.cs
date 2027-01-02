@@ -49,7 +49,7 @@ namespace PocketPet
 
         public static IEnumerator Build(Abroad.Land land)
         {
-            L = land;
+            L = land; Kit.Laid = EuroCity.AutoYards ? new List<(Material, Rect, float)>() : null;
             rnd = new System.Random(1953);
             kits.Clear(); reserved.Clear();
             cobble = EuroTex.Cobble(); slabs = EuroTex.Slabs(); asphalt = Look.Asphalt(); lawn = Look.Lawn(1);
@@ -95,10 +95,12 @@ namespace PocketPet
             yield return Hills();
             yield return Abroad.FlushKits(L, kits, "Aurelia");
             yield return Laguna();
+            SantaLucia(); yield return Railway();
             yield return Town.EuroRoads(L, K, Height, RoadLook());
             yield return Country(); RoadSigns();
             yield return Abroad.FlushKits(L, kits, "Aurelia");
             LifeSpots(); yield return null;
+            yield return new Roma().Work(L);     // dresses the squares; what's behind the big doors
             People(); yield return null;
             Town.FenceLand(L, K, 0); yield return null;
 
@@ -129,17 +131,18 @@ namespace PocketPet
             reserved.Add(Rect.MinMaxRect(-100, 500, 0, 700));      // Scalinata
             reserved.Add(Rect.MinMaxRect(500, 100, 800, 500));     // San Aurelio
             reserved.Add(Rect.MinMaxRect(0, 800, 355, 1100));      // Villa Borghi
-            reserved.Add(Rect.MinMaxRect(700, -800, 1100, -600));  // Stazione Centrale
+            reserved.Add(Rect.MinMaxRect(700, -800, 1100, -600));  // Roma Termini
             for (int i = 0; i < reserved.Count; i++) { var r = reserved[i]; reserved[i] = Rect.MinMaxRect(r.xMin + 3, r.yMin + 3, r.xMax - 3, r.yMax - 3); }
 
-            L.Districts.Add((L.R(-2990, -1450, -1400, -800), "Aurelia International"));
+            L.Districts.Add((L.R(-2990, -1450, -1400, -800), "Rome International"));
             L.Districts.Add((L.R(-700, -500, 355, 700), "Centro Storico"));
             L.Districts.Add((L.R(445, -1300, 1300, 1100), "Oltrefiume"));
             L.Districts.Add((L.R(-1300, 700, 355, 1100), "Monti"));
             L.Districts.Add((L.R(-1300, -1300, 355, -500), "Testaccio"));
             L.Districts.Add((L.R(-1300, -500, -700, 700), "Esquilino"));
-            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Campagna Aurelia"));
+            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Campagna Romana"));
 
+            PlanRail();
             Color town = Shapes.Hex("#EADFCB"), yard = Shapes.Hex("#CFD3D9"), park = Shapes.Hex("#93BC74"), sand = Shapes.Hex("#EBDDB4");
             L.Map.Add((L.R(X0 - 20, Z0 - 20, X1 + 20, Z1 + 20), town, 1)); L.Map.Add((L.R(3, 803, 350, 1097), park, 2)); L.Map.Add((L.R(-2700, 200, -2570, 1000), sand, 1));
             L.Map.Add((L.R(-2380, -1194, -1920, -1086), yard, 2)); L.Map.Add((L.R(Town.EuroRun0 + 80, -1212, Town.EuroRun1 - 80, -1194), yard, 2));
@@ -149,7 +152,7 @@ namespace PocketPet
             L.Arrive = P(-2150, -1011); L.ArriveYaw = 0;
             L.Taxi = P(-2100, -1001.5f); L.Rental = P(-2205, -1013);
             L.Hours = 9 + 40 / 60f;
-            L.Spots.Add(("Aurelia International", P(-2150, -1011), 0));
+            L.Spots.Add(("Rome International", P(-2150, -1011), 0));
             L.Spots.Add(("The Arena", P(-500, 196), 0));
             L.Spots.Add(("Foro Aurelio", P(-396, 100), 270));
             L.Spots.Add(("La Rotonda", P(-150, 128), 180));
@@ -158,7 +161,7 @@ namespace PocketPet
             L.Spots.Add(("The Scalinata", P(-50, 498), 0));
             L.Spots.Add(("San Aurelio", P(650, 120), 0));
             L.Spots.Add(("Villa Borghi", P(180, 796), 0));
-            L.Spots.Add(("Stazione Centrale", P(900, -596), 180));
+            L.Spots.Add(("Roma Termini", P(900, -596), 180));
         }
 
         static float StreetW(float line) => line == 355 || line == 445 ? 12 : (Mathf.Abs(line) % 400 < 0.5f ? 18 : 9);
@@ -319,6 +322,18 @@ namespace PocketPet
 
         // ---------- City blocks ----------
 
+        /// The two blocks the railway took, just east of the station.
+        static readonly Rect RailBlocks = Rect.MinMaxRect(1110, -690, 1290, -610);
+        static bool Vacant;
+
+        /// Throws the dice a block's houses, trees and parked cars would have thrown.
+        static void BlockDice(float x0, float x1, float z0, float z1)
+        {
+            float d = R(13, 17); Row(x0, x1, z0, z0 + d, true, 1, 3, 5); Row(x0, x1, z1 - d, z1, true, 1, 3, 5);
+            if (z1 - z0 > 2 * d + 4) { Row(z0 + d, z1 - d, x0, x0 + d, false, 1, 3, 5); Row(z0 + d, z1 - d, x1 - d, x1, false, 1, 3, 5); for (int t = 0; t < 9; t++) R(0, 1); }
+            for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (rnd.NextDouble() < 0.3f) RI(0, 4);
+        }
+
         static void Block(int i, int j)
         {
             float x0 = xs[i] + StreetW(xs[i]) / 2, x1 = xs[i + 1] - StreetW(xs[i + 1]) / 2;
@@ -326,15 +341,18 @@ namespace PocketPet
             if (x0 < RiverE && x1 > RiverW) return;
             var block = Rect.MinMaxRect(x0, z0, x1, z1);
             if (Reserved(block)) return;
+            bool rail = block.Overlaps(RailBlocks); if (rail) Vacant = true;      // no houses here, but the dice are thrown all the same, so the rest of the city stays as it was
+            if (rail) { BlockDice(x0 + 2.6f, x1 - 2.6f, z0 + 2.6f, z1 - 2.6f); Vacant = false; return; }
             var k = K((x0 + x1) / 2, (z0 + z1) / 2);
             const float Walk = 2.6f; int seed = i * 101 + j * 13 + 7;
             x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
             Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), 0.06f);
+            var lot = CityLots.Take(L, "italy", i, j, Rect.MinMaxRect(x0, z0, x1, z1));      // the car dealership (the dice are thrown all the same)
             Town.EuroWalk(L, block, Walk, 0, false, seed);
             float dist = new Vector2((x0 + x1) / 2 + 150, (z0 + z1) / 2 - 100).magnitude;
             int fMin = dist < 700 ? 4 : 3, fMax = dist < 700 ? 6 : 5;
             float d = R(13, 17);
-            k.Ground(lawn, L.R(x0, z0, x1, z1), 0.01f, 0.1f);   // courtyard gardens
+            foreach (var r in CityLots.Beside(L.R(x0, z0, x1, z1))) k.Ground(lawn, r, 0.01f, 0.1f);   // courtyard gardens
             // South and north rows run the whole width; the sides fill in between. The grand ones stand on the avenues.
             float Grand(float line) => StreetW(line) > 15 ? 0.5f : dist < 500 ? 0.22f : 0.1f;
             Row(x0, x1, z0, z0 + d, true, Grand(zs[j]), fMin, fMax);
@@ -343,16 +361,17 @@ namespace PocketPet
             {
                 Row(z0 + d, z1 - d, x0, x0 + d, false, Grand(xs[i]), fMin, fMax);
                 Row(z0 + d, z1 - d, x1 - d, x1, false, Grand(xs[i + 1]), fMin, fMax);
-                for (int t = 0; t < 3; t++) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? Town.EuroPlant.Plane : t == 1 ? Town.EuroPlant.Lemon : Town.EuroPlant.Olive, t == 0 ? R(8, 11) : R(3, 4.5f));
+                for (int t = 0; t < 3; t++) { var at = P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)); float high = t == 0 ? R(8, 11) : R(3, 4.5f); if (!Town.OnLot(at.x, at.z, 1.5f)) Town.EuroTree(L, at, t == 0 ? Town.EuroPlant.Plane : t == 1 ? Town.EuroPlant.Lemon : Town.EuroPlant.Olive, high); }
             }
             // Parked cars along the curb and a lamp now and then; two-armed ones on the avenues.
             for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (rnd.NextDouble() < 0.3f) ParkedCar(K(x, z0 - Walk - 1.4f), P(x, z0 - Walk - 1.3f), 90);
             bool wideZ = StreetW(zs[j]) > 15, wideX = StreetW(xs[i]) > 15;
-            for (float x = x0 + 6; x < x1; x += 28) Town.EuroLamp(L, P(x, 0.09f, z0 - Walk + 0.4f), wideZ ? 1 : 0, 90);
+            for (float x = x0 + 6; x < x1; x += 28) { var at = P(x, 0.09f, z0 - Walk + 0.4f); if (!Town.OnLot(at.x, at.z, 0.2f)) Town.EuroLamp(L, at, wideZ ? 1 : 0, 90); }
             for (float z = z0 + 10; z < z1; z += 28) Town.EuroLamp(L, P(x0 - Walk + 0.4f, 0.09f, z), wideX ? 1 : 0, 0);
             // Pines down the avenues.
             if (wideX) for (float z = z0 + 24; z < z1 - 8; z += 28) UmbrellaPine(k, P(x0 - Walk + 0.5f, z), 0.95f);
-            if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) UmbrellaPine(k, P(x, z0 - Walk + 0.5f), 0.95f);
+            if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) { var at = P(x, z0 - Walk + 0.5f); if (!Town.OnLot(at.x, at.z, 1)) UmbrellaPine(k, at, 0.95f); }
+            if (lot != null) CityLots.Raise(L, k, lot, "roman", 3, CityLots.Letters(L), 4711);
         }
 
         /// A wall face from p0 to p1 (local, outside on the left as you walk p0 -> p1... the
@@ -375,7 +394,7 @@ namespace PocketPet
 
         static void ParkedCar(Kit k, Vector3 at, float yaw)
         {
-            int kind = RI(0, 4) == 0 ? 1 : 0; if (Basement.Driveway(at.x, at.z)) return;
+            int kind = RI(0, 4) == 0 ? 1 : 0; if (Basement.Driveway(at.x, at.z) || Town.OnLot(at.x, at.z, 3)) return;
             Town.EuroCar(L, at, yaw, kind);
             var q = Quaternion.Euler(0, yaw, 0);
             var c = at - new Vector3(L.Origin.x, 0, L.Origin.y);
@@ -544,19 +563,16 @@ namespace PocketPet
             Piazza(k, Rect.MinMaxRect(-197, 3, -103, 197), 9.4f);
             var drum = EuroTex.Brick("#A98468"); var gray = EuroTex.Stone("#B9B2A6"); var shade = Shapes.Mat(Shapes.Hex("#2A2420"), 0.1f);
             // The drum: old brick with blind arches in two rows and three stone belts.
-            for (int i = 0; i < 24; i++) { float a0 = i * Mathf.PI / 12, a1 = (i + 1) * Mathf.PI / 12; Vector3 E(float a, float y) => P(cx + Mathf.Cos(a) * 21, y, cz + Mathf.Sin(a) * 21); foreach (float y in new[] { 0f, 11f }) Town.EuroArches(k, drum, E(a0, y), E(a1, y), y == 0 ? 11 : 10.6f, 1, 0.55f, 5.4f, 1, 0.45f, drum, brick); }
-            foreach (var (y, w) in new[] { (0f, 0.5f), (10.6f, 0.45f), (21.2f, 0.9f) }) { k.Cyl(travertine, P(cx, y, cz), 21 + w, 0.5f, 40, true); k.Cyl(travertine, P(cx, y + 0.5f, cz), 21 + w * 1.6f, 0.4f, 40, true); }
-            for (int s = 0; s < 5; s++) k.Cyl(lead, P(cx, 22.1f + s * 0.9f, cz), 21.3f - s * 1.1f, 0.9f, 40, true); Town.EuroDome(k, lead, lead, P(cx, 25.5f, cz), 17.2f, 9.6f, 0, 0, 40, 7); k.Cyl(lead, P(cx, 34.4f, cz), 4.6f, 0.8f, 20, false); k.Disc(shade, P(cx, 35.1f, cz), 4.2f, 20);
-            Solid(cx - 21, cz - 21, cx + 21, cz + 21);
+            for (int i = 0; i < 24; i++) { float a0 = i * Mathf.PI / 12, a1 = (i + 1) * Mathf.PI / 12; Vector3 E(float a, float y) => P(cx + Mathf.Cos(a) * 21, y, cz + Mathf.Sin(a) * 21); foreach (float y in new[] { 0f, 11f }) if (y > 0 || i != 5 && i != 6) Town.EuroArches(k, drum, E(a0, y), E(a1, y), y == 0 ? 11 : 10.6f, 1, 0.55f, 5.4f, 1, 0.45f, drum, brick); }
+            foreach (var (y, w) in new[] { (0f, 0.5f), (10.6f, 0.45f), (21.2f, 0.9f) }) { float from = y == 0 ? 98 : 0, to = y == 0 ? 442 : 360; k.Ring(travertine, P(cx, y, cz), 21 + w, 0.5f, 40, from, to); k.Ring(travertine, P(cx, y + 0.5f, cz), 21 + w * 1.6f, 0.4f, 40, from, to); if (y > 0) k.Flat(travertine, P(cx, y + 0.9f, cz), 20.4f, 21 + w * 1.6f, 40); else for (int i = 0; i < 40; i++) { float a = (98 + i * 8.6f) * Mathf.Deg2Rad, b = a + 8.6f * Mathf.Deg2Rad; Vector3 E(float g, float q) => P(cx + Mathf.Cos(g) * q, 0.9f, cz + Mathf.Sin(g) * q); k.Face(travertine, E(a, 20.6f), E(b, 20.6f), E(b, 21.8f), E(a, 21.8f), Vector2.one * 0.5f); } }
+            for (int s = 0; s < 5; s++) { k.Cyl(lead, P(cx, 22.1f + s * 0.9f, cz), 21.3f - s * 1.1f, 0.9f, 40, false); k.Flat(lead, P(cx, 23 + s * 0.9f, cz), 16.4f, 21.3f - s * 1.1f, 40); } Town.EuroDome(k, lead, lead, P(cx, 25.5f, cz), 17.2f, 9.6f, 0, 0, 40, 7); k.Cyl(lead, P(cx, 34.4f, cz), 4.6f, 0.8f, 20, false); k.Disc(shade, P(cx, 35.1f, cz), 4.2f, 20);
             // Portico: eight gray columns, a deep porch and the pediment facing the piazza.
             for (int s = 0; s < 3; s++) k.Block(travertine, P(cx, s * 0.17f, cz + 28 - s * 0.2f), new Vector3(35 - s * 0.7f, 0.17f, 19 - s * 0.7f), 0, 0.5f);
             for (int c = 0; c < 8; c++) Town.EuroColumn(k, gray, P(cx - 14 + c * 4, 0.5f, cz + 35.5f), 0.74f, 12.5f, true, 16);
             foreach (float z in new[] { 25f, 30f }) foreach (float x in new[] { -14f, -6f, 6f, 14f }) Town.EuroColumn(k, gray, P(cx + x, 0.5f, cz + z), 0.74f, 12.5f);
             k.Block(travertine, P(cx, 13, cz + 28), new Vector3(33.5f, 2, 17.6f), 0, 0.5f); k.Box(shade, P(cx, 12.99f, cz + 28), new Vector3(33, 0.03f, 17), 0, 0.5f, false, true);
-            // The great bronze doors under the porch.
-            var bronze = Shapes.Mat(Shapes.Hex("#5E5236"), 0.65f); float dz = cz + 21.45f; k.Box(marble, P(cx, 4.6f, dz), new Vector3(6.6f, 9.2f, 0.5f)); k.Box(bronze, P(cx, 4.2f, dz + 0.1f), new Vector3(5.2f, 7.6f, 0.5f)); foreach (int e in new[] { -1, 1 }) for (int p = 0; p < 4; p++) { k.Box(shade, P(cx + e * 1.3f, 1.4f + p * 1.85f, dz + 0.35f), new Vector3(1.9f, 1.5f, 0.03f)); k.Box(bronze, P(cx + e * 1.3f, 1.4f + p * 1.85f, dz + 0.37f), new Vector3(1.6f, 1.2f, 0.06f)); }
+            // Behind the bronze doors: AureliaRoma.cs.
             Town.EuroPediment(k, travertine, lead, P(cx + 16.8f, 15.4f, cz + 36.8f), P(cx - 16.8f, 15.4f, cz + 36.8f), 6, 17);
-            Solid(cx - 17, cz + 19, cx + 17, cz + 22);
             for (int c = 0; c < 8; c++) Solid(cx - 14.8f + c * 4, cz + 34.7f, cx - 13.2f + c * 4, cz + 36.3f);
             Fountain(K(cx, 165), P(cx, 165), 5.5f, true);
             for (int t = 0; t < 10; t++) Cafe(K(-190, 120), P(-190 + (t % 2) * 2.6f, 110 + (t / 2) * 6));
@@ -575,7 +591,7 @@ namespace PocketPet
             for (int t = 0; t < 12; t++) Lamp(k, P(t % 2 == 0 ? -94 : -6, -390 + t * 25));
             for (int t = 0; t < 14; t++) Town.EuroBenchAt(L, P(t % 2 == 0 ? -76 : -24, -375 + t * 19), t % 2 == 0 ? 90 : 270, false);
             // A church front on the long side, with two bell towers and a small dome.
-            ChurchFront(k, P(-97, 0, -235), P(-97, 0, -265), travertine, 22, 6);
+            ChurchFront(k, P(-97, 0, -265), P(-97, 0, -235), travertine, 22, 6);
             k.Block(EuroTex.Stucco("#D9C6A5"), P(-120, 22, -250), new Vector3(14, 3, 14)); k.Cyl(drum2, P(-120, 24, -250), 6.4f, 5, 24, false); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; k.Block(travertine, P(-120 + Mathf.Cos(a) * 6.5f, 24, -250 + Mathf.Sin(a) * 6.5f), new Vector3(0.6f, 5, 0.6f), -a * Mathf.Rad2Deg); k.Box(dark, P(-120 + Mathf.Cos(a + 0.26f) * 6.35f, 26.6f, -250 + Mathf.Sin(a + 0.26f) * 6.35f), new Vector3(0.2f, 2.8f, 1.2f), -(a + 0.26f) * Mathf.Rad2Deg); }
             k.Cyl(travertine, P(-120, 29, -250), 7, 0.6f, 24); Town.EuroDome(k, lead, travertine, P(-120, 29.6f, -250), 6.6f, 7, 12, 1.1f, 24, 6);
         }
@@ -638,7 +654,6 @@ namespace PocketPet
             }
             k.Block(travertine, P(-50, 0, 615), new Vector3(70, 15.5f, 30), 0, 0.5f); Town.EuroArches(k, travertine, P(-85, 0, 599.9f), P(-70.5f, 0, 599.9f), 15.5f, 3, 0.5f, 8, 1, 0.8f, stone, marble); Town.EuroArches(k, travertine, P(-29.5f, 0, 599.9f), P(-15, 0, 599.9f), 15.5f, 3, 0.5f, 8, 1, 0.8f, stone, marble);
             foreach (var (x0, x1) in new[] { (-85f, -70.5f), (-29.5f, -15f) }) Town.EuroBalusters(k, travertine, P(x0, 15.5f, 600.5f), P(x1, 15.5f, 600.5f), 1.1f);
-            Solid(-85, 518, -15, 630);
             // The church at the top with its two bell towers.
             var front = EuroTex.Stucco("#EADFCB");
             k.Block(front, P(-50, 15.5f, 664), new Vector3(33, 18, 20), 0, 0.5f); k.Gable(roof, front, P(-50, 33.5f, 664), 20, 34, 5, 90, 0.3f, 0.5f); ChurchFront(k, P(-67, 15.5f, 649), P(-33, 15.5f, 649), front, 19, 5);
@@ -648,7 +663,7 @@ namespace PocketPet
                 k.Block(front, P(tx, 41.2f, 652), new Vector3(7.4f, 1.5f, 7.4f)); k.Cyl(front, P(tx, 42.7f, 652), 3, 2.4f, 8, false); Town.EuroDome(k, lead, travertine, P(tx, 45, 652), 3.2f, 4.4f, 8, 0.6f, 16, 5); k.Cyl(Shapes.Mat(Shapes.Hex("#7A6236"), 0.6f), P(tx, 35.4f, 652), 1.1f, 1.5f, 12, true, 0.5f, 0.45f);
             }
             // The hill it stands on, faced in stone.
-            k.Block(travertine, P(-50, 0, 652.5f), new Vector3(68, 15.5f, 45), 0, 0.5f, true); Solid(-84, 630, -16, 675);
+            k.Block(travertine, P(-50, 0, 652.5f), new Vector3(68, 15.5f, 45), 0, 0.5f, true);
             k.Block(marble, P(-50, 15.5f, 628), new Vector3(3, 2.6f, 3)); k.Cyl(Surf.Get("concrete", "#B98E74", 2) ?? stone, P(-50, 18.1f, 628), 0.95f, 12, 4, false, 0.5f, 0.66f); k.Cyl(Surf.Get("concrete", "#B98E74", 2) ?? stone, P(-50, 30.1f, 628), 0.66f, 1, 4, true, 0.5f, 0.01f);
             // The little boat fountain at the foot of the steps.
             k.Cyl(travertine, P(-50, 0, 510), 6.4f, 0.16f, 24); k.Cyl(travertine, P(-50, 0.16f, 510), 6, 0.5f, 24, false); k.Cyl(marble, P(-50, 0.62f, 510), 6.1f, 0.14f, 24, false); k.Ring(travertine, P(-50, 0.1f, 510), 5.6f, 0.65f, 24, 0, 360, true); k.Cyl(marble, P(-50, 0.76f, 510), 6.1f, 0.01f, 24, false, 0.5f, 5.6f); k.Disc(water, P(-50, 0.55f, 510), 5.6f, 24, 0.25f);
@@ -705,25 +720,24 @@ namespace PocketPet
             // The basilica: a giant column front, the long nave and the great dome.
             var face = EuroTex.Stone("#E2D6BE"); var shade = Shapes.Mat(Shapes.Hex("#33281F"), 0.2f); var glassy = Shapes.Mat(Shapes.Hex("#2C3A46"), 0.85f);
             for (int s = 0; s < 8; s++) k.Block(travertine, P(cx, s * 0.2f, 369 + s * 0.6f), new Vector3(122 - s * 0.8f, 0.2f, 18 - s * 1.2f), 0, 0.5f);
-            k.Block(face, P(cx, 0, 385), new Vector3(118, 44, 10), 0, 0.5f);
+            foreach (int e in new[] { -1, 1 }) k.Block(face, P(cx + e * 30.8f, 0, 385), new Vector3(56.4f, 44, 10), 0, 0.5f); k.Box(face, P(cx, 27, 385), new Vector3(5.2f, 34, 10), 0, 0.5f, true, true);
             for (int c = 0; c < 8; c++) { float x = cx - 49 + c * 14; if (c == 2 || c == 3 || c == 4 || c == 5) Town.EuroColumn(k, face, P(x, 1.6f, 378.6f), 1.5f, 33, true, 20); else Town.EuroColumn(k, face, P(x, 1.6f, 379.2f), 1.5f, 33, true, 16); }
             // Between the columns: doors below, balcony windows above, an attic of square ones.
             for (int c = 0; c < 9; c++)
             {
                 float x = cx - 56 + c * 14; if (c == 0) x += 2; if (c == 8) x -= 2; bool main = c == 4; float w = main ? 6 : 4.4f;
-                k.Box(travertine, P(x, 7, 379.9f), new Vector3(w + 1.4f, 13, 0.5f)); k.Box(shade, P(x, 6.6f, 379.7f), new Vector3(w, 11, 0.6f)); Town.EuroPediment(k, travertine, travertine, P(x - w / 2 - 0.6f, 14, 379.7f), P(x + w / 2 + 0.6f, 14, 379.7f), 1.6f, 0.4f);
+                if (main) { foreach (int e in new[] { -1, 1 }) k.Box(travertine, P(x + e * 3.1f, 6.8f, 379.8f), new Vector3(1, 10.6f, 0.7f)); k.Box(travertine, P(x, 11.5f, 379.8f), new Vector3(7.2f, 3, 0.7f), 0, 0.5f, true, true); } else { k.Box(travertine, P(x, 7, 379.9f), new Vector3(w + 1.4f, 13, 0.5f)); k.Box(shade, P(x, 6.6f, 379.7f), new Vector3(w, 11, 0.6f)); } Town.EuroPediment(k, travertine, travertine, P(x - w / 2 - 0.6f, 14, 379.7f), P(x + w / 2 + 0.6f, 14, 379.7f), 1.6f, 0.4f);
                 k.Box(travertine, P(x, 24, 379.9f), new Vector3(w + 0.8f, 9, 0.4f)); k.Box(glassy, P(x, 24, 379.75f), new Vector3(w - 0.8f, 7.6f, 0.5f)); for (int q = 1; q < 4; q++) k.Box(travertine, P(x, 20.2f + q * 1.9f, 379.6f), new Vector3(w - 0.8f, 0.14f, 0.4f)); k.Box(travertine, P(x, 24, 379.6f), new Vector3(0.16f, 7.6f, 0.4f)); k.Box(travertine, P(x, 19.3f, 379.1f), new Vector3(w + 1.6f, 0.4f, 1.8f), 0, 0.5f, true, true); Town.EuroBalusters(k, travertine, P(x - w / 2 - 0.6f, 19.5f, 378.4f), P(x + w / 2 + 0.6f, 19.5f, 378.4f), 1.1f);
                 k.Box(travertine, P(x, 40, 379.9f), new Vector3(4.6f, 3.6f, 0.4f)); k.Box(glassy, P(x, 40, 379.75f), new Vector3(3.6f, 2.6f, 0.4f));
             }
             k.Block(face, P(cx, 34.6f, 379), new Vector3(118, 2, 3), 0, 0.5f); Town.EuroLedge(k, travertine, P(cx - 59, 36.4f, 377.6f), P(cx + 59, 36.4f, 377.6f), 1.6f, 1.4f); Town.EuroPediment(k, travertine, lead, P(cx - 22, 38.4f, 377.6f), P(cx + 22, 38.4f, 377.6f), 6.5f, 3); Town.EuroLedge(k, travertine, P(cx - 59, 43.2f, 380), P(cx + 59, 43.2f, 380), 1, 1.0f);
             Town.EuroBalusters(k, travertine, P(cx - 59, 44.2f, 380.5f), P(cx + 59, 44.2f, 380.5f), 1.3f); for (int s = 0; s < 13; s++) { k.Block(travertine, P(cx - 54 + s * 9, 44, 380.5f), new Vector3(1.4f, 1.6f, 1.4f)); Town.EuroStatue(k, marble, P(cx - 54 + s * 9, 45.6f, 380.5f), 4.6f, 180, s); }
             foreach (int e in new[] { -1, 1 }) { var at = P(cx + e * 54, 49, 384); k.Block(face, P(cx + e * 54, 44, 385), new Vector3(9, 5, 8)); k.Tube(travertine, P(cx + e * 54, 47, 380.9f), P(cx + e * 54, 47, 380.4f), 2, 24); k.Tube(white, P(cx + e * 54, 47, 380.8f), P(cx + e * 54, 47, 380.3f), 1.6f, 24); k.Box(dark, P(cx + e * 54, 47.5f, 380.25f), new Vector3(0.14f, 1.1f, 0.05f)); k.Box(dark, P(cx + e * 54 + 0.4f, 47, 380.25f), new Vector3(0.8f, 0.14f, 0.05f)); }
-            k.Block(EuroTex.Stucco("#D8CDB6"), P(cx, 0, 438), new Vector3(100, 38, 96), 0, 0.5f); k.Gable(lead, face, P(cx, 38, 415), 50, 34, 7, 90, 0.4f, 0.5f);
+            { var body = EuroTex.Stucco("#D8CDB6"); foreach (int e in new[] { -1, 1 }) k.Block(body, P(cx + e * 35, 0, 438), new Vector3(30, 38, 96), 0, 0.5f); k.Block(body, P(cx, 0, 482), new Vector3(40, 38, 8), 0, 0.5f); foreach (var (z0, z1) in new[] { (390f, 441.5f), (468.5f, 478f) }) k.Box(body, P(cx, 35.6f, (z0 + z1) / 2), new Vector3(40, 4.8f, z1 - z0), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) k.Box(body, P(cx + e * 17, 35.6f, 455), new Vector3(6, 4.8f, 27), 0, 0.5f, true, true); } k.Gable(lead, face, P(cx, 38, 415), 50, 34, 7, 90, 0.4f, 0.5f);
             // The nave's flanks: flat columns, niches and windows.
             foreach (int e in new[] { -1, 1 }) { for (int b = 0; b < 9; b++) { float z = 394 + b * 11; k.Box(face, P(cx + e * 50, 19, z), new Vector3(1.2f, 38, 2.2f)); if (b == 8) break; k.Box(travertine, P(cx + e * 50, 11, z + 5.5f), new Vector3(0.6f, 9, 5)); k.Box(glassy, P(cx + e * 50.2f, 11, z + 5.5f), new Vector3(0.6f, 7.4f, 3.4f)); k.Box(travertine, P(cx + e * 50, 27, z + 5.5f), new Vector3(0.6f, 7, 4.4f)); k.Box(glassy, P(cx + e * 50.2f, 27, z + 5.5f), new Vector3(0.6f, 5.4f, 3)); } Vector3 l0 = P(cx + e * 50, 34, 390), l1 = P(cx + e * 50, 34, 486); Town.EuroLedge(k, travertine, e > 0 ? l0 : l1, e > 0 ? l1 : l0, 1.6f, 1.6f); }
-            Solid(cx - 60, 361, cx + 60, 490);
             var dp = P(cx, 38, 445);
-            k.Cyl(face, dp, 28, 3, 32, true); k.Cyl(face, dp + Vector3.up * 3, 25, 13, 32, false); var blue = Shapes.Mat(Shapes.Hex("#7C8E95"), 0.35f);
+            k.Cyl(face, dp, 28, 3, 32, false); k.Flat(face, dp + Vector3.up * 3, 24.6f, 28, 32); k.Cyl(face, dp + Vector3.up * 3, 25, 13, 32, false); var blue = Shapes.Mat(Shapes.Hex("#7C8E95"), 0.35f);
             for (int c = 0; c < 16; c++) { float a = Mathf.PI * 2 * c / 16, a2 = a + Mathf.PI / 16; foreach (float da in new[] { -0.045f, 0.045f }) Town.EuroColumn(k, face, dp + new Vector3(Mathf.Cos(a + da) * 26.7f, 3, Mathf.Sin(a + da) * 26.7f), 0.7f, 12.6f, true, 9); k.Box(travertine, dp + new Vector3(Mathf.Cos(a2) * 24.9f, 8.6f, Mathf.Sin(a2) * 24.9f), new Vector3(0.6f, 9.4f, 5), -a2 * Mathf.Rad2Deg); k.Box(glassy, dp + new Vector3(Mathf.Cos(a2) * 25.1f, 8.4f, Mathf.Sin(a2) * 25.1f), new Vector3(0.6f, 7.6f, 3.4f), -a2 * Mathf.Rad2Deg); }
             k.Cyl(face, dp + Vector3.up * 15.6f, 27.8f, 1.3f, 32); k.Cyl(face, dp + Vector3.up * 16.9f, 26.6f, 2.4f, 32); k.Cyl(travertine, dp + Vector3.up * 19.3f, 27, 0.5f, 32);
             Town.EuroDome(k, blue, travertine, dp + Vector3.up * 19.6f, 26, 29, 16, 3.6f, 48, 10);
@@ -782,7 +796,7 @@ namespace PocketPet
             k.Ground(concrete, L.R(703, -797, 1097, -603), 0.012f, 0.2f);
             // The long stone front: an arcade below, tall windows above, a middle that steps forward.
             var face = EuroTex.Stone("#D6CFC2"); var shade = Shapes.Mat(Shapes.Hex("#2A2D30"), 0.5f);
-            k.Block(face, P(900, 0, -624.4f), new Vector3(299, 15, 27.2f), 0, 0.5f); Town.EuroArches(k, face, P(1050, 0, -607), P(750, 0, -607), 7.6f, 50, 0.66f, 4, 1, 3, shade, travertine); k.Box(face, P(900, 11.4f, -608.2f), new Vector3(300, 7.6f, 2.4f), 0, 0.5f);
+            foreach (var (a, b, n) in new[] { (1050f, 918f, 22), (918f, 882f, 6), (882f, 750f, 22) }) Town.EuroArches(k, face, P(a, 0, -607), P(b, 0, -607), 7.6f, n, 0.66f, 4, 1, 3, n == 6 ? null : shade, travertine, n == 6); TerminiHall(k, face, shade); k.Box(face, P(900, 11.4f, -608.2f), new Vector3(300, 7.6f, 2.4f), 0, 0.5f);
             for (int i = 0; i < 50; i++) { float x = 753 + i * 6; k.Box(travertine, P(x, 11.2f, -606.95f), new Vector3(3.4f, 5.4f, 0.2f)); k.Box(shade, P(x, 11.2f, -606.9f), new Vector3(2.8f, 4.8f, 0.24f)); k.Box(travertine, P(x, 11.2f, -606.85f), new Vector3(0.12f, 4.8f, 0.24f)); k.Box(travertine, P(x, 12.2f, -606.85f), new Vector3(2.8f, 0.12f, 0.24f)); k.Box(travertine, P(x + 3, 11.2f, -606.8f), new Vector3(0.7f, 7, 0.4f)); }
             Town.EuroLedge(k, travertine, P(1050, 7.5f, -607), P(750, 7.5f, -607), 0.6f, 0.4f); Town.EuroLedge(k, travertine, P(1050, 14.7f, -607), P(750, 14.7f, -607), 1, 1); Town.EuroBalusters(k, travertine, P(1050, 15.6f, -607.2f), P(750, 15.6f, -607.2f), 1.1f);
             // The canopy: glass between green iron ribs, a fringed edge, lamps under it.
@@ -794,24 +808,15 @@ namespace PocketPet
             var oak = Look.Wood("#5E3B24"); var pane = Shapes.Mat(Shapes.Hex("#3E5563"), 0.9f); var warm = Shapes.Glow(Shapes.Hex("#FFE2B0")); var brass = Shapes.Mat(Shapes.Hex("#C9A24A"), 0.8f); var signs = new[] { "#7A2A2E", "#0F6E66", "#1C2A44", "#8A5A2B" };
             for (int i = 0; i < 50; i++)
             {
-                float x = 753 + i * 6, z = -609.86f; bool way = i > 17 && i < 32; k.Box(way ? oak : travertine, P(x, 2, z), new Vector3(3.9f, 4, 0.1f), 0, 0.5f); k.Box(warm, P(x, 4.9f, z), new Vector3(2.4f, 0.9f, 0.08f)); k.Box(way ? oak : travertine, P(x, 4.9f, z + 0.05f), new Vector3(0.1f, 1, 0.08f));
+                float x = 753 + i * 6, z = -609.86f; bool way = i > 17 && i < 32; if (i > 21 && i < 28) { k.Tube(dark, P(x + 3, 6.2f, -606.7f), P(x + 3, 5.9f, -606.2f), 0.04f, 5); k.Cyl(warm, P(x + 3, 5.2f, -606.2f), 0.13f, 0.5f, 8, true, 0.5f, 0.2f); continue; } k.Box(way ? oak : travertine, P(x, 2, z), new Vector3(3.9f, 4, 0.1f), 0, 0.5f); k.Box(warm, P(x, 4.9f, z), new Vector3(2.4f, 0.9f, 0.08f)); k.Box(way ? oak : travertine, P(x, 4.9f, z + 0.05f), new Vector3(0.1f, 1, 0.08f));
                 foreach (int e in new[] { -1, 1 }) { k.Box(pane, P(x + e * 0.92f, way ? 2.2f : 2, z + 0.06f), new Vector3(way ? 1.3f : 1.6f, way ? 2.5f : 2.8f, 0.08f)); if (way) { k.Box(brass, P(x + e * 0.92f, 0.45f, z + 0.07f), new Vector3(1.4f, 0.5f, 0.05f)); k.Tube(brass, P(x + e * 0.16f, 1.2f, z + 0.16f), P(x + e * 0.16f, 2, z + 0.16f), 0.03f, 5); } }
                 if (!way) k.Box(Shapes.Mat(Shapes.Hex(signs[i / 3 % 4]), 0.3f), P(x, 3.8f, z + 0.12f), new Vector3(3.6f, 0.6f, 0.14f)); if (i % 2 == 0) { k.Tube(dark, P(x + 3, 6.2f, -606.7f), P(x + 3, 5.9f, -606.2f), 0.04f, 5); k.Cyl(warm, P(x + 3, 5.2f, -606.2f), 0.13f, 0.5f, 8, true, 0.5f, 0.2f); }
             }
-            Solid(750, -637, 1050, -609.4f);
-            Jet.Letters(L.Root, P(900, 18.4f, -606.8f), 0, "STAZIONE CENTRALE", "#1C2A44", 56, 3);
+            Jet.Letters(L.Root, P(900, 18.4f, -606.8f), 0, "ROMA TERMINI", "#1C2A44", 46, 3);
             // Platforms under steel canopies, tracks and trains waiting.
             var canopy = Shapes.Mat(Shapes.Hex("#5E6A70"), 0.4f);
-            for (int p = 0; p < 4; p++)
-            {
-                float z = -660 - p * 34;
-                k.Block(concrete, P(900, 0, z), new Vector3(300, 0.9f, 8), 0, 0.2f); foreach (int e in new[] { -1, 1 }) { k.Box(travertine, P(900, 0.9f, z + e * 3.8f), new Vector3(300, 0.06f, 0.5f)); k.Box(Shapes.Mat(Shapes.Hex("#E8C23A"), 0.3f), P(900, 0.91f, z + e * 3.2f), new Vector3(300, 0.02f, 0.16f)); }
-                k.Gable(canopy, canopy, P(900, 5.9f, z), 300, 9, 0.9f, 0, 0.3f, 0.2f);
-                for (int c = 0; c < 20; c++) { var at = P(757 + c * 15, 0.9f, z); k.Cyl(steel, at, 0.24f, 0.3f, 8); k.Cyl(steel, at, 0.13f, 4.9f, 8, false); foreach (int e in new[] { -1, 1 }) k.Tube(steel, at + Vector3.up * 3.6f, at + new Vector3(0, 4.95f, e * 3.6f), 0.06f, 5); if (c % 3 == 1) Town.EuroBenchAt(L, at + new Vector3(4, 0, 0), 0, false); }
-                foreach (var dz in new[] { -9f, -20f }) Town.EuroTrack(k, P(750, z + dz), P(1050, z + dz));
-            }
-            L.Limit(L.R(703, -797, 1097, -640));   // the yard: chain-link round the tracks
-            for (int car = 0; car < 9; car++) { Town.EuroCoach(k, P(780 + car * 26.5f, 0.3f, -669), 26.3f, "#F2F0EA", "#0F6E66", car == 0 ? -1 : car == 8 ? 1 : 0); if (car < 5) Town.EuroCoach(k, P(800 + car * 26.5f, 0.3f, -714), 26.3f, "#7A2A2E", "#E8D9B8", car == 0 ? -1 : car == 4 ? 1 : 0); }
+            for (int p = 0; p < 4; p++) Platform(k, -660 - p * 34, p + 1, concrete, canopy);
+            TerminiYard(k, face, shade);
             for (int t = 0; t < 12; t++) Lamp(k, P(760 + t * 26, -598));
         }
 
@@ -825,7 +830,7 @@ namespace PocketPet
             // The terminal, the tower, the hangars and everything round the jets.
             float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020; Town.EuroAirport(L, K, false);
             Solid(tx0 - 0.5f, tz0, tx1 + 0.5f, tz1);
-            Town.EuroRoofSign(L, K(-2150, tz1), P(-2150, 18.6f, tz1 + 11.2f), "AURELIA INTERNATIONAL", "#F6F1E4", "#0F6E66", 90, 3.6f, true);
+            Town.EuroRoofSign(L, K(-2150, tz1), P(-2150, 18.6f, tz1 + 11.2f), "ROMA INTERNAZIONALE", "#F6F1E4", "#0F6E66", 90, 3.6f, true);
             Jet.Letters(L.Root, P(-2150, 5.95f, tz1 + 2.4f), 0, "PARTENZE · ARRIVI", "#0F6E66", 14, 0.9f);
             for (float x = -2420; x < -1880; x += 180) K(x + 90, -1000).Ground(tarmac, L.R(x, -1006, x + 180, -994), 0.022f, 0.25f);
             L.Roads.Add(L.R(-2420, -1006, -1880, -994));
@@ -898,7 +903,7 @@ namespace PocketPet
             }
             // Oaks, broom and wildflowers on the open land between.
             foreach (var r in farmland.ToArray()) if (r.width < 48) farmland.Remove(r);
-            farmland.Add(Rect.MinMaxRect(X0 - 30, Z0 - 30, X1 + 30, Z1 + 30)); farmland.Add(Rect.MinMaxRect(Town.EuroRun0 - 15, -1300, Town.EuroRun1 + 15, -1180)); farmland.Add(Rect.MinMaxRect(-2790, -1180, -1610, -905)); farmland.Add(Rect.MinMaxRect(CoastR.xMin, CoastR.yMin, CliffTop + 60, CoastR.yMax));
+            farmland.Add(Rect.MinMaxRect(X0 - 30, Z0 - 30, X1 + 30, Z1 + 30)); farmland.Add(Rect.MinMaxRect(Town.EuroRun0 - 15, -1300, Town.EuroRun1 + 15, -1180)); farmland.Add(Rect.MinMaxRect(-2790, -1180, -1610, -905)); farmland.Add(LineStrip); farmland.Add(LineSquare); farmland.Add(Rect.MinMaxRect(CoastR.xMin, CoastR.yMin, CliffTop + 60, CoastR.yMax));
             foreach (var (r, _) in fields) farmland.Add(r); farmland.Add(Rect.MinMaxRect(Monte.x - MonteR - 20, Monte.y - MonteR - 20, Monte.x + MonteR + 20, Monte.y + MonteR + 20));
             yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, X0 - 30, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 31);
             yield return Town.EuroForest(L, Rect.MinMaxRect(X1 + 30, -1490, 2990, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 32);
@@ -914,10 +919,10 @@ namespace PocketPet
                 if (L.OnWater(q) || L.Hit(q) || L.NearWay(q, 0.3f) != null) return;
                 Town.EuroSignPost(L, new Vector3(q.x, Height(q.x - L.Origin.x, q.y - L.Origin.y), q.y), right ? d : -d, kind, text, look);
             }
-            Post("Via Aurelia Nuova", 60, true, 3, "AURELIA 9"); Post("Via Aurelia Nuova", 90, true, 1, "90"); Post("Via Aurelia Nuova", 700, true, 3, "CENTRO"); Post("Via Aurelia Nuova", 860, true, 1, "50"); Post("Via Aurelia Nuova", 330, false, 3, "AEROPORTO"); Post("Via Aurelia Nuova", -40, false, 3, "AEROPORTO 10");
-            Post("Strada Costiera", 40, true, 3, "POSITINA 11"); Post("Strada Costiera", 90, true, 1, "70"); Post("Strada Costiera", 260, true, 3, "COSTA LIMONE"); Post("Strada Costiera", -60, false, 3, "AURELIA 12");
-            Post("Strada del Vino", 40, true, 3, "MONTECIELO 9"); Post("Strada del Vino", 90, true, 1, "70"); Post("Strada del Vino", 420, true, 2, ""); Post("Strada del Vino", 700, true, 3, "VAL D'ORO"); Post("Strada del Vino", -50, false, 3, "AURELIA 10"); Post("Salita di Montecielo", 40, true, 3, "MONTECIELO 1");
-            Post("Ponte della Laguna", 20, true, 3, "LAGUNA SERENA 4"); Post("Via dei Pini", 40, true, 1, "70"); Post("Via dei Pini", 300, true, 2, ""); Post("Strada dei Limoni", 60, true, 1, "50"); Post("Strada dei Limoni", 400, true, 2, "");
+            Post("Via Aurelia Nuova", 60, true, 3, "ROMA 9"); Post("Via Aurelia Nuova", 90, true, 1, "90"); Post("Via Aurelia Nuova", 700, true, 3, "CENTRO"); Post("Via Aurelia Nuova", 860, true, 1, "50"); Post("Via Aurelia Nuova", 330, false, 3, "AEROPORTO"); Post("Via Aurelia Nuova", -40, false, 3, "AEROPORTO 10");
+            Post("Strada Costiera", 40, true, 3, "POSITINA 11"); Post("Strada Costiera", 90, true, 1, "70"); Post("Strada Costiera", 260, true, 3, "COSTA LIMONE"); Post("Strada Costiera", -60, false, 3, "ROMA 12");
+            Post("Strada del Vino", 40, true, 3, "MONTECIELO 9"); Post("Strada del Vino", 90, true, 1, "70"); Post("Strada del Vino", 420, true, 2, ""); Post("Strada del Vino", 700, true, 3, "VAL D'ORO"); Post("Strada del Vino", -50, false, 3, "ROMA 10"); Post("Salita di Montecielo", 40, true, 3, "MONTECIELO 1");
+            Post("Ponte della Laguna", 20, true, 3, "VENEZIA 4"); Post("Via dei Pini", 40, true, 1, "70"); Post("Via dei Pini", 300, true, 2, ""); Post("Strada dei Limoni", 60, true, 1, "50"); Post("Strada dei Limoni", 400, true, 2, "");
             foreach (var (road, off) in new[] { ("Strada Costiera", 8f), ("Strada dei Limoni", 6.5f), ("Via dei Pini", -7f), ("Strada Bianca", 5f), ("Strada del Vino", 9f) }) { var w = L.Ways.Find(o => o.Name == road); if (w != null) Town.EuroWires(L, w, off, 16, w.Len - 15, K, Height, look); }
         }
 
@@ -982,7 +987,8 @@ namespace PocketPet
                 float t = s + w;
                 var lot = alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t);
                 bool noble = w > 11 && rnd.NextDouble() < grand;
-                Town.EuroBuilding(lot, noble ? "noble" : "roman", RI(fMin, fMax + 1) - (noble ? 1 : 0), RI(0, 100000));
+                int floors = RI(fMin, fMax + 1) - (noble ? 1 : 0), seed = RI(0, 100000);
+                if (!Vacant) Town.EuroBuilding(lot, noble ? "noble" : "roman", floors, seed);
                 s = t;
             }
         }

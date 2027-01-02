@@ -23,7 +23,7 @@ namespace PocketPet
             return true;
         }
 
-        static float Apart(Rect r, Vector2 p) => Mathf.Max(r.xMin - p.x, p.x - r.xMax, r.yMin - p.y, p.y - r.yMax);
+        static float Apart(Rect r, Vector2 p) => PocketPet.Num.Max(r.xMin - p.x, p.x - r.xMax, r.yMin - p.y, p.y - r.yMax);
 
         /// Where the line from a to b meets this wall, with some room in front of it. Past 1: it doesn't.
         static float Meets(Rect r, float top, Vector3 a, Vector3 b, float room)

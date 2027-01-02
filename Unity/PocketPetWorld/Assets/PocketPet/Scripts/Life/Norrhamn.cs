@@ -63,6 +63,7 @@ namespace PocketPet
         /// Ground height at a local point: Söder sits up on an 18 m plateau over the water.
         public static float Height(float x, float z)
         {
+            if (z > 860) return Mathf.Abs(x - 100) < 200 && z < 1500 ? Central.Height(x, z) : 0;      // the station's platforms and the hill its trains go into
             if (z > -260 || z < -1500 || x > 1400 || x < -1400) return 0;
             float fz = S01((-262 - z) / 138);
             float fx = S01((1350 - Mathf.Abs(x)) / 100);
@@ -71,7 +72,7 @@ namespace PocketPet
 
         public static IEnumerator Build(Abroad.Land land)
         {
-            L = land;
+            L = land; Kit.Laid = EuroCity.AutoYards ? new List<(Material, Rect, float)>() : null;
             rnd = new System.Random(1252);
             kits.Clear(); reserved.Clear();
             cobble = EuroTex.Cobble("#7A746E"); slabs = EuroTex.Slabs("#C9C4BA"); asphalt = Look.Asphalt();
@@ -87,7 +88,7 @@ namespace PocketPet
             falu = EuroTex.Siding("#8E2A20"); wood = Look.Wood("#8A6A4A");
             yield return null;
 
-            Layout(); yield return null;
+            Central.PlanInto(L); Layout(); yield return null;
             Ground(); yield return null;
             Bridges(); yield return null;
             Streets(); yield return null;
@@ -102,7 +103,8 @@ namespace PocketPet
             Storkyrkan(); yield return null;
             RiddaroChurch(); yield return null;
             Stadshuset(); yield return null;
-            Centralen(); yield return null;
+            Varuhuset(); yield return null;
+            yield return Central.BuildInto(); yield return null;
             Kungsparken(); yield return null;
             Torget(); yield return null;
             Glastorget(); yield return null;
@@ -116,6 +118,7 @@ namespace PocketPet
             yield return Wilds();
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             LifeSpots(); yield return null;
+            yield return new Stockholm().Work(L);     // dresses the squares: NorrhamnSquares.cs
             People(); yield return null;
             Town.FenceLand(L, K, 1); yield return null;
 
@@ -141,7 +144,7 @@ namespace PocketPet
             nzs.Add(NZ0); for (float z = 250; z <= NZ1; z += 100) nzs.Add(z);
             for (float x = SX0; x <= SX1; x += 125) sxs.Add(x);
             for (float z = SZ0; z <= SZ1; z += 98) szs.Add(z);
-            reserved.Add(Rect.MinMaxRect(0, 250, 200, 350));       // Centralen
+            reserved.Add(Rect.MinMaxRect(0, 250, 200, 350));       // Nordiska Varuhuset
             reserved.Add(Rect.MinMaxRect(200, 150, 300, 450));     // Kungsparken
             reserved.Add(Rect.MinMaxRect(-200, 350, -100, 450));   // Torget and Konserthuset
             reserved.Add(Rect.MinMaxRect(100, 450, 200, 550));     // Glastorget
@@ -153,14 +156,14 @@ namespace PocketPet
             L.Water.Add(L.R(-3000, -1500, 3000, 1500));
             foreach (var r in new[] { Norrmalm, Quay, StadsTip, Gamla, Riddaro, Skepps, Djuro, South }) L.Dry.Add(L.R(r.xMin, r.yMin, r.xMax, r.yMax));
 
-            L.Districts.Add((L.R(-2990, -1450, -1400, -800), "Norrhamn Airport"));
+            L.Districts.Add((L.R(-2990, -1450, -1400, -800), "Stockholm Airport"));
             L.Districts.Add((L.R(Gamla.xMin, Gamla.yMin, Gamla.xMax, Gamla.yMax), "Gamla Öya"));
             L.Districts.Add((L.R(Riddaro.xMin, Riddaro.yMin, Riddaro.xMax, Riddaro.yMax), "Riddarö"));
             L.Districts.Add((L.R(Skepps.xMin, Skepps.yMin, Skepps.xMax, Skepps.yMax), "Skeppsö"));
             L.Districts.Add((L.R(Djuro.xMin, Djuro.yMin, Djuro.xMax, Djuro.yMax), "Djurö"));
             L.Districts.Add((L.R(-1400, -1500, 1400, -260), "Söder"));
             L.Districts.Add((L.R(-1400, 150, 1400, 1150), "Norrmalm"));
-            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Norrhamn"));
+            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Stockholm"));
 
             Color town = Shapes.Hex("#E7DFD0"), park = Shapes.Hex("#86B874"), yard = Shapes.Hex("#CFD3D9");
             L.Map.Add((L.R(NX0 - 20, NZ0, NX1 + 20, NZ1 + 20), town, 1)); L.Map.Add((L.R(-1250, -1500, 1250, -400), town, 1));
@@ -172,11 +175,11 @@ namespace PocketPet
             L.Arrive = P(-2150, -1011); L.ArriveYaw = 0;
             L.Taxi = P(-2100, -1001.5f); L.Rental = P(-2205, -1013);
             L.Hours = 8 + 50 / 60f;
-            L.Spots.Add(("Norrhamn Airport", P(-2150, -1011), 0));
+            L.Spots.Add(("Stockholm Airport", P(-2150, -1011), 0));
             L.Spots.Add(("Stortorget, Gamla Öya", P(-10, -86), 0));
             L.Spots.Add(("Slottet", P(-100, -6), 0));
             L.Spots.Add(("Stadshuset", P(-700, 160), 180));
-            L.Spots.Add(("Centralen", P(100, 244), 0));
+            L.Spots.Add(("Nordiska Varuhuset", P(100, 244), 0));
             L.Spots.Add(("Kungsparken", P(250, 160), 0));
             L.Spots.Add(("Torget", P(-150, 344), 0));
             L.Spots.Add(("Djurö: Gamlegård", P(820, -170), 0));
@@ -203,7 +206,7 @@ namespace PocketPet
                     {
                         var q = Rect.MinMaxRect(Mathf.Max(x, r.xMin), Mathf.Max(z, r.yMin), Mathf.Min(x + 200, r.xMax), Mathf.Min(z + 200, r.yMax));
                         if (q.width <= 0 || q.height <= 0) continue;
-                        K(q.center.x, q.center.y).Ground(m, L.R(q.xMin, q.yMin, q.xMax, q.yMax), y, uv);
+                        foreach (var p in Central.Round(q)) K(q.center.x, q.center.y).Ground(m, L.R(p.xMin, p.yMin, p.xMax, p.yMax), y, uv);      // the station lays its own
                     }
             }
             Lay(Rect.MinMaxRect(NX0 - 20, NZ0, NX1 + 20, NZ1 + 20), cobble, 0, 0.5f);
@@ -351,20 +354,25 @@ namespace PocketPet
 
         static void Streets()
         {
-            var V = new System.Func<float, float, Vector2>((x, z) => new Vector2(x, z));
+            var V = new System.Func<float, float, Vector2>((x, z) => new Vector2(x, z)); var gaps = new List<Rect>(reserved) { StationBlocks };
             for (int i = 0; i < nxs.Count; i++)
             {
                 float x = nxs[i], w = StreetW(x, false);
-                L.Roads.Add(L.R(x - w / 2, NZ0, x + w / 2, NZ1));
-                for (float z = NZ0; z < NZ1; z += 200) K(x, z + 50).Ground(asphalt, L.R(x - w / 2 + 1.6f, z, x + w / 2 - 1.6f, Mathf.Min(NZ1, z + 200)), 0.012f, 0.25f);
-                Town.EuroStreet(L, NorrUp[i % NorrUp.Length], w - 3.2f, w > 12, V(x, NZ0), V(x, NZ1), reserved);
+                float end = x > StationBlocks.xMin && x < StationBlocks.xMax ? StationBlocks.yMin : NZ1;      // Vasagatan ends at the station
+                L.Roads.Add(L.R(x - w / 2, NZ0, x + w / 2, end));
+                for (float z = NZ0; z < end; z += 200) K(x, z + 50).Ground(asphalt, L.R(x - w / 2 + 1.6f, z, x + w / 2 - 1.6f, Mathf.Min(end, z + 200)), 0.012f, 0.25f);
+                Town.EuroStreet(L, NorrUp[i % NorrUp.Length], w - 3.2f, w > 12, V(x, NZ0), V(x, NZ1), gaps);
             }
             for (int i = 0; i < nzs.Count; i++)
             {
                 float z = nzs[i], w = StreetW(z, false);
-                L.Roads.Add(L.R(NX0, z - w / 2, NX1, z + w / 2));
-                for (float x = NX0; x < NX1; x += 200) K(x + 100, z).Ground(asphalt, L.R(x, z - w / 2 + 1.6f, x + 200, z + w / 2 - 1.6f), 0.013f, 0.25f);
-                Town.EuroStreet(L, NorrAcross[i % NorrAcross.Length], w - 3.2f, w > 12, V(NX0, z), V(NX1, z), reserved);
+                bool cut = z > StationBlocks.yMin && z < StationBlocks.yMax;
+                foreach (var (a, b) in cut ? new[] { (NX0, StationBlocks.xMin - 3), (StationBlocks.xMax + 3, NX1) } : new[] { (NX0, NX1) })
+                {
+                    L.Roads.Add(L.R(a, z - w / 2, b, z + w / 2));
+                    for (float x = a; x < b - 0.1f; x += 200) K(x + 100, z).Ground(asphalt, L.R(x, z - w / 2 + 1.6f, Mathf.Min(b, x + 200), z + w / 2 - 1.6f), 0.013f, 0.25f);
+                }
+                Town.EuroStreet(L, NorrAcross[i % NorrAcross.Length], w - 3.2f, w > 12, V(NX0, z), V(NX1, z), gaps);
             }
             for (int i = 0; i < sxs.Count; i++)
             {
@@ -420,7 +428,7 @@ namespace PocketPet
             Road("Skogsstigen", G, 4.6f, false, -2150, -600, -2300, -610, -2440, -640); Road("Bastuvägen", G, 4.6f, false, -2700, -884, -2660, -840);
             // The mainland: the lakes in the west, the ring road north of the city, the farms in the east.
             Road("Mälsåkersvägen", C, 8, true, NX0, 650, -1750, 646, -2060, 860, -2320, 900, -2680, 886, -2946, 780, -2940, 330, -2700, 222, -2200, 252, -1800, 236, NX0, 250);
-            Road("Norra Ringen", C, 9, true, -1700, 647, -1690, 900, -1712, 1290, -1200, 1296, -600, 1270, 0, 1296, 700, 1274, 1560, 1296, 1548, 1000, 1562, 650);
+            Road("Norra Ringen", C, 9, true, -1700, 647, -1690, 900, -1712, 1290, -1200, 1296, -600, 1270, 0, 1296, 60, 1305, 100, 1310, 150, 1306, 220, 1291, 700, 1274, 1560, 1296, 1548, 1000, 1562, 650);
             foreach (float x in new[] { -400f, 0f, 400f }) Road(x == 0 ? "Norrtull" : x < 0 ? "Hagavägen" : "Roslagsvägen", C, 9, false, x, NZ1, x, 1160, x + 12, 1283);
             Road("Östra Landsvägen", C, 8, true, NX1, 650, 1562, 650, 2000, 636, 2410, 652, 2850, 640, 2862, 420, 2846, 226, 2300, 250, 1800, 232, NX1, 250);
             Road("Granviksvägen", C, 7.4f, false, 2410, 652, 2402, 900, 2412, 1214, 2000, 1200, 1553, 1214);
@@ -441,31 +449,35 @@ namespace PocketPet
             float z0 = zs[j] + StreetW(zs[j], south) / 2, z1 = zs[j + 1] - StreetW(zs[j + 1], south) / 2;
             var block = Rect.MinMaxRect(x0, z0, x1, z1);
             if (Reserved(block)) return;
+            // The station's ground: nothing is built here, but the dice are thrown all the same, so the rest of the city stays as it was.
+            bool vacant = !south && StationBlocks.Overlaps(block);
             var k = K((x0 + x1) / 2, (z0 + z1) / 2);
             const float Walk = 2.4f; int seed = i * 97 + j * 31 + (south ? 500 : 0);
             x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
-            Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), y0 + 0.06f);
-            Town.EuroWalk(L, block, Walk, y0, true, seed);
+            var lot = south || vacant ? null : CityLots.Take(L, "sweden", i, j, Rect.MinMaxRect(x0, z0, x1, z1));      // the car dealership (the dice are thrown all the same)
+            if (!vacant) { Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), y0 + 0.06f); Town.EuroWalk(L, block, Walk, y0, true, seed); }
             float dist = new Vector2((x0 + x1) / 2, (z0 + z1) / 2 - (south ? -700 : 300)).magnitude;
             int fMin = dist < 600 ? 5 : 4, fMax = dist < 600 ? 7 : 6;
             float d = R(12, 15);
-            k.Ground(lawn, L.R(x0, z0, x1, z1), y0 + 0.01f, 0.1f);   // the courtyard
-            Row(x0, x1, z0, z0 + d, true, fMin, fMax);
-            Row(x0, x1, z1 - d, z1, true, fMin, fMax);
+            if (!vacant) foreach (var r in CityLots.Beside(L.R(x0, z0, x1, z1))) k.Ground(lawn, r, y0 + 0.01f, 0.1f);   // the courtyard
+            Row(x0, x1, z0, z0 + d, true, fMin, fMax, vacant);
+            Row(x0, x1, z1 - d, z1, true, fMin, fMax, vacant);
             if (z1 - z0 > 2 * d + 4)
             {
-                Row(z0 + d, z1 - d, x0, x0 + d, false, fMin, fMax);
-                Row(z0 + d, z1 - d, x1 - d, x1, false, fMin, fMax);
-                for (int t = 0; t < 3; t++) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), y0, R(z0 + d + 4, z1 - d - 4)), t == 0 ? Town.EuroPlant.Linden : t == 1 ? Town.EuroPlant.Birch : Town.EuroPlant.Bush, t == 0 ? R(9, 12) : t == 1 ? R(8, 11) : 1.4f);
+                Row(z0 + d, z1 - d, x0, x0 + d, false, fMin, fMax, vacant);
+                Row(z0 + d, z1 - d, x1 - d, x1, false, fMin, fMax, vacant);
+                for (int t = 0; t < 3; t++) { var at = P(R(x0 + d + 4, x1 - d - 4), y0, R(z0 + d + 4, z1 - d - 4)); float high = t == 0 ? R(9, 12) : t == 1 ? R(8, 11) : 1.4f; if (!vacant && !Town.OnLot(at.x, at.z, 1.5f)) Town.EuroTree(L, at, t == 0 ? Town.EuroPlant.Linden : t == 1 ? Town.EuroPlant.Birch : Town.EuroPlant.Bush, high); }
             }
-            for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (rnd.NextDouble() < 0.25f) ParkedCar(K(x, z0 - Walk - 1.4f), P(x, y0, z0 - Walk - 1.3f), 90);
-            for (float x = x0 + 6; x < x1; x += 30) Town.EuroLamp(L, P(x, y0 + 0.09f, z0 - Walk + 0.4f), 2);
+            for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (rnd.NextDouble() < 0.25f) { if (vacant) RI(0, 3); else ParkedCar(K(x, z0 - Walk - 1.4f), P(x, y0, z0 - Walk - 1.3f), 90); }
+            if (vacant) return;
+            for (float x = x0 + 6; x < x1; x += 30) { var at = P(x, y0 + 0.09f, z0 - Walk + 0.4f); if (!Town.OnLot(at.x, at.z, 0.2f)) Town.EuroLamp(L, at, 2); }
             for (float z = z0 + 10; z < z1; z += 30) Town.EuroLamp(L, P(x0 - Walk + 0.4f, y0 + 0.09f, z), 2);
             // Linden trees along the wide avenues.
             if (StreetW(xs[i], south) >= 14) for (float z = z0 + 6; z < z1; z += 12) Linden(k, P(x0 - Walk - 0.6f, y0, z));
+            if (lot != null) CityLots.Raise(L, k, lot, "stone town", 3, CityLots.Letters(L), 4712);
         }
 
-        static void Row(float a, float b, float c, float e, bool alongX, int fMin, int fMax)
+        static void Row(float a, float b, float c, float e, bool alongX, int fMin, int fMax, bool vacant = false)
         {
             float s = a;
             while (s < b - 4)
@@ -475,7 +487,8 @@ namespace PocketPet
                 float t = s + w;
                 var lot = alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t);
                 bool palace = w > 14 && rnd.NextDouble() < 0.14f;
-                Town.EuroBuilding(lot, palace ? "palace" : "stone town", RI(fMin, fMax + 1) - (palace ? 1 : 0), RI(0, 100000), -1, -1, palace ? null : rnd.NextDouble() < 0.45f ? "copper|#6E9C8A" : rnd.NextDouble() < 0.5f ? "copper|#4A5058" : "rooftile|#8E4A36");
+                int floors = RI(fMin, fMax + 1) - (palace ? 1 : 0), its = RI(0, 100000); string top = palace ? null : rnd.NextDouble() < 0.45f ? "copper|#6E9C8A" : rnd.NextDouble() < 0.5f ? "copper|#4A5058" : "rooftile|#8E4A36";
+                if (!vacant) Town.EuroBuilding(lot, palace ? "palace" : "stone town", floors, its, -1, -1, top);
                 s = t;
             }
         }
@@ -492,7 +505,7 @@ namespace PocketPet
 
         static void ParkedCar(Kit k, Vector3 at, float yaw)
         {
-            int kind = RI(0, 3) == 0 ? 0 : 1; if (Basement.Driveway(at.x, at.z)) return;
+            int kind = RI(0, 3) == 0 ? 0 : 1; if (Basement.Driveway(at.x, at.z) || Town.OnLot(at.x, at.z, 3)) return;
             Town.EuroCar(L, at, yaw, kind);
             var q = Quaternion.Euler(0, yaw, 0);
             var c = at - new Vector3(L.Origin.x, 0, L.Origin.y);

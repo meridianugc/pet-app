@@ -1,24 +1,24 @@
-land and horizon: 18.5 s, 2067 MB held
-2420-fort-worth-from-road: draws 1623, triangles 458038, 2018 MB held, 351 pieces up (14.8 s)
-2421-lancaster-ave: draws 3460, triangles 1480517, 2056 MB held, 405 pieces up (4.3 s)
-2422-main-street: draws 2654, triangles 1368904, 2035 MB held, 440 pieces up (3.1 s)
-2423-courthouse: draws 2277, triangles 1356368, 2056 MB held, 426 pieces up (1.5 s), nobody could stand here
-2424-sundance: draws 3295, triangles 1410766, 2080 MB held, 429 pieces up (0.0 s)
-2425-stockyards-sign: draws 2076, triangles 1061475, 2048 MB held, 475 pieces up (2.0 s)
-2426-exchange-ave: draws 1807, triangles 879153, 2029 MB held, 475 pieces up (0.3 s)
-2427-coliseum: draws 1447, triangles 723919, 1990 MB held, 475 pieces up (0.4 s)
-2428-honky-tonk: draws 1857, triangles 963267, 1983 MB held, 434 pieces up (0.2 s)
-2429-pens: draws 1121, triangles 665749, 1968 MB held, 435 pieces up (0.5 s)
-2430-honky-tonk-night: draws 2393, triangles 1061505, 1984 MB held, 432 pieces up (0.4 s)
-2431-fort-worth-above: draws 2513, triangles 790329, 2047 MB held, 388 pieces up (1.7 s)
-2432-stockyards-above: draws 1706, triangles 1003464, 2076 MB held, 448 pieces up (4.4 s)
-2433-stadium: draws 2418, triangles 911641, 2012 MB held, 365 pieces up (4.3 s)
-2434-stadium-above: draws 1343, triangles 442238, 2003 MB held, 363 pieces up (0.0 s)
-2435-arch-bridge: draws 982, triangles 367542, 1983 MB held, 361 pieces up (2.0 s)
-2436-arch-side: draws 1069, triangles 381055, 1991 MB held, 335 pieces up (1.2 s)
-2437-arch-dusk: draws 1179, triangles 470275, 1966 MB held, 342 pieces up (1.4 s)
-2438-trinity-low: draws 677, triangles 225412, 1959 MB held, 297 pieces up (3.1 s)
-2439-river: draws 663, triangles 230076, 1969 MB held, 358 pieces up (11.9 s)
+land and horizon: 9.4 s, 2242 MB held
+2420-fort-worth-from-road: draws 1237, triangles 1205478, 2341 MB held, 243 pieces up (5.9 s)
+2421-lancaster-ave: draws 2364, triangles 1789346, 2412 MB held, 310 pieces up (2.4 s)
+2422-main-street: draws 2436, triangles 1992634, 2472 MB held, 391 pieces up (3.9 s)
+2423-courthouse: draws 2682, triangles 2313662, 2720 MB held, 391 pieces up (3.6 s), nobody could stand here
+2424-sundance: draws 2422, triangles 2067522, 2752 MB held, 392 pieces up (1.0 s)
+2425-stockyards-sign: draws 2593, triangles 2272729, 2605 MB held, 473 pieces up (4.0 s)
+2426-exchange-ave: draws 2434, triangles 2212189, 2600 MB held, 498 pieces up (0.5 s)
+2427-coliseum: draws 2065, triangles 1965376, 2609 MB held, 504 pieces up (0.0 s)
+2428-honky-tonk: draws 2988, triangles 2242294, 2612 MB held, 528 pieces up (1.3 s)
+2429-pens: draws 1770, triangles 1606968, 2569 MB held, 527 pieces up (1.0 s)
+2430-honky-tonk-night: draws 3154, triangles 2146941, 2607 MB held, 545 pieces up (1.2 s)
+2431-fort-worth-above: draws 1895, triangles 1252430, 2493 MB held, 292 pieces up (3.7 s)
+2432-stockyards-above: draws 1735, triangles 1562036, 2660 MB held, 419 pieces up (5.4 s)
+2433-stadium: draws 2128, triangles 1969647, 2543 MB held, 357 pieces up (2.4 s)
+2434-stadium-above: draws 1733, triangles 1268989, 2526 MB held, 359 pieces up (1.1 s)
+2435-arch-bridge: draws 809, triangles 866701, 2541 MB held, 357 pieces up (0.4 s)
+2436-arch-side: draws 962, triangles 980354, 2491 MB held, 275 pieces up (0.9 s)
+2437-arch-dusk: draws 904, triangles 895690, 2483 MB held, 292 pieces up (0.6 s)
+2438-trinity-low: draws 739, triangles 803117, 2493 MB held, 307 pieces up (3.3 s)
+2439-river: draws 652, triangles 884269, 2533 MB held, 365 pieces up (2.8 s)
 PASS  walk under the Stockyards sign: 100 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk Sundance Square: 59 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk over the arch bridge: 240 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -27,7 +27,11 @@ PASS  map spot Cowtown Coliseum
 PASS  map spot Big Buck's Honky-Tonk
 PASS  map spot Sundance Square
 PASS  map spot Tarrant County Courthouse
+PASS  map spot Frontier Flags
 PASS  map spot Lone Star Stadium
+PASS  map spot Pump & Go, Fort Worth
+PASS  map spot Pump & Go, Fort Worth South
+PASS  map spot Pump & Go, Arlington
 PASS  Main Street Hatters: 15.7 square metres to walk in
 PASS  Trinity Cycles: 15.1 square metres to walk in
 PASS  Bluebonnet Bakery: 13.4 square metres to walk in
@@ -40,5 +44,10 @@ PASS  Cowtown Feed & Seed: 15.1 square metres to walk in
 PASS  Trail Boss Boots: 15.7 square metres to walk in
 PASS  Brisket Bros. BBQ: 5.7 square metres to walk in
 PASS  Rusty Star Antiques: 12.6 square metres to walk in
-PASS  0 of 20632 shapes missing 
+PASS  Spring St Coffee: 13.4 square metres to walk in
+PASS  Neiman Row: 15.7 square metres to walk in
+PASS  Pegasus Coffee: 13.4 square metres to walk in
+PASS  Bunker Hill Books: 12.6 square metres to walk in
+PASS  Big D Tacos: 5.7 square metres to walk in
+PASS  0 of 45046 shapes missing 
 no errors

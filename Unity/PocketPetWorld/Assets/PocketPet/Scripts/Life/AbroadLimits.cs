@@ -59,7 +59,7 @@ namespace PocketPet
                 float len = (b - a).magnitude; if (len < 0.5f || !l.Area.Contains((a + b) / 2 + into * 0.5f)) return; var d = (b - a) / len; float from = -1; int n = Mathf.CeilToInt(len);
                 for (int i = 0; i <= n; i++)
                 {
-                    var q = a + d * (len * (i + 0.5f) / n) + into * 0.45f; bool open = i < n && l.Area.Contains(q) && !l.Hit(q) && !l.OnWater(q);
+                    var q = a + d * (len * (i + 0.5f) / n) + into * 0.45f; bool open = i < n && l.Area.Contains(q) && (edge || !l.Hit(q)) && !l.OnWater(q);
                     if (open && from < 0) from = len * i / n;
                     if (!open && from >= 0) { float to = len * i / n; if (to - from > 1.2f) Run(a + d * from, a + d * to, into, edge); from = -1; }
                 }
@@ -69,12 +69,16 @@ namespace PocketPet
             {
                 a -= into * 0.3f; b -= into * 0.3f; float len = (b - a).magnitude; l.LimitMetres += len; int n = Mathf.Max(1, Mathf.CeilToInt(len / (edge ? 5 : 3))); var up = Vector3.up; var o = new Vector3(into.x, 0, into.y);
                 Vector3 G(float i) { var q = Vector2.Lerp(a, b, i / n); return new Vector3(q.x, l.Height == null ? 0 : l.Height(q.x - l.Origin.x, q.y - l.Origin.y), q.y); }      // not Abroad.H: that says 0 until the country is up
-                for (int i = 0; i < n; i++)
+                // Where the ground bulges or dips between two posts the piece is halved (and halved again), so the fence never hangs over it or sinks into it.
+                var stops = new List<float> { 0 }; for (int i = 0; i < n; i++) Split(i, i + 1, 0);
+                void Split(float x, float y, int deep) { if (edge && deep < 5 && (Rough(x, y, 0.5f, deep) || Rough(x, y, 0.25f, deep) || Rough(x, y, 0.75f, deep))) { Split(x, (x + y) / 2, deep + 1); Split((x + y) / 2, y, deep + 1); } else stops.Add(y); }
+                bool Rough(float x, float y, float t, int deep) => Mathf.Abs(G(Mathf.Lerp(x, y, t)).y - Mathf.Lerp(G(x).y, G(y).y, t)) > (deep < 2 ? 0.22f : 0.5f);      // at the foot of a cliff the pieces get very short
+                for (int i = 0; i + 1 < stops.Count; i++)
                 {
-                    Vector3 p = G(i), q = G(i + 1), m = (p + q) / 2; float w = (q - p).magnitude, u = i * 5 / 3f, v = u + w / 3; var k = K(m.x - l.Origin.x, m.z - l.Origin.y);
+                    Vector3 p = G(stops[i]), q = G(stops[i + 1]), m = (p + q) / 2; float w = (q - p).magnitude, u = stops[i] * 5 / 3f, v = u + w / 3; var k = K(m.x - l.Origin.x, m.z - l.Origin.y);
                     if (!edge)
                     {
-                        const float T = 2.4f; k.Tube(steel, p - up * 0.3f, p + up * (T + 0.05f), 0.035f, 6); k.Tube(steel, p + up * T, q + up * T, 0.02f, 5, false); k.Tube(steel, p + up * 0.1f, q + up * 0.1f, 0.008f, 4, false); if (i == n - 1) k.Tube(steel, q - up * 0.3f, q + up * (T + 0.05f), 0.035f, 6);
+                        const float T = 2.4f; k.Tube(steel, p - up * 0.3f, p + up * (T + 0.05f), 0.035f, 6); k.Tube(steel, p + up * T, q + up * T, 0.02f, 5, false); k.Tube(steel, p + up * 0.1f, q + up * 0.1f, 0.008f, 4, false); if (i == stops.Count - 2) k.Tube(steel, q - up * 0.3f, q + up * (T + 0.05f), 0.035f, 6);
                         var lo = up * -0.25f; var hi = up * T; Vector2 t0 = Vector2.zero, t1 = new Vector2(0, 2.65f / 0.62f), t2 = new Vector2(w / 0.62f, 2.65f / 0.62f), t3 = new Vector2(w / 0.62f, 0);
                         k.Quad(WireMesh, p + lo, p + hi, q + hi, q + lo, t0, t1, t2, t3); k.Quad(WireMesh, q + lo, q + hi, p + hi, p + lo, t3, t2, t1, t0); continue;
                     }

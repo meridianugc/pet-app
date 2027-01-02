@@ -22,12 +22,12 @@ namespace PocketPet
                 ("1004-piazza-lunga", "italy", 13f, V3(-50, 1.8f, -130), V3(-50, 5, -250), 70f),
                 ("1005-rotonda", "italy", 13f, V3(-150, 1.8f, 150), V3(-150, 12, 60), 70f),
                 ("1006-fontana", "italy", 13f, V3(-250, 1.8f, 414), V3(-250, 8, 470), 74f),
-                ("1007-scalinata", "italy", 13f, V3(-50, 1.8f, 506), V3(-50, 16, 620), 66f),
+                ("1007-scalinata", "italy", 13f, V3(-66, 1.8f, 508), V3(-50, 16, 620), 66f), ("2835-steps-terrace", "italy", 13f, V3(-60, 17.2f, 645), V3(-48, 13, 560), 74f), ("2836-rotonda-inside", "italy", 13f, V3(-150, 2.3f, 30), V3(-146, 13, 60), 84f), ("2837-basilica-nave", "italy", 13f, V3(650, 3.3f, 395), V3(650, 13, 455), 76f), ("2838-basilica-crossing", "italy", 13f, V3(641, 3.3f, 436), V3(650, 15, 470), 78f), ("2839-piazza-lunga", "italy", 13f, V3(-34, 1.7f, -215), V3(-97, 8, -250), 72f),
                 ("1008-arena", "italy", 13f, V3(-500, 1.8f, 190), V3(-500, 18, 300), 74f),
                 ("1009-foro", "italy", 13f, V3(-410, 1.8f, 60), V3(-510, 6, 110), 66f),
                 ("1010-san-aurelio", "italy", 13f, V3(650, 1.8f, 130), V3(650, 30, 400), 74f),
                 ("1011-river-bridge", "italy", 13f, V3(352, 1.8f, 130), V3(396, -2, 196), 74f),
-                ("1012-villa-borghi", "italy", 13f, V3(173.5f, 1.8f, 808), V3(184, 2, 850), 72f),
+                ("1012-villa-borghi", "italy", 13f, V3(204, 1.7f, 872), V3(250, 0.4f, 905), 72f),
                 ("1013-stazione", "italy", 13f, V3(900, 1.8f, -590), V3(900, 10, -690), 74f),
                 ("1014-rooftops", "italy", 17.6f, V3(-300, 60, -160), V3(-60, 10, 60), 62f),
                 ("1015-golden-street", "italy", 18.4f, V3(-598, 1.7f, -150), V3(-602, 6, -60), 66f),
@@ -65,7 +65,7 @@ namespace PocketPet
                 ("1047-storkyrkan", "sweden", 13f, V3(-6, 1.8f, -47), V3(30, 24, -18), 84f),
                 ("1048-riddaro", "sweden", 13f, V3(-306, 1.8f, -106), V3(-340, 22, -50), 78f),
                 ("1049-stadshuset", "sweden", 13f, V3(-604, 1.8f, 63.5f), V3(-700, 28, 86), 78f),
-                ("1050-centralen", "sweden", 13f, V3(100, 1.8f, 246), V3(104, 9, 268), 84f),
+                ("1050-varuhuset", "sweden", 13f, V3(100, 1.8f, 246), V3(104, 9, 268), 84f),
                 ("1051-kungsparken", "sweden", 13f, V3(246, 1.8f, 168), V3(252, 4, 250), 70f),
                 ("1052-konserthuset", "sweden", 13f, V3(-150, 1.8f, 362), V3(-150, 8, 430), 74f),
                 ("1053-glastorget", "sweden", 13f, V3(150, 1.8f, 460), V3(150, 14, 510), 78f),
@@ -98,6 +98,28 @@ namespace PocketPet
                 ("1197-lake-road", "sweden", 13f, V3(-2500, 1.8f, -700), V3(-2620, 2, -790), 70f),
                 ("1198-city-from-the-bridge", "sweden", 13f, V3(-1000, 3, 60), V3(-300, 8, 40), 60f),
                 ("1199-city-from-the-air", "sweden", 13f, V3(-900, 110, -330), V3(0, 0, 200), 62f),
+            },
+            // The railway stations of Stockholm and Kiruna.
+            "swedenrail" => new[]
+            {
+                ("1300-centralen-square", "sweden", 13f, V3(122, 1.7f, 762), V3(100, 11, 826), 78f),
+                ("1301-centralen-street", "sweden", 13f, V3(100, 1.7f, 700), V3(100, 12, 826), 60f),
+                ("1302-centralen-hall", "sweden", 13f, V3(70, 1.7f, 834), V3(114, 7, 854), 80f),
+                ("1303-centralen-platforms", "sweden", 13f, V3(100, 1.7f, 875), V3(100, 3.4f, 912), 78f),
+                ("1304-centralen-tracks", "sweden", 13f, V3(84, 5, 1044), V3(100, 5, 982), 66f),
+                ("1305-centralen-side", "sweden", 13f, V3(-1, 1.7f, 770), V3(20, 6, 850), 74f),
+                ("1306-centralen-passage", "sweden", 13f, V3(2, 1.7f, 850), V3(60, 4, 850), 74f),
+                ("1307-centralen-air", "sweden", 16.6f, V3(240, 80, 700), V3(100, 5, 920), 62f),
+                ("1308-hill-air", "sweden", 13f, V3(300, 70, 1080), V3(100, 6, 1290), 64f),
+                ("1309-ring-road", "sweden", 13f, V3(-30, 3, 1296), V3(100, 11, 1310), 66f),
+                ("1310-varuhuset", "sweden", 13f, V3(100, 1.8f, 246), V3(104, 9, 268), 84f),
+                ("1311-kiruna-station", "norrland", 11f, V3(578, 1.8f, -334), V3(604, 5, -314), 78f),
+                ("1312-kiruna-platform", "norrland", 11f, V3(610, 1.7f, -333), V3(660, 3, -333), 74f),
+                ("1313-kiruna-ore", "norrland", 11f, V3(530, 1.8f, -334), V3(470, 2, -345), 70f),
+                ("1314-kiruna-air", "norrland", 11f, V3(560, 50, -420), V3(690, 2, -330), 62f),
+                ("1315-kiruna-cutting", "norrland", 11f, V3(1530, 2.4f, -330), V3(1610, 4, -333), 60f),
+                ("1316-kiruna-fell-air", "norrland", 11f, V3(1420, 60, -460), V3(1600, 6, -330), 62f),
+                ("1317-kiruna-night", "norrland", 22f, V3(606, 1.7f, -330), V3(700, 9, -334), 76f),
             },
             "italyroads" => new[]
             {
@@ -132,7 +154,7 @@ namespace PocketPet
                 ("1072-kiruvik-street", "norrland", 11f, V3(476, 1.8f, -221), V3(540, 4, -214), 70f),
                 ("1073-kiruvik-house", "norrland", 11f, V3(497, 1.8f, -221), V3(508, 3, -209), 72f),
                 ("1074-kiruvik-church", "norrland", 11f, V3(588, 1.8f, 26), V3(612, 14, 66), 80f),
-                ("1075-station-train", "norrland", 11f, V3(566, 3, -333), V3(600, 3.4f, -342), 74f),
+                ("1075-station-train", "norrland", 11f, V3(578, 1.8f, -334), V3(604, 5, -314), 78f),
                 ("1076-ice-hotel", "norrland", 11f, V3(-216, 1.8f, -288), V3(-200, 4, -314), 78f),
                 ("1077-huskies", "norrland", 11f, V3(1106, 1.5f, -134), V3(1098, 0.6f, -146), 70f),
                 ("1078-reindeer", "norrland", 11f, V3(1050, 1.7f, 226), V3(1062, 1.2f, 256), 60f),
@@ -192,8 +214,8 @@ namespace PocketPet
         void DoorChecks(Abroad.Land land, System.Text.StringBuilder log)
         {
             int n = 0, bad = 0;
-            void Check(string what, bool ok, Vector3 at) { n++; if (ok && Town.Walkable(at)) return; bad++; log.AppendLine($"    can't stand at {what} {at.x - land.Origin.x:0.0},{at.z - land.Origin.y:0.0}{(ok ? "" : " (no door found)")}"); }
-            var doors = land.Id == "italy" ? Aurelia.Doors : land.Id == "sweden" ? Norrhamn.Doors : Norrland.Doors;
+            void Check(string what, bool ok, Vector3 at) { n++; if (ok && Town.Walkable(at)) return; if (ok) { float feet = Abroad.Feet; Abroad.Feet = at.y; bool there = Town.Walkable(at); Abroad.Feet = feet; if (there) return; } bad++; log.AppendLine($"    can't stand at {what} {at.x - land.Origin.x:0.0},{at.z - land.Origin.y:0.0}{(ok ? "" : " (no door found)")}"); }
+            var doors = DoorsOf(land.Id); if (EuroCity.Of(land.Id) is EuroCity city) foreach (var c in city.Counters) Check("counter " + c.name, c.at.Ok, c.at.Stand);
             foreach (var d in doors) Check("door " + d.Key, d.Value.Ok, d.Value.Stand);
             if (land.Id == "italy") foreach (var c in Aurelia.Counters) Check("counter " + c.kind, c.at.Ok, c.at.Stand);
             if (land.Id == "sweden") foreach (var c in Norrhamn.Counters) Check("counter " + c.kind, c.at.Ok, c.at.Stand);

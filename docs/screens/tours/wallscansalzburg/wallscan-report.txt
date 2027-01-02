@@ -1,0 +1,42 @@
+salzburg: reading the shapes; fences 7488 m, walls cut to their outline: 0
+salzburg: 21002 shapes, 19730k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 31 s
+  edges tried: 77408 on foot, 77408 by car
+PASS  salzburg, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 15 pieces over 300 m2
+    4592 m2, x -18286..-18190 z -21000..-20952, one spot (-18285, -20999)
+    3985 m2, x -18283..-18193 z -21248..-21203, one spot (-18282, -21247)
+    3602 m2, x -18401..-18332 z -20715..-20663, one spot (-18400, -20715)
+    3514 m2, x -18402..-18330 z -21000..-20951, one spot (-18402, -21000)
+    3456 m2, x -18400..-18333 z -20810..-20758, one spot (-18399, -20810)
+    3328 m2, x -18510..-18447 z -20716..-20662, one spot (-18509, -20715)
+    3280 m2, x -18611..-18550 z -20716..-20662, one spot (-18610, -20716)
+    3247 m2, x -18399..-18333 z -20904..-20855, one spot (-18399, -20904)
+    3178 m2, x -18509..-18448 z -20811..-20758, one spot (-18508, -20810)
+    3137 m2, x -18610..-18551 z -20811..-20757, one spot (-18609, -20811)
+    2977 m2, x -18508..-18449 z -20905..-20854, one spot (-18508, -20904)
+    2941 m2, x -18609..-18552 z -20905..-20854, one spot (-18609, -20905)
+    2387 m2, x -18507..-18450 z -20997..-20955, one spot (-18507, -20996)
+    1113 m2, x -18621..-18587 z -21004..-20969, one spot (-18620, -21003)
+    1105 m2, x -18574..-18540 z -21004..-20969, one spot (-18573, -21003)
+PASS  salzburg, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 15 pieces over 300 m2
+    4592 m2, x -18286..-18190 z -21000..-20952, one spot (-18285, -20999)
+    3985 m2, x -18283..-18193 z -21248..-21203, one spot (-18282, -21247)
+    3602 m2, x -18401..-18332 z -20715..-20663, one spot (-18400, -20715)
+    3514 m2, x -18402..-18330 z -21000..-20951, one spot (-18402, -21000)
+    3456 m2, x -18400..-18333 z -20810..-20758, one spot (-18399, -20810)
+    3328 m2, x -18510..-18447 z -20716..-20662, one spot (-18509, -20715)
+    3280 m2, x -18611..-18550 z -20716..-20662, one spot (-18610, -20716)
+    3247 m2, x -18399..-18333 z -20904..-20855, one spot (-18399, -20904)
+    3178 m2, x -18509..-18448 z -20811..-20758, one spot (-18508, -20810)
+    3137 m2, x -18610..-18551 z -20811..-20757, one spot (-18609, -20811)
+    2977 m2, x -18508..-18449 z -20905..-20854, one spot (-18508, -20904)
+    2941 m2, x -18609..-18552 z -20905..-20854, one spot (-18609, -20905)
+    2387 m2, x -18507..-18450 z -20997..-20955, one spot (-18507, -20996)
+    1113 m2, x -18621..-18587 z -21004..-20969, one spot (-18620, -21003)
+    1105 m2, x -18574..-18540 z -21004..-20969, one spot (-18573, -21003)
+PASS  salzburg, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

@@ -1,0 +1,16 @@
+Antwerp built in 36.9 s, longest frame 1467 ms, 2.10 GB used, 662 MB reserved
+    19 of 19 doors, counters and map spots can be reached
+    spot Grote Markt: 24,-26
+    spot Onze-Lieve-Vrouwekathedraal: -109,-40
+    spot Diamantbeurs: 109,-34
+    spot Het Steen: -486,4
+    spot MAS: 0,-484
+    spot Havenhuis: 120,-600
+    spot Centraal Station: 0,170
+    spot De haven: 340,-616
+    spot Scheldekaaien: -550,120
+    spot Antwerpen-Centraal: 0,212
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.38 GB used, 762 MB reserved at the end, worst street step 957 ms
+PASS

@@ -75,7 +75,7 @@ namespace PocketPet
                     var body = crowd.BodyOf(p); var at = p.P - body.forward * 13; at.y = MyCar.transform.position.y; MyCar.transform.SetPositionAndRotation(at, Quaternion.LookRotation(body.forward)); MyCar.Launch(12); int before = dodged;
                     for (float t = 0; t < 1.6f; t += Time.deltaTime)
                     {
-                        yield return null; if (body == null) break; var d = MyCar.transform.InverseTransformPoint(body.position); if (Mathf.Abs(d.x) < 0.85f && Mathf.Abs(d.z) < MyCar.Length / 2 - 0.1f) hit++;
+                        yield return null; if (body == null) break; var d = MyCar.transform.InverseTransformPoint(body.position); if (Mathf.Abs(d.x) < 0.85f && Mathf.Abs(d.z) < MyCar.Length / 2 - 0.1f && body.TryGetComponent<Avatar>(out var who) && !who.Limp && !who.Floored && Acting.Of(who) == null) hit++;
                         if (!shot && p.FleeFor > 0 && p.FleeFor < 0.65f) { shot = true; Hold(body.position + MyCar.transform.right * 5 + MyCar.transform.forward * 3 + Vector3.up * 2, body.position + Vector3.up * 0.7f); yield return Still("1657-jumping-clear"); }
                     }
                     if (dodged > before && n == 0) { yield return Play(0.4f); Rig.Mode = CameraRig.View.Chase; }

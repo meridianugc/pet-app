@@ -15,7 +15,9 @@ namespace PocketPet
         public static Vector3 BoatAt; public static float BoatYaw = 90;
 
         /// Homes 0-4 are around Norrhamn, home 5 is the fell cabin up in Kiruvik (Norrland.Doors).
-        public static readonly string[] HomeNames = { "Våning på Gamla Öya", "Söderloftet", "Villa Djurö", "Stugan vid sjön", "Skärgårdsvillan", "Fjällstugan" };
+        public static readonly string[] HomeNames = { "Våning på Gamla Öya", "Söderloftet", "Villa Djurö", "Stugan vid sjön", "Skärgårdsvillan", "Fjällstugan", "Våningen i Haga", "Lägenheten vid sundet", "Lejlighed på Nyhavn" };
+        /// The country or city each one stands in.
+        public static string HomeLand(int i) => i == 5 ? "norrland" : i == 6 ? "gothenburg" : i == 7 ? "malmo" : i == 8 ? "copenhagen" : "sweden";
         public static readonly string[] HomeAbout =
         {
             "A crooked old-town apartment over a cobbled lane: beams in the ceiling, a tiled stove and church bells at noon.",
@@ -23,10 +25,13 @@ namespace PocketPet
             "A yellow villa in the oaks on Djurö with a glassed-in veranda, a jetty and the tivoli lights across the water.",
             "A red cabin with white trim on a still forest lake, a wood-fired sauna and a jetty to jump off.",
             "A summer house alone on a granite islet in the archipelago. You get there by boat. Nobody else does.",
-            "A timber cabin in Kiruvik under the northern lights, with a fireplace, reindeer skins and the fells out back.",
+            "A timber cabin in Kiruna under the northern lights, with a fireplace, reindeer skins and the fells out back.",
+            "The top floor of a landshövdingehus in Haga: wide floorboards, a tiled stove and cinnamon buns the size of plates downstairs.",
+            "A bright apartment by the sound in Malmö with a glass balcony, the turning tower next door and the bridge at sunset.",
+            "Three crooked rooms behind a blue gable on Nyhavn, with the masts of the old ships right outside your windows.",
         };
-        public static readonly int[] HomePrice = { 740000, 460000, 1150000, 380000, 1450000, 320000 };
-        public static readonly string[] HomeWhere = { "Norrhamn, Gamla Öya", "Norrhamn, Söder", "Norrhamn, Djurö", "Sjöskogen lakes", "Skärgården", "Kiruvik, far north" };
+        public static readonly int[] HomePrice = { 740000, 460000, 1150000, 380000, 1450000, 320000, 520000, 610000, 1280000 };
+        public static readonly string[] HomeWhere = { "Stockholm, Gamla Öya", "Stockholm, Söder", "Stockholm, Djurö", "Sjöskogen lakes", "Skärgården", "Kiruna, far north", "Gothenburg, Haga", "Malmö, Västra Hamnen", "Copenhagen, Nyhavn" };
 
         static void LifeSpots()
         {

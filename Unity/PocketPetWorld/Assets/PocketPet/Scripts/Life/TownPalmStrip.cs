@@ -213,7 +213,7 @@ namespace PocketPet
             foreach (int e in two ? new[] { -1, 1 } : new[] { 1 })
                 for (int i = 0; i <= bays; i++)
                 {
-                    float x = x0 + i * 2.8f, za = e * hd - e * 5.2f, zb = e * hd - e * 0.3f; Bit(s, line, x - 0.05f, x + 0.05f, 0.035f, 0.042f, Mathf.Min(za, zb), Mathf.Max(za, zb)); if (i == bays) continue;
+                    float x = x0 + i * 2.8f, za = e * hd - e * 5.2f, zb = e * hd - e * 0.3f; if (Ramped(s.P(x + 1.4f, 0, (za + zb) / 2), 1.6f)) continue; Bit(s, line, x - 0.05f, x + 0.05f, 0.035f, 0.042f, Mathf.Min(za, zb), Mathf.Max(za, zb)); if (i == bays) continue;
                     if (i % 8 == 4)
                     {
                         float a = Mathf.Min(za, zb), b = Mathf.Max(za, zb); Bit(s, curb, x + 0.35f, x + 2.45f, 0.03f, 0.18f, a, b); Bit(s, Sf("grass", "#7FA24C"), x + 0.5f, x + 2.3f, 0.18f, 0.2f, a + 0.15f, b - 0.15f); if (fronts.Frame == null) Solids.Add(new Rect(r.center.x + x + 0.35f, r.center.y + a, 2.1f, b - a)); var at = s.P(x + 1.4f, 0, (a + b) / 2); Palm(at, 7.5f + i % 3);
@@ -221,19 +221,20 @@ namespace PocketPet
                     }
                     else Bit(s, stop, x + 0.5f, x + 2.3f, 0.035f, 0.15f, e * hd - e * 0.75f - 0.08f, e * hd - e * 0.75f + 0.08f);
                 }
-            for (float x = -hw + 6; x < hw; x += 22) { var at = s.P(x, 0, two ? 0 : -hd + 0.5f); GlobeLamp(k, at, 4.6f); Solids.Add(new Rect(at.x - 0.15f, at.z - 0.15f, 0.3f, 0.3f)); }
+            for (float x = -hw + 6; x < hw; x += 22) { var at = s.P(x, 0, two ? 0 : -hd + 0.5f); if (Ramped(at, 0.6f)) continue; GlobeLamp(k, at, 4.6f); Solids.Add(new Rect(at.x - 0.15f, at.z - 0.15f, 0.3f, 0.3f)); }
         }
 
         void StripTown(Rect inner, int k, bool seaSide)
         {
             var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(inner); fronts.Pick = StripPick;
-            const float set = 4.3f; int n = Mathf.RoundToInt(inner.width / 31); var houses = DecoHouses;
+            const float set = 4.3f; int n = Mathf.RoundToInt(inner.width / 31); var houses = DecoHouses; bool sells = !seaSide && Mathf.Abs(inner.xMin - PalmAves[6]) < 12;
             void Row(bool north, float deep, float back, int low, int first)
             {
                 float gap = 3, unit = (inner.width - gap * (n - 1)) / n;
                 for (int i = 0; i < n; i++)
                 {
                     var d = houses[(first + i * 3) % houses.Length]; float x0 = inner.xMin + i * (unit + gap); int floors = low + (i * 5 + first) % 3;
+                    if (!north && sells && (i == 1 || i == 2)) continue;      // the car dealership
                     var foot = north ? Rect.MinMaxRect(x0, inner.yMax - back - deep, x0 + unit, inner.yMax - back) : Rect.MinMaxRect(x0, inner.yMin + back, x0 + unit, inner.yMin + back + deep);
                     // Left and right are seen from the street in front.
                     bool west = i == 0, east = i == n - 1; int turret = low < 3 ? -1 : west ? (north ? 1 : 0) : east ? (north ? 0 : 1) : -1; int streets = (north ? 2 : 1) | (west ? 4 : 0) | (east ? 8 : 0);
@@ -250,7 +251,12 @@ namespace PocketPet
             float lot0, lot1;
             if (seaSide) { Row(false, 20, set, 3, k % 11); Row(true, 18, set, 3, k + 5); lot0 = inner.yMin + set + 20 + 12.5f; lot1 = inner.yMax - set - 18 - 1.5f; }
             else { Row(false, 18, set, 3, k + 3); Row(true, 11, 0.6f, 1, k + 7); lot0 = inner.yMin + set + 18 + 1.5f; lot1 = inner.yMax - 0.6f - 11 - 1.5f; }
-            PalmLot(kit, lit, fronts, Rect.MinMaxRect(inner.xMin + 1.5f, lot0, inner.xMax - 1.5f, lot1));
+            if (sells)
+            {
+                // Halfway along Sunset Avenue: cars with the roof down between the hotels, palms either side.
+                var c = PutTownLot("Palm Shores", V(inner.center.x, 0, inner.yMin), 0); foreach (int e in new[] { -1, 1 }) { float a = inner.center.x + e * 21.8f, b = inner.center.x + e * (inner.width / 2 - 1.5f); PalmLot(kit, lit, fronts, Rect.MinMaxRect(Mathf.Min(a, b), lot0, Mathf.Max(a, b), lot1)); for (float z = inner.yMin + 3; z < lot0 - 2; z += 7) Palm(V(inner.center.x + e * 25.5f, 0, z), 8 + z % 2); }
+            }
+            else PalmLot(kit, lit, fronts, Rect.MinMaxRect(inner.xMin + 1.5f, lot0, inner.xMax - 1.5f, lot1));
             var go = CloseFronts(fronts, kit, "The Strip " + k); LitAfterDark(lit, go.transform, "Neon");
         }
     }

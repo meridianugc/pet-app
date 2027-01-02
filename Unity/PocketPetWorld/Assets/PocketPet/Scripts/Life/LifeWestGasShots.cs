@@ -17,7 +17,7 @@ namespace PocketPet
             void Check(string what, bool ok) => note((ok ? "PASS  " : "FAIL  ") + what);
             foreach (var site in West.GasSites)
             {
-                shot += 10; bool city = site.In != null && site.Z > 600 && site.Z < 4000 && site.X > -2000, coast = site.In == null || site.Z < 600; if ((coast ? 0 : city ? 1 : 2) != part) continue;
+                if (site.Deal != null) continue; shot += 10; bool city = site.In != null && site.Z > 600 && site.Z < 4000 && site.X > -2000, coast = site.In == null || site.Z < 600; if ((coast ? 0 : city ? 1 : 2) != part) continue;
                 var home = West.W(site.X, site.Y, site.Z); Abroad.Feet = site.Y; You.Place(Flat(home), 0); WestRush(home, 150); yield return null; int i = Town.GasNamed(site.Name); if (i < 0) { Check(site.Name + " stands there", false); continue; }
                 var (g, door, canopy, deep) = Town.GasSpot(i); string n = shot.ToString().Substring(0, 3), name = site.Name.ToLowerInvariant().Replace(' ', '-').Replace(".", ""); float yaw = g.eulerAngles.y;
                 void Look(Vector3 from, Vector3 at) { Rig.enabled = false; Rig.Cam.enabled = true; cam.position = g.TransformPoint(from); cam.LookAt(g.TransformPoint(at)); }

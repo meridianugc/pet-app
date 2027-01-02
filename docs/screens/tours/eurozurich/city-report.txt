@@ -1,0 +1,39 @@
+Zurich built in 124.7 s, longest frame 2249 ms, 2.17 GB used, 677 MB reserved
+    31 of 31 doors, counters and map spots can be reached
+    spot Grossmünster: 116,-178
+    spot Fraumünster: -56,-164
+    spot St. Peter: -30,-84
+    spot Lindenhof: -125,-92
+    spot Paradeplatz: -125,-206
+    spot Bürkliplatz: -26,-440
+    spot Sechseläutenplatz: 150,-400
+    spot Opernhaus: 240,-384
+    spot Rathaus: 108,-86
+    spot Landesmuseum: -125,249
+    spot Kunsthaus: 270,-108
+    spot ETH: 574,-100
+    spot Uetliberg: -812,24
+    spot Tresor im Berg: -486,-350
+    spot Viadukt: -720,540
+    spot Prime tower: -660,684
+    spot Letten: 120,500
+    spot Zürich Hauptbahnhof: -248,212
+    spot Zurich Airport: 50,-1012
+ok    open by day
+ok    shut at night, three guards, four curtains
+ok    Emil talks after three games
+ok    the wheel opens it
+ok    three bags
+ok    paid 144000 of 144000
+ok    drilled through in 45 s
+ok    the star sets it off
+ok    caught after 3 s standing still, and it's back
+ok    Giesserei is open at 23.5
+ok    Giesserei: 16 people after 14 s, 3 lights
+ok    Giesserei: you move to the beat
+ok    Giesserei: nobody has grown (1.62 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.19 GB used, 778 MB reserved at the end, worst street step 1025 ms
+PASS

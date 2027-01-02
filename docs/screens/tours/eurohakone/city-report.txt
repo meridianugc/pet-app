@@ -1,0 +1,25 @@
+Hakone built in 59.5 s, longest frame 1686 ms, 2.10 GB used, 643 MB reserved
+    22 of 22 doors, counters and map spots can be reached
+    spot Odawara Castle: -128,164
+    spot The gate in the lake: -360,-84
+    spot Mount Fuji: 60,-108
+    spot Hakone Shrine: -360,-104
+    spot Hot spring inn: 330,-44
+    spot Owakudani: 672,322
+    spot Pirate ship pier: 20,-100
+    spot Cedar avenue: -30,-78
+    spot Top of the pass: -776,772
+    spot First hairpin: -800,176
+    spot Lantern Street: -24,100
+    spot 小田原 Odawara: 160,212
+ok    the drift cars are up there after 3 s
+ok    in the borrowed Silvia against Reiko
+ok    3590 m and 195 m down in 116 s, top 159 km/h, 0 s stuck, won
+ok    paid right: $50000
+ok    her car is yours only if you won
+ok    the race is over and you keep the Silvia
+ok    3 springs steam
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.02 GB used, 698 MB reserved at the end, worst street step 941 ms
+PASS

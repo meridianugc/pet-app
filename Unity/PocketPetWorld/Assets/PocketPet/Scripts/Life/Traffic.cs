@@ -122,7 +122,7 @@ namespace PocketPet
                 var p = d.A + d.Dir * d.S;
                 if (drivers.Exists(o => (o.Car.transform.position - p).magnitude < 9)) continue;
                 if ((p - new Vector3(16.6f, 0, -12)).magnitude < 10) continue;   // keep the end of our driveway clear
-                string kit = Kits[i % Kits.Length];
+                string kit = Pickups.Mix(Kits[i % Kits.Length], i / 3);
                 var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : kit == "police" ? "#1E2A50" : kit == "delivery" ? "#E8E4DC" : TrafficPaints[i % TrafficPaints.Length] };
                 d.Car = Car.Spawn(transform, spec, p, Quaternion.LookRotation(d.Dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
                 d.Car.Ai = d.Car.Shovable = true;
@@ -359,6 +359,13 @@ namespace PocketPet
 
         /// How near a street from a to b comes to you.
         static float PastYou(Vector3 a, Vector3 b, Vector3 me) { a.y = b.y = me.y = 0; var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(me - a, ab) / Mathf.Max(ab.sqrMagnitude, 1)); return (a + ab * t - me).magnitude; }
+
+        /// This car isn't traffic any more (a police car that comes after you): it's back on the road later, far from you.
+        public bool Off(Car c)
+        {
+            var d = drivers.Find(x => x.Car == c); if (d == null || d.Bumped) return false;
+            d.Asleep = true; d.Speed = 0; c.gameObject.SetActive(false); return true;
+        }
 
         int napAt;
 

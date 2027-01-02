@@ -1,0 +1,23 @@
+Kyiv built in 90.6 s, longest frame 2221 ms, 2.19 GB used, 682 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot Maidan: 10,-72
+    spot St Sophia's: -110,26
+    spot St Michael's, the golden one: 132,-72
+    spot Khreshchatyk: 10,-178
+    spot The church on the hill street: -240,-284
+    spot The Motherland: 648,-132
+    spot The monastery of the caves: 548,-132
+    spot The last checkpoint: 610,248
+    spot The burnt-out tank: 112,-65
+    spot Kyiv-Pasazhyrskyi: -240,-20
+    spot Kyiv: 50,-1012
+ok    The burnt-out tank: you can stand there (0.0, level 0.0, aloft False)
+ok    the soldier says his piece
+ok    you walked into the war
+ok    alone at the front
+ok    back in Kyiv
+ok    Khreshchatyk by candle is open at 23.5
+ok    Khreshchatyk by candle: 30 people after 30 s, 3 lights
+ok    Khreshchatyk by candle: you move to the beat
+ok    Khreshchatyk by candle: nobody has grown (1.64 m to the head)
+ok    the party stays behind

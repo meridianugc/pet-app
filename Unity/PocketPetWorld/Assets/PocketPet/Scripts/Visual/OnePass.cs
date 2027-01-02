@@ -25,6 +25,8 @@ namespace PocketPet
         /// The corner shading worked out on every other dot each way and laid over at full size: soft, faint shading that's blurred anyway.
         /// It was four trips over the whole picture, 3 to 5.7 ms of about 33 on the 16 Pro (TestFlight 480).
         public static bool HalfCorners = true;
+        /// Lays it over people as well, for the test tours: up close it makes skin and cloth blotchy, so it's off.
+        public static bool PeopleToo;
         /// Brings the smaller picture up to the screen's size in one step instead of three (the "Up" step of OnePass.shader).
         /// On a phone it's only tried out on the small picture of Check until it has been seen right on a Metal screen; the
         /// simulator's tour (shots.flag) shows it.
@@ -150,8 +152,9 @@ namespace PocketPet
 
             public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
             {
-                if (!Corners) return;
                 var res = frame.Get<UniversalResourceData>(); var view = frame.Get<UniversalCameraData>();
+                OutOfSight.Record(graph, res.cameraDepthTexture, depth, view, mat);
+                if (!Corners) return;
                 var to = graph.GetTextureDesc(res.cameraColor);
                 to.msaaSamples = MSAASamples.None; to.bindTextureMS = false; to.memoryless = RenderTextureMemoryless.None; to.clearBuffer = false; to.name = "Picture with corners";
                 Set(view, to.width, to.height);
@@ -162,8 +165,20 @@ namespace PocketPet
                 Add(graph, "Soften across", a, b, 1, default);
                 soft.name = "Corners"; var c = graph.CreateTexture(soft);
                 Add(graph, "Soften down", b, c, 2, default);
+                if (!PeopleToo) People(graph, frame, res.cameraDepthTexture, c);
                 Add(graph, "Lay over", c, done, 3, res.cameraColor);
                 res.cameraColor = done;
+            }
+
+            class Folk { public RendererListHandle All; }
+            static readonly ShaderTagId stayClear = new ShaderTagId("PeopleStayClear");
+            /// Wipes the shading off everyone in view (the last pass of Person.shader, which looks at _LastDepth: by now it holds this picture's).
+            static void People(RenderGraph graph, ContextContainer frame, TextureHandle far, TextureHandle to)
+            {
+                using var builder = graph.AddRasterRenderPass<Folk>("People stay clear", out var folk);
+                folk.All = graph.CreateRendererList(new UnityEngine.Rendering.RendererUtils.RendererListDesc(stayClear, frame.Get<UniversalRenderingData>().cullResults, frame.Get<UniversalCameraData>().camera) { renderQueueRange = RenderQueueRange.opaque, sortingCriteria = SortingCriteria.OptimizeStateChanges });
+                builder.UseRendererList(folk.All); builder.UseTexture(far); builder.SetRenderAttachment(to, 0, AccessFlags.ReadWrite); builder.AllowPassCulling(false);
+                builder.SetRenderFunc((Folk f, RasterGraphContext go) => go.cmd.DrawRendererList(f.All));
             }
 
             static void Add(RenderGraph graph, string name, TextureHandle from, TextureHandle to, int pass, TextureHandle color)

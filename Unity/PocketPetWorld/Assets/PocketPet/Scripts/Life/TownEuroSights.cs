@@ -104,7 +104,7 @@ namespace PocketPet
         {
             var q = Quaternion.Euler(0, yaw, 0); float s = h / 2.1f; Vector3 A(float x, float y, float z) => at + q * new Vector3(x, y, z) * s; k.Block(m, at, new Vector3(0.62f, 0.22f, 0.62f) * s, yaw);
             k.Cyl(m, A(0, 0.22f, 0), 0.27f * s, 0.75f * s, 9, false, 0.5f, 0.2f * s); for (int i = 0; i < 5; i++) { float a = i * 1.26f + pose; k.Tube(m, A(Mathf.Cos(a) * 0.23f, 0.24f, Mathf.Sin(a) * 0.23f), A(Mathf.Cos(a + 0.4f) * 0.15f, 1.05f, Mathf.Sin(a + 0.4f) * 0.13f), 0.05f * s, 5, false); }
-            k.Cyl(m, A(0, 0.96f, 0), 0.2f * s, 0.5f * s, 9, true, 0.5f, 0.24f * s); k.Dome(m, A(0, 1.45f, 0), 0.24f * s, 0.12f * s, 9, 2); k.Cyl(m, A(0, 1.52f, 0), 0.07f * s, 0.14f * s, 7); k.Dome(m, A(0, 1.76f, 0.02f), 0.115f * s, 0.15f * s, 9, 3); k.Dome(m, A(0, 1.76f, 0.02f), 0.115f * s, -0.13f * s, 9, 2);
+            k.Cyl(m, A(0, 0.96f, 0), 0.2f * s, 0.5f * s, 9, true, 0.5f, 0.24f * s); k.Dome(m, A(0, 1.45f, 0), 0.24f * s, 0.12f * s, 9, 2); k.Cyl(m, A(0, 1.52f, 0), 0.07f * s, 0.14f * s, 7); k.Dome(m, A(0, 1.76f, 0.02f), 0.115f * s, 0.15f * s, 9, 3); k.Cyl(m, A(0, 1.63f, 0.02f), 0.06f * s, 0.13f * s, 9, false, 0.5f, 0.115f * s);
             var hand = pose % 3 == 0 ? A(0.42f, 1.95f, 0.18f) : pose % 3 == 1 ? A(0.2f, 1.15f, 0.36f) : A(0.44f, 1.0f, 0.14f); var elbow = pose % 3 == 0 ? A(0.42f, 1.5f, 0.05f) : A(0.36f, 1.12f, 0); k.Tube(m, A(0.2f, 1.42f, 0), elbow, 0.075f * s, 6); k.Tube(m, elbow, hand, 0.06f * s, 6);
             k.Tube(m, A(-0.2f, 1.42f, 0), A(-0.34f, 1.12f, 0.02f), 0.075f * s, 6); k.Tube(m, A(-0.34f, 1.12f, 0.02f), A(-0.12f, 1.02f, 0.28f), 0.06f * s, 6);
         }
@@ -127,7 +127,15 @@ namespace PocketPet
             var up = Vector3.up; k.Cyl(stone, at, r + 0.9f, 0.16f, 28); k.Cyl(stone, at + up * 0.16f, r + 0.45f, 0.16f, 28);
             k.Cyl(stone, at + up * 0.3f, r - 0.05f, 0.45f, 28, false, 0.5f, r + 0.08f); k.Cyl(stone, at + up * 0.75f, r + 0.14f, 0.12f, 28, false); k.Cyl(stone, at + up * 0.87f, r + 0.14f, 0.02f, 28, false, 0.5f, r - 0.32f); k.Ring(stone, at + up * 0.3f, r - 0.32f, 0.58f, 28, 0, 360, true); k.Disc(water, at + up * 0.68f, r - 0.3f, 28, 0.25f);
             var foam = Shapes.Mat(Shapes.Hex("#E6F1F4"), 0.8f);
-            void Jet(Vector3 a, Vector3 b, float arc, float w) { for (int i = 0; i < 6; i++) { Vector3 J(float t) => Vector3.Lerp(a, b, t) + up * arc * 4 * t * (1 - t); k.Tube(foam, J(i / 6f), J((i + 1) / 6f), w, 5, false); } }
+            // Water leaves the spout as a thin thread, breaks into drops on the way down and rings the basin where it lands.
+            void Jet(Vector3 a, Vector3 b, float arc, float w)
+            {
+                Vector3 J(float t) => Vector3.Lerp(a, b, t) + up * arc * 4 * t * (1 - t); for (int i = 0; i < 6; i++) k.Tube(foam, J(i / 6f), J((i + 1) / 6f), w * (1.15f - i * 0.13f), 5, false);
+                for (int i = 0; i < 9; i++) { float t = 0.3f + i * 0.078f, o = w * (1.2f + i * 0.35f), g = i * 2.4f; k.Dome(foam, J(t) + new Vector3(Mathf.Cos(g), Mathf.Sin(g * 1.7f), Mathf.Sin(g)) * o, w * (0.55f + i % 3 * 0.25f), w * (1.1f + i % 2 * 0.7f), 4, 2); }
+                float y = at.y + 0.705f; var land = new Vector3(b.x, y, b.z); k.Flat(foam, land, w * 3, w * 4.6f, 14); k.Flat(foam, land, w * 7.5f, w * 8.5f, 16); for (int i = 0; i < 6; i++) { float g = i * 1.047f; k.Cyl(foam, land + new Vector3(Mathf.Cos(g), 0, Mathf.Sin(g)) * w * 2.2f, w * 0.5f, w * (3 + i % 3), 4, false, 0.5f, 0.002f); }
+            }
+            // Spouts in the rim, and a bronze cup under each.
+            { var bronze = Shapes.Mat(Shapes.Hex("#6E5A3A"), 0.6f); int n = Mathf.Clamp(Mathf.RoundToInt(r * 3), 8, 20); for (int i = 0; i < n; i++) { float a = (i + 0.5f) * Mathf.PI * 2 / n; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Box(marble, at + d * (r + 0.06f) + up * 0.53f, new Vector3(0.62f, 0.3f, 0.12f), 90 - a * Mathf.Rad2Deg, 0.5f, true, true); k.Dome(bronze, at + d * (r + 0.13f) + up * 0.47f, 0.08f, 0.12f, 8, 3); } }
             if (kind == 1)
             {
                 var rock = Surf.Get("ashlar", "#B7AB95", 0.7f); for (int i = 0; i < 12; i++) { float a = i * 0.5236f; float d = r * (0.2f + i % 3 * 0.05f); k.Box(rock, at + new Vector3(Mathf.Cos(a) * d, 0.95f + i % 4 * 0.35f, Mathf.Sin(a) * d), new Vector3(r * 0.24f, 1.3f + i % 3 * 0.6f, r * 0.2f), Quaternion.Euler(i * 11 % 24 - 12, i * 47, i * 17 % 20 - 10), Vector2.one * 0.5f, true, true); }
@@ -165,6 +173,11 @@ namespace PocketPet
         {
             const int n = 12; Vector3 A(float x, float y, float z) => at + q * new Vector3(x, y, z);
             float W(float t) => wide / 2 * Mathf.Max(sharp, Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(t * 0.94f + 0.03f, 0, 1)), 0.62f)); float Y(float t) => high + bow * Mathf.Pow(Mathf.Clamp01((t - 0.55f) / 0.45f), 2.4f) + stern * Mathf.Pow(Mathf.Clamp01((0.45f - t) / 0.45f), 2.4f);
+            // The stem: the sides run on until they meet. The stern: a flat board.
+            {
+                float w = W(1), y = Y(1), z = len / 2, g = 0.55f, p = w * 0.95f; Vector3 foot = A(0, -0.25f, z * 0.94f + p * g), tip = A(0, y, z + p); k.Quad(hull, A(w * g, -0.25f, z * 0.94f), A(w, y, z), tip, foot, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(hull, foot, tip, A(-w, y, z), A(-w * g, -0.25f, z * 0.94f), Vector2.right, Vector2.one, Vector2.up, Vector2.zero);
+                k.Tri(deck, A(-w * 0.94f, y - high * 0.22f, z), A(0, y - high * 0.22f, z + p * 0.94f), A(w * 0.94f, y - high * 0.22f, z), Vector2.zero, Vector2.up, Vector2.right); foreach (int e in new[] { -1, 1 }) k.Tube(deck, A(e * w, y, z), tip, wide * 0.02f + 0.012f, 4, false); w = W(0); y = Y(0); k.Quad(hull, A(-w * g, -0.25f, -z * 0.94f), A(-w, y, -z), A(w, y, -z), A(w * g, -0.25f, -z * 0.94f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Tube(deck, A(-w, y, -z), A(w, y, -z), wide * 0.02f + 0.012f, 4, false);
+            }
             for (int i = 0; i < n; i++)
             {
                 float t0 = i / (float)n, t1 = (i + 1) / (float)n, z0 = (t0 - 0.5f) * len, z1 = (t1 - 0.5f) * len, w0 = W(t0), w1 = W(t1), y0 = Y(t0), y1 = Y(t1), f = 0.55f;

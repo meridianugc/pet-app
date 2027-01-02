@@ -1,0 +1,49 @@
+Las Vegas built in 61.7 s, longest frame 1895 ms, 2.33 GB used, 692 MB reserved
+    24 of 24 doors, counters and map spots can be reached
+    spot The fountains: 62,-30
+    spot Belvedere Hotel: -58,-30
+    spot Forum Palace: 60,-134
+    spot The Pyramid: 82,-134
+    spot The little Eiffel Tower: 110,-66
+    spot The Orb: 132,26
+    spot The volcano: 58,66
+    spot Fremont Street: -240,-170
+    spot The Sky Needle: -240,-276
+    spot Lucky Cactus Casino: -110,-174
+    spot Neon boneyard: -240,28
+    spot The High Wheel: 420,-84
+    spot Welcome to Fabulous: 88,-350
+    spot Last Stop: aliens and jerky: 480,56
+    spot Nelson ghost town: 606,-326
+    spot The Little Chapel of Burning Love: -240,-58
+    spot Las Vegas: 50,-1012
+ok    The Little Chapel of Burning Love: you can stand there (0.0, level 0.0, aloft False)
+ok    roof 1: room at the edge (88 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-18441.23, 0.00, -48229.95), feet 0.0)
+ok    roof 2: room at the edge (62 m)
+ok    you jumped
+ok    you came down somewhere you can stand ((-18246.29, 0.00, -48246.00), feet 0.0)
+ok    the water show's on
+ok    the volcano goes off
+ok    the Orb has a face
+ok    a way to acards
+ok    a way to awheel
+ok    a way to aslots
+ok    a way to bcards
+ok    a way to bwheel
+ok    a way to bslots
+ok    a way to ccards
+ok    a way to cwheel
+ok    a way to cslots
+ok    a way to dcards
+ok    a way to dwheel
+ok    a way to dslots
+ok    a way to ecards
+ok    a way to ewheel
+ok    a way to eslots
+ok    The day pool that goes on all night is open at 23.5
+ok    The day pool that goes on all night: 30 people after 29 s, 3 lights
+ok    The day pool that goes on all night: you move to the beat
+ok    The day pool that goes on all night: nobody has grown (1.63 m to the head)
+ok    the party stays behind

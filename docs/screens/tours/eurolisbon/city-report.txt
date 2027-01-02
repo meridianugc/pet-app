@@ -1,0 +1,68 @@
+Lisbon built in 135.0 s, longest frame 1595 ms, 2.29 GB used, 679 MB reserved
+    47 of 47 doors, counters and map spots can be reached
+    spot Praça do Comércio: -7,-454
+    spot Arco da Rua Augusta: -7,-372
+    spot Elevador de Santa Justa: -106,-161
+    spot Mercado da Ribeira: -118,-391
+    spot The pink street: -204,-391
+    spot Rossio: -7,-121
+    spot Praça Luís de Camões: -155,-121
+    spot Marquês de Pombal: -7,266
+    spot Restauradores: -7,2
+    spot Ponte 25 de Abril: -390,-458
+    spot The docks: -470,-462
+    spot Cristo Rei: -640,-832
+    spot The river museum: -600,-408
+    spot Padrão dos Descobrimentos: -730,-428
+    spot Mosteiro dos Jerónimos: -648,-318
+    spot Pastéis de Belém: -865,-328
+    spot Torre de Belém: -930,-464
+    spot Sé de Lisboa: 370,-206
+    spot Fado house in Alfama: 472,-374
+    spot Portas do Sol: 760,-228
+    spot Castelo de São Jorge: 620,-166
+    spot Bica funicular: -314,-110
+    spot Miradouro de Santa Catarina: -470,-150
+    spot Nazaré beach: -698,326
+    spot The Nazaré lighthouse: -676,556
+    spot Palácio da Pena: 705,584
+    spot The upside-down tower: 684,566
+    spot Lisboa Santa Apolónia: 160,132
+    spot Lisboa Humberto Delgado: 50,-1012
+ok    Amadeu's at the stop
+ok    the 28 is in
+ok    the handle's yours
+ok    stop 1 served
+ok    the tuk-tuk moved
+ok    stop 2 served
+ok    stop 3 served
+ok    stop 4 served
+ok    the line was driven, 94
+ok    you're off, on the ground
+ok    Zé's on the beach
+ok    you're on the rope
+ok    the wave's a big one, 21 m
+ok    you rode it in, 141
+ok    the bottom of the well can be stood on
+ok    and it's 70 m down
+ok    The pink street is open at 23.5
+ok    The pink street: 34 people after 34 s, 3 lights
+ok    The pink street: you move to the beat
+ok    The pink street: nobody has grown (1.64 m to the head)
+ok    Lux Frágil is open at 23.5
+ok    Lux Frágil: 36 people after 36 s, 3 lights
+ok    Lux Frágil: you move to the beat
+ok    Lux Frágil: nobody has grown (1.64 m to the head)
+ok    Santo António is open at 23.5
+ok    Santo António: 30 people after 30 s, 3 lights
+ok    Santo António: you move to the beat
+ok    Santo António: nobody has grown (1.63 m to the head)
+ok    Sundown at Santa Catarina is open at 21.5
+ok    Sundown at Santa Catarina: 18 people after 18 s, 3 lights
+ok    Sundown at Santa Catarina: you move to the beat
+ok    Sundown at Santa Catarina: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.38 GB used, 791 MB reserved at the end, worst street step 1950 ms
+PASS

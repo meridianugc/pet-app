@@ -1,16 +1,16 @@
 west6: reading the shapes; fences 0 m, walls cut to their outline: 0
-west6: 82969 shapes, 61554k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west6: 82244 shapes, 69752k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 414 s
-  edges tried: 63621 on foot, 63621 by car
+  rules known after 358 s
+  edges tried: 75907 on foot, 75746 by car
 PASS  west6, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
-    5457577 m2, x 10540..13400 z -12280..-9609, one spot (10540, -12280)
-    2968124 m2, x 10540..13400 z -10439..-8200, one spot (10734, -10439)
+    5456383 m2, x 10540..13400 z -12280..-9609, one spot (10540, -12280)
+    2966716 m2, x 10540..13400 z -10439..-8200, one spot (10734, -10439)
 PASS  west6, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
-    5457577 m2, x 10540..13400 z -12280..-9609, one spot (10540, -12280)
-    2968124 m2, x 10540..13400 z -10439..-8200, one spot (10734, -10439)
+    5456383 m2, x 10540..13400 z -12280..-9609, one spot (10540, -12280)
+    2966716 m2, x 10540..13400 z -10439..-8200, one spot (10734, -10439)
 PASS  west6, rails and center barriers: 0 stretches you can't see
 ALL PASS
 done

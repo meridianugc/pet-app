@@ -38,7 +38,7 @@ namespace PocketPet.EditorTools
             if (p.Contains("-park")) { bool dot = p.Contains("-parkdot"); importer.isReadable = dot; importer.generateMeshLods &= !dot; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = dot ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Low; }   // cars that only stand there (ParkedCars)
             if (p.Contains("/bl-moto-")) { importer.isReadable = false; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
-            if (p.Contains("/Packs/Suit/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Low; }
+            if (p.Contains("/Packs/Suit/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Low; importer.generateMeshLods = p.EndsWith("/bl-saltfire.fbx"); }
         }
 
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).
@@ -121,6 +121,18 @@ namespace PocketPet.EditorTools
             importer.SetPlatformTextureSettings(ios);
         }
 
+        /// The shared movements turn bones and carry the hips. Where the other bones sit stays each person's own: that's what
+        /// makes one arm longer than another.
+        void OnPostprocessAnimation(GameObject root, AnimationClip clip)
+        {
+            if (!assetPath.Contains("/People/Moves_")) return;
+            foreach (var b in AnimationUtility.GetCurveBindings(clip))
+            {
+                bool turns = b.propertyName.StartsWith("m_LocalRotation") || b.propertyName.StartsWith("localEuler"), hips = b.path.EndsWith("/Body") && b.propertyName.StartsWith("m_LocalPosition");
+                if (!(turns && b.path.Contains("/Bone")) && !hips) AnimationUtility.SetEditorCurve(clip, b, null);
+            }
+        }
+
         void OnPreprocessAnimation()
         {
             if (!InPacks) return;
@@ -131,6 +143,7 @@ namespace PocketPet.EditorTools
                 string n = clip.name.ToLowerInvariant();
                 bool once = n.Contains("death") || n.Contains("jump_start") || n.Contains("hit") || n.EndsWith("pickup") || n.EndsWith("victory") || n.EndsWith("sitdown") || n.EndsWith("standup") || n.EndsWith("defeat") || n.EndsWith("punch");
                 clip.loopTime = !once;
+                if (assetPath.Contains("/People/Moves_")) { string m = n.Substring(n.LastIndexOf('|') + 1); clip.loopTime = m.StartsWith("aim") || m.StartsWith("low") || m == "kneel" || m == "sprint" || m == "prone" || m == "crawl"; }
             }
             importer.clipAnimations = clips;
         }

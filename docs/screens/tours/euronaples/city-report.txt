@@ -1,0 +1,13 @@
+Naples built in 38.7 s, longest frame 1690 ms, 2.10 GB used, 643 MB reserved
+    17 of 17 doors, counters and map spots can be reached
+    spot Piazza del Plebiscito: -60,-180
+    spot Castel dell'Ovo: -252,-390
+    spot Castel Nuovo: 20,-316
+    spot Galleria Umberto I: -39,-108
+    spot Piazza del Gesù: -112,30
+    spot Castel Sant'Elmo: -650,76
+    spot Napoli Centrale: 320,212
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.42 GB used, 778 MB reserved at the end, worst street step 1012 ms
+PASS

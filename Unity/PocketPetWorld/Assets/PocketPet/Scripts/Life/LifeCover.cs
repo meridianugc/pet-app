@@ -38,7 +38,7 @@ namespace PocketPet
         /// Crouched behind something low without taking cover: how far down you can stay and still see over it.
         float SeeOver(float down)
         {
-            var dir = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; var p = You.transform.position; p.y = FightMap.Ground;
+            var dir = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; var p = You.transform.position; p.y = FightMap.GroundAt(p);
             for (float c = down; ; c = Mathf.Max(0, c - 0.19f))
             {
                 float high = Rig.Eyes ? 1.5f - 0.5f * c : 1.28f - 0.52f * c;
@@ -112,7 +112,7 @@ namespace PocketPet
             vaultFrom = You.transform.position; vaultTo = p - cover.Out * (cover.Deep + 0.95f); vaultTo.y = y; vaultHigh = cover.Top; vaultTime = 0.55f + cover.Deep * 0.15f;
             LeaveCover();
             vaultAt = 0; crouched = true;
-            You.Look.Play("jump", true); You.Look.SetRate(0.85f / vaultTime);
+            You.Look.Play("climb", true); if (You.Look.Current != "climb") You.Look.Play("jump", true); You.Look.SetRate((You.Look.Current == "climb" ? 0.73f : 0.85f) / vaultTime);
             Sfx("impactGeneric_light_000", 0.4f);
         }
 

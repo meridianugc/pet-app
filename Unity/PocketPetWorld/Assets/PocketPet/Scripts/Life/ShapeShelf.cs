@@ -151,6 +151,12 @@ namespace PocketPet
         {
             if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
             if (!started) Start();
+            // Most are small ones that stay in memory: known from their size alone, before anything is made for them.
+            if (m.lodCount <= 1 && m.bounds.size.magnitude < Reach.Big)
+            {
+                long corners = 0; for (int i = 0; i < m.subMeshCount; i++) corners += m.GetIndexCount(i);
+                if ((long)m.vertexCount * m.GetVertexBufferStride(0) + corners * (m.indexFormat == IndexFormat.UInt32 ? 4 : 2) < Smallest) return;
+            }
             var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new SubMeshDescriptor[m.subMeshCount] };
             for (int i = 0; i < s.Parts.Length; i++) s.Parts[i] = m.GetSubMesh(i);
             NativeArray<byte> all;
@@ -166,18 +172,35 @@ namespace PocketPet
             }
             s.Key = Hash128.Compute(all);
             taken[m] = s;
-            if (places.TryGetValue(s.Key, out s.At)) { all.Dispose(); if (!fresh.TryGetValue(s.Key, out s.Twin)) s.Written = true; return; }
+            if (!Keep(s, all)) all.Dispose();
+        }
+
+        /// Whether a shape of so many bytes is kept here at all: small ones that aren't big things stay in memory.
+        public static bool Wants(int bytes, Bounds box) => bytes >= Smallest || box.size.magnitude >= Reach.Big;
+
+        /// The same for one worked out on another core: its bytes are there already. True when they're the shelf's from now on.
+        public static bool Take(Mesh m, KitLater.Piece p)
+        {
+            if (!Taking || Off || broken || !p.Keyed || taken.ContainsKey(m)) return false; if (!started) Start();
+            // Its name as it was made: whoever copies it has given it another since, and that is how Open knows.
+            var s = new Shape { Mesh = m, Name = Kit.KitMesh, Points = m.GetVertexAttributes(), Count = p.Points, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new[] { m.GetSubMesh(0) }, IndexBytes = p.Corners * 2, Indexes = p.Corners, Key = p.Key };
+            s.PointBytes = p.All.Length - s.IndexBytes; if (s.Bytes < Smallest) s.Small = true; else PerfLog.ComesAndGoes(s.PointBytes, s.IndexBytes);
+            taken[m] = s; return Keep(s, p.All);
+        }
+
+        static bool Keep(Shape s, NativeArray<byte> all)
+        {
+            if (places.TryGetValue(s.Key, out s.At)) { if (!fresh.TryGetValue(s.Key, out s.Twin)) s.Written = true; return false; }
             s.At = end; end += s.Bytes; places[s.Key] = s.At; fresh[s.Key] = s;
             // Never more than a little waiting its turn.
             long slow = Launch.Now; while (Interlocked.Read(ref waiting) > 48 << 20 && !broken) Thread.Sleep(1); Launch.Job("waiting for the file", slow);
-            Interlocked.Add(ref waiting, s.Bytes);
-            toWrite.Add((s, all));
+            Interlocked.Add(ref waiting, s.Bytes); toWrite.Add((s, all)); return true;
         }
 
         /// The town stands and is sorted by size: find everything that draws each shape.
         public static void Open(Transform root, Dictionary<Transform, float> within)
         {
-            Taking = false;
+            KitLater.All(); Taking = false;
             if (Off || !started) return;
             listedEnd = end; listed = new KeyValuePair<Hash128, long>[places.Count]; int at = 0;
             foreach (var kv in places) listed[at++] = kv;

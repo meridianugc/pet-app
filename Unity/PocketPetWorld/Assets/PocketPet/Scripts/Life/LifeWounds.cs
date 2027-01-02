@@ -82,6 +82,7 @@ namespace PocketPet
         {
             var pose = WoundPose.On(f.Body); float now = Time.time;
             pose.Jolt(dir, Mathf.Clamp(lastShotPower * 0.7f, 0.5f, 1.4f));
+            Struck(f.Body, part, at); Topple(f, part, dir, hitFor);
             if (vest) { Sfx("impactPlate_light_000", 0.35f); return; }
             f.Bleeding = true; BloodFeet.On(f.Body);
             Cry(f.Body, "hurt");
@@ -105,6 +106,14 @@ namespace PocketPet
                 f.StaggerUntil = now + Random.Range(0.55f, 0.95f); f.StaggerDir = Flat(dir).normalized; f.ClutchUntil = now + Random.Range(2.2f, 4);
                 if (f.Phase == 2) { f.Phase = 1; f.Until = now + Random.Range(1.4f, 2.6f); }        // back down behind it
             }
+        }
+
+        /// The body goes with the bullet: back from one in the chest, round from one in the shoulder, down on a bad leg.
+        void Struck(Avatar who, BodyParts.Part part, Vector3 at)
+        {
+            float side = who.transform.InverseTransformPoint(at).x; float rate = Random.Range(0.9f, 1.15f);
+            string how = part == BodyParts.Part.Leg ? "hitleg" : part == BodyParts.Part.Head ? "hithead" : part == BodyParts.Part.Arm || Mathf.Abs(side) > 0.09f ? side > 0 ? "hitright" : "hitleft" : "hitchest";
+            who.React(how, 0.9f, rate);
         }
 
         /// Every frame, for somebody still fighting with a hole in them.
@@ -180,6 +189,7 @@ namespace PocketPet
                 if (how == Falling.Limp) { LetGo(f, 0.8f, 1.15f); return; }
                 if (how != Falling.Slide) { f.Fall = how; f.FallTime = 0.95f; f.StaggerDir = dir; pose.Arms = WoundPose.Hands.Clutch; if (how == Falling.Knees) { pose.Now = WoundPose.Shape.Kneel; pose.Speed = 3.2f; } return; }
             }
+            if (f.Floor != 0) { f.Floor = 0; f.Body.OnFloor(null, 0); LetGo(f, 0.05f, 0.3f); return; }
             if (wasDown || head) { LetGo(f, 0.05f, head ? 0.75f : 0.35f); return; }
             if (f.HitPower > 1.75f) { LetGo(f, 0.8f, 1.15f); return; }
             // Something tall right behind them.
@@ -271,6 +281,7 @@ namespace PocketPet
             float roll = Random.value;
             // Only street crews beg or give up. Police and soldiers crawl for cover or go for a gun.
             var how = f.Team == 0 ? roll < 0.28f ? Ending.Crawl : roll < 0.5f ? Ending.Reach : roll < 0.78f ? Ending.Beg : Ending.GiveUp : roll < 0.6f ? Ending.Crawl : Ending.Reach;
+            if (f.Floor != 0) { f.Floor = 0; f.Body.OnFloor(null, 0); }
             Linger(f, how, part, at);
             return true;
         }

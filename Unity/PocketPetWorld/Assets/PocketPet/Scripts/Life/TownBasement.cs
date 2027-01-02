@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -54,15 +55,18 @@ namespace PocketPet
             // The trees and benches left out on the way down leave nothing to bump into either.
             // (Emptied, not taken out: the country looks them up by number.)
             for (int i = 0; i < land.Solids.Count; i++) { var s = land.Solids[i]; if (s.width < 2.2f && s.height < 2.2f && Basement.Driveway(s.center.x, s.center.y)) land.Solids[i] = Rect.zero; }
-            foreach (var b in Basement.All) if (b.Far && land.Area.Contains(new Vector2(b.Origin.x, b.Origin.z))) { BuildBasement(b, land.Root); Driveway(b, land.Root); land.Parking.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street, b.RampX + b.Wall + 1, b.Roof + 1))); }
+            foreach (var b in Basement.All) if (b.Far && !b.West && land.Area.Contains(new Vector2(b.Origin.x, b.Origin.z))) { BuildBasement(b, land.Root); Driveway(b, land.Root); land.Parking.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street, b.RampX + b.Wall + 1, b.Roof + 1))); }
         }
 
         static List<Rect> AroundRamps(Rect sheet) { var left = new List<Rect> { sheet }; foreach (var b in Basement.All) left = Basement.Without(left, b.Cut); return left; }
 
-        void BuildBasement(Basement b, Transform parent)
+        void BuildBasement(Basement b, Transform parent) { var all = BasementSteps(b, parent, false); while (all.MoveNext()) { } }
+
+        /// piece: made round zero as a piece of the West, which is moved to its place when it's whole.
+        IEnumerator BasementSteps(Basement b, Transform parent, bool piece)
         {
             string accentHex = b.Accent; float street = b.Street; var st = GarageStyle.Of(b);
-            var g = new GameObject(b.Name).transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn);
+            var g = new GameObject(b.Name).transform; g.SetParent(parent, false); if (!piece) g.SetPositionAndRotation(b.Origin, b.Turn); float yaw = piece ? 0 : b.Yaw;
             float W = b.Wall, Dp = b.Deep, C = b.Ceiling;
             var accent = Shapes.Mat(Shapes.Hex(accentHex), 0.45f); var gold = Shapes.Mat(Shapes.Hex(st.Metal), 0.85f); var stone = Surf.Get(st.Wall, b.Stone); var trim = Surf.Get(st.Trim, st.TrimHex); var conc = Surf.Get(st.Inside, st.InsideHex); var under = Surf.Get("concrete", "#B9B6AE");
             var floor = Surf.Get("concrete", "#83868C"); var ramp = Surf.Get("concrete", "#74777D"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var steel = Shapes.Mat(Shapes.Hex("#9AA1AB"), 0.7f); var white = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f); var yellow = Shapes.Mat(Shapes.Hex("#F6C531"), 0.35f);
@@ -86,7 +90,7 @@ namespace PocketPet
             var cuts = new List<float>(); foreach (var (a, z) in new[] { (b.RampA, b.Roof), (b.Roof, b.RampB) }) { int n = Mathf.CeilToInt((z - a) / 1.5f); for (int i = 0; i < n; i++) cuts.Add(Mathf.Lerp(a, z, i / (float)n)); } cuts.Add(b.RampB);
             for (int i = 0; i + 1 < cuts.Count; i++)
             {
-                float a = cuts[i], z = cuts[i + 1], ha = b.Floor(a), hz = b.Floor(z); bool roof = (a + z) / 2 > b.Roof;
+                if (Pace.Long) yield return null; float a = cuts[i], z = cuts[i + 1], ha = b.Floor(a), hz = b.Floor(z); bool roof = (a + z) / 2 > b.Roof;
                 Flat(k, ramp, X - W, a, X + W, z, ha + 0.03f, hz + 0.03f);
                 // Grip bars, the middle line and a curb along both sides.
                 for (int n = 0; n < 3; n++) { float q = Mathf.Lerp(a, z, (n + 0.5f) / 3), h = b.Floor(q); if (h < -0.2f && h > -Dp + 0.1f) Flat(paint, dark, X - b.Half + 0.35f, q - 0.045f, X + b.Half - 0.35f, q + 0.045f, h + 0.05f); }
@@ -103,30 +107,32 @@ namespace PocketPet
                     float mid = X + s * (W + 0.2f); GarageRail(k, st, mid, a, z, i % 2 == 0);
                 }
             }
-            GarageGate(b, st, g, k); GaragePlants(b, st, k);
+            GarageGate(b, st, g, k, yaw); if (Pace.Long) yield return null; GaragePlants(b, st, k); if (Pace.Long) yield return null;
             // The end of the cut: the wall over the doorway, its name and a height bar on chains.
             float top = 0.85f; k.Box(stone, V(X, (C + top) / 2, b.Roof + 0.2f), V(W * 2 + 0.8f, top - C, 0.4f), 0, 0.5f, true, true); k.Box(trim, V(X, top + 0.05f, b.Roof + 0.2f), V(W * 2 + 1.0f, 0.12f, 0.55f), 0, 0.5f, true, true);
             k.Box(gold, V(X, C + 0.05f, b.Roof - 0.02f), V(W * 2, 0.1f, 0.06f), 0, 0.5f, true, true);
-            Sign(g.TransformPoint(V(X, -0.2f, b.Roof - 0.06f)), 180 + b.Yaw, b.Sign, accentHex, Mathf.Min(5.6f, W * 2 - 0.5f), 0.62f, g);
+            Sign(g.TransformPoint(V(X, -0.2f, b.Roof - 0.06f)), 180 + yaw, b.Sign, accentHex, Mathf.Min(5.6f, W * 2 - 0.5f), 0.62f, g);
             float bar = W - 0.8f, step = bar * 0.26f; k.Tube(yellow, V(X - bar, C - 0.35f, b.Roof - 0.5f), V(X + bar, C - 0.35f, b.Roof - 0.5f), 0.06f, 10); for (int i = 0; i < 7; i += 2) k.Tube(dark, V(X - bar * 0.9f + i * step, C - 0.35f, b.Roof - 0.5f), V(X - bar * 0.79f + i * step, C - 0.35f, b.Roof - 0.5f), 0.064f, 10, false);
             foreach (int s in new[] { -1, 1 }) k.Tube(steel, V(X + s * (bar - 0.4f), C - 0.3f, b.Roof - 0.5f), V(X + s * (bar - 0.4f), C + 0.4f, b.Roof), 0.012f, 5);
 
             // The street: a P on a post, and nothing standing in the driveway.
-            Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + b.Yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
+            Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
             if (!b.Far) Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
             // What's thin or lies down in the cut is left out from far off, like anything else its size: made of one shape
             // from top to bottom it would count as big and show from a kilometer away.
-            foreach (var r in k.Build(g, "Garage ramp", true, true).GetComponentsInChildren<MeshRenderer>()) if (r.sharedMaterial == conc || r.sharedMaterial == dark || r.sharedMaterial == gold || r.sharedMaterial == yellow || r.sharedMaterial == steel) r.gameObject.layer = Reach.Detail;
-            foreach (var r in paint.Build(g, "Ramp paint", false, true).GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer = Reach.Detail;
-            g.gameObject.AddComponent<BasementView>().Set(b, accentHex);
+            var up = k.BuildSteps(g, "Garage ramp", true, true); while (up.MoveNext()) yield return null;
+            foreach (var r in k.Built.GetComponentsInChildren<MeshRenderer>()) if (r.sharedMaterial == conc || r.sharedMaterial == dark || r.sharedMaterial == gold || r.sharedMaterial == yellow || r.sharedMaterial == steel) r.gameObject.layer = Reach.Detail;
+            up = paint.BuildSteps(g, "Ramp paint", false, true); while (up.MoveNext()) yield return null;
+            foreach (var r in paint.Built.GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer = Reach.Detail;
+            yield return null; var view = g.gameObject.AddComponent<BasementView>(); view.Set(b, accentHex); yield return null;
 
             // Halls with the same look are one shape, made once. Each is only there while you're near its ramp.
             string like = b.Style + b.Accent + b.Plate + b.LiftSign + b.RampB + b.Far + b.Bays.Length; Transform hall;
-            if (halls.TryGetValue(like, out var twin) && twin != null)
+            if (!piece && halls.TryGetValue(like, out var twin) && twin != null)
             {
-                hall = Object.Instantiate(twin.gameObject, g, false).transform; hall.name = "Hall"; hall.localPosition = Vector3.zero; hall.localRotation = Quaternion.identity; BasementView.Of(b).Under(hall); return;
+                hall = Object.Instantiate(twin.gameObject, g, false).transform; hall.name = "Hall"; hall.localPosition = Vector3.zero; hall.localRotation = Quaternion.identity; view.Under(hall); yield break;
             }
-            hall = new GameObject("Hall").transform; hall.SetParent(g, false); halls[like] = hall; g = hall; k = new Kit(); paint = new Kit();
+            hall = new GameObject("Hall").transform; hall.SetParent(g, false); if (!piece) halls[like] = hall; g = hall; k = new Kit { OverRamps = true }; paint = new Kit { OverRamps = true };
 
             // ----- The hall: floor, ceiling, and a wall along every edge that isn't open -----
             var rooms = new List<Rect>(b.Rooms); var mouth = Rect.MinMaxRect(X - W, b.Roof, X + W, b.RampB + 0.3f); var open = new List<Rect>(rooms) { mouth, b.Cab };
@@ -154,6 +160,7 @@ namespace PocketPet
                     }
                 }
 
+            if (Pace.Long) yield return null;
             // ----- Beams, lights, pipes -----
             foreach (var r in rooms)
             {
@@ -169,6 +176,7 @@ namespace PocketPet
             var main = rooms[0]; foreach (float z in new[] { main.yMin + 6.5f, main.yMax - 1.2f }) { k.Tube(pipe, V(main.xMin, C - 0.34f, z), V(main.xMax, C - 0.34f, z), 0.07f, 10); for (float x = main.xMin + 2; x < main.xMax; x += 4) { k.Cyl(steel, V(x, C - 0.5f, z), 0.03f, 0.1f, 8); k.Cyl(steel, V(x, C - 0.52f, z), 0.07f, 0.02f, 10); } }
             { float z = main.yMax - 0.55f; k.Box(steel, V(main.center.x, C - 0.45f, z), V(main.width - 1, 0.5f, 0.7f), 0, 0.4f, true, true); for (float x = main.xMin + 3; x < main.xMax - 2; x += 5.8f) { k.Box(dark, V(x, C - 0.45f, z - 0.36f), V(0.7f, 0.26f, 0.02f), 0, 0.5f, true, true); for (int i = 0; i < 4; i++) k.Box(steel, V(x, C - 0.54f + i * 0.06f, z - 0.375f), V(0.64f, 0.012f, 0.02f), 0, 0.5f, true, true); } }
 
+            if (Pace.Long) yield return null;
             // ----- Posts, wrapped in the building's color -----
             foreach (var p in b.Posts)
             {
@@ -179,7 +187,7 @@ namespace PocketPet
             // ----- Bays -----
             for (int i = 0; i < b.Bays.Length; i++)
             {
-                var bay = b.Bays[i]; float c = Mathf.Cos(bay.Yaw * Mathf.Deg2Rad); float y = -Dp + (bay.Mine ? 0.02f : 0.018f); var line = bay.Mine ? gold : white; float cx = bay.At.x, cz = bay.At.y; int front = c > 0 ? 1 : -1;
+                if (Pace.Long) yield return null; var bay = b.Bays[i]; float c = Mathf.Cos(bay.Yaw * Mathf.Deg2Rad); float y = -Dp + (bay.Mine ? 0.02f : 0.018f); var line = bay.Mine ? gold : white; float cx = bay.At.x, cz = bay.At.y; int front = c > 0 ? 1 : -1;
                 if (bay.Mine) Flat(paint, accent, cx - 1.4f, cz - 2.6f, cx + 1.4f, cz + 2.6f, -Dp + 0.012f);
                 foreach (int e in new[] { -1, 1 }) Flat(paint, line, cx + e * 1.45f - 0.05f, cz - 2.6f, cx + e * 1.45f + 0.05f, cz + 2.6f, y); Flat(paint, line, cx - 1.45f, cz + front * 2.6f - 0.05f, cx + 1.45f, cz + front * 2.6f + 0.05f, y);
                 Digits(paint, line, (x, h, z) => V(x, h, z), i + 1, cx, y + 0.002f, cz - front * 2.2f, front > 0);
@@ -187,7 +195,7 @@ namespace PocketPet
                 if (!bay.Mine) continue;
                 // Yours: a plate on the wall it noses up to, a lamp over it and a charger.
                 float wz = front > 0 ? main.yMax : main.yMin; int into = -front;
-                Sign(g.TransformPoint(V(cx, -Dp + 2.15f, wz + into * 0.12f)), b.Yaw + (front > 0 ? 180 : 0), b.Plate, accentHex, 1.7f, 0.36f, g);
+                Sign(g.TransformPoint(V(cx, -Dp + 2.15f, wz + into * 0.12f)), yaw + (front > 0 ? 180 : 0), b.Plate, accentHex, 1.7f, 0.36f, g);
                 k.Box(dark, V(cx, -Dp + 2.5f, wz + into * 0.16f), V(1.3f, 0.06f, 0.2f), 0, 0.5f, true, true); k.Box(warm, V(cx, -Dp + 2.46f, wz + into * 0.18f), V(1.2f, 0.02f, 0.12f), 0, 0.5f, false, true);
                 float ex = cx + 1.05f; k.Box(white, V(ex, -Dp + 1.3f, wz + into * 0.1f), V(0.34f, 0.56f, 0.16f), 0, 0.5f, true, true); k.Box(dark, V(ex, -Dp + 1.4f, wz + into * 0.185f), V(0.24f, 0.2f, 0.01f), 0, 0.5f, true, true); k.Box(green, V(ex, -Dp + 1.15f, wz + into * 0.185f), V(0.2f, 0.025f, 0.012f), 0, 0.5f, true, true);
                 var hang = V(ex - 0.1f, -Dp + 1.05f, wz + into * 0.2f); for (int n = 0; n < 7; n++) { float t0 = n / 7f, t1 = (n + 1) / 7f; Vector3 L(float t) => hang + V(0.2f * t, -0.55f * Mathf.Sin(t * Mathf.PI), 0.03f * into); k.Tube(dark, L(t0), L(t1), 0.018f, 7, false); }
@@ -200,6 +208,7 @@ namespace PocketPet
             }
             foreach (var (x, z, d) in b.Arrows) Arrow(x, z, d);
 
+            if (Pace.Long) yield return null;
             // ----- The elevator lobby: marble underfoot, oak slats, brass, plants and a bench -----
             var lob = b.Lobby; float wallZ = main.yMin; Flat(k, marble, lob.xMin, lob.yMin, lob.xMax, lob.yMax, -Dp + 0.03f); foreach (var (x0, z0, x1, z1) in new[] { (lob.xMin, lob.yMax - 0.1f, lob.xMax, lob.yMax), (lob.xMin, lob.yMin, lob.xMin + 0.1f, lob.yMax), (lob.xMax - 0.1f, lob.yMin, lob.xMax, lob.yMax) }) k.Box(gold, V((x0 + x1) / 2, -Dp + 0.02f, (z0 + z1) / 2), V(x1 - x0, 0.05f, z1 - z0));
             for (float x = lob.xMin + 0.06f; x < lob.xMax; x += 0.15f) if (x < b.Cab.xMin - 0.3f || x > b.Cab.xMax + 0.3f) k.Box(oak, V(x, -Dp + 1.55f, wallZ + 0.05f), V(0.085f, 3.1f, 0.07f), 0, 0.5f, true, true);
@@ -208,20 +217,21 @@ namespace PocketPet
                 float jx = e < 0 ? b.Cab.xMin : b.Cab.xMax; k.Box(gold, V(jx + e * 0.12f, -Dp + 1.35f, wallZ + 0.06f), V(0.26f, 2.7f, 0.16f)); k.Box(warm, V(jx + e * 0.85f, -Dp + 1.75f, wallZ + 0.13f), V(0.09f, 0.7f, 0.06f), 0, 0.5f, true, true); k.Box(gold, V(jx + e * 0.85f, -Dp + 1.75f, wallZ + 0.1f), V(0.15f, 0.8f, 0.05f), 0, 0.5f, true, true);
             }
             k.Box(gold, V(b.Cab.center.x, -Dp + 2.83f, wallZ + 0.06f), V(b.Cab.width + 0.76f, 0.3f, 0.16f), 0, 0.5f, true, true); k.Box(conc, V(b.Cab.center.x, -Dp + 3.3f, wallZ - 0.05f), V(b.Cab.width + 0.3f, 0.66f, 0.12f), 0, 0.5f, true, true);
-            Sign(g.TransformPoint(V(b.Cab.center.x, -Dp + 3.22f, wallZ + 0.12f)), b.Yaw, b.LiftSign, accentHex, 3.2f, 0.36f, g);
+            Sign(g.TransformPoint(V(b.Cab.center.x, -Dp + 3.22f, wallZ + 0.12f)), yaw, b.LiftSign, accentHex, 3.2f, 0.36f, g);
             k.Box(dark, V(b.Cab.xMax + 0.5f, -Dp + 1.2f, wallZ + 0.11f), V(0.16f, 0.34f, 0.04f), 0, 0.5f, true, true); k.Cyl(lamp, V(b.Cab.xMax + 0.5f, -Dp + 1.19f, wallZ + 0.13f), 0.035f, 0.02f, 12);
             k.Box(oak, V(lob.xMin + 1.2f, -Dp + 0.45f, wallZ + 0.62f), V(1.7f, 0.08f, 0.46f), 0, 0.5f, true, true); foreach (float x in new[] { lob.xMin + 0.55f, lob.xMin + 1.85f }) k.Box(gold, V(x, -Dp + 0.22f, wallZ + 0.62f), V(0.05f, 0.42f, 0.4f));
             for (int i = 0; i <= 6; i++) { float x = Mathf.Lerp(lob.xMin + 0.15f, lob.xMax - 0.15f, i / 6f); if (i == 3) continue; k.Cyl(dark, V(x, -Dp, lob.yMax - 0.15f), 0.08f, 0.9f, 14); k.Cyl(gold, V(x, -Dp + 0.9f, lob.yMax - 0.15f), 0.09f, 0.06f, 14); }
 
+            if (Pace.Long) yield return null;
             // Fire cabinet, a round mirror where the ramp comes in, and the way out in green.
             float fz = main.yMin + (b.Bays[0].Yaw == 0 ? 8 : 12); k.Box(red, V(main.xMin + 0.06f, -Dp + 2.3f, fz), V(0.05f, 0.1f, 0.1f), 0, 0.5f, true, true); k.Box(pipe, V(main.xMin + 0.1f, -Dp + 1.35f, fz), V(0.18f, 0.75f, 0.6f), 0, 0.5f, true, true); k.Box(Shapes.Mat(Shapes.Hex("#DCEAF2"), 0.95f), V(main.xMin + 0.195f, -Dp + 1.42f, fz), V(0.012f, 0.42f, 0.42f), 0, 0.5f, true, true);
             if (rooms.Count > 1) { var m = V(X + W - 0.35f, -Dp + 2.7f, rooms[1].yMax - 0.4f); k.Tube(steel, m + V(0.2f, 0, 0.35f), m, 0.03f, 8); k.Tube(yellow, m, m + V(-0.04f, 0, -0.06f), 0.42f, 22); k.Tube(Shapes.Mat(Shapes.Hex("#C9DCE6"), 0.97f), m + V(-0.04f, 0, -0.06f), m + V(-0.07f, 0, -0.1f), 0.38f, 22); }
             k.Box(dark, V(X, -Dp + 3.15f, b.RampB - 0.05f), V(2.7f, 0.5f, 0.06f), 0, 0.5f, true, true);      // its back, for whoever drives in
-            Sign(g.TransformPoint(V(X, -Dp + 3.15f, b.RampB + 0.1f)), b.Yaw, "EXIT  ·  STREET", "#1F9D5C", 2.6f, 0.42f, g);
+            Sign(g.TransformPoint(V(X, -Dp + 3.15f, b.RampB + 0.1f)), yaw, "EXIT  ·  STREET", "#1F9D5C", 2.6f, 0.42f, g);
 
-            k.Build(g, "Garage structure", true, true); paint.Build(g, "Garage paint", false, true); soft.Build(g, "Garage light pools", false, true);
+            yield return null; foreach (var (kit, called, shade) in new[] { (k, "Garage structure", true), (paint, "Garage paint", false), (soft, "Garage light pools", false) }) { up = kit.BuildSteps(g, called, shade, true); while (up.MoveNext()) yield return null; yield return null; }
             foreach (float x in new[] { lob.xMin + 0.6f, lob.xMax - 0.6f }) { var pot = Fit.Make(g, "pottedPlant", g.TransformPoint(V(x, -Dp, wallZ + (x < lob.center.x ? 1.6f : 0.6f))), 0, V(0.7f, 1.6f, 0.7f), 4); if (pot != null) pot.transform.position = g.TransformPoint(V(x, -Dp + 0.03f, wallZ + (x < lob.center.x ? 1.6f : 0.6f))); }
-            BasementView.Of(b).Under(hall);
+            view.Under(hall);
         }
         static readonly Dictionary<string, Transform> halls = new Dictionary<string, Transform>();
         static readonly Material Asphalt0 = Look.Asphalt();

@@ -1,24 +1,24 @@
-land and horizon: 19.6 s, 2055 MB held
-2300-pass-start: draws 1229, triangles 773614, 2010 MB held, 438 pieces up (35.3 s)
-2301-pass-climb: draws 1480, triangles 1109934, 1859 MB held, 350 pieces up (2.0 s)
-2302-pass-top: draws 1530, triangles 913406, 1825 MB held, 262 pieces up (1.1 s)
-2303-pass-down: draws 1461, triangles 731242, 1799 MB held, 285 pieces up (3.4 s)
-2304-pass-from-above: draws 1461, triangles 1168386, 1787 MB held, 300 pieces up (16.2 s)
-2305-freeway-into-desert: draws 2064, triangles 784417, 1859 MB held, 393 pieces up (13.9 s)
-2306-palmdale-blvd: draws 4623, triangles 2557772, 2018 MB held, 456 pieces up (7.6 s)
-2307-palmdale-homes: draws 3644, triangles 1419962, 2014 MB held, 515 pieces up (1.0 s)
-2308-sierra-highway: draws 2196, triangles 1178338, 2032 MB held, 521 pieces up (2.7 s)
-2309-end-of-town: draws 1859, triangles 1384362, 2005 MB held, 503 pieces up (3.3 s)
-2310-joshua-trees: draws 1302, triangles 716812, 1982 MB held, 365 pieces up (4.6 s)
-2311-joshua-close: draws 1257, triangles 735809, 1969 MB held, 318 pieces up (4.7 s)
-2312-airpark: draws 1178, triangles 563692, 1991 MB held, 342 pieces up (5.4 s)
-2313-airpark-close: draws 1792, triangles 753874, 2000 MB held, 342 pieces up (0.0 s)
-2314-plant-fence: draws 885, triangles 461665, 1955 MB held, 326 pieces up (1.6 s)
-2315-inn: draws 1656, triangles 791948, 1969 MB held, 295 pieces up (8.5 s)
-2316-lancaster-blvd: draws 3164, triangles 1663277, 2028 MB held, 306 pieces up (6.6 s)
-2317-lancaster-homes: draws 2664, triangles 1476646, 1991 MB held, 443 pieces up (2.4 s)
-2318-palmdale-above: draws 2452, triangles 827489, 2011 MB held, 442 pieces up (19.0 s)
-2319-lancaster-above: draws 2040, triangles 862425, 1988 MB held, 349 pieces up (16.9 s)
+land and horizon: 7.2 s, 2289 MB held
+2300-pass-start: draws 1381, triangles 922748, 2464 MB held, 386 pieces up (6.9 s)
+2301-pass-climb: draws 1922, triangles 1064282, 2214 MB held, 398 pieces up (1.0 s)
+2302-pass-top: draws 1111, triangles 804775, 2184 MB held, 350 pieces up (0.7 s)
+2303-pass-down: draws 1138, triangles 810067, 2194 MB held, 355 pieces up (0.4 s)
+2304-pass-from-above: draws 955, triangles 615771, 2212 MB held, 354 pieces up (1.8 s)
+2305-freeway-into-desert: draws 1677, triangles 878177, 2211 MB held, 369 pieces up (0.9 s)
+2306-palmdale-blvd: draws 2997, triangles 2198141, 2419 MB held, 411 pieces up (3.1 s)
+2307-palmdale-homes: draws 1960, triangles 1245151, 2413 MB held, 492 pieces up (0.8 s)
+2308-sierra-highway: draws 3015, triangles 1963935, 2559 MB held, 483 pieces up (2.4 s)
+2309-end-of-town: draws 1160, triangles 1030287, 2504 MB held, 470 pieces up (1.8 s)
+2310-joshua-trees: draws 1047, triangles 936199, 2422 MB held, 338 pieces up (0.6 s)
+2311-joshua-close: draws 1034, triangles 922375, 2428 MB held, 314 pieces up (0.7 s)
+2312-airpark: draws 965, triangles 728561, 2450 MB held, 348 pieces up (1.0 s)
+2313-airpark-close: draws 1095, triangles 753316, 2451 MB held, 350 pieces up (0.0 s)
+2314-plant-fence: draws 746, triangles 682210, 2449 MB held, 340 pieces up (0.5 s)
+2315-inn: draws 1019, triangles 688789, 2431 MB held, 294 pieces up (1.0 s)
+2316-lancaster-blvd: draws 3175, triangles 2395305, 2562 MB held, 283 pieces up (2.9 s)
+2317-lancaster-homes: draws 1774, triangles 1447581, 2486 MB held, 447 pieces up (1.4 s)
+2318-palmdale-above: draws 1928, triangles 767840, 2453 MB held, 419 pieces up (1.9 s)
+2319-lancaster-above: draws 1702, triangles 773044, 2439 MB held, 345 pieces up (1.5 s)
 PASS  walk Palmdale Boulevard: 120 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk to the Blackbirds: 55 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk the BLVD: 120 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -30,6 +30,8 @@ PASS  map spot Plane Graveyard
 PASS  map spot Poppy Reserve
 PASS  map spot Devil's Punchbowl
 PASS  map spot Joshua Tree Inn
+PASS  map spot Pump & Go, Palmdale
+PASS  map spot Pump & Go, Lancaster
 PASS  Pico Auto Parts: 15.1 square metres to walk in
 PASS  Olympic Donuts: 13.4 square metres to walk in
 PASS  Westside Drugs: 14.3 square metres to walk in
@@ -39,12 +41,19 @@ PASS  Sunbeam Laundry: 16.9 square metres to walk in
 PASS  La Brea Bagels: 13.4 square metres to walk in
 PASS  Silver Screen Video: 15.5 square metres to walk in
 PASS  Fairfax Vintage: 15.7 square metres to walk in
-PASS  Dry Lake Denim: 15.7 square metres to walk in
-PASS  BLVD Coffee Roasters: 13.4 square metres to walk in
-PASS  Mach 3 Hobbies: 15.8 square metres to walk in
+PASS  Cruise Night Diner: 5.7 square metres to walk in
+PASS  Lavanderia Rapida: 13.6 square metres to walk in
+PASS  Van Nuys Auto Parts: 15.1 square metres to walk in
+PASS  Farmacia del Valle: 14.3 square metres to walk in
+PASS  Panaderia La Luna: 13.4 square metres to walk in
+PASS  Tire & Rim Kingdom: 15.1 square metres to walk in
+PASS  Quinceanera Palace: 15.7 square metres to walk in
 PASS  Joshua Tree Diner: 5.7 square metres to walk in
-PASS  High Desert Feed: 15.1 square metres to walk in
+PASS  BLVD Coffee Roasters: 13.4 square metres to walk in
+PASS  Dry Lake Denim: 15.7 square metres to walk in
 PASS  Antelope Drugs: 14.2 square metres to walk in
+PASS  High Desert Feed: 15.1 square metres to walk in
+PASS  Mach 3 Hobbies: 15.8 square metres to walk in
 PASS  Poppy Fields Florist: 16.5 square metres to walk in
-PASS  0 of 21102 shapes missing 
+PASS  0 of 30760 shapes missing 
 no errors

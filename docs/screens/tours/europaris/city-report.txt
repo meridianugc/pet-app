@@ -1,0 +1,46 @@
+Paris built in 109.6 s, longest frame 2633 ms, 2.20 GB used, 681 MB reserved
+    31 of 31 doors, counters and map spots can be reached
+    spot Tour Eiffel: -440,-385
+    spot Arc de Triomphe: -372,-4
+    spot Champs-Élysées: -300,-4
+    spot Place de la Concorde: -112,-32
+    spot Le Louvre: 74,-4
+    spot Opéra Garnier: 106,156
+    spot Sacré-Cœur: -240,176
+    spot Place du Tertre: -276,306
+    spot Notre-Dame: 176,-169
+    spot Panthéon: 202,-246
+    spot Les Invalides: -185,-246
+    spot Jardin du Luxembourg: 40,-372
+    spot Catacombes: 100,-362
+    spot Quais de Seine: -60,-140
+    spot Paris Gare de Lyon: 320,212
+    spot Paris Airport: 50,-1012
+ok    the tower's stairs are there (4 ends)
+ok    up the stairs from 0 m to 49 m in 50 s
+ok    up the stairs from 49 m to 98 m in 52 s
+ok    lift 1 up to 98 m in 21 s
+ok    lift 1 down to 0 m in 21 s
+ok    lift 2 up to 235 m in 22 s
+ok    lift 2 down to 98 m in 22 s
+ok    through the bones: 100,-378
+ok    through the bones: 100,-404
+ok    through the bones: 100,-443
+ok    through the bones: 60,-444
+ok    through the bones: 56,-451
+ok    through the bones: 56,-476
+ok    through the bones: 56,-451
+ok    through the bones: 52,-444
+ok    through the bones: 12,-444
+ok    through the bones: 12,-404
+ok    through the bones: 12,-370
+ok    the guards are out (4)
+ok    off the wall
+ok    the alarm goes
+ok    paid 57600
+ok    the lady sets it off
+ok    caught after 7 s standing still, and she's back
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.46 GB used, 800 MB reserved at the end, worst street step 1083 ms
+PASS

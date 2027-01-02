@@ -407,6 +407,7 @@ class Surface:
 def project(c, name, bm, plane, side, m, lift, depth):
     """Drop every vertex of a flat mesh (its x,y hold the 2D outline) on the car, then thicken it."""
     surf = c.surf
+    if lift >= .06 and plane in 'FR' and getattr(c, "on_bumper", None): surf, lift = c.on_bumper, .006      # meant for the bumper: lie on it, wherever it is
     # split any edge the car bulges through, so flat pieces follow the curve
     ax = {'F': 0, 'R': 0, 'S': 1, 'T': 2}[plane]
     for _ in range(3):
@@ -532,7 +533,7 @@ def lamp(c, plane, y, z, r, m="HeadLens", ring="Chrome", out=.012, deep=.05, mir
         if inner: disc(f"LampIn_{side}", r * .42, 0, f + .003, inner, 16)
 
 
-def mesh_fill(c, plane, poly, m="Carbon", dz=.03, dy=None, mirror=True, lift=.010):
+def mesh_fill(c, plane, poly, m="Carbon", dz=.03, dy=None, mirror=True, lift=.010, w=.007):
     """Horizontal (and vertical) bars across a grille outline."""
     zs = [p[1] for p in poly]
     def span(v, ax):
@@ -546,13 +547,13 @@ def mesh_fill(c, plane, poly, m="Carbon", dz=.03, dy=None, mirror=True, lift=.01
     z = min(zs) + dz * .7
     while z < max(zs) - .006:
         q = span(z, 1)
-        if q and q[1] - q[0] > .03: ribbon(c, plane, [(q[0] + .008, z), (q[1] - .008, z)], .007, m, mirror, lift, .008, .12, "Bar")
+        if q and q[1] - q[0] > .03: ribbon(c, plane, [(q[0] + .008, z), (q[1] - .008, z)], w, m, mirror, lift, .008, .12, "Bar")
         z += dz
     if dy:
         y = min(p[0] for p in poly) + dy * .7
         while y < max(p[0] for p in poly):
             q = span(y, 0)
-            if q and q[1] - q[0] > .03: ribbon(c, plane, [(y, q[0] + .008), (y, q[1] - .008)], .006, m, mirror, lift, .008, .12, "BarV")
+            if q and q[1] - q[0] > .03: ribbon(c, plane, [(y, q[0] + .008), (y, q[1] - .008)], w * .86, m, mirror, lift, .008, .12, "BarV")
             y += dy
 
 
@@ -883,8 +884,8 @@ def wheel(c, name, wx, side):
     bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, width / 2 - .075)); parts.append(mesh_obj("disc", bm, ["Disc"]))
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(rr * .28, rr * .55, .04), verts=bm.verts)
     bmesh.ops.translate(bm, verts=bm.verts, vec=(-rr * .62 if front else rr * .62, 0, width / 2 - .068)); parts.append(mesh_obj("cal", bm, ["Caliper"]))
-    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=rr * .70, radius2=rr * .99, depth=.05)
-    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, -width / 2 + .055)); parts.append(mesh_obj("inner", bm, ["Trim"]))
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=rr * .95, radius2=rr * 1.03, depth=.03)      # closes the wheel to whoever looks under the car
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, -width / 2 + .032)); parts.append(mesh_obj("inner", bm, ["Trim"]))
     o = join(name, parts); o.name = name
     o.rotation_euler = (-side * math.pi / 2, 0, 0)
     y = c.width(wx) - c.s.get("tuck_w", .025) - width / 2 - w.get("in", .0)
@@ -1232,6 +1233,7 @@ def steps(c, x0, x1, z, m="Trim", out=.07):
     for side in (1, -1):
         y = c.width((x0 + x1) / 2) - .03
         box("Step", (x0 - x1, .15, .035), ((x0 + x1) / 2, side * (y + out - .04), z), m, bevel=.012)
+        for i in range(4): box("StepArm", (.05, out + .16, .03), (x1 + (x0 - x1) * (i + .5) / 4, side * (y - .06), z + .012), m)
         for i in range(5): box("StepGrip", ((x0 - x1) * .16, .085, .004), (x1 + (x0 - x1) * (i + .5) / 5, side * (y + out - .035), z + .019), "Rim")
 
 
@@ -1427,16 +1429,31 @@ def bumper(c, front, z, h=.18, out=.045, m="Trim", wrap=.42, bulge=.014):
     half = side + face
     P = half + [Vector((p.x, -p.y)) for p in reversed(half[:-1])]
     for _ in range(3): P = [P[0]] + [(a + b * 2 + e) / 4 for a, b, e in zip(P, P[1:], P[2:])] + [P[-1]]
-    rows = []
+    rows = []; N = []
     for i, p in enumerate(P):
         t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
         nn = Vector((t.y, -t.x))
-        if nn.dot(p - Vector((end - d * .8, 0))) < 0: nn = -nn
+        N.append(-nn if nn.dot(p - Vector((end - d * .8, 0))) < 0 else nn)
+    # Where the body's corner is squarer than the bumper's, the bumper goes round it: nothing may poke through.
+    far = []
+    for p, nn in zip(P, N):
+        o = 0
+        for zz in (z - h * .45, z, z + h * .45):
+            for t in c.surf.trees:
+                q = t.ray_cast(Vector((p.x + nn.x * .5, p.y + nn.y * .5, zz)), Vector((-nn.x, -nn.y, 0)), .7)[0]
+                if q is not None: o = max(o, min(.14, (Vector((q.x, q.y)) - p).dot(nn)))
+        far.append(o)
+    far = [max(far[max(0, i - 1):i + 2]) for i in range(len(far))]
+    for _ in range(2): far = [far[0]] + [(a + b * 2 + e) / 4 for a, b, e in zip(far, far[1:], far[2:])] + [far[-1]]
+    P = [p + nn * o for p, nn, o in zip(P, N, far)]
+    for i, (p, nn) in enumerate(zip(P, N)):
         e = min(1, min(i, len(P) - 1 - i) / 1.5)       # thin where it meets the wheel opening
         o = out * (.35 + .65 * e)
         prof = [(-.03, -h / 2), (o * .75, -h / 2), (o, -h * .42), (o + bulge, -h * .1), (o + bulge, h * .2), (o, h * .42), (o * .7, h / 2), (-.03, h / 2)]
         rows.append([(p.x + nn.x * a, p.y + nn.y * a, z + b) for a, b in prof])
     b = loft("Bumper", rows, [m]); smooth_sharp(b, 45)
+    if getattr(c, "on_bumper", None) is None: c.on_bumper = Surface([]); c.on_bumper.trees = list(c.surf.trees)
+    bpy.context.view_layer.update(); c.on_bumper.trees.append(BVHTree.FromObject(b, bpy.context.evaluated_depsgraph_get()))
 
 
 def tailpipe(c, y, z, r, m="Chrome"):

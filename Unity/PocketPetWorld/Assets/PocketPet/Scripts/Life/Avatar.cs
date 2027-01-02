@@ -7,7 +7,7 @@ namespace PocketPet
 {
     /// A rigged, animated person from the character pack: loads the model, dresses it in
     /// chosen colors and blends its clips (idle, walk, run, sit, pick up, cheer...).
-    public class Avatar : MonoBehaviour
+    public partial class Avatar : MonoBehaviour
     {
         public Transform Body { get; private set; }
         public Transform Hand { get; private set; }
@@ -63,7 +63,7 @@ namespace PocketPet
         public void Rebuild(string model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {
             if (graph.IsValid()) graph.Destroy();
-            slots.Clear(); playables.Clear(); current = "";
+            slots.Clear(); playables.Clear(); goal.Clear(); shown.Clear(); skins = null; act = null; own = null; Wake(); current = "";
             if (NoBody.TryGetValue(model, out var other)) model = other;
             Model = model; Skin = skin; Hair = hair; Top = top; Bottom = bottom; Under = under; Socks = socks; Shoes = shoes;
             if (Body != null) Destroy(Body.gameObject);
@@ -240,6 +240,10 @@ namespace PocketPet
         SkinnedMeshRenderer faceSkin;
         int blinkAt = -1, talkAt = -1, smileAt = -1, gripLAt = -1, gripRAt = -1, fistLAt = -1, fistRAt = -1;
         float blinkClock, blinkT = 1, mouth, smile;
+        /// Heavy eyelids, a grin and an open mouth, 0..1, on top of the face's own life (drink, weed, smoking).
+        [System.NonSerialized] public float Lids, Grin, Gape;
+        /// No glancing about: somebody else has the head.
+        [System.NonSerialized] public bool Still;
         Gesture hands;
 
         void FindFace(GameObject model)
@@ -294,6 +298,24 @@ namespace PocketPet
             hand.rotation = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(fingers, palm) * r, k);
         }
         readonly Dictionary<Transform, Quaternion> rest = new Dictionary<Transform, Quaternion>();
+
+        /// Which way the face is turned right now: forward is out through the nose, up is the crown. From the pose the body was made in.
+        public Quaternion FaceTurn(Transform top)
+        {
+            if (top == null || faceSkin == null) return transform.rotation;
+            if (!rest.TryGetValue(top, out var r))
+            {
+                r = Quaternion.identity; var bones = faceSkin.bones; var binds = faceSkin.sharedMesh.bindposes; int at = System.Array.IndexOf(bones, top), low = -1, l = -1, rt = -1;
+                for (int i = 0; i < bones.Length; i++) if (bones[i] != null) { if (bones[i].name == "Hips") low = i; else if (bones[i].name == "UpperArm.L") l = i; else if (bones[i].name == "UpperArm.R") rt = i; }
+                if (at >= 0 && low >= 0 && l >= 0 && rt >= 0)
+                {
+                    Vector3 P(int i) => binds[i].inverse.MultiplyPoint3x4(Vector3.zero); var over = (P(rt) - P(l)).normalized; var crown = P(at) - P(low); crown = (crown - over * Vector3.Dot(crown, over)).normalized; var ahead = Vector3.Cross(over, crown);
+                    r = Quaternion.LookRotation(binds[at].MultiplyVector(ahead), binds[at].MultiplyVector(crown));
+                }
+                rest[top] = r;
+            }
+            return r == Quaternion.identity ? transform.rotation : top.rotation * r;
+        }
         const float PalmDown = -1;      // the way these bodies are made, the palms face up
 
         void Face(float dt)
@@ -316,9 +338,9 @@ namespace PocketPet
             mouth = Mathf.Lerp(mouth, open, 1 - Mathf.Exp(-dt * 22));
             bool glad = !Limp && (current == "victory" || talking && Mathf.PerlinNoise(Time.time * 0.15f, GetInstanceID() % 53) > 0.5f);
             smile = Mathf.MoveTowards(smile, glad ? 0.8f : 0.12f, dt * 1.6f);
-            if (blinkAt >= 0) faceSkin.SetBlendShapeWeight(blinkAt, lids * 100);
-            if (talkAt >= 0) faceSkin.SetBlendShapeWeight(talkAt, mouth * 55);
-            if (smileAt >= 0) faceSkin.SetBlendShapeWeight(smileAt, smile * 100);
+            if (blinkAt >= 0) faceSkin.SetBlendShapeWeight(blinkAt, Mathf.Max(lids, Lids) * 100);
+            if (talkAt >= 0) faceSkin.SetBlendShapeWeight(talkAt, Mathf.Max(mouth * 55, Gape * 100));
+            if (smileAt >= 0) faceSkin.SetBlendShapeWeight(smileAt, Mathf.Max(smile, Grin) * 100);
         }
 
         static Transform FindHand(Transform root)
@@ -423,7 +445,7 @@ namespace PocketPet
                 bool hasOuter = false;
                 foreach (var (r, mesh) in parts)
                 {
-                    if (mesh == null || !mesh.isReadable) { world.Add(null); continue; }
+                    if (mesh == null || !KitLater.Readable(mesh)) { world.Add(null); continue; }
                     Vector3[] v;
                     if (r is SkinnedMeshRenderer smr)
                     {
@@ -544,24 +566,11 @@ namespace PocketPet
             graph = PlayableGraph.Create("Avatar " + name);
             graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
             var output = AnimationPlayableOutput.Create(graph, "Avatar", animator);
-            mixer = AnimationMixerPlayable.Create(graph, Clips.Length);
+            mixer = AnimationMixerPlayable.Create(graph, 1);
             output.SetSourcePlayable(mixer);
-            for (int i = 0; i < Clips.Length; i++)
-            {
-                AnimationClip found = null;
-                foreach (var c in clips)
-                {
-                    string n = c.name.ToLowerInvariant();
-                    if (n == Clips[i] || n.EndsWith("|" + Clips[i])) { found = c; break; }
-                }
-                if (found == null && i == 0) { graph.Destroy(); return; }
-                var p = AnimationClipPlayable.Create(graph, found ?? clips[0]);
-                p.SetApplyFootIK(false);
-                graph.Connect(p, 0, mixer, i);
-                playables.Add(p);
-                slots[Clips[i]] = i;
-            }
-            mixer.SetInputWeight(0, 1);
+            own = clips; Learn(model);
+            if (Slot("idle") < 0) { graph.Destroy(); return; }
+            mixer.SetInputWeight(0, 1); shown[0] = 1;
             current = "idle";
             head = neck = hipBone = null;
             foreach (var b in model.GetComponentsInChildren<Transform>())
@@ -578,7 +587,7 @@ namespace PocketPet
             graph.Play();
         }
 
-        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+        void OnDestroy() { if (asleep) Sleeping--; if (graph.IsValid()) graph.Destroy(); }
 
         Animator anim;
         /// True while physics owns the bones (a ragdoll after a gunshot): no clips, no head turns.
@@ -600,7 +609,7 @@ namespace PocketPet
         public void SetLimp(bool on)
         {
             if (Limp == on) return;
-            Limp = on;
+            Wake(); Limp = on; act = null;
             if (!on) BonesBack();
             if (anim != null) anim.enabled = !on;
             if (graph.IsValid()) { if (on) graph.Stop(); else graph.Play(); }
@@ -611,7 +620,7 @@ namespace PocketPet
         public void Play(string clip, bool restart = false, bool loop = false)
         {
             if (!graph.IsValid()) return;
-            if (!slots.ContainsKey(clip)) clip = "idle";
+            if (Slot(clip) < 0) clip = "idle";
             if (clip == current && !restart) return;
             current = clip;
             loopOnce = loop;
@@ -631,7 +640,7 @@ namespace PocketPet
         public void SetRate(float rate)
         {
             if (Backward) rate = -rate;
-            if (!graph.IsValid() || !slots.TryGetValue(current, out var i)) return;
+            if (!graph.IsValid() || !slots.TryGetValue(current, out var i) || i < 0) return;
             var p = playables[i];
             if (p.GetSpeed() != 0) p.SetSpeed(rate);
             rateFrame = Time.frameCount;
@@ -645,7 +654,7 @@ namespace PocketPet
         /// Holds a clip on its last frame (for sitting).
         public void Freeze(string clip)
         {
-            if (!graph.IsValid() || !slots.ContainsKey(clip)) return;
+            if (!graph.IsValid() || Slot(clip) < 0) return;
             var p = playables[slots[clip]];
             p.SetTime(p.GetAnimationClip().length - 0.02f);
             p.SetSpeed(0);
@@ -656,6 +665,7 @@ namespace PocketPet
         {
             using var part = FrameParts.In("people");
             if (!graph.IsValid()) return;
+            bool rests = Rest(Time.deltaTime);
             if (slots.TryGetValue(current, out var idx))
             {
                 var p = playables[idx];
@@ -663,13 +673,15 @@ namespace PocketPet
                 if (loopOnce && clip != null && !clip.isLooping && p.GetTime() > clip.length) p.SetTime(0);
                 if (clip != null && p.GetSpeed() < 0 && p.GetTime() < 0.02) p.SetTime(p.GetTime() + clip.length);
             }
-            // An easy walk: some of the standing pose mixed in, for shorter steps and knees that don't lift so high.
-            float ease = current == "walk" && Ease > 0 ? Ease : 0; int rest = ease > 0 && slots.TryGetValue("idle", out var still) ? still : -1;
-            for (int i = 0; i < playables.Count; i++)
+            for (int i = 0; i < goal.Count; i++) goal[i] = 0;
+            bool stance = !rests && Stance(Time.deltaTime);
+            if (!stance)
             {
-                float w = slots.TryGetValue(current, out var c) && c == i ? 1 - ease : i == rest ? ease : 0;
-                mixer.SetInputWeight(i, Mathf.MoveTowards(mixer.GetInputWeight(i), w, Time.deltaTime * Fade));
+                // An easy walk: some of the standing pose mixed in, for shorter steps and knees that don't lift so high.
+                float mild = current == "walk" ? Ease : 0; Put("idle", mild); Put(current, 1 - mild);
             }
+            float ease = !stance && current == "walk" && Ease > 0 ? Ease : 0;
+            if (!rests) Blend(Time.deltaTime, stance);
             // Measure how fast this person really moves, and match the stride to it, so feet
             // never slide or moonwalk (unless the owner already set the rate this frame).
             float dt = Time.deltaTime;
@@ -681,7 +693,7 @@ namespace PocketPet
                 measured = Mathf.Lerp(measured, v, 1 - Mathf.Exp(-dt * 10));
             }
             lastPos = transform.position;
-            if (rateFrame < Time.frameCount - 1 && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
+            if (rateFrame < Time.frameCount - 1 && !stance && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
             {
                 var mp = playables[mi];
                 float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / (1.7f * (1 - ease * 0.85f)), 0.62f, 1.4f);
@@ -712,7 +724,7 @@ namespace PocketPet
         void SettleOnSeat()
         {
             if (figure == null) return;
-            float w = !Limp && graph.IsValid() && slots.TryGetValue("sitdown", out var i) ? mixer.GetInputWeight(i) : 0;
+            float w = !Limp && graph.IsValid() && slots.TryGetValue("sitdown", out var i) && i >= 0 ? mixer.GetInputWeight(i) : 0;
             figure.localPosition = figureAt;
             if (w <= 0 || hipBone == null) return;
             var hips = Body.InverseTransformPoint(hipBone.position);
@@ -724,6 +736,7 @@ namespace PocketPet
         void LateUpdate()
         {
             using var part = FrameParts.In("people late");
+            if (asleep) return;
             SettleOnSeat();
             Face(Time.deltaTime);
             if (head == null || Body == null || Limp) return;
@@ -758,7 +771,7 @@ namespace PocketPet
                 yaw = glanceYaw; pitch = glancePitch;
                 w = Moving ? 0.45f : 0.85f;
             }
-            if (!calm || !upright) w = 0;
+            if (!calm || !upright || Still) w = 0;
             yaw = Mathf.Clamp(yaw, -70, 70); pitch = Mathf.Clamp(pitch, -25, 28);
             var want = Quaternion.Euler(pitch * w, yaw * w, 0);
             lookOffset = Quaternion.Slerp(lookOffset, want, 1 - Mathf.Exp(-dt * 4.5f));

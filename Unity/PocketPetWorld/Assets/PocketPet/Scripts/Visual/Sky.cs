@@ -194,7 +194,7 @@ namespace PocketPet
             m.CloudLit = Color.Lerp(m.CloudLit, m.CloudShade * 0.92f, gloom * 0.75f); m.CloudShade = Color.Lerp(m.CloudShade, m.CloudShade * 0.72f, gloom);
             var haze = Color.Lerp(m.Horizon, m.CloudShade, Mathf.Max(grey * 0.4f, gloom * 0.85f));
             // Fog and thick snow are as bright as the day behind them, and take the whole sky with them.
-            float veil = Mathf.Max(Weather.Mist, Weather.Whiteout, Weather.Snow * 0.45f);
+            float veil = PocketPet.Num.Max(Weather.Mist, Weather.Whiteout, Weather.Snow * 0.45f);
             haze = Color.Lerp(haze, Color.Lerp(C("#20252F"), C("#C4CBD3"), day), veil * 0.85f);
             RenderSettings.fogColor = haze; Haze = haze; Day = day;
             if (mat == null) return;
@@ -225,13 +225,15 @@ namespace PocketPet
         }
 
         /// A war zone keeps its own hour (WarLight): a low sun in a sky full of dust.
-        public static void War(Vector3 toSun, Color haze, Color sun, bool night = false, bool snow = false)
+        public static void War(Vector3 toSun, Color haze, Color sun, bool night = false, bool snow = false, float day = 0)
         {
             if (mat == null) return;
             Color zenith = C(night ? "#0A0F1C" : snow ? "#9BA8B8" : "#8FA0AE"), glow = C(night ? "#2A3A5C" : snow ? "#E8D8C4" : "#FFB070"), lit = C(night ? "#222A3A" : snow ? "#E2E6EC" : "#EADFCB"), shade = C(night ? "#10141E" : snow ? "#AEB6C2" : "#B5A48C"); glow.a = night ? 0.25f : snow ? 0.35f : 0.6f;
-            mat.SetColor(Zenith, zenith); mat.SetColor(Horizon, haze * (night ? 1.5f : 1.12f)); mat.SetColor(Ground, haze * 0.8f); mat.SetColor(SunColor, night ? sun * 0.5f : sun);
+            // Out of the night and into a morning, over the clouds.
+            if (day > 0) { zenith = Color.Lerp(zenith, C("#4A6A9C"), day); glow = Color.Lerp(glow, C("#FF9A5C"), day); glow.a = Mathf.Lerp(0.25f, 0.85f, day); lit = Color.Lerp(lit, C("#FFC9A0"), day); shade = Color.Lerp(shade, C("#8A7F9E"), day); }
+            mat.SetColor(Zenith, zenith); mat.SetColor(Horizon, haze * (night ? Mathf.Lerp(1.5f, 1.15f, day) : 1.12f)); mat.SetColor(Ground, haze * 0.8f); mat.SetColor(SunColor, night ? sun * Mathf.Lerp(0.5f, 1, day) : sun);
             mat.SetColor(Glow, glow); mat.SetColor(Lit, lit); mat.SetColor(Shade, shade);
-            mat.SetFloat(Cover, snow ? 0.85f : night ? 0.3f : 0.5f); mat.SetFloat(Night, night ? 1 : 0); mat.SetVector(SunDir, toSun); mat.SetVector(MoonDir, toSun);
+            mat.SetFloat(Cover, snow ? 0.85f : night ? 0.3f : 0.5f); mat.SetFloat(Night, night ? 1 - day : 0); mat.SetVector(SunDir, toSun); mat.SetVector(MoonDir, toSun);
             // Metal and glass mirror this sky, not the one at home, which may be in the middle of its night.
             RenderSettings.reflectionIntensity = 1;
             if (!warMirror || night != warNight || snow != warSnow) { warMirror = true; warNight = night; warSnow = snow; mirrorFace = -1; mirrorHour = -40; }

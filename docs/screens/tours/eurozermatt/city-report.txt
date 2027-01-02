@@ -1,0 +1,34 @@
+Zermatt built in 83.3 s, longest frame 2651 ms, 2.09 GB used, 659 MB reserved
+    25 of 25 doors, counters and map spots can be reached
+    spot Kirchbrücke: 20,-88
+    spot St. Mauritius: -8,-108
+    spot Hinterdorf: 86,-14
+    spot Gornergratbahn: 200,66
+    spot Grand Hotel: -100,-130
+    spot Findelbach bridge: 402,-170
+    spot Riffelsee: 352,-640
+    spot Igloo village: 298,-548
+    spot Gornergrat: 566,-900
+    spot Zmutt: -262,-638
+    spot Matterhorn Terminal: -112,520
+    spot Zermatt: 200,212
+ok    the rack railway is there
+FAIL  rack railway up to 0 m in 86 s, never more than 0.0 m from the middle
+ok    rack railway down to 0 m in 91 s, never more than 0.0 m from the middle
+ok    Riffelberg: off you go
+ok    Riffelberg, 809 m and 240 m down in 51 s, gates 21/21, never more than 0.2 m off the snow
+ok    Gornerwand: off you go
+ok    Gornerwand, 950 m and 240 m down in 66 s, gates 25/25, never more than 0.2 m off the snow
+ok    Iglu Bar is open at 23.5
+ok    Iglu Bar: 10 people after 9 s, 3 lights
+ok    Iglu Bar: you move to the beat
+ok    Iglu Bar: nobody has grown (1.62 m to the head)
+ok    Kuhstall is open at 20.5
+ok    Kuhstall: 12 people after 12 s, 3 lights
+ok    Kuhstall: you move to the beat
+ok    Kuhstall: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.04 GB used, 725 MB reserved at the end, worst street step 985 ms
+FAILED: 1

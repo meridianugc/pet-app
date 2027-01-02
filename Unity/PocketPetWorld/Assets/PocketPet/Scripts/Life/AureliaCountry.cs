@@ -34,7 +34,8 @@ namespace PocketPet
         /// Ground height at a local point.
         public static float Height(float x, float z)
         {
-            bool coast = CoastR.Contains(new Vector2(x, z)); if (!coast && !HillsR.Contains(new Vector2(x, z))) return 0;
+            if (x > 746 && z < -636) { float up = RailGround(x, z); if (up > 0) return up; }
+            float stair = Steps(x, z); if (stair > 0) return stair; bool coast = CoastR.Contains(new Vector2(x, z)); if (!coast && !HillsR.Contains(new Vector2(x, z))) return 0;
             return Basement.Leveled(L.Origin.x + x, L.Origin.y + z, coast ? CoastH(x, z) : HillsH(x, z));
         }
 
@@ -344,7 +345,7 @@ namespace PocketPet
                 k.Box(travertine, P(x + 50, 0.6f, -307.6f), new Vector3(100, 1.0f, 0.5f), 0, 0.5f);
                 k.Box(travertine, P(x + 50, 0.6f, -292.4f), new Vector3(100, 1.0f, 0.5f), 0, 0.5f);
                 for (float a = x + 8; a < x + 100; a += 16) k.Block(stone, P(a, Town.OceanY - 2, -300), new Vector3(3, 2.4f, 15), 0, 0.5f);
-                Lamp(k, P(x + 25, -307.2f)); Lamp(k, P(x + 75, -292.8f));
+                Lamp(k, P(x + 25, -307.2f)); if (x != 1600) Lamp(k, P(x + 75, -292.8f));      // the viaduct crosses there
             }
             L.Roads.Add(L.R(1300, -306, IsW, -294));
             // The back of a corner house in Oltrefiume, between its two neighbours: the yard stops at a wall there.
@@ -459,8 +460,8 @@ namespace PocketPet
             for (float x = 2730; x < 2900; x += 12) for (float z = -690; z < -545; z += 18) Cypress(K(x, z), P(x, 0, z));
             yield return null;
             L.Spots.Add(("Piazza del Leone", P(2480, 0, -1000), 0));
-            L.Spots.Add(("Laguna Serena: the Arch Bridge", P(2203, 0, -512), 180));
-            L.Districts.Insert(0, (L.R(1400, -1500, 3000, 400), "Laguna Serena"));
+            L.Spots.Add(("Venice: the Arch Bridge", P(2203, 0, -512), 180));
+            L.Districts.Insert(0, (L.R(1400, -1500, 3000, 400), "Venice"));
         }
 
         static void VeniceRow(float x0, float x1, float z0, float z1, Rect skip)

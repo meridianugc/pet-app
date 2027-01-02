@@ -112,7 +112,7 @@ namespace PocketPet
                 foreach (var r in worldPart)
                 {
                     bool mine = worldHidNo.TryGetValue(r, out int no); if (r.forceRenderingOff && !mine) continue;       // somebody else's
-                    var b = r.bounds; bool hide = Mathf.Max(b.min.x - H.xMax, H.xMin - b.max.x, Mathf.Max(b.min.z - H.yMax, H.yMin - b.max.z)) > 40 && WorldUnseen(b, eye);
+                    var b = r.bounds; bool hide = PocketPet.Num.Max(b.min.x - H.xMax, H.xMin - b.max.x, Mathf.Max(b.min.z - H.yMax, H.yMin - b.max.z)) > 40 && WorldUnseen(b, eye);
                     if (hide && mine) worldHidAt[no] = b;
                     else if (hide) { worldHidNo[r] = worldHid.Count; worldHid.Add(r); worldHidAt.Add(b); r.forceRenderingOff = true; }
                     else if (mine) WorldShow(no);
@@ -538,7 +538,9 @@ namespace PocketPet
         {
             if (made.TryGetValue(kit, out var s) && s != null) return s;
             var t = Resources.Load<Texture2D>("PocketPet/CarTiles/" + kit.Substring(3));
-            return made[kit] = t != null ? Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100) : null;
+            // The picture is the middle 384 x 216 of 512 x 256: the phone only squeezes pictures with small copies when
+            // their sides are powers of two (these took 68 MB before).
+            return made[kit] = t != null ? Sprite.Create(t, new Rect((t.width - 384) / 2, (t.height - 216) / 2, 384, 216), new Vector2(0.5f, 0.5f), 100) : null;
         }
     }
 }

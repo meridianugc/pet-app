@@ -178,16 +178,7 @@ namespace PocketPet
             if (storyCarAt == default) { var c = Curb(Town.ClubStand); storyCarAt = c.at; storyCarYaw = c.yaw; }
             foreach (var g in storyOld) if (g != null && g.TryGetComponent<Car>(out _)) { Drop(g); break; }
             var car = StoryCar("bl-sprint", "#A3202B", storyCarAt, storyCarYaw); { var back = Curb(storyCarAt - car.transform.forward * 34); if (InCar) Mark(back.at, back.yaw, true); else Mark(back.at, back.yaw, true); }
-            var w = DriveTo(car, Den, 12.5f); Goal("eyes", "Follow Nico. Not too close"); float seen = 0, lost = 0, far = 0; bool warned = false;
-            while (!w.There)
-            {
-                float d = Flat(car.transform.position - MePos).magnitude, dt = Time.deltaTime; bool near = d < 15 && w.S > 40;
-                seen = Mathf.Clamp01(seen + dt * (near ? Mathf.Lerp(0.42f, 0.12f, d / 15) : -0.07f)); lost = d > 125 ? lost + dt : Mathf.Max(0, lost - dt * 2); far = Mathf.InverseLerp(60, 125, d); w.Top = d > 85 ? 8.5f : 12.5f;
-                if (seen > 0.45f) Tale.style = false; if (seen >= 1) { StoryFail("Nico saw you behind him"); yield return null; } if (lost > 7) { StoryFail("You lost him"); yield return null; }
-                if (Save.wanted > 0 && d < 60) { StoryFail("The sirens gave you away"); yield return null; }
-                if (near && !warned) { warned = true; GoalText("Too close. Drop back"); } else if (far > 0.35f && !warned) { warned = true; GoalText("He's getting away"); } else if (!near && far < 0.2f && warned) { warned = false; GoalText("Follow Nico. Not too close"); }
-                GoalBar(seen > 0.02f ? seen : far, seen > 0.02f ? Hud.Coral : Hud.Gold); yield return null;
-            }
+            Watch(car, "Nico", "#D8323C"); var w = DriveTo(car, Den, 12.5f); Goal("eyes", "Follow Nico. Not too close"); yield return Shadow(w, "Nico", 12.5f);
             storyCarAt = car.transform.position; storyCarYaw = car.transform.eulerAngles.y; GoalBar(-1, default);
         }
 

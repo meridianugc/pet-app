@@ -17,7 +17,7 @@ namespace PocketPet
         /// Where it takes you when it brings you home.
         Vector3 SuitDock => suitDown ? Lab.Platform : suitHome; float SuitDockYaw => suitDown ? 270 : suitHomeYaw;
 
-        void LabSuitHome() { var m = LabCase(1, out float face); suitHome = m; suitHomeYaw = face; }
+        void LabSuitHome() { var m = LabCase(SuitIs, out float face); suitHome = m; suitHomeYaw = face; }
         /// The case of each suit, counted as in the plan: 1 is the Saltfire's.
         static Vector3 LabCase(int suit, out float face)
         {
@@ -30,9 +30,9 @@ namespace PocketPet
 
         void LabTick()
         {
-            Lab.Yours = Save.beachHomes[ManorHome] > 0; var eye = Rig.Cam.transform.position; var me = suitOn ? suitFly.Pos : MePos; float far = Flat((suitOn ? me : eye) - Manor.At(4, -75)).magnitude;
+            Lab.Yours = Save.beachHomes[ManorHome] > 0 || WingsOpen; if (Suit.Sprayed == null) SprayOn(); if (Suit.Fitted == null) Suit.Fitted = PartsOn; SprayLook(); PartsLook(); LabPeople(); var eye = Rig.Cam.transform.position; var me = suitOn ? suitFly.Pos : MePos; float far = Flat((suitOn ? me : eye) - Manor.At(4, -75)).magnitude;
             bool flying = suitOn && suitFly.Aloft; float near = flying ? 420 : 190;
-            if (labRoom == null && far < near) labRoom = LabRoom.Put(transform); else if (labRoom != null && far > near + 110 && !Lab.Down) LabGone();
+            if (labRoom == null && (far < near || LabAhead)) labRoom = LabRoom.Put(transform); else if (labRoom != null && far > near + 110 && !Lab.Down && !LabAhead) LabGone();
             if (!suitOn) { if (InPlane || InCar || Inside) Lab.Put(Lab.Level.Up, me); else if (labDoes != LabDoes.Dress && labDoes != LabDoes.Undress) Lab.Follow(me); }
             bool cave = Lab.Down && !suitOn; if (cave != labCave) { labCave = cave; if (cave) CameraRig.Cave = Lab.Fit; else if (CameraRig.Cave == Lab.Fit) CameraRig.Cave = null; }
             if (labRoom == null) { labDoes = LabDoes.Nothing; return; }
@@ -40,7 +40,7 @@ namespace PocketPet
             labRoom.Show(Lab.Down || Manor.Indoors(eye) || eye.z < Manor.At(0, -84).z || eye.x < Manor.At(-34, 0).x);
             if (!labRoom.Ready) return;
             LabRock(eye);
-            if (Lab.Yours != labThings.Count > 0) LabWire(Lab.Yours);
+            if (Lab.Yours != labThings.Count > 0 || labThings.Count > 0 && labWired != LabWants) LabWire(Lab.Yours); LabRack(); LabStands();
             if (Lab.Down || Manor.Indoors(eye)) LabCars(Mathf.Min(Time.deltaTime, 0.1f)); if (Lab.Down) LabLives(Mathf.Min(Time.deltaTime, 0.1f));
             if (Lab.At == Lab.Level.Below && !suitOn) { labRoom.Under(new Vector3(me.x, SandFeet.Ground(me), me.z), 0.34f); if (Save.First("suitlab")) Hud.Say("Your suit lab. The Saltfire is in its case.", Hud.Gold, 4); }
             if (suit != null) labRoom.Under(suit.transform.position, 0.5f);
@@ -57,7 +57,7 @@ namespace PocketPet
         void LabGone()
         {
             Reach.Rock = 0;
-            LabWire(false); labDoes = LabDoes.Nothing; Destroy(labRoom.gameObject); labRoom = null; labArms = null; labCarNext = 0; Lab.Cars = false; for (int i = 0; i < 3; i++) labCars[i] = null;
+            LabWire(false); labDoes = LabDoes.Nothing; LabRackAway(); PartsAway(); Destroy(labRoom.gameObject); labRoom = null; labArms = null; labCarNext = 0; Lab.Cars = false; for (int i = 0; i < 3; i++) labCars[i] = null;
         }
 
         /// After the sky and the sun have been set for this frame.
@@ -67,27 +67,58 @@ namespace PocketPet
         void LabLives(float dt)
         {
             float t = Time.time;
-            for (int i = 0; i < 8; i++) { if (i == 1) continue; var g = labRoom.Piece("ghost" + i); if (g == null) continue; g.localRotation = Quaternion.Euler(0, Mathf.Sin(t * 0.32f + i * 1.7f) * 16, 0); labRoom.Ghost("ghost" + i, 0.85f + 0.12f * Mathf.Sin(t * 1.3f + i) - (Mathf.PerlinNoise(t * 3, i * 7) > 0.86f ? 0.4f : 0), 1); }
+            for (int i = 0; i < 8; i++) { if (i == 1) continue; var g = labRoom.Piece("ghost" + i); if (g == null) continue; if (Built(i)) { labRoom.Ghost("ghost" + i, 0, 0); continue; } g.localRotation = Quaternion.Euler(0, Mathf.Sin(t * 0.32f + i * 1.7f) * 16, 0); labRoom.Ghost("ghost" + i, 0.85f + 0.12f * Mathf.Sin(t * 1.3f + i) - (Mathf.PerlinNoise(t * 3, i * 7) > 0.86f ? 0.4f : 0), 1); }
             var table = labRoom.Piece("tableghost"); if (table != null) table.localRotation = Quaternion.Euler(0, t * 14 % 360, 0);
             if (!LabBusy) LabArmsRest(dt);
         }
 
         // ---------- What's down there ----------
 
+        bool Built(int i) => SuitKind.Real(i) && Save.suits.built.Contains(i);
+        /// The other suits you've built, each at rest in its own case. One comes in at a time, so none of them is felt.
+        readonly Suit[] labRack = new Suit[8]; float labRackAt; int labWired; int LabWants => SuitIs * 100 + Save.suits.built.Count + (LabInes != null ? 1000 : 0) + Save.suits.fitted.Count * 10000;
+        void LabRack()
+        {
+            for (int i = 1; i < 8; i++)
+            {
+                bool there = Lab.Yours && suitDown && i != SuitIs && Built(i); if (there == (labRack[i] != null)) { if (there) { labRack[i].Damage = StageAt(suitHulls[i]); labRoom.Under(labRack[i].transform.position, 0.5f); if (Lab.Down) suitHulls[i] = Mathf.Min(100, suitHulls[i] + Time.deltaTime * 4); } continue; }
+                if (!there) { Destroy(labRack[i].gameObject); labRack[i] = null; continue; } if (Time.time < labRackAt || LabBusy) continue; labRackAt = Time.time + 0.4f;
+                var at = LabCase(i, out float face); labRack[i] = Suit.Build(transform, at, face, i); labRack[i].Damage = StageAt(suitHulls[i]); labRack[i].Rest();
+            }
+        }
+        void LabRackAway() { for (int i = 0; i < 8; i++) { if (labRack[i] != null) Destroy(labRack[i].gameObject); labRack[i] = null; } }
+
+        /// Swap suits: the one you had is back in its case, and this is the one you put on.
+        void SuitChoose(int i)
+        {
+            if (i == SuitIs || suitOn || !Built(i)) return; SuitAway(); if (labRack[i] != null) { Destroy(labRack[i].gameObject); labRack[i] = null; }
+            SuitIs = Save.suits.worn = i; FindSuitHome(); PutSuit(suitHome, suitHomeYaw); labRackAt = 0;
+        }
+        void LabTake(int i) { if (suitOn || InPlane || LabBusy) return; SuitChoose(i); LabSuitUp(); }
+
         void LabWire(bool on)
         {
-            foreach (var t in labThings) if (t != null) Destroy(t.gameObject); labThings.Clear(); if (!on) return; Func<LifeSave, string> mine = s => BeachHomeUse(s, ManorHome);
+            foreach (var t in labThings) if (t != null) Destroy(t.gameObject); labThings.Clear(); if (!on) { LabRackAway(); return; } labWired = LabWants; Func<LifeSave, string> mine = s => WingsOpen ? null : BeachHomeUse(s, ManorHome);
             Thing Spot(string id, string title, Vector3 at, Vector3 size, Vector3 stand)
             {
                 var d = Flat(at - stand); stand.y = 0; var t = PalmSpot(id, title, at, size, stand, Quaternion.LookRotation(d).eulerAngles.y); t.Seat = stand; labThings.Add(t); return t;
             }
             for (int i = 0; i < 8; i++)
             {
-                if (i == 1) continue; var at = LabCase(i, out float face); string name = LabNames[i]; var front = Quaternion.Euler(0, face, 0) * Vector3.forward;
-                Spot("labcase" + i, name, at + front * 0.7f, V3(2, 2.6f, 1.2f), LabFront(at, front)).Add(new Act { Name = "Look at the drawing", Minutes = 0, OnDone = l => l.Hud.Say(name + ". Only a drawing so far.", Hud.Gold, 3) });
+                if (i == SuitIs) continue; var at = LabCase(i, out float face); string name = LabNames[i]; var front = Quaternion.Euler(0, face, 0) * Vector3.forward;
+                var spot = Spot("labcase" + i, name, at + front * 0.7f, V3(2, 2.6f, 1.2f), LabFront(at, front)); int which = i;
+                if (Built(i)) spot.Add(new Act { Name = "Suit up", Minutes = 0, Blocked = s => InPlane || Deployed || InPrison ? "Not now" : null, OnDone = l => l.LabTake(which) });
+                else spot.Add(new Act { Name = "Look at the drawing", Minutes = 0, OnDone = l => l.Hud.Say(name + ". Only a drawing so far.", Hud.Gold, 3) });
             }
             Spot("labbench", "Drawing table", Manor.At(3.5f, -97.6f, Lab.Deck), V3(2.2f, 1.9f, 1.6f), LabNear(Manor.At(3.5f, -95.6f, Lab.Deck)))
-                .Add(new Act { Name = "Work on the next suit", Minutes = 45, Main = Need.Fun, Gain = 30, Trains = Skill.Mechanic, Xp = 60, Anim = "pickup", Line = "Lighter. It has to be lighter.", Blocked = mine });
+                .Add(new Act { Name = "Work on the next suit", Minutes = 45, Main = Need.Fun, Gain = 30, Trains = Skill.Mechanic, Xp = 60, Anim = "pickup", Line = "Lighter. It has to be lighter.", Blocked = mine })
+                .Add(new Act { Name = "Paint the suit", Minutes = 0, Blocked = mine, OnDone = l => l.OpenSpray() });
+            if (LabInes != null) { var a = LabInes; var to = Quaternion.Euler(0, a.Yaw, 0) * Vector3.forward; Spot("labines", "Ines", a.At + Vector3.up * 0.05f, V3(0.9f, 1.8f, 0.9f), LabNear(a.At + Quaternion.Euler(0, 100, 0) * to * 1.3f)).Add(new Act { Name = "Talk to Ines", Minutes = 0, OnDone = l => l.InesDial() }); }
+            for (int i = 0; i < SuitPart.All.Length; i++)
+            {
+                var p = SuitPart.All[i]; var at = PartStandAt(i); var to = Flat(Manor.At(4, -69) - at).normalized; bool has = PartOn(SuitIs, p.Id); Spot("suitpart" + i, p.Name, at + Vector3.up * 0.1f, V3(1.1f, 2, 1.1f), LabFront(at, to))
+                    .Add(new Act { Name = has ? "Take off" : "Fit them", Minutes = 0, OnDone = l => l.SwapPart(p) });
+            }
             Spot("labcars", "The cars", Lab.Round(1), V3(4, 1.7f, 4), LabNear(Lab.Round(1) + Vector3.left * 4)).Add(new Act { Name = "Admire the collection", Minutes = 20, Main = Need.Fun, Gain = 25, Trains = Skill.Mechanic, Xp = 15, Anim = "idle", Line = "One for every kind of Sunday.", Blocked = mine });
         }
 
@@ -96,7 +127,7 @@ namespace PocketPet
 
         Thing LabSuitThing()
         {
-            var front = Quaternion.Euler(0, suitHomeYaw, 0) * Vector3.forward; var stand = LabFront(suitHome, front); stand.y = 0; var t = PalmSpot("saltfire", "The Saltfire", suitHome + front * 0.7f, V3(2, 2.6f, 1.2f), stand, suitHomeYaw + 180); t.Seat = stand;
+            var front = Quaternion.Euler(0, suitHomeYaw, 0) * Vector3.forward; var stand = LabFront(suitHome, front); stand.y = 0; var t = PalmSpot("saltfire", SuitKind.Of(SuitIs).Name, suitHome + front * 0.7f, V3(2, 2.6f, 1.2f), stand, suitHomeYaw + 180); t.Seat = stand;
             t.Add(new Act { Name = "Suit up", Minutes = 0, Blocked = s => !Lab.Yours ? "Not yours" : InPlane || Deployed || InPrison ? "Not now" : null, OnDone = l => l.LabSuitUp() }); return t;
         }
 
@@ -156,7 +187,7 @@ namespace PocketPet
                 var a = labArms[arm]; var out_ = -a.Ahead; t.From = new Vector3(a.Base.position.x, Lab.Hall + 0.55f, a.Base.position.z) + Quaternion.Euler(0, arm % 2 == 0 ? 62 : -62, 0) * out_ * 1.5f; labTrips.Add(t);
             }
             Trip(1, at, "FootR", "ShinR"); Trip(2, at + 0.25f, "FootL", "ShinL"); Trip(0, at + 0.9f, "ThighR"); Trip(3, at + 1.15f, "ThighL"); Trip(1, at + 1.9f, "Hips");
-            Trip(2, at + 2.3f, "ForeArmL"); Trip(3, at + 2.75f, "UpperArmL"); Trip(0, at + 2.6f, "UpperArmR"); Trip(1, at + 3.5f, "ForeArmR"); Trip(2, at + 3.95f, "Chest"); Trip(0, at + 4.4f, "WingR"); Trip(3, at + 4.6f, "WingL"); Trip(1, at + 5.1f, "ShoulderR"); Trip(2, at + 5.55f, "ShoulderL"); Trip(1, at + 6.7f, "Head"); labLong = at + 6.7f + LabCarry + 0.55f;
+            Trip(2, at + 2.3f, "ForeArmL"); Trip(3, at + 2.75f, "UpperArmL"); Trip(0, at + 2.6f, "UpperArmR"); Trip(1, at + 3.5f, "ForeArmR"); Trip(2, at + 3.95f, "Chest"); Trip(0, at + 4.5f, "ShoulderR"); Trip(3, at + 4.9f, "ShoulderL"); Trip(1, at + 6.0f, "Head"); labLong = at + 6.0f + LabCarry + 0.55f;
         }
 
         /// Everything where it is at time t. forward: they're putting it on. back: the same thing the other way round.
@@ -202,7 +233,7 @@ namespace PocketPet
 
         void LabDressBegins()
         {
-            var p = Lab.Platform; You.ResetAll(); You.Place(new Vector3(p.x, 0, p.z), 270); You.Look.Play("idle"); SuitAway(); suit = Suit.Build(transform, p, 270); suit.Damage = SuitStage; suit.Rest(); LabPlan(); if (labTrips.Count == 0) { labDoes = LabDoes.Nothing; WearSuit(); return; }
+            var p = Lab.Platform; You.ResetAll(); You.Place(new Vector3(p.x, 0, p.z), 270); You.Look.Play("idle"); SuitAway(); suit = Suit.Build(transform, p, 270, SuitIs); suit.Damage = SuitStage; suit.Rest(); LabPlan(); if (labTrips.Count == 0) { labDoes = LabDoes.Nothing; WearSuit(); return; }
             labDoes = LabDoes.Dress; labClock = 0; labSkip = 1; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; PlayClip(AirSounds.Clip("under_jetlift"), 0.4f); LabAssemble(0, 0.02f, true); if (gunOut) gunOut = false;
         }
 
@@ -258,7 +289,7 @@ namespace PocketPet
         void LabTakeOff()
         {
             suitFly.Stand(Lab.Platform, 270); LeaveSuitNow(Lab.Platform, 270); Lab.Put(Lab.Level.Below, Lab.Platform); var p = Lab.Platform; You.Place(new Vector3(p.x, 0, p.z), 270); You.Look.Play("idle"); if (suitThing != null) Destroy(suitThing.gameObject); suitThing = null;
-            if (suit == null || Flat(suit.transform.position - p).sqrMagnitude > 0.01f) { SuitAway(); suit = Suit.Build(transform, p, 270); suit.Damage = SuitStage; suit.Rest(); } LabPlan(); if (labTrips.Count == 0) { LabUndressed(); return; }
+            if (suit == null || Flat(suit.transform.position - p).sqrMagnitude > 0.01f) { SuitAway(); suit = Suit.Build(transform, p, 270, SuitIs); suit.Damage = SuitStage; suit.Rest(); } LabPlan(); if (labTrips.Count == 0) { LabUndressed(); return; }
             labDoes = LabDoes.Undress; labClock = 0; labSkip = 1; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; PlayClip(AirSounds.Clip("under_hiss"), 0.5f); LabAssemble(labLong, 0.02f, false);
         }
 

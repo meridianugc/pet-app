@@ -234,7 +234,7 @@ namespace PocketPet
         /// The ground under the plane, in the town and past its edges.
         float FlyFloor(Vector3 p)
         {
-            if (jetOut) return Abroad.H(p.x, p.z);
+            if (InMine) return mine.MineFloor(p); if (jetOut) return Abroad.H(p.x, p.z);
             if (odd != null && odd.Away) return 0;
             if (p.z > -5000 && !Town.World.Contains(new Vector2(p.x, p.z)) && !Mtn.In(p.x, p.z)) return Beyond.H(p.x, p.z);
             // In the air a road deck counts only once you're over it: flying under one, it's a ceiling.
@@ -244,7 +244,7 @@ namespace PocketPet
         /// What's painted on the map here: water, a road, or anything else.
         int FlySurface(Vector3 p)
         {
-            if (odd != null && odd.Away) return 0; var at = new Vector2(p.x, p.z); if (Abroad.Here is Abroad.Land away && p.z < -5000) return away.OnWater(at) && p.y < 1.5f + Abroad.H(p.x, p.z) ? 1 : away.OnRoad(at) ? 2 : 0;
+            if (InMine || odd != null && odd.Away) return 0; var at = new Vector2(p.x, p.z); if (Abroad.Here is Abroad.Land away && p.z < -5000) return away.OnWater(at) && p.y < 1.5f + Abroad.H(p.x, p.z) ? 1 : away.OnRoad(at) ? 2 : 0;
             if (!Town.World.Contains(at)) return p.z < PocketPet.Town.SandEdge ? 1 : 0;
             if (p.y > 1.2f) return 2;             // up on a deck
             int best = int.MinValue; Color c = Color.clear;
@@ -392,7 +392,7 @@ namespace PocketPet
         {
             var p = flyer.Pos; var w = Town.World; const float Out = 520; if (Abroad.Here is Abroad.Land away && p.z < -5000) { var a = away.Area; w = Rect.MinMaxRect(a.xMin - 1200, a.yMin - 200, a.xMax + 1200, a.yMax + 200); }
             if (odd != null && odd.Away) { if (odd.Stage == null) return x; w = Rect.MinMaxRect(OddO.x - 2100, OddO.z - 1700, OddO.x + 2000, OddO.z + 1900); }
-            float dx = Mathf.Max(w.xMin - 380 - p.x, p.x - w.xMax - Out, 0), dz = Mathf.Max(w.yMin - 700 - p.z, p.z - w.yMax - 420, 0);
+            float dx = PocketPet.Num.Max(w.xMin - 380 - p.x, p.x - w.xMax - Out, 0), dz = PocketPet.Num.Max(w.yMin - 700 - p.z, p.z - w.yMax - 420, 0);
             if (dx <= 0 && dz <= 0 || flyer.OnGround) return x;
             float want = Quaternion.LookRotation(new Vector3(w.center.x - p.x, 0, w.center.y - p.z)).eulerAngles.y, off = Mathf.DeltaAngle(flyer.Yaw, want), k = Mathf.Clamp01((dx + dz) / 160);
             if (Mathf.Abs(off) < 35) return x;

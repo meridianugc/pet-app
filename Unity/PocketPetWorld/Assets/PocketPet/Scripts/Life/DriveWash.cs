@@ -136,7 +136,7 @@ namespace PocketPet
             foreach (var b in blowers)
             {
                 bool here = on && Mathf.Abs(b.At - s) < half + 1.2f; float shake = here ? Mathf.Sin(Time.time * 60 + b.At) * 0.004f : 0;
-                if (b.Side == 0) { float top = on ? Mathf.Max(Top(b.At - s), Top(b.At - s + 0.5f), Top(b.At - s - 0.5f)) : 0; b.Y = Mathf.Lerp(b.Y, top > 0 ? Mathf.Max(top + 0.55f, 1.9f) : 3.05f, 1 - Mathf.Exp(-dt * 4)); b.T.position = At(0, b.Y + shake, b.At); }
+                if (b.Side == 0) { float top = on ? PocketPet.Num.Max(Top(b.At - s), Top(b.At - s + 0.5f), Top(b.At - s - 0.5f)) : 0; b.Y = Mathf.Lerp(b.Y, top > 0 ? Mathf.Max(top + 0.55f, 1.9f) : 3.05f, 1 - Mathf.Exp(-dt * 4)); b.T.position = At(0, b.Y + shake, b.At); }
             }
             foreach (var (p, at, reach) in sprays) Run(p, on && Mathf.Abs(at - s) < half + reach);
 
@@ -149,7 +149,7 @@ namespace PocketPet
                 suds.SetPositionAndRotation(Car.position + fwd * (from + to) / 2, Car.rotation); suds.localScale = new Vector3((Wide + 0.04f) / 1.9f, (Tall + 0.04f) / 1.45f, Mathf.Max(0.03f, (from - to + 0.14f) / 4.2f));
             }
             foreach (var l in new[] { cool, warm }) { l.intensity = Mathf.MoveTowards(l.intensity, on ? 2.2f : 0.9f, dt * 2); l.enabled = l.intensity > 0.01f; }
-            float Near(float a, float b) => on ? Mathf.Clamp01(1 - Mathf.Max(a - s - half, s - half - b, 0) / 1.5f) : 0;
+            float Near(float a, float b) => on ? Mathf.Clamp01(1 - PocketPet.Num.Max(a - s - half, s - half - b, 0) / 1.5f) : 0;
             Fade(spray, Mathf.Max(Near(Town.WashArches[0], Town.WashArches[1]), Near(Town.WashArches[2], Town.WashArches[3])) * 0.5f, dt); Fade(brush, Near(Town.WashMitters[0], Town.WashBrushes[1]) * 0.6f, dt); Fade(dryer, Near(Town.WashDryers[0], Town.WashDryers[1]) * 0.6f, dt);
         }
 

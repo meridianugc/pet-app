@@ -1,0 +1,28 @@
+Berlin built in 92.7 s, longest frame 2340 ms, 2.27 GB used, 678 MB reserved
+    28 of 28 doors, counters and map spots can be reached
+    spot Brandenburger Tor: -575,-40
+    spot Reichstag: -676,22
+    spot Siegessäule: -770,-40
+    spot Gendarmenmarkt: -12,-62
+    spot Checkpoint Charlie: -12,-274
+    spot Gedächtniskirche: -124,-362
+    spot Potsdamer Platz: -380,-272
+    spot Berliner Dom: 288,16
+    spot Altes Museum: 238,-20
+    spot Stadtschloss: 237,-56
+    spot Rotes Rathaus: 332,-56
+    spot Fernsehturm: 490,-20
+    spot East Side Gallery: 700,50
+    spot Kraftwerk: 720,-230
+    spot Schloss Charlottenburg: -760,316
+    spot Berlin Hauptbahnhof: -248,212
+    spot Berlin Airport: 50,-1012
+ok    Kraftwerk is open at 23.5
+ok    Kraftwerk: 30 people after 29 s, 3 lights
+ok    Kraftwerk: you move to the beat
+ok    Kraftwerk: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.27 GB used, 764 MB reserved at the end, worst street step 1069 ms
+PASS
