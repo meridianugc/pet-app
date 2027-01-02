@@ -163,13 +163,37 @@ namespace PocketPet
                         case "HairCards": mats[i] = RealMat("Hair", tex, Color.Lerp(hairC, Color.white, 0.04f), 2f, 0.3f, 0); break;
                         case "Top": mats[i] = UniformMat(tex, top, topC, 0.16f, 42, 0.8f); break;
                         case "Under": mats[i] = RealMat("Cloth", tex, underC, 1.35f, 0.2f, 1, 42, 0.5f); break;
-                        case "Pants": mats[i] = UniformMat(tex, bottom, pantsC, 0.15f, 36, 1); break;
+                        case "Pants": mats[i] = Behind(modelName, UniformMat(tex, bottom, pantsC, 0.15f, 36, 1), bottom); break;
                         case "Shoes": mats[i] = RealMat("Cloth", tex, shoeC, 1.7f, tex == "shoes05" ? 0.3f : 0.55f, 1, 20, 0.3f); break;
                     }
                 }
                 r.sharedMaterials = mats;
+                if (r is SkinnedMeshRenderer s) FromBody(s);
             }
             Levels(model);
+        }
+
+        /// What the importer hung people on before FromBody, for the test report.
+        public static string HungOn = "";
+
+        /// Hangs a person on the Body bone, in the middle of the hips, whatever the importer picked: the shader measures from there.
+        static void FromBody(SkinnedMeshRenderer s)
+        {
+            if (s.rootBone != null && s.rootBone.name == "Body") { HungOn = "Body"; return; }
+            Transform body = null; foreach (var b in s.bones) if (b != null && b.name == "Hips") { body = b.parent; break; }
+            if (body == null || body.name != "Body") { HungOn = "no Body"; return; }
+            var was = s.rootBone != null ? s.rootBone : s.transform; HungOn = was.name; var box = s.localBounds; var inBody = new Bounds(body.InverseTransformPoint(was.TransformPoint(box.center)), Vector3.zero);
+            for (int i = 0; i < 8; i++) inBody.Encapsulate(body.InverseTransformPoint(was.TransformPoint(box.center + Vector3.Scale(box.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)))));
+            s.rootBone = body; s.localBounds = inBody;
+        }
+
+        /// Trousers drawn a little behind the top over them (Person.shader), or they show through its hem when the body bends.
+        /// Not the overalls, whose shirt is tucked in, nor the old lady's suit, which has skin right under its trousers.
+        static Material Behind(string modelName, Material cloth, int pick)
+        {
+            if (modelName.StartsWith("Worker") || modelName.StartsWith("Old")) return cloth;
+            string key = "behind" + pick + cloth.name + cloth.GetColor("_BaseColor"); if (realMats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(cloth) { name = cloth.name }; m.SetFloat("_Behind", 0.04f); return realMats[key] = m;
         }
 
         static readonly string[][] Camos = { new[] { "#A08C66", "#5C4C32", "#463A25" }, new[] { "#746D49", "#363A24", "#25241A" }, new[] { "#767A7D", "#36393D", "#222427" } };
