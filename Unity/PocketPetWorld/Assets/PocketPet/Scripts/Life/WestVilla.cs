@@ -40,7 +40,7 @@ namespace PocketPet
             var m = Skin("ashlar", "#E9E1CF"); k.Ground(water, Rect.MinMaxRect(x0, z0, x1, z1), y + 0.28f); foreach (var (a, b, c, d) in new[] { (x0 - 0.35f, z0 - 0.35f, x1 + 0.35f, z0), (x0 - 0.35f, z1, x1 + 0.35f, z1 + 0.35f), (x0 - 0.35f, z0, x0, z1), (x1, z0, x1 + 0.35f, z1) }) B(k, m, a, c, y, y + 0.42f, b, d); Solid(x0 - 0.35f, z0 - 0.35f, x1 + 0.35f, z1 + 0.35f);
         }
         /// A strip of roof tiles that leans, with the rolls of its tiles; from the low edge (a, b) to the high one (d, c).
-        static void Tiles(Kit k, Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Lay(k, m, a, b, c, d); Facing(k, m, a - Vector3.up * 0.1f, b - Vector3.up * 0.1f, c - Vector3.up * 0.1f, d - Vector3.up * 0.1f, Vector3.down); int n = Mathf.Max(2, Mathf.RoundToInt((b - a).magnitude / 0.9f)); for (int i = 0; i <= n; i++) k.Tube(m, Vector3.Lerp(a, b, i / (float)n) + Vector3.up * 0.03f, Vector3.Lerp(d, c, i / (float)n) + Vector3.up * 0.03f, 0.075f, 5, true); k.Tube(m, a, b, 0.09f, 6); }
+        public static void Tiles(Kit k, Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Lay(k, m, a, b, c, d); Facing(k, m, a - Vector3.up * 0.1f, b - Vector3.up * 0.1f, c - Vector3.up * 0.1f, d - Vector3.up * 0.1f, Vector3.down); int n = Mathf.Max(2, Mathf.RoundToInt((b - a).magnitude / 0.9f)); for (int i = 0; i <= n; i++) k.Tube(m, Vector3.Lerp(a, b, i / (float)n) + Vector3.up * 0.03f, Vector3.Lerp(d, c, i / (float)n) + Vector3.up * 0.03f, 0.075f, 5, true); k.Tube(m, a, b, 0.09f, 6); }
 
         public static System.Action<Kit, Material, Vector3, float, float, int> Statue;
         /// The house and its long garden. Zero is the terrace's corner by the sea; x runs along the coast to the city, z inland.

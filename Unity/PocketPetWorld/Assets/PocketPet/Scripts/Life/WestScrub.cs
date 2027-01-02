@@ -71,7 +71,7 @@ namespace PocketPet
             }
             else
             {
-                if (x > -796 || z > 4100 || z - West.C(x) < 64 || West.InLA(x, z, 8) || West.PassCut(x, z, true) || West.AtShelf(x, z, 2) || West.InVillage(x, z, 4)) return; float brush = Mathf.PerlinNoise(x * 0.011f + 90, z * 0.011f + 90) * 0.65f + Mathf.PerlinNoise(x * 0.037f + 20, z * 0.037f + 50) * 0.35f;
+                if (x > -796 || z > 4100 || z - West.C(x) < 64 || West.InLA(x, z, 8) || West.InArroyo(x, z, 2) || West.PassCut(x, z, true) || West.AtShelf(x, z, 2) || West.InVillage(x, z, 4)) return; float brush = Mathf.PerlinNoise(x * 0.011f + 90, z * 0.011f + 90) * 0.65f + Mathf.PerlinNoise(x * 0.037f + 20, z * 0.037f + 50) * 0.35f;
                 if (dice > (brush > 0.5f ? 0.85f : brush > 0.42f ? 0.45f : 0.14f) || West.RoadAt(x, z, 5.2f) != null || x < -2100 && West.PadAt(x, z - West.C(x)) > 0.15f || West.AtMouth(x, z, 4)) return; if (s.Keep != null) foreach (var q in s.Keep) if (q.Contains(new Vector2(x, z))) return;
                 foreach (var h in West.Homes) { if (Mathf.Abs(h.At.x - x) > 34 || Mathf.Abs(h.At.z - z) > 34) continue; var l = Quaternion.Euler(0, -h.Turn, 0) * (V(x, 0, z) - h.At); if (Mathf.Abs(l.x) < 14 && l.z > -30 && l.z < h.Gap + 2) return; }
                 y = ScrubY(x, z); if (y < West.TownY + 0.8f && z > West.InlandEnd) return; float ex = ScrubY(x + 2, z) - ScrubY(x - 2, z), ez = ScrubY(x, z + 2) - ScrubY(x, z - 2); if (ex * ex + ez * ez > 20) return; up = V(-ex, 6, -ez).normalized;

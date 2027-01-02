@@ -39,7 +39,7 @@ namespace PocketPet
             float hills = 10 + 60 * N(x * 0.0018f + 3, z * 0.0018f) + 12 * N(x * 0.009f, z * 0.009f), high = Smooth(-3000, -4500, x) * (120 + 420 * N(x * 0.0015f, z * 0.0015f + 5)); float h = TownY + roll + Smooth(0, 700, away) * (hills + high); if (z < 4560) h = Mathf.Lerp(Wild(x, z), h, Smooth(TxFrom, 4560, z));
             float level = TxLevel(x, z); h = MtWild(x, z, Mathf.Lerp(TownY, h, Smooth(66, 210, level)));
             // The Trinity between its levees, and the lake.
-            if (z > 7600 && z < 7800) h = Mathf.Lerp(h, z > 7660 && z < 7740 ? TownY - 7.5f : TownY - 4.6f, x > TxX0 - 120 && x < TxX1 + 400 ? 1 : 0); var lake = TxPlace("Lake Worth"); float lx = (x - lake.center.x) / (lake.width / 2 - 24), lz = (z - lake.center.y) / (lake.height / 2 - 30), q = lx * lx * lx * lx + lz * lz * lz * lz; if (q < 1) h = TownY - 4 * (1 - Smooth(0.55f, 1, q)); return h;
+            if (z > 7600 && z < 7800) h = Mathf.Lerp(h, z > 7660 && z < 7740 ? TownY - 7.5f : TownY - 4.6f, x > TxX0 - 120 && x < TxX1 + 400 ? 1 : 0); var lake = TxPlace("Lake Worth"); float lx = (x - lake.center.x) / (lake.width / 2 - 24), lz = (z - lake.center.y) / (lake.height / 2 - 30), q = lx * lx * lx * lx + lz * lz * lz * lz; if (q < 1) h = TownY - 4 * (1 - Smooth(0.55f, 1, q)); return VaGround(x, z, h);
         }
         /// The height of one point of the net.
         public static float NetY(int i, int j)

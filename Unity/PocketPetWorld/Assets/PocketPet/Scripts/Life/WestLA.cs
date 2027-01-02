@@ -122,7 +122,7 @@ namespace PocketPet
             // Echo Park, under the 101: gardens between Vermont, Sunset where it runs aslant, and Beverly.
             foreach (var (x0, z0, x1, z1, near) in new[] { (-1036f, 2931f, -672f, 3040f, 3f), (-881, 3060, -672, 3198, 3) }) Cells.Add(new Cell { N = Cells.Count, R = Rect.MinMaxRect(x0, z0, x1, z1), Kind = Lot.Homes, Least = 1, Most = 1, Z0 = near });
             PlanLaMore();
-            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block); PlanValleyCells(Block); PlanArlingtonCells(Block); PlanMarinaCells(); PlanSouthCells(Block); PlanEastCells(Block); PlanNorthCells(Block);
+            PlanDesertCells(Block); PlanTexasCells(Block); PlanMountainCells(Block); PlanValleyCells(Block); PlanArlingtonCells(Block); PlanMarinaCells(); PlanSouthCells(Block); PlanEastCells(Block); PlanNorthCells(Block); PlanPasadenaCells(Block);
 
             void Block(float x0, float z0, float x1, float z1)
             {
@@ -164,7 +164,7 @@ namespace PocketPet
         static bool LaFree(Rect r)
         {
             if (Roofed(r, 1.6f)) return false;
-            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass, Newhall, Cahuenga, SunlandRoad, VerdugoRoad, SunsetOn, Entrada, Mulholland, Laurel, Coldwater, Glen, TopangaOn, MulHwy, GettyDrive, VermontCanyon, Jefferson, VillaDrive })
+            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass, Newhall, Cahuenga, SunlandRoad, VerdugoRoad, SunsetOn, Entrada, Mulholland, Laurel, Coldwater, Glen, TopangaOn, MulHwy, GettyDrive, VermontCanyon, Jefferson, VillaDrive, ArroyoDrive })
             {
                 float pad = o.Half + o.Walk + 1.5f; if (r.xMax < o.Box.xMin - pad || r.xMin > o.Box.xMax + pad || r.yMax < o.Box.yMin - pad || r.yMin > o.Box.yMax + pad) continue; float most = pad + 0.13f * Mathf.Max(r.width, r.height); if (o.Off(r.center.x, r.center.y, out _, out _) > most + Mathf.Sqrt(r.width * r.width + r.height * r.height) / 2 + 0.05f) continue;
                 for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) if (o.Off(Mathf.Lerp(r.xMin, r.xMax, i / 4f), Mathf.Lerp(r.yMin, r.yMax, j / 4f), out _, out _) < most) return false;
@@ -297,13 +297,13 @@ namespace PocketPet
         static void PlanLaMap(System.Action<string, int, float, float, float, float> M)
         {
             PlanMarinaMap(M); PlanSouthMap(M);
-            M("#D9D3C6", 1, LaBack, InlandEnd, 341, LaZ0); M("#D9D3C6", 1, LaHills, LaZ0, LaSouth, LaRiver); M("#D9D3C6", 1, LaTop, 2067, LaHills, 2934); PlanEastMap(M); PlanNorthMap(M);
+            M("#D9D3C6", 1, LaBack, InlandEnd, 341, LaZ0); M("#D9D3C6", 1, LaHills, LaZ0, LaSouth, LaRiver); M("#D9D3C6", 1, LaTop, 2067, LaHills, 2934); PlanEastMap(M); PlanNorthMap(M); PlanPasadenaMap(M);
             foreach (var c in Cells) if (c.Green) M("#9BB77C", 2, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax);
         }
 
         static void LaDistricts(System.Action<string, float, float, float, float> D)
         {
-            SouthDistricts(D); EastDistricts(D); NorthDistricts(D); foreach (var (name, x0, z0, x1, z1) in LaKeeps) D(name, x0, z0, x1, z1); LaMoreDistricts(D); D("Hollywood Hills", -1664, 1590, LaHills - 1, 2215); D("Beverly Glen", -1664, 1180, LaHills - 1, 1590); D("Bel Air Hills", -1664, 745, LaHills - 1, 1180);
+            SouthDistricts(D); EastDistricts(D); NorthDistricts(D); PasadenaDistricts(D); foreach (var (name, x0, z0, x1, z1) in LaKeeps) D(name, x0, z0, x1, z1); LaMoreDistricts(D); D("Hollywood Hills", -1664, 1590, LaHills - 1, 2215); D("Beverly Glen", -1664, 1180, LaHills - 1, 1590); D("Bel Air Hills", -1664, 745, LaHills - 1, 1180);
             D("West Los Angeles", -760, LincolnZ, 341, LaZ0); D("Westwood", -530, LaZ0, 0, 1280); D("Bel Air", -1104, LaZ0, -530, 1280); D("Century City", -400, 1280, 0, 1570); D("Rodeo Drive", -660, 1555, -400, 1585); D("Beverly Hills", -1050, 1430, -265, 1870); D("Sunset Strip", -1104, 1570, -920, 2080); D("West Hollywood", -920, 1800, -660, 2080); D("Fairfax District", -920, 2080, -530, 2290); D("Miracle Mile", -530, 1940, -200, 2360);
             D("Hollywood", -1344, 2080, -790, 2710); D("Los Feliz", -1344, 2710, -920, 2940); D("Silver Lake", -1050, 2640, -660, 3210); D("Koreatown", -660, 2570, 0, 2920); D("Westlake", -660, 2920, 0, 3210); D("Little Tokyo", -530, 3550, -265, 3670); D("Arts District", -530, 3670, 430, 3900); D("Civic Center", -706, 3210, -530, 3780); D("Downtown Los Angeles", -530, 3210, 290, 3670); D("Culver City", 0, LaZ0, 481, 1940); D("South Los Angeles", 140, 1940, 481, 3900); D("Los Angeles", -1344, LaZ0, 481, 3900);
         }

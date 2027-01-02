@@ -26,7 +26,7 @@ namespace PocketPet
         static void Solid(float x0, float z0, float x1, float z1) => Stop.Add(Rect.MinMaxRect(Mathf.Min(x0, x1), Mathf.Min(z0, z1), Mathf.Max(x0, x1), Mathf.Max(z0, z1)));
         static void B(Kit k, Material m, float x0, float x1, float y0, float y1, float z0, float z1) => k.Box(m, V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), V(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0), Mathf.Abs(z1 - z0)), 0, 0.5f, true, y0 > 0.3f);
         /// Four corners in order, seen from the side they face.
-        static void Facing(Kit k, Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 to) { if (Vector3.Dot(Vector3.Cross(b - a, c - a), to) < 0) (b, d) = (d, b); k.Face(m, a, b, c, d, Vector2.one * 0.5f); }
+        public static void Facing(Kit k, Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 to) { if (Vector3.Dot(Vector3.Cross(b - a, c - a), to) < 0) (b, d) = (d, b); k.Face(m, a, b, c, d, Vector2.one * 0.5f); }
         /// A beam from a to b: wide along side, deep across it. It may get thicker on its way.
         public static void Beam(Kit k, Material m, Vector3 a, Vector3 b, Vector3 side, float wide, float deep, float wideB = -1, float deepB = -1)
         {

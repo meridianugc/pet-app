@@ -222,6 +222,7 @@ namespace PocketPet
             if (x > 470 && d > -14 && d < 480) return WestPaved;
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
+            if (West.InArroyo(x, c.z)) return steep > 0.1f ? WestSage : Mathf.PerlinNoise(x * 0.03f + 5, c.z * 0.03f + 9) > 0.5f ? WestLawn : WestDry;
             // North of the last streets by the river nothing is paved: grass and brush up to the hills.
             if (x < -714 && x > -1120 && c.z > (x < -915 ? 3045 : 3215) && c.z < 4170 && !(x > West.NorthFlat.xMin && x < West.NorthFlat.xMax && c.z > West.NorthFlat.yMin && c.z < West.NorthFlat.yMax) && West.InLA(x, c.z)) return Mathf.PerlinNoise(x * 0.02f + 11, c.z * 0.02f + 47) > 0.56f ? WestSage : WestDry;
             if (c.z > West.InlandEnd && West.InLA(x, c.z)) return c.z > 3804 && c.z < 3886 && x > -800 ? WestWalk : WestRoad;
@@ -281,7 +282,7 @@ namespace PocketPet
         /// One strip of the land, from a to b along the coast. fine: only from so many metres inland on.
         IEnumerator WestStrip(Transform holder, float a, float b, float step, GameObject[] made, float fine = -1)
         {
-            var rows = WestRows(); if (fine > 0) rows = System.Array.FindAll(rows, q => q >= fine - 0.5f); int h = rows.Length;
+            var rows = WestRows(); if (fine > 0) rows = System.Array.FindAll(rows, q => q >= fine - 0.5f); bool deep = step < 5 && b > West.Arroyo.xMin && a < West.Arroyo.xMax; var extra = new HashSet<float>(); if (deep) { var more = new List<float>(rows); for (float q = 3583; q < 3799; q += 6) { bool near = false; foreach (float o in rows) if (Mathf.Abs(o - q) < 1) near = true; if (!near) { more.Add(q); extra.Add(q); } } more.Sort(); rows = more.ToArray(); } int h = rows.Length;
             {
                 int w = Mathf.RoundToInt((b - a) / step) + 1; var p = new Vector3[w, h];
                 for (int i = 0; i < w; i++)
@@ -293,11 +294,13 @@ namespace PocketPet
                         // The last rows straighten out and end where the net of the east begins (WestTexasBuild.cs), the very last one under its edge.
                         float z = rows[j] < 3000 ? c + rows[j] : rows[j] + c * Mathf.Clamp01((West.TxFrom - rows[j]) / (West.TxFrom - 3000)), y = j == h - 1 ? West.NetX0 < x && x < West.NetX1 ? West.East(x, West.TxFrom) - 6 : West.East(x, West.TxFrom) - 0.06f : West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
-                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && (z < 3800 || z > 3890 && West.InEastLA(x, z, -1)) || West.InOceanPark(x, z) || West.OnRunway(x, z)) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
+                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && (z < 3800 || z > 3890 && West.InEastLA(x, z, -1) || West.InPasadena(x, z)) || West.InOceanPark(x, z) || West.OnRunway(x, z)) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
                         // Its first row lies on the edge of the coarse land, straight from point to point.
                         if (fine > 0 && j == 0) { float x0 = a + Mathf.Floor((x - a) / 25 + 0.001f) * 25, u = (x - x0) / 25; y = Mathf.Lerp(West.Ground(x0, West.C(x0) + rows[0]), West.Ground(x0 + 25, West.C(x0 + 25) + rows[0]), u); z = Mathf.Lerp(West.C(x0), West.C(x0 + 25), u) + rows[0]; }
                         p[i, j] = V(x, y, z);
                     }
+                    // Where the next strip has only the coarse rows, the finer ones between them lie on its straight edge.
+                    if (deep && (i == 0 && a < West.Arroyo.xMin || i == w - 1 && b > West.Arroyo.xMax)) for (int j = 1; j < h - 1; j++) { if (!extra.Contains(rows[j])) continue; int u = j - 1, d = j + 1; while (extra.Contains(rows[u])) u--; while (extra.Contains(rows[d])) d++; p[i, j] = Vector3.Lerp(p[i, u], p[i, d], (rows[j] - rows[u]) / (rows[d] - rows[u])); }
                     if (i % 3 == 2) yield return null;
                 }
                 var skin = new LandSkin { Twin = step < 5 && (a >= -2101 || fine > 0) };

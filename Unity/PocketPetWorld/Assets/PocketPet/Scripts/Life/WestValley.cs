@@ -16,7 +16,7 @@ namespace PocketPet
         public static readonly float[] FootX = { FootX0, FootX1 }, FootZ = { 1640, 1780, SunlandZ, 2050, 2180, 2310, 2440, 2570, 2700, 2830, 2960, 3090, VerdugoZ, 3350 };
         /// The level ground: the west Valley, Burbank with Glendale, and the shelf under the San Gabriels.
         public static readonly Rect VaFlat = Rect.MinMaxRect(-2284, 668, -1666, 2072), BuFlat = Rect.MinMaxRect(-2284, 2040, -1812, 3502), FootFlat = Rect.MinMaxRect(-2719, 1618, -2491, 3372);
-        public static bool InValleyLA(float x, float z, float pad = 0) => In(VaFlat, x, z, pad) || In(BuFlat, x, z, pad) || In(FootFlat, x, z, pad);
+        public static bool InValleyLA(float x, float z, float pad = 0) => In(VaFlat, x, z, pad) || In(BuFlat, x, z, pad) || In(FootFlat, x, z, pad) || InPasadena(x, z, pad);
         static bool In(Rect r, float x, float z, float pad) => x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad;
 
         /// A road over the hills with land of its own made to fit it: from where to where along the coast, how wide the valley it lies in,
@@ -36,9 +36,9 @@ namespace PocketPet
         /// The Valley lies level between its mountains; they rise steeply right behind its last gardens.
         static float VaGround(float x, float z, float h)
         {
-            if (x > -1380 || x < -3000 || z < 380 || z > 4300) return h; float near = 1e9f;
-            foreach (var r in new[] { VaFlat, BuFlat, FootFlat }) { float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); near = Mathf.Min(near, Mathf.Sqrt(dx * dx + dz * dz)); }
-            if (near <= 0) return TownY; if (near > 330) return h;
+            if (x > -1380 || x < -3000 || z < 380 || z > 4460) return h; float near = 1e9f;
+            foreach (var r in new[] { VaFlat, BuFlat, FootFlat, PasFlat }) { float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); near = Mathf.Min(near, Mathf.Sqrt(dx * dx + dz * dz)); }
+            if (near <= 0) return TownY - ArroyoCut(x, z); if (near > 330) return h;
             // Between two towns stands a whole ridge, with spurs and gullies running down it.
             float ridge = TownY + 62 + 70 * N(x * 0.0045f, z * 0.0045f) + 26 * (N(x * 0.021f, z * 0.021f) - 0.5f), spur = 0.8f + 0.45f * N(x * 0.013f + 7, z * 0.013f); if (x < -2284 && z > 1500 && z < 3700) h = Mathf.Max(h * 0.55f, ridge);
             return Mathf.Lerp(Mathf.Min(h, TownY + near * spur), h, Smooth(120, 330, near));
@@ -138,7 +138,7 @@ namespace PocketPet
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float S = -1666, M = -1812, N = -2284, W = 677.5f, C = 2062.5f, E = 3492.5f, F0 = -2491, F1 = -2719, A = 1627.5f, B = 3362.5f, Big = PassHalf + 4, Small = 11;
             // Round the Valley's floor, open where the roads leave it, then round the shelf under the mountains.
-            add(Rim.Wall, null, V(S, W), V(N, W)); Gapped(add, S, W, FourOhFiveZ - Big, (810, Mulholland.Half)); Gapped(add, S, FourOhFiveZ + Big, CahuengaZ - 12, (1270, Glen.Half), (1660, Coldwater.Half), (1790, Laurel.Half)); add(Rim.Wall, null, V(S, C), V(M, C), V(M, E), V(N, E));
+            add(Rim.Wall, null, V(S, W), V(N, W)); Gapped(add, S, W, FourOhFiveZ - Big, (810, Mulholland.Half)); Gapped(add, S, FourOhFiveZ + Big, CahuengaZ - 12, (1270, Glen.Half), (1660, Coldwater.Half), (1790, Laurel.Half)); add(Rim.Wall, null, V(S, C), V(M, C), V(M, E), V(VictoryX + 12.3f, E)); add(Rim.Wall, null, V(VictoryX - 12.3f, E), V(N, E)); PlanPasadenaEdges(add);
             add(Rim.Fence, null, V(N, W), V(N, 690 - TopangaOn.Half - 4)); add(Rim.Fence, null, V(N, 690 + TopangaOn.Half + 4), V(N, FourOhFiveZ - Big)); add(Rim.Fence, null, V(N, FourOhFiveZ + Big), V(N, SunlandZ - Small)); add(Rim.Fence, null, V(N, SunlandZ + Small), V(N, VerdugoZ - Small)); add(Rim.Fence, null, V(N, VerdugoZ + Small), V(N, E));
             add(Rim.Fence, null, V(F0, SunlandZ - Small), V(F0, A), V(F1, A), V(F1, B), V(F0, B), V(F0, VerdugoZ + Small)); add(Rim.Fence, null, V(F0, VerdugoZ - Small), V(F0, SunlandZ + Small));
             PlanHillRims(add); HillFence(add, SunlandRoad, N, SunlandZ, F0, SunlandZ); HillFence(add, VerdugoRoad, N, VerdugoZ, F0, VerdugoZ); HillFence(add, Newhall, N, FourOhFiveZ, DzX1, HighwayZ);
