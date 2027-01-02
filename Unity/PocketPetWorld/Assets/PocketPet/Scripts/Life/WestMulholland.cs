@@ -130,12 +130,12 @@ namespace PocketPet
                 if (run != null && run.Count > 1) add(kind, null, run.ToArray());
             }
             foreach (var r in roads) foreach (int e in new[] { -1, 1 }) { var road = r; Run(s => { var p = road.At(s, out _); var d = road.Dir(s - 1.5f) + road.Dir(s + 1.5f); d.y = 0; d.Normalize(); return new Vector2(p.x + d.z * e * (road.Half + Off), p.z - d.x * e * (road.Half + Off)); }, r.Len, r, Rim.Fence); }
-            foreach (var p in places) { var b = p.R; Run(s => s < b.width ? new Vector2(b.xMin + s, b.yMin) : (s -= b.width) < b.height ? new Vector2(b.xMax, b.yMin + s) : (s -= b.height) < b.width ? new Vector2(b.xMax - s, b.yMax) : new Vector2(b.xMin, b.yMax - (s - b.width)), 2 * (b.width + b.height), p, p.View ? Rim.Low : Rim.Fence); }
+            foreach (var p in places) { var b = p.R; Run(s => s < b.width ? new Vector2(b.xMin + s, b.yMin) : (s -= b.width) < b.height ? new Vector2(b.xMax, b.yMin + s) : (s -= b.height) < b.width ? new Vector2(b.xMax - s, b.yMax) : new Vector2(b.xMin, b.yMax - (s - b.width)), 2 * (b.width + b.height), p, LowRim(p) ? Rim.Low : Rim.Fence); }
         }
         static void PlanHillRims(EdgeAdd add)
         {
             // From the last gardens of Los Angeles to the first ones of the Valley.
-            Rims(add, new[] { Pass, Cahuenga, Mulholland, Laurel, Coldwater, Glen }, Shelves.FindAll(s => s.R.xMax < LaHills && s.R.xMin > -1700), q => Mathf.Min((q.y > 2067 ? LaTop : LaHills) - q.x, q.x + 1666));
+            Rims(add, new[] { Pass, Cahuenga, Mulholland, Laurel, Coldwater, Glen, GettyDrive }, Shelves.FindAll(s => s.R.xMax < LaHills && s.R.xMin > -1700), q => Mathf.Min((q.y > 2067 ? LaTop : LaHills) - q.x, q.x + 1666));
         }
         /// A fence across country with a gap wherever one of the roads over the hills runs through it.
         static void Gapped(EdgeAdd add, float x, float z0, float z1, params (float z, float half)[] gaps) { float at = z0; foreach (var (z, half) in gaps) { add(Rim.Fence, null, new[] { new Vector2(x, at), new Vector2(x, z - half - 4) }); at = z + half + 4; } add(Rim.Fence, null, new[] { new Vector2(x, at), new Vector2(x, z1) }); }

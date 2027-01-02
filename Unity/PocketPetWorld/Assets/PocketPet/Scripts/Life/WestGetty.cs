@@ -1,0 +1,194 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The Getty Center on its hilltop over the 405: a short drive off Mulholland, the white and travertine pavilions round their courtyard, the
+    /// round garden with its maze, the tram down the hill, a gallery you can walk through. Runs after every other road, so those keep their places.
+    public static partial class West
+    {
+        public static Road GettyDrive; public static readonly Rect Getty = Rect.MinMaxRect(-1384, 742, -1262, 852); public const float GettyY = TownY + 48.9f;
+        /// The house that hung where the drive now turns off; its number stays empty, so all the others keep theirs.
+        const int GettyGate = 22;
+
+        static void PlanGetty()
+        {
+            GettyDrive = Lay("Getty Center Dr", 4.5f, 1.5f, 2, true, new Vector3(-1399, GettyY, 841), new Vector3(-1391, GettyY, 837), new Vector3(-1382, GettyY, 832.5f), new Vector3(-1370, GettyY, 829), new Vector3(-1356, GettyY, 828)); GettyDrive.Onto = new[] { Mulholland };
+            Hill(GettyDrive, 1e4f, -1e4f, 0, 40); GettyDrive.Bank = 60; Shelves.Add(new Shelf { R = Getty, Y = GettyY, Place = "Getty Center", N = Shelves.Count });
+        }
+        static bool LowRim(Shelf s) => s.View || s.Place == "Getty Center";
+    }
+
+    /// Its buildings. Zero is the corner of the level ground nearest the Valley and the sea; x runs to the city, z to the 405.
+    public static class Hilltop
+    {
+        static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+        static Material white, groove, stone, pale, glass, steel, floor, leaf; static List<Rect> stop; static System.Action<Vector2, float> round;
+        public const float GardenX = 26, GardenZ = 52; public static System.Action<Kit, Material, Vector3, float, float, int> Statue;
+
+        static void Solid(float x0, float x1, float z0, float z1) => stop.Add(Rect.MinMaxRect(x0, z0, x1, z1));
+
+        /// A wall of enamel squares between two corners: thin dark joints over white, or blocks of split travertine below.
+        static void Joints(Kit k, float x0, float x1, float z0, float z1, float y0, float y1)
+        {
+            const float Out = 0.012f, Wide = 0.035f; float w = x1 - x0, d = z1 - z0, h = y1 - y0; var c = V((x0 + x1) / 2, 0, (z0 + z1) / 2);
+            for (float y = y0 + 1.5f; y < y1 - 0.4f; y += 1.5f) k.Box(groove, c + Vector3.up * y, V(w + Out * 2, Wide, d + Out * 2), 0, 0.5f, false);
+            int n = Mathf.RoundToInt(w / 1.5f); for (int i = 1; i < n; i++) k.Box(groove, V(x0 + w * i / n, y0 + h / 2, c.z), V(Wide, h, d + Out * 2), 0, 0.5f, false);
+            n = Mathf.RoundToInt(d / 1.5f); for (int i = 1; i < n; i++) k.Box(groove, V(c.x, y0 + h / 2, z0 + d * i / n), V(w + Out * 2, h, Wide), 0, 0.5f, false);
+        }
+
+        /// A big window in a white frame, on the side that looks to (nx, nz). Glows after dark.
+        static void Window(Kit k, Kit lit, float x, float z, int nx, int nz, float y0, float wide, float high, int panes)
+        {
+            bool alongX = nz != 0; Vector3 Size(float w, float h, float t) => alongX ? V(w, h, t) : V(t, h, w); var n = V(nx, 0, nz); var a = alongX ? Vector3.right : Vector3.forward; var c = V(x, y0 + high / 2, z);
+            k.Box(white, c + n * 0.05f, Size(wide + 0.3f, high + 0.3f, 0.16f), 0, 0.5f, true, true); k.Box(glass, c + n * 0.08f, Size(wide, high, 0.13f)); lit.Box(HillHouses.Glow(), c + n * 0.15f, Size(wide - 0.06f, high - 0.06f, 0.006f));
+            for (int i = 1; i < panes; i++) k.Box(white, c + n * 0.13f + a * (wide * i / panes - wide / 2), Size(0.07f, high, 0.1f)); int rows = Mathf.Max(1, Mathf.RoundToInt(high / 1.6f)); for (int i = 1; i < rows; i++) k.Box(white, c + n * 0.13f + Vector3.up * (high * i / rows - high / 2), Size(wide, 0.07f, 0.1f));
+        }
+
+        /// One of the pavilions: travertine to head height and more, white squares above, a cornice, lanterns of glass on the roof that let the light in.
+        static void Pavilion(Kit k, Kit lit, float x0, float x1, float z0, float z1, float high, float foot, int lanterns)
+        {
+            var c = V((x0 + x1) / 2, 0, (z0 + z1) / 2); float w = x1 - x0, d = z1 - z0; k.Block(white, c, V(w, high, d)); Joints(k, x0, x1, z0, z1, foot, high);
+            if (foot > 0.5f) { k.Block(stone, c, V(w + 0.24f, foot, d + 0.24f)); for (float y = 0.76f; y < foot - 0.2f; y += 0.76f) k.Box(pale, c + Vector3.up * y, V(w + 0.26f, 0.025f, d + 0.26f), 0, 0.5f, false); k.Box(white, c + Vector3.up * (foot + 0.04f), V(w + 0.34f, 0.1f, d + 0.34f), 0, 0.5f, true, true); }
+            k.Box(white, c + Vector3.up * (high + 0.1f), V(w + 0.5f, 0.3f, d + 0.5f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { k.Box(white, c + V(e * (w / 2 - 0.1f), high + 0.55f, 0), V(0.2f, 0.7f, d)); k.Box(white, c + V(0, high + 0.55f, e * (d / 2 - 0.1f)), V(w, 0.7f, 0.2f)); }
+            for (int i = 0; i < lanterns; i++) { float x = x0 + w * (i + 0.5f) / lanterns, s = Mathf.Min(w / lanterns, d) * 0.55f; k.Block(white, V(x, high, c.z), V(s, 1.5f, s)); k.Hip(glass, V(x, high + 1.5f, c.z), s, s, 1.4f, 0, 0.1f); lit.Hip(HillHouses.Glow(), V(x, high + 1.49f, c.z), s, s, 1.4f, 0, 0.1f); }
+            Solid(x0 - 0.12f, x1 + 0.12f, z0 - 0.12f, z1 + 0.12f);
+        }
+
+        /// A round one.
+        static void Drum(Kit k, Kit lit, float x, float z, float r, float high, float foot, float band0, float band1)
+        {
+            var c = V(x, 0, z); int n = r > 10 ? 48 : 32; k.Cyl(white, c, r, high, n); if (foot > 0) { k.Cyl(stone, c, r + 0.12f, foot, n); k.Cyl(white, c + Vector3.up * foot, r + 0.18f, 0.1f, n); for (float y = 0.76f; y < foot - 0.2f; y += 0.76f) k.Ring(pale, c + Vector3.up * y, r + 0.13f, 0.03f, n); }
+            for (float y = Mathf.Max(foot, 0) + 1.5f; y < high - 0.3f; y += 1.5f) if (y < band0 || y > band1) k.Ring(groove, c + Vector3.up * y, r + 0.014f, 0.035f, n); int cut = Mathf.RoundToInt(r * 2 * Mathf.PI / 1.6f); for (int i = 0; i < cut; i++) { float a = i * Mathf.PI * 2 / cut; k.Box(groove, V(x + Mathf.Cos(a) * r, (foot + high) / 2, z + Mathf.Sin(a) * r), V(0.03f, high - foot, 0.035f), -a * Mathf.Rad2Deg, 0.5f, false); }
+            if (band1 > band0) { k.Ring(glass, c + Vector3.up * band0, r + 0.05f, band1 - band0, n); lit.Ring(HillHouses.Glow(), c + Vector3.up * band0, r + 0.055f, band1 - band0, n); foreach (float y in new[] { band0, (band0 + band1) / 2, band1 }) k.Ring(white, c + Vector3.up * (y - 0.05f), r + 0.1f, 0.1f, n); for (int i = 0; i < cut; i++) { float a = i * Mathf.PI * 2 / cut; k.Box(white, V(x + Mathf.Cos(a) * (r + 0.07f), (band0 + band1) / 2, z + Mathf.Sin(a) * (r + 0.07f)), V(0.1f, band1 - band0, 0.07f), -a * Mathf.Rad2Deg, 0.5f, false); } }
+            k.Cyl(white, c + Vector3.up * high, r + 0.25f, 0.3f, n); k.Ring(white, c + Vector3.up * (high + 0.3f), r, 0.6f, n); k.Ring(white, c + Vector3.up * (high + 0.3f), r - 0.2f, 0.6f, n, 0, 360, true); round(new Vector2(x, z), r + 0.1f);
+        }
+
+        /// A picture in its gold frame on a wall. Face is the way it looks: 1 to +z, -1 to -z. Four kinds of painter.
+        static void Picture(Kit k, float x, float y, float z, int face, float w, float h, int seed)
+        {
+            var gold = HillHouses.Paint("#B8903E", 0.7f); void B(string hex, float u0, float u1, float v0, float v1, int layer) => k.Box(HillHouses.Paint(hex, 0.12f), V(x + ((u0 + u1) / 2 - 0.5f) * w, y + (v0 + v1) / 2 * h, z + face * (0.06f + layer * 0.004f)), V((u1 - u0) * w, (v1 - v0) * h, 0.008f), 0, 0.5f, false);
+            void O(string hex, float u, float v, float r, int layer, float tall = 1) { var c = V(x + (u - 0.5f) * w, y + v * h, z + face * (0.066f + layer * 0.004f)); var m = HillHouses.Paint(hex, 0.12f); const int N = 14; for (int i = 0; i < N; i++) { Vector3 P(int j) => c + V(Mathf.Cos(j * Mathf.PI * 2 / N) * r * h * face, Mathf.Sin(j * Mathf.PI * 2 / N) * r * h * tall, 0); k.Tri(m, c, P(i + 1), P(i), Vector2.zero, Vector2.right, Vector2.up); } }
+            k.Box(gold, V(x, y + h / 2, z + face * 0.03f), V(w + 0.24f, h + 0.24f, 0.06f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { k.Box(gold, V(x + e * (w / 2 + 0.07f), y + h / 2, z + face * 0.07f), V(0.1f, h + 0.24f, 0.07f), 0, 0.5f, true, true); k.Box(gold, V(x, y + h / 2 + e * (h / 2 + 0.07f), z + face * 0.07f), V(w + 0.04f, 0.1f, 0.07f), 0, 0.5f, true, true); }
+            switch (seed % 5)
+            {
+                case 0:     // irises in a field
+                    B("#C98A4A", 0, 1, 0, 0.3f, 0); B("#7FA05A", 0, 1, 0.3f, 0.75f, 0); B("#D9B45A", 0, 1, 0.75f, 1, 0); for (int i = 0; i < 16; i++) { float u = 0.05f + i * 0.06f, v = 0.3f + i * 7 % 5 * 0.1f; B(i % 2 == 0 ? "#3E6E4A" : "#4F8A5A", u - 0.012f, u + 0.012f, 0.06f, v, 1); O(i % 4 == 3 ? "#8E9FE0" : "#4A4FB0", u, v, 0.07f, 2); O("#E8C04A", u, v, 0.02f, 3); } O("#F4F1E8", 0.2f, 0.72f, 0.07f, 2); break;
+                case 1:     // a harbor at sunrise
+                    B("#8FA6B8", 0, 1, 0.45f, 1, 0); B("#5E7E96", 0, 1, 0, 0.45f, 0); B("#E0A070", 0, 1, 0.5f, 0.66f, 1); O("#E8612A", 0.62f, 0.66f, 0.06f, 2); for (int i = 0; i < 6; i++) B("#E88A4A", 0.58f + i % 2 * 0.02f, 0.66f - i % 3 * 0.015f, 0.06f + i * 0.06f, 0.08f + i * 0.06f, 2); foreach (float u in new[] { 0.2f, 0.4f }) { B("#26323E", u - 0.07f, u + 0.07f, 0.24f, 0.28f, 3); B("#26323E", u - 0.006f, u + 0.006f, 0.28f, 0.46f, 3); } break;
+                case 2:     // somebody in a dark coat
+                    B("#3A2E26", 0, 1, 0, 1, 0); B("#1E1B1F", 0.18f, 0.82f, 0, 0.42f, 1); O("#1E1B1F", 0.5f, 0.36f, 0.24f, 1); B("#E8E2D2", 0.42f, 0.58f, 0.36f, 0.48f, 2); O("#D9A982", 0.5f, 0.62f, 0.13f, 3, 1.25f); O("#4A3022", 0.5f, 0.75f, 0.12f, 4, 0.6f); foreach (int e in new[] { -1, 1 }) O("#22262A", 0.5f + e * 0.06f, 0.64f, 0.014f, 5); break;
+                case 3:     // haystacks in the evening
+                    B("#E8B878", 0, 1, 0.5f, 1, 0); B("#B87AA0", 0, 1, 0.42f, 0.55f, 1); B("#C8A050", 0, 1, 0, 0.42f, 0); foreach (var (u, r) in new[] { (0.3f, 0.2f), (0.72f, 0.13f) }) { O("#8A4A3A", u, 0.34f, r, 2, 1.2f); B("#8A4A3A", u - r * h / w, u + r * h / w, 0.2f, 0.34f, 2); B("#6A4A7A", u - r * h / w, u + r * h / w * 1.5f, 0.14f, 0.2f, 2); } break;
+                default:    // fruit on a table
+                    B("#5A6E66", 0, 1, 0.36f, 1, 0); B("#8A5E3A", 0, 1, 0, 0.36f, 0); B("#F1ECDF", 0.1f, 0.7f, 0.16f, 0.36f, 1); O("#C8322E", 0.3f, 0.38f, 0.1f, 2); O("#E0872A", 0.42f, 0.36f, 0.1f, 3); O("#D9B43A", 0.53f, 0.38f, 0.1f, 2); O("#4F7A3A", 0.36f, 0.5f, 0.08f, 1); B("#2E5E6E", 0.74f, 0.86f, 0.3f, 0.66f, 2); O("#2E5E6E", 0.8f, 0.42f, 0.12f, 2); break;
+            }
+            k.Box(HillHouses.Paint("#F7F5EF", 0.2f), V(x + w / 2 + 0.34f, y + 0.12f, z + face * 0.012f), V(0.22f, 0.14f, 0.02f));
+        }
+
+        /// The gallery: open at both ends, a tall glass front on the courtyard with its doors slid back, pictures down both sides, the city through the window at the far end.
+        static void Gallery(Kit k, Kit lit, Kit see, float x0, float x1, float z0, float z1, float high)
+        {
+            const float T = 0.5f, Door = 3; float cz = (z0 + z1) / 2, cx = (x0 + x1) / 2, w = x1 - x0, d = z1 - z0; var inside = HillHouses.Paint("#EFEAE0", 0.1f); var wood = HillHouses.Skin("boards", "#B88A5A") ?? HillHouses.Paint("#B88A5A", 0.3f);
+            k.Ground(wood, Rect.MinMaxRect(x0, z0, x1, z1), 0.06f);
+            foreach (int e in new[] { -1, 1 }) { float z = e < 0 ? z0 + T / 2 : z1 - T / 2; k.Block(white, V(cx, 0, z), V(w, high, T)); Solid(x0, x1, z - T / 2, z + T / 2); k.Box(inside, V(cx, high / 2, z - e * (T / 2 + 0.01f)), V(w - 0.1f, high, 0.02f)); k.Box(HillHouses.Paint("#7A5A40", 0.3f), V(cx, 0.12f, z - e * (T / 2 + 0.03f)), V(w - 0.1f, 0.18f, 0.03f)); k.Block(stone, V(cx, 0, z + e * (T / 2 + 0.06f)), V(w + 0.2f, 3.04f, 0.12f)); for (float y = 0.76f; y < 2.9f; y += 0.76f) k.Box(pale, V(cx, y, z + e * (T / 2 + 0.122f)), V(w + 0.2f, 0.025f, 0.01f)); for (float y = 4.5f; y < high; y += 1.5f) k.Box(groove, V(cx, y, z + e * (T / 2 + 0.005f)), V(w, 0.035f, 0.01f)); for (float x = x0 + 1.5f; x < x1; x += 1.5f) k.Box(groove, V(x, (high + 3) / 2, z + e * (T / 2 + 0.005f)), V(0.035f, high - 3, 0.01f)); }
+            // The end to the city: one sheet of glass. The end to the courtyard: glass left and right of the way in.
+            k.Box(white, V(x1 - 0.1f, high - 0.4f, cz), V(0.3f, 0.8f, d), 0, 0.5f, true, true); k.Block(white, V(x1 - 0.1f, 0, cz), V(0.3f, 0.35f, d)); see.Box(HillHouses.Clear(), V(x1 - 0.1f, high / 2, cz), V(0.04f, high - 1, d - 1), 0, 0.5f, false); for (int i = 1; i < 6; i++) k.Box(white, V(x1 - 0.1f, high / 2, z0 + d * i / 6), V(0.1f, high - 0.8f, 0.07f)); Solid(x1 - 0.3f, x1 + 0.1f, z0, z1);
+            k.Box(white, V(x0 + 0.1f, high - 1.2f, cz), V(0.3f, 2.4f, d), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { float a = cz + e * Door, b = e < 0 ? z0 + T : z1 - T, m = (a + b) / 2, l = Mathf.Abs(b - a); see.Box(HillHouses.Clear(), V(x0 + 0.1f, (high - 2.4f) / 2, m), V(0.04f, high - 2.4f, l), 0, 0.5f, false); for (int i = 0; i <= 3; i++) k.Box(white, V(x0 + 0.1f, (high - 2.4f) / 2, Mathf.Lerp(a, b, i / 3f)), V(0.14f, high - 2.4f, 0.08f)); k.Box(white, V(x0 + 0.1f, 0.05f, m), V(0.14f, 0.1f, l)); Solid(x0 - 0.02f, x0 + 0.22f, Mathf.Min(a, b), Mathf.Max(a, b)); }
+            // The roof: white coffers with strips of light between them.
+            k.Box(white, V(cx, high + 0.15f, cz), V(w + 0.5f, 0.3f, d + 0.5f)); for (int i = 0; i < 6; i++) { float x = x0 + w * (i + 0.5f) / 6; k.Box(inside, V(x, high - 0.25f, cz), V(0.3f, 0.5f, d - 1), 0, 0.5f, false, true); lit.Box(HillHouses.Glow(), V(x + w / 12, high - 0.03f, cz), V(0.6f, 0.03f, d - 3), 0, 0.5f, false, true); } k.Box(inside, V(cx, high - 0.012f, cz), V(w - 0.2f, 0.02f, d - 0.9f), 0, 0.5f, false, true);
+            for (int i = 0; i < 3; i++) { float x = x0 + w * (i + 0.5f) / 3; k.Block(white, V(x, high + 0.3f, cz), V(3, 1.4f, 3)); k.Hip(glass, V(x, high + 1.7f, cz), 3, 3, 1.3f, 0, 0.1f); }
+            for (int i = 0; i < 4; i++) foreach (int e in new[] { -1, 1 }) { float x = x0 + 2.6f + i * (w - 5) / 3, wide = i % 2 == 0 ? 2.1f : 1.5f, tall = i % 2 == 0 ? 1.5f : 2; Picture(k, x, 1.55f - (tall - 1.5f) / 2, e < 0 ? z0 + T + 0.02f : z1 - T - 0.02f, -e, wide, tall, i + (e < 0 ? 0 : 3)); }
+            // Two benches, and marble on its plinths.
+            foreach (float z in new[] { cz - 6, cz + 6 }) { k.Box(HillHouses.Paint("#3A2E28", 0.35f), V(cx - 3, 0.46f, z), V(2.4f, 0.12f, 0.8f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) k.Box(steel, V(cx - 3 + e, 0.23f, z), V(0.08f, 0.4f, 0.7f)); Solid(cx - 4.2f, cx - 1.8f, z - 0.4f, z + 0.4f); }
+            foreach (var (x, z) in new[] { (cx + 4f, cz - 5.5f), (cx + 4, cz + 5.5f) }) { k.Block(inside, V(x, 0.06f, z), V(0.9f, 1.1f, 0.9f)); k.Block(stone, V(x, 1.16f, z), V(0.75f, 0.08f, 0.75f)); Statue?.Invoke(k, HillHouses.Skin("marble", "#F3EFE6") ?? white, V(x, 1.24f, z), 1.7f, 270, z < cz ? 0 : 1); Solid(x - 0.45f, x + 0.45f, z - 0.45f, z + 0.45f); }
+        }
+
+        /// The garden in its bowl: a ring of paths, flower beds, a pool with a maze of azaleas that floats in it, steel trees with bougainvillea for leaves.
+        static void Garden(Kit k, Material water)
+        {
+            var c = V(GardenX, 0, GardenZ); var grass = HillHouses.Skin("grass", "#6F9C46") ?? HillHouses.Paint("#6F9C46", 0.05f); var path = HillHouses.Skin("gravel", "#D8C8A8") ?? pale; var rust = HillHouses.Paint("#7A4630", 0.25f); string[] bloom = { "#C2347A", "#E05A9A", "#F0B03C", "#8E6CC8", "#D9472F", "#F4F1E8" };
+            k.Disc(grass, c + Vector3.up * 0.03f, 15, 48); k.Flat(path, c + Vector3.up * 0.045f, 12.2f, 14, 48); k.Flat(path, c + Vector3.up * 0.045f, 7.2f, 9, 40);
+            for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); if (i % 2 == 0) k.Box(path, c + o * 10.6f + Vector3.up * 0.025f, V(3.6f, 0.05f, 1.6f), -a * Mathf.Rad2Deg); }
+            // Beds between the two rings, each in colors of its own.
+            for (int i = 0; i < 72; i++) { float a = i * Mathf.PI / 36; if (i % 18 < 2 || i % 18 > 16) continue; for (int j = 0; j < 2; j++) { float r = 9.8f + j * 1.3f, s = 0.42f + (i * 7 + j * 3) % 4 * 0.07f; var p = c + V(Mathf.Cos(a + j * 0.04f) * r, 0, Mathf.Sin(a + j * 0.04f) * r); k.Dome(i * 5 % 3 == 0 ? HillHouses.Paint("#4F7D3A", 0.05f) : HillHouses.Paint(bloom[(i / 6 + j * 2) % 6], 0.08f), p, s, s * 1.1f, 7, 3); } }
+            // The pool in its steel rim, and the maze: rings that open on alternate sides.
+            k.Ring(rust, c, 6.9f, 0.5f, 40); k.Ring(rust, c, 6.65f, 0.5f, 40, 0, 360, true); k.Flat(rust, c + Vector3.up * 0.5f, 6.65f, 6.9f, 40); k.Disc(water, c + Vector3.up * 0.32f, 6.66f, 40); round(new Vector2(c.x, c.z), 6.95f); var hedge = HillHouses.Paint("#A83A62", 0.05f); var green = HillHouses.Paint("#4C7D3A", 0.05f);
+            for (int q = 0; q < 4; q++) { float r = 1.2f + q * 1.3f; int n = 10 + q * 6; for (int i = 0; i < n; i++) { float a = (i + 0.5f) * Mathf.PI * 2 / n; if (q > 0 && i == (q % 2 == 0 ? 0 : n / 2)) continue; k.Box((i + q) % 3 == 0 ? green : hedge, c + V(Mathf.Cos(a) * r, 0.52f, Mathf.Sin(a) * r), V(0.42f, 0.46f, r * Mathf.PI * 2 / n + 0.06f), -a * Mathf.Rad2Deg); } }
+            // Trees of steel bars that open like a vase.
+            for (int t = 0; t < 4; t++) { float a = Mathf.PI / 4 + t * Mathf.PI / 2; var p = c + V(Mathf.Cos(a) * 13.1f, 0, Mathf.Sin(a) * 13.1f); for (int i = 0; i < 10; i++) { float b = i * Mathf.PI / 5; var o = V(Mathf.Cos(b), 0, Mathf.Sin(b)); k.Tube(rust, p + o * 0.22f, p + o * 0.3f + Vector3.up * 2.4f, 0.03f, 5, false); k.Tube(rust, p + o * 0.3f + Vector3.up * 2.4f, p + o * 1.7f + Vector3.up * 4.1f, 0.03f, 5, false); var top = p + o * 1.55f + Vector3.up * (3.9f + i % 3 * 0.12f); k.Dome(HillHouses.Paint(i % 4 == 3 ? "#4C7D3A" : i % 2 == 0 ? "#C2347A" : "#D94A90", 0.05f), top, 0.72f, 0.66f, 8, 3); } k.Dome(HillHouses.Paint("#C2347A", 0.05f), p + Vector3.up * 3.7f, 1.3f, 1.1f, 10, 4); round(new Vector2(p.x, p.z), 0.34f); }
+        }
+
+        /// The tram: white cars at their platform, and its track down the hill to the 405.
+        static void Tram(Kit k, Kit lit, System.Func<float, float, float> land)
+        {
+            const float X = 56; var beam = HillHouses.Paint("#C9C4B8", 0.15f); float H(float z) { float t = Mathf.Clamp01((z - 110) / 190); return Mathf.Lerp(-0.1f, -33.5f, t * t * (3 - 2 * t) * 0.35f + t * 0.65f); }
+            k.Block(stone, V(X + 3.4f, 0, 103), V(3, 0.12f, 13)); k.Block(beam, V(X, -0.02f, 102.5f), V(2.6f, 0.1f, 15)); for (int i = 0; i < 4; i++) { var p = V(X + 4.4f, 0, 98 + i * 3.4f); k.Cyl(white, p, 0.12f, 3.5f, 10); round(new Vector2(p.x, p.z), 0.14f); } k.Box(white, V(X + 2.2f, 3.6f, 103), V(6.4f, 0.16f, 13), 0, 0.5f, true, true); for (int i = 0; i < 9; i++) k.Box(white, V(X + 2.2f, 3.78f, 97.4f + i * 1.4f), V(6.4f, 0.2f, 0.08f));
+            void Car(float z, float y, float tilt) { var r = Quaternion.Euler(tilt, 0, 0); var c = V(X, y, z); void B(Material m, Vector3 at, Vector3 s) => k.Box(m, c + r * at, s, r, Vector2.one, true, true); B(white, V(0, 0.75f, 0), V(2.3f, 1.1f, 5)); B(glass, V(0, 1.85f, 0), V(2.24f, 1.15f, 4.94f)); B(white, V(0, 2.55f, 0), V(2.3f, 0.3f, 5)); foreach (float q in new[] { -2.45f, -0.8f, 0.8f, 2.45f }) B(white, V(0, 1.85f, q), V(2.3f, 1.2f, 0.12f)); foreach (int e in new[] { -1, 1 }) B(HillHouses.Paint("#3E5E8E", 0.4f), V(e * 1.16f, 0.95f, 0), V(0.02f, 0.12f, 4.9f)); lit.Box(HillHouses.Glow(), c + r * V(0, 2.38f, 0), V(1.8f, 0.03f, 4.5f), r, Vector2.one, false, true); }
+            for (int i = 0; i < 2; i++) Car(99.5f + i * 5.3f, 0.05f, 0); Solid(X - 1.2f, X + 1.2f, 96.8f, 107.5f);
+            for (float z = 110.4f; z < 300; z += 9.5f) { float b = z + 9.5f, h0 = H(z), h1 = H(b), len = Mathf.Sqrt(90.25f + (h1 - h0) * (h1 - h0)); var r = Quaternion.Euler(Mathf.Atan2(h0 - h1, 9.5f) * Mathf.Rad2Deg, 0, 0); var m = V(X, (h0 + h1) / 2, z + 4.75f); k.Box(beam, m + Vector3.down * 0.35f, V(2.6f, 0.7f, len + 0.1f), r, Vector2.one, true, true); foreach (int e in new[] { -1, 1 }) { k.Box(steel, m + V(e * 0.8f, 0.06f, 0), V(0.14f, 0.14f, len + 0.1f), r, Vector2.one); k.Box(white, m + V(e * 1.35f, 0.25f, 0), V(0.08f, 0.5f, len + 0.1f), r, Vector2.one); } float g = land(X, b); if (h1 - 0.7f > g) k.Cyl(beam, V(X, g - 1, b), 0.6f, h1 - 0.6f - g + 1, 12); }
+            for (int i = 0; i < 2; i++) { float z = 205 + i * 5.3f; Car(z, H(z) + 0.1f, Mathf.Atan2(H(z - 2) - H(z + 2), 4) * Mathf.Rad2Deg); }
+        }
+
+        public static IEnumerable<int> Build(Kit k, Kit lit, Kit see, List<Rect> solids, System.Action<Vector2, float> ring, System.Func<float, float, float> land)
+        {
+            stop = solids; round = ring; var P = HillHouses.Paint; var S = HillHouses.Skin; white = P("#F4F1E8", 0.45f); groove = P("#CFCABD", 0.2f); stone = S("ashlar", "#DCCBA8") ?? P("#DCCBA8", 0.1f); pale = P("#B9A57E", 0.1f); glass = P("#34505E", 0.9f); steel = P("#8C9398", 0.6f); leaf = P("#4C7D3A", 0.05f);
+            // Under your feet: big square slabs of the same stone, grass at the edges, asphalt where the cars stop.
+            var slab = S("slabs", "#E3D7BF") ?? pale; var lawn = S("grass", "#7A9E4C") ?? leaf; k.Ground(lawn, Rect.MinMaxRect(0.3f, 0.3f, 48, 79), 0.02f); k.Ground(slab, Rect.MinMaxRect(48, 0.3f, 121.7f, 109.7f), 0.03f); k.Ground(S("asphalt", "#5C5F60") ?? P("#5C5F60", 0), Rect.MinMaxRect(27.5f, 72, 48, 109.7f), 0.035f); k.Ground(lawn, Rect.MinMaxRect(0.3f, 92.6f, 27.5f, 109.7f), 0.025f); k.Ground(S("gravel", "#D8C8A8") ?? pale, Rect.MinMaxRect(40, 50.8f, 48, 53.2f), 0.04f); yield return 0;
+            // The round hall everybody comes in by, the north and south pavilions with their towers, the hall for talks, the round library.
+            Drum(k, lit, 58, 47, 8.5f, 12, 3.04f, 4, 9.5f); k.Box(white, V(50, 3.5f, 52), V(7, 0.24f, 5), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { k.Cyl(white, V(47.2f, 0, 52 + e * 2), 0.16f, 3.4f, 12); round(new Vector2(47.2f, 52 + e * 2), 0.18f); } yield return 0;
+            Pavilion(k, lit, 52, 78, 8, 25, 12, 4.56f, 3); Drum(k, lit, 78, 16.5f, 5.6f, 13.6f, 4.56f, 6, 11.5f); for (int i = 0; i < 3; i++) Window(k, lit, 56.5f + i * 7, 25.1f, 0, 1, 5.6f, 4.4f, 4.8f, 3); Window(k, lit, 62, 25.2f, 0, 1, 0.3f, 7, 3.4f, 5); Window(k, lit, 51.9f, 16.5f, -1, 0, 5.6f, 9, 4.8f, 6); for (int i = 0; i < 3; i++) Window(k, lit, 56.5f + i * 7, 7.9f, 0, -1, 5.6f, 4.4f, 4.8f, 3); yield return 0;
+            Pavilion(k, lit, 92, 112, 60, 79, 12, 4.56f, 2); Drum(k, lit, 92, 69.5f, 5, 13.6f, 4.56f, 6, 11.5f); for (int i = 0; i < 2; i++) { Window(k, lit, 100 + i * 7, 59.9f, 0, -1, 5.6f, 4.6f, 4.8f, 3); Window(k, lit, 100 + i * 7, 79.1f, 0, 1, 5.6f, 4.6f, 4.8f, 3); } Window(k, lit, 112.1f, 69.5f, 1, 0, 5.2f, 13, 5.6f, 8); Window(k, lit, 104, 59.8f, 0, -1, 0.3f, 7, 3.4f, 5); yield return 0;
+            Pavilion(k, lit, 58, 80, 66, 80, 7.6f, 3.04f, 1); for (int i = 0; i < 3; i++) Window(k, lit, 62 + i * 7, 80.1f, 0, 1, 0.3f, 5.4f, 5.6f, 4); for (int i = 0; i < 2; i++) Window(k, lit, 65 + i * 8, 65.9f, 0, -1, 3.6f, 5, 3, 4); yield return 0;
+            Drum(k, lit, 24, 16, 12, 8.6f, 3.04f, 4, 7.4f); k.Cyl(white, V(24, 8.9f, 16), 5, 1.8f, 32); k.Dome(glass, V(24, 10.7f, 16), 4.8f, 1.7f, 32, 5); yield return 0;
+            Gallery(k, lit, see, 99, 117, 25, 51, 7.4f); yield return 0;
+            // A walk under white louvers ties them together.
+            for (int i = 0; i < 6; i++) foreach (float z in new[] { 27.6f, 30.8f }) { if (i == 5 && z > 30) continue; var p = V(67 + i * 5.4f, 0, z); k.Cyl(white, p, 0.16f, 4, 12); round(new Vector2(p.x, p.z), 0.18f); } foreach (float z in new[] { 27.6f, 30.8f }) k.Box(white, V(80.5f, 4.1f, z), V(28.4f, 0.26f, 0.2f), 0, 0.5f, true, true); for (float x = 66.6f; x < 94.6f; x += 0.7f) k.Box(white, V(x, 4.3f, 29.2f), V(0.07f, 0.22f, 4.4f), 0, 0.5f, true, true); yield return 0;
+            // The long basin of the courtyard with its row of jets, and boulders at the end.
+            var water = HillHouses.Pool(); { float a = 70, b = 92, z0 = 40, z1 = 45; k.Ground(water, Rect.MinMaxRect(a, z0, b, z1), 0.34f); foreach (float z in new[] { z0, z1 }) k.Block(stone, V((a + b) / 2, 0, z), V(b - a + 0.5f, 0.45f, 0.5f)); foreach (float x in new[] { a, b }) k.Block(stone, V(x, 0, 42.5f), V(0.5f, 0.45f, 5)); Solid(a - 0.25f, b + 0.25f, z0 - 0.25f, z1 + 0.25f); var spray = P("#DCEBF0", 0.8f); for (int i = 0; i < 9; i++) foreach (int e in new[] { -1, 1 }) { Vector3 o = V(72 + i * 1.9f, 0.34f, 42.5f + e * 1.9f); for (int j = 0; j < 5; j++) { Vector3 Q(float t) => o + V(0, 4 * 1.25f * t * (1 - t), -e * 1.7f * t); k.Tube(spray, Q(j / 5f), Q((j + 1) / 5f), 0.025f, 4, false); } } } yield return 0;
+            Garden(k, water); yield return 0;
+            // The round terrace of the cactus garden, over the whole city.
+            { var c = V(112.5f, 0, 99); k.Flat(stone, c + Vector3.up * 0.06f, 6.6f, 7.6f, 40); k.Disc(S("sand", "#D2B48A") ?? pale, c + Vector3.up * 0.05f, 6.6f, 40); k.Ring(stone, c, 4.9f, 0.45f, 32); k.Disc(S("gravel", "#C9A878") ?? pale, c + Vector3.up * 0.44f, 4.9f, 32); round(new Vector2(c.x, c.z), 4.95f); var cactus = P("#5E8A5A", 0.1f); var gold = P("#9AA84A", 0.1f); for (int i = 0; i < 17; i++) { float a = i * 2.4f, r = 0.9f + Mathf.Sqrt(i) * 0.88f; var p = c + V(Mathf.Cos(a) * r, 0.44f, Mathf.Sin(a) * r); if (i % 3 == 0) { float h = 1.7f + i % 4 * 0.5f; k.Tube(cactus, p, p + Vector3.up * h, 0.2f, 9, false, 0.17f); k.Dome(cactus, p + Vector3.up * h, 0.17f, 0.2f, 9, 3); foreach (int e in new[] { -1, 1 }) { var q = p + Vector3.up * h * 0.45f; var o = V(Mathf.Cos(a + 1) * e, 0, Mathf.Sin(a + 1) * e) * 0.45f; k.Tube(cactus, q, q + o, 0.11f, 7, false); k.Tube(cactus, q + o, q + o + Vector3.up * (0.6f + i % 2 * 0.3f), 0.11f, 7, false); k.Dome(cactus, q + o + Vector3.up * (0.6f + i % 2 * 0.3f), 0.11f, 0.14f, 7, 2); } } else if (i % 3 == 1) { k.Dome(gold, p, 0.42f, 0.55f, 11, 5); k.Dome(P("#F0C04A", 0.1f), p + Vector3.up * 0.53f, 0.12f, 0.08f, 7, 2); } else for (int j = 0; j < 9; j++) { float b = j * Mathf.PI * 2 / 9; k.Tube(P("#7E9A7A", 0.1f), p, p + V(Mathf.Cos(b) * 0.55f, 0.5f + j % 2 * 0.2f, Mathf.Sin(b) * 0.55f), 0.07f, 4, false, 0.005f); } } } yield return 0;
+            Tram(k, lit, land); yield return 0;
+            // Posts that keep the cars off the plaza, and bays for eight of them.
+            for (float z = 74; z < 109; z += 1.9f) { k.Cyl(steel, V(48.3f, 0, z), 0.09f, 0.95f, 10); k.Dome(steel, V(48.3f, 0.95f, z), 0.09f, 0.07f, 10, 2); round(new Vector2(48.3f, z), 0.1f); } var line = P("#F4F4F0", 0.2f); for (int i = 0; i < 6; i++) { float x = 29 + i * 3; k.Ground(line, Rect.MinMaxRect(x - 0.06f, 103.8f, x + 0.06f, 109), 0.045f); k.Ground(line, Rect.MinMaxRect(x - 0.06f, 73, x + 0.06f, 78), 0.045f); }
+            // The name, cut in stone where the drive comes in.
+            k.Block(stone, V(11, 0, 78), V(8.4f, 1.9f, 0.6f)); k.Block(pale, V(11, 1.9f, 78), V(8.6f, 0.1f, 0.8f)); Solid(6.7f, 15.3f, 77.6f, 78.4f); yield return 0;
+        }
+    }
+
+    public partial class Town
+    {
+        void PlanGettyParcels(Rect r)
+        {
+            // The hilltop shows from the freeway and half of the west side; what's small comes when you're there.
+            Put("Getty Center", r.xMin, r.yMin, r.xMax, r.yMax, 1150, West.GettyY, t => t.GettySteps(), r.xMin, r.yMin).First = 300; Put("Getty gardens", r.xMin, r.yMin, r.xMax, r.yMax, 240, West.GettyY, t => t.GettyLifeSteps(), r.xMin, r.yMin);
+        }
+
+        IEnumerator GettySteps()
+        {
+            HillHousePaints(); Hilltop.Statue = EuroStatue; var k = new Kit { Chart = true }; var lit = new Kit(); var see = new Kit(); var g = West.Getty; foreach (int _ in Hilltop.Build(k, lit, see, Solids, (c, r) => SolidRound(c, r, r), (x, z) => West.Ground(g.xMin + x, g.yMin + z) - West.GettyY)) yield return null;
+            void M(float x0, float z0, float x1, float z1, string hex, int layer) => Map.Add((Rect.MinMaxRect(x0, z0, x1, z1), Shapes.Hex(hex), layer)); M(0, 0, 122, 110, "#E3D7BF", 1); M(0, 0, 48, 72, "#8FB45F", 2); foreach (var (x0, z0, x1, z1) in new[] { (52f, 8f, 82f, 25f), (88, 60, 112, 79), (58, 66, 80, 80), (99, 25, 117, 51), (50, 39, 66, 55), (13, 5, 35, 27) }) M(x0, z0, x1, z1, "#F4F1E8", 3);
+            Sign(V(11, 1.1f, 78.32f), 0, "GETTY CENTER", "#8A7650", 7, 0.85f, root); Sign(V(99, 6.3f, 38), 270, "PAINTINGS", "#8A8478", 3.4f, 0.5f, root); yield return null;
+            lit.Build(root, "Getty lights", false, true); see.Build(root, "Getty glass", false, true); var up = Steps(k, root, "Getty Center"); while (up.MoveNext()) yield return null;
+        }
+
+        /// Trees, tables with a view, benches, flowers, parked cars, people.
+        IEnumerator GettyLifeSteps()
+        {
+            var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(0, 0, 122, 110)); fronts.Pick = WestPick;
+            foreach (var (x, z) in new[] { (4f, 4f), (4, 34), (6, 70), (42, 6), (44, 34), (38, 69), (20, 70), (4, 98), (14, 104), (22, 98), (86, 8), (96, 12), (106, 10), (116, 16), (70, 56), (82, 56), (56, 62), (86, 84), (98, 84) }) { StreetTree(V(x, 0, z), (int)(x * 3 + z)); if (x > 50) k.Disc(Sf("gravel", "#C9B890"), V(x, 0.045f, z), 1.1f, 16); } yield return null;
+            string[] shade = { "#F4F1E8", "#E8DCC0" }; for (int i = 0; i < 8; i++) { var t = V(64 + i % 4 * 6, 0.03f, 90 + i / 4 * 8); BayTable(k, t, i * 40, shade[i % 2]); SolidRound(new Vector2(t.x, t.z), 0.5f, 0.5f); } yield return null;
+            string[] paint = { "#1F2226", "#E9E8E4", "#7A1B1F", "#23426B", "#8C8F92", "#C9CED2" }; for (int i = 0; i < 7; i++) { bool up = i < 4; float x = 30.5f + (up ? i : i - 4 + 1) * 3, z = up ? 106.3f : 75.4f; ParkedCars.Put(ParkedCars.Any(i * 5 + 2), V(x, 0.04f, z), up ? 180 : 0, paint[i % 6]); Solids.Add(new Rect(x - 0.95f, z - 2.3f, 1.9f, 4.6f)); } yield return null;
+            foreach (var (x, z) in new[] { (50f, 60f), (50, 30), (68, 36), (94, 36), (94, 54), (84, 88), (102, 88), (88, 104), (16, 72), (41, 46), (41, 58), (60, 106) }) GlobeLamp(k, V(x, 0, z), 3.9f);
+            foreach (var (x, z, yaw) in new[] { (74f, 47.4f, 180f), (82, 47.4f, 180), (88, 47.4f, 0), (78, 37.6f, 0), (106, 88.6f, 0), (30, 68, 180), (52, 94, 90) }) SeatAt(V(x, 0, z), yaw, Rest.Stand); foreach (var (x, z, yaw) in new[] { (76f, 36.2f, 0f), (86, 36.2f, 0), (76, 49, 180), (86, 49, 180) }) SeatAt(V(x + 0.3f, 0, z), yaw, Rest.Chair);
+            fronts.Details.Add(d =>
+            {
+                var p = PenAt(d, Vector3.zero); foreach (var (x, z, yaw) in new[] { (76f, 36.2f, 0f), (86, 36.2f, 0), (76, 49, 180), (86, 49, 180), (92, 106, 0), (100, 106.5f, 0), (26, 69.5f, 180), (44, 48, 270) }) Bench(p, x, z, yaw);
+                for (int i = 0; i < 9; i++) { Shrub(p, 7.4f + i * 0.9f, 79.2f, 0.36f, i % 2 == 0 ? "5B8B45" : "7E9A56", i % 3 == 0 ? "#C2347A" : i % 3 == 1 ? "#F0B03C" : null, i); Agave(p, 3 + i * 2.6f, 94, 0.8f, i); } for (int i = 0; i < 12; i++) Shrub(p, 53 + i * 2.1f, 26.3f, 0.4f, "5B8B45", i % 2 == 0 ? "#8E6CC8" : "#F4F1E8", i); for (int i = 0; i < 8; i++) Shrub(p, 97 + i * 2, 81, 0.42f, "6F8F4A", i % 2 == 0 ? "#D9472F" : "#F0B03C", i + 30); foreach (var (x, z) in new[] { (51f, 88f), (84f, 90f), (96, 56) }) Bin(d, V(x, 0, z));
+            });
+            var done = Done(k, lit, fronts, "Getty gardens"); while (done.MoveNext()) yield return null;
+        }
+    }
+}

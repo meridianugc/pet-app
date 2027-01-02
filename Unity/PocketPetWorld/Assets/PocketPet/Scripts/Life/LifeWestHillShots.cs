@@ -49,6 +49,15 @@ namespace PocketPet
             foreach (var v in HillViews()) foreach (var w in new[] { "3721", "3722", "3724", "3726", "3728", "3730", "3731", "3735", "3738", "3740", "3764", "3765", "3766", "3769" }) if (v.Item1.StartsWith(w)) l.Add(v); return l.ToArray();
         }
 
+        /// The Getty Center on its hill: the drive in, the courtyard, the garden, the gallery, the view, from the 405 and by night. Tour "westgetty", 3960 on.
+        static (string, float, bool, Vector3, Vector3, float)[] GettyViews()
+        {
+            var l = new List<(string, float, bool, Vector3, Vector3, float)>(); int n = 3960; var g = West.Getty; void P(string name, float hour, float x, float y, float z, float tx, float ty, float tz, float fov = 74) => l.Add((n++ + "-" + name, hour, true, new Vector3(g.xMin + x, West.GettyY + y, g.yMin + z), new Vector3(g.xMin + tx, West.GettyY + ty, g.yMin + tz), fov));
+            P("from-mulholland", 13, -22, 2, 84, 40, 4, 70); P("drive-in", 13, 8, 2, 90, 60, 4, 62); P("arrival", 13, 44, 1.7f, 88, 60, 5, 48); P("courtyard", 13, 66, 1.7f, 58, 100, 4, 36); P("courtyard-back", 13, 96, 1.7f, 54, 62, 5, 24); P("gallery", 13, 101, 1.7f, 38, 117, 2.4f, 34); P("gallery-pictures", 13, 106, 1.7f, 42, 108, 2, 25); P("gallery-out", 13, 115, 1.7f, 38, 70, 4, 40);
+            P("garden", 13, 26, 4, 72, 26, 0, 50); P("garden-eye", 16, 41, 1.7f, 56, 22, 2, 46); P("cactus-view", 17, 106, 1.9f, 92, 150, -6, 140); P("terrace", 13, 90, 1.7f, 86, 56, 3, 98); P("tram", 13, 64, 1.7f, 92, 54, 1.5f, 106); P("from-above", 13, -20, 48, 150, 66, 0, 45, 66); P("from-the-city", 13, 190, 22, 150, 66, 4, 50, 60);
+            P("evening", 20, 50, 1.7f, 60, 90, 4, 34); P("night-from-above", 21.5f, 150, 34, 140, 66, 0, 45, 62); { var q = West.Pass.At(140, out _); l.Add((n++ + "-from-the-405", 13, true, q + new Vector3(0, 2.2f, 5), new Vector3(g.center.x, West.GettyY + 2, g.center.y), 55)); } l.Add((n++ + "-sunset-blvd", 13, true, new Vector3(-1045, West.TownY + 2, 985), new Vector3(g.center.x, West.GettyY, g.center.y), 50)); return l.ToArray();
+        }
+
         /// The mansions of Beverly Hills, Bel Air and Hancock Park, each kind from the street, their gardens, the palm streets, the tar pond. Tour "westmansions", 3900 on.
         static (string, float, bool, Vector3, Vector3, float)[] MansionViews()
         {
@@ -59,7 +68,7 @@ namespace PocketPet
             P("beverly-dr-palms", 16.5f, -720, 1.7f, 1680, -860, 6, 1680); P("beverly-dr-evening", 20.5f, -820, 1.7f, 1682, -960, 5, 1679); P("rodeo-homes", 13, -700, 1.7f, 1573, -840, 4, 1577); P("from-above", 13, -700, 46, 1740, -880, 0, 1670); P("hancock-park", 13, -560, 1.7f, 1945, -640, 3, 1957); P("sunset-bel-air", 13, -1056, 1.7f, 1380, -1060, 3, 1480); P("tar-pond", 13, -424, 2, 2176, -434, 1, 2196, 66); P("tar-mammoths", 13, -412, 1.8f, 2203, -418, 2, 2194, 62); return l.ToArray();
         }
 
-        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn || r == West.MulHwy;
+        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn || r == West.MulHwy || r == West.GettyDrive;
 
         IEnumerator HillRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {
