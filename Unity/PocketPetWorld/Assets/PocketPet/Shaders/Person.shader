@@ -330,14 +330,15 @@ Shader "PocketPet/Person"
             {
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(i);
-                o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.on = ComputeScreenPos(o.positionCS); o.on.z = o.positionCS.w;
+                o.positionCS = PersonClip(TransformObjectToWorld(i.positionOS.xyz)); o.on = ComputeScreenPos(o.positionCS);
                 if (o.positionCS.w > 70) o.positionCS = float4(2, 2, 2, 1);     // too far off for the blotches to show
                 return o;
             }
             half4 frag(Varyings i) : SV_Target
             {
                 float seen = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, i.on.xy / i.on.w, 0).r, _ZBufferParams);
-                clip(0.04 + 0.012 * i.on.z - abs(seen - i.on.z));
+                float here = LinearEyeDepth(i.positionCS.z, _ZBufferParams);     // as drawn: trousers near the hips lie farther back (PersonClip)
+                clip(0.04 + 0.012 * here - abs(seen - here));
                 return 0;
             }
             ENDHLSL
