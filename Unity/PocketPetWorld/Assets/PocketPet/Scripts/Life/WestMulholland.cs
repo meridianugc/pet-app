@@ -47,7 +47,7 @@ namespace PocketPet
             }
         }
         static readonly List<Fit> fits = new List<Fit>();
-        static float LieOfHills(float x, float z, float h) { if (!topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z)) && (x > -740 || x < -1710 || z > 2230 || z < 380)) return h; foreach (var f in fits) h = f.On(x, z, h); return h; }
+        static float LieOfHills(float x, float z, float h) { if (!griffithBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z)) && (x > -740 || x < -1710 || z > 2230 || z < 380)) return h; foreach (var f in fits) h = f.On(x, z, h); return h; }
         /// A road climbs evenly between the heights it has to reach (metres over the sea).
         static void Even(Road r, params (float x, float y, float z)[] a)
         {
@@ -98,14 +98,14 @@ namespace PocketPet
         /// The land on and round a level place.
         static float OnShelf(float x, float z, float h)
         {
-            if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return h;
+            if (!griffithBox.Contains(new Vector2(x, z)) && !shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return h;
             foreach (var s in Shelves)
             {
                 var r = s.R; float dx = PocketPet.Num.Max(r.xMin - x, x - r.xMax, 0), dz = PocketPet.Num.Max(r.yMin - z, z - r.yMax, 0); if (dx > 60 || dz > 60) continue; float e = Mathf.Sqrt(dx * dx + dz * dz); if (e < 60) h = Mathf.Clamp(h, s.Y - Mathf.Max(0, e - 1) * 0.85f, s.Y + Mathf.Max(0, e - 1) * 1.25f);
             }
             return UnderHung(x, z, h);
         }
-        public static bool AtShelf(float x, float z, float pad) { if (!shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return false; foreach (var s in Shelves) if (x > s.R.xMin - pad && x < s.R.xMax + pad && z > s.R.yMin - pad && z < s.R.yMax + pad) return true; return HungNear(x, z, pad) != null; }
+        public static bool AtShelf(float x, float z, float pad) { if (!griffithBox.Contains(new Vector2(x, z)) && !shelfBox.Contains(new Vector2(x, z)) && !topangaBox.Contains(new Vector2(x, z)) && !highwayBox.Contains(new Vector2(x, z))) return false; foreach (var s in Shelves) if (x > s.R.xMin - pad && x < s.R.xMax + pad && z > s.R.yMin - pad && z < s.R.yMax + pad) return true; return HungNear(x, z, pad) != null; }
 
         // ---------- Where you can go ----------
 
@@ -135,7 +135,7 @@ namespace PocketPet
         static void PlanHillRims(EdgeAdd add)
         {
             // From the last gardens of Los Angeles to the first ones of the Valley.
-            Rims(add, new[] { Pass, Cahuenga, Mulholland, Laurel, Coldwater, Glen, GettyDrive }, Shelves.FindAll(s => s.R.xMax < LaHills && s.R.xMin > -1700), q => Mathf.Min((q.y > 2067 ? LaTop : LaHills) - q.x, q.x + 1666));
+            Rims(add, new[] { Pass, Cahuenga, Mulholland, Laurel, Coldwater, Glen, GettyDrive, VermontCanyon }, Shelves.FindAll(s => s.R.xMax < LaHills && s.R.xMin > -1700), q => Mathf.Min((q.y > 2067 ? LaTop : LaHills) - q.x, q.x + 1666));
         }
         /// A fence across country with a gap wherever one of the roads over the hills runs through it.
         static void Gapped(EdgeAdd add, float x, float z0, float z1, params (float z, float half)[] gaps) { float at = z0; foreach (var (z, half) in gaps) { add(Rim.Fence, null, new[] { new Vector2(x, at), new Vector2(x, z - half - 4) }); at = z + half + 4; } add(Rim.Fence, null, new[] { new Vector2(x, at), new Vector2(x, z1) }); }

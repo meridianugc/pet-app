@@ -17,7 +17,7 @@ namespace PocketPet
             GettyDrive = Lay("Getty Center Dr", 4.5f, 1.5f, 2, true, new Vector3(-1399, GettyY, 841), new Vector3(-1391, GettyY, 837), new Vector3(-1382, GettyY, 832.5f), new Vector3(-1370, GettyY, 829), new Vector3(-1356, GettyY, 828)); GettyDrive.Onto = new[] { Mulholland };
             Hill(GettyDrive, 1e4f, -1e4f, 0, 40); GettyDrive.Bank = 60; Shelves.Add(new Shelf { R = Getty, Y = GettyY, Place = "Getty Center", N = Shelves.Count });
         }
-        static bool LowRim(Shelf s) => s.View || s.Place == "Getty Center";
+        static bool LowRim(Shelf s) => s.View || s.Place == "Getty Center" || s.Place == "Griffith Observatory";
     }
 
     /// Its buildings. Zero is the corner of the level ground nearest the Valley and the sea; x runs to the city, z to the 405.

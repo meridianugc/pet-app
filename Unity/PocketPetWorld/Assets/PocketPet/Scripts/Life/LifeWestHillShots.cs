@@ -58,6 +58,16 @@ namespace PocketPet
             P("evening", 20, 50, 1.7f, 60, 90, 4, 34); P("night-from-above", 21.5f, 150, 34, 140, 66, 0, 45, 62); { var q = West.Pass.At(140, out _); l.Add((n++ + "-from-the-405", 13, true, q + new Vector3(0, 2.2f, 5), new Vector3(g.center.x, West.GettyY + 2, g.center.y), 55)); } l.Add((n++ + "-sunset-blvd", 13, true, new Vector3(-1045, West.TownY + 2, 985), new Vector3(g.center.x, West.GettyY, g.center.y), 50)); return l.ToArray();
         }
 
+        /// Up Vermont Canyon to the Greek Theatre and the observatory, its hall and terrace, by day and by night. Tour "westgriffith", 3980 on.
+        static (string, float, bool, Vector3, Vector3, float)[] GriffithViews()
+        {
+            var l = new List<(string, float, bool, Vector3, Vector3, float)>(); int n = 3980; void P(Rect g, float Y, string name, float hour, float x, float y, float z, float tx, float ty, float tz, float fov = 74) => l.Add((n++ + "-" + name, hour, true, new Vector3(g.xMin + x, Y + y, g.yMin + z), new Vector3(g.xMin + tx, Y + ty, g.yMin + tz), fov)); var o = West.Griffith; var t = West.Greek; const float OY = West.GriffithY, TY = West.GreekY;
+            void Ride(string name, float s, float hour = 13) { var r = West.VermontCanyon; var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); l.Add((n++ + "-" + name, hour, true, p + new Vector3(d.z * 2.7f, 2.1f, -d.x * 2.7f), r.At(s + 32, out _) + Vector3.up * 1.8f, 72)); }
+            Ride("vermont-into-the-park", 20); Ride("up-to-the-greek", 120); Ride("first-bend", 300); Ride("under-the-observatory", 520); P(t, TY, "greek-gate", 13, -13, 1.7f, 61, 15, 4, 50); P(t, TY, "greek-stage", 13, 17, 1.7f, 46, 46, 4, 22); P(t, TY, "greek-night", 21, 14, 1.7f, 47.5f, 45, 4, 24);
+            P(o, OY, "observatory-lot", 13, 30, 2, 92, 52, 6, 50); P(o, OY, "observatory-lawn", 13, 15, 1.7f, 56, 52, 7, 48); P(o, OY, "monument", 13, 37, 1.7f, 45, 27, 6, 50); P(o, OY, "hall", 13, 51.2f, 1.7f, 48.6f, 61, 2.6f, 53); P(o, OY, "terrace-city", 17, 79, 1.7f, 88, 190, -40, 60); P(o, OY, "terrace-to-the-sign", 13, 60, 1.7f, 4, 20, 0, -300, 60); P(o, OY, "observatory-evening", 19.6f, 20, 1.7f, 36, 56, 6, 54); P(o, OY, "city-at-night", 21.5f, 82, 1.8f, 30, 300, -50, 120); P(o, OY, "from-above", 13, 190, 40, 150, 50, 0, 45, 60);
+            l.Add((n++ + "-from-hollywood-blvd", 13, true, new Vector3(-1180, West.TownY + 2, 2880), new Vector3(o.center.x, OY + 4, o.center.y), 55)); l.Add((n++ + "-canyon-from-above", 13, true, new Vector3(-1290, West.TownY + 120, 2990), new Vector3(-1500, West.TownY + 40, 2810), 66)); return l.ToArray();
+        }
+
         /// The mansions of Beverly Hills, Bel Air and Hancock Park, each kind from the street, their gardens, the palm streets, the tar pond. Tour "westmansions", 3900 on.
         static (string, float, bool, Vector3, Vector3, float)[] MansionViews()
         {
@@ -68,7 +78,7 @@ namespace PocketPet
             P("beverly-dr-palms", 16.5f, -720, 1.7f, 1680, -860, 6, 1680); P("beverly-dr-evening", 20.5f, -820, 1.7f, 1682, -960, 5, 1679); P("rodeo-homes", 13, -700, 1.7f, 1573, -840, 4, 1577); P("from-above", 13, -700, 46, 1740, -880, 0, 1670); P("hancock-park", 13, -560, 1.7f, 1945, -640, 3, 1957); P("sunset-bel-air", 13, -1056, 1.7f, 1380, -1060, 3, 1480); P("tar-pond", 13, -424, 2, 2176, -434, 1, 2196, 66); P("tar-mammoths", 13, -412, 1.8f, 2203, -418, 2, 2194, 62); return l.ToArray();
         }
 
-        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn || r == West.MulHwy || r == West.GettyDrive;
+        static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn || r == West.MulHwy || r == West.GettyDrive || r == West.VermontCanyon;
 
         IEnumerator HillRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {

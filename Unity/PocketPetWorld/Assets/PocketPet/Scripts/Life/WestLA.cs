@@ -164,7 +164,7 @@ namespace PocketPet
         static bool LaFree(Rect r)
         {
             if (Roofed(r, 1.6f)) return false;
-            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass, Newhall, Cahuenga, SunlandRoad, VerdugoRoad, SunsetOn, Entrada, Mulholland, Laurel, Coldwater, Glen, TopangaOn, MulHwy, GettyDrive })
+            foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass, Newhall, Cahuenga, SunlandRoad, VerdugoRoad, SunsetOn, Entrada, Mulholland, Laurel, Coldwater, Glen, TopangaOn, MulHwy, GettyDrive, VermontCanyon })
             {
                 float pad = o.Half + o.Walk + 1.5f; if (r.xMax < o.Box.xMin - pad || r.xMin > o.Box.xMax + pad || r.yMax < o.Box.yMin - pad || r.yMin > o.Box.yMax + pad) continue; float most = pad + 0.13f * Mathf.Max(r.width, r.height); if (o.Off(r.center.x, r.center.y, out _, out _) > most + Mathf.Sqrt(r.width * r.width + r.height * r.height) / 2 + 0.05f) continue;
                 for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) if (o.Off(Mathf.Lerp(r.xMin, r.xMax, i / 4f), Mathf.Lerp(r.yMin, r.yMax, j / 4f), out _, out _) < most) return false;
@@ -286,7 +286,7 @@ namespace PocketPet
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float End = InlandEnd + 1;
             add(Rim.Wall, null, V(LaSouth - 140, 504), V(LaSouth - 140, LaZ0 - 12.5f), V(LaSouth, LaZ0 - 12.5f), V(LaSouth, LaRiver)); add(Rim.Fence, null, V(LaSouth, LaRiver), V(BridgeSide, LaRiver)); add(Rim.Fence, null, V(-BridgeSide, LaRiver), V(-706, LaRiver));
-            add(Rim.Wall, null, V(-792, 381), V(-792, End), V(LaBack, End), V(LaBack, LaZ0 - 12.5f), V(-1050 + 11, LaZ0 - 12.5f)); add(Rim.Wall, null, V(-1050 - 11, LaZ0 - 12.5f), V(LaHills, LaZ0 - 12.5f)); add(Rim.Fence, null, V(LaHills, LaZ0 - 12.5f), V(LaHills, FourOhFiveZ - PassHalf - 4)); Gapped(add, LaHills, FourOhFiveZ + PassHalf + 4, 2067, (1280, Glen.Half), (1680, Coldwater.Half), (1940, Laurel.Half)); add(Rim.Fence, null, V(LaHills, 2067), V(LaTop, 2067), V(LaTop, 2348)); add(Rim.Fence, null, V(LaTop, 2372), V(LaTop, 2934));
+            add(Rim.Wall, null, V(-792, 381), V(-792, End), V(LaBack, End), V(LaBack, LaZ0 - 12.5f), V(-1050 + 11, LaZ0 - 12.5f)); add(Rim.Wall, null, V(-1050 - 11, LaZ0 - 12.5f), V(LaHills, LaZ0 - 12.5f)); add(Rim.Fence, null, V(LaHills, LaZ0 - 12.5f), V(LaHills, FourOhFiveZ - PassHalf - 4)); Gapped(add, LaHills, FourOhFiveZ + PassHalf + 4, 2067, (1280, Glen.Half), (1680, Coldwater.Half), (1940, Laurel.Half)); add(Rim.Fence, null, V(LaHills, 2067), V(LaTop, 2067), V(LaTop, 2348)); Gapped(add, LaTop, 2372, 2934, (2920, VermontCanyon.Half));
             // Down behind Sunset where it leaves the grid, then along the north side of Chavez.
             var l = new List<Vector2> { V(LaTop, 2934), V(-1070, 2934) }; for (float s = 60; s < SunsetSlant.Len - 24; s += 24) { var p = SunsetSlant.At(s, out var d); var side = new Vector3(d.z, 0, -d.x); if (side.x > 0) side = -side; p += side * 14; l.Add(V(p.x, p.z)); } l.Add(V(-706, 3224)); l.Add(V(-706, LaRiver)); add(Rim.Wall, null, l.ToArray());
         }
