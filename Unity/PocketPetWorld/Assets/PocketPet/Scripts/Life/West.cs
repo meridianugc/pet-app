@@ -165,7 +165,7 @@ namespace PocketPet
             Fourth = Lay("4th St", 7, 3, 2, false, new Vector3(100, TownY, 292), new Vector3(-790, TownY, 292)); Fifth = Lay("5th St", 6, 3, 2, false, new Vector3(100, TownY, 370), new Vector3(-790, TownY, 370));
             foreach (var r in new[] { Second, Third, ThirdSouth, Fourth, Fifth }) r.Flat = true;
             for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, LincolnZ));
-            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanMarinaRoads(); PlanHighway(); PlanHung(); PlanLaCells(); PlanGas();
+            PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanValleyRoads(); PlanArlingtonRoads(); PlanSplits(); PlanOverHills(); PlanMarinaRoads(); PlanHighway(); PlanGetty(); PlanGriffith(); PlanSouthRoads(); PlanHung(); PlanLaCells(); PlanGas();
             foreach (var r in new[] { Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean, Topanga, MalibuCanyon, Tyler, Westward }) r.Verge = true;
             Canyon.Onto = Sunset.Onto = new[] { Pch }; Chautauqua.Onto = Ocean.Onto = new[] { Canyon }; Bluffs.Onto = new[] { Sunset };
             PlanHomes();
@@ -209,7 +209,7 @@ namespace PocketPet
                 if (d > 1700) h += Smooth(1700, 3000, d) * (1 - north) * Smooth(900, -500, x) * hills * 0.8f;
             }
             if (x < -2100) foreach (var p in Pads0) { float w = PadIn(p, x, d); if (w > 0) h = Mathf.Lerp(h, p.At(d), w); }
-            return DzGround(x, z, VaGround(x, z, OceanPark(x, z, LaGround(x, z, h))));
+            return DzGround(x, z, VaGround(x, z, SouthBay(x, z, OceanPark(x, z, LaGround(x, z, h)))));
         }
 
         /// Metres from the middle of the highway where it runs in its cut, from the last bend to the tunnel; far away anywhere else.

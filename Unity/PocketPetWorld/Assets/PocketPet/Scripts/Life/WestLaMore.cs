@@ -20,7 +20,7 @@ namespace PocketPet
             var r = c.R; float T = West.TownY; void Big(float up, System.Func<Town, IEnumerator> make) => Put(c.Name, r.xMin, r.yMin, r.xMax, r.yMax, up, T, make);
             switch (c.Name)
             {
-                case "Hillside Bowl": Big(1000, t => t.LaBowlSteps(r)); break; case "Farmers Market": Big(800, t => t.LaMarketSteps(r)); break; case "Mosaic Towers": Big(1400, t => t.LaMosaicSteps(r)); break;
+                case "Los Angeles International Airport": PlanLax(c); break; default: PlanSouthKeep(c); break; case "Hillside Bowl": Big(1000, t => t.LaBowlSteps(r)); break; case "Farmers Market": Big(800, t => t.LaMarketSteps(r)); break; case "Mosaic Towers": Big(1400, t => t.LaMosaicSteps(r)); break;
                 case "Big Donut": Big(900, t => t.LaDonutSteps(r)); break; case "Chinatown": Big(800, t => t.LaChinatownSteps(r)); break; case "Olvera Street": Big(700, t => t.LaOlveraSteps(r)); break;
                 case "Central Market": Big(1000, t => t.LaFlightSteps(r)); break; case "Ravine Ballpark": Big(1400, t => t.LaBallparkSteps(r)); break; case "The Chateau": Big(1400, t => t.LaChateauSteps(r)); break;
             }

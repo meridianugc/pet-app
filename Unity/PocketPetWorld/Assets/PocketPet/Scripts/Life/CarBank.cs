@@ -11,7 +11,7 @@ namespace PocketPet
         public float BankSpeed => bankV;
 
         /// What stops it on each side (tests).
-        public string Around() { string s = ""; var p = transform.position; for (int i = 0; i < 8; i++) { float a = i * 45 * Mathf.Deg2Rad; var q = p + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * (Length * 0.45f + 0.4f); if (Solid(p, q)) s += " " + i * 45; } return s == "" ? "nothing solid round it" : "solid toward" + s; }
+        public string Around() { string s = ""; var p = transform.position; for (int i = 0; i < 8; i++) { float a = i * 45 * Mathf.Deg2Rad; var q = p + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * (Length * 0.45f + 0.4f); if (Solid(p, q)) { s += " " + i * 45; if (Abroad.Here != null) { s += " (" + Abroad.Here.What(new Vector2(q.x, q.z), p.y); if (Basement.Stops(p, q, true)) s += ", a cellar wall"; if (Abroad.DropsAt(p, q)) s += ", a drop"; s += ")"; } } } return s == "" ? "nothing solid round it" : "solid toward" + s; }
 
         bool Bank(float dt)
         {

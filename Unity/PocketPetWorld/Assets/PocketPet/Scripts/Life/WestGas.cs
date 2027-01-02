@@ -50,7 +50,7 @@ namespace PocketPet
                 ("Steamboat Springs", -5000, 5400, LookPine), ("Breckenridge", -4170, 8100, LookPine), ("Van Nuys", -2120, 1600, LookBay), ("Burbank", -2120, 2640, LookCity), ("Sunland", -2665, 2240, LookMesa), ("Studio City", -1720, 1700, LookBeach), ("Arlington", -430, 7130, LookCity),
             })
                 if (!FindGas(name, x, z, look)) GasMissed.Add(name);
-            foreach (var (name, x, z) in new[] { ("Ocean Park", 215f, 450f), ("Marina del Rey", 980, 470) }) if (!FindGas(name, x, z, LookBeach, null, true)) GasMissed.Add(name);
+            foreach (var (name, x, z) in new[] { ("Ocean Park", 215f, 450f), ("Marina del Rey", 980, 470), ("Inglewood", 700, 1700), ("LAX", 990, 1240) }) if (!FindGas(name, x, z, LookBeach, null, true)) GasMissed.Add(name);
             PlanDeals();
         }
 

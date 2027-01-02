@@ -126,7 +126,7 @@ namespace PocketPet
             var rng = new System.Random(41);
             {
                 var k = new Kit { Chart = true };
-                for (float x = 458; x < 1560; x += 27) for (float z = x > 1304 ? 26 : 594; z < 760; z += 31) { if (rng.Next(3) == 0) FarHouse(k, new Rect(x, z, 21, 17 + rng.Next(6)), WestLow[rng.Next(6)], 1 + rng.Next(4), 0, rng.Next(400)); else { Hutch(k, x + 5, z + 7, rng.Next(99)); Hutch(k, x + 17, z + 9, rng.Next(99)); } }
+                for (float x = 458; x < 1560; x += 27) for (float z = x > 1304 ? 26 : 594; z < 760; z += 31) { bool clear = (x > 850 && z > 735 || West.Jefferson != null && West.Jefferson.Off(x + 10, z + 9, out _, out _) < 30); float y = clear ? 0 : Mathf.Min(West.Ground(x, z), West.Ground(x + 21, z + 18)) - 0.3f; if (rng.Next(3) == 0) { var foot = new Rect(x, z, 21, 17 + rng.Next(6)); int look = WestLow[rng.Next(6)], floors = 1 + rng.Next(4), seed = rng.Next(400); if (!clear) FarHouse(k, foot, look, floors, 0, seed, Mathf.Max(0, y)); } else if (clear || y > 0.5f) { rng.Next(99); rng.Next(99); } else { Hutch(k, x + 5, z + 7, rng.Next(99)); Hutch(k, x + 17, z + 9, rng.Next(99)); } }
                 for (int i = 0; i < 40; i++) { float x = 1312 + rng.Next(200), z = -10 + rng.Next(34); k.Tube(Pt("#E8ECEE", 0.5f), V(x, 0, z), V(x, 11 + rng.Next(8), z), 0.09f, 5); k.Block(Pt("#F4F4F0", 0.5f), V(x, 0, z), V(2.6f, 1.3f, 8)); }
                 var steps = k.BuildSteps(holder, "Venice behind", false, true); while (steps.MoveNext()) yield return null;
             }

@@ -69,7 +69,7 @@ namespace PocketPet
         /// The blocks, after all the others so that those keep their numbers.
         static void PlanMarinaCells()
         {
-            marinaCells = Cells.Count; const float T = TownY;
+            southCells = 1 << 30; marinaCells = Cells.Count; const float T = TownY;
             Cell Add(float x0, float z0, float x1, float z1, float y, Lot kind, int least, int most, bool busy, float wx0, float wx1, float wz0, float wz1) { var c = new Cell { N = Cells.Count, R = Rect.MinMaxRect(x0, z0, x1, z1), Kind = kind, Least = least, Most = most, Busy = busy, Y = y, X0 = wx0, X1 = wx1, Z0 = wz0, Z1 = wz1, Late = true }; Cells.Add(c); return c; }
             void Strip(float x0, float z0, float x1, float z1, float y, int side, int most, float walk, bool low, bool high) { var c = Add(x0, z0, x1, z1, y, Lot.Strip, 1, most, true, side == 4 ? walk : 0, side == 8 ? walk : 0, side == 1 ? walk : 0, side == 2 ? walk : 0); c.Side = side | (side > 2 ? (low ? 1 : 0) | (high ? 2 : 0) : (low ? 4 : 0) | (high ? 8 : 0)); }
             // Along Pico, behind the last blocks of the town, and the shops on Main Street over the highway's tunnel.
@@ -85,7 +85,7 @@ namespace PocketPet
                 Add(a, 302, b, 381, 0, i == 1 || i == 3 ? Lot.Homes : canals ? Lot.Shops : Lot.Flats, i == 1 || i == 3 ? 1 : 2, i == 1 || i == 3 ? 1 : 3, i != 1 && i != 3, 3, w1, 3, 3);
                 Add(a, 399, b, 479, 0, i == 2 ? Lot.Mid : Lot.Shops, i == 2 ? 2 : 1, i == 2 ? 5 : 3, true, 3, w1, 3, 3); Add(a, 501, b, MarinaZ1, 0, i % 2 == 0 ? Lot.Mid : Lot.Shops, i % 2 == 0 ? 2 : 1, i % 2 == 0 ? 4 : 2, i % 2 == 1, 3, 3, 3, 0);
             }
-            Add(WashX + 1, 501, MarinaX1 - 1, MarinaZ1, 0, Lot.Mid, 2, 5, true, 0, 0, 3, 0);
+            Add(WashX + 10.5f, 501, MarinaX1 - 1, MarinaZ1, 0, Lot.Mid, 2, 5, true, 0, 0, 3, 0);
             // Marina del Rey: apartments toward the beach, the basin, shops and offices behind.
             float m = (WashX + 12 + MindX - 9) / 2; foreach (var (a, b, w0, w1) in new[] { (WashX + 12, m - 6, 4f, 0f), (m + 6, MarinaX1 - 1, 0, 0) }) Add(a, 15, b, ViaZ - 9, 0, Lot.Mid, 4, 9, true, w0, w1, 0, 3);
             var basin = Add(WashX + 12, ViaZ + 9, MindX - 9, SixthZ - 12, 0, Lot.Keep, 2, 5, true, 4, 3, 3, 4); basin.Name = "Marina del Rey";
@@ -97,7 +97,7 @@ namespace PocketPet
         {
             const float Gap = 4.4f; int n = 0; foreach (var h in Homes) n = Mathf.Max(n, h.N); void Add(float x, float z, float turn, float y) => Homes.Add(new Home { At = new Vector3(x, y, z), Turn = turn, Gap = Gap, N = ++n, Village = true, City = true });
             foreach (var (z0, z1, m) in new[] { (157f, 274f, 4), (311, 471, 6) }) for (int i = 0; i < m; i++) { float z = Mathf.Lerp(z0, z1, (i + 0.5f) / m); Add(ParkX + 12 + Gap, z, -90, TownY); Add(MarineX + 7 + Gap, z, -90, TownY / 2); }
-            for (int i = marinaCells; i < Cells.Count; i++) { var c = Cells[i]; if (c.Kind != Lot.Homes) continue; bool two = c.R.height > 66; int m = Mathf.FloorToInt(c.R.width / 23.4f); float u = c.R.width / m; for (int j = 0; j < m; j++) { float x = c.R.xMin + (j + 0.5f) * u; if (two && c.Z0 > 0) Add(x, c.R.yMin + Gap, 180, c.Y); Add(x, c.R.yMax - Gap, 0, c.Y); } }
+            for (int i = marinaCells; i < Mathf.Min(southCells, Cells.Count); i++) { var c = Cells[i]; if (c.Kind != Lot.Homes) continue; bool two = c.R.height > 66; int m = Mathf.FloorToInt(c.R.width / 23.4f); float u = c.R.width / m; for (int j = 0; j < m; j++) { float x = c.R.xMin + (j + 0.5f) * u; if (two && c.Z0 > 0) Add(x, c.R.yMin + Gap, 180, c.Y); Add(x, c.R.yMax - Gap, 0, c.Y); } }
         }
 
         static void PlanMarinaEdges(EdgeAdd add)
@@ -106,7 +106,7 @@ namespace PocketPet
             // Behind Main Street's shops, over the tunnel's mouth, and the top of the park.
             add(Rim.Wall, null, V(106, 78), V(106, 114), V(279, 114), V(279, 77.6f)); add(Rim.Wall, null, V(478, 77.6f), V(478, 133));
             // East of Lincoln, from the back gardens of Ocean Park round the marina to the sand.
-            add(Rim.Wall, null, V(341, 504), V(452, 504), V(452, Z), V(X, Z), V(X, 0)); add(Rim.Low, null, V(X, 0), V(X, -14.5f)); add(Rim.Rocks, null, V(X, -14.5f), V(X, -152));
+            add(Rim.Wall, null, V(341, 504), V(452, 504), V(452, Z), V(WashX - 10, Z)); add(Rim.Wall, null, V(WashX + 10, Z), V(X, Z), V(X, 0)); add(Rim.Low, null, V(X, 0), V(X, -14.5f)); add(Rim.Rocks, null, V(X, -14.5f), V(X, -152));
         }
         static void PlanMarina(Abroad.Land l)
         {

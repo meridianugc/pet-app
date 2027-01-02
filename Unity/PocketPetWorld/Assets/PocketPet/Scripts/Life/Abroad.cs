@@ -135,6 +135,13 @@ namespace PocketPet
                 return false;
             }
 
+            /// The wall that stands at a spot, in words, for the test drives' reports.
+            public string What(Vector2 q, float y)
+            {
+                if (hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) foreach (var i in l) if (Solids[i].Contains(q) && Reaches(i, y)) return "wall " + i + " of " + Solids.Count + " " + Solids[i];
+                return OnWater(q) ? "water" : "no wall";
+            }
+
             public bool OnWater(Vector2 q)
             {
                 foreach (var c in Canals) if (c.Contains(q)) return true;
