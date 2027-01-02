@@ -23,7 +23,7 @@ namespace PocketPet
             // How the burning tower is drawn right now: once it lost its walls and roof up close.
             void TowerState(string when)
             {
-                var foot = Town.HighRises[FireTower].Foot; var box = new Bounds(new Vector3(foot.center.x, 50, foot.center.y), new Vector3(foot.width + 2, 120, foot.height + 2)); var eye = Rig.Cam.transform.position; Note($"    the tower {when}, seen from {eye:0}, far view {ShapeShelf.FarShown} of {ShapeShelf.FarSquares}, {ShapeShelf.FarBroken} given up, {OutOfSight.Word}"); ShapeShelf.FarWhyAgain(); int n = 0;
+                var foot = Town.HighRises[FireTower].Foot; var box = new Bounds(new Vector3(foot.center.x, 50, foot.center.y), new Vector3(foot.width + 2, 120, foot.height + 2)); var eye = Rig.Cam.transform.position; Note($"    the tower {when}, seen from {eye:0}, far view {ShapeShelf.FarShown} of {ShapeShelf.FarSquares}, {ShapeShelf.FarBroken} given up{OutOfSight.Word}; behind buildings: {(Horizon.Off ? "off" : "on")}, {Town.Sightline.Hidden} hidden"); ShapeShelf.FarWhyAgain(); int n = 0;
                 foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { var b = Reach.Bounds(r); if (!box.Contains(b.center) || b.size.magnitude < 20 || n++ > 40) continue; Note($"      {(r.transform.parent != null ? r.transform.parent.name + "/" : "")}{r.name} {b.size:0}: {ShapeShelf.FarState(r, eye)}"); }
             }
             void Blind(bool on) { blind = on; Rig.Cam.cullingMask = on ? 0 : drawn; Time.captureDeltaTime = on ? 1 / 30f : 0; } IEnumerator Go(float s, Func<bool> until = null) { while (s > 0 && (until == null || !until())) { s -= Time.deltaTime; yield return null; } }
