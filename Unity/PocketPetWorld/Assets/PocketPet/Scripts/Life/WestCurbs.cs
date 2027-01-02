@@ -69,7 +69,7 @@ namespace PocketPet
                 if (c.X1 > 0 && West.RoomToPark(true, r.xMax + c.X1, r.center.y)) runs.Add(new CurbRun { Curb = r.xMax + c.X1, Out = 1, From = r.yMin + End, To = r.yMax - End });
                 if (c.Z0 > 0 && West.RoomToPark(false, r.yMin - c.Z0, r.center.x)) runs.Add(new CurbRun { AlongX = true, Curb = r.yMin - c.Z0, Out = -1, From = r.xMin + End, To = r.xMax - End });
                 if (c.Z1 > 0 && West.RoomToPark(false, r.yMax + c.Z1, r.center.x)) runs.Add(new CurbRun { AlongX = true, Curb = r.yMax + c.Z1, Out = 1, From = r.xMin + End, To = r.xMax - End });
-                if (runs.Count == 0) continue; var all = runs.ToArray(); Put("Curb " + c.N, r.xMin - c.X0 - 2, r.yMin - c.Z0 - 2, r.xMax + c.X1 + 2, r.yMax + c.Z1 + 2, 170, West.TownY, t => t.CurbCarSteps(all, 0, 100 + c.N * 7, (x, z) => ClearCurb(c, x, z)));
+                if (runs.Count == 0) continue; var all = runs.ToArray(); Put("Curb " + c.N, r.xMin - c.X0 - 2, r.yMin - c.Z0 - 2, r.xMax + c.X1 + 2, r.yMax + c.Z1 + 2, 170, c.Y, t => t.CurbCarSteps(all, 0, 100 + c.N * 7, (x, z) => ClearCurb(c, x, z))).AllHigh(c.Y < 3);
             }
         }
 

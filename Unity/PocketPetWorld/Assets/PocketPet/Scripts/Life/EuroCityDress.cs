@@ -28,7 +28,7 @@ namespace PocketPet
 
         /// Call it when all of the city stands and its spots are known.
         protected override bool Lived => true;
-        protected override IEnumerator Dress() { Berths(); return DressYards(); }
+        protected override IEnumerator Dress() { Berths(); if (Rails) Square(SX - 58, SZ - 113, SX + 58, SZ - 67, EuroTex.Slabs("#857D73"), "#CFC4AE", 0.021f); return DressYards(); }
 
         // ---------- Fields ----------
 

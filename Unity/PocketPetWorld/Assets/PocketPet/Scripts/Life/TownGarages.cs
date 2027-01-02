@@ -478,7 +478,7 @@ namespace PocketPet
         /// Somebody else's car, parked: always the same one for the same seed.
         public static GameObject StandIn(Transform parent, int h, int n, Vector3 at, float yaw)
         {
-            string kit = Kits[h % Kits.Length]; var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, Paint = Paints[(h / 3 + n) % Paints.Length] };
+            string kit = Pickups.Mix(Kits[h % Kits.Length], h / 5); var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, Paint = Paints[(h / 3 + n) % Paints.Length] };
             var c = Car.Spawn(parent, spec, at + new Vector3(((h % 7) - 3) * 0.04f, 0.01f, ((h % 5) - 2) * 0.06f), yaw + (h % 5 == 0 ? 180 : 0) + ((h % 9) - 4) * 0.4f, kit, kit == "bl-hauler" ? 2.2f : 2.05f);
             c.Running = false; c.Stop(); c.SetLights(false); c.enabled = false; Car.All.Remove(c);
             foreach (var r in c.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -488,7 +488,7 @@ namespace PocketPet
         GameObject Make(int bay, int level)
         {
             int h = bay * 31 + G.Id * 7;
-            string kit = Kits[h % Kits.Length];
+            string kit = Pickups.Mix(Kits[h % Kits.Length], h / 5);
             var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, Paint = Paints[(h / 3 + bay) % Paints.Length] };
             bool backed = h % 5 == 0;
             var at = G.BaySpot(bay) + new Vector3(((h % 7) - 3) * 0.04f, level == 0 ? 0.034f : 0.01f, ((h % 5) - 2) * 0.06f);

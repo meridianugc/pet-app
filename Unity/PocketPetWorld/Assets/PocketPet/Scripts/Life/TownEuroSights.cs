@@ -127,7 +127,15 @@ namespace PocketPet
             var up = Vector3.up; k.Cyl(stone, at, r + 0.9f, 0.16f, 28); k.Cyl(stone, at + up * 0.16f, r + 0.45f, 0.16f, 28);
             k.Cyl(stone, at + up * 0.3f, r - 0.05f, 0.45f, 28, false, 0.5f, r + 0.08f); k.Cyl(stone, at + up * 0.75f, r + 0.14f, 0.12f, 28, false); k.Cyl(stone, at + up * 0.87f, r + 0.14f, 0.02f, 28, false, 0.5f, r - 0.32f); k.Ring(stone, at + up * 0.3f, r - 0.32f, 0.58f, 28, 0, 360, true); k.Disc(water, at + up * 0.68f, r - 0.3f, 28, 0.25f);
             var foam = Shapes.Mat(Shapes.Hex("#E6F1F4"), 0.8f);
-            void Jet(Vector3 a, Vector3 b, float arc, float w) { for (int i = 0; i < 6; i++) { Vector3 J(float t) => Vector3.Lerp(a, b, t) + up * arc * 4 * t * (1 - t); k.Tube(foam, J(i / 6f), J((i + 1) / 6f), w, 5, false); } }
+            // Water leaves the spout as a thin thread, breaks into drops on the way down and rings the basin where it lands.
+            void Jet(Vector3 a, Vector3 b, float arc, float w)
+            {
+                Vector3 J(float t) => Vector3.Lerp(a, b, t) + up * arc * 4 * t * (1 - t); for (int i = 0; i < 6; i++) k.Tube(foam, J(i / 6f), J((i + 1) / 6f), w * (1.15f - i * 0.13f), 5, false);
+                for (int i = 0; i < 9; i++) { float t = 0.3f + i * 0.078f, o = w * (1.2f + i * 0.35f), g = i * 2.4f; k.Dome(foam, J(t) + new Vector3(Mathf.Cos(g), Mathf.Sin(g * 1.7f), Mathf.Sin(g)) * o, w * (0.55f + i % 3 * 0.25f), w * (1.1f + i % 2 * 0.7f), 4, 2); }
+                float y = at.y + 0.705f; var land = new Vector3(b.x, y, b.z); k.Flat(foam, land, w * 3, w * 4.6f, 14); k.Flat(foam, land, w * 7.5f, w * 8.5f, 16); for (int i = 0; i < 6; i++) { float g = i * 1.047f; k.Cyl(foam, land + new Vector3(Mathf.Cos(g), 0, Mathf.Sin(g)) * w * 2.2f, w * 0.5f, w * (3 + i % 3), 4, false, 0.5f, 0.002f); }
+            }
+            // Spouts in the rim, and a bronze cup under each.
+            { var bronze = Shapes.Mat(Shapes.Hex("#6E5A3A"), 0.6f); int n = Mathf.Clamp(Mathf.RoundToInt(r * 3), 8, 20); for (int i = 0; i < n; i++) { float a = (i + 0.5f) * Mathf.PI * 2 / n; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Box(marble, at + d * (r + 0.06f) + up * 0.53f, new Vector3(0.62f, 0.3f, 0.12f), 90 - a * Mathf.Rad2Deg, 0.5f, true, true); k.Dome(bronze, at + d * (r + 0.13f) + up * 0.47f, 0.08f, 0.12f, 8, 3); } }
             if (kind == 1)
             {
                 var rock = Surf.Get("ashlar", "#B7AB95", 0.7f); for (int i = 0; i < 12; i++) { float a = i * 0.5236f; float d = r * (0.2f + i % 3 * 0.05f); k.Box(rock, at + new Vector3(Mathf.Cos(a) * d, 0.95f + i % 4 * 0.35f, Mathf.Sin(a) * d), new Vector3(r * 0.24f, 1.3f + i % 3 * 0.6f, r * 0.2f), Quaternion.Euler(i * 11 % 24 - 12, i * 47, i * 17 % 20 - 10), Vector2.one * 0.5f, true, true); }

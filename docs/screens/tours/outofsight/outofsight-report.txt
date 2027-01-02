@@ -1,97 +1,177 @@
-=== Lane east, out of sight 0 of 46457 (no way up yet)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 84, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 0, ready False, working False, waiting True, pause -223, 55 wide
-no look yet
-  PASS  standing still: 0 left out, 100 dots differ, the largest patch 8 at 71% across, 56% up (with nothing changed 80, 3)
-     2161k triangles in 4823 draws, with it 3084k in 6012
-  PASS  driving 20: 0 left out, 178 dots differ, the largest patch 12 at 9% across, 70% up (with nothing changed 155, 12)
-  PASS  driving 40: 0 left out, 204 dots differ, the largest patch 4 at 10% across, 27% up (with nothing changed 172, 7)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 86, came 1, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 1, ready False, working False, waiting True, pause -320, 55 wide
-  PASS  sliding sideways 20: 0 left out, 188 dots differ, the largest patch 4 at 57% across, 15% up (with nothing changed 251, 13)
-  PASS  sliding sideways 40: 0 left out, 523 dots differ, the largest patch 13 at 46% across, 33% up (with nothing changed 421, 6)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 43, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 1, ready False, working False, waiting True, pause -375, 55 wide
-  PASS  turning 20: 0 left out, 119 dots differ, the largest patch 19 at 79% across, 27% up (with nothing changed 112, 6)
-  PASS  turning 40: 0 left out, 70 dots differ, the largest patch 5 at 10% across, 26% up (with nothing changed 78, 7)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 43, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 1, ready False, working False, waiting True, pause -430, 55 wide
-=== Street north, out of sight 0 of 46457
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 70, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 1, ready False, working False, waiting True, pause -500, 55 wide
-no look yet
-  PASS  standing still: 0 left out, 1081 dots differ, the largest patch 12 at 81% across, 25% up (with nothing changed 1088, 11)
-     2806k triangles in 6575 draws, with it 2801k in 6572
-  PASS  driving 20: 0 left out, 1154 dots differ, the largest patch 8 at 12% across, 77% up (with nothing changed 1053, 21)
-  PASS  driving 40: 0 left out, 989 dots differ, the largest patch 11 at 78% across, 33% up (with nothing changed 925, 17)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 92, came 1, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 2, ready False, working False, waiting True, pause -597, 55 wide
-  PASS  sliding sideways 20: 0 left out, 815 dots differ, the largest patch 14 at 25% across, 0% up (with nothing changed 675, 8)
-  PASS  sliding sideways 40: 0 left out, 201 dots differ, the largest patch 9 at 48% across, 33% up (with nothing changed 216, 7)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 55, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 2, ready False, working False, waiting True, pause -652, 55 wide
-  PASS  turning 20: 0 left out, 1035 dots differ, the largest patch 18 at 99% across, 2% up (with nothing changed 1140, 8)
-  PASS  turning 40: 0 left out, 1224 dots differ, the largest patch 17 at 57% across, 18% up (with nothing changed 1098, 19)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 45, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 2, ready False, working False, waiting True, pause -707, 55 wide
-=== Street north up, out of sight 0 of 46457
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 36, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 2, ready False, working False, waiting True, pause -777, 55 wide
-no look yet
-  PASS  standing still: 0 left out, 1254 dots differ, the largest patch 12 at 4% across, 2% up (with nothing changed 1322, 11)
-     1546k triangles in 2345 draws, with it 1546k in 2346
-  PASS  driving 20: 0 left out, 1175 dots differ, the largest patch 8 at 62% across, 6% up (with nothing changed 1135, 9)
-  PASS  driving 40: 0 left out, 336 dots differ, the largest patch 8 at 45% across, 12% up (with nothing changed 348, 6)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 50, came 1, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 3, ready False, working False, waiting True, pause -874, 55 wide
-  PASS  sliding sideways 20: 0 left out, 1270 dots differ, the largest patch 10 at 43% across, 0% up (with nothing changed 1217, 12)
-  PASS  sliding sideways 40: 0 left out, 1124 dots differ, the largest patch 10 at 47% across, 34% up (with nothing changed 1061, 10)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 32, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 3, ready False, working False, waiting True, pause -929, 55 wide
-  PASS  turning 20: 0 left out, 1181 dots differ, the largest patch 8 at 5% across, 4% up (with nothing changed 1171, 11)
-  PASS  turning 40: 0 left out, 1118 dots differ, the largest patch 12 at 85% across, 11% up (with nothing changed 1224, 17)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 47, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 3, ready False, working False, waiting True, pause -984, 55 wide
-=== Main Street, out of sight 0 of 46457
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 70, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 3, ready False, working False, waiting True, pause -1054, 55 wide
-no look yet
-  PASS  standing still: 0 left out, 121 dots differ, the largest patch 6 at 34% across, 73% up (with nothing changed 142, 14)
-     3203k triangles in 6586 draws, with it 3177k in 6555
-  PASS  driving 20: 0 left out, 180 dots differ, the largest patch 12 at 40% across, 63% up (with nothing changed 153, 13)
-  PASS  driving 40: 0 left out, 167 dots differ, the largest patch 6 at 27% across, 48% up (with nothing changed 199, 17)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 92, came 1, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 4, ready False, working False, waiting True, pause -1151, 55 wide
-  PASS  sliding sideways 20: 0 left out, 163 dots differ, the largest patch 8 at 67% across, 60% up (with nothing changed 136, 10)
-  PASS  sliding sideways 40: 0 left out, 240 dots differ, the largest patch 17 at 74% across, 18% up (with nothing changed 171, 14)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 55, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 4, ready False, working False, waiting True, pause -1206, 55 wide
-  PASS  turning 20: 0 left out, 131 dots differ, the largest patch 9 at 80% across, 58% up (with nothing changed 124, 15)
-  PASS  turning 40: 0 left out, 139 dots differ, the largest patch 10 at 52% across, 55% up (with nothing changed 124, 7)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 54, came 0, gone through 0, counted 0, errors 0, too fast 0; 0 move, way up 4, ready False, working False, waiting True, pause -1261, 55 wide
-=== Showroom street, out of sight 134 of 46457
-     too far 24359, near 5882, not wholly in view 400, large 1, seen 192, behind 268; looks asked 34, came 4, gone through 4, counted 4, errors 0, too fast 0; 0 move, way up 8, ready False, working False, waiting True, pause -1331, 55 wide
-  FAIL  standing still: 134 left out, 134 dots differ, the largest patch 17 at 36% across, 81% up (with nothing changed 159, 5)
-     1307k triangles in 2889 draws, with it 1291k in 2842
-  PASS  driving 20: 0 left out, 752 dots differ, the largest patch 11 at 34% across, 21% up (with nothing changed 759, 15)
-  PASS  driving 40: 0 left out, 47 dots differ, the largest patch 11 at 17% across, 27% up (with nothing changed 18, 4)
-     too far 6111, near 536, not wholly in view 656, large 1, seen 396, behind 42; looks asked 46, came 2, gone through 1, counted 1, errors 0, too fast 0; 7 move, way up 10, ready False, working False, waiting True, pause -1428, 55 wide
-  PASS  sliding sideways 20: 0 left out, 50 dots differ, the largest patch 4 at 90% across, 75% up (with nothing changed 46, 6)
-  PASS  sliding sideways 40: 0 left out, 90 dots differ, the largest patch 10 at 73% across, 18% up (with nothing changed 54, 6)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 28, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 10, ready False, working False, waiting True, pause -1483, 55 wide
-  PASS  turning 20: 0 left out, 136 dots differ, the largest patch 10 at 8% across, 2% up (with nothing changed 151, 6)
-  PASS  turning 40: 0 left out, 228 dots differ, the largest patch 8 at 98% across, 66% up (with nothing changed 242, 5)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 32, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 10, ready False, working False, waiting True, pause -1538, 55 wide
-=== North west, out of sight 0 of 46457, back 2 times
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 39, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 10, ready False, working False, waiting True, pause -1608, 55 wide
-  PASS  standing still: 0 left out, 29 dots differ, the largest patch 3 at 92% across, 34% up (with nothing changed 26, 4)
-     2249k triangles in 5412 draws, with it 2249k in 5413
-  PASS  driving 20: 0 left out, 62 dots differ, the largest patch 4 at 1% across, 28% up (with nothing changed 67, 6)
-  PASS  driving 40: 0 left out, 69 dots differ, the largest patch 20 at 82% across, 25% up (with nothing changed 44, 3)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 49, came 1, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 11, ready False, working False, waiting True, pause -1705, 55 wide
-  PASS  sliding sideways 20: 0 left out, 83 dots differ, the largest patch 19 at 63% across, 52% up (with nothing changed 53, 6)
-  PASS  sliding sideways 40: 0 left out, 530 dots differ, the largest patch 8 at 88% across, 26% up (with nothing changed 545, 10)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 55, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 11, ready False, working False, waiting True, pause -1760, 55 wide
-  PASS  turning 20: 0 left out, 25 dots differ, the largest patch 3 at 45% across, 14% up (with nothing changed 23, 6)
-  PASS  turning 40: 0 left out, 23 dots differ, the largest patch 4 at 45% across, 15% up (with nothing changed 26, 5)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 38, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 11, ready False, working False, waiting True, pause -1815, 55 wide
-=== Pinecrest street, out of sight 0 of 46457, back 2 times
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 35, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 11, ready False, working False, waiting True, pause -1885, 55 wide
-  PASS  standing still: 0 left out, 60 dots differ, the largest patch 7 at 86% across, 4% up (with nothing changed 66, 5)
-     1270k triangles in 3224 draws, with it 1269k in 3224
-  PASS  driving 20: 0 left out, 56 dots differ, the largest patch 4 at 48% across, 28% up (with nothing changed 88, 13)
-  PASS  driving 40: 0 left out, 69 dots differ, the largest patch 6 at 44% across, 23% up (with nothing changed 79, 7)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 46, came 1, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 12, ready False, working False, waiting True, pause -1982, 55 wide
-  PASS  sliding sideways 20: 0 left out, 89 dots differ, the largest patch 4 at 53% across, 13% up (with nothing changed 77, 8)
-  PASS  sliding sideways 40: 0 left out, 69 dots differ, the largest patch 7 at 48% across, 32% up (with nothing changed 81, 4)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 28, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 12, ready False, working False, waiting True, pause -2037, 55 wide
-  PASS  turning 20: 0 left out, 87 dots differ, the largest patch 5 at 64% across, 22% up (with nothing changed 81, 4)
-  PASS  turning 40: 0 left out, 93 dots differ, the largest patch 4 at 32% across, 7% up (with nothing changed 75, 4)
-     too far 0, near 0, not wholly in view 0, large 0, seen 0, behind 0; looks asked 28, came 0, gone through 0, counted 0, errors 0, too fast 0; 7 move, way up 12, ready False, working False, waiting True, pause -2092, 55 wide
-1 of 49 FAILED
+=== Lane east, out of sight 1749 of 46504
+     too far 109361, near 28340, not wholly in view 7733, large 13, seen 3418, behind 30914; looks asked 24, came 23, gone through 20, counted 19, errors 0, too fast 0; 0 move, way up 20, ready False, working True, waiting True, pause -223, 55 wide
+82 x 38 of 1311 x 603
+900/900 900/900 93/93 103/107 126/127 900/900 900/900 900/900 900/900 56/900 55/60 55/59 54/58 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 
+900/900 900/900 93/94 103/107 127/128 9/900 900/900 900/900 900/900 900/900 64/900 63/69 62/68 61/900 900/900 900/900 900/900 900/900 736/900 690/900 690/900 
+72/900 111/111 94/94 103/107 123/128 9/900 900/900 900/900 900/900 900/900 900/900 73/900 73/80 72/80 69/69 900/900 900/900 771/855 726/799 687/698 680/768 
+72/103 108/111 95/95 103/107 120/126 30/133 30/31 30/31 900/900 900/900 900/900 900/900 900/900 87/90 19/20 19/900 17/900 17/869 716/729 680/693 666/676 
+72/100 108/109 95/95 103/107 20/119 20/29 22/22 29/29 34/900 900/900 900/900 900/900 76/900 25/90 19/20 17/19 17/19 17/721 690/711 665/680 655/661 
+31/88 42/42 42/42 20/49 20/20 20/20 20/22 29/29 33/900 767/900 900/900 706/900 24/54 25/27 17/25 17/19 17/17 17/17 17/690 647/658 647/654 
+31/31 34/35 38/39 20/20 20/20 20/20 20/20 25/29 28/36 76/796 792/844 64/682 25/48 25/26 18/21 17/17 17/17 17/17 17/17 186/631 637/646 
+31/31 34/35 38/39 20/21 20/21 20/21 20/21 25/29 33/43 65/94 274/833 64/95 25/43 25/26 18/21 17/17 17/17 17/17 17/17 313/631 146/619 
+30/30 20/21 26/27 21/21 21/21 21/21 21/21 24/25 30/41 36/75 37/75 36/55 35/43 26/26 18/21 17/17 17/17 17/17 17/17 26/26 16/313 
+18/25 18/21 18/25 18/21 18/21 18/21 18/21 18/21 18/25 3/833 18/24 18/24 18/36 18/26 17/21 17/17 17/17 17/17 17/17 18/25 17/17 
+12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 3/274 12/18 12/18 12/18 12/18 12/17 12/17 12/17 12/17 12/17 12/18 12/17 
+9/14 9/14 9/14 9/14 9/14 9/14 9/14 9/14 9/14 3/37 9/14 9/14 9/14 9/15 9/15 9/12 9/12 9/12 9/12 9/12 9/12 
+7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 3/18 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 
+6/8 6/8 6/9 6/9 6/9 6/9 6/9 6/9 6/9 3/12 6/9 6/9 6/9 6/9 6/9 6/9 6/9 6/9 6/8 6/8 6/8 
+5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 
+4/7 4/7 4/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 4/7 4/7 4/7 5/6 
+4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 
+3/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 3/5 4/5 4/5 
+3/4 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 
+
+  PASS  standing still: 1749 left out, 90 dots differ, the largest patch 4 at 37% across, 61% up (with nothing changed 129, 17)
+     2248k triangles in 4911 draws, with it 1889k in 3674
+  PASS  driving 20: 1016 left out, 156 dots differ, the largest patch 6 at 70% across, 51% up (with nothing changed 131, 6)
+  PASS  driving 40: 537 left out, 161 dots differ, the largest patch 8 at 76% across, 32% up (with nothing changed 170, 5)
+     too far 162381, near 39203, not wholly in view 10991, large 174, seen 6764, behind 36473; looks asked 30, came 31, gone through 29, counted 30, errors 0, too fast 0; 0 move, way up 20, ready True, working False, waiting False, pause -320, 55 wide
+  PASS  sliding sideways 20: 1232 left out, 211 dots differ, the largest patch 10 at 69% across, 84% up (with nothing changed 196, 5)
+  PASS  sliding sideways 40: 1114 left out, 573 dots differ, the largest patch 9 at 47% across, 30% up (with nothing changed 528, 23)
+     too far 99588, near 24829, not wholly in view 6987, large 128, seen 4407, behind 21472; looks asked 19, came 18, gone through 18, counted 17, errors 0, too fast 1; 0 move, way up 20, ready False, working True, waiting True, pause -375, 55 wide
+  FAIL  turning 20: 329 left out, 113 dots differ, the largest patch 13 at 34% across, 73% up (with nothing changed 76, 5)
+  PASS  turning 40: 268 left out, 67 dots differ, the largest patch 4 at 48% across, 4% up (with nothing changed 99, 13)
+     too far 93297, near 25225, not wholly in view 7704, large 80, seen 4311, behind 10186; looks asked 18, came 18, gone through 17, counted 18, errors 0, too fast 1; 0 move, way up 20, ready False, working False, waiting True, pause -430, 55 wide
+=== Street north, out of sight 2528 of 46504, back 4 times
+     too far 123027, near 16583, not wholly in view 9492, large 12, seen 11472, behind 51328; looks asked 23, came 24, gone through 22, counted 22, errors 0, too fast 1; 19 move, way up 20, ready True, working False, waiting False, pause -500, 55 wide
+82 x 38 of 1311 x 603
+900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 13/14 13/14 13/14 12/13 11/11 
+900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 16/900 14/16 14/16 13/14 12/13 11/14 
+900/900 900/900 900/900 900/900 900/900 900/900 23/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 15/900 16/18 15/16 13/14 12/13 14/14 
+80/80 73/900 79/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 20/900 18/20 18/20 12/16 12/14 12/14 12/14 
+286/286 37/84 156/381 330/900 120/900 185/900 25/900 900/900 900/900 900/900 900/900 240/900 900/900 239/900 21/23 21/23 18/26 14/26 14/26 14/26 12/614 
+36/241 40/269 39/332 332/362 392/900 900/900 23/347 41/221 28/900 900/900 900/900 241/900 900/900 27/251 26/29 26/29 25/29 26/29 24/29 26/900 611/619 
+238/243 102/272 294/316 136/362 392/417 900/900 900/900 43/250 43/135 28/900 900/900 243/269 900/900 31/32 31/32 31/32 31/32 31/32 273/900 900/900 596/619 
+240/243 273/273 294/298 337/349 248/401 248/657 252/664 201/273 184/486 175/900 159/900 199/199 42/151 32/33 32/33 32/33 32/33 32/144 149/900 33/711 30/590 
+37/76 37/76 37/76 37/76 37/76 37/76 37/76 21/54 25/76 37/76 37/76 37/76 37/49 33/33 33/33 33/33 33/33 37/42 37/39 33/34 30/31 
+9/37 11/37 11/37 18/25 18/25 18/25 18/25 18/24 18/25 3/900 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 
+10/11 10/11 11/12 12/18 12/18 12/18 12/18 12/18 12/18 3/900 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 
+9/11 9/11 9/12 9/12 9/12 9/12 9/12 9/12 9/12 3/37 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 
+7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 3/18 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 
+6/8 6/8 6/8 6/8 6/9 6/8 6/8 6/8 6/8 3/12 6/8 6/9 6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/8 
+5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 
+5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 
+4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 
+4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 
+3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 
+
+  PASS  standing still: 2528 left out, 1018 dots differ, the largest patch 7 at 11% across, 2% up (with nothing changed 1157, 8)
+     2839k triangles in 6652 draws, with it 2382k in 4931
+  PASS  driving 20: 1555 left out, 1117 dots differ, the largest patch 10 at 17% across, 0% up (with nothing changed 1109, 10)
+  PASS  driving 40: 1297 left out, 982 dots differ, the largest patch 8 at 92% across, 6% up (with nothing changed 918, 7)
+     too far 169714, near 22766, not wholly in view 12442, large 127, seen 18152, behind 55464; looks asked 31, came 31, gone through 30, counted 30, errors 0, too fast 0; 23 move, way up 20, ready True, working False, waiting False, pause -597, 55 wide
+  PASS  sliding sideways 20: 1856 left out, 865 dots differ, the largest patch 8 at 55% across, 26% up (with nothing changed 731, 10)
+  PASS  sliding sideways 40: 1673 left out, 219 dots differ, the largest patch 5 at 31% across, 43% up (with nothing changed 191, 7)
+     too far 101911, near 13587, not wholly in view 7409, large 77, seen 11542, behind 27206; looks asked 19, came 18, gone through 18, counted 17, errors 0, too fast 1; 23 move, way up 20, ready False, working True, waiting True, pause -652, 55 wide
+  PASS  turning 20: 1442 left out, 1141 dots differ, the largest patch 8 at 94% across, 26% up (with nothing changed 1134, 7)
+  PASS  turning 40: 210 left out, 1123 dots differ, the largest patch 9 at 96% across, 17% up (with nothing changed 1145, 7)
+     too far 96542, near 17685, not wholly in view 9026, large 74, seen 6734, behind 16401; looks asked 18, came 18, gone through 17, counted 18, errors 0, too fast 1; 24 move, way up 20, ready False, working False, waiting True, pause -707, 55 wide
+=== Street north up, out of sight 228 of 46504, back 7 times
+     too far 130286, near 34125, not wholly in view 8376, large 18, seen 4729, behind 4834; looks asked 23, came 24, gone through 23, counted 23, errors 0, too fast 0; 26 move, way up 20, ready True, working False, waiting False, pause -777, 55 wide
+82 x 38 of 1311 x 603
+900/900 900/900 25/900 27/28 25/29 29/30 27/29 34/40 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 221/900 209/210 
+687/900 900/900 27/900 27/900 27/29 27/30 27/48 36/50 49/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 900/900 209/900 169/210 
+623/636 900/900 828/900 900/900 900/900 900/900 44/900 44/900 46/83 900/900 900/900 900/900 900/900 900/900 900/900 900/900 23/900 29/900 210/216 186/209 170/171 
+615/632 665/722 771/810 876/900 900/900 900/900 900/900 900/900 87/900 95/900 900/900 900/900 900/900 900/900 900/900 25/900 284/900 30/271 212/216 186/191 166/172 
+585/624 659/706 741/798 860/889 900/900 900/900 900/900 171/900 171/900 125/900 171/900 900/900 900/900 48/900 29/900 900/900 26/900 29/271 213/216 186/191 167/173 
+30/603 33/671 95/776 98/877 103/900 100/166 900/900 900/900 900/900 900/900 900/900 900/900 900/900 107/900 99/100 28/28 99/272 96/230 214/216 182/191 167/174 
+558/572 45/621 46/203 47/816 63/864 65/900 82/900 109/900 900/900 900/900 900/900 900/900 900/900 45/900 432/466 900/900 276/290 240/249 165/217 150/191 139/171 
+182/391 333/621 46/231 347/816 265/864 433/900 533/900 648/900 900/900 272/900 842/900 698/900 403/900 501/584 293/467 453/900 282/290 184/247 240/240 186/191 167/171 
+37/76 37/76 37/76 37/76 37/76 30/76 37/76 37/76 37/76 37/76 37/76 37/76 37/76 37/76 37/76 35/76 34/76 37/76 37/76 37/76 37/76 
+18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 3/900 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 18/25 
+12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 3/900 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 12/18 
+9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 3/76 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 9/12 
+7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 3/18 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 
+6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/9 3/12 6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/8 6/8 
+5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 
+5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 5/6 
+4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 
+4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 
+3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 
+
+  PASS  standing still: 228 left out, 1226 dots differ, the largest patch 9 at 25% across, 25% up (with nothing changed 1293, 15)
+     1596k triangles in 2414 draws, with it 1550k in 2230
+  PASS  driving 20: 137 left out, 1207 dots differ, the largest patch 8 at 53% across, 23% up (with nothing changed 1099, 7)
+  PASS  driving 40: 122 left out, 325 dots differ, the largest patch 6 at 39% across, 29% up (with nothing changed 346, 8)
+     too far 169746, near 44281, not wholly in view 11521, large 77, seen 6026, behind 5384; looks asked 31, came 31, gone through 30, counted 30, errors 0, too fast 0; 26 move, way up 20, ready True, working False, waiting False, pause -874, 55 wide
+  PASS  sliding sideways 20: 211 left out, 1114 dots differ, the largest patch 8 at 70% across, 8% up (with nothing changed 1305, 37)
+  PASS  sliding sideways 40: 288 left out, 1165 dots differ, the largest patch 11 at 10% across, 30% up (with nothing changed 1057, 16)
+     too far 101791, near 26545, not wholly in view 6957, large 53, seen 3435, behind 3970; looks asked 19, came 18, gone through 18, counted 17, errors 0, too fast 1; 29 move, way up 20, ready False, working True, waiting True, pause -929, 55 wide
+  PASS  turning 20: 706 left out, 1187 dots differ, the largest patch 7 at 35% across, 36% up (with nothing changed 1201, 13)
+  PASS  turning 40: 1106 left out, 1216 dots differ, the largest patch 12 at 69% across, 8% up (with nothing changed 1268, 23)
+     too far 97746, near 20183, not wholly in view 7818, large 59, seen 3911, behind 11670; looks asked 18, came 18, gone through 17, counted 18, errors 0, too fast 1; 33 move, way up 20, ready False, working False, waiting True, pause -984, 55 wide
+=== Main Street, out of sight 4274 of 46504, back 11 times
+     too far 125045, near 16871, not wholly in view 8591, large 50, seen 4087, behind 86244; looks asked 23, came 24, gone through 22, counted 22, errors 0, too fast 1; 34 move, way up 20, ready True, working False, waiting False, pause -1054, 55 wide
+82 x 38 of 1311 x 603
+4/6 4/6 2/6 4/6 4/6 3/6 2/17 5/8 8/13 17/900 900/900 900/900 900/900 900/900 82/88 71/71 18/71 15/16 16/16 12/16 16/16 
+2/6 5/6 2/6 5/6 5/6 4/6 4/6 5/8 8/13 17/900 900/900 900/900 900/900 900/900 82/89 71/71 18/72 16/17 16/17 12/16 16/16 
+6/6 6/6 2/6 6/6 6/6 3/6 6/6 2/900 8/13 17/900 900/900 900/900 900/900 112/900 82/89 21/71 18/72 17/17 17/17 12/13 10/16 
+4/6 2/6 2/6 6/6 6/6 3/6 6/6 6/17 8/14 17/900 900/900 900/900 900/900 112/900 27/89 27/27 17/72 15/17 13/17 12/12 10/11 
+6/6 2/6 2/6 6/6 6/6 6/6 6/6 6/17 11/17 16/26 18/900 212/900 165/900 37/900 27/37 17/27 18/18 15/17 13/17 11/15 10/14 
+6/6 2/6 2/6 6/6 6/6 6/6 6/6 6/17 17/17 16/23 18/437 900/900 57/70 37/40 27/37 17/28 17/27 15/17 17/17 15/17 10/15 
+6/6 2/6 2/6 6/6 6/6 6/6 6/6 6/17 17/17 17/39 49/900 142/900 57/70 37/40 28/38 17/28 17/27 17/17 17/17 16/17 14/15 
+6/6 6/6 2/6 6/6 6/6 6/6 6/6 6/17 17/17 17/40 85/900 143/413 59/70 38/41 28/38 28/28 18/27 17/17 17/17 16/17 14/15 
+6/6 6/6 2/7 6/6 6/6 6/6 6/6 6/17 17/17 17/40 36/75 37/75 37/70 36/41 27/37 26/28 18/27 17/17 16/17 16/17 14/15 
+6/6 6/6 2/7 5/6 6/6 6/6 6/6 6/17 17/17 3/900 18/37 18/24 18/24 18/24 18/24 18/28 17/22 15/17 14/17 14/17 13/15 
+6/6 6/6 2/7 5/7 6/6 6/6 6/6 6/17 9/17 3/900 7/24 12/18 12/18 12/18 12/18 12/18 12/18 12/16 12/15 12/15 10/13 
+4/6 6/6 2/7 5/7 6/7 6/7 6/6 6/10 8/11 3/37 7/15 9/15 9/15 9/15 9/15 9/15 9/15 9/14 9/14 9/14 9/11 
+4/6 4/6 2/7 4/7 7/7 7/7 5/7 6/9 7/10 3/18 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 7/10 
+4/6 4/6 2/7 4/7 6/7 4/7 4/7 6/8 6/9 3/12 6/9 6/9 6/9 6/9 6/9 6/9 6/9 6/9 6/9 6/9 6/9 
+4/4 4/4 2/7 4/7 4/7 4/7 4/7 5/7 3/10 3/10 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 
+4/4 4/4 2/7 3/7 3/7 3/7 4/6 4/7 3/8 3/8 4/7 4/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 5/7 
+4/4 4/4 2/7 3/6 3/6 3/6 4/6 4/6 3/7 3/7 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 4/6 
+4/4 3/4 2/6 2/6 3/5 3/5 4/5 4/5 3/6 3/6 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 
+3/4 3/4 2/5 2/5 3/4 3/4 3/4 3/4 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 3/5 
+
+  FAIL  standing still: 4274 left out, 154 dots differ, the largest patch 19 at 8% across, 43% up (with nothing changed 125, 5)
+     3202k triangles in 6532 draws, with it 2407k in 3953
+  PASS  driving 20: 2036 left out, 154 dots differ, the largest patch 5 at 51% across, 6% up (with nothing changed 131, 8)
+  PASS  driving 40: 1960 left out, 151 dots differ, the largest patch 8 at 70% across, 50% up (with nothing changed 107, 7)
+     too far 171713, near 22603, not wholly in view 11516, large 187, seen 12008, behind 91095; looks asked 31, came 31, gone through 30, counted 30, errors 0, too fast 0; 34 move, way up 20, ready True, working False, waiting False, pause -1151, 55 wide
+  PASS  sliding sideways 20: 2659 left out, 127 dots differ, the largest patch 8 at 67% across, 60% up (with nothing changed 192, 9)
+  PASS  sliding sideways 40: 2134 left out, 182 dots differ, the largest patch 11 at 59% across, 83% up (with nothing changed 189, 7)
+     too far 103096, near 13446, not wholly in view 6831, large 102, seen 10108, behind 42265; looks asked 19, came 18, gone through 18, counted 17, errors 0, too fast 1; 34 move, way up 20, ready False, working True, waiting True, pause -1206, 55 wide
+  PASS  turning 20: 3167 left out, 158 dots differ, the largest patch 7 at 51% across, 62% up (with nothing changed 192, 23)
+  PASS  turning 40: 1168 left out, 125 dots differ, the largest patch 8 at 55% across, 92% up (with nothing changed 129, 5)
+     too far 96251, near 14350, not wholly in view 11087, large 138, seen 5073, behind 40859; looks asked 18, came 18, gone through 17, counted 18, errors 0, too fast 1; 79 move, way up 20, ready False, working False, waiting True, pause -1261, 55 wide
+=== Showroom street, out of sight 187 of 46504, back 15 times
+     too far 135721, near 26665, not wholly in view 4603, large 12, seen 2857, behind 3588; looks asked 23, came 24, gone through 22, counted 22, errors 0, too fast 1; 86 move, way up 20, ready True, working False, waiting False, pause -1331, 55 wide
+  PASS  standing still: 187 left out, 127 dots differ, the largest patch 5 at 47% across, 21% up (with nothing changed 149, 12)
+     1307k triangles in 2889 draws, with it 1287k in 2804
+  PASS  driving 20: 0 left out, 667 dots differ, the largest patch 10 at 2% across, 17% up (with nothing changed 726, 6)
+  PASS  driving 40: 501 left out, 54 dots differ, the largest patch 17 at 7% across, 41% up (with nothing changed 62, 23)
+     too far 180066, near 33877, not wholly in view 6101, large 45, seen 3415, behind 5788; looks asked 31, came 31, gone through 29, counted 29, errors 0, too fast 1; 86 move, way up 20, ready True, working False, waiting False, pause -1428, 55 wide
+  PASS  sliding sideways 20: 35 left out, 42 dots differ, the largest patch 6 at 19% across, 55% up (with nothing changed 30, 4)
+  PASS  sliding sideways 40: 302 left out, 56 dots differ, the largest patch 7 at 90% across, 39% up (with nothing changed 62, 10)
+     too far 111048, near 21936, not wholly in view 3666, large 23, seen 2505, behind 2628; looks asked 19, came 18, gone through 18, counted 17, errors 0, too fast 1; 86 move, way up 20, ready False, working True, waiting True, pause -1483, 55 wide
+  PASS  turning 20: 90 left out, 149 dots differ, the largest patch 5 at 3% across, 1% up (with nothing changed 155, 6)
+  PASS  turning 40: 1 left out, 254 dots differ, the largest patch 9 at 30% across, 79% up (with nothing changed 214, 7)
+     too far 104207, near 16494, not wholly in view 6674, large 15, seen 4346, behind 926; looks asked 18, came 18, gone through 17, counted 18, errors 0, too fast 1; 86 move, way up 20, ready False, working False, waiting True, pause -1538, 55 wide
+=== North west, out of sight 1196 of 46504, back 20 times
+     too far 130409, near 11931, not wholly in view 11099, large 36, seen 12381, behind 24258; looks asked 23, came 24, gone through 22, counted 22, errors 0, too fast 1; 86 move, way up 20, ready True, working False, waiting False, pause -1608, 55 wide
+  PASS  standing still: 1196 left out, 39 dots differ, the largest patch 6 at 5% across, 44% up (with nothing changed 34, 5)
+     2254k triangles in 5451 draws, with it 2055k in 4565
+  PASS  driving 20: 730 left out, 89 dots differ, the largest patch 6 at 8% across, 33% up (with nothing changed 63, 5)
+  PASS  driving 40: 806 left out, 51 dots differ, the largest patch 4 at 66% across, 39% up (with nothing changed 63, 9)
+     too far 178825, near 17205, not wholly in view 14456, large 115, seen 17279, behind 26705; looks asked 31, came 31, gone through 30, counted 30, errors 0, too fast 0; 87 move, way up 20, ready True, working False, waiting False, pause -1705, 55 wide
+  PASS  sliding sideways 20: 533 left out, 55 dots differ, the largest patch 7 at 98% across, 16% up (with nothing changed 70, 4)
+  PASS  sliding sideways 40: 765 left out, 477 dots differ, the largest patch 8 at 71% across, 5% up (with nothing changed 485, 10)
+     too far 107649, near 10189, not wholly in view 8551, large 56, seen 11031, behind 11033; looks asked 19, came 18, gone through 18, counted 17, errors 0, too fast 1; 87 move, way up 20, ready False, working True, waiting True, pause -1760, 55 wide
+  PASS  turning 20: 98 left out, 36 dots differ, the largest patch 4 at 46% across, 34% up (with nothing changed 21, 6)
+  PASS  turning 40: 276 left out, 16 dots differ, the largest patch 2 at 45% across, 15% up (with nothing changed 21, 4)
+     too far 101775, near 16903, not wholly in view 7870, large 40, seen 4671, behind 5994; looks asked 18, came 18, gone through 17, counted 18, errors 0, too fast 1; 87 move, way up 20, ready False, working False, waiting True, pause -1815, 55 wide
+=== Pinecrest street, out of sight 1520 of 46504, back 24 times
+     too far 146006, near 15740, not wholly in view 3776, large 4, seen 24, behind 24888; looks asked 23, came 24, gone through 22, counted 22, errors 0, too fast 1; 87 move, way up 20, ready True, working False, waiting False, pause -1885, 55 wide
+  PASS  standing still: 1520 left out, 81 dots differ, the largest patch 7 at 11% across, 69% up (with nothing changed 70, 6)
+     1269k triangles in 3224 draws, with it 900k in 2062
+  PASS  driving 20: 3041 left out, 84 dots differ, the largest patch 11 at 29% across, 50% up (with nothing changed 56, 9)
+  PASS  driving 40: 2805 left out, 71 dots differ, the largest patch 3 at 3% across, 30% up (with nothing changed 103, 6)
+     too far 190902, near 20021, not wholly in view 5680, large 58, seen 805, behind 84628; looks asked 31, came 31, gone through 30, counted 30, errors 0, too fast 0; 87 move, way up 20, ready True, working False, waiting False, pause -1982, 55 wide
+  PASS  sliding sideways 20: 3136 left out, 63 dots differ, the largest patch 5 at 57% across, 13% up (with nothing changed 86, 11)
+  PASS  sliding sideways 40: 3145 left out, 75 dots differ, the largest patch 5 at 62% across, 13% up (with nothing changed 81, 7)
+     too far 114604, near 12016, not wholly in view 3378, large 45, seen 102, behind 50317; looks asked 19, came 18, gone through 18, counted 17, errors 0, too fast 1; 87 move, way up 20, ready False, working True, waiting True, pause -2037, 55 wide
+  PASS  turning 20: 2456 left out, 78 dots differ, the largest patch 6 at 83% across, 10% up (with nothing changed 69, 5)
+  PASS  turning 40: 278 left out, 82 dots differ, the largest patch 5 at 82% across, 26% up (with nothing changed 81, 10)
+     too far 107776, near 12565, not wholly in view 7053, large 52, seen 541, behind 30125; looks asked 18, came 18, gone through 17, counted 18, errors 0, too fast 1; 87 move, way up 20, ready False, working False, waiting True, pause -2092, 55 wide
+2 of 49 FAILED
 DONE

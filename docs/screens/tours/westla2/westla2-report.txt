@@ -1,26 +1,27 @@
-land and horizon: 5.0 s, 2257 MB held
-1924-coliseum: draws 1741, triangles 1298587, 2364 MB held, 428 pieces up (4.1 s)
-1925-arena: draws 2230, triangles 1666259, 2390 MB held, 472 pieces up (1.6 s)
-1926-figueroa-north: draws 2492, triangles 1710705, 2375 MB held, 477 pieces up (0.0 s)
-1927-pershing-square: draws 3100, triangles 2320277, 2394 MB held, 472 pieces up (0.7 s)
-1928-library-tower: draws 452, triangles 620309, 2418 MB held, 461 pieces up (0.6 s)
-1929-broadway-theaters: draws 2898, triangles 2172404, 2508 MB held, 465 pieces up (0.1 s)
-1930-city-hall: draws 2096, triangles 1765477, 2514 MB held, 450 pieces up (1.5 s)
-1931-concert-hall: draws 2196, triangles 1460246, 2458 MB held, 482 pieces up (0.7 s)
-1932-union-station: draws 1072, triangles 1276376, 2428 MB held, 401 pieces up (1.3 s)
-1933-little-tokyo: draws 2317, triangles 2264118, 2505 MB held, 418 pieces up (0.4 s)
-1934-arts-district: draws 2121, triangles 1735874, 2452 MB held, 400 pieces up (0.8 s)
-1935-under-the-ten: draws 2016, triangles 1496156, 2438 MB held, 572 pieces up (3.3 s)
-1940-downtown-from-above: draws 1996, triangles 1417973, 2463 MB held, 504 pieces up (2.9 s)
-1941-hollywood-sign: draws 1761, triangles 1625751, 2606 MB held, 553 pieces up (4.2 s)
-1942-observatory: draws 1501, triangles 1120285, 2429 MB held, 455 pieces up (0.8 s)
-1943-basin-from-hills: draws 1230, triangles 1339892, 2433 MB held, 485 pieces up (0.7 s)
-1944-west-side-from-above: draws 2536, triangles 1418423, 2510 MB held, 446 pieces up (7.3 s)
-1945-whole-city: draws 1607, triangles 1036573, 2402 MB held, 187 pieces up (0.9 s)
-1946-hollywood-from-above: draws 2295, triangles 1820236, 2683 MB held, 518 pieces up (4.9 s)
-1947-beverly-hills-from-above: draws 2150, triangles 1577781, 2561 MB held, 507 pieces up (3.6 s)
-1948-night-downtown: draws 2133, triangles 1391153, 2506 MB held, 497 pieces up (4.1 s)
-1949-dusk-basin: draws 1091, triangles 1272473, 2508 MB held, 440 pieces up (2.0 s)
+land and horizon: 13.6 s, 2258 MB held
+1924-coliseum: draws 1641, triangles 1208879, 2387 MB held, 428 pieces up (6.3 s)
+1925-arena: draws 2158, triangles 1538890, 2375 MB held, 472 pieces up (3.2 s)
+ERROR [PocketPet] Glitch in AirportTick: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.  @ 
+1926-figueroa-north: draws 2768, triangles 1931544, 2385 MB held, 472 pieces up (0.0 s)
+1927-pershing-square: draws 2362, triangles 1618491, 2420 MB held, 472 pieces up (2.1 s)
+1928-library-tower: draws 670, triangles 733685, 2430 MB held, 461 pieces up (1.1 s)
+1929-broadway-theaters: draws 2648, triangles 1969454, 2541 MB held, 465 pieces up (0.3 s)
+1930-city-hall: draws 2295, triangles 1829299, 2533 MB held, 450 pieces up (3.0 s)
+1931-concert-hall: draws 1860, triangles 1263048, 2512 MB held, 482 pieces up (1.0 s)
+1932-union-station: draws 1000, triangles 1209402, 2471 MB held, 401 pieces up (1.9 s)
+1933-little-tokyo: draws 2187, triangles 2194451, 2484 MB held, 418 pieces up (0.7 s)
+1934-arts-district: draws 2224, triangles 1757511, 2542 MB held, 400 pieces up (0.9 s)
+1935-under-the-ten: draws 2027, triangles 1502505, 2476 MB held, 572 pieces up (5.3 s)
+1940-downtown-from-above: draws 2098, triangles 1546799, 2487 MB held, 504 pieces up (4.8 s)
+1941-hollywood-sign: draws 1699, triangles 1432973, 2589 MB held, 553 pieces up (6.4 s)
+1942-observatory: draws 1493, triangles 1111889, 2447 MB held, 455 pieces up (1.2 s)
+1943-basin-from-hills: draws 1217, triangles 1299273, 2452 MB held, 485 pieces up (1.1 s)
+1944-west-side-from-above: draws 2545, triangles 1421060, 2543 MB held, 446 pieces up (11.4 s)
+1945-whole-city: draws 1608, triangles 1036468, 2471 MB held, 187 pieces up (1.2 s)
+1946-hollywood-from-above: draws 2343, triangles 1954743, 2657 MB held, 518 pieces up (7.9 s)
+1947-beverly-hills-from-above: draws 2066, triangles 1529217, 2640 MB held, 507 pieces up (6.0 s)
+1948-night-downtown: draws 2186, triangles 1412548, 2490 MB held, 497 pieces up (6.3 s)
+1949-dusk-basin: draws 1076, triangles 1258878, 2502 MB held, 440 pieces up (2.9 s)
 PASS  walk Figueroa Street: 760 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk into the Coliseum: 59 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk Alameda Street: 220 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -122,5 +123,6 @@ PASS  Petit Palmier: 13.4 square metres to walk in
 PASS  Bellucci: 15.7 square metres to walk in
 PASS  Maison Doree: 15.7 square metres to walk in
 PASS  Aurum Jewelers: 15.5 square metres to walk in
-PASS  0 of 176555 shapes missing 
-no errors
+PASS  0 of 177891 shapes missing 
+ERROR x1  [PocketPet] Glitch in AirportTick: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.  @ 
+1 kinds of error

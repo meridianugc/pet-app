@@ -401,7 +401,7 @@ def ghosts():
     fat = {'UpperArm': (1.45, 1.4, 1), 'ForeArm': (1.6, 1.55, 1.05), 'Thigh': (1.35, 1.35, 1), 'Shin': (1.45, 1.45, 1), 'Chest': (1.3, 1.35, 1), 'Shoulder': (1.7, 1.6, 1.3), 'Foot': (1.4, 1.3, 1.1), 'Hips': (1.2, 1.2, 1)}
     slim = {'UpperArm': (.85, .85, 1), 'ForeArm': (.85, .85, 1), 'Thigh': (.9, .9, 1), 'Shin': (.88, .88, 1), 'Chest': (.93, .88, 1), 'Shoulder': (.7, .8, .8)}; cold = {'Chest': (1.12, 1.2, 1), 'Shoulder': (1.35, 1.3, 1.15), 'Shin': (1.25, 1.25, 1), 'ForeArm': (1.2, 1.2, 1)}; deep = {'Chest': (1.08, 1.15, 1), 'ForeArm': (1.25, 1.25, 1), 'Shin': (1.2, 1.2, 1), 'Foot': (1.1, 1.75, .8)}
     def ball(c, r): a, b = np.linspace(0, math.pi, 9), np.linspace(0, math.tau, 17); Q = np.stack([np.stack([c[0] + r * np.sin(a) * math.cos(t), c[1] + r * np.sin(a) * math.sin(t), c[2] + r * np.cos(a)], 1) for t in b]); return np.concatenate([np.stack([Q[:-1, :-1], Q[1:, :-1], Q[1:, 1:]], 2).reshape(-1, 3, 3), np.stack([Q[:-1, :-1], Q[1:, 1:], Q[:-1, 1:]], 2).reshape(-1, 3, 3)])
-    look = dict(MULE=np.concatenate(mule), SUNCHASER=body(wing=17), BLACKOUT=body(('Blade', 'Wing', 'Lance'), slim), ANVIL=body(('Blade', 'Wing', 'Lance'), fat, k=2.02), FROSTLINE=body(('Blade', 'Wing'), cold), UNDERTOW=np.concatenate([body(('Blade', 'Wing', 'Lance', 'Head'), deep), ball((0, 0, 1.76), .235)]), DAYBREAK=body(wing=27))
+    look = dict(MULE=np.concatenate(mule), SUNCHASER=body(('Blade', 'Wing')), BLACKOUT=body(('Blade', 'Wing', 'Lance'), slim), ANVIL=body(('Blade', 'Wing', 'Lance'), fat, k=2.02), FROSTLINE=body(('Blade', 'Wing'), cold), UNDERTOW=np.concatenate([body(('Blade', 'Wing', 'Lance', 'Head'), deep), ball((0, 0, 1.76), .235)]), DAYBREAK=body(('Blade', 'Wing')))
     cols = dict(MULE='#D9A86A', SUNCHASER='#FFC24D', BLACKOUT='#8FA2B8', ANVIL='#FF7A3C', FROSTLINE='#BFE6F2', UNDERTOW='#3FC3B4', DAYBREAK='#FFE9C2')
     for i in range(8):
         n = NAMES[i]
@@ -415,7 +415,7 @@ def tableghost():
     with zone('deck'):
         with piece('tableghost', c):
             for n, v in SUIT.items():
-                if n == 'im' or n.startswith(('Fan', 'Lance')): continue
+                if n == 'im' or n.startswith(('Fan', 'Lance', 'Wing', 'Blade')): continue
                 t = v[0]; m = t.reshape(-1, 3).mean(0); push = (m - (0, 0, 1.05)) * (.42, .42, .30); k = min(1., 700 / len(t)); T, N = thin(t, k); add('holo', 'big', (T + push) * .62 + c + (0, 0, .10), N, rgb('#FFC98A'))
 def thin(t, ratio):
     import bpy

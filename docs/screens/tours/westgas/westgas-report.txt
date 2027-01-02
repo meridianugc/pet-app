@@ -38,7 +38,7 @@ PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached
 PASS    Coffee and snacks can be reached
-PASS  Las Flores: drove in 14.2 m
+PASS  Las Flores: drove in 14.1 m
 PASS  Las Flores: the pumps are here, 0.21 m up
 PASS  Las Flores: tank 100, paid $30
 PASS  Las Flores: walked in to 0.2,1.9, in a room True, feet 0.00
@@ -84,6 +84,26 @@ PASS  Washington Ave: tank 100, paid $30
 PASS  Washington Ave: walked in to 0.2,1.9, in a room True, feet 0.00
 PASS  Washington Ave: walked out to -0.2,-6.4
 PASS  Washington Ave: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+PASS  Ocean Park: drove in 10.2 m
+PASS  Ocean Park: the pumps are here, 0.21 m up
+PASS  Ocean Park: tank 100, paid $30
+PASS  Ocean Park: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Ocean Park: walked out to -0.2,-6.4
+PASS  Ocean Park: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+PASS  Marina del Rey: drove in 10.2 m
+PASS  Marina del Rey: the pumps are here, 0.21 m up
+PASS  Marina del Rey: tank 100, paid $30
+PASS  Marina del Rey: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Marina del Rey: walked out to -0.2,-6.4
+PASS  Marina del Rey: the glass stops you at -0.3
 PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached

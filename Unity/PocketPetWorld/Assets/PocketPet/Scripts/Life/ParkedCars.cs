@@ -44,7 +44,7 @@ namespace PocketPet
             if (I == null) I = new GameObject("Parked cars").AddComponent<ParkedCars>();
             // A piece of the West is made around zero and moved to its place later: its cars go straight there.
             if (owner == null && Town.I != null) { var piece = Town.I.Making; if (piece != null) { where = piece.W(where); yaw += piece.Yaw; owner = piece.Root; } else owner = Town.I.HomeRoot; }
-            var key = Vector3Int.RoundToInt(where * 4);
+            kind = Pickups.Mix(kind, where); var key = Vector3Int.RoundToInt(where * 4);
             if (I.at.TryGetValue(key, out var old))
             {
                 if (old.Owner == owner && old.Kind == kind && (old.Turn * Vector3.forward - Quaternion.Euler(0, yaw, 0) * Vector3.forward).sqrMagnitude < 0.01f) return;

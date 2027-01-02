@@ -154,25 +154,18 @@ namespace PocketPet
                 Check("shoved at a bad moment they still stand straight", tried >= 4 && straight == tried, straight + " of " + tried + left);
             }
             {
-                // Blotchy clothes up close in some pictures: which of the three shapes of a person is drawn, and how each of them looks.
-                var near = passers.FindAll(p => p.Look != null && p.Look.isActiveAndEnabled && !p.Look.Limp); near.Sort((a, b) => (a.Look.transform.position - YouAt).sqrMagnitude.CompareTo((b.Look.transform.position - YouAt).sqrMagnitude));
-                if (near.Count > 0)
+                // Blotchy clothes up close in some pictures: three people, each with and without the corner shading. Seen from where you
+                // stand, which is open ground (from their own front the camera once stood in a wall).
+                var near = passers.FindAll(p => p.Look != null && p.Look.isActiveAndEnabled && !p.Look.Limp && (p.Look.transform.position - YouAt).magnitude > 3.2f); near.Sort((a, b) => (a.Look.transform.position - YouAt).sqrMagnitude.CompareTo((b.Look.transform.position - YouAt).sqrMagnitude));
+                Time.timeScale = 0; var m0 = Rig.Mode; Rig.Mode = CameraRig.View.Scope;
+                for (int n = 0; n < Mathf.Min(3, near.Count); n++)
                 {
-                    var a = near[0].Look; var group = a.GetComponentInChildren<LODGroup>(); Time.timeScale = 0; var m0 = Rig.Mode; Rig.Mode = CameraRig.View.Scope; Rig.Cam.transform.position = a.transform.position + a.transform.forward * 2.4f + Vector3.up * 1.4f; Rig.Cam.transform.LookAt(a.transform.position + Vector3.up * 1.05f); Rig.Cam.fieldOfView = 50;
-                    for (int w = 0; w < 4; w++) yield return null; string drawn = ""; foreach (var q in a.GetComponentsInChildren<SkinnedMeshRenderer>()) drawn += " " + q.name + (q.isVisible ? " drawn" : " not"); Note("INFO  a person at 2.4 m:" + drawn + (group != null ? ", size " + group.size.ToString("0.00") + " scale " + group.transform.lossyScale.y.ToString("0.00") + ", levels " + group.lodCount : ", no levels") + ", bias " + QualitySettings.lodBias + ", fine " + QualitySettings.meshLodThreshold);
-                    for (int l = -1; l < 3; l++) { if (group != null) group.ForceLOD(l); yield return null; yield return null; yield return snap((3421 + l) + "-person-level-" + (l < 0 ? "by-itself" : l.ToString()), 0); } if (group != null) group.ForceLOD(-1); Rig.Mode = m0; Time.timeScale = 1;
+                    var a = near[n].Look; var group = a.GetComponentInChildren<LODGroup>(); var to = YouAt - a.transform.position; to.y = 0;
+                    Rig.Cam.transform.position = a.transform.position + to.normalized * 2.4f + Vector3.up * 1.4f; Rig.Cam.transform.LookAt(a.transform.position + Vector3.up * 1.05f); Rig.Cam.fieldOfView = 50; if (group != null) group.ForceLOD(0);
+                    foreach (bool on in new[] { true, false }) { OnePass.Corners = on; for (int w = 0; w < 4; w++) yield return null; yield return snap((3420 + n * 2 + (on ? 0 : 1)) + "-person-" + (n + 1) + (on ? "-with" : "-without") + "-corner-shading", 0); }
+                    OnePass.Corners = true; if (group != null) group.ForceLOD(-1);
                 }
-            }
-            {
-                // Shoved, and at that very moment switched off and on, or given a new movement: that bent people for good.
-                int tried = 0, straight = 0; string left = "";
-                foreach (var p in passers)
-                {
-                    var a = p.Look; if (tried >= 8 || a == null || a.Limp || a.Floored || !a.isActiveAndEnabled) continue; tried++; WoundPose.On(a).Jolt(a.transform.forward * (tried % 2 == 0 ? 1 : -1), 1.4f); yield return null; yield return new WaitForEndOfFrame();
-                    a.gameObject.SetActive(false); a.gameObject.SetActive(true); if (tried > 4) { WoundPose.On(a).Jolt(a.transform.right, 1.4f); yield return null; a.Play("Film"); a.Play("idle"); }
-                    yield return Play(1.6f); float t = BodyParts.Of(a).Tilt; if (t < 24) straight++; else left += " " + t.ToString("0");
-                }
-                Check("shoved at a bad moment they still stand straight", tried >= 4 && straight == tried, straight + " of " + tried + left);
+                Rig.Mode = m0; Time.timeScale = 1;
             }
             Check("nobody stays folded", bentOnes.Count == 0, string.Join(", ", bentOnes));
             PlainCities = false; Application.logMessageReceived -= hook; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL PASS" : bad + " FAILED");

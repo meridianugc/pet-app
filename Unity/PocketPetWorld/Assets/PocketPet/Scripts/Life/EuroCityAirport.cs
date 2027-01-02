@@ -35,7 +35,8 @@ namespace PocketPet
             Town.EuroAirport(l, Q, AirTimber, AirPaint); l.Solid(l.R(-2300.5f, -1086, -1999.5f, -1020)); yield return null;
             // Its name over the roof, and what's behind the doors.
             Town.EuroRoofSign(l, Q(-2150, -1020), A(-2150, AirTimber ? 14.6f : 18.6f, AirTimber ? -1011.6f : -1008.8f), port.Style.Name, "#F6F4EE", AirPaint, 100, 3.5f, true);
-            Jet.Letters(L.Root, A(-2150, 5.95f, -1017.6f), 0, port.Style.Departures + " · " + port.Style.Arrivals, AirPaint, 16, 0.9f);
+            Q(-2150, -1018).Box(band, A(-2150, 6.0f, -1017.8f), new Vector3(18, 1.35f, 0.16f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) Q(-2150, -1018).Box(white, A(-2150, 6.0f + e * 0.72f, -1017.76f), new Vector3(18.2f, 0.09f, 0.26f), 0, 0.5f, true, true);
+            Jet.Letters(L.Root, A(-2150, 5.95f, -1017.66f), 0, port.Style.Departures + " · " + port.Style.Arrivals, "#FFFFFF", 16, 0.9f);
             // The road past the doors and the parking lot over it.
             for (float x = -2420; x < -1880; x += 180) Q(x + 90, -1000).Ground(asphalt, l.R(x, -1006, x + 180, -994), 0.022f, 0.25f); L.Roads.Add(l.R(-2420, -1006, -1880, -994));
             for (float x = -2400; x < -1900; x += 125) Q(x + 62, -960).Ground(asphalt, l.R(x, -990, x + 125, -930), 0.02f, 0.25f); L.Parking.Add(l.R(-2400, -990, -1900, -930));
@@ -43,6 +44,7 @@ namespace PocketPet
             var r = new System.Random(Name.Length * 91 + 5); foreach (var (z, yaw, full) in new[] { (-976.2f, 0f, 0.6), (-944.2f, 180f, 0.5) }) for (int c = 0; c < 70; c++) { float x = -2393.4f + c * 7; if (r.NextDouble() > full || Mathf.Abs(x + 2150) < 9) continue; Town.EuroCar(l, A(x, 0, z), yaw, 0); l.Solid(l.R(x - 0.95f, z - 1.9f, x + 0.95f, z + 1.9f)); }
             for (int t = 0; t < 3; t++) Town.EuroCar(l, A(-2100 + t * 7, 0, -1001.5f), 90, 1);
             k.Block(band, A(-2205, 0.1f, -1014.4f), new Vector3(3, 1.1f, 0.9f), 0, 0.5f); k.Box(yellow, A(-2205, 2.4f, -1014.4f), new Vector3(2.8f, 0.6f, 0.2f), 0, 0.5f); k.Cyl(steel, A(-2205, 0.1f, -1014.4f), 0.06f, 2.1f, 6, false); Jet.Letters(L.Root, A(-2205, 2.4f, -1014.25f), 0, RentSign, "#1C2A44", 2.8f, 0.4f);
+            yield return null; yield return Arrivals(l);
             // The airside fence, the hangars and the planes at the gates.
             l.Solid(l.R(-2420, -1088.3f, -2300, -1087.7f)); l.Solid(l.R(-2000, -1088.3f, -1880, -1087.7f)); for (int h = 0; h < 2; h++) l.Solid(l.R(-2595 + h * 90, -1175, -2525 + h * 90, -1125)); yield return null;
             var fleet = new[] { own, Jet.MapleAir, own, own == Jet.AureliaAir ? Jet.Nordvind : Jet.AureliaAir, own }; for (int g = 0; g < 5; g++) { Jet.Build(L.Tile(A(-2270 + g * 60, 0, -1130)), fleet[g], A(-2270 + g * 60, 0, -1132), 0).GearDown(true); yield return null; }

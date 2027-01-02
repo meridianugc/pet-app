@@ -1,4 +1,4 @@
-Budapest built in 87.6 s, longest frame 1690 ms, 2.32 GB used, 679 MB reserved
+Budapest built in 127.9 s, longest frame 2712 ms, 2.32 GB used, 681 MB reserved
     50 of 50 doors, counters and map spots can be reached
     spot Lánchíd: -211,-73
     spot Szabadság híd: -211,-337
@@ -59,9 +59,9 @@ ok    the crate can be reached
 ok    the bar can be reached
 ok    running shakes them
 ok    Krumpli Kert is open at 23.5
-ok    Krumpli Kert: 20 people after 14 s, 3 lights
+ok    Krumpli Kert: 20 people after 13 s, 3 lights
 ok    Krumpli Kert: you move to the beat
-ok    Krumpli Kert: nobody has grown (1.63 m to the head)
+ok    Krumpli Kert: nobody has grown (1.64 m to the head)
 ok    Sparty is open at 23.5
 ok    Sparty: 26 people after 26 s, 3 lights
 ok    Sparty: you move to the beat
@@ -69,9 +69,9 @@ ok    Sparty: nobody has grown (1.63 m to the head)
 ok    Margitszigeti Szabadtér is open at 23.5
 ok    Margitszigeti Szabadtér: 16 people after 16 s, 3 lights
 ok    Margitszigeti Szabadtér: you move to the beat
-ok    Margitszigeti Szabadtér: nobody has grown (1.64 m to the head)
+ok    Margitszigeti Szabadtér: nobody has grown (1.62 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.32 GB used, 780 MB reserved at the end, worst street step 1069 ms
+2.33 GB used, 758 MB reserved at the end, worst street step 1151 ms
 PASS

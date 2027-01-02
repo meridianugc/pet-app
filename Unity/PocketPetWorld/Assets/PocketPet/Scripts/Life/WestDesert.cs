@@ -32,14 +32,15 @@ namespace PocketPet
         /// The desert lies level, and the pass is a valley through the mountains with the road at its bottom.
         static float DzGround(float x, float z, float h)
         {
-            if (x > -1050 || z > 4700) return h;
+            if (x > -1050 || z > 4700) return LieOfHills(x, z, h);
             if (x < -2400)
             {
                 float dx = PocketPet.Num.Max(dzFlat.xMin - x, x - dzFlat.xMax, 0), dz = PocketPet.Num.Max(dzFlat.yMin - z, z - dzFlat.yMax, 0); if (dx <= 0 && dz <= 0) return TownY; if (InValleyLA(x, z)) return TownY;
                 float wide = Mathf.Lerp(460, 120, Smooth(1420, 1640, z) * (1 - Smooth(3500, 3900, z)));      // the San Gabriels stand steep between Foothill Boulevard and the desert
                 h = Mathf.Lerp(h, TownY, 1 - Smooth(0, wide, Mathf.Sqrt(dx * dx + dz * dz))); if (z > dzFlat.yMax) h = Mathf.Lerp(TownY, h, Smooth(20, 300, Mathf.Abs(x + 4150)));     // where US 40 leaves for the mountains
             }
-            foreach (var p in HillRoads) { if (!p.R.Near(x, z, p.Wide)) continue; float lat = p.R.Off(x, z, out float y, out _); if (lat < p.Wide) h = Mathf.Lerp(y, h, Smooth(15, p.Wide, lat)); }
+            h = LieOfHills(x, z, Crest(x, z, h));
+            foreach (var p in HillRoads) { if (!p.R.Near(x, z, p.Wide)) continue; float lat = p.R.Off(x, z, out float y, out _); if (lat < p.Wide) h = Mathf.Lerp(Mathf.Lerp(y, h, Smooth(15, p.Wide, lat)), h, Smooth(-1110, -1050, x)); }
             return h;
         }
 

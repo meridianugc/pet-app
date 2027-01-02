@@ -38,7 +38,7 @@ namespace PocketPet
             new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Width = 1.95f, Grip = 1.04f, Drag = 0.96f, Drift = 0.95f, Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A", Hp = 228, Torque = 258, Weight = 3130, TopMph = 150, Sixty = 6.0f, Drive = "fwd" },
             new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "bl-suv", Width = 2.06f, Grip = 0.88f, Drag = 0.94f, Drift = 0.75f, Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F", Hp = 295, Torque = 263, Weight = 4450, TopMph = 124, Sixty = 7.2f, Drive = "awd" },
             new Model { Brand = "Arden", Name = "Luxe", Kit = "bl-luxe", Width = 2.09f, Grip = 1.02f, Drag = 1f, Drift = 0.95f, Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24", Hp = 335, Torque = 332, Weight = 4100, TopMph = 155, Sixty = 5.0f, Drive = "awd", CdA = 0.68f },
-            new Model { Brand = "Torro", Name = "Hauler", Kit = "bl-hauler", Width = 2.23f, Grip = 0.84f, Drag = 1f, Drift = 0.8f, Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC", Hp = 325, Torque = 400, Weight = 4900, TopMph = 107, Sixty = 6.4f, Drive = "4wd", CdA = 1.25f },
+            new Model { Brand = "Torro", Name = "Hauler", Kit = "bl-hauler", Width = 2.37f, Grip = 0.84f, Drag = 1f, Drift = 0.8f, Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC", Hp = 325, Torque = 400, Weight = 4900, TopMph = 107, Sixty = 6.4f, Drive = "4wd", CdA = 1.25f },
             new Model { Brand = "Solis", Name = "Comet", Kit = "bl-comet", Width = 1.99f, Grip = 1.16f, Drag = 1.03f, Drift = 1.05f, Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E", Hp = 394, Torque = 309, Weight = 3150, TopMph = 183, Sixty = 4.2f, Drive = "rwd" },
             // Added with the dunes: sports cars, muscle, a trail truck and a side-by-side.
             new Model { Brand = "Vela", Name = "Sprint", Kit = "bl-sprint", Width = 1.98f, Grip = 1.14f, Drag = 0.98f, Drift = 1.1f, Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF", Hp = 382, Torque = 368, Weight = 3400, TopMph = 155, Sixty = 4.1f, Drive = "rwd", CdA = 0.65f },
@@ -110,7 +110,7 @@ namespace PocketPet
         public static readonly List<Rect> Solids = new List<Rect>();   // building footprints to bump into
 
         /// Working vehicles are wider than a car, mirrors and all.
-        static float Wide(string kit) => kit == "van" || kit == "bl-van" ? 2.45f : kit == "delivery" || kit == "bl-delivery" ? 2.6f : kit == "bl-tractor" ? 2.75f : 0;
+        static float Wide(string kit) => kit == "van" || kit == "bl-van" ? 2.45f : kit == "delivery" || kit == "bl-delivery" ? 2.6f : kit == "bl-tractor" ? 2.75f : Pickups.Wide(kit);
 
         public static Car Spawn(Transform parent, Model spec, Vector3 at, float yaw, string kit = null, float width = 2.1f)
         {

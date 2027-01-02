@@ -33,7 +33,7 @@ namespace PocketPet
             suit = Suit.Build(transform, comeFrom, comeYaw, SuitIs); suit.Damage = SuitStage; suit.Wear(); PlayClip(AirSounds.Clip("suit_light"), 0.2f); Hud.Say(SuitKind.Of(SuitIs).Name + " is on its way.", Hud.Gold, 2.5f);
         }
 
-        /// In on a long curve with its wings out, up on its tail over the spot, and down on one knee.
+        /// In on a long curve, flat out, up on its tail over the spot, and down on one knee.
         bool SuitComes(float dt)
         {
             if (suitComing < 0) return false; if (suit == null || suitOn || InPlane) { suitComing = -1; return false; }
