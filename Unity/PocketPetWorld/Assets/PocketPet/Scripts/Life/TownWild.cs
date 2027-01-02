@@ -35,7 +35,7 @@ namespace PocketPet
             growing = System.Threading.Tasks.Task.Run(() =>
             {
                 var all = new Trees.Mix[spots.Count][];
-                System.Threading.Tasks.Parallel.For(0, all.Length, g => all[g] = Trees.Blend(spots[g]));
+                System.Threading.Tasks.Parallel.For(0, all.Length, g => all[g] = Trees.Blend(spots[g], 4));
                 return all;
             });
         }

@@ -11,13 +11,13 @@ using UnityEngine.Rendering;
 namespace PocketPet
 {
     /// The long view from the air. A block of town is hundreds of separate things to draw, and from up there you see
-    /// a hundred blocks. Past FarFrom (well past where shadows end) everything standing in one 320 m square that's made of the same material is
+    /// a hundred blocks. Past FarFrom (well past where shadows end) everything standing in one 200 m square that's made of the same material is
     /// drawn as one piece instead: the same points in the same places, so nothing looks different, only the number of
     /// things to draw goes down. The pieces are put together on another thread from the shapes' file, and the town's
     /// own shapes are put away while a piece stands in for them, so it costs no extra memory either.
     public static partial class ShapeShelf
     {
-        static float FarSquare = 320, FarFrom = 350, FarBack = 290, FarFetch = 420, FarDrop = 230;
+        static float FarSquare = 200, FarFrom = 250, FarBack = 190, FarFetch = 320, FarDrop = 130;
         /// Tests: joined from this far off, in squares this big. Only while there is no far view.
         public static void FarTry(float square, float from) { FarSquare = square; FarFrom = from; FarBack = from - 60; FarFetch = from + 70; FarDrop = from - 120; From[0] = from - 70; }
         public static bool FarGone => farRoot == null;
@@ -48,13 +48,13 @@ namespace PocketPet
         const int PieceBytes = 1500000;         // about what goes to the graphics chip in one go
         /// How far off a square is at least, for each lighter make of it: what's under four tenths of a dot from there is left out of its
         /// piece, and it's put together again, finer, before you get any nearer.
-        static readonly float[] From = { 280, 500, 850, 1400, 2300 }; const float Ahead = 160, Lens = 0.554f;
-        public static readonly long[] FarTiers = new long[5];
+        static readonly float[] From = { 180, 500, 700, 1000, 1500, 2300 }; const float Ahead = 160, Lens = 0.554f;
+        public static readonly long[] FarTiers = new long[6];
         /// What's smaller than this many dots from there isn't in a square's piece: the picture is drawn at three quarters of the screen's
-        /// dots at most, so past 850 m seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
-        static float Unseen(int tier) => tier < 2 ? 0.5f : 0.7f; const float Specks = 8;
+        /// dots at most, so past a kilometer seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
+        static float Unseen(int tier) => tier < 2 ? 0.5f : tier < 3 ? 0.6f : 0.7f; const float Specks = 8;
         /// Tests: how many parts were left out for that.
-        public static int FarSpecks;
+        public static int FarSpecks; public static readonly List<string> FarWhyBroken = new List<string>();
         static bool roomy;
 
         static readonly List<Square> squares = new List<Square>(); static readonly ConcurrentQueue<Piece> pieces = new ConcurrentQueue<Piece>();
@@ -67,7 +67,7 @@ namespace PocketPet
         public static void FarView(bool on)
         {
             if (Off || broken || !started || stands.Count == 0) return;
-            farOn = on; if (on) Horizon.Off = true;
+            farOn = on; if (on) Horizon.Off = true; if (!on && farPlanned >= 0) { farPlanned = -1; bySquare.Clear(); FarClear(); }      // down again before it was worked out
             if (!on || squares.Count > 0 || farPlanned >= 0) return;
             farPlanned = 0; farRoot = new GameObject("Far view").transform; joining = new BlockingCollection<Square>();
             var jobs = joining; new Thread(() => Join(jobs)) { IsBackground = true, Name = "Far view" }.Start();
@@ -88,21 +88,41 @@ namespace PocketPet
                 var looks = r.sharedMaterials; bool plain = looks.Length >= st.S.Parts.Length; foreach (var m in looks) if (m == null || m.renderQueue > 2500 || m == tree) plain = false; if (!plain) continue;
                 var p = Place(st); if (p == null) continue; var e = p.Box.extents; if (e.x > 260 || e.z > 260 || p.Box.center.z > Workplace.From) continue;
                 var key = (Mathf.FloorToInt(p.Box.center.x / FarSquare), Mathf.FloorToInt(p.Box.center.z / FarSquare)); if (!bySquare.TryGetValue(key, out var sq)) bySquare[key] = sq = new Square();
-                sq.Low = Vector3.Min(sq.Low, p.Box.min); sq.High = Vector3.Max(sq.High, p.Box.max); sq.Of.Add(st); sq.Parts.Add((st, p, looks));
+                sq.Low = Vector3.Min(sq.Low, p.Box.min); sq.High = Vector3.Max(sq.High, p.Box.max); sq.Of.Add(st); sq.Parts.Add((st, p, looks)); foreach (var m in looks) Ink(m);
             }
-            if (farPlanned < stands.Count) return;
+            Kit.InkDry(); if (farPlanned < stands.Count) return;
             squares.AddRange(bySquare.Values); squares.RemoveAll(s => s.Of.Count < 3); bySquare.Clear(); farPlanned = -1; FarSquares = squares.Count;
         }
 
         /// Tests: why this is drawn on its own in the view from the air, and not in a joined piece.
         public static string FarWhy(MeshRenderer r, Vector3 eye)
         {
-            if (farRoot != null && r.transform.IsChildOf(farRoot)) return "joined"; if (Beyond.Owns(r.transform)) return "past the edge";
+            if (r == null) { if (whySquare != null) return ""; } else if (farRoot != null && r.transform.IsChildOf(farRoot)) return "joined"; if (r != null && Beyond.Owns(r.transform)) return "past the edge";
             if (whySquare == null) { whySquare = new Dictionary<MeshRenderer, Square>(); foreach (var s in squares) foreach (var x in s.Of) if (x.R != null) whySquare[x.R] = s; whyStand = new Dictionary<MeshRenderer, Stand>(); foreach (var x in stands) if (x.R != null) whyStand[x.R] = x; }
+            if (r == null) return "";
             if (whySquare.TryGetValue(r, out var sq)) { float a = sq.Away(eye); return sq.Broken ? "square given up" : sq.Shown ? "square shown?" : a < FarFrom ? "square too near" : "square not ready"; }
             if (r.GetComponentInParent<LODGroup>() != null) return "tree"; if (r.gameObject.layer != 0) return "layer " + r.gameObject.layer; if (!whyStand.TryGetValue(r, out var st)) return "not in the file"; if (!st.S.Saved) return "not saved"; if (r.HasPropertyBlock()) return "own colors";
             if (comes != null && Limit(r.transform, null, comes) > 0) return "comes and goes"; if (FarAway.Owns(r.transform)) return "far copy"; foreach (var m in r.sharedMaterials) if (m == null || m.renderQueue > 2500 || m == Trees.Material) return "see-through";
             var e = r.bounds.extents; return e.x > 260 || e.z > 260 ? "too big" : "other";
+        }
+        /// Tests: what stands within reach of your eye and isn't drawn though nothing stands in for it: no shape, switched off, or left out as out of sight.
+        public static string FarHoles(Vector3 eye, float reach, out int holes)
+        {
+            FarWhyAgain(); FarWhy(stands.Count > 0 ? stands[0].R : null, eye); int bare = 0, off = 0, unseen = 0; var say = new List<string>(); holes = 0;
+            foreach (var st in stands)
+            {
+                var r = st.R; if (r == null || !Drawn(r) || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || r.gameObject.layer != 0) continue; var b = Reach.Bounds(r); if (b.SqrDistance(eye) > reach * reach || comes != null && Limit(r.transform, null, comes) > 0 || FarAway.Owns(r.transform) || whySquare.TryGetValue(r, out var q) && q.Shown) continue;
+                bool no = !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null; if (no) bare++; else if (r.forceRenderingOff) off++; else if (r.renderingLayerMask == 0) unseen++; else continue; if (say.Count < 4) say.Add((r.transform.parent != null ? r.transform.parent.name + "/" : "") + r.name + " " + FarState(r, eye));
+            }
+            holes = bare + off + unseen; return holes == 0 ? "" : $"{bare} without a shape, {off} off, {unseen} out of sight: " + string.Join(" | ", say);
+        }
+        /// Tests: everything about how something is drawn from the air right now.
+        public static string FarState(MeshRenderer r, Vector3 eye)
+        {
+            string s = FarWhy(r, eye) + (r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh != null ? "" : ", NO SHAPE") + (r.forceRenderingOff ? ", OFF" : "") + (r.enabled ? "" : ", not enabled") + (r.gameObject.activeInHierarchy ? "" : ", not active") + (r.renderingLayerMask == 0 ? ", OUT OF SIGHT" : "") + ", layer " + r.gameObject.layer;
+            if (userOf.TryGetValue(r, out int u) && u < users.Length) s += $", user {u} {(users[u].R == r ? "his" : "NOT HIS")} far {users[u].Far} within {users[u].Within:0}"; if (whyStand != null && whyStand.TryGetValue(r, out var st)) s += $", shape held {st.S.Mesh != null} coming {st.S.Coming} fixed {st.S.Fixed}";
+            if (whySquare != null && whySquare.TryGetValue(r, out var q)) { int not = 0; string first = ""; foreach (var x in q.Of) if (x.R != null && x.S.Mesh == null && !x.S.Fixed) { not++; if (first == "") first = x.R.name; } s += $"; square {q.Low:0} {q.High:0} away {q.Away(eye):0} built {q.Built} shown {q.Shown} busy {q.Busy} broken {q.Broken} wanted {q.Wanted} pieces {q.Pieces.Count}, {not} of {q.Of.Count} without shape {first}"; }
+            return s;
         }
         static Dictionary<MeshRenderer, Square> whySquare; static Dictionary<MeshRenderer, Stand> whyStand; public static void FarWhyAgain() { whySquare = null; whyStand = null; }
 
@@ -129,12 +149,14 @@ namespace PocketPet
                     if (turn < nextAway) { next = s; nextAway = turn; s.Work = tier; }
                 }
                 if (s.Shown) { shown++; hidden += s.Of.Count; }
-                if (!s.Built || s.Broken) continue;
+                if (!s.Built || s.Broken && !s.Shown) continue;
                 // Right over it, or on the ground again with the town's own shapes back: the joined ones go at once.
                 if (!s.Shown && (!farOn || away < FarDrop)) { if (!s.Busy) Drop(s); continue; }
                 if (!s.Shown) { if (farOn && away > FarFrom && Same(s, true)) Swap(s, true); continue; }
                 // Something in it changed (a building went up, a sign was swapped): show the real thing from now on.
-                if (!Same(s, false)) { s.Broken = true; FarBroken++; Swap(s, false); continue; }
+                // (also when a finer make of it went wrong), once all of it is back from the file: taken down before that, it left a hole.
+                if (!s.Broken && !Same(s, false)) { s.Broken = true; FarBroken++; }
+                if (s.Broken) { if (!s.Wanted) { s.Wanted = true; Near(s, true); } if (AllHere(s) || away < FarDrop || away > 1000) Swap(s, false); continue; }
                 bool want = away < FarFetch || !farOn && away < 1000; if (want != s.Wanted) { s.Wanted = want; Near(s, want); }
                 if (away < FarBack || !farOn) if (!farOn && away >= 1000 || AllHere(s)) Swap(s, false);
             }
@@ -151,7 +173,10 @@ namespace PocketPet
             for (int i = 0; i < k; i++)
             {
                 var (st, p, looks) = s.Parts[s.Check = (s.Check + 1) % n]; var r = st.R;
-                if (r == null || !Drawn(r) || r.forceRenderingOff == all || r.sharedMaterial != looks[0] || ((Vector3)p.M.GetColumn(3) - r.transform.position).sqrMagnitude > 0.01f) return false;
+                if (r == null || !Drawn(r) || r.forceRenderingOff == all || r.sharedMaterial != looks[0] || ((Vector3)p.M.GetColumn(3) - r.transform.position).sqrMagnitude > 0.01f)
+                {
+                    if (!all && FarWhyBroken.Count < 20) FarWhyBroken.Add(r == null ? "something gone" : (r.transform.parent != null ? r.transform.parent.name + "/" : "") + r.name + (!Drawn(r) ? " not drawn" : r.forceRenderingOff == all ? " switched back on" : r.sharedMaterial != looks[0] ? " painted" : " moved")); return false;
+                }
             }
             return true;
         }
@@ -281,8 +306,8 @@ namespace PocketPet
                         int level = Level(st.S, M, from0 * see / 0.4f); bool kit = slimmer && (st.S.Name == Kit.KitMesh || st.S.Name == "fitting mesh");
                         for (int q = 0; q < st.S.Parts.Length; q++)
                         {
-                            var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue;
-                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Makeup = makeup, Points = slim.ToArray(), Stride = stride, Place = place, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
+                            var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue; Ink_ ink = null; if (slimmer && tier >= InkFrom && normal >= 0 && (inks.TryGetValue(looks[q], out ink) && (ink == null || ink.Road && tier == 0 || ink.At == null && spot < 0))) ink = null;
+                            var key = ink != null ? (ink.Look, "ink") : (looks[q], makeup); if (!heaps.TryGetValue(key, out var h)) heaps[key] = h = ink != null ? new Heap { Look = ink.Look, Makeup = "ink", Points = InkPoints, Stride = 16, Place = 0, V = roomV.Take(16 * 256), I = roomI.Take(1024) } : new Heap { Look = looks[q], Makeup = makeup, Points = slim.ToArray(), Stride = stride, Place = place, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
                             round++;
                             int start = part.indexStart, end = start + part.indexCount; if (level > 0) { var light = st.S.Lods.Of[q][level]; start += (int)light.indexStart; end = start + (int)light.indexCount; }
                             int n0 = (end - start) / 3 * 3; if (keep.Length < n0 / 3) keep = new bool[n0]; if (kit) Thin(buf, p, part.baseVertex, start, n0, M, flip, unseen / grown, from0, see, keep);
@@ -297,9 +322,10 @@ namespace PocketPet
                                     {
                                         mark[src] = round; map[src] = h.N; int to = h.N++ * h.Stride; if (h.V.Length < to + h.Stride) h.V = roomV.Grow(h.V);
                                         var v = h.V.AsSpan(to, h.Stride); var own = buf.AsSpan(src * p.Stride, p.Stride);
-                                        foreach (var (a, b, n) in runs) if (slimmer && a == p.Offset) { } else if (a == spot) { var uv = MemoryMarshal.Cast<byte, float>(own.Slice(a, 8)); var half = MemoryMarshal.Cast<byte, ushort>(v.Slice(b, 4)); half[0] = Mathf.FloatToHalf(uv[0]); half[1] = Mathf.FloatToHalf(uv[1]); } else if (n > 0) own.Slice(a, n).CopyTo(v.Slice(b)); else Turn(own.Slice(a), v.Slice(b, 4), a == normal ? N : M, packed, a == tangent, moved);
+                                        int put = place; if (ink != null) { put = 0; Turn(own.Slice(normal), v.Slice(8, 4), N, packed, false, moved); var dot = ink.At ?? default; if (ink.At == null) { var uv = MemoryMarshal.Cast<byte, float>(own.Slice(spot, 8)); dot = new Vector2(uv[0], uv[1]); } var half = MemoryMarshal.Cast<byte, ushort>(v.Slice(12, 4)); half[0] = Mathf.FloatToHalf(dot.x); half[1] = Mathf.FloatToHalf(dot.y); }
+                                        else foreach (var (a, b, n) in runs) if (slimmer && a == p.Offset) { } else if (a == spot) { var uv = MemoryMarshal.Cast<byte, float>(own.Slice(a, 8)); var half = MemoryMarshal.Cast<byte, ushort>(v.Slice(b, 4)); half[0] = Mathf.FloatToHalf(uv[0]); half[1] = Mathf.FloatToHalf(uv[1]); } else if (n > 0) own.Slice(a, n).CopyTo(v.Slice(b)); else Turn(own.Slice(a), v.Slice(b, 4), a == normal ? N : M, packed, a == tangent, moved);
                                         var xyz = MemoryMarshal.Cast<byte, float>(own.Slice(p.Offset, 12)); var w = M.MultiplyPoint3x4(new Vector3(xyz[0], xyz[1], xyz[2]));
-                                        if (slimmer) { var at16 = MemoryMarshal.Cast<byte, short>(v.Slice(place, 8)); var d = (w - mid) * (32767 / size); at16[0] = Short(d.x); at16[1] = Short(d.y); at16[2] = Short(d.z); at16[3] = 32767; }
+                                        if (slimmer) { var at16 = MemoryMarshal.Cast<byte, short>(v.Slice(put, 8)); var d = (w - mid) * (32767 / size); at16[0] = Short(d.x); at16[1] = Short(d.y); at16[2] = Short(d.z); at16[3] = 32767; }
                                         else { var out3 = MemoryMarshal.Cast<byte, float>(v.Slice(place, 12)); out3[0] = w.x; out3[1] = w.y; out3[2] = w.z; }
                                         if (h.N == 1) h.Low = h.High = w; else { h.Low = Vector3.Min(h.Low, w); h.High = Vector3.Max(h.High, w); }
                                     }
