@@ -233,7 +233,7 @@ namespace PocketPet
                 card = PhotoCard(mapCard, 0, 0, w, PickH, own != null ? PhotoOf(own) : null, PlaceArt(p), p.Color, p.Mine, own != null ? () => OpenPlace(own, () => OpenMap(land, own.Key)) : (Action)null);
                 FlagTag(card, land, p.Mine ? "Yours" : own != null ? "For sale" : p.Cat == "Now" ? "Right now" : p.Cat, 14, 14);
                 if (p.ForSale) PriceTag(card, "$" + own.Price.ToString("N0"), 14, 68);
-                CardWords(card, name, Area(p.At) + Far(p.At), 27, 84);
+                CardWords(card, name, (p.Own != null && p.Own.Boat >= 0 ? WhereOf(p.Own) : Area(p.At)) + Far(p.At), 27, 84);
             }
             bool more = p != null && p.Own != null, isWay = waypoint != null && (Flat2(waypoint.Value) - Flat2(go)).sqrMagnitude < 4; float bw = more ? w - 28 - 96 : w - 28;
             if (isWay) IconButton(card, 14, PickH - 86, bw, 72, "cross-mark", "Clear waypoint", new Color(0.2f, 0.25f, 0.38f), Color.white, () => { Save.trip = ""; ClearWaypoint(false); Hud.CloseModal(); mapPad = null; });

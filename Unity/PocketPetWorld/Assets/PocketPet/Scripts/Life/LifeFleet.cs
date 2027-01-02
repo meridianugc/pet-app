@@ -127,6 +127,7 @@ namespace PocketPet
             var t = car.gameObject.AddComponent<Thing>();
             t.Id = "garagecar"; t.Title = CarName(o.model);
             t.Stand = car.DriverDoor; t.Face = car.transform.eulerAngles.y + 90;
+            TowMind(car, o.garage, o.bay);
             t.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", OnDone = l => l.TakeFromGarage(idx) });
             t.Add(new Act { Name = "Admire it", Minutes = 20, Anim = "idle", Main = Need.Fun, Gain = 26, Line = "Look at that." });
             return car;

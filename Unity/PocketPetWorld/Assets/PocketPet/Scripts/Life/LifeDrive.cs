@@ -35,6 +35,7 @@ namespace PocketPet
             Car.Solids.Add(new Rect(21f, 0.5f, 7f, 7f));
             foreach (var x in new[] { 1.5f, 11.0f, 20.5f }) Car.Solids.Add(new Rect(x - 0.4f, -8f, 0.8f, 0.8f));
             Launch.Did("town, the rest");
+            TrailersOut();
             Traffic = Traffic.Build(transform, Town, 52);
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
@@ -91,6 +92,7 @@ namespace PocketPet
             if (!Save.carClaimed) bow = Bow(MyCar);
             ApplyMods(MyCar);
             MyCar.Spec = MySpec();
+            TowMind(MyCar, Save.carGarage, Save.carBay);
         }
 
         float spawnY;       // SpawnMyCar(true) up on a garage deck: how high
@@ -103,6 +105,7 @@ namespace PocketPet
             Car.Crunch(car.transform.position, v);
             Haptics.Hit(v / 22);
             Rig.Knock(v);
+            if (car == MyCar && car.Tow != null && v > 7) Breakaway();
             if (car == MyCar && v > 7 && Abroad.Here != null) Stir(car.transform.position, 12 + v, Mathf.Clamp01(v / 30));
         }
 
@@ -215,7 +218,8 @@ namespace PocketPet
 
         public void EnterCar()
         {
-            if (InCar || MyCar == null) return;
+            if (InCar || MyCar == null || MyCar.Riding != null && TowLocked(MyCar.Riding, 0)) return;
+            if (MyCar.Riding != null) { Save.carGarage = 0; MyCar.Riding.LetOff(MyCar); }
             CutArrival(MyCar);
             InCar = true;
             SetSpeed(1);
@@ -248,6 +252,7 @@ namespace PocketPet
         {
             if (!InCar) return;
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
+            if (MyCar.OnDeck != null && !MyCar.OnDeck.WheelsOn(MyCar)) { Toast("You're on the ramp. Pull all the way on, or back down.", true); return; }
             if (ValetAtDepartures()) return;
             WindowIn(); ducked = false;
             if (Town != null && Town.HighUp(MyCar.transform.position)) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
@@ -264,6 +269,7 @@ namespace PocketPet
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
             if (CarBays.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
             if (boating) door = BoatLanding(); else if (CarBays.At(t.position) == null) door = SafeDoor(door);
+            if (MyCar.OnDeck != null) door = StepOffDeck(MyCar.OnDeck);
             Abroad.Feet = t.position.y;
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
@@ -364,6 +370,7 @@ namespace PocketPet
             if (NightHeld || raceBot != null || LapHeld || lapBot != null || TougeHeld || tougeBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null || lapBot != null || tougeBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
             if (SlideOn) SlideControls();
             WashDrive();
+            TowDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
@@ -380,6 +387,8 @@ namespace PocketPet
             else if (NightAction(out var nightText, out var nightAct)) Dash.SetAction(nightText, nightAct);
             else if (OnMoto) Dash.SetAction(MotoShopAction(out var text, out var act) || FavorAction(out text, out act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
             else if (RoadsideAction(out var helpText, out var helpAct)) Dash.SetAction(helpText, helpAct);
+            else if (TowAction(out var towText, out var towAct)) Dash.SetAction(towText, towAct);
+            else if (MyCar.Tow != null) Dash.SetAction(Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99 ? "Fill up  ·  $" + FuelCost() : null, FillUp);      // no garages or races with a trailer on
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Pull onto the lawn hatch to park the Phantom", null);

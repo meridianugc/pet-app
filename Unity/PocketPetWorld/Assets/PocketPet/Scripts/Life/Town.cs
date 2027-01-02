@@ -760,6 +760,7 @@ namespace PocketPet
         {
             if (RailStep != null) return RailStep(from, to); if (OnRailBody(to.x, to.z) && !OnRailBody(from.x, from.z)) return false;
             if (Lab.Stops(from, to, out bool lab)) return false; if (lab) return true;
+            if (Trailer.All.Count > 0 && Trailer.Stops(from, to)) return false;
             // Up on a roof or a fire escape, only its own edges count.
             if (Rooftops.On != null) return Rooftops.On.Open(to);
             // Up a gangway and about a ship.

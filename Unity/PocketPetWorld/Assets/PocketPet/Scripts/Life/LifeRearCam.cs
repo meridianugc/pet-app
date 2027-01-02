@@ -90,18 +90,20 @@ namespace PocketPet
             var t = MyCar.transform;
             rearCam.transform.position = t.position - t.forward * (MyCar.Length * 0.5f + 0.05f) + Vector3.up * 1.0f;
             rearCam.transform.rotation = Quaternion.LookRotation(-t.forward, Vector3.up) * Quaternion.Euler(20, 0, 0);
+            if (MyCar.Tow is Trailer tow) { rearCam.transform.position = tow.P(0, tow.K.Box ? 2.3f : 0.9f, tow.K.Hinge.x - 0.15f); rearCam.transform.rotation = Quaternion.LookRotation(tow.P(0, 0, -1) - tow.P(0, 0, 0), Vector3.up) * Quaternion.Euler(tow.K.Box ? 30 : 20, 0, 0); t = tow.Shell.transform; }
+            else if (towNear != null) { rearCam.transform.position = t.position - t.forward * (MyCar.Length * 0.5f + 0.02f) + Vector3.up * 1.35f; rearCam.transform.rotation = Quaternion.LookRotation(-t.forward, Vector3.up) * Quaternion.Euler(44, 0, 0); }      // down at the ball
             rearDot.enabled = Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f;
 
             // Parking sensor: how far back is the nearest thing in the way?
             float gap = 99;
-            var back = t.position - t.forward * (MyCar.Length * 0.5f);
+            var back = t.position - t.forward * ((MyCar.Tow != null ? MyCar.Tow.Shell.Length : MyCar.Length) * 0.5f);
             for (float d = 0.2f; d <= 3.01f; d += 0.2f)
             {
                 var p = back - t.forward * d;
                 var q = new Vector2(p.x, p.z);
                 bool hit = false;
                 foreach (var r in Car.Solids) if (r.Contains(q)) { hit = true; break; }
-                if (!hit) foreach (var other in Car.All) if (other != MyCar && (other.transform.position - p).sqrMagnitude < 1.4f * 1.4f) { hit = true; break; }
+                if (!hit) foreach (var other in Car.All) if (other != MyCar && other.Haul == null && other.Riding == null && (other.transform.position - p).sqrMagnitude < 1.4f * 1.4f) { hit = true; break; }
                 if (hit) { gap = d; break; }
             }
             if (gap > 3) { rearSensor.text = "ALL CLEAR"; rearSensor.color = Hud.Mint; return; }

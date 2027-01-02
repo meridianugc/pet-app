@@ -242,6 +242,7 @@ namespace PocketPet
                 var v = BlockAt(Save.turfHit);
                 list.Add(new MapPlace { At = new Vector2(v.x, v.z), Go = v, Color = Hud.Coral, Name = "Vipers on your turf", Cat = "Now" });
             }
+            foreach (var t in Trailer.All) if (!t.ForSale && t.Puller == null) list.Add(new MapPlace { At = new Vector2(t.A.x, t.A.z), Go = t.A, Color = Hud.Gold, Name = "Your trailer", Cat = "Now" });
             if (StoryPin(out var sp, out var sn)) list.Add(new MapPlace { At = new Vector2(sp.x, sp.z), Go = sp, Color = Hud.Gold, Name = sn, Cat = "Now" });
             foreach (var p in list)
             {
