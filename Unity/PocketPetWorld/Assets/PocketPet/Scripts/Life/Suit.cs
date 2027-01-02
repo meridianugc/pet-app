@@ -68,6 +68,23 @@ namespace PocketPet
             m.name = "Suit " + name; return paints[key] = m;
         }
 
+        static readonly HashSet<string> seen = new HashSet<string>();
+        public static bool Known(int which) => seen.Contains(SuitKind.Of(which).Id);
+        /// Its sheets and shape read in the background, then each kind of paint drawn once as a speck before your eyes. The
+        /// first time anything is drawn costs the most, so that's had before the suit itself is in sight.
+        public static System.Collections.IEnumerator Ready(int which, Camera cam)
+        {
+            var kind = SuitKind.Of(which); if (!seen.Add(kind.Id)) yield break; string sheet = "PocketPet/Suit/" + kind.Id; var keep = new List<Object>(); var model = Catalog.Ask(kind.Model); if (model == null) yield break; while (!model.isDone) yield return null;
+            foreach (string end in new[] { "", "-n", "-m" }) { var ask = Resources.LoadAsync<Texture2D>(sheet + end); while (!ask.isDone) yield return null; if (ask.asset != null) keep.Add(ask.asset); } yield return null;
+            var prefab = model.asset as GameObject; if (prefab == null || cam == null) yield break; var done = new HashSet<string>(); GameObject speck = null; var glows = Shapes.Glow(Shapes.Hex("#FF8A2B"));
+            foreach (var r in prefab.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var list = r.sharedMaterials; bool fresh = false; var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null || r.name.StartsWith("Wing") || r.name.StartsWith("Blade")) continue;
+                for (int i = 0; i < list.Length; i++) { if (list[i] == null) continue; string n = list[i].name.Split(' ')[0].Split('.')[0]; if (done.Add(n)) fresh = true; list[i] = n == "Glow" || n == "Hot" ? glows : Paint(kind.Id, n, which); } if (!fresh) continue;
+                if (cam == null) break; speck = new GameObject("Speck") { layer = Layer }; speck.transform.SetParent(cam.transform, false); speck.transform.localPosition = new Vector3(0, 0, cam.nearClipPlane + 1); speck.transform.localScale = Vector3.one * 0.0004f; speck.AddComponent<MeshFilter>().sharedMesh = f.sharedMesh; speck.AddComponent<MeshRenderer>().sharedMaterials = list; yield return null; yield return null; Destroy(speck);
+            }
+        }
+
         public static Suit Build(Transform parent, Vector3 at, float yaw, int which = 1)
         {
             var go = new GameObject(SuitKind.Of(which).Name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
