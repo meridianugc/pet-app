@@ -1,140 +1,160 @@
 PASS every picture is there
 PASS every sound is there
 PASS you're down there
----- mine at 0 s, memory 0.53 GB
-    picture 2650 talk: draws 341, triangles 461k
-    picture 2651 see-what-the-shouting-is-about: draws 341, triangles 461k
+---- mine at 0 s, memory 0.52 GB
+    picture 2650 talk: draws 307, triangles 501k
+    picture 2651 see-what-the-shouting-is-about: draws 307, triangles 501k
   goal: See what the shouting is about
-    picture 2652 get-to-the-suit-behind-the-steel-d: draws 341, triangles 474k
+    picture 2652 get-to-the-suit-behind-the-steel-d: draws 321, triangles 490k
   goal: Get to the suit, behind the steel door
-  in a wall at (47.6, 0.0, 58.9)
-    picture 2653 walk-to-the-steel-door: draws 279, triangles 341k
-    picture 2654 walk-to-the-steel-door-behind: draws 351, triangles 318k
+  in a wall at (47.6, 0.0, 59.1)
+    picture 2653 walk-to-the-steel-door: draws 251, triangles 393k
+    picture 2654 walk-to-the-steel-door-behind: draws 322, triangles 370k
   goal: Walk to the steel door
-    picture 2655 punch-the-door-out-of-the-wall: draws 324, triangles 291k
-    picture 2656 punch-the-door-out-of-the-wall-behind: draws 415, triangles 336k
+    picture 2655 punch-the-door-out-of-the-wall: draws 277, triangles 395k
+    picture 2656 punch-the-door-out-of-the-wall-behind: draws 369, triangles 439k
   goal: Punch the door out of the wall
-    picture 2657 hit-9: draws 332, triangles 301k
-    picture 2658 get-through-the-guards: draws 267, triangles 314k
-    picture 2659 get-through-the-guards-behind: draws 355, triangles 350k
+    picture 2657 hit-9: draws 286, triangles 404k
+    picture 2658 get-through-the-guards: draws 259, triangles 353k
+    picture 2659 get-through-the-guards-behind: draws 348, triangles 386k
   goal: Get through the guards
-    picture 2660 guards-on-9: draws 358, triangles 420k
-    picture 2661 guards-on-9-behind: draws 434, triangles 440k
-    picture 2662 get-teo-out-of-the-cage: draws 325, triangles 402k
-    picture 2663 get-teo-out-of-the-cage-behind: draws 421, triangles 463k
+    picture 2660 guards-on-9: draws 339, triangles 480k
+    picture 2661 guards-on-9-behind: draws 437, triangles 529k
+    picture 2662 flame: draws 368, triangles 467k
+    picture 2663 flame-behind: draws 426, triangles 503k
+    picture 2664 they-run: draws 355, triangles 482k
+    picture 2665 they-run-behind: draws 437, triangles 527k
+    picture 2666 get-teo-out-of-the-cage: draws 227, triangles 274k
+    picture 2667 get-teo-out-of-the-cage-behind: draws 323, triangles 333k
   goal: Get Teo out of the cage
-    picture 2664 everybody-into-the-cage: draws 419, triangles 466k
-    picture 2665 everybody-into-the-cage-behind: draws 470, triangles 454k
+    picture 2668 everybody-into-the-cage: draws 338, triangles 490k
+    picture 2669 everybody-into-the-cage-behind: draws 443, triangles 492k
   goal: Everybody into the cage
----- mission 5 done at 105 s
----- climb at 108 s, memory 0.53 GB
-  level 8 at 108 s, hull 100, heat 0.05, plates gone 0, 0 guards
-    picture 2666 break-the-gate-to-level-7: draws 365, triangles 381k
-    picture 2667 break-the-gate-to-level-7-behind: draws 487, triangles 648k
+---- mission 5 done at 102 s
+---- climb at 106 s, memory 0.52 GB
+  level 8 at 106 s, hull 100, heat 0.05, plates gone 0, 0 guards
+    picture 2670 break-the-gate-to-level-7: draws 337, triangles 423k
+    picture 2671 break-the-gate-to-level-7-behind: draws 459, triangles 690k
   goal: Break the gate to level 7
-    picture 2668 guards-on-8: draws 408, triangles 466k
-    picture 2669 guards-on-8-behind: draws 499, triangles 526k
-    picture 2670 hit-8: draws 213, triangles 188k
-  level 7 at 134 s, hull 100, heat 0.05, plates gone 1, 6 guards
-    picture 2671 break-the-gate-to-level-6: draws 226, triangles 208k
-    picture 2672 break-the-gate-to-level-6-behind: draws 316, triangles 251k
+    picture 2672 guards-on-8: draws 414, triangles 532k
+    picture 2673 guards-on-8-behind: draws 489, triangles 534k
+    picture 2674 bullets-bounce: draws 246, triangles 311k
+    picture 2675 bullets-bounce-behind: draws 350, triangles 372k
+    picture 2676 hit-8: draws 221, triangles 196k
+  level 7 at 132 s, hull 100, heat 0.05, plates gone 1, 6 guards
+    picture 2677 break-the-gate-to-level-6: draws 199, triangles 270k
+    picture 2678 break-the-gate-to-level-6-behind: draws 300, triangles 291k
   goal: Break the gate to level 6
-    picture 2673 guards-on-7: draws 274, triangles 319k
-    picture 2674 guards-on-7-behind: draws 340, triangles 288k
-    picture 2675 torch: draws 323, triangles 269k
-    picture 2676 torch-behind: draws 372, triangles 279k
-  level 6 at 158 s, hull 100, heat 0.34, plates gone 2, 9 guards
-    picture 2677 break-the-gate-to-level-5: draws 386, triangles 372k
-    picture 2678 break-the-gate-to-level-5-behind: draws 478, triangles 406k
+    picture 2679 guards-on-7: draws 218, triangles 318k
+    picture 2680 guards-on-7-behind: draws 304, triangles 354k
+    picture 2681 torch: draws 314, triangles 263k
+    picture 2682 torch-behind: draws 374, triangles 275k
+  level 6 at 156 s, hull 100, heat 0.29, plates gone 2, 9 guards
+    picture 2683 break-the-gate-to-level-5: draws 350, triangles 439k
+    picture 2684 break-the-gate-to-level-5-behind: draws 457, triangles 475k
   goal: Break the gate to level 5
   (shot to a stop, for the test)
-    picture 2679 up-again: draws 394, triangles 350k
-    picture 2680 guards-on-6: draws 473, triangles 484k
-    picture 2681 guards-on-6-behind: draws 554, triangles 538k
-    picture 2682 hit-6: draws 284, triangles 204k
-  level 5 at 190 s, hull 100, heat 0.14, plates gone 2, 8 guards
-    picture 2683 break-the-gate-to-level-4: draws 325, triangles 287k
-    picture 2684 break-the-gate-to-level-4-behind: draws 416, triangles 332k
+  knocked down on level 6 at 158 s
+    picture 2685 up-again: draws 394, triangles 343k
+    picture 2686 guards-on-6: draws 425, triangles 524k
+    picture 2687 guards-on-6-behind: draws 512, triangles 558k
+    picture 2688 hit-6: draws 281, triangles 232k
+  level 5 at 184 s, hull 100, heat 0.14, plates gone 2, 7 guards
+    picture 2689 break-the-gate-to-level-4: draws 278, triangles 361k
+    picture 2690 break-the-gate-to-level-4-behind: draws 363, triangles 390k
   goal: Break the gate to level 4
-    picture 2685 hit-5: draws 150, triangles 88k
+    picture 2691 guards-on-5: draws 261, triangles 379k
+    picture 2692 guards-on-5-behind: draws 347, triangles 407k
+    picture 2693 hit-5: draws 156, triangles 88k
   level 4 at 210 s, hull 100, heat 0.19, plates gone 3, 8 guards
-    picture 2686 break-the-gate-to-level-3: draws 299, triangles 262k
-    picture 2687 break-the-gate-to-level-3-behind: draws 383, triangles 290k
+    picture 2694 break-the-gate-to-level-3: draws 251, triangles 300k
+    picture 2695 break-the-gate-to-level-3-behind: draws 364, triangles 346k
   goal: Break the gate to level 3
-    picture 2688 hit-4: draws 352, triangles 273k
+    picture 2696 hit-4: draws 329, triangles 328k
   level 3 at 227 s, hull 100, heat 0.23, plates gone 4, 9 guards
-    picture 2689 break-the-gate-to-level-2: draws 490, triangles 426k
-    picture 2690 break-the-gate-to-level-2-behind: draws 563, triangles 451k
+    picture 2697 break-the-gate-to-level-2: draws 452, triangles 572k
+    picture 2698 break-the-gate-to-level-2-behind: draws 539, triangles 582k
   goal: Break the gate to level 2
-    picture 2691 guards-on-3: draws 479, triangles 488k
-    picture 2692 guards-on-3-behind: draws 568, triangles 533k
-    picture 2693 hit-3: draws 178, triangles 144k
-  level 2 at 251 s, hull 100, heat 0.28, plates gone 4, 11 guards
-    picture 2694 break-the-gate-to-level-1: draws 318, triangles 349k
-    picture 2695 break-the-gate-to-level-1-behind: draws 384, triangles 372k
+    picture 2699 guards-on-3: draws 448, triangles 595k
+    picture 2700 guards-on-3-behind: draws 534, triangles 627k
+    picture 2701 hit-3: draws 179, triangles 160k
+  level 2 at 250 s, hull 100, heat 0.28, plates gone 4, 11 guards
+    picture 2702 break-the-gate-to-level-1: draws 248, triangles 389k
+    picture 2703 break-the-gate-to-level-1-behind: draws 347, triangles 417k
   goal: Break the gate to level 1
-    picture 2696 hit-2: draws 137, triangles 68k
+    picture 2704 hit-2: draws 99, triangles 46k
   level 1 at 264 s, hull 100, heat 0.32, plates gone 5, 10 guards
-    picture 2697 fight-through-to-the-last-gate: draws 75, triangles 69k
-    picture 2698 fight-through-to-the-last-gate-behind: draws 193, triangles 151k
+    picture 2705 fight-through-to-the-last-gate: draws 58, triangles 34k
+    picture 2706 fight-through-to-the-last-gate-behind: draws 193, triangles 138k
   goal: Fight through to the last gate
-    picture 2699 guards-on-1: draws 424, triangles 399k
-    picture 2700 guards-on-1-behind: draws 497, triangles 416k
-    picture 2701 go-under-the-gate: draws 289, triangles 276k
-    picture 2702 go-under-the-gate-behind: draws 347, triangles 303k
+    picture 2707 guards-on-1: draws 307, triangles 411k
+    picture 2708 guards-on-1-behind: draws 350, triangles 400k
+    picture 2709 go-under-the-gate: draws 225, triangles 361k
+    picture 2710 go-under-the-gate-behind: draws 302, triangles 377k
   goal: Go under the gate
-    picture 2703 talk: draws 204, triangles 184k
-    picture 2704 get-him-out: draws 201, triangles 178k
-    picture 2705 get-him-out-behind: draws 254, triangles 164k
+    picture 2711 talk: draws 195, triangles 207k
+    picture 2712 get-him-out: draws 196, triangles 207k
+    picture 2713 get-him-out-behind: draws 247, triangles 168k
   goal: Get him out
-    picture 2706 hit-1: draws 329, triangles 320k
-    picture 2707 he-s-alive: draws 287, triangles 264k
-    picture 2708 he-s-alive-behind: draws 367, triangles 331k
+    picture 2714 hit-1: draws 233, triangles 305k
+    picture 2715 he-s-alive: draws 225, triangles 306k
+    picture 2716 he-s-alive-behind: draws 293, triangles 330k
   goal: He's alive
-    picture 2709 out: draws 287, triangles 264k
-    picture 2710 out-behind: draws 367, triangles 331k
+    picture 2717 keep-walking: draws 226, triangles 306k
+    picture 2718 keep-walking-behind: draws 312, triangles 403k
+  goal: Keep walking
+    picture 2719 hold-the-flame-on-the-shells: draws 277, triangles 375k
+    picture 2720 hold-the-flame-on-the-shells-behind: draws 342, triangles 445k
+  goal: Hold the flame on the shells
+    picture 2721 all-of-them-fire: draws 276, triangles 375k
+    picture 2722 all-of-them-fire-behind: draws 342, triangles 445k
+    picture 2723 flame-on-shells: draws 284, triangles 185k
+    picture 2724 flame-on-shells-behind: draws 347, triangles 200k
+    picture 2725 talk: draws 270, triangles 168k
+    picture 2726 shells-go-up: draws 272, triangles 179k
+    picture 2727 shells-go-up-behind: draws 314, triangles 189k
+    picture 2728 out: draws 259, triangles 177k
+    picture 2729 out-behind: draws 314, triangles 210k
   goal: Out
----- saltflat at 335 s, memory 0.53 GB
-    picture 2711 out: draws 115, triangles 125k
-    picture 2712 out-behind: draws 170, triangles 111k
+    picture 2730 too-hot: draws 249, triangles 237k
+    picture 2731 too-hot-behind: draws 314, triangles 220k
+---- saltflat at 337 s, memory 0.53 GB
+    picture 2732 out: draws 117, triangles 125k
+    picture 2733 out-behind: draws 178, triangles 112k
   goal: Out
-    picture 2713 walk-to-the-border: draws 115, triangles 125k
-    picture 2714 walk-to-the-border-behind: draws 170, triangles 111k
+    picture 2734 walk-to-the-border: draws 116, triangles 125k
+    picture 2735 walk-to-the-border-behind: draws 180, triangles 112k
   goal: Walk to the border
-    picture 2715 salt-one: draws 119, triangles 157k
-    picture 2716 salt-one-behind: draws 168, triangles 159k
-    picture 2717 salt-two: draws 87, triangles 49k
-    picture 2718 salt-two-behind: draws 134, triangles 77k
-    picture 2719 salt-three: draws 95, triangles 58k
-    picture 2720 salt-three-behind: draws 132, triangles 82k
-    picture 2721 talk: draws 88, triangles 55k
-    picture 2722 climb-out: draws 91, triangles 55k
-    picture 2723 climb-out-behind: draws 133, triangles 80k
+    picture 2736 salt-one: draws 119, triangles 157k
+    picture 2737 salt-one-behind: draws 172, triangles 160k
+    picture 2738 salt-two: draws 87, triangles 49k
+    picture 2739 salt-two-behind: draws 134, triangles 77k
+    picture 2740 salt-three: draws 95, triangles 58k
+    picture 2741 salt-three-behind: draws 132, triangles 82k
+    picture 2742 climb-out: draws 91, triangles 55k
+    picture 2743 climb-out-behind: draws 133, triangles 80k
   goal: Climb out
-    picture 2724 go-on-without-it: draws 176, triangles 207k
+    picture 2744 go-on-without-it: draws 177, triangles 207k
   goal: Go on without it
-    picture 2725 on-foot: draws 85, triangles 111k
-    picture 2726 the-border: draws 63, triangles 95k
+    picture 2745 on-foot: draws 85, triangles 111k
   goal: The border
-    picture 2727 choice: draws 70, triangles 97k
-    picture 2728 talk: draws 62, triangles 95k
-    picture 2729 step-across: draws 63, triangles 95k
   goal: Step across
----- mission 6 done at 421 s
-PASS both missions finished: at 6, 421 s of the game
-PASS walked it: 797 m, moved by hand 0 times
+---- mission 6 done at 423 s
+PASS both missions finished: at 6, 423 s of the game
+PASS walked it: 741 m, moved by hand 0 times
 PASS never inside a wall: 0.8 s
-PASS they hurt: 94 of 100 at most, locked up 0 times
+FAIL bullets ring off it: 13 on level nine, 100 in all
+FAIL rockets and the big gun hurt: 0 blows, 86 of 100 at most, knocked down 1 times, 12 set alight, locked up 1 times
+PASS never stuck on one fight: 1
+PASS the shells at the mouth went up
 PASS up again at the last gate
   picks: builder, both, arm, teo, goback, memory at most 0.53 GB
 PASS home again: (2.6, 0.0, 2.2)
 PASS nothing at home moved on: 0.1 min, 0
 PASS the light's back
-    picture 2730 home: draws 2865, triangles 2017k
 PASS back at the gate you got to: level 4, 4 plates gone
-    picture 2731 checkpoint: draws 409, triangles 433k
 PASS home from halfway
-memory 0.53 GB before, 0.54 GB after
-PASS it's all put away: 15 MB more
+memory 0.52 GB before, 0.53 GB after
+PASS it's all put away: 12 MB more
 PASS no errors
-ALL PASSED
+2 FAILED
