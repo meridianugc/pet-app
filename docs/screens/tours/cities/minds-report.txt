@@ -1,29 +1,30 @@
 INFO  filmed from the right (0 and 0 spots taken)
-INFO  los-angeles: 46 people out walking, 23 sitting, height 18.0
+INFO  los-angeles: 46 people out walking, 19 sitting, height 18.0
 PASS  los-angeles: there are people  (46)
-CITY  los-angeles: temper 0.56, high 8%; of 108 reactions 73% loud, 15% calm (Film 16, Stare 5, Avoid 9, Run 48, Gaze 2, Watch 3, nothing 9, Fight 3, March 6, Yell 6, Freeze 1)
-PASS  los-angeles: things go on by themselves  (phone 1, dance 4, run 3, rant 1)
+CITY  los-angeles: temper 0.79, high 0%; of 108 reactions 74% loud, 3% calm (HandsUp 3, Film 26, Run 30, Avoid 12, Freeze 4, Fight 6, Watch 6, nothing 3, March 15, Yell 3)
+PASS  los-angeles: things go on by themselves  (dance 3, run 3, rant 2, live 1)
 PASS  los-angeles: rant  (Rant and )
 PASS  los-angeles: dance  (Dance and Film)
 PASS  los-angeles: live  (Film and )
 INFO  filmed from the right (0 and 0 spots taken)
 INFO  breckenridge: 46 people out walking, 4 sitting, height 18.0
 PASS  breckenridge: there are people  (46)
-CITY  breckenridge: temper 0.06, high 42%; of 108 reactions 31% loud, 53% calm (Call 15, Stare 27, HandsUp 4, Avoid 12, Run 15, Gaze 12, Freeze 1, nothing 18, Film 4)
-PASS  breckenridge: things go on by themselves  (gaze 4, snow 2, smoke 1)
+CITY  breckenridge: temper 0.20, high 42%; of 108 reactions 36% loud, 55% calm (Avoid 6, Stare 28, Call 8, HandsUp 3, Film 12, Run 16, Gaze 13, Freeze 1, nothing 18, Yell 3)
+PASS  breckenridge: things go on by themselves  (gaze 4, vibes 1, smoke 1, sway 1)
 PASS  breckenridge: smoke  (Smoke and Smoke)
 PASS  breckenridge: gaze  (Gaze and )
 PASS  breckenridge: snow  (Lie and )
 INFO  filmed from the right (0 and 0 spots taken)
 INFO  fort-worth: 46 people out walking, 29 sitting, height 18.0
 PASS  fort-worth: there are people  (46)
-CITY  fort-worth: temper 0.29, high 0%; of 108 reactions 51% loud, 25% calm (Film 15, HandsUp 6, Avoid 18, Call 4, Run 27, Freeze 2, nothing 18, Yell 6, Stare 9, March 3)
+CITY  fort-worth: temper 0.58, high 0%; of 108 reactions 69% loud, 19% calm (HandsUp 6, Film 17, Call 6, Yell 18, Avoid 3, Run 28, Freeze 3, nothing 18, March 6, Stare 3)
 PASS  fort-worth: things go on by themselves  (howdy 3)
 PASS  fort-worth: howdy  ( and )
-PASS  Los Angeles makes more noise than Breckenridge  (73% and 31%)
-PASS  and Breckenridge stays calmer  (53% and 15%)
+PASS  Los Angeles makes more noise than Breckenridge  (74% and 36%)
+PASS  and Breckenridge stays calmer  (55% and 3%)
 PASS  and so do dancers and shouters  (6 of 6)
 PASS  shoved at a bad moment they still stand straight  (8 of 8)
+INFO  a person at 2.4 m: Person_LOD0 drawn Person_LOD1 not Person_LOD2 not, size 1.63 scale 1.05, levels 3, bias 1, fine 1
 PASS  nobody stays folded  ()
 PASS  no errors  (0)
 ALL PASS
