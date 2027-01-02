@@ -118,6 +118,23 @@ namespace PocketPet
             var c = m.GetColor("_BaseColor").linear; var s = sets[set]; return flat[m] = Shapes.Mat(new Color(c.r * s.r, c.g * s.g, c.b * s.b, 1).gamma, 0.15f);
         }
 
+        /// What a surface comes down to from half a kilometer off: its average color when it's dry, and how the weather lies on it (_Parallax).
+        public static bool FromAfar(Material m, out Color color, out float weather)
+        {
+            color = default; weather = 0; if (m == null || !m.name.StartsWith("Surf ") || !m.HasProperty("_Parallax")) return false; string set = m.name.Substring(5); weather = m.GetFloat("_Parallax");
+            if (set == "painted") { color = m.GetColor("_BaseColor"); return color.a > 0.99f; }
+            if (!sets.TryGetValue(set, out var s)) return false; var c = m.GetColor("_BaseColor"); foreach (var (road, dry) in roads) if (road == m) { c = dry; break; }
+            c = c.linear; color = new Color(c.r * s.r, c.g * s.g, c.b * s.b, 1).gamma; return true;
+        }
+
+        /// A surface of many colors, each a dot on a chart, that weather lies on as it does on the real thing (ShapeShelfInk.cs).
+        public static Material Charted(Texture2D chart, float weather, float shine)
+        {
+            if (!Ready || painted == null) return null; var m = new Material(painted) { name = "Far paint " + weather + " " + shine }; m.SetTexture("_BaseMap", chart); m.SetTextureScale("_BaseMap", Vector2.one); m.SetTexture("_BumpMap", null); m.SetFloat("_BumpScale", 0);
+            Shapes.SetColor(m, Color.white); m.SetFloat("_Parallax", weather); m.SetFloat("_Smoothness", shine); if (weather > 3.9f) wetFar.Add((m, shine)); wetNow = -1; return m;
+        }
+        static readonly List<(Material m, float shine)> wetFar = new List<(Material, float)>();
+
         /// The average (linear) color of ground made with the grass surface.
         public static Color GrassColor(Material m) { var c = m.GetColor("_BaseColor").linear; var s = sets["grass"]; return new Color(c.r * s.r, c.g * s.g, c.b * s.b, 1); }
 
@@ -178,6 +195,7 @@ namespace PocketPet
                     m.SetFloat("_Smoothness", 1 + value * 3.2f);
                     m.SetFloat("_BumpScale", Mathf.Lerp(1, 0.35f, value));
                 }
+                foreach (var (m, shine) in wetFar) if (m != null) { Shapes.SetColor(m, Color.Lerp(Color.white, new Color(0.5f, 0.5f, 0.52f, 1), value)); m.SetFloat("_Smoothness", Mathf.Lerp(shine, 0.6f, value)); }
             }
         }
 
