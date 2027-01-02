@@ -1,22 +1,22 @@
 west1: reading the shapes; fences 0 m, walls cut to their outline: 0
-west1: 35536 shapes, 28331k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west1: 35610 shapes, 28334k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 419 s
-  edges tried: 79483 on foot, 79339 by car
+  rules known after 268 s
+  edges tried: 76757 on foot, 76613 by car
 PASS  west1, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 5 pieces over 300 m2
-    7579178 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
-    143761 m2, x 6330..7060 z -12500..-12190, one spot (6372, -12500)
+    7579487 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
+    143857 m2, x 6330..7060 z -12500..-12190, one spot (6371, -12500)
     493 m2, x 6382..6415 z -11297..-11273, one spot (6383, -11296)
-    462 m2, x 7042..7060 z -12320..-12277, one spot (7059, -12319)
-    347 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
+    466 m2, x 7042..7060 z -12321..-12277, one spot (7060, -12320)
+    348 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
 PASS  west1, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 5 pieces over 300 m2
-    7579178 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
-    143761 m2, x 6330..7060 z -12500..-12190, one spot (6372, -12500)
+    7579487 m2, x 5400..7060 z -12305..-5600, one spot (6844, -12304)
+    143857 m2, x 6330..7060 z -12500..-12190, one spot (6371, -12500)
     493 m2, x 6382..6415 z -11297..-11273, one spot (6383, -11296)
-    462 m2, x 7042..7060 z -12320..-12277, one spot (7059, -12319)
-    347 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
+    466 m2, x 7042..7060 z -12321..-12277, one spot (7060, -12320)
+    348 m2, x 6543..6575 z -11447..-11424, one spot (6544, -11446)
 PASS  west1, rails and center barriers: 0 stretches you can't see
 ALL PASS
 done
