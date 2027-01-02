@@ -1,0 +1,16 @@
+PASS  starts ready-made
+PASS  down from the ground floor shows what's below  (4 tags)
+INFO  below, nothing yet: draws 409, triangles 431038, 2.23 GB
+PASS  no vault before the house stands
+PASS  the garage goes in from here  (line 47)
+PASS  and costs what it says  ($87500)
+PASS  so does the elevator  (37,46)
+PASS  the price on its tag was right  ($37000, said $37000)
+PASS  undo takes it out again
+PASS  the cut is gone with the screen
+PASS  it's home
+PASS  the vault is bought here  ($40000)
+PASS  added from the cut: Car warehouse
+PASS  added from the cut: Turning platforms
+PASS  added from the cut: Double stacks
+PASS  added from the cut: Add a tunnel stop
