@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 namespace PocketPet
@@ -48,7 +49,7 @@ namespace PocketPet
             if (InMine) return; if (!suitOn) HoundTick(Mathf.Min(Time.deltaTime, 0.12f)); if (SuitComes(Mathf.Min(Time.deltaTime, 0.1f))) return; if (suitOn || Town == null || InPlane) return; if (suitKneel > 0 && suit != null) { suitKneel -= Time.deltaTime; suit.Tick(Mathf.Min(Time.deltaTime, 0.1f)); if (suitKneel <= 0) PutSuit(comeTo, comeYaw); return; } if (suitMade && suitDown != Lab.Yours) { SuitAway(); suitMade = false; } if (!suitMade) FindSuitHome();
             var me = MePos;
             if (suit != null) { float far = Flat(me - suit.transform.position).sqrMagnitude; if (far > 130 * 130 || far > 90 * 90 && Flat(suit.transform.position - suitHome).sqrMagnitude > 4) { SuitAway(); return; } return; }
-            if (Flat(me - suitHome).sqrMagnitude < 110 * 110 && me.z > -5000) PutSuit(suitHome, suitHomeYaw);
+            if (Flat(me - suitHome).sqrMagnitude < 110 * 110 && me.z > -5000) { if (!Suit.Known(SuitIs)) { if (!suitGetting) StartCoroutine(GetSuit(SuitIs)); } else if (!suitGetting) PutSuit(suitHome, suitHomeYaw); }
         }
 
         void SuitAway() { if (suit != null) Destroy(suit.gameObject); if (suitThing != null) Destroy(suitThing.gameObject); suit = null; suitThing = null; }
@@ -69,12 +70,15 @@ namespace PocketPet
             SuitLogOn(); suitKneel = 0; if (suitLent == 0) Save.suits.flown = true; suitOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; flyShake = 0; suitFly.Heat = 0.12f; SuitTuned(); suitFly.Be(SuitNow); suitFly.Stand(at, yaw); suitDeck = new SuitDeck(); suitCrack = 0; suitWet = suitOnDeck = suitUpHeld = suitDownHeld = false; suitFinger = -99;
             if (InMine) { Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; pineViewLock = true; } else { FlyViewOn(at, yaw); SuitAirFor(at); }
             suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamBack = 2.2f; suitCamHigh = at.y; suitLitAt = Time.time; flyGround = at.y;
-            suit.Wear(); BuildSuitHud(); SuitView(suitInside); if (InMine) { RaftsAway(); raftFrom = -1; splinters = SplinterMost; } else SetUpRafts(); suitWay = Save.hounds == 0 ? 2 : 1; lanceAt = flareAt = -99;
+            PerfLog.Did("suit air"); suit.Wear(); BuildSuitHud(); SuitView(suitInside); if (InMine) { RaftsAway(); raftFrom = -1; splinters = SplinterMost; } else { splinters = SplinterMost; raftFrom = -1; StartCoroutine(RaftsLater()); } suitWay = Save.hounds == 0 ? 2 : 1; lanceAt = flareAt = -99;
             AudioSource Loop(string name, string clip) { var a = new GameObject(name).AddComponent<AudioSource>(); a.transform.SetParent(transform, false); a.clip = AirSounds.Clip(clip); a.loop = true; a.spatialBlend = 0; a.volume = 0; a.playOnAwake = false; if (a.clip != null) a.Play(); return a; }
             suitBurn = Loop("Suit jets", "suit_burn"); suitWind = Loop("Wind", "cabin"); suitBreath = Loop("Breathing", "suit_breath");
             PlayClip(AirSounds.Clip("suit_light"), 0.55f); Haptics.Hit(0.7f);
             if (!InMine) Hud.Say("Hold the arrow to lift off. Push the stick past its edge to fly.", Hud.Gold, 5);
         }
+
+        /// The practice targets stand out at sea: there's time for them once you're standing in it.
+        IEnumerator RaftsLater() { yield return new WaitForSeconds(0.7f); if (suitOn && !InMine && raftRoot == null && !SuitWestern) { PerfLog.Did("practice targets"); SetUpRafts(); } }
 
         /// Out of it. Standing somewhere you can walk, it stays right there; anywhere else you come down first.
         void LeaveSuit()

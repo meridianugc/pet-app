@@ -82,7 +82,7 @@ namespace PocketPet
             for (int i = 1; i < 8; i++)
             {
                 bool there = Lab.Yours && suitDown && i != SuitIs && Built(i); if (there == (labRack[i] != null)) { if (there) { labRack[i].Damage = StageAt(suitHulls[i]); labRoom.Under(labRack[i].transform.position, 0.5f); if (Lab.Down) suitHulls[i] = Mathf.Min(100, suitHulls[i] + Time.deltaTime * 4); } continue; }
-                if (!there) { Destroy(labRack[i].gameObject); labRack[i] = null; continue; } if (Time.time < labRackAt || LabBusy) continue; labRackAt = Time.time + 0.4f;
+                if (!there) { Destroy(labRack[i].gameObject); labRack[i] = null; continue; } if (Time.time < labRackAt || LabBusy || suitGetting) continue; if (!Suit.Known(i)) { StartCoroutine(GetSuit(i)); continue; } labRackAt = Time.time + 0.4f;
                 var at = LabCase(i, out float face); labRack[i] = Suit.Build(transform, at, face, i); labRack[i].Damage = StageAt(suitHulls[i]); labRack[i].Rest();
             }
         }
