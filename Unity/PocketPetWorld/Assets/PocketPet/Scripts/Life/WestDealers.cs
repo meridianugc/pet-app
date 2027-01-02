@@ -110,6 +110,10 @@ namespace PocketPet
         /// One that stands by itself, in the frame of the piece it's built in: c is measured there too.
         IEnumerator LoneLotSteps(CarLot c, string look, float walk, float seat)
         {
+            // The first one here has every surface to read in: one a step, or it holds the picture up (383 ms on the test machine).
+            euroLooks.TryGetValue(look ?? "", out _); yield return null;
+            foreach (var (surface, hex) in new[] { ("concrete", "#6E7074"), ("slabs", "#D9D3C6"), ("marble", "#E6E2DA"), ("terrazzo", "#54575D"), ("plaster", "#EFEDE8"), ("brushed", "#A9AFB6") }) { Surf.Get(surface, hex); yield return null; }
+            Surf.Get("ashlar", "#C2BCAF", 1.4f); yield return null;
             var area = c.R(-c.Wide / 2, 0, c.Wide / 2, c.Deep); var k = new Kit { Chart = true }; var fronts = OpenFronts(area); var hold = new GameObject("Dealership").transform; hold.SetParent(root, false); hold.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             void Say(Vector3 at, float yaw, string text, string hex, float w, float h) => Jet.Letters(hold, at + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 0.045f, yaw, text, hex, w, h);      // a little further off the board: far from the middle of the world it would sink in
             CarLotShell(k, c, look, r => Solids.Add(r), Say, p => hold); yield return null;
