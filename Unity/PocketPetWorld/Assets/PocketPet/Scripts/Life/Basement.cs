@@ -19,7 +19,7 @@ namespace PocketPet
 
     public static class CarBays
     {
-        public static IBays ById(int id) => id >= Basement.FirstId ? (IBays)Basement.ById(id) : ParkingGarage.ById(id);
+        public static IBays ById(int id) => id >= Trailer.FirstId ? Trailer.ById(id) : id >= Basement.FirstId ? (IBays)Basement.ById(id) : ParkingGarage.ById(id);
         /// The garage a car at p (its real height) stands in.
         public static IBays At(Vector3 p) => Basement.At(p) ?? (IBays)ParkingGarage.At(p);
     }

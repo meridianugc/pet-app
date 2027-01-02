@@ -34,7 +34,7 @@ namespace PocketPet
             var p = Spec.Power;
             float left = 1;
             if (Weighty && GripUse > 0.3f) left -= (Spec.AllWheels ? 0.22f : Spec.Drive == "fwd" ? 0.5f : 0.42f) * Mathf.Clamp01(GripUse) * Mathf.Clamp01(GripUse);
-            float push = gas * p.Push(Speed, Boosting) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? StripPower : 1) * left * GearPull(gas, dt);
+            float push = gas * p.Push(Speed, Boosting) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? StripPower : 1) * left * GearPull(gas, dt) * TowShare;
             if (Speed >= p.Most(Boosting) || Speed >= bog) push = 0;
             thrust = push;
             Speed += push * dt;
@@ -42,6 +42,7 @@ namespace PocketPet
             float drag = p.Hold(Speed) + (1 - gas) * (0.45f + 0.9f * Mathf.InverseLerp(30, 8, Speed));
             if (Speed > p.Most(false) && !Boosting) drag += 1.5f;
             if (Speed > bog) drag += 14;
+            if (Tow != null) drag += Tow.K.Drag * Speed * Speed + 0.08f;      // the air the trailer pushes
             Speed = Mathf.MoveTowards(Speed, 0, drag * dt);
         }
         float thrust;                          // how hard the engine is pushing right now, m/s2
@@ -70,7 +71,7 @@ namespace PocketPet
             if (Airborne || slopeForce == 0) return;
             if (Mathf.Abs(Speed) < 1 && gas < 0.05f) return;                       // it holds itself when you stop
             float pull = slopeForce;
-            if (Speed < 6 && gas > 0.3f) pull = Reverse ? Mathf.Min(pull, 0.5f) : Mathf.Max(pull, -Mathf.Max(0, Spec.Accel * 0.35f - 0.7f));
+            if (Speed < 6 && gas > 0.3f) pull = Reverse ? Mathf.Min(pull, 0.5f) : Mathf.Max(pull, -Mathf.Max(0, Spec.Accel * 0.35f * (0.3f + 0.7f * TowShare) - 0.7f));
             Speed += pull * dt;
         }
 
@@ -94,7 +95,7 @@ namespace PocketPet
         {
             hold = CornerForce(Spec) * (Player ? DriveHud.SteerBite : 1);
             if (Spec.Real) hold *= (Help == 0 ? 1.25f : Help == 1 ? 1 : 0.82f) * (1 + Spec.Downforce(Speed));
-            hold *= RoadGrip();
+            hold *= RoadGrip(); if (Tow != null) hold *= 0.72f;                    // a trailer leans on the back of it
             hold *= 1 - 0.25f * brakeFoot;                                         // braking uses some of it up
             if (Airborne) return 0;
             float v2 = Mathf.Max(Speed * Speed, 1);
@@ -155,7 +156,7 @@ namespace PocketPet
             float k = 1 - Mathf.Exp(-frame * 14);
             pushA = Mathf.Lerp(pushA, along, k); sideA = Mathf.Lerp(sideA, side, k);
             float soft = Softness(Spec);
-            var rest = new Vector3(Mathf.Clamp(-pushA * 0.17f, -2.2f, 2.8f), Mathf.Clamp(sideA * 0.2f, -3.4f, 3.4f), 0) * soft;
+            var rest = new Vector3(Mathf.Clamp(-pushA * 0.17f, -2.2f, 2.8f) - Squat, Mathf.Clamp(sideA * 0.2f, -3.4f, 3.4f), 0) * soft;
             swayV.z += Mathf.Clamp(-drop, -5, 5) * 0.14f * soft;
             float t = Mathf.Min(frame, 0.05f); int n = Mathf.Max(1, Mathf.CeilToInt(t / 0.01f)); float h = t / n;
             float w = 11 / Mathf.Sqrt(soft);

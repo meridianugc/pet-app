@@ -359,6 +359,7 @@ namespace PocketPet
         {
             if (Basement.Riding) return ParkingGarage.FootY;
             if (Vessel.With(p, out float deck)) return deck;
+            if (Trailer.All.Count > 0 && Trailer.Feet(p, out float bed)) return bed;
             if (p.z < -5000) return Basement.GroundY(p.x, p.z, Basement.Feet, out float deep) ? deep : Abroad.Level(p.x, p.z, Abroad.Feet);
             if (Lab.GroundY(p, out float lab)) return lab;
             if (Manor.In(p)) return Manor.H(p.x, p.z);
