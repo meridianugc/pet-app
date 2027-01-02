@@ -220,7 +220,7 @@ namespace PocketPet
         /// One step of your driving with this on the back. False: it's up against something, the truck has to stay where it was.
         public bool Pull(Car truck, float dt)
         {
-            var a0 = A; float y0 = Yaw; Follow(truck);
+            var a0 = A; float y0 = Yaw; Follow(truck); bool jumped = (A - a0).sqrMagnitude > 4;
             float fold = Mathf.DeltaAngle(truck.transform.eulerAngles.y, Yaw);
             if (Mathf.Abs(fold) > K.Fold)
             {
@@ -229,6 +229,8 @@ namespace PocketPet
             }
             Folded = Mathf.Max(0, Folded - dt);
             float deep = Shell.ShellDepth(Middle, Yaw, out var n);
+            // Only what gets worse counts: somebody who ran into it doesn't pin you there.
+            if (deep > 0.02f) lastDepth = jumped ? 99 : Shell.ShellDepth(a0 + Quaternion.Euler(0, y0, 0) * Vector3.forward * ((K.Rear + K.Nose) / 2), y0, out _);
             if (deep > 0.02f && deep > lastDepth + 1e-4f)
             {
                 // Its side rubs along: the tires scrub over a little. Square on, it stops you.

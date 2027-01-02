@@ -185,8 +185,8 @@ namespace PocketPet
 
         bool TowAction(out string text, out Action act)
         {
-            text = null; act = null; if (!OwnCar || Mathf.Abs(MyCar.Speed) > 0.6f || tucking) return false;
-            if (MyCar.OnDeck is Trailer deck) { if (!deck.WheelsOn(MyCar)) return true; var q = deck.Local(MyCar.transform.position); float off = q.y - deck.K.Best; text = "Park it here  ·  " + (off < -0.55f ? "too far back" : off > 0.6f ? "heavy up front" : "balanced"); act = ExitCar; return true; }
+            text = null; act = null; if (!OwnCar || Mathf.Abs(MyCar.Speed) > 2.5f || tucking) return false; bool still = Mathf.Abs(MyCar.Speed) < 0.8f;
+            if (MyCar.OnDeck is Trailer deck) { if (!still || !deck.WheelsOn(MyCar)) return true; var q = deck.Local(MyCar.transform.position); float off = q.y - deck.K.Best; text = "Park it here  ·  " + (off < -0.55f ? "too far back" : off > 0.6f ? "heavy up front" : "balanced"); act = ExitCar; return true; }
             if (MyCar.Tow != null) return false; int rated = TrailerKind.Rated(MyCar.Spec);
             foreach (var t in Trailer.All)
             {
@@ -195,10 +195,10 @@ namespace PocketPet
                 if (t.Puller == null && gap < 1.3f && turned < 60)
                 {
                     if (rated == 0) { text = "No hitch on this one"; return true; }
-                    if (gap > 0.75f) { text = "Almost there, " + (gap * 3.28f).ToString("0.0") + " ft"; return true; }
+                    if (gap > 0.75f || !still) { text = gap > 0.75f ? "Almost there, " + (gap * 3.28f).ToString("0.0") + " ft" : "Stop right here"; return true; }
                     if (t.Load == MyCar) return false; text = "Drop it on the ball"; act = () => HitchUp(t); return true;
                 }
-                if (t.Load != null || !t.RampDown || MyCar.Width > t.K.In * 2 + 0.22f) continue; var p = t.Local(MyCar.transform.position); if (turned > 90) turned = 180 - turned;
+                if (!still || t.Load != null || !t.RampDown || MyCar.Width > t.K.In * 2 + 0.22f) continue; var p = t.Local(MyCar.transform.position); if (turned > 90) turned = 180 - turned;
                 if (Mathf.Abs(p.x) < 1.2f && turned < 25 && p.y < t.RampEnd && p.y > t.RampEnd - 8) { text = "Winch it on"; act = () => StartCoroutine(WinchOn(t)); return true; }
             }
             return false;
