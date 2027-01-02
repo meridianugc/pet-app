@@ -1,4 +1,8 @@
 PASS no wings on any of them: 0 pieces
+<<<<<<< HEAD
 PASS the worn one smokes from somewhere: (-146.24, 26.54, -698.07)
+=======
+PASS the worn one smokes from somewhere: (-146.24, 26.50, -698.07)
+>>>>>>> 2f6f3f752e3e642dec2f8eb8c4c488d9b953d2e1
 PASS no errors
 ALL PASSED

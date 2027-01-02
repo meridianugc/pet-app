@@ -294,6 +294,38 @@ Shader "PocketPet/Person"
             }
             ENDHLSL
         }
+
+        // Takes people out of the corner shading, which is laid over the whole finished picture (OnePass.cs): up close it makes
+        // skin and cloth blotchy. Drawn into the softened shading, where red is how dark: only where the person is what you see.
+        Pass
+        {
+            Name "People stay clear"
+            Tags { "LightMode" = "PeopleStayClear" }
+            ColorMask R
+            Blend Off ZWrite Off ZTest Always
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex vert
+            #pragma fragment frag
+            TEXTURE2D_FLOAT(_LastDepth);
+            struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 on : TEXCOORD0; };
+            Varyings vert(Attributes i)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(i);
+                o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.on = ComputeScreenPos(o.positionCS); o.on.z = o.positionCS.w;
+                if (o.positionCS.w > 70) o.positionCS = float4(2, 2, 2, 1);     // too far off for the blotches to show
+                return o;
+            }
+            half4 frag(Varyings i) : SV_Target
+            {
+                float seen = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, i.on.xy / i.on.w, 0).r, _ZBufferParams);
+                clip(0.04 + 0.012 * i.on.z - abs(seen - i.on.z));
+                return 0;
+            }
+            ENDHLSL
+        }
     }
     FallBack Off
 }
