@@ -27,7 +27,7 @@ namespace PocketPet
         public static int Hidden => hiddenCount;
         public static int Known => parts.Count;
         public static int Cleared { get; private set; }
-        public static string Word => !On ? ", out of sight off" : ", out of sight " + hiddenCount + " of " + parts.Count + (votes == 0 ? " (no way up yet)" : flipped ? " (flipped)" : "") + (Cleared > 0 ? ", back " + Cleared + " times" : "");
+        public static string Word => !On ? ", out of sight off" : ", out of sight " + hiddenCount + " of " + parts.Count + (moreMid != null ? ", far squares " + moreCount + " of " + moreMid.Length : "") + (votes == 0 ? " (no way up yet)" : flipped ? " (flipped)" : "") + (Cleared > 0 ? ", back " + Cleared + " times" : "");
 
         const int Tile = 16;
         const float Most = 9;               // meters your eye can be from where the look was made
@@ -73,10 +73,16 @@ namespace PocketPet
             for (int i = 0; i < parts.Count; i++) { mid[i] = parts[i].Mid; half[i] = parts[i].Half; layer[i] = (byte)(parts[i].R != null ? parts[i].R.gameObject.layer : 0); }
         }
 
+        // The joined squares of the far view: as few as a few hundred boxes, looked at every time.
+        static Vector3[] moreMid, moreHalf; static bool[] moreHid, moreNow; static Action<int, bool> moreSet; static int moreCount;
+        /// Boxes that somebody else draws: set is told when one of them is behind something, and when it isn't any more. Nothing: they're gone.
+        public static void More(Vector3[] middles, Vector3[] halves, Action<int, bool> set) { Clear(); moreMid = middles; moreHalf = halves; moreSet = set; moreHid = middles != null ? new bool[middles.Length] : null; moreCount = 0; }
+        static void ShowMore() { if (moreCount == 0 || moreHid == null) return; for (int i = 0; i < moreHid.Length; i++) if (moreHid[i]) { moreHid[i] = false; moreSet(i, false); } moreCount = 0; }
+
         /// Everything is drawn again, now.
         public static void Clear()
         {
-            stamp++;
+            stamp++; ShowMore();
             if (hiddenCount == 0) return;
             foreach (var p in parts) if (p.Hid) { p.Hid = false; if (p.R != null) p.R.renderingLayerMask = p.Mask; }
             Array.Clear(hid, 0, hid.Length); hiddenCount = 0; Cleared++;
@@ -103,7 +109,7 @@ namespace PocketPet
         /// Every camera, just before it looks for what to draw.
         static void Begin(ScriptableRenderContext context, Camera which)
         {
-            if (hiddenCount == 0 || cam == null) return;
+            if (hiddenCount + moreCount == 0 || cam == null) return;
             var at = which.transform.position;
             if (which == cam)
             {
@@ -143,7 +149,7 @@ namespace PocketPet
             if (now.magnitude > Most || then.magnitude > Most) { why[11]++; Clear(); return; }
             if (Time.frameCount - reachAt > 120) { reachAt = Time.frameCount; var d = cam.layerCullDistances; for (int i = 0; i < 32; i++) reach[i] = (d[i] > 0 ? d[i] : cam.farClipPlane) * 1.1f; }
             why[8]++; lastLook = look; workStamp = stamp; workLook = look; int from = turnAt, count = mid.Length == 0 ? 0 : Mathf.Max(mid.Length / 6, 1); turnAt = mid.Length == 0 ? 0 : (turnAt + count) % mid.Length;
-            bool flip = flipped; work = Task.Run(() => Judge(look, now, then, from, count, flip));
+            bool flip = flipped; Vector3[] ms = moreMid, hs = moreHalf; var res = ms != null ? moreNow = new bool[ms.Length] : null; work = Task.Run(() => Judge(look, now, then, from, count, flip, ms, hs, res));
         }
 
         static void Settle()
@@ -154,6 +160,7 @@ namespace PocketPet
             if (workStamp != stamp || !On) return;
             why[9]++; answered = true; usedEye = workLook.Eye; usedZoom = workLook.Zoom;
             foreach (int i in show) Show(i);
+            if (moreHid != null && moreNow != null && moreNow.Length == moreHid.Length) for (int i = 0; i < moreHid.Length; i++) if (moreHid[i] != moreNow[i]) { moreHid[i] = moreNow[i]; moreCount += moreNow[i] ? 1 : -1; moreSet(i, moreNow[i]); }
             foreach (int i in hide)
             {
                 var p = parts[i]; if (p.Hid || p.Moves || p.R == null) continue;
@@ -187,7 +194,7 @@ namespace PocketPet
         static float[] turned = new float[0], safe = new float[0]; static readonly float[] reach = new float[32]; static byte[] layer = new byte[0];
 
         /// Only numbers in here. All the ones left out are looked at again each time, the rest by turns.
-        static void Judge(Look l, Vector3 now, Vector3 then, int from, int count, bool flip)
+        static void Judge(Look l, Vector3 now, Vector3 then, int from, int count, bool flip, Vector3[] ms, Vector3[] hs, bool[] res)
         {
             int w = l.W, h = l.H; var far = l.Far;
             if (turned.Length != far.Length) { turned = new float[far.Length]; safe = new float[far.Length]; }
@@ -212,11 +219,13 @@ namespace PocketPet
             hide.Clear(); show.Clear();
             for (int i = 0; i < hid.Length; i++) if (hid[i] && !Behind(l, i, moved)) show.Add(i);
             for (int n = 0; n < count; n++) { int i = (from + n) % mid.Length; if (!hid[i] && Behind(l, i, moved + 0.3f)) hide.Add(i); }
+            if (res != null) for (int i = 0; i < res.Length; i++) res[i] = Behind(l, ms[i], hs[i], reach[0], 2500, moved + 0.3f);
         }
 
-        static bool Behind(Look l, int i, float moved)
+        static bool Behind(Look l, int i, float moved) => Behind(l, mid[i], half[i], reach[layer[i]], 900, moved);
+        static bool Behind(Look l, Vector3 c, Vector3 e, float until, int most, float moved)
         {
-            Vector3 c = mid[i], e = half[i]; float tx = c.x - l.Eye.x, ty = c.y - l.Eye.y, tz = c.z - l.Eye.z, until = reach[layer[i]];
+            float tx = c.x - l.Eye.x, ty = c.y - l.Eye.y, tz = c.z - l.Eye.z;
             // Too far off to be drawn at all: nothing to save.
             if (tx * tx + ty * ty + tz * tz > until * until) { why[0]++; return false; }
             float size = Math.Abs(l.Ahead.x) * e.x + Math.Abs(l.Ahead.y) * e.y + Math.Abs(l.Ahead.z) * e.z, front = tx * l.Ahead.x + ty * l.Ahead.y + tz * l.Ahead.z - size;
@@ -232,7 +241,7 @@ namespace PocketPet
             if (x0 < -1 || x1 > 1 || y0 < -1 || y1 > 1) { why[2]++; return false; }
             float fx = l.FullW / (2f * Tile), fy = l.FullH / (2f * Tile), own = l.Zoom * l.FullH / (2f * Tile) * (moved + 0.2f) / front + 0.1f;
             int a = (int)Math.Floor((x0 + 1) * fx - own), b = (int)Math.Floor((x1 + 1) * fx + own), s = (int)Math.Floor((y0 + 1) * fy - own), n = (int)Math.Floor((y1 + 1) * fy + own);
-            if (a < 0 || s < 0 || b >= l.W || n >= l.H || (b - a + 1) * (n - s + 1) > 900) { why[3]++; return false; }
+            if (a < 0 || s < 0 || b >= l.W || n >= l.H || (b - a + 1) * (n - s + 1) > most) { why[3]++; return false; }
             float limit = front * 0.99f - Loose;
             for (int y = s; y <= n; y++) for (int x = a; x <= b; x++) if (safe[y * l.W + x] >= limit) { why[4]++; return false; }
             why[5]++; return true;

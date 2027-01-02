@@ -20,7 +20,7 @@ namespace PocketPet
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Weather.Force = 0; Save.wanted = 0; Save.heat = 0; Save.day = 23; Save.minute = 11 * 60; Rig.Bounds = Town.CamBounds; Save.beachHomes[ManorHome] = 0; Lab.Yours = false; FindSuitHome();
             var by = suitHome + Quaternion.Euler(0, suitHomeYaw, 0) * Vector3.forward * 5; You.Place(new Vector3(by.x, 0, by.z), suitHomeYaw + 180); Rig.FollowTarget = You.transform; Rig.Snap(); for (int i = 0; i < 40; i++) yield return null;
             if (suitThing == null) { Note("FAIL no suit"); yield break; } suitThing.Acts[0].OnDone(this); var hand = new SuitFlight.Hands(); suitHands = () => hand; int pic = 4100, mask = Rig.Cam.cullingMask; float began = Time.realtimeSinceStartup; while (!Beyond.Built && Time.realtimeSinceStartup - began < 240) yield return null;
-            var spots = new[] { ("dunes", new Vector3(-361, 54, -133), 88f), ("city", new Vector3(459, 150, -256), 0f), ("bay", new Vector3(407, 170, -166), 270f), ("coast", new Vector3(-104, 80, -725), 90f) };
+            var spots = new[] { ("dunes", new Vector3(-361, 54, -133), 88f), ("city", new Vector3(459, 150, -256), 0f), ("bay", new Vector3(407, 170, -166), 270f), ("coast", new Vector3(-104, 80, -725), 90f), ("street", new Vector3(758, 9, 440), 180f), ("over the street", new Vector3(740, 30, 430), 250f) };
             foreach (var (square, from, ink) in new[] { (200f, 250f, 0) })
             {
                 if (true) { ShapeShelf.FarView(false); Time.timeScale = 1; Rig.Cam.cullingMask = 0; float t = Time.realtimeSinceStartup; while (!ShapeShelf.FarGone && Time.realtimeSinceStartup - t < 240) { suitFly.Heat = 0.2f; yield return null; } if (!ShapeShelf.FarGone) { Note("FAIL the far view doesn't go"); break; } ShapeShelf.FarTry(square, from); ShapeShelf.InkFrom = ink; ShapeShelf.FarView(true); }
@@ -33,6 +33,7 @@ namespace PocketPet
                     Note($"=== {name}: draws {d1}, triangles {t1 / 1000}k; ready {ready >= 40} after {Time.realtimeSinceStartup - t:0} s, squares {ShapeShelf.FarShown} of {ShapeShelf.FarSquares}, pieces {ShapeShelf.FarPieces}, {ShapeShelf.FarBytes >> 20} MB, {PerfLog.UsedGb:0.00} GB, parts left out {ShapeShelf.FarSpecks}"); yield return snap(pic++ + $"-{name}-paint{ink}", 0);
                     var sun = PocketPet.Lighting.Sun; var had = sun.shadows; sun.shadows = LightShadows.None; for (int i = 0; i < 6; i++) yield return null; Note($"  without shadows: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); sun.shadows = had; yield return null;
                     Census(true, at);
+                    if (at.y < 70) { Note("  " + OutOfSight.Word + "; " + OutOfSight.Why()); OutOfSight.On = false; for (int i = 0; i < 6; i++) yield return null; Note($"  with what's hidden: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); yield return snap(pic++ + $"-{name.Replace(' ', '-')}-all", 0); OutOfSight.On = true; }
                 }
             }
             // The same town in the rain and at night: the paints must get wet and dark with the rest.

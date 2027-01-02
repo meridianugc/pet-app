@@ -37,7 +37,7 @@ namespace PocketPet
         class Square
         {
             public Vector3 Low = Vector3.one * 1e9f, High = -Vector3.one * 1e9f; public readonly List<Stand> Of = new List<Stand>(); public readonly List<(Stand st, Placed p, Material[] looks)> Parts = new List<(Stand, Placed, Material[])>();
-            public readonly List<MeshRenderer> Pieces = new List<MeshRenderer>(); public readonly List<MeshRenderer> Next = new List<MeshRenderer>(); public volatile int Pending = -1; public bool Busy, Built, Shown, Wanted, Gone; public volatile bool Broken; public int Check, Tier, Work; public long Bytes, NextBytes;
+            public readonly List<MeshRenderer> Pieces = new List<MeshRenderer>(); public readonly List<MeshRenderer> Next = new List<MeshRenderer>(); public volatile int Pending = -1; public bool Busy, Built, Shown, Wanted, Gone, Hid; public volatile bool Broken; public int Check, Tier, Work; public long Bytes, NextBytes;
             public float Away(Vector3 p) { float x = PocketPet.Num.Max(Low.x - p.x, p.x - High.x, 0), y = PocketPet.Num.Max(Low.y - p.y, p.y - High.y, 0), z = PocketPet.Num.Max(Low.z - p.z, p.z - High.z, 0); return Mathf.Sqrt(x * x + y * y + z * z); }
         }
 
@@ -48,11 +48,11 @@ namespace PocketPet
         const int PieceBytes = 1500000;         // about what goes to the graphics chip in one go
         /// How far off a square is at least, for each lighter make of it: what's under four tenths of a dot from there is left out of its
         /// piece, and it's put together again, finer, before you get any nearer.
-        static readonly float[] From = { 180, 500, 700, 1000, 1500, 2300 }; const float Ahead = 160, Lens = 0.554f;
-        public static readonly long[] FarTiers = new long[6];
+        static readonly float[] From = { 180, 500, 600, 720, 860, 1030, 1240, 1500, 1850, 2300 }; const float Ahead = 160, Lens = 0.554f;
+        public static readonly long[] FarTiers = new long[From.Length];
         /// What's smaller than this many dots from there isn't in a square's piece: the picture is drawn at three quarters of the screen's
         /// dots at most, so past a kilometer seven tenths of a dot is still half a dot. And a material a whole square has less of than Specks dots doesn't get a part of its own.
-        static float Unseen(int tier) => tier < 2 ? 0.5f : tier < 3 ? 0.6f : 0.7f; const float Specks = 8;
+        static float Unseen(int tier) => From[tier] < 700 ? 0.5f : From[tier] < 1000 ? 0.6f : 0.7f; const float Specks = 8;
         /// Tests: how many parts were left out for that.
         public static int FarSpecks; public static readonly List<string> FarWhyBroken = new List<string>();
         static bool roomy;
@@ -92,6 +92,7 @@ namespace PocketPet
             }
             Kit.InkDry(); if (farPlanned < stands.Count) return;
             squares.AddRange(bySquare.Values); squares.RemoveAll(s => s.Of.Count < 3); bySquare.Clear(); farPlanned = -1; FarSquares = squares.Count;
+            OutOfSight.More(squares.ConvertAll(s => (s.Low + s.High) / 2).ToArray(), squares.ConvertAll(s => (s.High - s.Low) / 2).ToArray(), (i, hid) => { if (i >= squares.Count) return; var s = squares[i]; s.Hid = hid; foreach (var r in s.Pieces) if (r != null) r.renderingLayerMask = hid ? 0u : 1u; });
         }
 
         /// Tests: why this is drawn on its own in the view from the air, and not in a joined piece.
@@ -108,13 +109,13 @@ namespace PocketPet
         /// Tests: what stands within reach of your eye and isn't drawn though nothing stands in for it: no shape, switched off, or left out as out of sight.
         public static string FarHoles(Vector3 eye, float reach, out int holes)
         {
-            FarWhyAgain(); FarWhy(stands.Count > 0 ? stands[0].R : null, eye); int bare = 0, off = 0, unseen = 0; var say = new List<string>(); holes = 0;
+            FarWhyAgain(); FarWhy(stands.Count > 0 ? stands[0].R : null, eye); int bare = 0, off = 0; var say = new List<string>(); holes = 0;
             foreach (var st in stands)
             {
                 var r = st.R; if (r == null || !Drawn(r) || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || r.gameObject.layer != 0) continue; var b = Reach.Bounds(r); if (b.SqrDistance(eye) > reach * reach || comes != null && Limit(r.transform, null, comes) > 0 || FarAway.Owns(r.transform) || whySquare.TryGetValue(r, out var q) && q.Shown) continue;
-                bool no = !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null; if (no) bare++; else if (r.forceRenderingOff) off++; else if (r.renderingLayerMask == 0) unseen++; else continue; if (say.Count < 4) say.Add((r.transform.parent != null ? r.transform.parent.name + "/" : "") + r.name + " " + FarState(r, eye));
+                bool no = !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null; if (no) bare++; else if (r.forceRenderingOff) off++; else continue; if (say.Count < 4) say.Add((r.transform.parent != null ? r.transform.parent.name + "/" : "") + r.name + " " + FarState(r, eye));
             }
-            holes = bare + off + unseen; return holes == 0 ? "" : $"{bare} without a shape, {off} off, {unseen} out of sight: " + string.Join(" | ", say);
+            holes = bare + off; return holes == 0 ? "" : $"{bare} without a shape, {off} off: " + string.Join(" | ", say);
         }
         /// Tests: everything about how something is drawn from the air right now.
         public static string FarState(MeshRenderer r, Vector3 eye)
@@ -146,7 +147,7 @@ namespace PocketPet
                 {
                     // The nearest first; a lighter one for what's fallen behind can wait.
                     int tier = TierAt(away * near); float turn = !s.Built || tier < s.Tier ? away : tier > s.Tier && away * near > From[s.Tier + 1] + Ahead + 200 ? away + 1e5f : 1e9f;
-                    if (turn < nextAway) { next = s; nextAway = turn; s.Work = tier; }
+                    if (turn < nextAway) { next = s; nextAway = turn; s.Work = s.Built && tier < s.Tier ? TierAt(Mathf.Max(0, away * near - 200)) : tier; }      // on the way in, one made finer lasts a while
                 }
                 if (s.Shown) { shown++; hidden += s.Of.Count; }
                 if (!s.Built || s.Broken && !s.Shown) continue;
@@ -212,7 +213,7 @@ namespace PocketPet
         static void Take(Square s)
         {
             if (s.Built) FarTiers[s.Tier] -= s.Bytes; Free(s.Pieces); FarBytes -= s.Bytes; s.Pieces.AddRange(s.Next); s.Next.Clear(); s.Bytes = s.NextBytes; s.NextBytes = 0; s.Tier = s.Work; FarTiers[s.Tier] += s.Bytes;
-            foreach (var r in s.Pieces) if (r != null) r.enabled = s.Shown; s.Built = true; s.Busy = false;
+            foreach (var r in s.Pieces) if (r != null) { r.enabled = s.Shown; if (s.Hid) r.renderingLayerMask = 0; } s.Built = true; s.Busy = false;
         }
 
         static void Raise(Piece p)
@@ -233,7 +234,7 @@ namespace PocketPet
 
         static void FarClear()
         {
-            Horizon.Off = false; joining.CompleteAdding(); joining = null;
+            Horizon.Off = false; OutOfSight.More(null, null, null); joining.CompleteAdding(); joining = null;
             foreach (var s in squares) { s.Broken = s.Gone = true; Near(s, true); Free(s.Pieces); Free(s.Next); }
             squares.Clear(); userOf.Clear(); farUsers = 0; if (farRoot != null) UnityEngine.Object.Destroy(farRoot.gameObject); farRoot = null; FarPieces = FarShown = FarHidden = 0; FarBytes = 0; Array.Clear(FarTiers, 0, FarTiers.Length);
             while (pieces.TryDequeue(out _)) { } roomV.Clear(); roomI.Clear(); Kit.Slim(); MeshThin.Slim();      // the work lists a plane was built with go too
