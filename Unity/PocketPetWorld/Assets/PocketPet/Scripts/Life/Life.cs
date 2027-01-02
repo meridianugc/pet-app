@@ -68,7 +68,7 @@ namespace PocketPet
             ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true; KitLater.Check = OnlyShots == "kitsame";
             Town.GrowAhead();
             Launch.Did("your save");
-            Home = Home.Build(transform);
+            Basement.Yours = BuiltGarages; Home = Home.Build(transform);
             Rig = CameraRig.Build(transform, Home.Center);
             Rig.Bounds = new Rect(-8, -14, 30, 32);
             Rig.Yaw = 30; Rig.Pitch = 52; Rig.Distance = 20;

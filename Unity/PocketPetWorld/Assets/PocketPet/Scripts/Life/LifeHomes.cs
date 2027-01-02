@@ -43,6 +43,7 @@ namespace PocketPet
                 foreach (var e in EuroHome.All) homes.Add(new HomePlace { Key = e.Key, Name = e.Name, Kind = "euro", K = EuroHome.All.IndexOf(e), Land = e.Land });
                 homes.Add(new HomePlace { Key = "west0", Name = "Point Dume cliff house", Kind = "west", Land = "west" });
                 foreach (var w in WestEstate.Homes) homes.Add(new HomePlace { Key = w.Key, Name = w.Name, Kind = "west", K = w.K, Land = "west" });
+                for (int i = 0; i < HomeLots.Count; i++) homes.Add(new HomePlace { Key = BuiltKey(i), Name = "Your own home", Kind = "built", K = i });
                 return homes;
             }
         }
@@ -65,6 +66,7 @@ namespace PocketPet
                 case "sweden": return Save.swedenHomes[h.K];
                 case "euro": return FarHome(h.Key);
                 case "west": return Save.westHomes[h.K];
+                case "built": return BuiltStands(h) ? 1 : 0;
             }
             return 0;
         }
@@ -87,6 +89,7 @@ namespace PocketPet
                 case "cabin": if (h.K >= Town.CabinStands.Count) return false; stand = Town.CabinStands[h.K]; face = Town.CabinFaces[h.K]; return true;
                 case "italy": case "sweden": case "euro": if (!DoorsOf(h.Land).TryGetValue(DoorKey(h), out d) || !d.Ok) return false; stand = d.Stand; face = d.Face; return true;
                 case "west": var wh = WestEstate.Home(h.K); stand = wh?.Stand ?? CliffDoor; face = wh?.Face ?? 270; return true;
+                case "built": return BuiltDoor(HomeLots[h.K], out stand, out face);
             }
             return false;
         }
@@ -96,6 +99,7 @@ namespace PocketPet
         public bool HasUp(HomePlace h, int bit)
         {
             if (h.Kind == "maple") return bit == UpGarage ? Save.garage >= 1 : bit == UpVault ? Save.garage >= 2 : bit == UpBook ? Save.gunRoom : Save.tunnelLine;
+            if (h.Kind == "built" && bit == UpGarage) return Basement.For(h.Key) != null;
             if (bit == UpVault && h.Land != "") return true;       // homes abroad come with a hidden stair
             var u = Save.homeUps.Find(x => x.key == h.Key);
             return u != null && (u.bits & bit) != 0;
@@ -123,6 +127,11 @@ namespace PocketPet
             int own = OwnsHome(h);
             if (own == 0) return "You don't own it";
             if (own == 2) return "It's rented out";
+            if (h.Kind == "built")
+            {
+                if (bit == UpGarage) return "Dig it on the building screen"; if (bit == UpBook) return "Comes with the furniture";
+                if (bit == UpVault) return BuiltLiftAt(h) || HasUp(h, UpGarage) ? null : "Put in an elevator first";
+            }
             if (bit == UpVault && h.Land == "" && !HasUp(h, UpGarage)) return "Garage first";
             if ((bit == UpBook || bit == UpTunnel) && !HasUp(h, UpVault)) return "Vault first";
             if (bit == UpGarage && h.Kind != "maple" && HomeHere(h) && GarageSite(h) == null) return "No room for it here";
@@ -156,6 +165,7 @@ namespace PocketPet
             UndergroundChanged();
             Sfx("jingle_skill", 0.7f);
             Toast(bit == UpGarage ? "Your garage at " + h.Name + " is built."
+                : bit == UpVault && h.Kind == "built" ? "Your elevator goes all the way down to the vault now."
                 : bit == UpVault ? h.Name + " is connected: stairs in the house and a car elevator in the garage, both down to your vault."
                 : bit == UpBook ? "Pull the red book on the bookcase at " + h.Name + " to reach the hideout."
                 : "The tunnel line stops at " + h.Name + " now. The station door is in the vault.");
@@ -222,6 +232,7 @@ namespace PocketPet
         {
             var h = Under;
             bool mochi = Mochi.Indoors;
+            if (h.Kind == "built") { SurfaceBuilt(h); return; }
             if (h.Kind == "maple") { ExitVault(book && Home.Bookcase != null ? Home.Bookcase.Stand : Home.GaragePanelStand); return; }
             if (!HomeHere(h) || !HomeDoor(h, out var stand, out float face)) { Save.underHome = ""; ExitVault(Home.GaragePanelStand); return; }
             if (h.Manor)

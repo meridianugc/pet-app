@@ -410,7 +410,7 @@ namespace PocketPet
 
         public bool Far => Origin.z < -5000;              // in Italy or Sweden, or out west
         /// In California, Texas or Colorado: put up and taken down with the pieces of that land (WestRamps.cs).
-        public bool West => Id >= FirstWest;
+        public bool West => Id >= FirstWest && Id < FirstBuilt;
         public const int FirstWest = 180;
 
         /// Every garage under a home. The spots are open, level ground with a clear way to the street (tour "rampsites").
@@ -505,7 +505,7 @@ namespace PocketPet
             All.Add(Shop(178, "biz:krogen", "Gamla Krogen", -82, -21034, 0, "stan", "#9A948A", "#8E2A20"));
             // Auto World's customer garage: down from the lot, the elevator comes up in the showroom ("show:", LifeAutoWorld.cs).
             var world = Shop(179, "show:autoworld", "Auto World", -200.5f, 84.5f, 270, "port", "#2E3238", "#E8692A"); world.Plate = "CUSTOMER"; world.LiftSign = "SHOWROOM ELEVATOR"; All.Add(world);
-            WestPlan();
+            WestPlan(); BuiltPlan();
         }
 
         /// The garage of a business, or of a few that stand together: the same shape, your own bays.

@@ -39,6 +39,7 @@ namespace PocketPet
         public class BuiltLook
         {
             public Transform Root; public Vessel V; public readonly Transform[] Floor = new Transform[HomePlan.Levels], Cap = new Transform[HomePlan.Levels];
+            public readonly HomeLift[] Lifts = new HomeLift[HomePlan.Levels]; public readonly Thing[] Calls = new Thing[HomePlan.Levels];
             public readonly List<HomeLeaf> Leaves = new List<HomeLeaf>(); public readonly List<Light> Lamps = new List<Light>(); public readonly List<Rect> Solids = new List<Rect>(); public int Triangles;
         }
 
@@ -53,7 +54,10 @@ namespace PocketPet
         }
 
         /// The ready-made house on its own, for the preview tool and its walk test: the street at z 0.
-        public static BuiltLook HomePreview(Transform root) { var p = new HomePlan(52, 80); p.Starter(); return BuildHome(root, p, "preview", Vector3.zero, 0); }
+        public static BuiltLook HomePreview(Transform root)
+        {
+            var p = new HomePlan(52, 80); p.Starter(); p.Ramp = 48; p.Lift = new BuiltLift { x = 22, z = 45, t = 0 }; p.Clean(); var g = Basement.UnderLot(0, "built0", "Maple Lane", Vector3.zero, 0, 26, p.X(47), p.X(24), 0); Basement.All.Add(g); I.LotLawn(Rect.MinMaxRect(-13, 0, 13, 40), root); I.BuiltGarage(g, root); BasementView.Of(g).Hall.SetActive(true); BasementView.Of(g).Cab.gameObject.SetActive(true); return BuildHome(root, p, "preview", Vector3.zero, 0);
+        }
 
         // ---------- The lots ----------
 
@@ -155,7 +159,7 @@ namespace PocketPet
 
             public void Make()
             {
-                Floors(); Roofs(); Bands(); foreach (var (z, at, a, b) in p.Runs(l)) Wall(z, at, a, b); Posts(); Rails(); foreach (var s in p.Stairs) if (s.l == l) Stair(s); Lights();
+                Floors(); Roofs(); Bands(); foreach (var (z, at, a, b) in p.Runs(l)) Wall(z, at, a, b); Posts(); Rails(); foreach (var s in p.Stairs) if (s.l == l) Stair(s); if (p.Lift != null && p.LiftAt[l]) Elevator(p.Lift); Lights();
                 foreach (var k in new[] { K, Cap }) look.Triangles += k.Verts / 2;
                 if (K.Verts > 0) K.Build(on, "Rooms", true, true); if (Glass.Verts > 0) Glass.Build(on, "Glass", false, true); if (Cap.Verts > 0) Cap.Build(cap, "Roof", true, true);
             }
@@ -374,6 +378,16 @@ namespace PocketPet
                 for (float u = u0; u < u1 - 0.01f; u += 0.25f) { float y = Mathf.Min(Y(u), Y(Mathf.Min(u + 0.25f, u1))) - 0.06f; if (y > F + 0.4f) Stop(z, s0 + 0.02f, s1 - 0.02f, u, Mathf.Min(u + 0.25f, u1), F, y); }
             }
 
+            /// The elevator on this story: its own white housing from floor to ceiling, doors to the room.
+            void Elevator(BuiltLift s)
+            {
+                var r = M(HomePlan.Foot(s)); Vector3 front = s.t == 0 ? new Vector3(r.center.x, F, r.yMin) : s.t == 1 ? new Vector3(r.xMin, F, r.center.y) : s.t == 2 ? new Vector3(r.center.x, F, r.yMax) : new Vector3(r.xMax, F, r.center.y), ahead = s.t == 0 ? Vector3.back : s.t == 1 ? Vector3.left : s.t == 2 ? Vector3.forward : Vector3.right;
+                float turn = s.t == 0 ? 270 : s.t == 1 ? 0 : s.t == 2 ? 90 : 180; front -= ahead * 0.04f; bool roofed = p.Inside(l, HomePlan.Foot(s).xMin, HomePlan.Foot(s).yMin);
+                var lift = HomeLift.Booth(on, on.TransformPoint(front), turn + on.eulerAngles.y, roofed ? white : Of(HomeClad[0]), roofed ? Ceil - F - 0.004f : 2.75f, (s.t & 1) == 0 ? r.height - 0.06f : r.width - 0.06f); lift.Storied = true; look.Lifts[l] = lift;
+                look.V.Blocks.Add(new Vessel.Block { R = r, Y0 = l == 0 ? 0 : F, Y1 = roofed ? Ceil : F + 2.75f });
+                var at = front + ahead * 0.1f + Vector3.up * 1.3f; look.Calls[l] = I == null ? null : I.MainThing(on, "homelift" + l, "Elevator", at, s.t % 2 == 0 ? new Vector3(1.8f, 2.4f, 0.3f) : new Vector3(0.3f, 2.4f, 1.8f), front + ahead * 0.75f, on.eulerAngles.y + (s.t == 0 ? 0 : s.t == 1 ? 90 : s.t == 2 ? 180 : 270));
+            }
+
             // ---------- Light ----------
 
             /// Panels in every ceiling, about one for each 4.5 m, and the lamps that go with them.
@@ -407,7 +421,7 @@ namespace PocketPet
                 float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; void Take(float x, float z) { x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); z0 = Mathf.Min(z0, z); z1 = Mathf.Max(z1, z); }
                 for (int x = 0; x < p.NX; x++) for (int z = 0; z < p.NZ; z++) if (p.Mass(0, x, z)) { Take(p.X(x), p.Z(z)); Take(p.X(x + 1), p.Z(z + 1)); }
                 foreach (var (z, at, a, b) in p.Runs(0)) { Take(z ? p.X(at) : p.X(a), z ? p.Z(a) : p.Z(at)); Take(z ? p.X(at) : p.X(b), z ? p.Z(b) : p.Z(at)); }
-                if (x1 < x0) return; const float Way = 0.9f; var round = Rect.MinMaxRect(x0 - Way, z0 - Way, x1 + Way, z1 + Way); look.V.Gates.Add(round); look.V.Floors.Add(new Vessel.Floor { R = round, Y0 = 0 });
+                if (x1 < x0) return; const float Way = 0.9f; var round = Rect.MinMaxRect(x0 - Way, z0 - Way, x1 + Way, z1 + Way); void Strip(Rect s) { foreach (var q in p.Ramp > 0 ? Basement.Without(new List<Rect> { s }, Rect.MinMaxRect(p.X(p.RampCells.xMin), -9, p.X(p.RampCells.xMax), p.Z(p.RampCells.yMax))) : new List<Rect> { s }) { look.V.Gates.Add(q); look.V.Floors.Add(new Vessel.Floor { R = q, Y0 = 0 }); } } Strip(round);
                 foreach (var (r, _) in p.Areas((x, z) => p.Inside(0, x, z) ? 1 : 0)) look.Solids.Add(Rect.MinMaxRect(p.X(r.xMin), p.Z(r.yMin), p.X(r.xMax), p.Z(r.yMax)));
                 var k = new Kit { Chart = true }; var stone = Sf("concrete", "#C2BEB4"); bool path = false;
                 foreach (var g in p.Gaps)
@@ -415,8 +429,8 @@ namespace PocketPet
                     if (g.l != 0 || !HomePlan.Kinds[g.k].Door) continue; HomePlan.Span(g, out float a, out float b); int u = Mathf.FloorToInt(g.m * 0.5f); var lo = p.Beside(g.z, g.at, u, 0); var hi = p.Beside(g.z, g.at, u, 1); int o = !p.Mass(0, lo.x, lo.z) ? -1 : !p.Mass(0, hi.x, hi.z) ? 1 : 0; if (o == 0) continue;
                     float shift = g.z ? 0 : -p.NX * C / 2, line = g.z ? p.X(g.at) : p.Z(g.at), e0 = a + shift - 0.35f, e1 = b + shift + 0.35f; Bar(k, stone, g.z, line + o * (T + 0.03f), line + o * 1.5f, e0, e1, 0, 0.075f, false); var slab = g.z ? Rect.MinMaxRect(Mathf.Min(line, line + o * 1.5f), e0, Mathf.Max(line, line + o * 1.5f), e1) : Rect.MinMaxRect(e0, Mathf.Min(line, line + o * 1.5f), e1, Mathf.Max(line, line + o * 1.5f)); look.V.Floors.Add(new Vessel.Floor { R = slab, Y0 = 0.075f });
                     // The step reaches further out than the strip round the house: you have to be able to walk straight off it.
-                    var off = Rect.MinMaxRect(slab.xMin - Way, slab.yMin - Way, slab.xMax + Way, slab.yMax + Way); look.V.Gates.Add(off); look.V.Floors.Add(new Vessel.Floor { R = off, Y0 = 0 });
-                    if (path || g.z || o > 0) continue; int c = Mathf.FloorToInt((a + b) / 2 / C); bool clear = true; for (int z = 0; z < g.at && clear; z++) clear = !p.Mass(0, c, z) && !p.Wall(0, false, z, c); if (!clear) continue; path = true;
+                    var off = Rect.MinMaxRect(slab.xMin - Way, slab.yMin - Way, slab.xMax + Way, slab.yMax + Way); Strip(off);
+                    if (path || g.z || o > 0) continue; int c = Mathf.FloorToInt((a + b) / 2 / C); bool clear = true; for (int z = 0; z < g.at && clear; z++) clear = !p.Mass(0, c, z) && !p.Wall(0, false, z, c) && !(p.Ramp > 0 && p.RampCells.Contains(new Vector2Int(c, z))); if (!clear) continue; path = true;
                     float mid = (a + b) / 2 + shift; for (float z = line - 1.62f; z > 0.3f; z -= 0.82f) Box(k, stone, mid - 0.75f, mid + 0.75f, 0, 0.035f, Mathf.Max(0.02f, z - 0.7f), z, false);
                 }
                 look.V.Ready(); if (k.Verts > 0) k.Build(look.Floor[0], "Steps", true, true);

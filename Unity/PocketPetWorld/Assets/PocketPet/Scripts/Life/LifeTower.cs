@@ -301,7 +301,7 @@ namespace PocketPet
                 yield return steps.Peek().Current;
             }
             towerRide = false; climbing = false;
-            if (garageRide) { garageRide = false; Basement.Riding = false; }
+            if (garageRide) { garageRide = false; Basement.Riding = false; } OffLift();
             RideLabel(false, 1, true); AirSounds.Ride("lift", 0);
             Hud.SetGameUi(false);
             if (!InTower) yield break;

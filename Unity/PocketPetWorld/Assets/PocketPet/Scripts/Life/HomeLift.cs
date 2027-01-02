@@ -15,10 +15,14 @@ namespace PocketPet
 
         /// While a ride has it, the doors stay how the ride wants them.
         public float? Hold;
+        /// The one in a house you built that you're riding in now.
+        public static HomeLift Aboard;
+        /// In a house with an elevator on every story: only the doors on yours open.
+        public bool Storied;
         public float Open { get; private set; }
         public Vector3 Cab => Level(Front + CabD / 2);
         /// Where you stand in the room when you've come out, and which way you face coming out.
-        public Vector3 Out => Level(-2);
+        public Vector3 Out => Level(Storied ? -1.15f : -2);
         public float OutYaw => transform.eulerAngles.y + 270;
         Vector3 Level(float x) { var p = transform.TransformPoint(new Vector3(x, 0, 0)); p.y = 0; return p; }
         /// The floor of the cab, for the camera.
@@ -79,7 +83,7 @@ namespace PocketPet
         {
             var you = Avatar.Player; if (you == null) return;
             var d = you.position - transform.position; d.y = 0;
-            float next = Mathf.MoveTowards(Open, Hold ?? (d.magnitude < 2.6f ? 1 : 0), Time.deltaTime * 1.8f);
+            float next = Mathf.MoveTowards(Open, Hold ?? (d.magnitude < 2.6f && !(Storied && Mathf.Abs(ParkingGarage.FootY - transform.position.y) > 1.5f) ? 1 : 0), Time.deltaTime * 1.8f);
             if (!Mathf.Approximately(next, Open)) Slide(next);
         }
     }

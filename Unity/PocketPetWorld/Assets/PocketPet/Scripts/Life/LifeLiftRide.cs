@@ -227,13 +227,14 @@ namespace PocketPet
                 yield return null;
             }
             RideShafts(true);
-            TopPlate.position = RidePos(RideSwap);
+            if (Under.Kind != "built") TopPlate.position = RidePos(RideSwap);
             // Up we go.
             const float Secs = 8.5f;
             bool swapped = false, flapsGoing = false;
             for (float t = 0; t < Secs; t += Time.unscaledDeltaTime)
             {
                 float s = RideTotal * Mathf.SmoothStep(0, 1, t / Secs);
+                if (!swapped && s >= RideSwap && OutInBuilt(ride)) { BasePlate.position = new Vector3(BaseAt.x, 0, BaseAt.z); RideShafts(false); rideBeacons = rideBay = false; Sfx("ui_confirmation_002", 0.4f); yield break; }
                 if (!swapped && s >= RideSwap)
                 {
                     swapped = true;

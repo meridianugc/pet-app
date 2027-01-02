@@ -59,7 +59,9 @@ namespace PocketPet
                 var p = You.transform.position;
                 var g = ParkingGarage.At(p);
                 bool down = false;
-                if (garageRide || ShopIn != null || InTower || Rooftops.Aloft || !Vessel.Feel(p, out float deck)) { if (Vessel.Here != null) { Vessel.Here = null; ParkingGarage.FootY = 0; } deck = float.NaN; }
+                float deck = float.NaN;
+                if (HomeLift.Aboard != null) { }
+                else if (garageRide || ShopIn != null || InTower || Rooftops.Aloft || !Vessel.Feel(p, out deck)) { if (Vessel.Here != null) { Vessel.Here = null; ParkingGarage.FootY = 0; } deck = float.NaN; }
                 Vessel.Seated = Vessel.Here != null && (You.Sitting || You.Lying);
                 if (!float.IsNaN(deck)) ParkingGarage.FootY = deck;
                 else if (!garageRide && ShopIn == null && Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) { ParkingGarage.FootY = under; down = true; }

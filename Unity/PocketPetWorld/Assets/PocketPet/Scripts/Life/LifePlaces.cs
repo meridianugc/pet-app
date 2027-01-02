@@ -39,6 +39,7 @@ namespace PocketPet
                         case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal", "Palace rooms by the river", "Rooftop penthouse", "House over the bay", "Farmhouse on the volcano", "Farmhouse with a vinegar attic" }.ElementAtOrDefault(h.K) ?? "House in Italy"; p.Price = Aurelia.HomePrice[h.K]; break;
                         case "euro": p.What = EuroHome.Of(h.Key).What; p.Price = EuroHome.Of(h.Key).Price; break;
                         case "west": var wh = WestEstate.Home(h.K); p.What = wh?.What ?? "Cliff house over the sea"; p.Price = wh?.Price ?? 0; break;
+                        case "built": p.What = "The house you designed"; p.Price = HomeLots[h.K].Price; break;
                         default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin", "Old wooden town house", "Apartment by the sound", "Gable house on the canal" }.ElementAtOrDefault(h.K) ?? "House in Scandinavia"; p.Price = Norrhamn.HomePrice[h.K]; break;
                     }
                     everyPlace.Add(p);

@@ -40,6 +40,8 @@ namespace PocketPet
         public float Shore, Quay;      // Quay: how far off the quay begins, if that is known
         /// Cast off: nobody walks on until she's back.
         public bool Out;
+        /// You're down in the garage under it.
+        bool Below => House && ParkingGarage.FootY < Shore - 0.2f;
         /// A house you built, not a ship: its windows show the street as sharply as ever.
         public bool House;
         public readonly List<Floor> Floors = new List<Floor>();
@@ -140,7 +142,7 @@ namespace PocketPet
             if (Here != null) return Here.Aboard(Here.Local(from), Here.Local(to), ParkingGarage.FootY - Here.Origin.y);
             foreach (var v in All)
             {
-                if (v.Out || v.Away(to.x, to.z)) continue;
+                if (v.Out || v.Away(to.x, to.z) || v.Below) continue;
                 var t = v.Local(to); if (!v.Gate(t)) continue;
                 if (v.Deck(t, v.Shore - v.Origin.y, out float y) && y > v.Shore - v.Origin.y - Down && !Hits(v.Blocks, v.Local(from), t, y)) return Step.Fine;
             }
@@ -170,7 +172,7 @@ namespace PocketPet
             }
             foreach (var v in All)
             {
-                if (v.Out || v.Away(p.x, p.z)) continue;
+                if (v.Out || v.Away(p.x, p.z) || v.Below) continue;
                 var q = v.Local(p); float from = v.Shore - v.Origin.y;
                 if (!v.Gate(q) || !v.Deck(q, from, out float y) || y < from - Down) continue;
                 Here = v; feet = y + v.Origin.y; return true;
@@ -265,6 +267,8 @@ namespace PocketPet
         /// In front of her walls, over the deck and under the one above.
         public Vector3 CameraFit(Vector3 look, Vector3 cam)
         {
+            // In its elevator: between the walls of the cab.
+            if (HomeLift.Aboard != null) { var r = HomeLift.Aboard.Area; return new Vector3(Mathf.Clamp(cam.x, r.xMin + 0.2f, r.xMax - 0.2f), Mathf.Clamp(cam.y, look.y - 0.9f, look.y + 0.75f), Mathf.Clamp(cam.z, r.yMin + 0.2f, r.yMax - 0.2f)); }
             float len = (cam - look).magnitude; int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.12f)); var was = look; float before = look.y - Origin.y;
             for (int i = 1; i <= n; i++)
             {

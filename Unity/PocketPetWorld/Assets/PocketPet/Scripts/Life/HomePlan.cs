@@ -9,12 +9,14 @@ namespace PocketPet
     [Serializable] public class BuiltWall { public int l, at, a, b, o, p, q; public bool z; }
     [Serializable] public class BuiltGap { public int l, at, m, k, f, d; public bool z; public BuiltGap Copy() => (BuiltGap)MemberwiseClone(); }
     [Serializable] public class BuiltStair { public int l, x, z, t, f; public BuiltStair Copy() => (BuiltStair)MemberwiseClone(); }
+    /// The elevator: its left front half meter, and which way it opens (0 the street, 1 left, 2 back, 3 right).
+    [Serializable] public class BuiltLift { public int x, z, t; public BuiltLift Copy() => (BuiltLift)MemberwiseClone(); }
     [Serializable]
     public class BuiltHome
     {
-        public string lot = ""; public bool owned; public int spent, roof;
+        public string lot = ""; public bool owned; public int spent, roof, ramp, garage;      // ramp: 0 none, else the half meter line down its middle + 1; garage: how it is dressed
         public List<BuiltFloor> floors = new List<BuiltFloor>(); public List<BuiltWall> walls = new List<BuiltWall>();
-        public List<BuiltGap> gaps = new List<BuiltGap>(); public List<BuiltStair> stairs = new List<BuiltStair>();
+        public List<BuiltGap> gaps = new List<BuiltGap>(); public List<BuiltStair> stairs = new List<BuiltStair>(); public List<BuiltLift> lifts = new List<BuiltLift>();
         /// What you were in the middle of when the game was put away: the drawing, not paid for yet.
         public string draft = "";
         public bool Empty => floors.Count == 0 && walls.Count == 0;
@@ -51,12 +53,13 @@ namespace PocketPet
             new GapKind { Name = "Strip window", Key = "strip", W = 2.0f, H = 0.55f, Sill = 1.95f, Price = 500 },
             new GapKind { Name = "Glass wall", Key = "glass", W = 3.4f, H = 2.78f, Sill = 0.04f, Price = 3400, Panes = 3 },
         };
-        public const int LotPrice = 60000, FloorPrice = 45, WallPrice = 95, PaintPrice = 6, StairPrice = 4500;
+        public const int LotPrice = 60000, FloorPrice = 45, WallPrice = 95, PaintPrice = 6, StairPrice = 4500, RampPrice = 85000, GarageLook = 2500, LiftPrice = 28000, LiftStory = 9000;
 
         // Everything by level, across, along.
         public readonly byte[,,] Slab;                 // 0 none, else the floor's finish + 1
         public readonly Edge[,,] EZ, EX;               // walls along z standing on line x, and along x standing on line z
         public readonly List<BuiltGap> Gaps = new List<BuiltGap>(); public readonly List<BuiltStair> Stairs = new List<BuiltStair>();
+        public int Ramp, Garage; public BuiltLift Lift;       // the way down to your own garage, and the elevator
         public int Roof;                               // 0 wide eaves, 1 a parapet, 2 thin with a wooden soffit
 
         // Worked out by Work().
@@ -72,7 +75,7 @@ namespace PocketPet
 
         public HomePlan Read(BuiltHome h)
         {
-            Array.Clear(Slab, 0, Slab.Length); Array.Clear(EZ, 0, EZ.Length); Array.Clear(EX, 0, EX.Length); Gaps.Clear(); Stairs.Clear(); Roof = h.roof;
+            Array.Clear(Slab, 0, Slab.Length); Array.Clear(EZ, 0, EZ.Length); Array.Clear(EX, 0, EX.Length); Gaps.Clear(); Stairs.Clear(); Roof = h.roof; Ramp = h.ramp; Garage = h.garage; Lift = h.lifts != null && h.lifts.Count > 0 ? h.lifts[0].Copy() : null;
             foreach (var f in h.floors) for (int x = f.x0; x < f.x1; x++) for (int z = f.z0; z < f.z1; z++) if (Ok(f.l, x, z)) Slab[f.l, x, z] = (byte)(f.f + 1);
             foreach (var w in h.walls) for (int u = w.a; u < w.b; u++) if (EdgeOk(w.l, w.z, w.at, u)) Put(w.l, w.z, w.at, u, new Edge { On = true, O = (byte)w.o, P = (byte)w.p, Q = (byte)w.q });
             foreach (var g in h.gaps) if (g.k >= 0 && g.k < Kinds.Length) Gaps.Add(g.Copy()); foreach (var s in h.stairs) Stairs.Add(s.Copy());
@@ -92,7 +95,7 @@ namespace PocketPet
                             h.walls.Add(new BuiltWall { l = l, z = z, at = line, a = u, b = b, o = e.O, p = e.P, q = e.Q }); u = b;
                         }
             }
-            foreach (var g in Gaps) h.gaps.Add(g.Copy()); foreach (var s in Stairs) h.stairs.Add(s.Copy()); return h;
+            foreach (var g in Gaps) h.gaps.Add(g.Copy()); foreach (var s in Stairs) h.stairs.Add(s.Copy()); h.ramp = Ramp; h.garage = Garage; h.lifts = new List<BuiltLift>(); if (Lift != null) h.lifts.Add(Lift.Copy()); return h;
         }
         static bool Same(Edge a, Edge b) => a.On == b.On && a.O == b.O && a.P == b.P && a.Q == b.Q;
 
@@ -168,6 +171,7 @@ namespace PocketPet
                     }
                 Rooms[l] = n;
             }
+            for (int l = 0; l < Levels; l++) LiftAt[l] = Lift != null && (l == 0 || LiftAt[l - 1]) && LiftWhy(Lift, l) == null;
         }
 
         /// How far the roof reaches past the walls, in half meters.
@@ -196,8 +200,42 @@ namespace PocketPet
         /// Does this piece of wall cut through r?
         static bool Cuts(RectInt r, bool z, int at, int u) => z ? at > r.xMin && at < r.xMax && u >= r.yMin && u < r.yMax : at > r.yMin && at < r.yMax && u >= r.xMin && u < r.xMax;
         bool Crossed(int l, RectInt r) { for (int x = r.xMin; x < r.xMax; x++) for (int z = r.yMin; z < r.yMax; z++) if (x > r.xMin && Wall(l, true, x, z) || z > r.yMin && Wall(l, false, z, x)) return true; return false; }
-        bool KeepsOpen(int l, bool z, int at, int u) { foreach (var s in Stairs) { if (s.l == l && Cuts(Both(Foot(s), Landing(s, 0)), z, at, u) || s.l + 1 == l && Cuts(Both(Foot(s), Landing(s, 1)), z, at, u)) return true; } return false; }
+        bool KeepsOpen(int l, bool z, int at, int u) { foreach (var s in Stairs) { if (s.l == l && Cuts(Both(Foot(s), Landing(s, 0)), z, at, u) || s.l + 1 == l && Cuts(Both(Foot(s), Landing(s, 1)), z, at, u)) return true; } return Lift != null && LiftAt[l] && Cuts(Both(Foot(Lift), Landing(Lift)), z, at, u); }
         public BuiltStair StairOver(int l, int x, int z) { foreach (var s in Stairs) if (s.l == l && Has(Foot(s), x, z)) return s; return null; }
+
+        // ---------- The ramp and the elevator ----------
+
+        /// How wide the ramp is with its walls, and how far back from the street nothing else can stand on the ground.
+        public const int RampW = 10, RampN = 33, LiftW = 4, LiftD = 5, LiftFree = 3;
+        /// The strip of the lot the ramp takes up.
+        public RectInt RampCells => Ramp == 0 ? default : new RectInt(Ramp - 1 - RampW / 2, 0, RampW, RampN);
+        /// Free to build on: on the lot, and on the ground also clear of the ramp.
+        public bool Open(int l, int x, int z) => OnLot(x, z) && !(l == 0 && Ramp > 0 && Has(RampCells, x, z));
+        /// Why the ramp can't go down there, or null.
+        public string RampNo(int mid)
+        {
+            int a = mid - RampW / 2, b = mid + RampW / 2; if (a < 0 || b > NX) return "The ramp has to fit on your lot";
+            for (int x = a; x < b; x++) for (int z = 0; z < RampN; z++) if (Slab[0, x, z] > 0 || x > a && Wall(0, true, x, z) || Wall(0, false, z, x)) return "The house is in the way. It needs a strip 16 ft wide from the street";
+            foreach (var g in Gaps) if (g.l == 0 && Kinds[g.k].Door && Opens(g, new RectInt(a, 0, RampW, RampN))) return "A door opens onto that spot";
+            return null;
+        }
+        /// The nearest place to this line where it does fit, or the line itself.
+        public int FitRamp(int mid) { mid = Mathf.Clamp(mid, RampW / 2, NX - RampW / 2); for (int i = 0; i < 9; i++) foreach (int s in new[] { 1, -1 }) if (RampNo(mid + i * s) == null) return mid + i * s; return mid; }
+
+        /// Which stories the elevator stops at.
+        public readonly bool[] LiftAt = new bool[Levels];
+        public static RectInt Foot(BuiltLift s) => (s.t & 1) == 0 ? new RectInt(s.x, s.z, LiftW, LiftD) : new RectInt(s.x, s.z, LiftD, LiftW);
+        /// The floor in front of its doors.
+        public static RectInt Landing(BuiltLift s) { var r = Foot(s); return s.t == 0 ? new RectInt(r.xMin, r.yMin - LiftFree, LiftW, LiftFree) : s.t == 1 ? new RectInt(r.xMin - LiftFree, r.yMin, LiftFree, LiftW) : s.t == 2 ? new RectInt(r.xMin, r.yMax, LiftW, LiftFree) : new RectInt(r.xMax, r.yMin, LiftFree, LiftW); }
+        string LiftWhy(BuiltLift s, int l)
+        {
+            RectInt foot = Foot(s), all = Both(foot, Landing(s)); if (!All(all, OnLot)) return "Too close to the edge of the lot";
+            if (!All(all, (x, z) => HasFloor(l, x, z) && StairOver(l, x, z) == null) || l == 0 && !All(all, (x, z) => In[0, x, z])) return l == 0 ? "It needs a room with space for it and for you in front" : "No floor there";
+            if (Crossed(l, all)) return "There's a wall in the way"; foreach (var g in Gaps) if (g.l == l && Kinds[g.k].Door && Opens(g, foot)) return "A door opens onto that spot"; return null;
+        }
+        /// Why the elevator can't stand there, or null. It starts on the ground floor and stops at every story with room for it.
+        public string LiftNo(BuiltLift s) => LiftWhy(s, 0);
+        bool LiftTakes(int l, RectInt r) => Lift != null && LiftAt[l] && Both(Foot(Lift), Landing(Lift)).Overlaps(r);
 
         /// Why these stairs can't stand there, or null. `upstairs`: the floor above goes in with them.
         public string StairNo(BuiltStair s, bool upstairs, BuiltStair but = null)
@@ -209,6 +247,7 @@ namespace PocketPet
             if (Crossed(s.l, Both(foot, low)) || Crossed(s.l + 1, Both(foot, high))) return "There's a wall in the way";
             if (!All(foot, (x, z) => !Taken(s.l + 1, x, z)) || !All(high, (x, z) => !Taken(s.l + 1, x, z))) return "There are other stairs above";
             foreach (var g in Gaps) if (Kinds[g.k].Door && (g.l == s.l && Opens(g, foot) || g.l == s.l + 1 && Opens(g, foot))) return "A door opens onto that spot";
+            if (LiftTakes(s.l, foot) || LiftTakes(s.l, low) || LiftTakes(s.l + 1, foot) || LiftTakes(s.l + 1, high)) return "The elevator is in the way";
             if (!upstairs && (!All(foot, (x, z) => Slab[s.l + 1, x, z] > 0) || !All(high, (x, z) => Slab[s.l + 1, x, z] > 0))) return "There's no floor above to come out on";
             return null;
         }
@@ -228,7 +267,7 @@ namespace PocketPet
             if (!kind.Door) return null;
             for (int u = Mathf.FloorToInt(u0 / Cell + 0.01f); u < u1 / Cell - 0.01f; u++) for (int side = 0; side < 2; side++)
                 {
-                    var (x, z) = Beside(g.z, g.at, u, side); if (HasHole(g.l, x, z) || StairOver(g.l, x, z) != null) return "The stairs are in the way";
+                    var (x, z) = Beside(g.z, g.at, u, side); if (HasHole(g.l, x, z) || StairOver(g.l, x, z) != null) return "The stairs are in the way"; if (Lift != null && LiftAt[g.l] && Has(Foot(Lift), x, z)) return "The elevator is in the way"; if (g.l == 0 && Ramp > 0 && Has(RampCells, x, z)) return "The ramp is in the way";
                     if (g.l > 0 && !HasFloor(g.l, x, z)) return "A door up here needs floor on both sides";
                 }
             return null;
@@ -242,23 +281,23 @@ namespace PocketPet
             for (int again = 0; again < 6; again++)
             {
                 Work(); int n = Stairs.RemoveAll(s => StairNo(s, false) != null); if (n > 0) Work();
-                n += Gaps.RemoveAll(g => GapNo(g) != null); if (n == 0) return;
+                n += Gaps.RemoveAll(g => GapNo(g) != null); if (Lift != null && LiftNo(Lift) != null) { Lift = null; n++; } if (n == 0) return;
             }
         }
 
-        public void Floor(int l, RectInt r, int finish, bool over = false) { for (int x = r.xMin; x < r.xMax; x++) for (int z = r.yMin; z < r.yMax; z++) if (Ok(l, x, z) && OnLot(x, z) && (over || Slab[l, x, z] == 0)) Slab[l, x, z] = (byte)(finish + 1); Clean(); }
+        public void Floor(int l, RectInt r, int finish, bool over = false) { for (int x = r.xMin; x < r.xMax; x++) for (int z = r.yMin; z < r.yMax; z++) if (Ok(l, x, z) && Open(l, x, z) && (over || Slab[l, x, z] == 0)) Slab[l, x, z] = (byte)(finish + 1); Clean(); }
         /// A line of wall along z at x = at (or along x). Where one stands already it stays as it is.
         public int Line(int l, bool z, int at, int a, int b, Edge like)
         {
             int n = 0; if (a > b) (a, b) = (b, a);
-            for (int u = a; u < b; u++) { if (!EdgeOk(l, z, at, u) || Wall(l, z, at, u) || KeepsOpen(l, z, at, u)) continue; var (x0, z0) = Beside(z, at, u, 0); var (x1, z1) = Beside(z, at, u, 1); if (!(Ok(l, x0, z0) && OnLot(x0, z0)) && !(Ok(l, x1, z1) && OnLot(x1, z1))) continue; like.On = true; Put(l, z, at, u, like); n++; }
+            for (int u = a; u < b; u++) { if (!EdgeOk(l, z, at, u) || Wall(l, z, at, u) || KeepsOpen(l, z, at, u)) continue; var (x0, z0) = Beside(z, at, u, 0); var (x1, z1) = Beside(z, at, u, 1); if (!(Ok(l, x0, z0) && Open(l, x0, z0)) && !(Ok(l, x1, z1) && Open(l, x1, z1))) continue; like.On = true; Put(l, z, at, u, like); n++; }
             return n;
         }
         public void AddWall(int l, bool z, int at, int a, int b, Edge like) { Line(l, z, at, a, b, like); Clean(); }
         /// Floor and four walls.
         public void AddRoom(int l, RectInt r, int finish, Edge like)
         {
-            for (int x = r.xMin; x < r.xMax; x++) for (int z = r.yMin; z < r.yMax; z++) if (Ok(l, x, z) && OnLot(x, z) && Slab[l, x, z] == 0) Slab[l, x, z] = (byte)(finish + 1);
+            for (int x = r.xMin; x < r.xMax; x++) for (int z = r.yMin; z < r.yMax; z++) if (Ok(l, x, z) && Open(l, x, z) && Slab[l, x, z] == 0) Slab[l, x, z] = (byte)(finish + 1);
             Line(l, true, r.xMin, r.yMin, r.yMax, like); Line(l, true, r.xMax, r.yMin, r.yMax, like); Line(l, false, r.yMin, r.xMin, r.xMax, like); Line(l, false, r.yMax, r.xMin, r.xMax, like); Clean();
         }
         /// Stairs, and when there's nothing up there yet, a story over the room they stand in (or a roof terrace over a patio).
@@ -351,7 +390,9 @@ namespace PocketPet
                 foreach (bool z in new[] { true, false }) for (int at = 0; at <= (z ? NX : NZ); at++) for (int u = 0; u < (z ? NZ : NX); u++) { var e = At(l, z, at, u); if (!e.On) continue; int s = z ? 3 : 4; d[K(s, l, at, u)] = WallPrice; d[K(s + 2, l, at, u, e.O)] = PaintPrice; d[K(s + 4, l, at, u, e.P * 32 + e.Q)] = PaintPrice; }
             }
             foreach (var g in Gaps) { d[K(g.z ? 9 : 10, g.l, g.at, g.m, g.k)] = Kinds[g.k].Price; d[K(g.z ? 11 : 12, g.l, g.at, g.m, g.k * 64 + g.f * 8 + g.d)] = 40; }
-            foreach (var s in Stairs) d[K(13, s.l, s.x, s.z, s.t)] = StairPrice; return d;
+            foreach (var s in Stairs) d[K(13, s.l, s.x, s.z, s.t)] = StairPrice;
+            if (Ramp > 0) { d[K(14, 0, Ramp, 0)] = RampPrice; d[K(15, 0, Garage, 0)] = GarageLook; }
+            if (Lift != null) for (int l = 0; l < Levels; l++) if (LiftAt[l]) d[K(16, l, Lift.x, Lift.z, Lift.t)] = l == 0 ? LiftPrice : LiftStory; return d;
         }
         /// What going from one drawing to the other costs: the new pieces in full, half back for what went.
         public static int Bill(Dictionary<long, int> was, Dictionary<long, int> now)
@@ -367,7 +408,7 @@ namespace PocketPet
         /// Two modern stories: a big living room and kitchen with glass to the garden, two bedrooms and a terrace upstairs.
         public void Starter()
         {
-            Array.Clear(Slab, 0, Slab.Length); Array.Clear(EZ, 0, EZ.Length); Array.Clear(EX, 0, EX.Length); Gaps.Clear(); Stairs.Clear(); Roof = 0; Work();
+            Array.Clear(Slab, 0, Slab.Length); Array.Clear(EZ, 0, EZ.Length); Array.Clear(EX, 0, EX.Length); Gaps.Clear(); Stairs.Clear(); Roof = 0; Ramp = 0; Lift = null; Work();
             RectInt R(int x0, int z0, int x1, int z1) => new RectInt(x0, z0, x1 - x0, z1 - z0); Edge white = new Edge { O = 0, P = 0, Q = 0 }, wood = new Edge { O = 2 }, dark = new Edge { O = 1 };
             void G(int l, bool z, int at, float u, string key, int f = 0, int d = 0) { var g = new BuiltGap { l = l, z = z, at = at, m = Mathf.RoundToInt(u * 2), k = Array.FindIndex(Kinds, k => k.Key == key), f = f, d = d }; if (GapNo(g) == null) Gaps.Add(g); else Debug.Log("[home] starter: no place for " + key + ": " + GapNo(g)); }
             // Downstairs: living room and kitchen across the back, hall in the middle, study and a bath at the front.

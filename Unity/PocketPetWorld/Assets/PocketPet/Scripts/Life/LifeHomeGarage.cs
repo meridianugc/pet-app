@@ -251,7 +251,7 @@ namespace PocketPet
         /// pull out and a road to pull out onto. Found once, and the same every time.
         (Vector3 at, float yaw)? GarageSite(HomePlace h)
         {
-            if (h.Kind == "maple") return null;
+            if (h.Kind == "maple" || h.Kind == "built") return null;
             if (garageSites.TryGetValue(h.Key, out var known)) return known;
             if (!HomeHere(h) || !HomeDoor(h, out var door, out float face)) return null;
             (Vector3, float)? best = null;
@@ -329,7 +329,7 @@ namespace PocketPet
                 homeGarageLook = 0.7f; homeGaragesDirty = false;
                 foreach (var h in Homes)
                 {
-                    if (h.Kind == "maple") continue;
+                    if (h.Kind == "maple" || h.Kind == "built") continue;
                     homeGarages.TryGetValue(h.Key, out var g);
                     if (g != null && g.Root == null) { homeGarages.Remove(h.Key); g = null; }       // its country was put away
                     bool want = HasUp(h, UpGarage) && OwnsHome(h) > 0 && HomeHere(h);
@@ -426,6 +426,7 @@ namespace PocketPet
         {
             var h = Under;
             if (h.Kind == "maple") return true;
+            if (h.Kind == "built") { if (Basement.For(h.Key) != null) return true; Toast("Dig the ramp and the garage on the building screen first, so there's a way out for the car.", true); return false; }
             if (HasUp(h, UpGarage) && HomeHere(h) && RaiseGarage(h) != null) return true;
             Toast("Build the garage at " + h.Name + " first, so there's a way out for the car.", true);
             OpenHomeUps(h);
@@ -436,7 +437,7 @@ namespace PocketPet
         void RigUp(float topYaw)
         {
             RigDown(); rideTopYaw = 180;
-            var h = Under; if (h.Kind == "maple") return;
+            var h = Under; if (h.Kind == "maple" || h.Kind == "built") return;
             rideGarage = RaiseGarage(h); if (rideGarage == null) return;
             rideTopYaw = topYaw;
             rideRig = HomeGarage.Build(transform, h, RigAt, 0, true);

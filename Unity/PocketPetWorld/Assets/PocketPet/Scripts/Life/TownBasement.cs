@@ -17,10 +17,10 @@ namespace PocketPet
         }
 
         /// The garages under the houses (the tower builds its own with its plaza).
-        void HomeBasements() { foreach (var b in Basement.All) if (b.Id != Basement.FirstId && !b.Far) BuildBasement(b, root); }
+        void HomeBasements() { foreach (var b in Basement.All) if (b.Id != Basement.FirstId && !b.Far && !b.Built) BuildBasement(b, root); }
 
         /// The driveways of the garages at home, once every road is known.
-        void HomeDriveways() { foreach (var b in Basement.All) if (!b.Far) Driveway(b, root); }
+        void HomeDriveways() { foreach (var b in Basement.All) if (!b.Far && !b.Built) Driveway(b, root); }
 
         /// From the top of the ramp to where the road ends, rolling over the curb there.
         void Driveway(Basement b, Transform parent)
@@ -58,7 +58,7 @@ namespace PocketPet
             foreach (var b in Basement.All) if (b.Far && !b.West && land.Area.Contains(new Vector2(b.Origin.x, b.Origin.z))) { BuildBasement(b, land.Root); Driveway(b, land.Root); land.Parking.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street, b.RampX + b.Wall + 1, b.Roof + 1))); }
         }
 
-        static List<Rect> AroundRamps(Rect sheet) { var left = new List<Rect> { sheet }; foreach (var b in Basement.All) left = Basement.Without(left, b.Cut); return left; }
+        static List<Rect> AroundRamps(Rect sheet) { var left = new List<Rect> { sheet }; foreach (var b in Basement.All) if (!b.Built) left = Basement.Without(left, b.Cut); foreach (var p in HomeLotPlots) left = Basement.Without(left, p.Area); return left; }
 
         void BuildBasement(Basement b, Transform parent) { var all = BasementSteps(b, parent, false); while (all.MoveNext()) { } }
 
@@ -117,7 +117,7 @@ namespace PocketPet
 
             // The street: a P on a post, and nothing standing in the driveway.
             Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
-            if (!b.Far) Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
+            if (!b.Far && !b.Built) Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
             // What's thin or lies down in the cut is left out from far off, like anything else its size: made of one shape
             // from top to bottom it would count as big and show from a kilometer away.
             var up = k.BuildSteps(g, "Garage ramp", true, true); while (up.MoveNext()) yield return null;
@@ -128,11 +128,11 @@ namespace PocketPet
 
             // Halls with the same look are one shape, made once. Each is only there while you're near its ramp.
             string like = b.Style + b.Accent + b.Plate + b.LiftSign + b.RampB + b.Far + b.Bays.Length; Transform hall;
-            if (!piece && halls.TryGetValue(like, out var twin) && twin != null)
+            if (!piece && !b.Built && halls.TryGetValue(like, out var twin) && twin != null)
             {
                 hall = Object.Instantiate(twin.gameObject, g, false).transform; hall.name = "Hall"; hall.localPosition = Vector3.zero; hall.localRotation = Quaternion.identity; view.Under(hall); yield break;
             }
-            hall = new GameObject("Hall").transform; hall.SetParent(g, false); if (!piece) halls[like] = hall; g = hall; k = new Kit { OverRamps = true }; paint = new Kit { OverRamps = true };
+            hall = new GameObject("Hall").transform; hall.SetParent(g, false); if (!piece && !b.Built) halls[like] = hall; g = hall; k = new Kit { OverRamps = true }; paint = new Kit { OverRamps = true };
 
             // ----- The hall: floor, ceiling, and a wall along every edge that isn't open -----
             var rooms = new List<Rect>(b.Rooms); var mouth = Rect.MinMaxRect(X - W, b.Roof, X + W, b.RampB + 0.3f); var open = new List<Rect>(rooms) { mouth, b.Cab };
