@@ -32,7 +32,7 @@ namespace PocketPet
             new Wing { Name = "Nine levels down", Icon = "elevator", Sub = "We said we'd go back", End = "Teo is gone. They aren't" },
             new Wing { Name = "Everybody out", Icon = "busts-in-silhouette", Sub = "Two hundred and six people, and one door", End = "The number on the wall is nothing now" },
             new Wing { Name = "Hollow", Icon = "crossed-swords", Sub = "There's a suit over Maple City, and it isn't yours", End = "It knew about the quarter second" },
-            new Wing { Name = "Eleven mistakes", Icon = "wrench", Sub = "Ines wants to see where the wing broke", End = "He took the cells" },
+            new Wing { Name = "Eleven mistakes", Icon = "wrench", Sub = "Ines wants to see where the jet broke", End = "He took the cells" },
             new Wing { Name = "By hand", Icon = "boxing-glove", Sub = "No suits. One glove, one wrench, and a quay full of them", End = "Three cells, and the name of a ship" },
             new Wing { Name = "Undertow", Icon = "person-swimming", Sub = "Something round, for a ship under the ice", End = "There's a light on" },
             new Wing { Name = "The Halvard", Icon = "ship", Sub = "One hundred units, lost with everything", End = "You've been invited" },
@@ -237,11 +237,11 @@ namespace PocketPet
             Goal("house", "Meet Ines in the lab under the cliff house"); while (!(Lab.At == Lab.Level.Below && LabInes != null)) { goalAt = Lab.Down ? InesSpot : Manor.Rotunda; yield return null; }
             if (suitOn) { Goal("door", "Step out of the suit"); goalAt = Lab.Platform; while (suitOn || LabBusy) yield return null; }
             Goal("speech-balloon", "Talk to Ines"); goalAt = LabInes.At; while (Flat(You.transform.position - LabInes.At).magnitude > 3) yield return null;
-            yield return WSay(Ines, "Look at this place. In the mine I had a furnace and a bucket."); yield return WSay(Me, "The Mule got us out."); yield return WSay(Ines, "The Mule weighed four hundred pounds and fell apart behind us the whole way. I want sixty. And wings.");
+            yield return WSay(Ines, "Look at this place. In the mine I had a furnace and a bucket."); yield return WSay(Me, "The Mule got us out."); yield return WSay(Ines, "The Mule weighed four hundred pounds and fell apart behind us the whole way. I want sixty. And four good jets.");
             yield return Choose("The new suit", "She turns the drawing round so it faces you.", ("Keep it light", "sparkles", "If it's going to be hit, let it be missed"), ("Keep it tough", "shield", "I know what it's like when plates fall off"), ("Keep it simple", "wrench", "We fix it ourselves, so we have to understand it")); Remember(new[] { "light", "tough", "simple" }[Mathf.Clamp(chose, 0, 2)]);
             yield return WSay(Ines, chose == 0 ? "Light. Good. The fastest plate is the one that isn't there." : chose == 1 ? "Tough and light. You always want two things. Hold this." : "You're learning. Everything I can't fix with one hand is coming off."); Vector3 bench = LabNear(Manor.At(3.5f, -95.6f, Lab.Deck)), hot = Manor.At(3.5f, -97.4f, Lab.Deck + 1.05f);
             yield return PitWork("wrench", "Fold the first plate at the drawing table", bench, 2.4f, "drill", "Bend", 8, n => LabSparks(hot)); yield return WSay(Ines, "Salt between two skins of steel. It drinks the heat, so you don't.");
-            yield return PitWork("gear", "Set the wing hinges", bench, 2.4f, "wrench", "Turn", 8, n => { Sfx("shop_wrench", 0.6f); Haptics.Hit(0.2f); }); yield return WSay(Me, "It folds like a fan."); yield return WSay(Ines, "Like a knife. Don't put your hand in it.");
+            yield return PitWork("gear", "Set the nozzles", bench, 2.4f, "wrench", "Turn", 8, n => { Sfx("shop_wrench", 0.6f); Haptics.Hit(0.2f); }); yield return WSay(Me, "They're smaller than my fist."); yield return WSay(Ines, "They'd take it off. Don't put your hand in one.");
             yield return PitWork("high-voltage", "Pour the cell", bench, 2.4f, "drop", "Pour", 6, n => { AirSounds.Under("hiss", 0.5f); LabSparks(hot); }); AirSounds.Under("breaker", 0.6f); yield return WSay(Ines, "And that's the sun in a can. Go and stand on the platform. The arms are for people who don't have me.");
             yield return Suited(); yield return PitWait(0.6f); yield return WSay(Ines, "How does it feel?"); yield return WSay(Me, "Like it's leaning on me instead of the other way round."); yield return WSay(Ines, "Don't take it outside. Not until I've checked the left side.");
         }
@@ -252,7 +252,7 @@ namespace PocketPet
         IEnumerator OffTheCliff()
         {
             yield return Suited(1); if (!Lab.Down) yield return WSay(Ines, "You were going to go without telling me."); else yield return WSay(Ines, "I checked the left side. It's fine. Probably."); yield return Outside();
-            float t = 0; Goal("airplane-departure", "Push the stick past its edge and open the wings"); goalAt = Lab.Mouth + new Vector3(-190, 60, -120); while (!WingLost && t < 1.6f) { if (suitOn && suitFly.Now == SuitFlight.Way.Cruise && suitFly.Pos.y > flyGround + 14) t += Time.deltaTime; yield return null; }
+            float t = 0; Goal("airplane-departure", "Push the stick past its edge and go"); goalAt = Lab.Mouth + new Vector3(-190, 60, -120); while (!WingLost && t < 1.6f) { if (suitOn && suitFly.Now == SuitFlight.Way.Cruise && suitFly.Pos.y > flyGround + 14) t += Time.deltaTime; yield return null; }
             Aside(Ines, "The left side is cutting out. Get your nose up. Up!"); yield return PitWait(0.7f); if (suitOn) { suitFly.Stagger = 1.4f; suitFly.Heat = 1; flyShake = 1; PlayClip(CarSound.Any("thud"), 0.8f); SuitSmoke(suit.Wound); Haptics.Hit(1); } Goal("warning", "No jets. Glide, and look at the water"); goalAt = null;
             float wait = 0; while (!WingLost && suitOn && wait < 14 && !(suitFly.Pos.y < flyGround + 4)) { wait += Time.deltaTime; if (suitFly.Heat < 0.75f && suitFly.Pos.y > flyGround + 5) suitFly.Heat = 0.98f; if (Random_(0.2f) && suit != null) SuitSmoke(suit.Wound); yield return null; }
             suitCrack = 0.4f; yield return WSay(Me, "I'm in the sea."); yield return WSay(Ines, "Then it's cooling. Eleven seconds. That's eleven more than I expected. Wait for the jets, and go again.");
