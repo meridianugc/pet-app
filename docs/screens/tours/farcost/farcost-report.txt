@@ -1,12 +1,12 @@
-======== squares of 200 m, joined from 250 m, painted from step 0, 2182 dots on the chart
-=== dunes: draws 4787, triangles 3623k; ready True after 64 s, squares 239 of 251, pieces 431, 110 MB, 2.48 GB, parts left out 40
-  without shadows: draws 4551, triangles 3366k
-  counted 3378 draws, 3400k triangles; joined pieces use 130 materials: Far paint 0.9 0.2 100, Far paint 4.4 0.2 98, Far paint 0 0.3 96, Far paint 0 0.66 75, Far paint 3 0.2 61, Chart glow 31, Tower shops 31, Surf asphalt 30, Tower stucco#D9B99A 20, Chart 0.38 19, Tower brick#B79A78 19, Tower brick#4F3A34 19
-      432 draws   481k  joined | 1400+ m
+======== squares of 200 m, joined from 250 m, painted from step 0, 2180 dots on the chart
+=== dunes: draws 4600, triangles 3280k; ready True after 43 s, squares 239 of 251, pieces 436, 118 MB, 2.41 GB, parts left out 48
+  without shadows: draws 4485, triangles 3026k
+  counted 3371 draws, 3095k triangles; joined pieces use 130 materials: Far paint 0.9 0.2 100, Far paint 4.4 0.2 98, Far paint 0 0.3 92, Far paint 0 0.66 71, Far paint 3 0.2 61, Tower shops 31, Surf asphalt 30, Chart glow 30, Tower stucco#D9B99A 20, Chart 0.38 19, Tower brick#4F3A34 19, Tower brick#B79A78 19
+      424 draws   417k  joined | 1400+ m
         1 draws     0k  joined | 150-350 m
-       77 draws   278k  joined | 350-600 m
-      193 draws   566k  joined | 600-900 m
-      258 draws   723k  joined | 900-1400 m
+       77 draws   234k  joined | 350-600 m
+      195 draws   485k  joined | 600-900 m
+      255 draws   608k  joined | 900-1400 m
        80 draws    40k  layer 2 | 0-150 m
        55 draws    14k  layer 22 | 0-150 m
        90 draws    28k  layer 22 | 150-350 m
@@ -22,8 +22,8 @@
       210 draws    21k  see-through | 1400+ m
         9 draws     1k  see-through | 150-350 m
        39 draws     1k  see-through | 350-600 m
-       48 draws    13k  see-through | 600-900 m
-       81 draws    10k  see-through | 900-1400 m
+       49 draws    14k  see-through | 600-900 m
+       82 draws    11k  see-through | 900-1400 m
        39 draws    46k  square not ready | 900-1400 m
        42 draws    21k  square too near | 0-150 m
       222 draws    70k  square too near | 150-350 m
@@ -41,7 +41,7 @@
        21 draws     9k  tree | 600-900 m
        49 draws    43k  tree | 900-1400 m
       most draws
-       961 draws  2049k, 344-3211 m: joined: Far view/Far town
+       952 draws  1745k, 344-3211 m: joined: Far view/Far town
        140 draws    17k, 1140-3141 m: see-through: Edge fences/Edge fence/Lit
        132 draws    87k, 2303-3317 m: past the edge: Beyond the map/Grove/Farthest
        116 draws    20k, 264-1345 m: tree: Pine/Grown/Far
@@ -53,31 +53,31 @@
         49 draws    40k, 160-1437 m: tree: Wild/Grove/Far
         41 draws    13k, 265-951 m: tree: Tree/Grown/Far
         38 draws     0k, 179-1970 m: too big: PocketPetWorld/Town/Town lawn
-        27 draws    10k, 204-569 m: square too near: Town/Street paint/Paint
         27 draws     8k, 1018-1030 m: square not ready: Sunset Pier/Ferris wheel/Rim
+        27 draws    10k, 204-569 m: square too near: Town/Street paint/Paint
         26 draws     0k, 324-598 m: square too near: PocketPetWorld/Town/Sidewalk
         24 draws     6k, 102-307 m: square too near: Way I-# East/I-# East/Surf concrete
         23 draws     8k, 100-307 m: square too near: Way I-# East/I-# East/Lit
         22 draws    10k, 1334-3460 m: not in the file: PocketPetWorld/Town/Far hill
-        18 draws     0k, 1603-2453 m: too big: Town/Bay lawn/Bay lawn
         18 draws     0k, 2380-4831 m: past the edge: Town/Beyond the map/Open sea
+        18 draws     0k, 1603-2453 m: too big: Town/Bay lawn/Bay lawn
         16 draws    25k, 746-1137 m: not in the file: Town/Overpass I-#/Girder
         15 draws     4k, 134-347 m: square too near: Way I-# West/I-# West/Surf concrete
-        15 draws     0k, 5-5 m: layer 2: ForeArmL/Fan#/Fan# shape
         15 draws     5k, 130-349 m: square too near: Way I-# West/I-# West/Lit
+        15 draws     0k, 5-5 m: layer 2: ForeArmL/Fan#/Fan# shape
         14 draws     0k, 1324-1912 m: see-through: Town/Home ground/Surf sea
         13 draws     0k, 1347-1920 m: see-through: Town/Hills homes #/Foot shade
+        13 draws     8k, 2709-3305 m: tree: Northfield/Grove/Farthest
         13 draws    30k, 993-1380 m: too big: Maple International/Airport parts/Lit
         13 draws    27k, 1304-1501 m: tree: Town/Hill trees/Far
-        13 draws     8k, 2709-3305 m: tree: Northfield/Grove/Farthest
-        12 draws    12k, 681-1142 m: not in the file: Town/Overpass I-#/Edge beam
         12 draws     0k, 1385-1732 m: see-through: Town/Bay row #/Foot shade
+        12 draws    12k, 681-1142 m: not in the file: Town/Overpass I-#/Edge beam
         12 draws    12k, 681-1141 m: not in the file: Town/Overpass I-#/Parapet
         12 draws    12k, 681-1141 m: not in the file: Town/Overpass I-#/Top rail
         10 draws     3k, 307-573 m: square too near: Way I-# South/I-# South/Lit
-        10 draws     3k, 206-619 m: square too near: Town/Exit gantry/Beam
+        10 draws    18k, 752-1050 m: see-through: Town/Waves/Swell
       most triangles
-       961 draws  2049k, 344-3211 m: joined: Far view/Far town
+       952 draws  1745k, 344-3211 m: joined: Far view/Far town
          7 draws   166k, 2655-4482 m: past the edge: Town/Beyond the map/Far woods
        132 draws    87k, 2303-3317 m: past the edge: Beyond the map/Grove/Farthest
          8 draws    66k, 1301-1469 m: too big: I-#/Piers/Surf concrete
@@ -91,7 +91,7 @@
         13 draws    27k, 1304-1501 m: tree: Town/Hill trees/Far
         16 draws    25k, 746-1137 m: not in the file: Town/Overpass I-#/Girder
        116 draws    20k, 264-1345 m: tree: Pine/Grown/Far
-        10 draws    18k, 758-1055 m: see-through: Town/Waves/Swell
+        10 draws    18k, 752-1050 m: see-through: Town/Waves/Swell
        140 draws    17k, 1140-3141 m: see-through: Edge fences/Edge fence/Lit
          1 draws    16k, 2104-2104 m: past the edge: Beyond the map/Hay bales/Surf weave
          4 draws    14k, 754-1127 m: not in the file: Town/Overpass I-#/Rail posts
@@ -112,14 +112,17 @@
          1 draws     8k, 1074-1074 m: not in the file: Town/Maple International/Tent roof
         23 draws     8k, 100-307 m: square too near: Way I-# East/I-# East/Lit
          5 draws     8k, 2708-4262 m: past the edge: Town/Beyond the map/Woods
-=== city: draws 3443, triangles 2792k; ready True after 41 s, squares 241 of 251, pieces 430, 123 MB, 2.58 GB, parts left out 65
-  without shadows: draws 3273, triangles 2487k
-  counted 2674 draws, 2492k triangles; joined pieces use 77 materials: Far paint 4.4 0.2 95, Far paint 0 0.3 91, Far paint 0.9 0.2 90, Far paint 0 0.66 56, Surf asphalt 31, Far paint 3 0.2 29, Mountain snow 22, Chart 0.38 19, Chart 0.66 17, Chart glow 17, Tower shops 13, Tower ashlar#CFC4AE 10
-       15 draws     6k  comes and goes | 150-350 m
-      226 draws   179k  joined | 1400+ m
-      151 draws   437k  joined | 350-600 m
-      177 draws   350k  joined | 600-900 m
-       97 draws   205k  joined | 900-1400 m
+  walls that face away drawn too (may turn: True): draws 4913, triangles 3703k
+  , out of sight 1036 of 47525, far squares 0 of 251, back 1 times; too far 700952, near 116592, not wholly in view 98723, large 236, seen 309709, behind 17084; looks asked 156, came 155, gone through 151, counted 151, errors 0, too fast 1; 0 move, way up 20, ready False, working False, waiting True, pause -593, 56 wide
+  with what's hidden: draws 4978, triangles 3471k
+=== city: draws 3453, triangles 2641k; ready True after 25 s, squares 241 of 251, pieces 443, 135 MB, 2.55 GB, parts left out 81
+  without shadows: draws 3282, triangles 2336k
+  counted 2685 draws, 2341k triangles; joined pieces use 77 materials: Far paint 4.4 0.2 96, Far paint 0.9 0.2 91, Far paint 0 0.3 90, Far paint 0 0.66 56, Surf asphalt 34, Far paint 3 0.2 29, Mountain snow 22, Chart 0.38 20, Chart 0.66 20, Chart glow 17, Tower shops 13, Tower ashlar#CFC4AE 10
+       16 draws     7k  comes and goes | 150-350 m
+      227 draws   167k  joined | 1400+ m
+      150 draws   393k  joined | 350-600 m
+      179 draws   291k  joined | 600-900 m
+      105 draws   169k  joined | 900-1400 m
        80 draws    40k  layer 2 | 0-150 m
        36 draws     8k  layer 23 | 150-350 m
        11 draws    45k  layer 24 | 150-350 m
@@ -146,10 +149,10 @@
       275 draws   186k  tree | 1400+ m
        71 draws    23k  tree | 150-350 m
        22 draws    14k  tree | 350-600 m
-      121 draws    57k  tree | 600-900 m
-      127 draws   126k  tree | 900-1400 m
+      122 draws    57k  tree | 600-900 m
+      126 draws   126k  tree | 900-1400 m
       most draws
-       651 draws  1172k, 371-2857 m: joined: Far view/Far town
+       661 draws  1021k, 371-2857 m: joined: Far view/Far town
        258 draws    31k, 460-2806 m: see-through: Edge fences/Edge fence/Lit
        211 draws   139k, 2070-3055 m: tree: Northfield/Grove/Farthest
        112 draws    36k, 569-1340 m: tree: Tree/Grown/Far
@@ -172,20 +175,20 @@
         16 draws     0k, 277-2063 m: too big: PocketPetWorld/Town/Town lawn
         16 draws    25k, 426-755 m: not in the file: Town/Overpass I-#/Girder
         15 draws     0k, 162-334 m: square too near: Town/City towers #/Surf gravel
+        15 draws     6k, 212-353 m: square too near: Town/City towers #/Surf concrete
         15 draws     0k, 1375-2120 m: not in the file: Cloth #/Cloth #/Cloth #
         15 draws     0k, 5-5 m: layer 2: ForeArmL/Fan#/Fan# shape
-        15 draws     6k, 212-353 m: square too near: Town/City towers #/Surf concrete
-        14 draws     1k, 210-353 m: square too near: Town/City towers #/Surf brushed
         14 draws     1k, 185-343 m: square too near: Town/City towers #/Surf brick
-        13 draws    30k, 932-1352 m: too big: Maple International/Airport parts/Lit
+        14 draws     1k, 210-353 m: square too near: Town/City towers #/Surf brushed
         13 draws     6k, 1452-2003 m: not in the file: Town/Pinecrest/Pines
         13 draws   135k, 2172-3804 m: past the edge: Town/Beyond the map/Far woods
         13 draws     6k, 1452-2003 m: not in the file: Town/Pinecrest/Snow on the pines
+        13 draws    30k, 932-1352 m: too big: Maple International/Airport parts/Lit
         12 draws    12k, 420-760 m: not in the file: Town/Overpass I-#/Edge beam
-        12 draws     5k, 244-320 m: comes and goes: Town/Street life (#, -#)/Chart #.#
         12 draws    12k, 420-760 m: not in the file: Town/Overpass I-#/Parapet
+        12 draws     0k, 172-338 m: square too near: Town/City towers #/Chart glow
       most triangles
-       651 draws  1172k, 371-2857 m: joined: Far view/Far town
+       661 draws  1021k, 371-2857 m: joined: Far view/Far town
        211 draws   139k, 2070-3055 m: tree: Northfield/Grove/Farthest
         13 draws   135k, 2172-3804 m: past the edge: Town/Beyond the map/Far woods
         65 draws   122k, 834-1431 m: tree: Town/Hill trees/Far
@@ -220,19 +223,21 @@
         26 draws     7k, 160-345 m: square too near: Town/City towers #/Surf corrugated
          1 draws     6k, 1168-1168 m: too big: Town/Pinecrest/Snowbanks
         13 draws     6k, 1452-2003 m: not in the file: Town/Pinecrest/Pines
-=== bay: draws 4381, triangles 2912k; ready True after 23 s, squares 240 of 251, pieces 432, 125 MB, 2.57 GB, parts left out 78
-  without shadows: draws 4128, triangles 2603k
-  counted 2858 draws, 2722k triangles; joined pieces use 56 materials: Far paint 0 0.3 81, Mountain snow 71, Far paint 0.9 0.2 64, Far paint 0 0.66 59, Far paint 4.4 0.2 55, Surf asphalt 30, Chart glow 21, Late room 19, Chart 0.38 14, Far paint 3 0.2 12, Chart 0.66 11, Chart 0.15 8
-      205 draws   593k  joined | 1400+ m
-       94 draws   384k  joined | 350-600 m
-      104 draws   259k  joined | 600-900 m
-      114 draws   267k  joined | 900-1400 m
+  walls that face away drawn too (may turn: True): draws 3452, triangles 2791k
+=== bay: draws 4384, triangles 2796k; ready True after 16 s, squares 240 of 251, pieces 448, 140 MB, 2.56 GB, parts left out 93
+  without shadows: draws 4131, triangles 2487k
+  counted 2865 draws, 2606k triangles; joined pieces use 56 materials: Far paint 0 0.3 83, Mountain snow 71, Far paint 0.9 0.2 64, Far paint 0 0.66 59, Far paint 4.4 0.2 54, Surf asphalt 32, Chart glow 21, Late room 19, Chart 0.38 15, Chart 0.66 12, Far paint 3 0.2 12, Chart 0.15 8
+      205 draws   565k  joined | 1400+ m
+        2 draws    25k  joined | 150-350 m
+       91 draws   302k  joined | 350-600 m
+      104 draws   219k  joined | 600-900 m
+      121 draws   278k  joined | 900-1400 m
        80 draws    40k  layer 2 | 0-150 m
        29 draws     6k  layer 23 | 150-350 m
       387 draws   139k  not in the file | 1400+ m
        14 draws     7k  not in the file | 150-350 m
        67 draws    70k  not in the file | 350-600 m
-      632 draws   355k  not in the file | 600-900 m
+      634 draws   355k  not in the file | 600-900 m
       231 draws   150k  not in the file | 900-1400 m
        29 draws    24k  other | 1400+ m
         3 draws     3k  other | 900-1400 m
@@ -240,7 +245,7 @@
       185 draws    13k  see-through | 1400+ m
         2 draws     0k  see-through | 150-350 m
        37 draws     2k  see-through | 350-600 m
-       15 draws    13k  see-through | 600-900 m
+       14 draws    11k  see-through | 600-900 m
        36 draws    10k  see-through | 900-1400 m
       105 draws    37k  square too near | 150-350 m
       103 draws    38k  square too near | 350-600 m
@@ -254,7 +259,7 @@
        62 draws    30k  tree | 600-900 m
         5 draws     3k  tree | 900-1400 m
       most draws
-       517 draws  1505k, 352-2908 m: joined: Far view/Far town
+       523 draws  1391k, 343-2908 m: joined: Far view/Far town
        259 draws    84k, 972-2295 m: not in the file: Town/Pinecrest/Pines
        257 draws    84k, 972-2295 m: not in the file: Town/Pinecrest/Snow on the pines
        121 draws     4k, 648-1012 m: not in the file: Town/Cliffside far #/Far
@@ -270,27 +275,27 @@
         27 draws     0k, 1344-2170 m: see-through: Cabin/Glass/Shop glass
         23 draws    12k, 251-461 m: square too near: Town/Street paint/Paint
         22 draws     0k, 272-465 m: square too near: PocketPetWorld/Town/Sidewalk
-        18 draws     0k, 2202-4657 m: past the edge: Town/Beyond the map/Open sea
         18 draws     7k, 230-452 m: square too near: Way I-# North/I-# North/Surf concrete
-        17 draws     8k, 228-453 m: square too near: Way I-# North/I-# North/Lit
+        18 draws     0k, 2202-4657 m: past the edge: Town/Beyond the map/Open sea
         17 draws     0k, 1663-2092 m: see-through: A-frame/Glass/Shop glass
+        17 draws     8k, 228-453 m: square too near: Way I-# North/I-# North/Lit
         15 draws     0k, 5-5 m: layer 2: ForeArmL/Fan#/Fan# shape
-        12 draws     5k, 256-414 m: square too near: Way I-# South/I-# South/Lit
         12 draws     4k, 258-413 m: square too near: Way I-# South/I-# South/Surf concrete
+        12 draws    15k, 718-718 m: not in the file: Body/bl-wrangler#/Body
+        12 draws     5k, 256-414 m: square too near: Way I-# South/I-# South/Lit
         12 draws    19k, 831-831 m: not in the file: Body/bl-trx/Body
         12 draws    14k, 793-793 m: not in the file: Body/bl-defender#/Body
-        12 draws    15k, 718-718 m: not in the file: Body/bl-wrangler#/Body
         10 draws    36k, 1104-1214 m: not in the file: Red Mesa Correctional near/Razor wire/Lit
         10 draws     3k, 289-304 m: layer 23: Town/Exit gantry/Post
-        10 draws    18k, 648-994 m: see-through: Town/Waves/Swell
         10 draws    16k, 755-755 m: not in the file: Body/bl-g#x#/Body
-         8 draws    29k, 2564-5071 m: past the edge: Town/Beyond the map/Snow
-         8 draws    66k, 1105-1337 m: too big: I-#/Piers/Surf concrete
+         9 draws    15k, 654-998 m: see-through: Town/Waves/Swell
          8 draws     2k, 735-1463 m: not in the file: Windsock/Cloth #/Hoop arm
+         8 draws    66k, 1105-1337 m: too big: I-#/Piers/Surf concrete
+         8 draws    29k, 2564-5071 m: past the edge: Town/Beyond the map/Snow
+         7 draws     0k, 808-808 m: not in the file: Explosions/Scorch
          7 draws     2k, 300-486 m: square too near: Town/Exit gantry/Beam
-         7 draws     9k, 370-1125 m: too big: I-#/Lamps/Lit
       most triangles
-       517 draws  1505k, 352-2908 m: joined: Far view/Far town
+       523 draws  1391k, 343-2908 m: joined: Far view/Far town
         42 draws   163k, 710-953 m: not in the file: Town/bluff#/bluff#(Clone)
        259 draws    84k, 972-2295 m: not in the file: Town/Pinecrest/Pines
        257 draws    84k, 972-2295 m: not in the file: Town/Pinecrest/Snow on the pines
@@ -302,10 +307,10 @@
         31 draws    27k, 1192-2829 m: other: Town/Pinecrest/Mountains
          5 draws    26k, 2379-3655 m: past the edge: Town/Beyond the map/Far woods
         12 draws    19k, 831-831 m: not in the file: Body/bl-trx/Body
-        10 draws    18k, 648-994 m: see-through: Town/Waves/Swell
         99 draws    17k, 315-552 m: tree: Pine/Grown/Far
         10 draws    16k, 755-755 m: not in the file: Body/bl-g#x#/Body
          1 draws    16k, 1686-1686 m: past the edge: Beyond the map/Hay bales/Surf weave
+         9 draws    15k, 654-998 m: see-through: Town/Waves/Swell
         12 draws    15k, 718-718 m: not in the file: Body/bl-wrangler#/Body
         12 draws    14k, 793-793 m: not in the file: Body/bl-defender#/Body
          6 draws    14k, 191-485 m: too big: Way I-# North/Piers/Surf concrete
@@ -325,15 +330,16 @@
         18 draws     7k, 230-452 m: square too near: Way I-# North/I-# North/Surf concrete
          1 draws     6k, 385-385 m: square too near: Town/Hedge/Surf grass
          4 draws     6k, 189-503 m: too big: I-# and I-#/Lamps/Lit
-=== coast: draws 3286, triangles 3100k; ready True after 35 s, squares 244 of 251, pieces 421, 108 MB, 2.58 GB, parts left out 99
-  without shadows: draws 2946, triangles 2720k
-  counted 2306 draws, 2727k triangles; joined pieces use 104 materials: Far paint 0 0.3 65, Far paint 4.4 0.2 63, Far paint 0.9 0.2 63, Far paint 3 0.2 50, Far paint 0 0.66 46, Chart glow 23, Tower shops 22, Surf asphalt 17, Chart 0.38 16, Tower brick#B79A78 14, Tower brick#4F3A34 14, Tower stucco#D9B99A 14
+  walls that face away drawn too (may turn: True): draws 4383, triangles 2922k
+=== coast: draws 3275, triangles 2842k; ready True after 24 s, squares 244 of 251, pieces 432, 118 MB, 2.54 GB, parts left out 133
+  without shadows: draws 2933, triangles 2462k
+  counted 2293 draws, 2469k triangles; joined pieces use 103 materials: Far paint 4.4 0.2 63, Far paint 0.9 0.2 63, Far paint 0 0.3 58, Far paint 3 0.2 50, Far paint 0 0.66 43, Chart glow 23, Tower shops 22, Surf asphalt 17, Chart 0.38 16, Tower brick#B79A78 14, Tower stucco#D9B99A 14, Tower brick#4F3A34 14
         1 draws     0k  comes and goes | 0-150 m
        11 draws     4k  comes and goes | 150-350 m
-      340 draws   394k  joined | 1400+ m
-       59 draws   247k  joined | 350-600 m
-      149 draws   479k  joined | 600-900 m
-      148 draws   505k  joined | 900-1400 m
+      330 draws   314k  joined | 1400+ m
+       59 draws   227k  joined | 350-600 m
+      151 draws   414k  joined | 600-900 m
+      145 draws   412k  joined | 900-1400 m
        80 draws    40k  layer 2 | 0-150 m
         2 draws     0k  layer 22 | 0-150 m
        13 draws     0k  layer 22 | 150-350 m
@@ -351,11 +357,11 @@
       238 draws   355k  past the edge | 1400+ m
         2 draws     0k  past the edge | 900-1400 m
       127 draws    11k  see-through | 1400+ m
-        8 draws    11k  see-through | 150-350 m
-       17 draws     9k  see-through | 350-600 m
+        7 draws    11k  see-through | 150-350 m
+       16 draws     8k  see-through | 350-600 m
        23 draws     1k  see-through | 600-900 m
        47 draws     2k  see-through | 900-1400 m
-       46 draws    48k  square given up | 350-600 m
+       46 draws    48k  square not ready | 350-600 m
        15 draws     8k  square too near | 0-150 m
       284 draws   144k  square too near | 150-350 m
        41 draws    12k  square too near | 350-600 m
@@ -368,43 +374,43 @@
        70 draws    38k  tree | 1400+ m
        31 draws    23k  tree | 900-1400 m
       most draws
-       696 draws  1626k, 419-2973 m: joined: Far view/Far town
+       685 draws  1368k, 409-2973 m: joined: Far view/Far town
        231 draws   109k, 149-304 m: layer 23: Town/palm#/palm#(Clone)
        130 draws    85k, 2069-3136 m: past the edge: Beyond the map/Grove/Farthest
         77 draws    37k, 1036-2201 m: tree: Wild/Grove/Farthest
         59 draws     6k, 1169-2901 m: see-through: Edge fences/Edge fence/Lit
         46 draws     1k, 657-1770 m: see-through: Town/City towers #/Foot shade
         41 draws     8k, 153-304 m: layer 23: Street lamp/Post/Chart #.#
-        32 draws     9k, 466-479 m: square given up: Sunset Pier/Ferris wheel/Rim
+        32 draws     9k, 466-480 m: square not ready: Sunset Pier/Ferris wheel/Rim
         30 draws     0k, 151-361 m: square too near: Town/Surf Town #/Surf shingle
         27 draws     0k, 144-1022 m: too big: PocketPetWorld/Town/Town lawn
         24 draws     0k, 1353-4208 m: past the edge: Town/Beyond the map/Open sea
         23 draws     2k, 173-335 m: square too near: Town/Surf Town #/Surf boards
         20 draws     3k, 131-288 m: square too near: Town/Main Beach #/Surf weave
-        18 draws     2k, 153-362 m: square too near: Town/Surf Town #/Surf siding
         18 draws     0k, 1414-2750 m: too big: Town/Bay lawn/Bay lawn
         18 draws     6k, 135-367 m: square too near: Town/Street paint/Paint
+        18 draws     2k, 153-362 m: square too near: Town/Surf Town #/Surf siding
         17 draws     8k, 152-374 m: square too near: Town/Surf Town #/Surf stucco
         16 draws     0k, 146-385 m: square too near: PocketPetWorld/Town/Sidewalk
         15 draws     2k, 167-345 m: square too near: Town/Surf Town #/Surf rooftile
         15 draws     0k, 5-5 m: layer 2: ForeArmL/Fan#/Fan# shape
-        14 draws     0k, 1374-1841 m: see-through: Town/Home ground/Surf sea
         14 draws     3k, 174-340 m: square too near: Town/Surf Town #/Surf concrete
+        14 draws     0k, 1374-1841 m: see-through: Town/Home ground/Surf sea
         13 draws     0k, 1395-1900 m: see-through: Town/Hills homes #/Foot shade
         12 draws     0k, 1241-1649 m: see-through: Town/Bay row #/Foot shade
-        12 draws     4k, 144-288 m: square too near: Town/Main Beach #/Surf timber
         12 draws   222k, 2512-4671 m: past the edge: Town/Beyond the map/Far woods
+        12 draws     4k, 144-288 m: square too near: Town/Main Beach #/Surf timber
         11 draws     2k, 176-345 m: square too near: Town/Surf Town #/Surf timber
-        10 draws    19k, 1087-1463 m: tree: Wild/Grove/Far
-        10 draws    72k, 179-340 m: square too near: Town/Surf Town #/Chart #.#
         10 draws     1k, 174-339 m: square too near: Town/Surf Town #/Surf planks
+        10 draws    19k, 1087-1463 m: tree: Wild/Grove/Far
         10 draws    18k, 233-576 m: see-through: Town/Waves/Swell
+        10 draws    72k, 179-340 m: square too near: Town/Surf Town #/Chart #.#
          8 draws     0k, 182-336 m: square too near: Town/Surf Town #/Surf gravel
          8 draws     7k, 135-285 m: square too near: Town/Main Beach #/Chart #.#
-         8 draws     6k, 2711-3671 m: past the edge: Beyond the map/Farm/Lit
+         8 draws    66k, 1796-1842 m: too big: I-#/Piers/Surf concrete
          8 draws    12k, 1044-1290 m: not in the file: Town/Overpass I-#/Girder
       most triangles
-       696 draws  1626k, 419-2973 m: joined: Far view/Far town
+       685 draws  1368k, 409-2973 m: joined: Far view/Far town
         12 draws   222k, 2512-4671 m: past the edge: Town/Beyond the map/Far woods
        231 draws   109k, 149-304 m: layer 23: Town/palm#/palm#(Clone)
        130 draws    85k, 2069-3136 m: past the edge: Beyond the map/Grove/Farthest
@@ -412,7 +418,7 @@
          8 draws    66k, 1796-1842 m: too big: I-#/Piers/Surf concrete
         77 draws    37k, 1036-2201 m: tree: Wild/Grove/Farthest
          5 draws    34k, 2282-2282 m: not in the file: Skylark/Model/Body
-         4 draws    34k, 413-432 m: square given up: Pacific Plunge/Coaster track/Lit
+         4 draws    34k, 413-432 m: square not ready: Pacific Plunge/Coaster track/Lit
          6 draws    22k, 210-260 m: layer 24: Town/Street life (#, -#)/Chart #.#
         10 draws    19k, 1087-1463 m: tree: Wild/Grove/Far
         10 draws    18k, 233-576 m: see-through: Town/Waves/Swell
@@ -422,7 +428,7 @@
          4 draws    13k, 138-203 m: layer 24: Town/Street life (-#, -#)/Chart #.#
          8 draws    12k, 1044-1290 m: not in the file: Town/Overpass I-#/Girder
          4 draws    10k, 93-229 m: square too near: Town/Buoy line/Chart #.#
-        32 draws     9k, 466-479 m: square given up: Sunset Pier/Ferris wheel/Rim
+        32 draws     9k, 466-480 m: square not ready: Sunset Pier/Ferris wheel/Rim
          6 draws     9k, 5-5 m: layer 2: Hips/Chest/Chest shape
         41 draws     8k, 153-304 m: layer 23: Street lamp/Post/Chart #.#
         17 draws     8k, 152-374 m: square too near: Town/Surf Town #/Surf stucco
@@ -439,6 +445,255 @@
          1 draws     5k, 303-303 m: square too near: Lady Vesper/Deck lights/Glow
          4 draws     5k, 2426-4084 m: past the edge: Town/Beyond the map/Woods
          6 draws     4k, 2715-3673 m: past the edge: Beyond the map/Farm/Surf corrugated
-=== rain: draws 3447, triangles 2748k
-=== night: draws 3546, triangles 2798k
+  walls that face away drawn too (may turn: True): draws 3115, triangles 2903k
+=== street: draws 2972, triangles 2986k; ready True after 28 s, squares 242 of 251, pieces 467, 138 MB, 2.50 GB, parts left out 170
+  without shadows: draws 2673, triangles 2523k
+  counted 2447 draws, 2913k triangles; joined pieces use 113 materials: Far paint 0.9 0.2 57, Far paint 0 0.3 50, Far paint 4.4 0.2 47, Far paint 0 0.66 41, Surf asphalt 41, Far paint 3 0.2 40, Chart 0.38 35, Chart glow 27, Chart 0.66 27, Tower shops 22, Chart 0.15 14, Tower brick#B79A78 13
+        9 draws     4k  comes and goes | 150-350 m
+       40 draws    30k  joined | 1400+ m
+       12 draws    22k  joined | 150-350 m
+       96 draws   287k  joined | 350-600 m
+      272 draws   698k  joined | 600-900 m
+      271 draws   704k  joined | 900-1400 m
+       80 draws    40k  layer 2 | 0-150 m
+        7 draws     1k  layer 21 | 0-150 m
+       14 draws     5k  layer 22 | 0-150 m
+       31 draws    13k  layer 22 | 150-350 m
+       24 draws    30k  layer 23 | 0-150 m
+      163 draws   101k  layer 23 | 150-350 m
+       65 draws    15k  layer 23 | 350-600 m
+        8 draws    39k  layer 24 | 150-350 m
+       35 draws    77k  not in the file | 0-150 m
+      165 draws   232k  not in the file | 1400+ m
+       88 draws    47k  not in the file | 150-350 m
+       60 draws    40k  not in the file | 350-600 m
+        6 draws     0k  not in the file | 600-900 m
+       73 draws    52k  not in the file | 900-1400 m
+       55 draws     1k  past the edge | 1400+ m
+        1 draws    16k  past the edge | 900-1400 m
+       24 draws    12k  people | 150-350 m
+        3 draws     0k  see-through | 0-150 m
+       11 draws     8k  see-through | 1400+ m
+       15 draws     0k  see-through | 150-350 m
+       28 draws     1k  see-through | 350-600 m
+       64 draws     2k  see-through | 600-900 m
+       49 draws    23k  see-through | 900-1400 m
+       33 draws     9k  square given up | 900-1400 m
+       14 draws    19k  square too near | 0-150 m
+      242 draws    98k  square too near | 150-350 m
+       65 draws    38k  square too near | 350-600 m
+        2 draws     4k  too big | 0-150 m
+        3 draws     0k  too big | 1400+ m
+       31 draws    66k  too big | 350-600 m
+       45 draws    18k  too big | 600-900 m
+       48 draws    26k  too big | 900-1400 m
+        7 draws    22k  tree | 0-150 m
+        1 draws     0k  tree | 1400+ m
+       34 draws    11k  tree | 150-350 m
+       29 draws     8k  tree | 350-600 m
+       11 draws     3k  tree | 600-900 m
+      113 draws    73k  tree | 900-1400 m
+      most draws
+       691 draws  1741k, 336-1657 m: joined: Far view/Far town
+       104 draws     4k, 1283-1641 m: not in the file: Town/Cliffside far #/Far
+        69 draws    18k, 695-1487 m: tree: Wild/Grove/Farthest
+        50 draws     0k, 2198-4957 m: past the edge: Town/Beyond the map/Open sea
+        49 draws     8k, 363-1045 m: tree: Pine/Grown/Far
+        42 draws     1k, 290-877 m: see-through: Town/City towers #/Foot shade
+        42 draws   163k, 1364-1571 m: not in the file: Town/bluff#/bluff#(Clone)
+        38 draws    28k, 109-444 m: square too near: Town/Street paint/Paint
+        37 draws    61k, 178-1313 m: tree: Wild/Grove/Far
+        36 draws     0k, 158-450 m: square too near: PocketPetWorld/Town/Sidewalk
+        32 draws     9k, 1390-1397 m: square given up: Sunset Pier/Ferris wheel/Rim
+        30 draws     0k, 473-1441 m: too big: PocketPetWorld/Town/Town lawn
+        23 draws     7k, 149-295 m: tree: Street tree/Grown/Far
+        22 draws     6k, 233-432 m: layer 23: Town/Exit gantry/Post
+        21 draws    56k, 14-20 m: not in the file: Meadow/Near grass/Block
+        20 draws     4k, 1684-1959 m: not in the file: Practice targets/Raft(Clone)/Lit
+        19 draws     0k, 224-408 m: layer 23: Town/Home ground/Surf concrete
+        18 draws    26k, 158-206 m: layer 23: Body/bl-hatch-lo/Body
+        18 draws    34k, 100-220 m: layer 23: Body/bl-suv-lo/Body
+        15 draws    25k, 1202-1656 m: see-through: Town/Waves/Swell
+        15 draws     0k, 255-330 m: square too near: Town/Hills homes #/Surf shingle
+        15 draws     0k, 242-391 m: layer 23: Town/Home ground/Surf planks
+        15 draws     0k, 5-5 m: layer 2: ForeArmL/Fan#/Fan# shape
+        14 draws     0k, 660-1147 m: too big: Town/Bay lawn/Bay lawn
+        14 draws     1k, 13-409 m: see-through: Edge fences/Edge fence/Lit
+        14 draws     0k, 255-404 m: layer 23: Town/Home ground/Surf slabs
+        13 draws     3k, 151-260 m: layer 23: Street lamp/Post/Chart #.#
+        12 draws     1k, 151-170 m: not in the file: Road crew/Cone(Clone)/Chart #.#
+        12 draws    13k, 147-147 m: layer 23: Body/bl-tacoma-lo/Body
+        12 draws     6k, 151-162 m: people: Body/Casual#_Male/Person_LOD#
+        11 draws    13k, 13-409 m: square too near: Edge fences/Edge fence/Chart #.#
+        11 draws    13k, 195-195 m: layer 23: Body/bl-delivery/Body
+        11 draws    13k, 156-156 m: not in the file: Body/bl-hauler-lo/Body
+        10 draws     0k, 404-957 m: see-through: Town/Bay row #/Foot shade
+        10 draws     0k, 118-415 m: layer 23: Town/Overpass I-#/Deck light
+      most triangles
+       691 draws  1741k, 336-1657 m: joined: Far view/Far town
+        42 draws   163k, 1364-1571 m: not in the file: Town/bluff#/bluff#(Clone)
+         7 draws    71k, 1469-1469 m: not in the file: manor/manor(Clone)/Manor rock point
+         8 draws    66k, 462-974 m: too big: I-#/Piers/Surf concrete
+        37 draws    61k, 178-1313 m: tree: Wild/Grove/Far
+        21 draws    56k, 14-20 m: not in the file: Meadow/Near grass/Block
+         6 draws    35k, 192-262 m: layer 24: Town/Street life (#, #)/Chart #.#
+        18 draws    34k, 100-220 m: layer 23: Body/bl-suv-lo/Body
+        38 draws    28k, 109-444 m: square too near: Town/Street paint/Paint
+        18 draws    26k, 158-206 m: layer 23: Body/bl-hatch-lo/Body
+        15 draws    25k, 1202-1656 m: see-through: Town/Waves/Swell
+         8 draws    24k, 63-364 m: square too near: Town/River wall/Chart #.#
+        69 draws    18k, 695-1487 m: tree: Wild/Grove/Farthest
+         6 draws    17k, 14-34 m: not in the file: Meadow/Far grass/Block
+         1 draws    16k, 981-981 m: past the edge: Beyond the map/Hay bales/Surf weave
+        10 draws    14k, 248-248 m: layer 23: Body/bl-police/Body
+         6 draws    14k, 433-742 m: too big: Way I-# North/Piers/Surf concrete
+         6 draws    14k, 258-317 m: square too near: Town/Hills homes #/Chart #.#
+         6 draws    14k, 424-759 m: too big: Way I-# South/Piers/Surf concrete
+        10 draws    14k, 200-200 m: layer 23: Body/bl-taxi/Body
+         1 draws    14k, 61-61 m: tree: Wild/Grove/Near
+         4 draws    13k, 1669-1669 m: not in the file: Town/headland/headland(Clone)
+        12 draws    13k, 147-147 m: layer 23: Body/bl-tacoma-lo/Body
+        11 draws    13k, 13-409 m: square too near: Edge fences/Edge fence/Chart #.#
+        11 draws    13k, 156-156 m: not in the file: Body/bl-hauler-lo/Body
+        11 draws    13k, 195-195 m: layer 23: Body/bl-delivery/Body
+         8 draws    12k, 175-419 m: not in the file: Town/Overpass I-#/Girder
+         1 draws    10k, 409-409 m: square too near: Truss bridge/Truss/Chart #.#
+        32 draws     9k, 1390-1397 m: square given up: Sunset Pier/Ferris wheel/Rim
+         6 draws     9k, 5-5 m: layer 2: Hips/Chest/Chest shape
+        49 draws     8k, 363-1045 m: tree: Pine/Grown/Far
+         5 draws     8k, 44-140 m: tree: Wild/Grove/Mid
+         5 draws     8k, 98-778 m: too big: I-#/Lamps/Lit
+         2 draws     7k, 179-412 m: not in the file: Town/Overpass I-#/Rail posts
+        23 draws     7k, 149-295 m: tree: Street tree/Grown/Far
+  walls that face away drawn too (may turn: True): draws 2834, triangles 3251k
+  , out of sight 4003 of 47525, far squares 6 of 251, back 2 times; too far 383704, near 186693, not wholly in view 158546, large 370, seen 114593, behind 69712; looks asked 355, came 355, gone through 105, counted 104, errors 0, too fast 1; 62 move, way up 20, ready False, working True, waiting True, pause -1678, 56 wide
+  with what's hidden: draws 3211, triangles 3202k
+=== over the street: draws 4922, triangles 3774k; ready True after 19 s, squares 242 of 251, pieces 466, 138 MB, 2.52 GB, parts left out 173
+  without shadows: draws 3444, triangles 2626k
+  counted 3902 draws, 3709k triangles; joined pieces use 93 materials: Far paint 0 0.3 103, Far paint 0.9 0.2 87, Far paint 0 0.66 77, Far paint 4.4 0.2 72, Mountain snow 70, Surf asphalt 47, Chart glow 29, Chart 0.38 22, Far paint 3 0.2 19, Late room 19, Chart 0.66 18, Tower shops 14
+        7 draws     1k  comes and goes | 0-150 m
+       14 draws     6k  comes and goes | 150-350 m
+      270 draws   653k  joined | 1400+ m
+       12 draws    22k  joined | 150-350 m
+      122 draws   298k  joined | 350-600 m
+      159 draws   372k  joined | 600-900 m
+      197 draws   547k  joined | 900-1400 m
+       80 draws    40k  layer 2 | 0-150 m
+        4 draws     2k  layer 21 | 0-150 m
+       41 draws    11k  layer 22 | 0-150 m
+       71 draws    21k  layer 22 | 150-350 m
+       70 draws    66k  layer 23 | 0-150 m
+      213 draws   159k  layer 23 | 150-350 m
+       34 draws    10k  layer 23 | 350-600 m
+        4 draws    12k  layer 24 | 0-150 m
+       12 draws    64k  layer 24 | 150-350 m
+       73 draws    40k  not in the file | 0-150 m
+      661 draws   370k  not in the file | 1400+ m
+       38 draws    43k  not in the file | 150-350 m
+       90 draws    82k  not in the file | 350-600 m
+       80 draws    92k  not in the file | 600-900 m
+      131 draws    77k  not in the file | 900-1400 m
+       30 draws    27k  other | 1400+ m
+       25 draws    46k  past the edge | 1400+ m
+        1 draws    16k  past the edge | 900-1400 m
+      117 draws    65k  people | 0-150 m
+        6 draws     3k  people | 150-350 m
+        2 draws     0k  see-through | 0-150 m
+      205 draws    22k  see-through | 1400+ m
+       14 draws     0k  see-through | 150-350 m
+       20 draws     0k  see-through | 350-600 m
+       45 draws     1k  see-through | 600-900 m
+       61 draws    18k  see-through | 900-1400 m
+        4 draws    36k  square given up | 900-1400 m
+       49 draws    20k  square too near | 0-150 m
+      344 draws   113k  square too near | 150-350 m
+       42 draws    12k  square too near | 350-600 m
+        2 draws     4k  too big | 0-150 m
+        7 draws     5k  too big | 1400+ m
+       31 draws    77k  too big | 350-600 m
+       47 draws    41k  too big | 600-900 m
+       38 draws    43k  too big | 900-1400 m
+       33 draws    31k  tree | 0-150 m
+        1 draws     0k  tree | 1400+ m
+      108 draws    33k  tree | 150-350 m
+       19 draws     8k  tree | 350-600 m
+      119 draws    39k  tree | 600-900 m
+      149 draws    41k  tree | 900-1400 m
+      most draws
+       760 draws  1893k, 321-2912 m: joined: Far view/Far town
+       258 draws    84k, 1268-2738 m: not in the file: Town/Pinecrest/Pines
+       257 draws    84k, 1268-2738 m: not in the file: Town/Pinecrest/Snow on the pines
+       121 draws     4k, 1265-1623 m: not in the file: Town/Cliffside far #/Far
+       120 draws    11k, 1220-2683 m: see-through: Edge fences/Edge fence/Lit
+       107 draws    33k, 106-301 m: tree: Street tree/Grown/Far
+        99 draws    17k, 824-1085 m: tree: Pine/Grown/Far
+        72 draws     0k, 95-385 m: square too near: PocketPetWorld/Town/Sidewalk
+        69 draws    22k, 184-1012 m: tree: Tree/Grown/Far
+        67 draws    18k, 95-335 m: layer 23: Street lamp/Post/Chart #.#
+        53 draws     9k, 779-868 m: tree: Fir/Grown/Far
+        52 draws    12k, 620-1407 m: tree: Wild/Grove/Farthest
+        42 draws   163k, 1346-1553 m: not in the file: Town/bluff#/bluff#(Clone)
+        40 draws     0k, 456-1472 m: too big: PocketPetWorld/Town/Town lawn
+        37 draws    38k, 98-399 m: square too near: Town/Street paint/Paint
+        36 draws     1k, 129-814 m: see-through: Town/City towers #/Foot shade
+        30 draws    32k, 467-1265 m: tree: Wild/Grove/Far
+        30 draws    18k, 89-157 m: people: Body/Casual#_Female/Person_LOD#
+        30 draws    16k, 94-147 m: people: Body/Casual#_Male/Person_LOD#
+        29 draws    26k, 1452-2867 m: other: Town/Pinecrest/Mountains
+        28 draws    18k, 113-373 m: square too near: Town/City towers #/Surf ashlar
+        27 draws     0k, 1835-2276 m: see-through: Cabin/Glass/Shop glass
+        27 draws    39k, 104-226 m: layer 23: Body/bl-hatch-lo/Body
+        25 draws     2k, 94-213 m: layer 22: Town/Signal/Pole
+        20 draws     4k, 1666-1941 m: not in the file: Practice targets/Raft(Clone)/Lit
+        20 draws    29k, 173-258 m: layer 23: Body/bl-police/Body
+        18 draws    26k, 126-381 m: square too near: Town/City towers #/Chart #.#
+        17 draws     0k, 1867-2169 m: see-through: A-frame/Glass/Shop glass
+        16 draws     3k, 123-391 m: square too near: Town/City towers #/Surf corrugated
+        16 draws     4k, 66-195 m: layer 22: Town/Overpass I-#/Arm
+        16 draws    25k, 160-517 m: not in the file: Town/Overpass I-#/Girder
+        15 draws     1k, 68-369 m: layer 23: Town/Overpass I-#/Deck light
+        15 draws     0k, 5-5 m: layer 2: ForeArmL/Fan#/Fan# shape
+        14 draws     0k, 2545-4689 m: past the edge: Town/Beyond the map/Open sea
+        14 draws     0k, 111-147 m: layer 23: Town/City block #/Bay
+      most triangles
+       760 draws  1893k, 321-2912 m: joined: Far view/Far town
+        42 draws   163k, 1346-1553 m: not in the file: Town/bluff#/bluff#(Clone)
+       258 draws    84k, 1268-2738 m: not in the file: Town/Pinecrest/Pines
+       257 draws    84k, 1268-2738 m: not in the file: Town/Pinecrest/Snow on the pines
+         7 draws    71k, 1451-1451 m: not in the file: manor/manor(Clone)/Manor rock point
+        12 draws    69k, 121-246 m: layer 24: Town/Street life (#, #)/Chart #.#
+         8 draws    66k, 473-974 m: too big: I-#/Piers/Surf concrete
+        27 draws    39k, 104-226 m: layer 23: Body/bl-hatch-lo/Body
+        37 draws    38k, 98-399 m: square too near: Town/Street paint/Paint
+       107 draws    33k, 106-301 m: tree: Street tree/Grown/Far
+         3 draws    33k, 1359-1363 m: square given up: Pacific Plunge/Coaster track/Lit
+        30 draws    32k, 467-1265 m: tree: Wild/Grove/Far
+        12 draws    29k, 494-756 m: too big: Maple International/Airport parts/Lit
+        14 draws    29k, 116-131 m: layer 23: Body/bl-van/Body
+        20 draws    29k, 173-258 m: layer 23: Body/bl-police/Body
+         7 draws    27k, 2473-4888 m: past the edge: Town/Beyond the map/Snow
+        29 draws    26k, 1452-2867 m: other: Town/Pinecrest/Mountains
+        18 draws    26k, 126-381 m: square too near: Town/City towers #/Chart #.#
+        16 draws    25k, 160-517 m: not in the file: Town/Overpass I-#/Girder
+        69 draws    22k, 184-1012 m: tree: Tree/Grown/Far
+         4 draws    19k, 2706-4018 m: past the edge: Town/Beyond the map/Far woods
+        30 draws    18k, 89-157 m: people: Body/Casual#_Female/Person_LOD#
+        67 draws    18k, 95-335 m: layer 23: Street lamp/Post/Chart #.#
+        10 draws    18k, 1315-1639 m: see-through: Town/Waves/Swell
+        28 draws    18k, 113-373 m: square too near: Town/City towers #/Surf ashlar
+        99 draws    17k, 824-1085 m: tree: Pine/Grown/Far
+         9 draws    17k, 254-254 m: layer 23: Body/bl-suv-lo/Body
+        30 draws    16k, 94-147 m: people: Body/Casual#_Male/Person_LOD#
+         2 draws    16k, 38-51 m: tree: Wild/Grove/Near
+         1 draws    16k, 998-998 m: past the edge: Beyond the map/Hay bales/Surf weave
+         7 draws    15k, 147-147 m: layer 23: Body/bl-luxe-lo/Body
+         4 draws    14k, 164-507 m: not in the file: Town/Overpass I-#/Rail posts
+         6 draws    14k, 423-725 m: too big: Way I-# North/Piers/Surf concrete
+         6 draws    14k, 415-742 m: too big: Way I-# South/Piers/Surf concrete
+        10 draws    14k, 160-160 m: layer 23: Body/bl-taxi/Body
+  walls that face away drawn too (may turn: True): draws 3948, triangles 3565k
+  , out of sight 8613 of 47525, far squares 39 of 251, back 3 times; too far 216861, near 111904, not wholly in view 40691, large 50, seen 83654, behind 151757; looks asked 61, came 61, gone through 59, counted 58, errors 0, too fast 1; 82 move, way up 20, ready False, working True, waiting True, pause -1881, 56 wide
+  with what's hidden: draws 5523, triangles 4342k
+=== rain: draws 4525, triangles 2931k
+=== night: draws 4592, triangles 2895k
 done
