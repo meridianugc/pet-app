@@ -1,69 +1,69 @@
-before: 2.34 GB, engine 515 of 713 MB, scripts 137 of 330 MB, graphics 0 MB, town shapes 426 of 640 MB
-PASS the lab is built: 25.7 s, 46 frames, the slowest 1810 ms
-with the lab: 2.29 GB, engine 521 of 713 MB, scripts 166 of 360 MB, graphics 0 MB, town shapes 345 of 640 MB, 261k triangles
+before: 2.32 GB, engine 488 of 657 MB, scripts 155 of 375 MB, graphics 0 MB, town shapes 388 of 570 MB
+PASS the lab is built: 15.2 s, 45 frames, the slowest 1600 ms
+with the lab: 2.27 GB, engine 491 of 657 MB, scripts 126 of 375 MB, graphics 0 MB, town shapes 322 of 570 MB, 260k triangles
 PASS in the living room: Up at 14.6, -93.6, feet 12.06
-  2600 top-of-the-stairs: draws 342, triangles 981k
+  2600 top-of-the-stairs: draws 312, triangles 786k
 PASS a floor wherever you can walk: 0 of 6351 without
-  2601 on-the-stairs: draws 276, triangles 826k
+  2601 on-the-stairs: draws 273, triangles 751k
 PASS down the stairs: Below at 8.7, -102.0, feet 7.00
-  2602 the-drawing-table: draws 282, triangles 836k
-  2603 over-the-hall: draws 1582, triangles 1508k
-  2604 wide-stairs: draws 916, triangles 1141k
+  2602 the-drawing-table: draws 282, triangles 770k
+  2603 over-the-hall: draws 1494, triangles 1366k
+  2604 wide-stairs: draws 850, triangles 1066k
 PASS in the hall: Below at 4.0, -74.3, feet 3.00
-  2605 the-cases: draws 790, triangles 1048k
-  2606 your-own-eyes: draws 790, triangles 1048k
+  2605 the-cases: draws 725, triangles 981k
+  2606 your-own-eyes: draws 725, triangles 981k
 PASS by the cars: Below at 22.7, -67.7, feet 3.00
-  2607 the-cars: draws 997, triangles 1588k
+  2607 the-cars: draws 995, triangles 1499k
 PASS a car stops you: Below at 22.9, -67.6, feet 3.00
 PASS to the end of the tunnel: Below at -43.7, -69.0, feet 3.00
 PASS and no further: Below at -43.9, -69.0, feet 3.00
-  2608 the-way-out: draws 1403, triangles 1601k
-  2609 hall: draws 3052, triangles 2362k
-  2610 hall-low: draws 1214, triangles 1541k
-  2611 saltfire-case: draws 2541, triangles 2144k
-  2612 arms: draws 1174, triangles 1625k
-  2613 south-glass: draws 404, triangles 836k
-  2614 deck: draws 974, triangles 1339k
-  2615 gallery: draws 985, triangles 1450k
-  2616 tunnel: draws 1455, triangles 1600k
-  2617 from-the-sea: draws 5311, triangles 2787k
-  2618 the-mouth: draws 4908, triangles 2869k
+  2608 the-way-out: draws 1477, triangles 1652k
+  2609 hall: draws 2791, triangles 1914k
+  2610 hall-low: draws 1089, triangles 1344k
+  2611 saltfire-case: draws 2357, triangles 1852k
+  2612 arms: draws 1054, triangles 1353k
+  2613 south-glass: draws 422, triangles 756k
+  2614 deck: draws 970, triangles 1275k
+  2615 gallery: draws 883, triangles 1309k
+  2616 tunnel: draws 1433, triangles 1518k
+  2617 from-the-sea: draws 5180, triangles 2474k
+  2618 the-mouth: draws 4697, triangles 2514k
 PASS the Saltfire is in its case: (-157.2, 3.3, -710.8)
 PASS and you can take it
 PASS the arms begin: Dress, Below at 4.0, -69.0, feet 3.17
-  2619 suiting-up-0-6: draws 3669, triangles 2589k
-  2620 suiting-up-1-6: draws 3730, triangles 2615k
-  2621 suiting-up-2-6: draws 1252, triangles 1596k
-  2622 suiting-up-3-8: draws 1342, triangles 1612k
-  2623 suiting-up-5-0: draws 1357, triangles 1634k
-  2624 suiting-up-6-0: draws 1430, triangles 1672k
-  2625 suiting-up-7-4: draws 1437, triangles 1668k
-PASS it's on: 9.0 s
-  2626 on-the-platform: draws 3778, triangles 2291k
-  2627 in-the-helmet: draws 3674, triangles 2293k
+  2619 suiting-up-0-6: draws 3716, triangles 2634k
+  2620 suiting-up-1-6: draws 3804, triangles 2661k
+  2621 suiting-up-2-6: draws 1319, triangles 1650k
+  2622 suiting-up-3-8: draws 1374, triangles 1649k
+  2623 suiting-up-5-0: draws 1363, triangles 1661k
+  2624 suiting-up-6-0: draws 1373, triangles 1674k
+  2625 suiting-up-7-4: draws 1358, triangles 1672k
+PASS it's on: 8.3 s
+  2626 on-the-platform: draws 3754, triangles 2237k
+  2627 in-the-helmet: draws 3683, triangles 2292k
 PASS walks in it: (-146.8, 3.2, -721.2)
-  2628 walking-in-it: draws 1074, triangles 1347k
+  2628 walking-in-it: draws 1024, triangles 1380k
 PASS off it goes: Launch
-  2629 lifting-off: draws 3728, triangles 3231k
-  2630 through-the-tunnel: draws 2958, triangles 2814k
-  2631 out-over-the-sea: draws 2920, triangles 2530k
+  2629 lifting-off: draws 3742, triangles 3269k
+  2630 through-the-tunnel: draws 2465, triangles 2684k
+  2631 out-over-the-sea: draws 2418, triangles 2404k
 PASS flying by hand again: Cruise at (-249, 9, -719), 34 m/s
-  2632 away: draws 2732, triangles 1998k
-  2633 coming-home: draws 6326, triangles 4699k
+  2632 away: draws 2149, triangles 1876k
+  2633 coming-home: draws 4735, triangles 4255k
 PASS it takes you in: (-227, 9, -722)
-  2634 in-through-the-tunnel: draws 1821, triangles 1861k
-  2635 over-the-platform: draws 1706, triangles 2042k
+  2634 in-through-the-tunnel: draws 1730, triangles 1856k
+  2635 over-the-platform: draws 1493, triangles 1772k
 PASS the arms take it off: Undress
-  2636 coming-off: draws 1401, triangles 1639k
+  2636 coming-off: draws 1381, triangles 1687k
 PASS you're out, it's back in its case: Below at 4.0, -69.0, feet 3.17
-  2637 out-of-it: draws 2083, triangles 1937k
+  2637 out-of-it: draws 1965, triangles 1930k
 PASS back up in the living room: Up at 14.6, -93.5, feet 12.06
-  2638 back-upstairs: draws 6113, triangles 3554k
+  2638 back-upstairs: draws 6111, triangles 3447k
 PASS the camera's free again
-  2639 night-hall: draws 3211, triangles 2474k
-  2640 night-deck: draws 1185, triangles 1425k
-  2641 night-from-the-sea: draws 5459, triangles 2966k
+  2639 night-hall: draws 2980, triangles 2083k
+  2640 night-deck: draws 982, triangles 1083k
+  2641 night-from-the-sea: draws 5278, triangles 2566k
 PASS put away when you've gone
-after: 2.41 GB, engine 533 of 788 MB, scripts 144 of 224 MB, graphics 0 MB, town shapes 343 of 640 MB
+after: 2.40 GB, engine 505 of 737 MB, scripts 135 of 215 MB, graphics 0 MB, town shapes 327 of 570 MB
 PASS no errors
 ALL PASSED
