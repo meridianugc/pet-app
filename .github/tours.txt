@@ -1,6 +1,6 @@
 westsouthbay
-westsouthroads
 wallscanwest10
-westclosed
+westgetty
+westgriffith
 westmarinaroads
-# Inglewood and LAX
+# South Bay fixes
