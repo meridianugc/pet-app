@@ -183,7 +183,7 @@ namespace PocketPet
         {
             ladderPlanning = true; SideLadder best = null; ladderWhy = "";
             // A long wall has hundreds of spots to try: a few thousandths of a second of it a picture (0.1 s at once on the phone, before).
-            yield return null; var clock = System.Diagnostics.Stopwatch.StartNew(); bool Long() => clock.Elapsed.TotalMilliseconds > 3;
+            yield return null; var clock = System.Diagnostics.Stopwatch.StartNew(); bool Long() => clock.Elapsed.TotalMilliseconds > (Shooting ? 40 : 3);      // (the test machines show a picture a second)
             // A second, easier look where the first finds nothing: deep eaves, a wall set back from its lot, a door close by.
             if (!HasLadder(foot)) for (int pass = 0; pass < 2 && best == null; pass++)
             {
