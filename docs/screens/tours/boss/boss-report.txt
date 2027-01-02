@@ -235,6 +235,12 @@ ok    press "Decide" on the wheel
 ok    Decide goes straight to the choices
 ok    press "Home" on the wheel
 ok    Home from the wheel
+ok    tap "Phone Go"
+ok    tap "Tab Map"
+ok    tap "Phone Business"
+ok    tap "Tab Money"
+ok    tap "Bank"
+ok    tap "Phone Street"
 ok    no Street button when you don't deal
 ok    tap "Phone Together"
 ok    tap "Phone Me"
