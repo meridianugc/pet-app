@@ -1,5 +1,4 @@
 westmem
 weststeps
-dealerswest
-westgas
 memory
+italy
