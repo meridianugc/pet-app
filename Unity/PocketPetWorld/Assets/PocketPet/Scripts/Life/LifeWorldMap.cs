@@ -149,13 +149,13 @@ namespace PocketPet
             list.RemoveAll(p => p.Name == "Your shops");
             foreach (var m in EveryPlace)
             {
-                if (m.Land != "" || !DoorOf(m, out var at, out _)) continue;
+                if (m.Land != "" || m.Boat >= 0 && !AtDock(m.Boat) || !DoorOf(m, out var at, out _)) continue;
                 bool mine = Owns(m);
                 var same = list.FindAll(p => p.Name == m.Name || PinOf.TryGetValue(p.Name, out var k) && k == m.Key);
                 var pin = same.Count > 0 ? same[0] : null;
                 for (int i = 1; i < same.Count; i++) list.Remove(same[i]);
                 if (pin == null) list.Add(pin = new MapPlace { At = Flat2(at), Name = m.Name, Color = ColorOf(m) });
-                pin.Own = m; pin.Mine = mine; pin.Go = at; pin.Cat = m.Group == "Homes" ? "Home" : m.Group == "Offices" ? "Towers" : "Shops"; pin.Prio = mine ? 1 : m.Group == "Offices" ? 4 : 6;
+                pin.Own = m; pin.Mine = mine; pin.Go = at; pin.Cat = m.Group == "Homes" ? "Home" : m.Boat >= 0 ? "Fun" : m.Group == "Offices" ? "Towers" : "Shops"; pin.Prio = mine ? 1 : m.Group == "Offices" ? 4 : 6;
                 if (mine) { pin.Color = Hud.Mint; pin.Name = m.Name; }
             }
         }
@@ -281,7 +281,7 @@ namespace PocketPet
                 var c = PhotoCard(sea.transform, x, y, w, h, null, null, Color.white, here, () => OpenMap(land)); MapInto(c, land, world.center, scale, w, h); ShadeBottom(c);
                 foreach (var p in mine)
                 {
-                    if (p.Land != land || !DoorOf(p, out var at, out _)) continue;
+                    if (p.Land != land || p.Boat >= 0 && !AtDock(p.Boat) || !DoorOf(p, out var at, out _)) continue;
                     var v = (Flat2(at) - world.center) * scale; float px = Mathf.Clamp(w / 2 + v.x, 30, w - 30), py = Mathf.Clamp(h / 2 - v.y, 30, h - 90);
                     var ring = Ui.Panel("Ring", c, p.Group == "Homes" ? Hud.Mint : Hud.Gold, true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, px - 23, py - 23, 46, 46); RoundPhoto(ring.transform, p, 38, 4);
                 }

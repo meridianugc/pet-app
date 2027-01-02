@@ -67,11 +67,32 @@ namespace PocketPet
 
         // ---------- Your slip ----------
 
+        static YachtSpec BoatSpec(int i) => i < Yachts.Length ? Yachts[i] : Sportfisher;
+        static string BoatKey(int i) => i < Yachts.Length ? "yacht" + i : "yacht-sport";
+        static string BoatIcon(OwnPlace p) => BoatSpec(p.Boat).Kind == 0 ? "sailboat" : BoatSpec(p.Boat).Kind == 2 ? "motor-boat" : "ship";
+        bool OwnsBoat(int i) => i < Yachts.Length ? Save.yachtsOwned.Contains(i) : Save.sportOwned;
+        /// Tied up and ready: the sportfisher always, and the one yacht that's in your slip.
+        bool AtDock(int i) => OwnsBoat(i) && (i >= Yachts.Length || Save.yachtSlip == i);
+        /// Where you stand on the marina dock to step onto it.
+        static (Vector3 stand, float face) BoatStand(int i) => i < Yachts.Length ? (new Vector3(Town.MarinaDockX + 0.9f, 0, -744), 90) : (new Vector3(Town.MarinaDockX - 0.9f, 0, -748), 270);
+        /// The pin for a yacht in dry stack is the one in the slip: that's where it will be when you get there.
+        string MapKey(OwnPlace p) => p.Boat >= 0 && p.Boat < Yachts.Length && Save.yachtSlip >= 0 ? BoatKey(Save.yachtSlip) : p.Key;
+
+        /// Why the yacht in the slip can't be swapped right now, or null.
+        string SlipBusy => yachtCar == null ? null : boating && MyCar == yachtCar ? "Bring the " + Yachts[Save.yachtSlip].Name + " back to the dock first" : partyOn ? "Not with a party on board" : yachtShip != null && Vessel.Here == yachtShip ? "Step off the " + Yachts[Save.yachtSlip].Name + " first" : null;
+
+        /// Puts one of your yachts in the slip, and the one that was there in dry stack.
+        bool ToSlip(int k)
+        {
+            if (SlipBusy is string no) { Toast(no + ".", true); return false; }
+            MoorYacht(k); Toast("Bayside is putting the " + Yachts[k].Name + " in your slip."); if (!Shooting) Save.Write(); return true;
+        }
+
         void MoorYacht(int k)
         {
             var y = Yachts[k];
             var at = new Vector3(Town.MarinaDockX + 1.5f + YachtBeam(y) + 0.55f, Town.OceanY, -744);
-            var stand = new Vector3(Town.MarinaDockX + 0.9f, 0, -744);
+            var stand = BoatStand(k).stand;
             if (yachtCar != null && yachtIndex >= 0)
             {
                 // Swap the boat in the slip: the old one goes, the new one comes.
@@ -99,7 +120,7 @@ namespace PocketPet
         {
             var y = Sportfisher;
             var at = new Vector3(Town.MarinaDockX - 1.5f - YachtBeam(y) - 0.55f, Town.OceanY, -748);
-            var stand = new Vector3(Town.MarinaDockX - 0.9f, 0, -748);
+            var stand = BoatStand(Yachts.Length).stand;
             var car = Car.Spawn(transform, YachtModelSpec(y), at, 180);
             car.Fuel = 100; car.SetUpSound(); car.Running = false;
             car.Bumped += v => { Sfx("impactSoft_medium_000", 0.4f); Buzz(); };
@@ -118,7 +139,7 @@ namespace PocketPet
             foreach (var k in Save.yachtsOwned)
             {
                 int i = k; var y = Yachts[k];
-                items.Add(new RadialDial.Item { Label = y.Name.Replace(" Sailing Yacht", "").Replace(" Motor Yacht", "").Replace(" Superyacht", "").Replace(" Cruiser", ""), Sub = y.Sub, Current = Save.yachtSlip == i, Model = p => Town.YachtModel(p, y.Kind, y.Len, y.Hull, y.Price % 97, y.Scale), ModelKey = "yacht" + i, Pick = () => { if (Save.yachtSlip != i) { MoorYacht(i); Toast(y.Name + " is in your slip."); } } });
+                items.Add(new RadialDial.Item { Label = y.Name.Replace(" Sailing Yacht", "").Replace(" Motor Yacht", "").Replace(" Superyacht", "").Replace(" Cruiser", ""), Sub = y.Sub, Current = Save.yachtSlip == i, Model = p => Town.YachtModel(p, y.Kind, y.Len, y.Hull, y.Price % 97, y.Scale), ModelKey = "yacht" + i, Pick = () => { if (Save.yachtSlip != i) ToSlip(i); } });
             }
             Hud.OpenDial("Your slip", items, new RadialDial.Options { Icon = "anchor", Text = "Which of your yachts sits at the end of the marina dock? The rest wait in Bayside's dry stack." });
         }
@@ -156,10 +177,11 @@ namespace PocketPet
             if (Save.yachtsOwned.Contains(k) || !CanBuy(Save, y.Price)) return;
             PayBusiness(y.Price, y.Name);
             Save.yachtsOwned.Add(k);
-            MoorYacht(k);
+            bool inSlip = SlipBusy == null; if (inSlip) MoorYacht(k);
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Shapes.Hex("#1F6FB2"));
-            Toast("The " + y.Name + " is yours! She's at the end of the marina dock. Go aboard, take her out, or throw a party tonight.");
+            JustBought(BoatKey(k));
+            Toast("The " + y.Name + " is yours! " + (inSlip ? "She's at the end of the marina dock." : "She's in dry stack until your slip is free."));
             Save.Write();
         }
 
@@ -168,7 +190,7 @@ namespace PocketPet
             if (Save.sportOwned || !CanBuy(Save, Sportfisher.Price)) return;
             PayBusiness(Sportfisher.Price, Sportfisher.Name);
             Save.sportOwned = true;
-            MoorSport();
+            MoorSport(); JustBought(BoatKey(Yachts.Length));
             Sfx("jingle_skill", 0.7f);
             Toast("The sportfisher is yours, on the marina dock. Book fishing charters at Reel Deal (the Bait & Tackle shed) or from the boat.");
             Save.Write();
