@@ -164,7 +164,7 @@ namespace PocketPet
 
         public static IEnumerable<int> Build(Kit k, Kit lit, Kit see, List<Rect> solids, System.Action<Vector2, float> ring, System.Func<float, float, float> land)
         {
-            stop = solids; round = ring; var P = HillHouses.Paint; var S = HillHouses.Skin; white = P("#F4F1E8", 0.45f); groove = P("#CFCABD", 0.2f); stone = S("ashlar", "#DCCBA8") ?? P("#DCCBA8", 0.1f); pale = P("#B9A57E", 0.1f); glass = P("#34505E", 0.9f); steel = P("#8C9398", 0.6f); leaf = P("#4C7D3A", 0.05f); yield return 0;
+            stop = solids; round = ring; var P = HillHouses.Paint; var S = HillHouses.Skin; white = P("#F4F1E8", 0.45f); groove = P("#CFCABD", 0.2f); yield return 0; stone = S("ashlar", "#DCCBA8") ?? P("#DCCBA8", 0.1f); yield return 0; pale = P("#B9A57E", 0.1f); glass = P("#34505E", 0.9f); steel = P("#8C9398", 0.6f); leaf = P("#4C7D3A", 0.05f); yield return 0;
             // Under your feet: big square slabs of the same stone, grass at the edges, asphalt where the cars stop.
             var slab = S("slabs", "#E3D7BF") ?? pale; yield return 0; var lawn = S("grass", "#7A9E4C") ?? leaf; yield return 0; k.Ground(lawn, Rect.MinMaxRect(0.3f, 0.3f, 48, 79), 0.02f); k.Ground(slab, Rect.MinMaxRect(48, 0.3f, 121.7f, 109.7f), 0.03f); yield return 0; k.Ground(S("asphalt", "#5C5F60") ?? P("#5C5F60", 0), Rect.MinMaxRect(27.5f, 72, 48, 109.7f), 0.035f); k.Ground(lawn, Rect.MinMaxRect(0.3f, 92.6f, 27.5f, 109.7f), 0.025f); yield return 0; k.Ground(S("gravel", "#D8C8A8") ?? pale, Rect.MinMaxRect(40, 50.8f, 48, 53.2f), 0.04f); yield return 0;
             // The round hall everybody comes in by, the north and south pavilions with their towers, the hall for talks, the round library.
