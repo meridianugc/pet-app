@@ -71,7 +71,7 @@ namespace PocketPet
 
         public void OpenAgents()
         {
-            var body = PhonePage("Agents", "necktie", () => OpenBusinesses()); PhoneBadge();
+            var body = PhonePage("Agents", "necktie"); PhoneBadge();
             var open = OpenSectors(); int pay = 0;
             foreach (var s in open) { var a = BestApplicant(AgentApplicants(s.Id)); if (a != null) pay += a.pay; }
             Pic(body, "handshake", 0, 5, 52); Words(body, "One agent runs a whole sector: staff, prices and every decision", 66, 0, open.Count > 0 ? 860 : 1500, 62, 25, Color.white);

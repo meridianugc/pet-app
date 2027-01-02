@@ -60,10 +60,11 @@ namespace PocketPet
         {
             var d = DefOf(b); var place = PlaceOf(b.id);
             var card = Box(p, x, y, w, h, Panel1); float top = 18;
+            float ph = h > 700 ? 250 : 168;
             if (photo)
             {
-                var pic = PhotoCard(card.transform, 0, 0, w, 168, PhotoOf(place), ArtOf(place), ColorOf(place), false, () => OpenCeo(b.id, 0));
-                FlagTag(pic, place.Land, "Needs you", 14, 14); CardWords(pic, d.Name, d.Boss, 28); top = 178;
+                var pic = PhotoCard(card.transform, 0, 0, w, ph, PhotoOf(place), ArtOf(place), ColorOf(place), false, () => OpenCeo(b.id, 0));
+                FlagTag(pic, place.Land, "Needs you", 14, 14); CardWords(pic, d.Name, d.Boss, 30); top = ph + 10;
             }
             var choices = new List<(string label, int odds, string icon, Action pick)>(); string title, text;
             if (b.evt >= 0)
@@ -84,7 +85,7 @@ namespace PocketPet
             }
             Words(card.transform, title, 24, top, w - 48, 40, 28, Hud.Gold);
             var say = Words(card.transform, text, 24, top + 42, w - 48, 84, 20, Color.white, TextAnchor.UpperLeft, false); say.horizontalOverflow = HorizontalWrapMode.Wrap;
-            float cy = top + 134, gap = 10, ch = Mathf.Min(96, (h - cy - 16 - gap * (choices.Count - 1)) / choices.Count);
+            float cy = top + 134, gap = 10, ch = Mathf.Min(106, (h - cy - 16 - gap * (choices.Count - 1)) / choices.Count);
             for (int i = 0; i < choices.Count; i++)
             {
                 var c = choices[i];
@@ -98,68 +99,6 @@ namespace PocketPet
         }
 
         // ---------- My Businesses ----------
-
-        /// The page itself. With an id, that business's decision comes first.
-        public void OpenBusinesses(string first = null)
-        {
-            var body = PhonePage("My Businesses", "briefcase"); PhoneBadge();
-            float x = 0;
-            foreach (var land in NationIds)
-            {
-                string l = land; int n = E.owned.FindAll(b => Nation(PlaceOf(b.id).Land) == l).Count + (l == "" ? R.biz.Count + (R.office ? 1 : 0) + (R.apts ? 1 : 0) : 0);
-                if (n == 0 && l != "" && l != "italy" && l != "sweden") continue;
-                x += LandChip(body, x, 0, l, LandName(l), n, bossLand == l, () => { bossLand = bossLand == l ? "all" : l; OpenBusinesses(); });
-            }
-            IconButton(body, PhoneW - 230, 0, 230, 62, "key", "My Places", Panel2, Color.white, OpenMyPlaces, 22);
-            IconButton(body, PhoneW - 474, 0, 230, 62, "house-with-garden", "Buy more", Panel2, Color.white, () => { saleGroup = "Business"; OpenForSale(); }, 22);
-
-            var far = SideBizes.FindAll(s => s.Owned(this)); if (E.owned.Count > 0 || HasProperty || far.Count > 0) Badge(IconButton(body, PhoneW - 718, 0, 230, 62, "necktie", "Agents", Hud.Mint, Hud.Ink, OpenAgents, 22), OpenSectors().Count, -4, -8);
-
-            const float top = 80, lw = 640; float h = PhoneH - top;
-            var wait = Waiting(); int made = R.lastOffice + R.lastApts + R.lastBiz; foreach (var b in E.owned) made += b.lastProfit; foreach (var s in far) made += s.Made(this);
-            if (E.owned.Count == 0 && far.Count == 0 && R.biz.Count == 0 && !R.office && !R.apts)
-            {
-                var none = PhotoCard(body, 0, top, PhoneW, h, PlacePhoto("app-sale"), null, Panel1, false, () => { saleGroup = "Business"; OpenForSale(); });
-                CardWords(none, "Buy your first business", "It earns every day while you play", 40, 110);
-                IconButton(none, 16, h - 100, 360, 80, "briefcase", "See what's for sale", Hud.Mint, Hud.Ink, () => { saleGroup = "Business"; OpenForSale(); });
-                return;
-            }
-            if (wait.Count > 0)
-            {
-                var b = wait.Find(o => o.id == first) ?? wait[0];
-                DecideCard(body, 0, top, lw, h, b, true, () => OpenBusinesses());
-                int left = EmpireBadge(); if (left > 1) { var more = Ui.Panel("More", body, Hud.Coral, false, 2f); more.raycastTarget = false; At(more.rectTransform, lw - 186, top + 14, 172, 46); Ui.Stretch(Ui.Label("N", more.transform, left + " waiting", 21, Color.white, true).rectTransform); }
-            }
-            else
-            {
-                var c = Box(body, 0, top, lw, h, Panel1); Pic(c.transform, "check-mark-button", 30, 30, 100);
-                Words(c.transform, "Nothing needs you", 150, 34, lw - 170, 50, 34, Color.white); Words(c.transform, "Decisions show up here with their choices", 150, 84, lw - 170, 36, 21, Hud.Muted);
-                Words(c.transform, Money(made), 30, 186, lw - 60, 96, 76, made >= 0 ? Hud.Mint : Hud.Coral); Words(c.transform, "made yesterday", 34, 280, lw - 60, 38, 25, Color.white);
-                int five = E.owned.Count % 5; Words(c.transform, "Empire bonus +" + Mathf.RoundToInt((EmpireBonus(Save) - 1) * 100) + "%", 34, 360, lw - 60, 40, 26, Hud.Gold);
-                for (int i = 0; i < 5; i++) { var s = Ui.Panel("Step", c.transform, i < five ? Hud.Gold : new Color(1, 1, 1, 0.12f), false, 3f); s.raycastTarget = false; At(s.rectTransform, 34 + i * 116, 410, 104, 22); }
-                Words(c.transform, (5 - five) + " more for another +5% on all of them", 34, 444, lw - 60, 36, 21, Hud.Muted);
-            }
-
-            // Everything you own: the ones that need you first, then the best earners.
-            var cards = new List<(OwnPlace p, BizState b, int profit, Action open)>();
-            foreach (var o in E.owned) { var b = o; cards.Add((PlaceOf(b.id), b, b.lastProfit, () => OpenCeo(b.id, 0))); }
-            if (R.office) cards.Add((PlaceOf("halden"), null, R.lastOffice, () => OpenFrom(() => OpenBusinesses(), () => OpenRealtyApp(0))));
-            if (R.apts) cards.Add((PlaceOf("tower"), null, R.lastApts, () => OpenFrom(() => OpenBusinesses(), () => OpenRealtyApp(0))));
-            foreach (var id in R.biz) { var s = Array.Find(Shops, k => k.id == id); if (PlaceOf(id) != null) cards.Add((PlaceOf(id), null, s.daily, () => OpenFrom(() => OpenBusinesses(), () => OpenRealtyApp(2)))); }
-            foreach (var s in far) { var p = AgentPlace(s.Key); cards.Add((p, null, s.Made(this), () => OpenPlaceFrom(p, null, () => OpenBusinesses()))); }
-            cards.RemoveAll(c => bossLand != "all" && Nation(c.p.Land) != bossLand);
-            cards.Sort((a, b) => { bool na = a.b != null && NeedsYou(a.b), nb = b.b != null && NeedsYou(b.b); return na != nb ? (na ? -1 : 1) : a.profit != b.profit ? b.profit.CompareTo(a.profit) : string.CompareOrdinal(a.p.Key, b.p.Key); });
-            const float gx = lw + 18, cw = 304, cardH = 272, gap = 14;
-            var grid = Drag(body, gx, top, PhoneW - gx, h, new Vector2(PhoneW - gx, Mathf.Max(h, (cards.Count + 2) / 3 * (cardH + gap) - gap)), "businesses");
-            for (int i = 0; i < cards.Count; i++)
-            {
-                var k = cards[i]; var c = PhotoCard(grid, i % 3 * (cw + gap), i / 3 * (cardH + gap), cw, cardH, PhotoOf(k.p), AgentArt(k.p), ColorOf(k.p), false, k.open);
-                Flag(c, k.p.Land, 14, 14, 48); CardWords(c, k.p.Name, k.b != null ? Ceo.Stars(k.b.stars) + "  ·  team Lv " + TeamLevel(k.b) : k.p.What);
-                PriceTag(c, Money(k.profit), 14, cardH - 122);
-                if (k.b != null) Badge(c, (k.b.evt >= 0 ? 1 : 0) + (k.b.report >= 0 ? 1 : 0), 12, 12);
-                var runs = k.b != null ? AgentOf(k.b) : AgentFor(far.Find(s => s.Key == k.p.Key)?.Sector ?? "property"); if (runs != null && (k.b == null || !NeedsYou(k.b))) AgentFace(c, cw - 70, 12, 58, runs);
-            }
-        }
 
         // ---------- One business ----------
 
@@ -184,19 +123,17 @@ namespace PocketPet
 
             // Left: the place, the next one you own, and every way out.
             const float lw = 330, x0 = 350, w = PhoneW - x0;
-            var pic = PhotoCard(body, 0, 0, lw, 300, PhotoOf(place), ArtOf(place), ColorOf(place), false, () => ShowCeo(id, 0));
+            var pic = PhotoCard(body, 0, 0, lw, 540, PhotoOf(place), ArtOf(place), ColorOf(place), false, () => ShowCeo(id, 0));
             FlagTag(pic, place.Land, CityOf(place.Land), 14, 14); CardWords(pic, Money(b.lastProfit) + " yesterday", Ceo.Stars(b.stars) + "  ·  " + BayDistrictName(PocketPet.Town.Site(id)), 25);
             int at = E.owned.IndexOf(b), of = E.owned.Count;
-            var flip = Box(body, 0, 314, lw, 70, Panel1); Words(flip.transform, (at + 1) + " of " + of, 80, 0, lw - 160, 70, 23, Color.white, TextAnchor.MiddleCenter);
+            var flip = Box(body, 0, 554, lw, 84, Panel1); Words(flip.transform, (at + 1) + " of " + of, 80, 0, lw - 160, 84, 23, Color.white, TextAnchor.MiddleCenter);
             if (of > 1) foreach (int step in new[] { -1, 1 })
             {
                 string to = E.owned[(at + step + of) % of].id;
-                var a = Box(flip.transform, step < 0 ? 0 : lw - 78, 0, 78, 70, Panel2, () => ShowCeo(to, ceoTab < CeoTabs.Length ? ceoTab : 0)); a.name = step < 0 ? "Previous" : "Next";
-                Pic(a.transform, step < 0 ? "left-arrow" : "right-arrow", 19, 15, 40);
+                var a = Box(flip.transform, step < 0 ? 0 : lw - 78, 0, 78, 84, Panel2, () => ShowCeo(to, ceoTab < CeoTabs.Length ? ceoTab : 0)); a.name = step < 0 ? "Previous" : "Next";
+                Pic(a.transform, step < 0 ? "left-arrow" : "right-arrow", 19, 22, 40);
             }
-            IconButton(body, 0, 398, lw, 74, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(place), 25);
-            var all = IconButton(body, 0, 486, lw, 70, "briefcase", "My Businesses", Panel2, Color.white, () => OpenBusinesses(), 23); Badge(all, EmpireBadge(), -6, -6);
-            IconButton(body, 0, 570, lw, 70, "key", "My Places", Panel2, Color.white, OpenMyPlaces, 23);
+            IconButton(body, 0, 652, lw, 90, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(place), 25);
 
             // Its parts, each showing how it's doing.
             int ups = 0; for (int i = 0; i < d.Ups.Length; i++) if (Has(b, i)) ups++;

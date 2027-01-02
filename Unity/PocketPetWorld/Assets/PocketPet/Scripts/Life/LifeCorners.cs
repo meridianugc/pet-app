@@ -226,7 +226,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Everyone here goes home", Pick = () => { Save.corners.Remove(CornerOf(m)); RebuildCrowd(m); if (!Shooting) Save.Write(); Hud.CloseModal(); if (fromPhone) Runners(); } });
             }
             if (!near) items.Add(new RadialDial.Item { Label = "Go there", Icon = "world-map", Sub = "Set a waypoint and sell to the buyers yourself", Pick = () => { Hud.CloseModal(); SetWaypoint(m.At, m.Place); } });
-            items.Add(new RadialDial.Item { Label = fromPhone ? "Back to runners" : "All runners", Icon = fromPhone ? "left-arrow" : "man-running", Sub = "Every spot in " + m.City + ", with Crew and Kingpin beside it", Pick = Runners });
+            items.Add(new RadialDial.Item { Label = fromPhone ? "Back to the corners" : "All corners", Icon = fromPhone ? "left-arrow" : "man-running", Sub = "Every spot in " + m.City + ", with Crew and Kingpin beside it", Pick = Runners });
             int g = Mathf.Max(0, CornerGood(m));
             Hud.OpenDial(SpotName(m), items, new RadialDial.Options { Icon = "triangular-flag", Back = fromPhone ? Runners : (Action)null, Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". " + Goods[g].name + " goes for $" + StreetPrice(g, m.At) + " a bag here." });
         }

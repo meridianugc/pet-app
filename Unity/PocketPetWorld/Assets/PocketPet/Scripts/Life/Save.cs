@@ -23,6 +23,10 @@ namespace PocketPet
         public int slot;              // where it stands underground: 0 = wherever there's room, 1.. = a spot in the car warehouse
     }
 
+    /// How often a shortcut on the phone gets used.
+    [Serializable]
+    public class PhoneUse { public string key = ""; public float n; }
+
     /// A motorcycle you own: which one, its color, and what's bolted on (Motorcycles.Slot says which number is what).
     [Serializable]
     public class OwnedMoto
@@ -56,6 +60,7 @@ namespace PocketPet
         // Travel: the country you're in ("" = home), your ticket, passport stamps, your parked car.
         public string abroad = "";
         public string ticketTo = "", ticketFrom = "";
+        public List<PhoneUse> phoneUse = new List<PhoneUse>();   // what the phone's shortcuts fill with (LifePhoneNow.cs)
         public string trip = "", lastPlace = "";   // where "Take me there" is taking you, and the last place you bought (LifePlaces.cs)
         public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1, summitDay = -9;
         public long ticketDep = -1;

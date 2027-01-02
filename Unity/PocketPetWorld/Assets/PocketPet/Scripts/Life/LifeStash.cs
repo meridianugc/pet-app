@@ -209,8 +209,6 @@ namespace PocketPet
             Ui.Place((RectTransform)open.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(px, 194), new Vector2(pw, 84));
             var vic = Hud.Pill(body, "Order stock", Hud.Mint, Hud.Ink, 30, OrderStock);
             Ui.Place((RectTransform)vic.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(px, 88), new Vector2(pw, 96));
-            var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);
-            Ui.Place((RectTransform)back.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(px, 0), new Vector2(pw, 76));
         }
 
         // ---------- Ordering stock from the phone ----------
@@ -220,6 +218,7 @@ namespace PocketPet
         /// included, at a bit over plane price. It lands in your stash the moment you pay.
         void OrderStock()
         {
+            PhoneUsed("stock");
             var items = new List<RadialDial.Item>();
             for (int g = 0; g < Goods.Length; g++)
             {

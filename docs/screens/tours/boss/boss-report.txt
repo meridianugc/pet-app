@@ -1,12 +1,20 @@
-ok    tap "Businesses"
-ok    a new game: My Businesses says what to buy
+ok    tap "Phone Business"
+ok    a new game: Business says what to buy
 ok    three decisions are waiting
-ok    tap "Decide"
+ok    the choices are right there
 ok    tap "Choice"
 ok    tap "Choice"
 ok    tap "Choice"
-ok    three more taps and nothing is waiting
-ok    tap "Bolt Burger"
+ok    three taps and nothing is waiting, still on Now
+ok    tap "Phone Business"
+ok    tap "Business tiki"
+ok    tap "Business bolt"
+ok    tap "Choice"
+ok    decided beside the photos, and the next one came up
+ok    tap "Choice"
+ok    that one too
+ok    tap "Business bolt"
+ok    tap "Part Today"
 ok    its own page opens
 ok    tap "Choice"
 ok    decided on its own page
@@ -28,20 +36,22 @@ ok    tap "Grow"
 ok    Grow opens
 ok    tap "Next"
 ok    the arrow goes to the next business
-ok    tap "My Places"
-ok    My Places in one tap
-ok    tap "Businesses"
-ok    tap "Maple Trust Bank"
-ok    tap "Loans"
-ok    tap "My Businesses"
-ok    and back to My Businesses
+ok    tap "Phone Go"
+ok    Go in one tap
+ok    tap "Phone Business"
+ok    tap "Business bank"
+ok    tap "Part Special"
+ok    tap "Back"
+ok    the arrow goes back to Business
+ok    tap "Phone Street"
+ok    Street opens
 ok    tap "Crew"
 ok    Crew opens
 ok    Lex and Mo are there
 ok    tap "More bags"
 ok    one tap and they carry 100
-ok    tap "Runners"
-ok    Runners
+ok    tap "Corners"
+ok    Corners
 ok    tap "Kingpin"
 ok    Kingpin
 ok    tap "Stash"
@@ -65,15 +75,15 @@ ok    tap "Hire a runner"
 ok    the reason shows over the page
 ok    tap "Claim a block"
 ok    a third block: the page closes and the line is on
-ok    tap "Runners"
+ok    tap "Corners"
 ok    tap "Palm Shores"
-ok    tap "Boardwalk"
+ok    tap "Spot Boardwalk"
 ok    the wheel for Boardwalk
 ok    press "Claim it" on the wheel
 ok    one more runner there
-ok    press "Back to runners" on the wheel
+ok    press "Back to the corners" on the wheel
 ok    one tap and it's the Runners page, still on Palm Shores
-ok    tap "Boardwalk"
+ok    tap "Spot Boardwalk"
 ok    the arrow on the wheel
 ok    the arrow goes there too
 ok    tap "Crew"
@@ -84,4 +94,155 @@ ok    Runners from the Kingpin map
 ok    tap "Kingpin"
 ok    the arrow on the wheel
 ok    and back to Kingpin
+ok    tap "Phone Now"
+ok    tap "Phone Go"
+ok    tap "Phone Now"
+ok    tap "Phone Business"
+ok    tap "Phone Now"
+ok    tap "Phone Street"
+ok    tap "Phone Now"
+ok    tap "Phone People"
+ok    tap "Phone Now"
+ok    tap "Phone Me"
+ok    tap "Phone Go"
+ok    tap "Phone Now"
+ok    tap "Phone Go"
+ok    tap "Phone Business"
+ok    tap "Phone Go"
+ok    tap "Phone Street"
+ok    tap "Phone Go"
+ok    tap "Phone People"
+ok    tap "Phone Go"
+ok    tap "Phone Me"
+ok    tap "Phone Business"
+ok    tap "Phone Now"
+ok    tap "Phone Business"
+ok    tap "Phone Go"
+ok    tap "Phone Business"
+ok    tap "Phone Street"
+ok    tap "Phone Business"
+ok    tap "Phone People"
+ok    tap "Phone Business"
+ok    tap "Phone Me"
+ok    tap "Phone Street"
+ok    tap "Phone Now"
+ok    tap "Phone Street"
+ok    tap "Phone Go"
+ok    tap "Phone Street"
+ok    tap "Phone Business"
+ok    tap "Phone Street"
+ok    tap "Phone People"
+ok    tap "Phone Street"
+ok    tap "Phone Me"
+ok    tap "Phone People"
+ok    tap "Phone Now"
+ok    tap "Phone People"
+ok    tap "Phone Go"
+ok    tap "Phone People"
+ok    tap "Phone Business"
+ok    tap "Phone People"
+ok    tap "Phone Street"
+ok    tap "Phone People"
+ok    tap "Phone Me"
+ok    tap "Phone Me"
+ok    tap "Phone Now"
+ok    tap "Phone Me"
+ok    tap "Phone Go"
+ok    tap "Phone Me"
+ok    tap "Phone Business"
+ok    tap "Phone Me"
+ok    tap "Phone Street"
+ok    tap "Phone Me"
+ok    tap "Phone People"
+ok    every button works from every page
+ok    tap "Phone Go"
+ok    tab Mine
+ok    tap "Phone Go"
+ok    tap "Tab For sale"
+ok    tab For sale
+ok    tap "Phone Go"
+ok    tap "Tab Trips"
+ok    tab Trips
+ok    tap "Phone Go"
+ok    tap "Tab Rides"
+ok    tab Rides
+ok    tap "Phone Go"
+ok    tap "Tab Map"
+ok    tab Map
+ok    tap "Phone Business"
+ok    tab Businesses
+ok    tap "Phone Business"
+ok    tap "Tab Agents"
+ok    tab Agents
+ok    tap "Phone Business"
+ok    tap "Tab My job"
+ok    tab My job
+ok    tap "Phone Business"
+ok    tap "Tab Money"
+ok    tab Money
+ok    tap "Phone Street"
+ok    tab Corners
+ok    tap "Phone Street"
+ok    tap "Tab Stash"
+ok    tab Stash
+ok    tap "Phone Street"
+ok    tap "Tab Crew"
+ok    tab Crew
+ok    tap "Phone Street"
+ok    tap "Tab Kingpin"
+ok    tab Kingpin
+ok    tap "Phone People"
+ok    tab People
+ok    tap "Phone People"
+ok    tap "Tab Texts"
+ok    tab Texts
+ok    tap "Phone People"
+ok    tap "Tab Two players"
+ok    tab Two players
+ok    tap "Phone Me"
+ok    tab Me
+ok    tap "Phone Me"
+ok    tap "Tab Skills"
+ok    tab Skills
+ok    tap "Phone Me"
+ok    tap "Tab Story"
+ok    tab Story
+ok    tap "Phone Business"
+ok    tap "Tab Money"
+ok    tap "Bank"
+ok    the bank keeps the six buttons
+ok    tap "Phone Go"
+ok    and Go is one tap from it
+ok    tap "Kind Boats"
+ok    my boats
+ok    tap "Kind All"
+ok    tap "Shortcut 0"
+ok    home: phone, Take me home
+ok    tap "Phone Go"
+ok    tap "Go yacht3"
+ok    a yacht: phone, Go, its green button
+ok    tap "Shortcut 1"
+ok    the car: phone, Bring my car
+ok    tap "Phone Street"
+ok    tap "Palm Shores"
+ok    tap "Spot Boardwalk"
+ok    a corner: phone, Street, the city, the spot
+ok    tap "Phone Business"
+ok    tap "Phone Street"
+ok    from a business to the street in one tap
+ok    the quick wheel
+ok    press "Decide" on the wheel
+ok    Decide goes straight to the choices
+ok    press "Home" on the wheel
+ok    Home from the wheel
+ok    tap "Phone Go"
+ok    tap "Tab Map"
+ok    tap "Phone Business"
+ok    tap "Tab Money"
+ok    tap "Bank"
+ok    tap "Phone Street"
+ok    no Street button when you don't deal
+ok    tap "Phone Together"
+ok    tap "Phone Me"
+ok    and out of it in one tap
 done
