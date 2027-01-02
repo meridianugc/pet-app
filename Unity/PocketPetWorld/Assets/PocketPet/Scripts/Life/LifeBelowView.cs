@@ -25,14 +25,14 @@ namespace PocketPet
         /// Puts the cut up again, the way the drawing and your upgrades are now.
         void StandBelow()
         {
-            if (belowFill != null) StopCoroutine(belowFill); belowFill = null; if (belowStage != null) PocketPet.Town.LetGo(belowStage.gameObject); var h = BelowHome; var lift = buildPlan.Lift; bool vault = HasUp(h, UpVault), strong = Save.strongroom;
+            if (belowFill != null) StopCoroutine(belowFill); belowFill = null; if (belowStage != null) PocketPet.Town.LetGo(belowStage.gameObject); var h = BelowHome; var lift = buildPlan.Lift; bool vault = HasUp(h, UpVault), strong = Save.strongroom; float was = below == null ? 0 : below.ShaftX;
             belowStage = new GameObject("Below").transform; belowStage.SetParent(buildLot.Root, false); belowStage.localPosition = Vector3.up * BelowHigh;
             below = new Town.Below
             {
                 Garage = buildPlan.Ramp > 0, Lift = lift != null, Vault = vault, Tunnel = HasUp(h, UpTunnel), Warehouse = vault && HasWare(WareHall), Stacks = HasWare(WareStacks), Platforms = HasWare(WarePlatforms), Look = buildPlan.Garage, Hex = Save.hexLight, ShaftX = lift == null ? 0 : Mathf.Clamp(buildPlan.X(0) + HomePlan.Foot(lift).center.x * HomePlan.Cell, -5, 5),
                 Gold = strong ? GoldFull : 0, Cash = Mathf.Clamp01(Save.dirty / 2000000f),
             };
-            PocketPet.Town.BelowStage(belowStage, buildPlan, below); if (belowFar <= 0) belowAt = new Vector2(below.ShaftX + 2, 0); MakeBelowTags(); belowFill = StartCoroutine(FillBelow(below));
+            PocketPet.Town.BelowStage(belowStage, buildPlan, below); if (belowFar <= 0) belowAt = new Vector2(below.ShaftX + 2.5f, 0); else belowAt.x += below.ShaftX - was; MakeBelowTags(); belowFill = StartCoroutine(FillBelow(below));
         }
         /// Your own cars, one a picture: what's parked in this garage, what stands in the warehouse, and the one you drive on the ramp.
         IEnumerator FillBelow(Town.Below b)
@@ -53,14 +53,14 @@ namespace PocketPet
         // ---------- Looking at it ----------
 
         bool StoryUp(int l) { for (int x = 0; x < buildPlan.NX; x++) for (int z = 0; z < buildPlan.NZ; z++) if (buildPlan.Slab[l, x, z] > 0) return true; return false; }
-        float BelowTop => buildPlan.Feet() == 0 ? 4 : StoryUp(2) ? 12.4f : StoryUp(1) ? 9.4f : 6.4f;
+        float BelowTop => buildPlan.Feet() == 0 ? 6 : StoryUp(2) ? 15.6f : StoryUp(1) ? 12.4f : 9f;
         void BelowCamera()
         {
-            float tan = Mathf.Tan(21 * Mathf.Deg2Rad), whole = (BelowTop + 18) / 2 / tan; if (belowFar <= 0) { belowFar = whole; belowAt.y = (BelowTop - 18) / 2; } belowFar = Mathf.Clamp(belowFar, 16, whole * 1.25f); belowAt.x = Mathf.Clamp(belowAt.x, below.ShaftX - 24, below.ShaftX + 27); belowAt.y = Mathf.Clamp(belowAt.y, -15, 8);
+            float tan = Mathf.Tan(21 * Mathf.Deg2Rad), whole = (BelowTop + 20) / 2 / tan; if (belowFar <= 0) { belowFar = whole; belowAt.y = (BelowTop - 20) / 2; } belowFar = Mathf.Clamp(belowFar, 16, whole * 1.25f); belowAt.x = Mathf.Clamp(belowAt.x, below.ShaftX - 24, below.ShaftX + 27); belowAt.y = Mathf.Clamp(belowAt.y, -15, 8);
             var t = Rig.Cam.transform; t.SetPositionAndRotation(belowStage.TransformPoint(new Vector3(belowAt.x, belowAt.y, -belowFar)), belowStage.rotation); Rig.Focus = buildFocus; Rig.Cam.nearClipPlane = 0.3f; if (Rig.Cam.fieldOfView != 42) Rig.Cam.fieldOfView = 42;
             foreach (var (part, tag) in belowTags) { if (tag == null) continue; var s = Rig.Cam.WorldToScreenPoint(belowStage.TransformPoint(BelowTagAt(part))); tag.position = new Vector3(s.x, s.y, 0); }
         }
-        Vector3 BelowTagAt(string part) { float s = below.ShaftX; return part == "garage" ? new Vector3(s + 8.5f, PocketPet.Town.GTop - 0.9f, 0) : part == "ramp" ? new Vector3(s + 24, 2.6f, 0) : part == "lift" ? new Vector3(s, PocketPet.Town.VFloor - 1.3f, 0) : part == "vault" ? new Vector3(s - 11.8f, PocketPet.Town.VFloor - 1.3f, 0) : part == "tunnel" ? new Vector3(s - 24.4f, PocketPet.Town.VFloor + 5.3f, 0) : new Vector3(s + 15, PocketPet.Town.WFloor - 1.3f, 0); }
+        Vector3 BelowTagAt(string part) { float s = below.ShaftX; return part == "garage" ? new Vector3(s + 8.5f, PocketPet.Town.GTop - 0.9f, 0) : part == "ramp" ? new Vector3(s + 22.5f, 1.9f, 0) : part == "lift" ? new Vector3(s, PocketPet.Town.VFloor - 1.3f, 0) : part == "vault" ? new Vector3(s - 11.8f, PocketPet.Town.VFloor - 1.3f, 0) : part == "tunnel" ? new Vector3(s - 24.4f, PocketPet.Town.VFloor + 5.3f, 0) : new Vector3(s + 15, PocketPet.Town.WFloor - 1.3f, 0); }
 
         void MakeBelowTags()
         {
