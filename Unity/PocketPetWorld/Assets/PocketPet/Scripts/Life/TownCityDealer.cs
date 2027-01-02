@@ -36,7 +36,7 @@ namespace PocketPet
     {
         /// A dealership: an open forecourt with flags and lights, and a hall behind glass. What stands on top of it is the city's own
         /// kind of building. k takes what you see from afar; the furniture comes as you get close (CarLotInside).
-        public static void CarLotShell(Kit k, CarLot c, string look, Action<Rect> solid, Action<Vector3, float, string, string, float, float> letters, Func<Vector3, Transform> at)
+        public static void CarLotShell(Kit k, CarLot c, string look, Action<Rect> solid, Action<Vector3, float, string, string, float, float> letters, Func<Vector3, Transform> at, bool pictures = true)
         {
             var s = euroLooks.TryGetValue(look ?? "", out var l) ? l : euroLooks["noble"]; var own = look != null && lotStyles.TryGetValue(look, out var mine) ? mine : null; var wall = own != null ? own.Paint : s.Paint(2); var trim = Pt(own?.Trim ?? s.Trim, 0.3f); var foot = Surf.Get("ashlar", own?.Foot ?? s.Foot ?? s.Trim, 1.4f);
             var black = Pt("#17191D", 0.55f); var accent = Pt(c.Who.Hex, 0.5f); var neon = Shapes.Glow(Shapes.Hex(c.Who.Hex)); var lamp = Shapes.Glow(Shapes.Hex("#FFF4E2")); var steel = Surf.Get("brushed", "#A9AFB6"); var paint = Pt("#F1EFE8", 0.2f);
@@ -81,11 +81,7 @@ namespace PocketPet
 
             // Lines of light along both side walls, and the cars they sell in big lit frames.
             foreach (int e in new[] { -1, 1 }) { float w0 = e * (half - 0.3f), w1 = e * (half - 0.36f); B(neon, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 4.62f, 4.68f, F + 0.7f, D - 0.6f); B(neon, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 0.16f, 0.2f, F + 0.7f, D - 0.6f); }
-            var models = c.Who.Models; int hung = 0; foreach (var (e, v) in CarLotFrames(c))
-            {
-                if (models.Length == 0) break; var pic = CarTiles.Get(Car.Lineup[models[hung % models.Length]].Kit); hung++; if (pic == null) continue; float w0 = e * (half - 0.3f), w1 = e * (half - 0.38f); B(black, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 1.5f, 3.9f, v - 1.75f, v + 1.75f); B(neon, Mathf.Min(w0, w1 - e * 0.01f), Mathf.Max(w0, w1 - e * 0.01f), 1.42f, 1.5f, v - 1.75f, v + 1.75f);
-                var spot = c.W(e * (half - 0.45f), 2.7f, v); CarFrame(at(spot), spot, c.Yaw + e * 90, pic, c.Who.Hex);
-            }
+            if (pictures) foreach (var _ in CarLotPictures(k, c, at)) { }
             // ----- The sign at the street, flags on both sides, and strings of bulbs over the cars.
             foreach (int e in new[] { -1, 1 })
             {
@@ -93,6 +89,18 @@ namespace PocketPet
                 B(accent, Mathf.Min(u, u - e * 1.15f), Mathf.Max(u, u - e * 1.15f), 4.3f, 7.2f, 0.685f, 0.715f); B(Pt("#F4F1EA", 0.3f), Mathf.Min(u, u - e * 1.15f), Mathf.Max(u, u - e * 1.15f), 5.35f, 6.1f, 0.675f, 0.725f);
             }
             { float u = door + 1.9f; B(black, u - 0.5f, u + 0.5f, 0, 0.3f, 0.35f, 1.05f); B(black, u - 0.42f, u + 0.42f, 0.3f, 4.1f, 0.5f, 0.9f); B(neon, u - 0.46f, u + 0.46f, 4.1f, 4.18f, 0.46f, 0.94f); B(accent, u - 0.44f, u + 0.44f, 2.9f, 3.9f, 0.47f, 0.93f); solid(c.R(u - 0.5f, 0.35f, u + 0.5f, 1.05f)); k.Box(Pt("#F4F1EA", 0.4f), c.W(u, 3.4f, 0.45f), new Vector3(0.6f, 0.16f, 0.03f), q, Vector2.one * 0.5f, true, true); foreach (int e in new[] { -1, 1 }) k.Tube(Pt("#F4F1EA", 0.4f), c.W(u + e * 0.2f, 3.27f, 0.47f), c.W(u + e * 0.2f, 3.27f, 0.43f), 0.09f, 12); k.Box(Pt("#F4F1EA", 0.4f), c.W(u, 3.52f, 0.45f), new Vector3(0.34f, 0.13f, 0.03f), q, Vector2.one * 0.5f, true, true); }
+        }
+
+        /// The cars they sell, in big lit frames along both side walls: one a step, for each picture has to be read in.
+        static IEnumerable<int> CarLotPictures(Kit k, CarLot c, Func<Vector3, Transform> at)
+        {
+            float half = c.Wide / 2; var q = c.Q; var black = Pt("#17191D", 0.55f); var neon = Shapes.Glow(Shapes.Hex(c.Who.Hex)); void B(Material m, float u0, float u1, float y0, float y1, float v0, float v1) { if (u1 - u0 > 0.004f && y1 - y0 > 0.004f && v1 - v0 > 0.004f) k.Box(m, c.W((u0 + u1) / 2, (y0 + y1) / 2, (v0 + v1) / 2), new Vector3(u1 - u0, y1 - y0, v1 - v0), q, Vector2.one * 0.5f, true, true); }
+            var models = c.Who.Models; int hung = 0; foreach (var (e, v) in CarLotFrames(c))
+            {
+                if (models.Length == 0) break; var pic = CarTiles.Get(Car.Lineup[models[hung % models.Length]].Kit); hung++; if (pic == null) continue; yield return hung; float w0 = e * (half - 0.3f), w1 = e * (half - 0.38f); B(black, Mathf.Min(w0, w1), Mathf.Max(w0, w1), 1.5f, 3.9f, v - 1.75f, v + 1.75f); B(neon, Mathf.Min(w0, w1 - e * 0.01f), Mathf.Max(w0, w1 - e * 0.01f), 1.42f, 1.5f, v - 1.75f, v + 1.75f);
+                var spot = c.W(e * (half - 0.45f), 2.7f, v); CarFrame(at(spot), spot, c.Yaw + e * 90, pic, c.Who.Hex);
+                yield return hung;
+            }
         }
 
         /// What you see once you're near: the desk, somewhere to sit, coffee, the wheel wall, plants and strings of lights.

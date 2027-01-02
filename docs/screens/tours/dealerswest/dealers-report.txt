@@ -13,7 +13,7 @@ west: VAN NUYS AUTO ROW, 15 of 15 cars out: Model 3 Performance, Model Y Long Ra
 west: LITTLE TOKYO IMPORTS, 15 of 15 cars out: Skyline GT-R R34, Supra RZ, RX-7 FD, NSX, Silvia S15, Sprinter Trueno AE86, 240Z 1971, Lancer Evolution IX, WRX STI, S2000, Civic Type R EK9, Eclipse GSX 1995, MX-5 Miata 1990, Z Performance, GT-R Nismo PASS
   on foot from the street to the desk and every car PASS
   next one: RX-7 FD PASS
-  test drive PASS, you stand at (4.40, -18.01, -0.91)
+  test drive PASS, you stand at (4.40, -18.01, -0.92)
   bought Skyline GT-R R34 PASS at (4.40, -0.01, 0.00)
   drove 10.0 m off the lot PASS
 west: HIGH DESERT OFF-ROAD, 14 of 14 cars out: Bronco Raptor, Wrangler Rubicon 392, CJ-7 Renegade 1980, Land Cruiser FJ40 1977, F-150 Raptor R, Gladiator Rubicon, Bronco 1969, Scout II 1979, 4Runner TRD Pro, Tacoma TRD Off-Road, Willys MB 1943, 1500 TRX, H1 Alpha, Cherokee Sport 1998 PASS
@@ -31,12 +31,19 @@ west: COWTOWN TRUCKS, 15 of 15 cars out: F-250 Super Duty King Ranch, F-150 Rapt
 west: BIG D MOTORS, 15 of 15 cars out: Escalade-V, F-150 Lariat PowerBoost, Tahoe RST, Navigator, Challenger SRT Demon 170, Charger SRT Hellcat, Camaro Z/28 1969, GT500 1967, Chevelle SS 454, Hemi 'Cuda 1970, Silverado 1500 ZR2, Sequoia Capstone, Viper GTS, Corvette Z06, CT5-V Blackwing PASS
   on foot from the street to the desk and every car PASS
   next one: Navigator PASS
-  test drive PASS, you stand at (-4.40, -18.01, 1.13)
+  test drive PASS, you stand at (-4.40, -18.01, 0.91)
   bought Escalade-V PASS at (-4.40, -0.01, 0.00)
-  drove 10.4 m off the lot PASS
+  drove 10.1 m off the lot PASS
 west: YAMPA VALLEY 4X4, 14 of 14 cars out: 4Runner TRD Pro, Defender 110 P400, WRX STI, Land Cruiser 250, Tacoma TRD Off-Road, Wrangler Rubicon 392, Grand Wagoneer, GX 460, V60 Polestar Engineered, R1T Quad Motor, Bronco 1996 Eddie Bauer, Land Cruiser 80 1994, Ridgeline Sport, Sport quattro S1 PASS
   on foot from the street to the desk and every car PASS
-GLITCH Exception: IndexOutOfRangeException: Index was outside the bounds of the array.
-PocketPet.Life+<DealerShots>d__2653.MoveNext () (at <a361df8d177d4fd7a55c21a2b9e793d5>:0)
-UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-
+  next one: Defender 110 P400 PASS
+  test drive PASS, you stand at (-4.40, -18.01, 0.91)
+  bought 4Runner TRD Pro PASS at (-4.40, -0.01, 0.00)
+  drove 10.3 m off the lot PASS
+west: TEN MILE MOTORS, 14 of 14 cars out: R1S Quad Motor, G 63, Range Rover P530, Grenadier, WRX STI, GX 550 Overtrail, Wrangler Rubicon 392, Bronco Badlands 2-Door, Defender 90 1997, RS 6 Avant, Land Cruiser FJ40 1977, Jimny, Taycan Turbo S, F-150 Lariat PowerBoost PASS
+  on foot from the street to the desk and every car PASS
+  next one: G 63 PASS
+  test drive PASS, you stand at (-0.91, -18.01, -4.40)
+  bought R1S Quad Motor PASS at (0.00, -0.01, -4.40)
+  drove 10.1 m off the lot PASS
+done
