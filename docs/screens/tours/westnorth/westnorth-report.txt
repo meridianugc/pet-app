@@ -1,0 +1,80 @@
+land and horizon: 14.8 s, 2264 MB held
+4190-lake-and-skyline: draws 2290, triangles 1749540, 2602 MB held, 510 pieces up (8.5 s)
+4191-lake-sign: draws 2985, triangles 2173340, 2547 MB held, 593 pieces up (1.6 s)
+4192-fountains: draws 3461, triangles 2868708, 2638 MB held, 605 pieces up (0.0 s)
+     over four pictures: 3141 draws, 2526k triangles; the heaviest 3177 and 2548k
+      / The West's land: 138 shapes, 1132 draws, 577k triangles
+         biggest:  Coast 2750 16k at 3113,1775  Coast 3475 16k at 3838,1775  Coast 1300 16k at 1663,1775  Coast 2025 15k at 2388,1775  Coast -8840 11k at -8450,1422  Coast -8060 11k at -7670,1422
+     LA far wide - / LA far: 130 shapes, 142 draws, 159k triangles
+         biggest:  Chart 0.15 29k at -3777,1320  Chart 0.15 29k at -425,2114  Chart 0.15 28k at -526,1251  Chart 0.15 25k at -3776,2056  Chart 0.15 18k at -4592,2095  Chart 0.15 11k at -373,643
+     City shops / Wall parts: 14 shapes, 44 draws, 481k triangles
+         biggest:  Leaf#5B8B45 30k at -925,3272  Leaf#5B8B45 26k at -859,3271  Leaf#5B8B45 25k at -803,3270  Leaf#5B8B45 25k at -818,3269  Leaf#4E7A3C 14k at -814,3240  Leaf#4E7A3C 14k at -869,3271
+      / Bowl: 20 shapes, 32 draws, 70k triangles
+         biggest:  Chart 0.15 30k at -1259,2430  Chart 0.38 30k at -1265,2429  Chart 0.15 29k at -1241,2431  Chart 0.38 29k at -1235,2431  Chart 0.15 11k at -1259,2430  Leaf#3F5F36 6k at -1221,2431
+      / Ballpark: 15 shapes, 27 draws, 66k triangles
+      / Hills: 5 shapes, 17 draws, 126k triangles
+     City shops / Tiny: 5 shapes, 17 draws, 110k triangles
+      / Near grass: 37 shapes, 49 draws, 107k triangles
+     LA far wide / LA far: 64 shapes, 76 draws, 66k triangles
+      / Echo Park Lake: 40 shapes, 58 draws, 80k triangles
+      / Chateau: 18 shapes, 30 draws, 48k triangles
+     LA block / Wall parts: 13 shapes, 26 draws, 63k triangles
+     cars: 18 shapes, 91 draws, 26k triangles
+     people: 11 shapes, 133 draws, 74k triangles
+      / Far town: 51 shapes, 63 draws, 43k triangles
+     LA far - / LA far: 94 shapes, 106 draws, 35k triangles
+     all the shadows: 246 draws, 492k triangles
+     the trees without their shadows: 38 draws, 62k triangles
+     all the trees together: 102 draws, 74k triangles
+     trees: 32 x Linden 2 2 340 ; 23 x Linden 1 2 340 ; 18 x Linden 0 2 340 ; 4 x Linden 0 1 976 ; 8 x Near thin 3 408 ; 3 x Linden 1 1 976 ; 6 x Near thin 3 408 ; 12 x Near thin 6 204 shadow only; 1 x Linden 2 0 2302 ; 1 x Linden 2 0 2302 shadow only; 1 x Linden 1 0 2302 +shadow; 2 x Linden 2 1 976 
+     and whole again: 3129 draws, 2519k triangles
+4193-boathouse: draws 3262, triangles 2460339, 2597 MB held, 629 pieces up (0.4 s)
+4194-boathouse-from-water: draws 4054, triangles 3148009, 2635 MB held, 630 pieces up (0.0 s)
+     over four pictures: 3988 draws, 2972k triangles; the heaviest 4036 and 2999k
+      / The West's land: 140 shapes, 1149 draws, 565k triangles
+         biggest:  Coast 2750 16k at 3113,1775  Coast 3475 16k at 3838,1775  Coast 1300 16k at 1663,1775  Coast 2025 15k at 2388,1775  Coast -7280 11k at -6890,1422  Coast -1000 9k at -950,1772
+     people: 52 shapes, 552 draws, 361k triangles
+         biggest:  Person_LOD1 11k at -845,3303  Person_LOD1 10k at -855,3300  Person_LOD1 10k at -845,3303  Person_LOD2 4k at -901,3238  Person_LOD2 4k at -788,3243  Person_LOD2 4k at -787,3239
+     LA far wide - / LA far: 99 shapes, 115 draws, 137k triangles
+         biggest:  Chart 0.15 29k at -3777,1320  Chart 0.15 29k at -425,2114  Chart 0.15 28k at -526,1251  Chart 0.15 11k at -373,643  Chart 0.15 10k at -1060,2114  Chart 0.15 9k at -2954,2095
+     City shops / Wall parts: 15 shapes, 51 draws, 521k triangles
+         biggest:  Leaf#5B8B45 30k at -925,3272  Leaf#5B8B45 26k at -859,3271  Leaf#5B8B45 25k at -803,3270  Leaf#5B8B45 25k at -818,3269  Leaf#4E7A3C 16k at -806,3269  Leaf#4E7A3C 14k at -814,3240
+      / Bowl: 20 shapes, 36 draws, 72k triangles
+      / Ballpark: 15 shapes, 31 draws, 68k triangles
+      / Hills: 5 shapes, 21 draws, 128k triangles
+      / Near grass: 39 shapes, 52 draws, 106k triangles
+     City shops / Tiny: 5 shapes, 21 draws, 112k triangles
+     LA block / Wall parts: 39 shapes, 57 draws, 100k triangles
+     cars: 38 shapes, 150 draws, 52k triangles
+     LA far wide / LA far: 70 shapes, 86 draws, 61k triangles
+      / Echo Park Lake: 37 shapes, 62 draws, 83k triangles
+      / Chateau: 18 shapes, 34 draws, 49k triangles
+     LA block / LA block: 62 shapes, 75 draws, 43k triangles
+      / Far town: 66 shapes, 82 draws, 48k triangles
+     all the shadows: 410 draws, 641k triangles
+     the trees without their shadows: 41 draws, 72k triangles
+     all the trees together: 78 draws, 75k triangles
+     trees: 38 x Linden 2 2 340 ; 35 x Linden 1 2 340 ; 16 x Linden 0 2 340 ; 5 x Linden 0 1 976 ; 4 x Linden 2 1 976 ; 9 x Near thin 3 408 ; 12 x Near thin 6 204 ; 6 x Near thin 3 408 ; 1 x Linden 1 0 2302 +shadow; 1 x Linden 0 0 2302 +shadow; 10 x Near thin 6 204 shadow only; 2 x Linden 2 1 976 shadow only
+     and whole again: 3972 draws, 2963k triangles
+4195-lotus: draws 3135, triangles 2497420, 2597 MB held, 609 pieces up (0.0 s)
+4196-bridge-island: draws 3247, triangles 2350913, 2639 MB held, 609 pieces up (0.0 s)
+4197-lady-of-the-lake: draws 3117, triangles 2469112, 2613 MB held, 619 pieces up (1.0 s)
+4198-swan-boats: draws 1955, triangles 1975322, 2557 MB held, 620 pieces up (0.0 s)
+4199-lake-from-above: draws 3589, triangles 2006303, 2636 MB held, 581 pieces up (0.2 s)
+4200-lake-night: draws 2647, triangles 1730733, 2597 MB held, 582 pieces up (0.2 s)
+4201-boathouse-night: draws 2548, triangles 2068652, 2645 MB held, 604 pieces up (1.4 s)
+4202-echo-park-ave: draws 3503, triangles 2294321, 2719 MB held, 636 pieces up (2.0 s)
+4203-shops: draws 3390, triangles 2594316, 2724 MB held, 637 pieces up (0.0 s)
+4204-flats: draws 2424, triangles 1845553, 2768 MB held, 644 pieces up (0.3 s)
+4205-homes-echo: draws 2148, triangles 1699341, 2759 MB held, 644 pieces up (0.2 s)
+4206-homes-baxter: draws 2401, triangles 1451165, 2720 MB held, 585 pieces up (1.1 s)
+4207-broadway-shops: draws 2795, triangles 2116735, 2757 MB held, 608 pieces up (2.1 s)
+4208-spring-arts: draws 2662, triangles 1720414, 2737 MB held, 569 pieces up (1.1 s)
+4209-homes-main: draws 2412, triangles 1579919, 2697 MB held, 570 pieces up (1.0 s)
+4210-elysian-palms: draws 2274, triangles 1894974, 2680 MB held, 574 pieces up (0.6 s)
+4211-elysian-park: draws 1931, triangles 1851934, 2759 MB held, 556 pieces up (0.1 s)
+4212-elysian-sign: draws 3788, triangles 2191330, 2745 MB held, 526 pieces up (0.1 s)
+4213-toward-downtown: draws 1935, triangles 1387088, 2736 MB held, 552 pieces up (1.4 s)
+4214-north-from-above: draws 3091, triangles 1396096, 2698 MB held, 451 pieces up (0.4 s)
+4215-north-night-above: draws 3260, triangles 1448959, 2663 MB held, 451 pieces up (0.0 s)
+no errors
