@@ -1,16 +1,16 @@
-at home, just started: 495 MB game, 0 MB graphics
-READABLE 57 MB in 1164 meshes still keep a spare copy (0 MB of them built in code)
-MESHES 621 MB in all; 41 MB in 165 meshes no renderer in the scene uses
-Meshes shown, by place (469 MB)
-      45 MB  PocketPetWorld/Town/Pinecrest
+at home, just started: 498 MB game, 0 MB graphics
+READABLE 61 MB in 1183 meshes still keep a spare copy (0 MB of them built in code)
+MESHES 626 MB in all; 41 MB in 164 meshes no renderer in the scene uses
+Meshes shown, by place (473 MB)
+      46 MB  PocketPetWorld/Town/Pinecrest
       20 MB  PocketPetWorld/Town/I-410
-      20 MB  PocketPetWorld/Town/Edge fences
+      19 MB  PocketPetWorld/Town/Edge fences
       17 MB  PocketPetWorld/Town/Street paint
       12 MB  PocketPetWorld/Town/Maple International
       12 MB  PocketPetWorld/Town/I-25 and I-45
        9 MB  PocketPetWorld/Town/Overpass I-5
        8 MB  PocketPetWorld/Town/Lady Vesper
-       6 MB  PocketPetWorld/Town/Sunset Pier
+       7 MB  PocketPetWorld/Town/Sunset Pier
        6 MB  PocketPetWorld/Town/Wild
        6 MB  PocketPetWorld/Town/I-10
        5 MB  PocketPetWorld/Town/Fresh Basket
@@ -20,11 +20,12 @@ Meshes shown, by place (469 MB)
        4 MB  PocketPetWorld/Town/Redline Dragway
        4 MB  PocketPetWorld/Town/Boardwalk shops
        4 MB  PocketPetWorld/Town/manor
+       4 MB  PocketPetWorld/Town/Pump & Go station
        4 MB  PocketPetWorld/Town/River wall
        3 MB  PocketPetWorld/Town/I-35
        3 MB  PocketPetWorld/Town/Eastgate Field
-       3 MB  PocketPetWorld/Town/Pump & Go station
        3 MB  PocketPetWorld/Town/Sidewinder Drift Park
+       3 MB  PocketPetWorld/Town/City shops
        3 MB  PocketPetWorld/Town/The Strip 10
        3 MB  PocketPetWorld/Town/The Strip 8
        3 MB  PocketPetWorld/Town
@@ -37,7 +38,6 @@ Meshes shown, by place (469 MB)
        2 MB  PocketPetWorld/Town/Red Mesa
        2 MB  PocketPetWorld/Town/The Strip 11
        2 MB  PocketPetWorld/Home/Furniture
-       2 MB  PocketPetWorld/Town/City shops
        2 MB  PocketPetWorld/Town/Maple Lane south
        2 MB  PocketPetWorld/Town/Torro Trail
        2 MB  PocketPetWorld/Town/Meridian Star
@@ -47,7 +47,7 @@ Meshes shown, by place (469 MB)
        2 MB  PocketPetWorld/Town/Skyway US 45
        2 MB  PocketPetWorld/Town/Skyway I-20
        2 MB  PocketPetWorld/Town/Ford Mustang Dark Horse
-Meshes hidden (inactive), by place (110 MB)
+Meshes hidden (inactive), by place (111 MB)
       14 MB  PocketPetWorld/Town/Maple International
        8 MB  PocketPetWorld/Town/Silver Bay International Circuit
        7 MB  PocketPetWorld/Workplace tower/City backdrop
@@ -55,20 +55,22 @@ Meshes hidden (inactive), by place (110 MB)
        3 MB  PocketPetWorld/Town/Iron Horse Cycles
        2 MB  PocketPetWorld/Town/Street life (2, -3)
        2 MB  PocketPetWorld/Town/Halcyon and Sons
+       2 MB  PocketPetWorld/24-foot enclosed trailer/Body
        2 MB  PocketPetWorld/Town/Cliffside 41
        1 MB  PocketPetWorld/Town/Street life (3, -3)
+       1 MB  PocketPetWorld/Town/Corner Deli
        1 MB  PocketPetWorld/Town/Street life (3, 3)
-       1 MB  PocketPetWorld/Town/Street life (4, -3)
        1 MB  PocketPetWorld/Town/Street life (3, 2)
+       1 MB  PocketPetWorld/Town/Street life (4, -3)
        1 MB  PocketPetWorld/Town/Cliffside 40
+       1 MB  PocketPetWorld/18-foot open trailer/Body
        1 MB  PocketPetWorld/Town/Cliffside 61
        1 MB  PocketPetWorld/Town/Cliffside 0
-       1 MB  PocketPetWorld/Town/Street life (3, -1)
        1 MB  PocketPetWorld/Town/Street life (4, -1)
+       1 MB  PocketPetWorld/Town/Street life (3, -1)
        1 MB  PocketPetWorld/Town/Street life (1, -5)
-       1 MB  PocketPetWorld/Town/City shops
-       1 MB  PocketPetWorld/Town/Street life (4, 0)
        1 MB  PocketPetWorld/Town/Street life (3, 0)
+       1 MB  PocketPetWorld/Town/Street life (4, 0)
        1 MB  PocketPetWorld/Town/Cliffside 51
        1 MB  PocketPetWorld/Town/Cliffside 21
        1 MB  PocketPetWorld/Town/Street life (3, -5)
@@ -83,16 +85,14 @@ Meshes hidden (inactive), by place (110 MB)
        1 MB  PocketPetWorld/Town/Cliffside 20
        0 MB  PocketPetWorld/Town/Street life (4, 1)
        0 MB  PocketPetWorld/Town/Pinecrest
-       0 MB  PocketPetWorld/Town/Street life (4, -2)
        0 MB  PocketPetWorld/Town/Street life (3, -2)
+       0 MB  PocketPetWorld/Town/Street life (4, -2)
        0 MB  PocketPetWorld/Town/Street life (2, -6)
        0 MB  PocketPetWorld/Town/Legends
        0 MB  PocketPetWorld/Town/Street life (1, -6)
        0 MB  PocketPetWorld/Town/Street life (5, -5)
        0 MB  PocketPetWorld/Town/Street life (-1, -5)
        0 MB  PocketPetWorld/Town/Street life (3, -6)
-       0 MB  PocketPetWorld/Town/Cliffside 31
-       0 MB  PocketPetWorld/Town/Street life (5, -4)
 TEXTURES 57 MB in 422
        8 MB  Shadows by turns_2048x2048_Shadowmap 2048x2048
        6 MB  _CameraDepthAttachment_1311x603_D32_SFloat_S8_UInt_Tex2D 1311x603
@@ -120,368 +120,368 @@ TEXTURES 57 MB in 422
        0 MB   256x256
        0 MB   256x256
 AUDIO 0 MB
-round 1  home street                          501 MB game,     0 MB graphics,  142 MB scripts
-round 1  Main Street                          502 MB game,     0 MB graphics,  126 MB scripts
-round 1  the park                             510 MB game,     0 MB graphics,  138 MB scripts
-round 1  Willow Heights                       507 MB game,     0 MB graphics,  142 MB scripts
-round 1  the Flats                            508 MB game,     0 MB graphics,  149 MB scripts
-round 1  Silver Bay                           509 MB game,     0 MB graphics,  144 MB scripts
-round 1  Silver Bay north                     515 MB game,     0 MB graphics,  145 MB scripts
-round 1  the race circuit side                515 MB game,     0 MB graphics,  155 MB scripts
-round 1  the airport                          518 MB game,     0 MB graphics,  171 MB scripts
-round 1  the pier                             520 MB game,     0 MB graphics,  143 MB scripts
-round 1  Palm Shores                          520 MB game,     0 MB graphics,  168 MB scripts
-round 1  the coast                            529 MB game,     0 MB graphics,  143 MB scripts
-round 1  Pinecrest                            533 MB game,     0 MB graphics,  176 MB scripts
-round 1  the lake                             530 MB game,     0 MB graphics,  168 MB scripts
-round 1  work: chef                           531 MB game,     0 MB graphics,  169 MB scripts, held the game 176 ms
-           longest single piece 36 ms
-round 1  work: mechanic                       536 MB game,     0 MB graphics,  179 MB scripts, held the game 128 ms
-           longest single piece 34 ms
-round 1  work: medical                        539 MB game,     0 MB graphics,  201 MB scripts, held the game 126 ms
-           longest single piece 30 ms
-round 1  work: police                         540 MB game,     0 MB graphics,  164 MB scripts, held the game 69 ms
-           longest single piece 44 ms
-round 1  work: pharmacy                       541 MB game,     0 MB graphics,  185 MB scripts, held the game 296 ms
-           longest single piece 88 ms
-round 1  work: office                         541 MB game,     0 MB graphics,  161 MB scripts, held the game 1 ms
-round 1  business: bank                       542 MB game,     0 MB graphics,  183 MB scripts, held the game 317 ms
-           longest single piece 112 ms
-round 1  business: logistics                  549 MB game,     0 MB graphics,  177 MB scripts, held the game 184 ms
-           longest single piece 42 ms
-round 1  business: lumen                      560 MB game,     0 MB graphics,  179 MB scripts, held the game 197 ms
-           longest single piece 37 ms
-round 1  business: hawks                      562 MB game,     0 MB graphics,  172 MB scripts, held the game 118 ms
+round 1  home street                          506 MB game,     0 MB graphics,  143 MB scripts
+round 1  Main Street                          507 MB game,     0 MB graphics,  147 MB scripts
+round 1  the park                             515 MB game,     0 MB graphics,  120 MB scripts
+round 1  Willow Heights                       512 MB game,     0 MB graphics,  127 MB scripts
+round 1  the Flats                            513 MB game,     0 MB graphics,  133 MB scripts
+round 1  Silver Bay                           515 MB game,     0 MB graphics,  137 MB scripts
+round 1  Silver Bay north                     519 MB game,     0 MB graphics,  163 MB scripts
+round 1  the race circuit side                520 MB game,     0 MB graphics,  130 MB scripts
+round 1  the airport                          522 MB game,     0 MB graphics,  138 MB scripts
+round 1  the pier                             527 MB game,     0 MB graphics,  151 MB scripts
+round 1  Palm Shores                          526 MB game,     0 MB graphics,  157 MB scripts
+round 1  the coast                            532 MB game,     0 MB graphics,  183 MB scripts
+round 1  Pinecrest                            534 MB game,     0 MB graphics,  174 MB scripts
+round 1  the lake                             535 MB game,     0 MB graphics,  167 MB scripts
+round 1  work: chef                           534 MB game,     0 MB graphics,  164 MB scripts, held the game 152 ms
            longest single piece 35 ms
-round 1  business: bolt                       567 MB game,     0 MB graphics,  193 MB scripts, held the game 133 ms
-           longest single piece 40 ms
-round 1  business: keystone                   569 MB game,     0 MB graphics,  190 MB scripts, held the game 93 ms
-           longest single piece 23 ms
-round 1  business: records                    571 MB game,     0 MB graphics,  191 MB scripts, held the game 328 ms
-           longest single piece 73 ms
-round 1  business: greenleaf                  570 MB game,     0 MB graphics,  199 MB scripts, held the game 140 ms
-           longest single piece 31 ms
-round 1  business: brewery                    571 MB game,     0 MB graphics,  182 MB scripts, held the game 158 ms
-           longest single piece 58 ms
-round 1  business: pawn                       572 MB game,     0 MB graphics,  204 MB scripts, held the game 141 ms
-           longest single piece 26 ms
-round 1  business: gym                        572 MB game,     0 MB graphics,  220 MB scripts, held the game 81 ms
-           longest single piece 26 ms
-round 1  business: pizza                      574 MB game,     0 MB graphics,  191 MB scripts, held the game 101 ms
+round 1  work: mechanic                       539 MB game,     0 MB graphics,  170 MB scripts, held the game 77 ms
+           longest single piece 27 ms
+round 1  work: medical                        542 MB game,     0 MB graphics,  193 MB scripts, held the game 94 ms
+           longest single piece 22 ms
+round 1  work: police                         543 MB game,     0 MB graphics,  163 MB scripts, held the game 51 ms
            longest single piece 29 ms
-round 1  business: news                       574 MB game,     0 MB graphics,  169 MB scripts, held the game 167 ms
-           longest single piece 94 ms
-round 1  business: storage                    574 MB game,     0 MB graphics,  197 MB scripts, held the game 124 ms
-           longest single piece 41 ms
-round 1  business: flowers                    575 MB game,     0 MB graphics,  181 MB scripts, held the game 199 ms
-           longest single piece 38 ms
-round 1  business: spa                        577 MB game,     0 MB graphics,  207 MB scripts, held the game 207 ms
-           longest single piece 53 ms
-round 1  business: pets                       577 MB game,     0 MB graphics,  177 MB scripts, held the game 123 ms
-           longest single piece 46 ms
-round 1  business: coffee                     578 MB game,     0 MB graphics,  192 MB scripts, held the game 217 ms
-           longest single piece 57 ms
-round 1  business: golf                       579 MB game,     0 MB graphics,  191 MB scripts, held the game 153 ms
-           longest single piece 32 ms
-round 1  business: karts                      580 MB game,     0 MB graphics,  173 MB scripts, held the game 270 ms
-           longest single piece 91 ms
-round 1  business: pier                       580 MB game,     0 MB graphics,  172 MB scripts, held the game 133 ms
-           longest single piece 23 ms
-round 1  business: resort                     583 MB game,     0 MB graphics,  196 MB scripts, held the game 361 ms
-           longest single piece 49 ms
-round 1  business: surf                       584 MB game,     0 MB graphics,  190 MB scripts, held the game 102 ms
-           longest single piece 50 ms
-round 1  business: tiki                       588 MB game,     0 MB graphics,  219 MB scripts, held the game 194 ms
-           longest single piece 76 ms
-round 1  business: air                        587 MB game,     0 MB graphics,  189 MB scripts, held the game 117 ms
-           longest single piece 30 ms
-round 1  business: rideroll                   588 MB game,     0 MB graphics,  202 MB scripts, held the game 99 ms
-           longest single piece 37 ms
-round 1  business: trattoria                  588 MB game,     0 MB graphics,  226 MB scripts, held the game 134 ms
-           longest single piece 41 ms
-round 1  business: gelato                     617 MB game,     0 MB graphics,  200 MB scripts, held the game 65 ms
-           longest single piece 38 ms
-round 1  business: cantina                    616 MB game,     0 MB graphics,  213 MB scripts, held the game 156 ms
-           longest single piece 35 ms
-round 1  business: gondole                    619 MB game,     0 MB graphics,  218 MB scripts, held the game 125 ms
-           longest single piece 34 ms
-round 1  business: hotelf                     618 MB game,     0 MB graphics,  187 MB scripts, held the game 236 ms
-           longest single piece 42 ms
-round 1  business: moda                       620 MB game,     0 MB graphics,  209 MB scripts, held the game 94 ms
-           longest single piece 49 ms
-round 1  business: fika                       620 MB game,     0 MB graphics,  231 MB scripts, held the game 156 ms
-           longest single piece 36 ms
-round 1  business: krogen                     622 MB game,     0 MB graphics,  188 MB scripts, held the game 122 ms
-           longest single piece 27 ms
-round 1  business: skargard                   621 MB game,     0 MB graphics,  189 MB scripts, held the game 136 ms
-           longest single piece 27 ms
-round 1  business: nordstjarna                623 MB game,     0 MB graphics,  229 MB scripts, held the game 158 ms
-           longest single piece 34 ms
-round 1  business: norrsken                   621 MB game,     0 MB graphics,  213 MB scripts, held the game 47 ms
-           longest single piece 25 ms
-round 1  business: bryggeri                   623 MB game,     0 MB graphics,  221 MB scripts, held the game 179 ms
-           longest single piece 45 ms
-round 1  business: skiresort                  623 MB game,     0 MB graphics,  241 MB scripts, held the game 180 ms
-           longest single piece 35 ms
-round 1  business: timber                     625 MB game,     0 MB graphics,  195 MB scripts, held the game 349 ms
-           longest single piece 101 ms
-round 1  business: outfit                     624 MB game,     0 MB graphics,  209 MB scripts, held the game 97 ms
-           longest single piece 32 ms
-round 1  business: blackbear                  625 MB game,     0 MB graphics,  224 MB scripts, held the game 200 ms
-           longest single piece 72 ms
-round 1  business: ridgeline                  625 MB game,     0 MB graphics,  191 MB scripts, held the game 105 ms
-           longest single piece 16 ms
-round 1  business: glamp                      626 MB game,     0 MB graphics,  200 MB scripts, held the game 123 ms
-           longest single piece 28 ms
-round 1  business: nestnook                   626 MB game,     0 MB graphics,  212 MB scripts, held the game 163 ms
-           longest single piece 27 ms
-round 1  business: threadhem                  629 MB game,     0 MB graphics,  211 MB scripts, held the game 361 ms
-           longest single piece 195 ms
-round 1  business: casino                     632 MB game,     0 MB graphics,  235 MB scripts, held the game 339 ms
-           longest single piece 102 ms
-round 1  business: eastgate                   633 MB game,     0 MB graphics,  195 MB scripts, held the game 192 ms
-           longest single piece 56 ms
-round 1  business: autobody                   634 MB game,     0 MB graphics,  203 MB scripts, held the game 120 ms
-           longest single piece 49 ms
-round 1  business: starlite                   634 MB game,     0 MB graphics,  200 MB scripts, held the game 186 ms
-           longest single piece 99 ms
-round 1  business: pinline                    635 MB game,     0 MB graphics,  195 MB scripts, held the game 96 ms
-           longest single piece 35 ms
-round 1  business: cinema                     646 MB game,     0 MB graphics,  219 MB scripts, held the game 104 ms
-           longest single piece 51 ms
-round 1  business: yachts                     637 MB game,     0 MB graphics,  178 MB scripts, held the game 253 ms
-           longest single piece 39 ms
-round 1  business: harborfish                 639 MB game,     0 MB graphics,  191 MB scripts, held the game 128 ms
+round 1  work: pharmacy                       544 MB game,     0 MB graphics,  180 MB scripts, held the game 265 ms
            longest single piece 66 ms
-round 1  business: reeldeal                   639 MB game,     0 MB graphics,  187 MB scripts, held the game 92 ms
-           longest single piece 65 ms
-round 1  business: wsurf                      643 MB game,     0 MB graphics,  204 MB scripts, held the game 117 ms
-           longest single piece 43 ms
-round 1  business: wgym                       643 MB game,     0 MB graphics,  219 MB scripts, held the game 101 ms
-           longest single piece 29 ms
-round 1  business: wcoffee                    644 MB game,     0 MB graphics,  221 MB scripts, held the game 167 ms
-           longest single piece 67 ms
-round 1  business: wfish                      643 MB game,     0 MB graphics,  226 MB scripts, held the game 116 ms
-           longest single piece 49 ms
-round 1  business: wrodeo                     643 MB game,     0 MB graphics,  190 MB scripts, held the game 224 ms
-           longest single piece 113 ms
-round 1  business: wstudio                    642 MB game,     0 MB graphics,  208 MB scripts, held the game 150 ms
+round 1  work: office                         544 MB game,     0 MB graphics,  163 MB scripts, held the game 1 ms
+round 1  business: bank                       546 MB game,     0 MB graphics,  186 MB scripts, held the game 148 ms
+           longest single piece 37 ms
+round 1  business: logistics                  563 MB game,     0 MB graphics,  171 MB scripts, held the game 159 ms
+           longest single piece 25 ms
+round 1  business: lumen                      565 MB game,     0 MB graphics,  168 MB scripts, held the game 153 ms
+           longest single piece 19 ms
+round 1  business: hawks                      567 MB game,     0 MB graphics,  196 MB scripts, held the game 78 ms
+           longest single piece 20 ms
+round 1  business: bolt                       570 MB game,     0 MB graphics,  186 MB scripts, held the game 97 ms
            longest single piece 26 ms
-round 1  business: wtalent                    643 MB game,     0 MB graphics,  217 MB scripts, held the game 164 ms
-           longest single piece 38 ms
-round 1  business: wspa                       643 MB game,     0 MB graphics,  232 MB scripts, held the game 156 ms
-           longest single piece 62 ms
-round 1  business: wbank                      644 MB game,     0 MB graphics,  251 MB scripts, held the game 200 ms
-           longest single piece 51 ms
-round 1  business: wbrew                      643 MB game,     0 MB graphics,  195 MB scripts, held the game 136 ms
-           longest single piece 38 ms
-round 1  business: wstore                     643 MB game,     0 MB graphics,  197 MB scripts, held the game 94 ms
-           longest single piece 29 ms
-round 1  business: wdiner                     643 MB game,     0 MB graphics,  210 MB scripts, held the game 136 ms
-           longest single piece 37 ms
-round 1  business: wbbq                       643 MB game,     0 MB graphics,  213 MB scripts, held the game 136 ms
-           longest single piece 37 ms
-round 1  business: wboots                     643 MB game,     0 MB graphics,  224 MB scripts, held the game 199 ms
-           longest single piece 92 ms
-round 1  business: woil                       643 MB game,     0 MB graphics,  237 MB scripts, held the game 120 ms
-           longest single piece 21 ms
-round 1  business: wtap                       643 MB game,     0 MB graphics,  253 MB scripts, held the game 152 ms
-           longest single piece 50 ms
-round 1  business: wski                       642 MB game,     0 MB graphics,  195 MB scripts, held the game 109 ms
-           longest single piece 41 ms
-round 1  business: wspring                    643 MB game,     0 MB graphics,  199 MB scripts, held the game 131 ms
-           longest single piece 34 ms
-round 1  business: wmine                      647 MB game,     0 MB graphics,  214 MB scripts, held the game 139 ms
-           longest single piece 40 ms
-round 1  business: wsushi                     647 MB game,     0 MB graphics,  208 MB scripts, held the game 118 ms
-           longest single piece 50 ms
-round 1  business: wcustom                    646 MB game,     0 MB graphics,  221 MB scripts, held the game 95 ms
-           longest single piece 29 ms
-round 1  business: wdance                     647 MB game,     0 MB graphics,  223 MB scripts, held the game 201 ms
-           longest single piece 44 ms
-round 1  business: wprops                     646 MB game,     0 MB graphics,  247 MB scripts, held the game 202 ms
-           longest single piece 90 ms
-round 1  business: wtailor                    646 MB game,     0 MB graphics,  201 MB scripts, held the game 227 ms
-           longest single piece 80 ms
-round 1  business: wpan                       647 MB game,     0 MB graphics,  204 MB scripts, held the game 176 ms
-           longest single piece 78 ms
-round 1  business: wcoyote                    647 MB game,     0 MB graphics,  207 MB scripts, held the game 134 ms
-           longest single piece 39 ms
-round 1  business: wcandy                     647 MB game,     0 MB graphics,  220 MB scripts, held the game 109 ms
-           longest single piece 41 ms
-round 1  gun shop                             650 MB game,     0 MB graphics,  223 MB scripts, held the game 221 ms
-           longest single piece 33 ms
-round 1  nightclub                            661 MB game,     0 MB graphics,  206 MB scripts, held the game 339 ms
-           longest single piece 109 ms
-round 1  lounge                               672 MB game,     0 MB graphics,  228 MB scripts, held the game 507 ms
-           longest single piece 156 ms
-round 1  bowling alley                        671 MB game,     0 MB graphics,  197 MB scripts, held the game 493 ms
-           longest single piece 205 ms
-round 1  cottage                              672 MB game,     0 MB graphics,  207 MB scripts, held the game 264 ms
-           longest single piece 58 ms
-round 1  villa                                680 MB game,     0 MB graphics,  195 MB scripts, held the game 242 ms
-           longest single piece 34 ms
-round 1  car vault                            678 MB game,     0 MB graphics,  205 MB scripts, held the game 1 ms
-           longest single piece 0 ms
-round 1  secret gun room                      680 MB game,     0 MB graphics,  208 MB scripts
-round 1  tower 0                              680 MB game,     0 MB graphics,  219 MB scripts, held the game 597 ms
-           longest single piece 0 ms
-round 1  tower 1                              680 MB game,     0 MB graphics,  182 MB scripts, held the game 598 ms
-           longest single piece 0 ms
-round 1  tower 2                              681 MB game,     0 MB graphics,  189 MB scripts, held the game 68 ms
-           longest single piece 0 ms
-round 1  tower 3                              680 MB game,     0 MB graphics,  203 MB scripts, held the game 67 ms
-           longest single piece 0 ms
-round 1  tower 4                              680 MB game,     0 MB graphics,  203 MB scripts, held the game 102 ms
-           longest single piece 0 ms
-round 1  airport hall                         687 MB game,     0 MB graphics,  199 MB scripts, held the game 484 ms
-           longest single piece 199 ms
-round 1  concourse A                          695 MB game,     0 MB graphics,  208 MB scripts, held the game 551 ms
-           longest single piece 95 ms
-round 1  concourse B                          691 MB game,     0 MB graphics,  214 MB scripts, held the game 1 ms
-           longest single piece 95 ms
-round 1  concourse C                          693 MB game,     0 MB graphics,  216 MB scripts, held the game 1 ms
-           longest single piece 95 ms
-round 1  airport hotel                        693 MB game,     0 MB graphics,  225 MB scripts, held the game 89 ms
+round 1  business: keystone                   572 MB game,     0 MB graphics,  167 MB scripts, held the game 83 ms
+           longest single piece 17 ms
+round 1  business: records                    572 MB game,     0 MB graphics,  171 MB scripts, held the game 135 ms
+           longest single piece 28 ms
+round 1  business: greenleaf                  573 MB game,     0 MB graphics,  205 MB scripts, held the game 164 ms
+           longest single piece 53 ms
+round 1  business: brewery                    574 MB game,     0 MB graphics,  192 MB scripts, held the game 137 ms
            longest single piece 30 ms
-round 1  city train                           693 MB game,     0 MB graphics,  171 MB scripts, held the game 162 ms
-           longest single piece 77 ms
-ROUND 1 done, home again: 668 MB game, 0 MB graphics, 36438 meshes, 514 textures, 9722 materials, 142430 objects
-ROUND 2 done, home again: 679 MB game, 0 MB graphics, 37208 meshes, 518 textures, 9813 materials, 144862 objects
-round 3  home street                          680 MB game,     0 MB graphics,  175 MB scripts
-round 3  Main Street                          671 MB game,     0 MB graphics,  168 MB scripts
-round 3  the park                             681 MB game,     0 MB graphics,  174 MB scripts
-round 3  Willow Heights                       678 MB game,     0 MB graphics,  189 MB scripts
-round 3  the Flats                            675 MB game,     0 MB graphics,  193 MB scripts
-round 3  Silver Bay                           674 MB game,     0 MB graphics,  188 MB scripts
-round 3  Silver Bay north                     672 MB game,     0 MB graphics,  211 MB scripts
-round 3  the race circuit side                669 MB game,     0 MB graphics,  202 MB scripts
-round 3  the airport                          668 MB game,     0 MB graphics,  173 MB scripts
-round 3  the pier                             669 MB game,     0 MB graphics,  180 MB scripts
-round 3  Palm Shores                          668 MB game,     0 MB graphics,  209 MB scripts
-round 3  the coast                            675 MB game,     0 MB graphics,  170 MB scripts
-round 3  Pinecrest                            678 MB game,     0 MB graphics,  219 MB scripts
-round 3  the lake                             674 MB game,     0 MB graphics,  182 MB scripts
-round 3  work: chef                           671 MB game,     0 MB graphics,  184 MB scripts, held the game 1 ms
-round 3  work: mechanic                       674 MB game,     0 MB graphics,  184 MB scripts, held the game 1 ms
-round 3  work: medical                        675 MB game,     0 MB graphics,  197 MB scripts, held the game 1 ms
-round 3  work: police                         674 MB game,     0 MB graphics,  196 MB scripts, held the game 1 ms
-round 3  work: pharmacy                       673 MB game,     0 MB graphics,  193 MB scripts, held the game 1 ms
-round 3  work: office                         674 MB game,     0 MB graphics,  197 MB scripts, held the game 1 ms
-round 3  business: bank                       672 MB game,     0 MB graphics,  181 MB scripts, held the game 119 ms
-round 3  business: logistics                  673 MB game,     0 MB graphics,  206 MB scripts, held the game 110 ms
-round 3  business: lumen                      674 MB game,     0 MB graphics,  232 MB scripts, held the game 121 ms
-round 3  business: hawks                      673 MB game,     0 MB graphics,  206 MB scripts, held the game 103 ms
-round 3  business: bolt                       674 MB game,     0 MB graphics,  182 MB scripts, held the game 160 ms
-round 3  business: keystone                   673 MB game,     0 MB graphics,  195 MB scripts, held the game 108 ms
-round 3  business: records                    673 MB game,     0 MB graphics,  181 MB scripts, held the game 183 ms
-round 3  business: greenleaf                  673 MB game,     0 MB graphics,  177 MB scripts, held the game 196 ms
-round 3  business: brewery                    675 MB game,     0 MB graphics,  206 MB scripts, held the game 167 ms
-round 3  business: pawn                       674 MB game,     0 MB graphics,  184 MB scripts, held the game 143 ms
-round 3  business: gym                        675 MB game,     0 MB graphics,  178 MB scripts, held the game 100 ms
-round 3  business: pizza                      675 MB game,     0 MB graphics,  193 MB scripts, held the game 204 ms
-round 3  business: news                       676 MB game,     0 MB graphics,  178 MB scripts, held the game 164 ms
-round 3  business: storage                    675 MB game,     0 MB graphics,  209 MB scripts, held the game 189 ms
-round 3  business: flowers                    677 MB game,     0 MB graphics,  193 MB scripts, held the game 252 ms
-round 3  business: spa                        677 MB game,     0 MB graphics,  205 MB scripts, held the game 107 ms
-round 3  business: pets                       677 MB game,     0 MB graphics,  188 MB scripts, held the game 121 ms
-round 3  business: coffee                     677 MB game,     0 MB graphics,  169 MB scripts, held the game 133 ms
-round 3  business: golf                       678 MB game,     0 MB graphics,  218 MB scripts, held the game 208 ms
-round 3  business: karts                      679 MB game,     0 MB graphics,  190 MB scripts, held the game 183 ms
-round 3  business: pier                       679 MB game,     0 MB graphics,  176 MB scripts, held the game 156 ms
-round 3  business: resort                     681 MB game,     0 MB graphics,  199 MB scripts, held the game 282 ms
-round 3  business: surf                       682 MB game,     0 MB graphics,  176 MB scripts, held the game 112 ms
-round 3  business: tiki                       684 MB game,     0 MB graphics,  193 MB scripts, held the game 128 ms
-round 3  business: air                        685 MB game,     0 MB graphics,  208 MB scripts, held the game 127 ms
-round 3  business: rideroll                   685 MB game,     0 MB graphics,  178 MB scripts, held the game 121 ms
-round 3  business: trattoria                  686 MB game,     0 MB graphics,  203 MB scripts, held the game 141 ms
-round 3  business: gelato                     689 MB game,     0 MB graphics,  211 MB scripts, held the game 133 ms
-round 3  business: cantina                    689 MB game,     0 MB graphics,  167 MB scripts, held the game 139 ms
-round 3  business: gondole                    690 MB game,     0 MB graphics,  172 MB scripts, held the game 49 ms
-round 3  business: hotelf                     691 MB game,     0 MB graphics,  191 MB scripts, held the game 167 ms
-round 3  business: moda                       692 MB game,     0 MB graphics,  211 MB scripts, held the game 223 ms
-round 3  business: fika                       692 MB game,     0 MB graphics,  175 MB scripts, held the game 163 ms
-round 3  business: krogen                     694 MB game,     0 MB graphics,  193 MB scripts, held the game 122 ms
-round 3  business: skargard                   694 MB game,     0 MB graphics,  207 MB scripts, held the game 119 ms
-round 3  business: nordstjarna                695 MB game,     0 MB graphics,  248 MB scripts, held the game 182 ms
-round 3  business: norrsken                   695 MB game,     0 MB graphics,  194 MB scripts, held the game 65 ms
-round 3  business: bryggeri                   696 MB game,     0 MB graphics,  212 MB scripts, held the game 135 ms
-round 3  business: skiresort                  696 MB game,     0 MB graphics,  236 MB scripts, held the game 160 ms
-round 3  business: timber                     697 MB game,     0 MB graphics,  171 MB scripts, held the game 216 ms
-round 3  business: outfit                     697 MB game,     0 MB graphics,  175 MB scripts, held the game 82 ms
-round 3  business: blackbear                  698 MB game,     0 MB graphics,  206 MB scripts, held the game 290 ms
-round 3  business: ridgeline                  698 MB game,     0 MB graphics,  235 MB scripts, held the game 102 ms
-round 3  business: glamp                      698 MB game,     0 MB graphics,  191 MB scripts, held the game 107 ms
-round 3  business: nestnook                   698 MB game,     0 MB graphics,  196 MB scripts, held the game 160 ms
-round 3  business: threadhem                  702 MB game,     0 MB graphics,  228 MB scripts, held the game 339 ms
-round 3  business: casino                     703 MB game,     0 MB graphics,  178 MB scripts, held the game 347 ms
-round 3  business: eastgate                   705 MB game,     0 MB graphics,  200 MB scripts, held the game 184 ms
-round 3  business: autobody                   704 MB game,     0 MB graphics,  206 MB scripts, held the game 1 ms
-round 3  business: starlite                   704 MB game,     0 MB graphics,  185 MB scripts, held the game 137 ms
-round 3  business: pinline                    704 MB game,     0 MB graphics,  200 MB scripts, held the game 1 ms
-round 3  business: cinema                     705 MB game,     0 MB graphics,  217 MB scripts, held the game 85 ms
-round 3  business: yachts                     704 MB game,     0 MB graphics,  231 MB scripts, held the game 1 ms
-round 3  business: harborfish                 705 MB game,     0 MB graphics,  176 MB scripts, held the game 102 ms
-round 3  business: reeldeal                   703 MB game,     0 MB graphics,  184 MB scripts, held the game 1 ms
-round 3  business: wsurf                      703 MB game,     0 MB graphics,  186 MB scripts, held the game 123 ms
-round 3  business: wgym                       702 MB game,     0 MB graphics,  187 MB scripts, held the game 1 ms
-round 3  business: wcoffee                    702 MB game,     0 MB graphics,  202 MB scripts, held the game 136 ms
-round 3  business: wfish                      702 MB game,     0 MB graphics,  195 MB scripts, held the game 119 ms
-round 3  business: wrodeo                     701 MB game,     0 MB graphics,  196 MB scripts, held the game 1 ms
-round 3  business: wstudio                    700 MB game,     0 MB graphics,  213 MB scripts, held the game 165 ms
-round 3  business: wtalent                    700 MB game,     0 MB graphics,  214 MB scripts, held the game 1 ms
-round 3  business: wspa                       699 MB game,     0 MB graphics,  174 MB scripts, held the game 137 ms
-round 3  business: wbank                      698 MB game,     0 MB graphics,  175 MB scripts, held the game 1 ms
-round 3  business: wbrew                      698 MB game,     0 MB graphics,  177 MB scripts, held the game 183 ms
-round 3  business: wstore                     697 MB game,     0 MB graphics,  178 MB scripts, held the game 1 ms
-round 3  business: wdiner                     697 MB game,     0 MB graphics,  180 MB scripts, held the game 137 ms
-round 3  business: wbbq                       696 MB game,     0 MB graphics,  181 MB scripts, held the game 1 ms
-round 3  business: wboots                     696 MB game,     0 MB graphics,  197 MB scripts, held the game 200 ms
-round 3  business: woil                       694 MB game,     0 MB graphics,  198 MB scripts, held the game 1 ms
-round 3  business: wtap                       695 MB game,     0 MB graphics,  213 MB scripts, held the game 144 ms
-round 3  business: wski                       693 MB game,     0 MB graphics,  215 MB scripts, held the game 1 ms
-round 3  business: wspring                    693 MB game,     0 MB graphics,  167 MB scripts, held the game 163 ms
-round 3  business: wmine                      693 MB game,     0 MB graphics,  170 MB scripts, held the game 138 ms
-round 3  business: wsushi                     692 MB game,     0 MB graphics,  171 MB scripts, held the game 1 ms
-round 3  business: wcustom                    692 MB game,     0 MB graphics,  185 MB scripts, held the game 99 ms
-round 3  business: wdance                     691 MB game,     0 MB graphics,  187 MB scripts, held the game 1 ms
-round 3  business: wprops                     690 MB game,     0 MB graphics,  195 MB scripts, held the game 234 ms
-round 3  business: wtailor                    690 MB game,     0 MB graphics,  196 MB scripts, held the game 1 ms
-round 3  business: wpan                       690 MB game,     0 MB graphics,  199 MB scripts, held the game 137 ms
-round 3  business: wcoyote                    689 MB game,     0 MB graphics,  200 MB scripts, held the game 1 ms
-round 3  business: wcandy                     689 MB game,     0 MB graphics,  214 MB scripts, held the game 109 ms
-round 3  gun shop                             690 MB game,     0 MB graphics,  216 MB scripts, held the game 1 ms
-round 3  nightclub                            702 MB game,     0 MB graphics,  184 MB scripts, held the game 1 ms
-round 3  lounge                               696 MB game,     0 MB graphics,  180 MB scripts, held the game 1 ms
-round 3  bowling alley                        705 MB game,     0 MB graphics,  199 MB scripts, held the game 1 ms
-round 3  cottage                              700 MB game,     0 MB graphics,  185 MB scripts, held the game 1 ms
-round 3  villa                                701 MB game,     0 MB graphics,  197 MB scripts, held the game 1 ms
-round 3  car vault                            700 MB game,     0 MB graphics,  188 MB scripts, held the game 1 ms
-round 3  secret gun room                      702 MB game,     0 MB graphics,  189 MB scripts
-round 3  tower 0                              699 MB game,     0 MB graphics,  197 MB scripts, held the game 75 ms
-round 3  tower 1                              698 MB game,     0 MB graphics,  170 MB scripts, held the game 665 ms
-round 3  tower 2                              699 MB game,     0 MB graphics,  195 MB scripts, held the game 448 ms
-round 3  tower 3                              698 MB game,     0 MB graphics,  192 MB scripts, held the game 58 ms
-round 3  tower 4                              698 MB game,     0 MB graphics,  193 MB scripts, held the game 88 ms
-round 3  airport hall                         701 MB game,     0 MB graphics,  230 MB scripts, held the game 442 ms
-round 3  concourse A                          706 MB game,     0 MB graphics,  171 MB scripts, held the game 431 ms
-round 3  concourse B                          704 MB game,     0 MB graphics,  178 MB scripts, held the game 1 ms
-round 3  concourse C                          704 MB game,     0 MB graphics,  179 MB scripts, held the game 1 ms
-round 3  airport hotel                        704 MB game,     0 MB graphics,  187 MB scripts, held the game 74 ms
-round 3  city train                           704 MB game,     0 MB graphics,  179 MB scripts, held the game 155 ms
-ROUND 3 done, home again: 684 MB game, 0 MB graphics, 37341 meshes, 519 textures, 9886 materials, 144640 objects
-PASS  the nightclub is ready at the door  (longest piece 142 ms, held the game 1 ms going in)
-PASS  the gun shop is ready at the door  (longest piece 25 ms, held the game 11 ms going in)
-PASS  the bowling alley is ready at the door  (longest piece 138 ms, held the game 1 ms going in)
-PASS  the coffee shop is ready at the door  (longest piece 25 ms, held the game 1 ms going in)
-READABLE 71 MB in 1216 meshes still keep a spare copy (10 MB of them built in code)
-MESHES 1206 MB in all; 50 MB in 538 meshes no renderer in the scene uses
-Meshes shown, by place (701 MB)
-      51 MB  PocketPetWorld/Town/Pinecrest
+round 1  business: pawn                       575 MB game,     0 MB graphics,  183 MB scripts, held the game 102 ms
+           longest single piece 22 ms
+round 1  business: gym                        576 MB game,     0 MB graphics,  178 MB scripts, held the game 62 ms
+           longest single piece 18 ms
+round 1  business: pizza                      577 MB game,     0 MB graphics,  203 MB scripts, held the game 90 ms
+           longest single piece 20 ms
+round 1  business: news                       577 MB game,     0 MB graphics,  167 MB scripts, held the game 122 ms
+           longest single piece 43 ms
+round 1  business: storage                    577 MB game,     0 MB graphics,  197 MB scripts, held the game 135 ms
+           longest single piece 48 ms
+round 1  business: flowers                    579 MB game,     0 MB graphics,  166 MB scripts, held the game 154 ms
+           longest single piece 47 ms
+round 1  business: spa                        580 MB game,     0 MB graphics,  193 MB scripts, held the game 97 ms
+           longest single piece 21 ms
+round 1  business: pets                       580 MB game,     0 MB graphics,  169 MB scripts, held the game 149 ms
+           longest single piece 88 ms
+round 1  business: coffee                     581 MB game,     0 MB graphics,  215 MB scripts, held the game 92 ms
+           longest single piece 23 ms
+round 1  business: golf                       582 MB game,     0 MB graphics,  203 MB scripts, held the game 118 ms
+           longest single piece 23 ms
+round 1  business: karts                      584 MB game,     0 MB graphics,  180 MB scripts, held the game 258 ms
+           longest single piece 87 ms
+round 1  business: pier                       584 MB game,     0 MB graphics,  174 MB scripts, held the game 84 ms
+           longest single piece 16 ms
+round 1  business: resort                     587 MB game,     0 MB graphics,  197 MB scripts, held the game 134 ms
+           longest single piece 44 ms
+round 1  business: surf                       588 MB game,     0 MB graphics,  178 MB scripts, held the game 75 ms
+           longest single piece 27 ms
+round 1  business: tiki                       591 MB game,     0 MB graphics,  186 MB scripts, held the game 113 ms
+           longest single piece 35 ms
+round 1  business: air                        591 MB game,     0 MB graphics,  203 MB scripts, held the game 88 ms
+           longest single piece 19 ms
+round 1  business: rideroll                   591 MB game,     0 MB graphics,  232 MB scripts, held the game 83 ms
+           longest single piece 32 ms
+round 1  business: trattoria                  616 MB game,     0 MB graphics,  182 MB scripts, held the game 118 ms
+           longest single piece 30 ms
+round 1  business: gelato                     619 MB game,     0 MB graphics,  216 MB scripts, held the game 44 ms
+           longest single piece 23 ms
+round 1  business: cantina                    620 MB game,     0 MB graphics,  181 MB scripts, held the game 69 ms
+           longest single piece 29 ms
+round 1  business: gondole                    622 MB game,     0 MB graphics,  192 MB scripts, held the game 81 ms
+           longest single piece 12 ms
+round 1  business: hotelf                     622 MB game,     0 MB graphics,  218 MB scripts, held the game 189 ms
+           longest single piece 31 ms
+round 1  business: moda                       622 MB game,     0 MB graphics,  170 MB scripts, held the game 172 ms
+           longest single piece 75 ms
+round 1  business: fika                       623 MB game,     0 MB graphics,  184 MB scripts, held the game 35 ms
+           longest single piece 25 ms
+round 1  business: krogen                     625 MB game,     0 MB graphics,  205 MB scripts, held the game 85 ms
+           longest single piece 73 ms
+round 1  business: skargard                   625 MB game,     0 MB graphics,  177 MB scripts, held the game 125 ms
+           longest single piece 43 ms
+round 1  business: nordstjarna                625 MB game,     0 MB graphics,  202 MB scripts, held the game 112 ms
+           longest single piece 22 ms
+round 1  business: norrsken                   626 MB game,     0 MB graphics,  231 MB scripts, held the game 39 ms
+           longest single piece 24 ms
+round 1  business: bryggeri                   629 MB game,     0 MB graphics,  185 MB scripts, held the game 102 ms
+           longest single piece 26 ms
+round 1  business: skiresort                  628 MB game,     0 MB graphics,  208 MB scripts, held the game 111 ms
+           longest single piece 23 ms
+round 1  business: timber                     628 MB game,     0 MB graphics,  175 MB scripts, held the game 129 ms
+           longest single piece 29 ms
+round 1  business: outfit                     628 MB game,     0 MB graphics,  192 MB scripts, held the game 138 ms
+           longest single piece 78 ms
+round 1  business: blackbear                  629 MB game,     0 MB graphics,  214 MB scripts, held the game 97 ms
+           longest single piece 22 ms
+round 1  business: ridgeline                  629 MB game,     0 MB graphics,  178 MB scripts, held the game 98 ms
+           longest single piece 32 ms
+round 1  business: glamp                      629 MB game,     0 MB graphics,  187 MB scripts, held the game 77 ms
+           longest single piece 16 ms
+round 1  business: nestnook                   630 MB game,     0 MB graphics,  198 MB scripts, held the game 198 ms
+           longest single piece 57 ms
+round 1  business: threadhem                  633 MB game,     0 MB graphics,  228 MB scripts, held the game 144 ms
+           longest single piece 67 ms
+round 1  business: casino                     635 MB game,     0 MB graphics,  191 MB scripts, held the game 126 ms
+           longest single piece 59 ms
+round 1  business: eastgate                   637 MB game,     0 MB graphics,  216 MB scripts, held the game 107 ms
+           longest single piece 27 ms
+round 1  business: autobody                   638 MB game,     0 MB graphics,  219 MB scripts, held the game 141 ms
+           longest single piece 44 ms
+round 1  business: starlite                   638 MB game,     0 MB graphics,  192 MB scripts, held the game 66 ms
+           longest single piece 33 ms
+round 1  business: pinline                    639 MB game,     0 MB graphics,  194 MB scripts, held the game 92 ms
+           longest single piece 27 ms
+round 1  business: cinema                     640 MB game,     0 MB graphics,  214 MB scripts, held the game 80 ms
+           longest single piece 42 ms
+round 1  business: yachts                     640 MB game,     0 MB graphics,  177 MB scripts, held the game 164 ms
+           longest single piece 26 ms
+round 1  business: harborfish                 642 MB game,     0 MB graphics,  198 MB scripts, held the game 94 ms
+           longest single piece 40 ms
+round 1  business: reeldeal                   641 MB game,     0 MB graphics,  196 MB scripts, held the game 57 ms
+           longest single piece 30 ms
+round 1  business: wsurf                      645 MB game,     0 MB graphics,  210 MB scripts, held the game 120 ms
+           longest single piece 65 ms
+round 1  business: wgym                       645 MB game,     0 MB graphics,  175 MB scripts, held the game 100 ms
+           longest single piece 27 ms
+round 1  business: wcoffee                    645 MB game,     0 MB graphics,  168 MB scripts, held the game 125 ms
+           longest single piece 44 ms
+round 1  business: wfish                      645 MB game,     0 MB graphics,  174 MB scripts, held the game 88 ms
+           longest single piece 38 ms
+round 1  business: wrodeo                     645 MB game,     0 MB graphics,  187 MB scripts, held the game 177 ms
+           longest single piece 93 ms
+round 1  business: wstudio                    645 MB game,     0 MB graphics,  197 MB scripts, held the game 152 ms
+           longest single piece 30 ms
+round 1  business: wtalent                    645 MB game,     0 MB graphics,  210 MB scripts, held the game 96 ms
+           longest single piece 19 ms
+round 1  business: wspa                       645 MB game,     0 MB graphics,  169 MB scripts, held the game 131 ms
+           longest single piece 35 ms
+round 1  business: wbank                      645 MB game,     0 MB graphics,  176 MB scripts, held the game 136 ms
+           longest single piece 36 ms
+round 1  business: wbrew                      645 MB game,     0 MB graphics,  192 MB scripts, held the game 101 ms
+           longest single piece 30 ms
+round 1  business: wstore                     645 MB game,     0 MB graphics,  194 MB scripts, held the game 73 ms
+           longest single piece 23 ms
+round 1  business: wdiner                     645 MB game,     0 MB graphics,  195 MB scripts, held the game 102 ms
+           longest single piece 28 ms
+round 1  business: wbbq                       645 MB game,     0 MB graphics,  209 MB scripts, held the game 103 ms
+           longest single piece 29 ms
+round 1  business: wboots                     644 MB game,     0 MB graphics,  161 MB scripts, held the game 176 ms
+           longest single piece 91 ms
+round 1  business: woil                       644 MB game,     0 MB graphics,  174 MB scripts, held the game 85 ms
+           longest single piece 17 ms
+round 1  business: wtap                       644 MB game,     0 MB graphics,  177 MB scripts, held the game 104 ms
+           longest single piece 31 ms
+round 1  business: wski                       644 MB game,     0 MB graphics,  179 MB scripts, held the game 84 ms
+           longest single piece 32 ms
+round 1  business: wspring                    644 MB game,     0 MB graphics,  196 MB scripts, held the game 98 ms
+           longest single piece 25 ms
+round 1  business: wmine                      644 MB game,     0 MB graphics,  198 MB scripts, held the game 107 ms
+           longest single piece 32 ms
+round 1  business: wsushi                     645 MB game,     0 MB graphics,  203 MB scripts, held the game 88 ms
+           longest single piece 38 ms
+round 1  business: wcustom                    644 MB game,     0 MB graphics,  216 MB scripts, held the game 73 ms
+           longest single piece 23 ms
+round 1  business: wdance                     644 MB game,     0 MB graphics,  170 MB scripts, held the game 157 ms
+           longest single piece 36 ms
+round 1  business: wprops                     645 MB game,     0 MB graphics,  181 MB scripts, held the game 171 ms
+           longest single piece 91 ms
+round 1  business: wtailor                    649 MB game,     0 MB graphics,  192 MB scripts, held the game 177 ms
+           longest single piece 72 ms
+round 1  business: wpan                       650 MB game,     0 MB graphics,  206 MB scripts, held the game 101 ms
+           longest single piece 28 ms
+round 1  business: wcoyote                    650 MB game,     0 MB graphics,  158 MB scripts, held the game 117 ms
+           longest single piece 43 ms
+round 1  business: wcandy                     650 MB game,     0 MB graphics,  172 MB scripts, held the game 82 ms
+           longest single piece 31 ms
+round 1  gun shop                             653 MB game,     0 MB graphics,  176 MB scripts, held the game 152 ms
+           longest single piece 26 ms
+round 1  nightclub                            663 MB game,     0 MB graphics,  174 MB scripts, held the game 332 ms
+           longest single piece 79 ms
+round 1  lounge                               669 MB game,     0 MB graphics,  200 MB scripts, held the game 375 ms
+           longest single piece 144 ms
+round 1  bowling alley                        672 MB game,     0 MB graphics,  175 MB scripts, held the game 343 ms
+           longest single piece 108 ms
+round 1  cottage                              674 MB game,     0 MB graphics,  184 MB scripts, held the game 299 ms
+           longest single piece 112 ms
+round 1  villa                                681 MB game,     0 MB graphics,  178 MB scripts, held the game 259 ms
+           longest single piece 102 ms
+round 1  car vault                            680 MB game,     0 MB graphics,  187 MB scripts, held the game 2 ms
+           longest single piece 0 ms
+round 1  secret gun room                      681 MB game,     0 MB graphics,  187 MB scripts
+round 1  tower 0                              681 MB game,     0 MB graphics,  191 MB scripts, held the game 430 ms
+           longest single piece 0 ms
+round 1  tower 1                              682 MB game,     0 MB graphics,  212 MB scripts, held the game 443 ms
+           longest single piece 0 ms
+round 1  tower 2                              682 MB game,     0 MB graphics,  177 MB scripts, held the game 381 ms
+           longest single piece 0 ms
+round 1  tower 3                              681 MB game,     0 MB graphics,  188 MB scripts, held the game 51 ms
+           longest single piece 0 ms
+round 1  tower 4                              681 MB game,     0 MB graphics,  192 MB scripts, held the game 45 ms
+           longest single piece 0 ms
+round 1  airport hall                         689 MB game,     0 MB graphics,  195 MB scripts, held the game 361 ms
+           longest single piece 94 ms
+round 1  concourse A                          693 MB game,     0 MB graphics,  210 MB scripts, held the game 409 ms
+           longest single piece 97 ms
+round 1  concourse B                          692 MB game,     0 MB graphics,  217 MB scripts, held the game 1 ms
+           longest single piece 97 ms
+round 1  concourse C                          692 MB game,     0 MB graphics,  218 MB scripts, held the game 1 ms
+           longest single piece 97 ms
+round 1  airport hotel                        692 MB game,     0 MB graphics,  227 MB scripts, held the game 69 ms
+           longest single piece 26 ms
+round 1  city train                           693 MB game,     0 MB graphics,  169 MB scripts, held the game 135 ms
+           longest single piece 58 ms
+ROUND 1 done, home again: 669 MB game, 0 MB graphics, 35838 meshes, 513 textures, 9768 materials, 140446 objects
+ROUND 2 done, home again: 681 MB game, 0 MB graphics, 36740 meshes, 516 textures, 9855 materials, 143320 objects
+round 3  home street                          682 MB game,     0 MB graphics,  171 MB scripts
+round 3  Main Street                          674 MB game,     0 MB graphics,  168 MB scripts
+round 3  the park                             684 MB game,     0 MB graphics,  175 MB scripts
+round 3  Willow Heights                       681 MB game,     0 MB graphics,  189 MB scripts
+round 3  the Flats                            678 MB game,     0 MB graphics,  193 MB scripts
+round 3  Silver Bay                           676 MB game,     0 MB graphics,  187 MB scripts
+round 3  Silver Bay north                     675 MB game,     0 MB graphics,  190 MB scripts
+round 3  the race circuit side                671 MB game,     0 MB graphics,  205 MB scripts
+round 3  the airport                          672 MB game,     0 MB graphics,  181 MB scripts
+round 3  the pier                             672 MB game,     0 MB graphics,  188 MB scripts
+round 3  Palm Shores                          670 MB game,     0 MB graphics,  212 MB scripts
+round 3  the coast                            675 MB game,     0 MB graphics,  169 MB scripts
+round 3  Pinecrest                            679 MB game,     0 MB graphics,  181 MB scripts
+round 3  the lake                             676 MB game,     0 MB graphics,  195 MB scripts
+round 3  work: chef                           672 MB game,     0 MB graphics,  197 MB scripts, held the game 1 ms
+round 3  work: mechanic                       675 MB game,     0 MB graphics,  220 MB scripts, held the game 1 ms
+round 3  work: medical                        673 MB game,     0 MB graphics,  181 MB scripts, held the game 1 ms
+round 3  work: police                         674 MB game,     0 MB graphics,  185 MB scripts, held the game 1 ms
+round 3  work: pharmacy                       671 MB game,     0 MB graphics,  198 MB scripts, held the game 1 ms
+round 3  work: office                         673 MB game,     0 MB graphics,  191 MB scripts, held the game 1 ms
+round 3  business: bank                       671 MB game,     0 MB graphics,  216 MB scripts, held the game 177 ms
+round 3  business: logistics                  673 MB game,     0 MB graphics,  189 MB scripts, held the game 160 ms
+round 3  business: lumen                      673 MB game,     0 MB graphics,  181 MB scripts, held the game 108 ms
+round 3  business: hawks                      673 MB game,     0 MB graphics,  204 MB scripts, held the game 142 ms
+round 3  business: bolt                       673 MB game,     0 MB graphics,  186 MB scripts, held the game 99 ms
+round 3  business: keystone                   673 MB game,     0 MB graphics,  178 MB scripts, held the game 97 ms
+round 3  business: records                    673 MB game,     0 MB graphics,  199 MB scripts, held the game 116 ms
+round 3  business: greenleaf                  673 MB game,     0 MB graphics,  181 MB scripts, held the game 141 ms
+round 3  business: brewery                    674 MB game,     0 MB graphics,  180 MB scripts, held the game 94 ms
+round 3  business: pawn                       674 MB game,     0 MB graphics,  192 MB scripts, held the game 104 ms
+round 3  business: gym                        675 MB game,     0 MB graphics,  180 MB scripts, held the game 57 ms
+round 3  business: pizza                      675 MB game,     0 MB graphics,  199 MB scripts, held the game 98 ms
+round 3  business: news                       676 MB game,     0 MB graphics,  173 MB scripts, held the game 75 ms
+round 3  business: storage                    675 MB game,     0 MB graphics,  169 MB scripts, held the game 133 ms
+round 3  business: flowers                    677 MB game,     0 MB graphics,  197 MB scripts, held the game 195 ms
+round 3  business: spa                        677 MB game,     0 MB graphics,  191 MB scripts, held the game 147 ms
+round 3  business: pets                       677 MB game,     0 MB graphics,  204 MB scripts, held the game 201 ms
+round 3  business: coffee                     677 MB game,     0 MB graphics,  183 MB scripts, held the game 97 ms
+round 3  business: golf                       677 MB game,     0 MB graphics,  191 MB scripts, held the game 159 ms
+round 3  business: karts                      678 MB game,     0 MB graphics,  179 MB scripts, held the game 128 ms
+round 3  business: pier                       678 MB game,     0 MB graphics,  182 MB scripts, held the game 104 ms
+round 3  business: resort                     680 MB game,     0 MB graphics,  200 MB scripts, held the game 134 ms
+round 3  business: surf                       681 MB game,     0 MB graphics,  170 MB scripts, held the game 85 ms
+round 3  business: tiki                       684 MB game,     0 MB graphics,  187 MB scripts, held the game 104 ms
+round 3  business: air                        684 MB game,     0 MB graphics,  202 MB scripts, held the game 83 ms
+round 3  business: rideroll                   684 MB game,     0 MB graphics,  173 MB scripts, held the game 80 ms
+round 3  business: trattoria                  684 MB game,     0 MB graphics,  191 MB scripts, held the game 121 ms
+round 3  business: gelato                     689 MB game,     0 MB graphics,  227 MB scripts, held the game 119 ms
+round 3  business: cantina                    688 MB game,     0 MB graphics,  187 MB scripts, held the game 97 ms
+round 3  business: gondole                    689 MB game,     0 MB graphics,  208 MB scripts, held the game 77 ms
+round 3  business: hotelf                     689 MB game,     0 MB graphics,  181 MB scripts, held the game 90 ms
+round 3  business: moda                       691 MB game,     0 MB graphics,  203 MB scripts, held the game 79 ms
+round 3  business: fika                       691 MB game,     0 MB graphics,  170 MB scripts, held the game 115 ms
+round 3  business: krogen                     692 MB game,     0 MB graphics,  192 MB scripts, held the game 106 ms
+round 3  business: skargard                   693 MB game,     0 MB graphics,  209 MB scripts, held the game 79 ms
+round 3  business: nordstjarna                695 MB game,     0 MB graphics,  173 MB scripts, held the game 124 ms
+round 3  business: norrsken                   695 MB game,     0 MB graphics,  197 MB scripts, held the game 33 ms
+round 3  business: bryggeri                   694 MB game,     0 MB graphics,  215 MB scripts, held the game 95 ms
+round 3  business: skiresort                  695 MB game,     0 MB graphics,  180 MB scripts, held the game 125 ms
+round 3  business: timber                     697 MB game,     0 MB graphics,  204 MB scripts, held the game 176 ms
+round 3  business: outfit                     697 MB game,     0 MB graphics,  218 MB scripts, held the game 94 ms
+round 3  business: blackbear                  696 MB game,     0 MB graphics,  245 MB scripts, held the game 1 ms
+round 3  business: ridgeline                  696 MB game,     0 MB graphics,  184 MB scripts, held the game 79 ms
+round 3  business: glamp                      696 MB game,     0 MB graphics,  194 MB scripts, held the game 79 ms
+round 3  business: nestnook                   696 MB game,     0 MB graphics,  207 MB scripts, held the game 236 ms
+round 3  business: threadhem                  699 MB game,     0 MB graphics,  193 MB scripts, held the game 246 ms
+round 3  business: casino                     701 MB game,     0 MB graphics,  205 MB scripts, held the game 135 ms
+round 3  business: eastgate                   702 MB game,     0 MB graphics,  181 MB scripts, held the game 96 ms
+round 3  business: autobody                   702 MB game,     0 MB graphics,  192 MB scripts, held the game 72 ms
+round 3  business: starlite                   702 MB game,     0 MB graphics,  172 MB scripts, held the game 135 ms
+round 3  business: pinline                    703 MB game,     0 MB graphics,  189 MB scripts, held the game 94 ms
+round 3  business: cinema                     704 MB game,     0 MB graphics,  203 MB scripts, held the game 64 ms
+round 3  business: yachts                     704 MB game,     0 MB graphics,  226 MB scripts, held the game 191 ms
+round 3  business: harborfish                 705 MB game,     0 MB graphics,  167 MB scripts, held the game 82 ms
+round 3  business: reeldeal                   704 MB game,     0 MB graphics,  181 MB scripts, held the game 49 ms
+round 3  business: wsurf                      705 MB game,     0 MB graphics,  181 MB scripts, held the game 72 ms
+round 3  business: wgym                       704 MB game,     0 MB graphics,  196 MB scripts, held the game 72 ms
+round 3  business: wcoffee                    703 MB game,     0 MB graphics,  197 MB scripts, held the game 1 ms
+round 3  business: wfish                      703 MB game,     0 MB graphics,  189 MB scripts, held the game 97 ms
+round 3  business: wrodeo                     702 MB game,     0 MB graphics,  214 MB scripts, held the game 152 ms
+round 3  business: wstudio                    701 MB game,     0 MB graphics,  215 MB scripts, held the game 1 ms
+round 3  business: wtalent                    701 MB game,     0 MB graphics,  177 MB scripts, held the game 124 ms
+round 3  business: wspa                       700 MB game,     0 MB graphics,  178 MB scripts, held the game 1 ms
+round 3  business: wbank                      700 MB game,     0 MB graphics,  183 MB scripts, held the game 130 ms
+round 3  business: wbrew                      699 MB game,     0 MB graphics,  184 MB scripts, held the game 1 ms
+round 3  business: wstore                     698 MB game,     0 MB graphics,  198 MB scripts, held the game 69 ms
+round 3  business: wdiner                     698 MB game,     0 MB graphics,  199 MB scripts, held the game 136 ms
+round 3  business: wbbq                       697 MB game,     0 MB graphics,  201 MB scripts, held the game 1 ms
+round 3  business: wboots                     696 MB game,     0 MB graphics,  209 MB scripts, held the game 166 ms
+round 3  business: woil                       696 MB game,     0 MB graphics,  211 MB scripts, held the game 1 ms
+round 3  business: wtap                       695 MB game,     0 MB graphics,  226 MB scripts, held the game 112 ms
+round 3  business: wski                       694 MB game,     0 MB graphics,  227 MB scripts, held the game 1 ms
+round 3  business: wspring                    694 MB game,     0 MB graphics,  177 MB scripts, held the game 125 ms
+round 3  business: wmine                      693 MB game,     0 MB graphics,  179 MB scripts, held the game 103 ms
+round 3  business: wsushi                     693 MB game,     0 MB graphics,  181 MB scripts, held the game 1 ms
+round 3  business: wcustom                    692 MB game,     0 MB graphics,  195 MB scripts, held the game 69 ms
+round 3  business: wdance                     692 MB game,     0 MB graphics,  185 MB scripts, held the game 1 ms
+round 3  business: wprops                     691 MB game,     0 MB graphics,  207 MB scripts, held the game 151 ms
+round 3  business: wtailor                    692 MB game,     0 MB graphics,  217 MB scripts, held the game 152 ms
+round 3  business: wpan                       691 MB game,     0 MB graphics,  156 MB scripts, held the game 1 ms
+round 3  business: wcoyote                    691 MB game,     0 MB graphics,  171 MB scripts, held the game 102 ms
+round 3  business: wcandy                     691 MB game,     0 MB graphics,  172 MB scripts, held the game 1 ms
+round 3  gun shop                             692 MB game,     0 MB graphics,  173 MB scripts, held the game 1 ms
+round 3  nightclub                            697 MB game,     0 MB graphics,  174 MB scripts, held the game 1 ms
+round 3  lounge                               700 MB game,     0 MB graphics,  178 MB scripts, held the game 1 ms
+round 3  bowling alley                        702 MB game,     0 MB graphics,  196 MB scripts, held the game 1 ms
+round 3  cottage                              702 MB game,     0 MB graphics,  184 MB scripts, held the game 1 ms
+round 3  villa                                703 MB game,     0 MB graphics,  192 MB scripts, held the game 1 ms
+round 3  car vault                            700 MB game,     0 MB graphics,  200 MB scripts, held the game 1 ms
+round 3  secret gun room                      703 MB game,     0 MB graphics,  206 MB scripts
+round 3  tower 0                              702 MB game,     0 MB graphics,  219 MB scripts, held the game 120 ms
+round 3  tower 1                              700 MB game,     0 MB graphics,  193 MB scripts, held the game 369 ms
+round 3  tower 2                              699 MB game,     0 MB graphics,  196 MB scripts, held the game 45 ms
+round 3  tower 3                              699 MB game,     0 MB graphics,  186 MB scripts, held the game 38 ms
+round 3  tower 4                              698 MB game,     0 MB graphics,  184 MB scripts, held the game 46 ms
+round 3  airport hall                         703 MB game,     0 MB graphics,  197 MB scripts, held the game 310 ms
+round 3  concourse A                          706 MB game,     0 MB graphics,  207 MB scripts, held the game 427 ms
+round 3  concourse B                          706 MB game,     0 MB graphics,  214 MB scripts, held the game 1 ms
+round 3  concourse C                          705 MB game,     0 MB graphics,  215 MB scripts, held the game 1 ms
+round 3  airport hotel                        705 MB game,     0 MB graphics,  224 MB scripts, held the game 69 ms
+round 3  city train                           705 MB game,     0 MB graphics,  190 MB scripts, held the game 116 ms
+ROUND 3 done, home again: 684 MB game, 0 MB graphics, 36881 meshes, 517 textures, 9932 materials, 142915 objects
+PASS  the nightclub is ready at the door  (longest piece 126 ms, held the game 1 ms going in)
+PASS  the gun shop is ready at the door  (longest piece 18 ms, held the game 9 ms going in)
+PASS  the bowling alley is ready at the door  (longest piece 112 ms, held the game 1 ms going in)
+PASS  the coffee shop is ready at the door  (longest piece 47 ms, held the game 1 ms going in)
+READABLE 74 MB in 1221 meshes still keep a spare copy (10 MB of them built in code)
+MESHES 1189 MB in all; 51 MB in 569 meshes no renderer in the scene uses
+Meshes shown, by place (683 MB)
+      47 MB  PocketPetWorld/Town/Pinecrest
       28 MB  PocketPetWorld/Town/I-410
       24 MB  PocketPetWorld/Town/Edge fences
-      20 MB  PocketPetWorld/Workplace biz/Room
-      20 MB  Parked cars
+      19 MB  Parked cars
+      19 MB  PocketPetWorld/Workplace biz/Room
       17 MB  PocketPetWorld/Town/Street paint
       12 MB  PocketPetWorld/Town/I-25 and I-45
       12 MB  PocketPetWorld/Town/Maple International
@@ -492,14 +492,11 @@ Meshes shown, by place (701 MB)
        7 MB  PocketPetWorld/Town/Sunset Pier
        6 MB  PocketPetWorld/Town/I-10
        6 MB  PocketPetWorld/Town/Wild
-       6 MB  PocketPetWorld/Workplace biz/bookcaseOpen
        5 MB  PocketPetWorld/Workplace guns/RIFLES wall
-       5 MB  PocketPetWorld/Workplace biz/shoeWall
-       5 MB  PocketPetWorld/Workplace biz/kitchenBar
        4 MB  PocketPetWorld/Workplace lounge/chandelier
        4 MB  PocketPetWorld/Town/Buoy line
        4 MB  PocketPetWorld/Town/Motor yacht
-       4 MB  PocketPetWorld/Workplace biz/chairDesk
+       4 MB  PocketPetWorld/Workplace biz/kitchenBar
        4 MB  PocketPetWorld/Town/Boardwalk shops
        4 MB  PocketPetWorld/Town/Redline Dragway
        4 MB  PocketPetWorld/Town/I-10 West
@@ -508,25 +505,28 @@ Meshes shown, by place (701 MB)
        4 MB  PocketPetWorld/Town/River wall
        3 MB  PocketPetWorld/Town/The Strip 10
        3 MB  PocketPetWorld/Town/I-35
+       3 MB  PocketPetWorld/Workplace biz/chairDesk
        3 MB  PocketPetWorld/Workplace mechanic/Car
        3 MB  PocketPetWorld/Town/The Strip 8
        3 MB  PocketPetWorld/Town/Sidewinder Drift Park
        3 MB  PocketPetWorld/Workplace bowl/shoeWall
        3 MB  PocketPetWorld/Workplace guns/PISTOLS wall
-       3 MB  PocketPetWorld/Workplace biz/computerScreen
-       3 MB  PocketPetWorld/Workplace biz/desk
        3 MB  PocketPetWorld/Town/Bayview Heights
+       3 MB  PocketPetWorld/Workplace biz/barrel
        3 MB  PocketPetWorld/Town/The Strip 11
        3 MB  PocketPetWorld/Town
        3 MB  PocketPetWorld/Workplace guns/SMGs wall
        3 MB  PocketPetWorld/Town/Containers
        3 MB  PocketPetWorld/Workplace club/backBar
+       2 MB  PocketPetWorld/Workplace biz/Rug
        2 MB  PocketPetWorld/Town/The Flats
-Meshes hidden (inactive), by place (453 MB)
-      98 MB  PocketPetWorld/Workplace biz/Room
-      63 MB  PocketPetWorld/Town/City shop patterns
+       2 MB  PocketPetWorld/Workplace bowl/Claw machine
+       2 MB  PocketPetWorld/Workplace biz/acoustic
+Meshes hidden (inactive), by place (455 MB)
+      90 MB  PocketPetWorld/Workplace biz/Room
+      67 MB  PocketPetWorld/Town/City shop patterns
       22 MB  PocketPetWorld/Workplace cottage/Room
-      21 MB  PocketPetWorld/Town/City shops
+      22 MB  PocketPetWorld/Town/City shops
       16 MB  PocketPetWorld/Workplace villa/Room
       12 MB  PocketPetWorld/Brightside office/Room
       11 MB  PocketPetWorld/Town/Silver Bay International Circuit
@@ -543,12 +543,13 @@ Meshes hidden (inactive), by place (453 MB)
        3 MB  PocketPetWorld/Workplace medical/Room
        3 MB  PocketPetWorld/Town/Maple International
        3 MB  PocketPetWorld/Town/Cliffside Manor near
+       3 MB  Parked cars
        2 MB  PocketPetWorld/Town/Willow Pharmacy
        2 MB  PocketPetWorld/Town/Corner Deli
        2 MB  PocketPetWorld/Town/Iron Horse Cycles
        2 MB  PocketPetWorld/Town/Halcyon and Sons
-       2 MB  Parked cars
        2 MB  PocketPetWorld/Town/Hearth Bakery
+       2 MB  PocketPetWorld/24-foot enclosed trailer/Body
        2 MB  PocketPetWorld/Town/Main St Books
        2 MB  PocketPetWorld/Town/Maple Community College
        2 MB  PocketPetWorld/Town/Second Spin Records
@@ -557,8 +558,8 @@ Meshes hidden (inactive), by place (453 MB)
        2 MB  PocketPetWorld/Dragway regulars/Ford Mustang Dark Horse
        2 MB  PocketPetWorld/Dragway regulars/Hammer V8 GT
        2 MB  PocketPetWorld/Town/Cliffside 41
-       1 MB  PocketPetWorld/Town/Street life (5, -3)
        1 MB  PocketPetWorld/Town/Street life (3, -3)
+       1 MB  PocketPetWorld/Town/Street life (5, -3)
        1 MB  PocketPetWorld/Town/Street life (4, -3)
        1 MB  PocketPetWorld/Town/Street life (4, 2)
        1 MB  PocketPetWorld/Drift regulars/Hammer V8
@@ -567,8 +568,7 @@ Meshes hidden (inactive), by place (453 MB)
        1 MB  PocketPetWorld/Town/Skyline Garage
        1 MB  PocketPetWorld/Dragway regulars/Vela Sprint
        1 MB  PocketPetWorld/Dragway regulars/Nissan 370Z
-       1 MB  PocketPetWorld/Town/Street life (4, 3)
-TEXTURES 89 MB in 558
+TEXTURES 89 MB in 557
       32 MB  Shadows by turns_4096x4096_Shadowmap 4096x4096
        8 MB  AvenirNext-Bold 2048x4096
        6 MB  _CameraDepthAttachment_1311x603_D32_SFloat_S8_UInt_Tex2D 1311x603
@@ -596,18 +596,18 @@ TEXTURES 89 MB in 558
        0 MB   256x256
 AUDIO 0 MB
 HIGHEST
+     706 MB  concourse B
      706 MB  concourse A
-     705 MB  business: eastgate
-     705 MB  business: cinema
+     705 MB  city train
      705 MB  business: harborfish
-     705 MB  bowling alley
-     704 MB  city train
-     704 MB  business: autobody
-     704 MB  business: starlite
-     704 MB  business: pinline
+     705 MB  business: wsurf
+     705 MB  airport hotel
+     705 MB  concourse C
      704 MB  business: yachts
-     704 MB  airport hotel
-     704 MB  concourse C
-PASS  memory stays put after 3 rounds  (16 MB more than after the first round, limit 50)
+     704 MB  business: reeldeal
+     704 MB  business: wgym
+     704 MB  business: cinema
+     703 MB  airport hall
+PASS  memory stays put after 3 rounds  (15 MB more than after the first round, limit 50)
 PASS  no errors  (0 kinds)
 ALL PASSED
