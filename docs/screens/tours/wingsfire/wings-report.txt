@@ -1,0 +1,57 @@
+PASS every picture is there
+PASS the lab is yours once you're out of the mine
+  the highest edge: (36.0, 27.9, 333.5) toward (0.0, 0.0, 1.0)
+---- mission 10, Twenty-five floors, at 0 s, 2.43 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2850 get-into-the-suit-you-can-call-it-: draws 4332, triangles 2072k
+  13 s: The Kestrel Building, the burning one
+    picture 2851 the-kestrel-building-the-burning-o: draws 5099, triangles 2847k
+    the tower on the way, seen from (302, 132, 259), far view 239 of 252, 0 given up, , out of sight 0 of 47520, back 1 times
+      Tower body/Shade (28, 100, 22): other, layer 0, user 2488 his far False within 0, shape held True coming False fixed False
+      Kestrel Building/Parapet (0, 1, 22): square too near, layer 0, user 2458 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Foot shade (31, 0, 25): see-through, layer 0, shape held True coming False fixed False
+      Tower body/Surf brick (28, 92, 22): square too near, layer 0, user 2489 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (0, 1, 22): square too near, layer 0, user 2459 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (28, 1, 0): square too near, layer 0, user 2496 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Surf marble (28, 8, 22): square too near, layer 0, user 2490 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (28, 1, 0): square too near, layer 0, user 2495 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Street life (3, 3)/Surf brushed (77, 0, 61): comes and goes, layer 0, user 10913 his far False within 410, shape held True coming False fixed False
+      Kestrel Building/Crown light (28, 1, 22): other, not enabled, layer 0, user 2494 his far False within 0, shape held True coming False fixed False
+      Tower body/Surf brick (28, 92, 22): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Town/Kestrel Building plaza (46, 0, 46): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Crown (29, 1, 23): square too near, layer 0, user 2493 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Tower #6A4A38#A88A6C (28, 92, 22): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Tower hall (28, 7, 22): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Street life (3, 3)/Surf brushed (88, 1, 62): layer 24, layer 24, user 10914 his far False within 410, shape held True coming False fixed False
+  23 s: Get them off the roof
+    picture 2852 get-them-off-the-roof: draws 3112, triangles 2559k
+    the tower at the roof, seen from (404, 132, 345), far view 241 of 252, 0 given up, , out of sight 0 of 47520, back 1 times
+      Tower body/Shade (28, 100, 22): other, layer 0, user 2488 his far False within 0, shape held True coming False fixed False
+      Kestrel Building/Parapet (0, 1, 22): square too near, layer 0, user 2458 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Foot shade (31, 0, 25): see-through, layer 0, shape held True coming False fixed False
+      Tower body/Surf brick (28, 92, 22): square too near, layer 0, user 2489 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (0, 1, 22): square too near, layer 0, user 2459 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (28, 1, 0): square too near, layer 0, user 2496 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Surf marble (28, 8, 22): square too near, layer 0, user 2490 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Parapet (28, 1, 0): square too near, layer 0, user 2495 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Street life (3, 3)/Surf brushed (77, 0, 61): comes and goes, layer 0, user 10913 his far False within 410, shape held True coming False fixed False
+      Kestrel Building/Crown light (28, 1, 22): other, not enabled, layer 0, user 2494 his far False within 0, shape held True coming False fixed False
+      Tower body/Surf brick (28, 92, 22): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Town/Kestrel Building plaza (46, 0, 46): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Kestrel Building/Crown (29, 1, 23): square too near, layer 0, user 2493 his far False within 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Tower #6A4A38#A88A6C (28, 92, 22): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Tower body/Tower hall (28, 7, 22): square too near, layer 0, shape held True coming False fixed False; square (245, -5, 81) (758, 133, 485) away 0 built False shown False busy False broken False wanted True pieces 0, 0 of 220 without shape 
+      Street life (3, 3)/Surf brushed (88, 1, 62): layer 24, layer 24, user 10914 his far False within 410, shape held True coming False fixed False
+  30 s: Down to the street, gently
+    picture 2853 down-to-the-street-gently: draws 2494, triangles 1760k
+  67 s: Get under the cradle and hold it up
+    picture 2854 get-under-the-cradle-and-hold-it-u: draws 5155, triangles 4272k
+  74 s: You've got it. Set it down on the street
+    picture 2855 you-ve-got-it-set-it-down-on-the-s: draws 3189, triangles 2954k
+PASS Twenty-five floors finished: next 11, 92 s
+PASS   everything's put away after it
+    picture 2856 after-10: draws 3685, triangles 2998k
+PASS won them, none lost more than once: 0 lost
+memory 2.43 GB before, 2.58 at most, 2.47 now
+PASS no errors
+ALL PASSED
