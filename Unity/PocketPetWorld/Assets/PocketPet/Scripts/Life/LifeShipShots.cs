@@ -123,6 +123,7 @@ namespace PocketPet
             {
                 Vessel home = null; yield return BuildHomeShots(snap, Note, Check, v => home = v); if (home != null) { yield return Visit("home", home); yield return BuiltHomeAfter(snap, Note, Check); }
             }
+            else if (OnlyShots == "buildbelow") yield return BuildBelowShots(snap, folder, Note, Check);
             else if (OnlyShots == "ships")
             {
                 // The shell of each stands from the start; the harbor's boats too. Go near first so the places round them are up.
