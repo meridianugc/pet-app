@@ -1,5 +1,5 @@
-westnorth
-westnorthroads
-wallscanwest12
+westpasadena
+westpasadenaroads
+wallscanwest13
 westclosed
-# Echo Park pictures, test drives, walls
+# Pasadena pictures, drives, walls, edge
