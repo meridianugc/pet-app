@@ -61,7 +61,7 @@ namespace PocketPet
         public static List<Vector3> RiverRamp(bool east)
         {
             var l = new List<Vector3>(); float x0 = east ? RampEastX : RampWestX; float Z(float z) => east ? 7688 - z : z; void P(float dx, float z) => l.Add(new Vector3(x0 - dx, TownY, Z(z)));
-            P(0, 3789.5f); P(0, 3804); for (int i = 1; i <= 8; i++) { float a = i * Mathf.PI / 16; P(20.5f * (1 - Mathf.Cos(a)), 3804 + 20.5f * Mathf.Sin(a)); } for (int i = 1; i <= 16; i++) P(20.5f + i * 5, 3824.5f);
+            P(0, 3789.5f); P(0, 3796); P(0, 3804); for (int i = 1; i <= 8; i++) { float a = i * Mathf.PI / 16; P(20.5f * (1 - Mathf.Cos(a)), 3804 + 20.5f * Mathf.Sin(a)); } for (int i = 1; i <= 16; i++) P(20.5f + i * 5, 3824.5f);
             float s = 0; var at = new float[l.Count]; for (int i = 1; i < l.Count; i++) { s += new Vector2(l[i].x - l[i - 1].x, l[i].z - l[i - 1].z).magnitude; at[i] = s; } const float Flat = 15; for (int i = 0; i < l.Count; i++) { float u = Mathf.Clamp01((at[i] - Flat) / (s - 2 - Flat)); var p = l[i]; p.y = Mathf.Lerp(TownY, RiverBed + 0.03f, u); l[i] = p; } return l;
         }
 
@@ -79,7 +79,7 @@ namespace PocketPet
             {
                 var p = RiverRamp(east); var d = Deck("River ramp", RiverRampHalf, 0, p); d.Fill = true; l.Decks.Add(d);
                 // Its two walls, a step at a time: they stop you on the ramp and down beside it.
-                float s = 0; for (int i = 0; i + 1 < p.Count; i++) { var a = p[i]; var b = p[i + 1]; float len = (b - a).magnitude; int n = Mathf.CeilToInt(len / 0.7f); var dir = b - a; dir.y = 0; dir.Normalize(); var side = new Vector3(dir.z, 0, -dir.x); for (int j = 0; j < n; j++) { var q = Vector3.Lerp(a, b, (j + 0.5f) / n); s += len / n; if (s < 6.5f) continue; foreach (int e in new[] { -1, 1 }) { var w = q + side * e * RiverRampHalf; l.Solid(W(Rect.MinMaxRect(w.x - 0.38f, w.z - 0.38f, w.x + 0.38f, w.z + 0.38f)), TownY - 9, q.y + 3); } } }
+                for (int i = 0; i + 1 < p.Count; i++) { var a = p[i]; var b = p[i + 1]; float len = (b - a).magnitude; int n = Mathf.CeilToInt(len / 0.7f); var dir = b - a; dir.y = 0; dir.Normalize(); var side = new Vector3(dir.z, 0, -dir.x); for (int j = 0; j < n; j++) { var q = Vector3.Lerp(a, b, (j + 0.5f) / n); if (i == 0) continue; foreach (int e in new[] { -1, 1 }) { var w = q + side * e * RiverRampHalf; l.Solid(W(Rect.MinMaxRect(w.x - 0.38f, w.z - 0.38f, w.x + 0.38f, w.z + 0.38f)), TownY - 9, q.y + 3); } } }
             }
         }
         /// Where the piers of every bridge stand.
