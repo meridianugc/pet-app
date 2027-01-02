@@ -1,5 +1,3 @@
-wallscanwest1
-wallscanwest8
-weststeps
-westmem
-# Joined game: Malibu and Valley walls, steps, memory
+westmansions
+wallscanwest2
+# Mansions and the walls round them
