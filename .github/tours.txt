@@ -1,5 +1,2 @@
-westlaroads
-westtexasroads
-weststeps
-westmem
-# Wall checks with small things, step times, memory
+westwalls
+# The last walls in question
