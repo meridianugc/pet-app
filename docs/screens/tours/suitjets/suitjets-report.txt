@@ -1,0 +1,4 @@
+PASS no wings on any of them: 0 pieces
+PASS the worn one smokes from somewhere: (-146.24, 26.50, -698.07)
+PASS no errors
+ALL PASSED
