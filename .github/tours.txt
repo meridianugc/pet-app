@@ -1,5 +1,6 @@
-wallscanwest10
-westmarinaroads
-westsouthbay
-westgetty
-# Stadium entrances
+callrideswest
+westfreeways
+westlaroads
+westtexasroads2
+westtexasroads3
+# Whole-map checks after Inglewood and LAX
