@@ -5,27 +5,9 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// The street side of the phone: Stash, Crew, Runners and Kingpin are four pages side by side, with the
-    /// same four pictures across the top of each, so any of them is one tap from the others.
+    /// The street side of the phone: Stash, Crew, Runners and Kingpin are the four tabs of Street (LifePhoneNow.cs).
     public partial class Life
     {
-        void StreetTabs(RectTransform body, int on)
-        {
-            int out_ = 0; foreach (var c in Save.corners) out_ += CornerWorkers(c);
-            var tabs = new (string name, string icon, int n, Action open)[]
-            {
-                ("Stash", "herb", 0, OpenStreetApp), ("Crew", "smiling-face-with-sunglasses", Save.runners + Save.dealerNames.Count, OpenCrewApp),
-                ("Runners", "man-running", out_, () => OpenRunners()), ("Kingpin", "crown", 0, OpenKingpin),
-            };
-            const float w = 176, gap = 10;
-            for (int i = 0; i < tabs.Length; i++)
-            {
-                bool cur = i == on; var t = tabs[i]; var b = Box(body, 350 + i * (w + gap), -92, w, 72, cur ? Hud.Mint : Panel2, () => { if (!cur) t.open(); }); b.name = "Tab";
-                Pic(b.transform, t.icon, 14, 13, 46); Words(b.transform, t.name, 70, 0, w - 76, 72, 23, cur ? Hud.Ink : Color.white);
-                if (t.n > 0) { var dot = Ui.Panel("N", b.transform, cur ? Hud.Ink : Hud.Mint, true); dot.type = Image.Type.Simple; dot.raycastTarget = false; Ui.Place(dot.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(4, 6), new Vector2(32, 32)); Ui.Stretch(Ui.Label("N", dot.transform, t.n.ToString(), 17, cur ? Color.white : Hud.Ink, true).rectTransform); }
-            }
-        }
-
         // ---------- Crew ----------
 
         static readonly int[] RunnerLoads = { 25, 50, 75, 100, 150, 200 }, DealerLoads = { 100, 150, 200, 300, 400, 600 };
@@ -38,7 +20,7 @@ namespace PocketPet
         /// Everyone who works for you, by face: runners on top, dealers under them.
         void OpenCrewApp()
         {
-            var body = PhonePage("Crew", "smiling-face-with-sunglasses"); StreetTabs(body, 1);
+            var body = PhonePage("Crew", "smiling-face-with-sunglasses");
             const float cw = 326, gap = 14; const float ch = (PhoneH - gap) / 2;
             void Person(int col, int row, string name, string job, string line, string color, string icon, string button, bool can, Action go)
             {
@@ -143,8 +125,8 @@ namespace PocketPet
         /// The territory map and Los Halcones on the left, the big moves as pictures on the right.
         void OpenKingpin()
         {
-            var body = PhonePage("Kingpin", "crown"); StreetTabs(body, 3);
-            var left = Ui.Rect("Territory", body); At(left, 0, -92, 640, PhoneH + 92); EmpireTab(left); Navy(left);
+            var body = PhonePage("Kingpin", "crown");
+            var left = Ui.Rect("Territory", body); At(left, 0, -96, 640, PhoneH + 96); EmpireTab(left); Navy(left);
             const float x0 = 660, gap = 14; float cw = (PhoneW - x0 - gap * 2) / 3, ch = (PhoneH - gap) / 2; int slot = 0;
             void Move(string icon, string name, string line, string button, bool can, Color bg, Color ink, Action go)
             {
