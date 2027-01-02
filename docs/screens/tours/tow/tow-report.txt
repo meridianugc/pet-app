@@ -3,8 +3,8 @@ ok    nobody walks through one
 ok    the ramp lets you on
 ok    bought the open one
 ranger 44 supra 17
-  ball (-371.18, 0.00, 85.11) coupler (-371.90, 0.00, 85.00) speed 0.00 says Drop it on the ball
-ok    backed up to the ball by the pedals
+  ball (-371.28, 0.00, 85.11) coupler (-371.90, 0.00, 85.00) speed -0.90 says Stop right here
+FAIL  backed up to the ball by the pedals
 ok    hitched
 ok    the truck is kept on the hitch
 ok    chains
@@ -12,36 +12,39 @@ ok    ramp
 ok    ramp is down
 ok    the truck stayed hitched in the fleet
   behind the ramp it says Winch it on
-  on the deck it says Park it here  ·  balanced, at (0.00, 0.14) height 0.55
+  on the deck it says Park it here  ·  balanced, at (0.00, 0.24) height 0.55
 ok    drove on
 ok    the car is kept on the deck
   you stand at (-376.0, 0.0, 86.7) walkable True
 ok    four straps
-  weight 5550 tongue 12.9 sways from 85 mph
+  weight 5550 tongue 13.6 sways from 85 mph
 ok    trailer is in the save
 ok    all back after a restart
 ok    the truck is found
 ok    driving with it on
 ok    pulls out of the yard
-  truck (-300.0, 0.0, 88.4) trailer (-307.1, 0.0, 88.1) yaw 87
+  truck (-299.9, 0.0, 85.0) trailer (-307.0, 0.0, 85.0) yaw 90
     at (-305.50, 0.00, 549.51) speed 1.59 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
-  Ranger, Supra on the open trailer: 54 mph after 12.7 s, stops in 35 m, most sway 1.6
-  thumb right for 4.5 s: trailer turned -43, folded -34
+  Ranger, Supra on the open trailer: 54 mph after 12.7 s, stops in 35 m, most sway 1.3
+  thumb right for 3.5 s: trailer turned -31, folded -34
 ok    the trailer swings the way you push, no jackknife
-  bump 3.2 truck (-309.6, 0.0, 774.8) trailer (-303.5, 0.0, 771.7) yaw -77
-  let go: folded -21
-FAIL  it straightens when you let go
+  let go: folded 3
+ok    it straightens when you let go
 ok    a Maverick takes it too
-    at (-305.50, 0.00, 549.56) speed 1.57 gas 1.0 brake 0.0 hit 0.0 against something 0.03 solid (-300.0, 856.0) 0.6x356.0 ramp False straps 15
-  Maverick, Supra on the open trailer: 54 mph after 15.6 s, stops in 45 m, most sway 1.5
+    at (-305.50, 0.00, 549.61) speed 1.64 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+  Maverick, Supra on the open trailer: 54 mph after 15.6 s, stops in 45 m, most sway 1.7
 ok    bought the enclosed one
   behind the box it says Winch it on
 ok    the winch is offered
-FAIL  winched on and parked
-  Supra at (0.00, -5.90) height 0.18
-  nothing to do at strapR
-  nothing to do at strapF
-FAIL  four straps in the box
-FAIL  driving the F-250
-  F-250, Supra in the enclosed trailer: 61 mph after 5.2 s, stops in 28 m, most sway 0.0
-4 FAILED
+ok    winched on and parked
+  Supra at (0.00, -0.05) height 0.50
+ok    four straps in the box
+ok    driving the F-250
+    at (-305.50, 0.00, 549.42) speed 1.31 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+    at (-305.50, 0.00, 556.92) speed 0.00 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+    at (-305.46, 0.00, 781.77) speed 0.00 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+    at (-305.46, 0.00, 781.77) speed 0.00 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+    at (-305.46, 0.00, 781.77) speed 0.00 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+    at (-305.46, 0.00, 781.77) speed 0.00 gas 1.0 brake 0.0 hit 0.0  ramp False straps 15
+  F-250, Supra in the enclosed trailer: 0 mph after 40.3 s, stops in 0 m, most sway 0.6
+1 FAILED
