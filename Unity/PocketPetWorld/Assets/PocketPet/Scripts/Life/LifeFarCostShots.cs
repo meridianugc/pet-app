@@ -33,6 +33,7 @@ namespace PocketPet
                     Note($"=== {name}: draws {d1}, triangles {t1 / 1000}k; ready {ready >= 40} after {Time.realtimeSinceStartup - t:0} s, squares {ShapeShelf.FarShown} of {ShapeShelf.FarSquares}, pieces {ShapeShelf.FarPieces}, {ShapeShelf.FarBytes >> 20} MB, {PerfLog.UsedGb:0.00} GB, parts left out {ShapeShelf.FarSpecks}"); yield return snap(pic++ + $"-{name}-paint{ink}", 0);
                     var sun = PocketPet.Lighting.Sun; var had = sun.shadows; sun.shadows = LightShadows.None; for (int i = 0; i < 6; i++) yield return null; Note($"  without shadows: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); sun.shadows = had; yield return null;
                     Census(true, at);
+                    { ShapeShelf.FarBothWays = true; Time.timeScale = 0; for (int i = 0; i < 6; i++) yield return null; Note($"  walls that face away drawn too (may turn: {ShapeShelf.FarMayTurn}): draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); yield return snap(pic++ + $"-{name.Replace(' ', '-')}-bothways", 0); ShapeShelf.FarBothWays = false; for (int i = 0; i < 6; i++) yield return null; }
                     if (at.y < 70) { Note("  " + OutOfSight.Word + "; " + OutOfSight.Why()); OutOfSight.On = false; for (int i = 0; i < 6; i++) yield return null; Note($"  with what's hidden: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); yield return snap(pic++ + $"-{name.Replace(' ', '-')}-all", 0); OutOfSight.On = true; }
                 }
             }
