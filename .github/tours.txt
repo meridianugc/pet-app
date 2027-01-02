@@ -1,7 +1,3 @@
-wings
-farcost
-flying
-wallscan
+parkour
+stealth
 memory
-suitwest
-lab
