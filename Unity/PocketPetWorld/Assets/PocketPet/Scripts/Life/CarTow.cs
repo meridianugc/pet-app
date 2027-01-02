@@ -38,7 +38,7 @@ namespace PocketPet
         /// After the truck has moved: the trailer comes along, or holds it where it was.
         void Haulage(Vector3 was, Quaternion turned, float moving, float dt)
         {
-            if (Tow == null || Tow.Pull(this, dt)) { if (Tow != null && Tow.Rubbing > 0) { Speed = Mathf.MoveTowards(Speed, 0, 5 * dt); Rub(); } return; }
+            if (Tow == null || Tow.Pull(this, dt)) { if (Tow != null && Tow.Rubbing > 0) { Speed = Mathf.MoveTowards(Speed, 0, (0.5f + Mathf.Abs(Speed) * 0.25f) * dt); Rub(); } return; }
             float hit = Mathf.Abs(Speed); transform.SetPositionAndRotation(was, turned); moveYaw = moving; Speed = hit > 2 ? -Speed * 0.08f : 0;
             if (hit > 1.2f) { HitMine = hit; BumpedInto = null; rubbed = false; Bumped?.Invoke(Mathf.Min(hit, 12)); }
         }

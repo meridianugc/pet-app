@@ -48,11 +48,12 @@ namespace PocketPet
         {
             var k = t.K;
             TowSpot(t, "coupler", "Hitch", new Vector3(0, 0.6f, k.Coupler - 0.35f), new Vector3(0.7f, 0.9f, 1.0f), default);
-            TowSpot(t, "ramp", "Ramp", new Vector3(0, 0.9f, k.Rear - 0.45f), new Vector3(1.7f, 1.6f, 0.7f), default);
+            if (k.Box) TowSpot(t, "ramp", "Ramp", new Vector3(k.Out + 0.1f, 1.1f, k.Rear - 0.1f), new Vector3(0.5f, 1.8f, 0.6f), default);      // the latch on the corner, clear of the straps inside
+            else TowSpot(t, "ramp", "Ramp", new Vector3(0, 0.9f, k.Rear - 0.45f), new Vector3(1.7f, 1.6f, 0.7f), default);
             if (k.Box)
             {
                 TowSpot(t, "strapF", "Front straps", new Vector3(k.Out + 0.12f, 1.1f, 2.78f), new Vector3(0.4f, 1.9f, 0.9f), default);
-                TowSpot(t, "strapR", "Back straps", new Vector3(0.95f, 0.8f, k.Rear + 0.45f), new Vector3(0.5f, 1.0f, 0.7f), default);
+                TowSpot(t, "strapR", "Back straps", new Vector3(0, 0.8f, k.Rear + 0.45f), new Vector3(2.0f, 1.0f, 0.7f), default);
             }
             else for (int i = 0; i < 4; i++) TowSpot(t, "strap" + i, "Strap", new Vector3((i % 2 == 0 ? -1 : 1) * (k.Out + 0.05f), 0.7f, k.Rings[i < 2 ? 0 : 1] * 0.92f), new Vector3(0.45f, 0.9f, 0.8f), default);
             TowActs(t);
@@ -67,6 +68,7 @@ namespace PocketPet
         /// What each part offers right now: one thing at a time.
         void TowActs(Trailer t)
         {
+            if (t.ForSale) return;
             foreach (var th in t.Spots)
             {
                 th.Acts.Clear(); var k = t.K; var s = t.S;
@@ -78,10 +80,10 @@ namespace PocketPet
                         if (!s.chains) { One("Clip the chains", l => { s.chains = true; Sfx("under_latch", 0.8f); l.TowActs(t); }); One("Jack it up and unhook", l => l.DropHitch(t, true)); } else One("Unclip the chains", l => { s.chains = false; Sfx("under_latch", 0.6f); l.TowActs(t); });
                         break;
                     case "ramp":
-                        th.Stand = t.P(1.25f, 0, k.Rear - 1); th.Face = t.Yaw - 60;
+                        th.Stand = k.Box ? t.P(k.Out + 0.65f, 0, k.Rear - 0.3f) : t.P(1.25f, 0, k.Rear - 1); th.Face = t.Yaw - 60;
                         One(s.ramp ? "Close the ramp" : "Drop the ramp", l => l.SwingRamp(t)); break;
                     case "strapF": case "strapR":
-                        bool front = th.Id == "strapF"; int pair = front ? 3 : 12; th.Stand = front ? t.P(k.Out + 0.6f, 0, 2.78f) : t.P(0.75f, 0, k.Rear - 1.0f); th.Face = front ? t.Yaw - 90 : t.Yaw;
+                        bool front = th.Id == "strapF"; int pair = front ? 3 : 12; th.Stand = front ? t.P(k.Out + 0.6f, 0, 2.78f) : t.P(0, 0, k.Rear - 0.7f); th.Face = front ? t.Yaw - 90 : t.Yaw;
                         if (t.Load != null && (front || s.ramp)) { bool tied = (s.straps & pair) == pair; One(tied ? "Loosen these straps" : "Strap it down", l => l.Strap(t, pair, !tied)); }
                         break;
                     default:
