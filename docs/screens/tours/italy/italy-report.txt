@@ -1,25 +1,25 @@
-Italia built in 212 s, 2.26 GB used, 683 MB reserved
-    35 of 35 doors, counters and map spots can be reached
+Italia built in 226 s, 2.24 GB used, 683 MB reserved
+    36 of 36 doors, counters and map spots can be reached
 1000-old-street: draws 1905, triangles 1317096, 2.71 GB, blocks 85, sides 25, hidden 65
-1001-shop-close: draws 1641, triangles 1068367, 2.61 GB, blocks 86, sides 26, hidden 64
-1002-corner: draws 2097, triangles 1320271, 2.63 GB, blocks 94, sides 37, hidden 60
-1003-avenue: draws 1334, triangles 811302, 2.55 GB, blocks 116, sides 32, hidden 91
-1004-piazza-lunga: draws 1809, triangles 955998, 2.53 GB, blocks 110, sides 30, hidden 77
-1005-rotonda: draws 1799, triangles 1123011, 2.55 GB, blocks 120, sides 29, hidden 96
-1006-fontana: draws 1376, triangles 894930, 2.52 GB, blocks 111, sides 36, hidden 83
-1007-scalinata: draws 1642, triangles 980799, 2.60 GB, blocks 119, sides 36, hidden 87
-2835-steps-terrace: draws 3088, triangles 1442741, 2.64 GB, blocks 115, sides 43, hidden 0
-2836-rotonda-inside: draws 2247, triangles 1208495, 2.59 GB, blocks 112, sides 30, hidden 71
-2837-basilica-nave: draws 1743, triangles 991948, 2.50 GB, blocks 107, sides 1, hidden 13
-2838-basilica-crossing: draws 1660, triangles 991237, 2.49 GB, blocks 110, sides 12, hidden 14
-2839-piazza-lunga: draws 2175, triangles 1056532, 2.54 GB, blocks 106, sides 23, hidden 57
-1008-arena: draws 1827, triangles 884488, 2.51 GB, blocks 109, sides 12, hidden 26
-1009-foro: draws 1707, triangles 813181, 2.53 GB, blocks 111, sides 22, hidden 46
-1010-san-aurelio: draws 1493, triangles 816820, 2.50 GB, blocks 99, sides 14, hidden 34
-1011-river-bridge: draws 1558, triangles 988687, 2.53 GB, blocks 115, sides 36, hidden 58
-1012-villa-borghi: draws 974, triangles 291566, 2.41 GB, blocks 103, sides 14, hidden 26
-1013-stazione: draws 1777, triangles 1070053, 2.50 GB, blocks 87, sides 20, hidden 28
-1014-rooftops: draws 2136, triangles 1050263, 2.55 GB, blocks 93, sides 24, hidden 0
-1015-golden-street: draws 1907, triangles 1254855, 2.59 GB, blocks 105, sides 23, hidden 81
-1016-night-street: draws 2083, triangles 1386070, 2.61 GB, blocks 101, sides 33, hidden 88
-1017-night-fontana: draws 1446, triangles 939446, 2.55 GB, blocks 108, sides 32, hidden 78
+1001-shop-close: draws 1640, triangles 1059091, 2.66 GB, blocks 86, sides 26, hidden 64
+1002-corner: draws 2134, triangles 1321527, 2.67 GB, blocks 94, sides 37, hidden 60
+1003-avenue: draws 1372, triangles 815613, 2.59 GB, blocks 117, sides 32, hidden 91
+1004-piazza-lunga: draws 1888, triangles 974169, 2.58 GB, blocks 111, sides 30, hidden 78
+1005-rotonda: draws 1972, triangles 1194318, 2.57 GB, blocks 121, sides 29, hidden 97
+1006-fontana: draws 1377, triangles 894122, 2.52 GB, blocks 112, sides 36, hidden 84
+1007-scalinata: draws 1683, triangles 984760, 2.56 GB, blocks 120, sides 36, hidden 88
+2835-steps-terrace: draws 3093, triangles 1429615, 2.60 GB, blocks 115, sides 43, hidden 0
+2836-rotonda-inside: draws 2361, triangles 1216175, 2.64 GB, blocks 113, sides 30, hidden 72
+2837-basilica-nave: draws 1746, triangles 991009, 2.55 GB, blocks 107, sides 1, hidden 13
+2838-basilica-crossing: draws 1700, triangles 999506, 2.52 GB, blocks 110, sides 12, hidden 14
+2839-piazza-lunga: draws 2097, triangles 1049711, 2.61 GB, blocks 107, sides 23, hidden 57
+1008-arena: draws 1829, triangles 884703, 2.58 GB, blocks 109, sides 12, hidden 26
+1009-foro: draws 1711, triangles 810363, 2.61 GB, blocks 112, sides 22, hidden 47
+1010-san-aurelio: draws 1453, triangles 812108, 2.56 GB, blocks 99, sides 14, hidden 34
+1011-river-bridge: draws 1634, triangles 995691, 2.60 GB, blocks 116, sides 36, hidden 59
+1012-villa-borghi: draws 892, triangles 282677, 2.50 GB, blocks 103, sides 14, hidden 26
+1013-stazione: draws 1774, triangles 1074420, 2.56 GB, blocks 87, sides 20, hidden 28
+1014-rooftops: draws 1968, triangles 1029381, 2.61 GB, blocks 94, sides 24, hidden 0
+1015-golden-street: draws 1908, triangles 1233169, 2.63 GB, blocks 105, sides 23, hidden 81
+1016-night-street: draws 2150, triangles 1396222, 2.67 GB, blocks 101, sides 33, hidden 88
+1017-night-fontana: draws 1443, triangles 942083, 2.61 GB, blocks 108, sides 32, hidden 78
