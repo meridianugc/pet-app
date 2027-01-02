@@ -1,5 +1,1 @@
-memory
-westmem
-wallscan
-wallscanwest
-wallscanwest2
+buildbelow
