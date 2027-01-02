@@ -71,7 +71,9 @@ namespace PocketPet
                 }
                 }
                 // Pumps, signs and the small things of shops and stands only go up when you're near: put them all out for the look.
-                Read(p.Root); { var cars = ParkedCars.StandAll(p.Root); Read(cars); Destroy(cars.gameObject); } if (p.Name.StartsWith("Gas ")) for (var e = Town.GasEach(p.Root, Read, _ => { }); e.MoveNext();) { } else if (p.Name.StartsWith("Pier") || p.Name.StartsWith("Garage court") || p.Name.StartsWith("LA ") || p.Name.StartsWith("Santa Monica ")) for (var e = Town.FrontsNear(p.Box, Read, _ => { }); e.MoveNext();) { }
+                // The rest only where a wall has nothing behind it yet: it may belong to a bench or a hedge that comes when you're near.
+                bool Bare() { foreach (var local in p.Solids) { if (local.width < 1 && local.height < 1) continue; var r = p.W(local); bool any = false; for (int x = Mathf.FloorToInt((r.xMin - 0.2f) / Cell); x <= Mathf.FloorToInt((r.xMax + 0.2f) / Cell) && !any; x++) for (int z = Mathf.FloorToInt((r.yMin - 0.2f) / Cell); z <= Mathf.FloorToInt((r.yMax + 0.2f) / Cell) && !any; z++) any = seen.Contains(Key(x, z)); if (!any) return true; } return false; }
+                Read(p.Root); { var cars = ParkedCars.StandAll(p.Root); Read(cars); Destroy(cars.gameObject); } if (p.Name.StartsWith("Gas ")) for (var e = Town.GasEach(p.Root, Read, _ => { }); e.MoveNext();) { } else if (p.Name.StartsWith("Pier") || p.Name.StartsWith("Garage court") || Bare()) for (var e = Town.FrontsNear(p.Box, Read, _ => { }); e.MoveNext();) { }
                 foreach (var local in p.Solids)
                 {
                     if (local.width < 1 && local.height < 1) continue; all++; var r = p.W(local); float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
