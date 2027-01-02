@@ -255,6 +255,7 @@ namespace PocketPet
             try { PerfLog.At("HomesTick"); HomesTick(); } catch (Exception e) { Broke("HomesTick", e); }
             try { PerfLog.At("SuperTick"); SuperTick(); } catch (Exception e) { Broke("SuperTick", e); }
             try { PerfLog.At("HatchTick"); HatchTick(); } catch (Exception e) { Broke("HatchTick", e); }
+            try { PerfLog.At("TowTick"); TowTick(); } catch (Exception e) { Broke("TowTick", e); }
             try { PerfLog.At("ParkTick"); ParkTick(); } catch (Exception e) { Broke("ParkTick", e); }
             try { PerfLog.At("ShowerTick"); ShowerTick(); } catch (Exception e) { Broke("ShowerTick", e); }
             try { PerfLog.At("ClubTick"); ClubTick(); PartyTick(); } catch (Exception e) { Broke("ClubTick", e); }
@@ -954,6 +955,7 @@ namespace PocketPet
             if (OnlyShots == "steer") { yield return SteerShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "realcars") { yield return RealCarShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "brakes") { yield return BrakeShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "tow") { yield return TowShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "field") { yield return FieldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "suit") { yield return SuitShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

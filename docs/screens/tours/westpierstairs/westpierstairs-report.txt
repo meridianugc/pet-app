@@ -1,12 +1,12 @@
-north-stair-from-the-pier: draws 1786, triangles 1242442
-south-stair-from-the-pier: draws 1363, triangles 986298
-south-stair-from-the-top-step: draws 1332, triangles 983778
-south-stair-from-the-sand: draws 3152, triangles 2101739
-south-stair-foot: draws 2726, triangles 1811024
-north-stair-from-the-sand: draws 2466, triangles 1694409
-third-stair-from-the-pier: draws 1046, triangles 969305
-third-stair-from-the-sand: draws 4335, triangles 2479258
-under-the-south-stair: draws 1929, triangles 1569995
+north-stair-from-the-pier: draws 2183, triangles 1730912
+south-stair-from-the-pier: draws 1342, triangles 1011988
+south-stair-from-the-top-step: draws 1348, triangles 1031978
+south-stair-from-the-sand: draws 2998, triangles 1839503
+south-stair-foot: draws 2863, triangles 1974359
+north-stair-from-the-sand: draws 2408, triangles 1650465
+third-stair-from-the-pier: draws 1242, triangles 1323440
+third-stair-from-the-sand: draws 4337, triangles 2508794
+under-the-south-stair: draws 2011, triangles 1758300
 PASS  north stair down: ends at -31.0,-39.5, feet at 0.00
 PASS  north stair up: ends at -7.0,-39.5, feet at 7.00
 PASS  south stair down: ends at 31.0,-39.5, feet at 0.00

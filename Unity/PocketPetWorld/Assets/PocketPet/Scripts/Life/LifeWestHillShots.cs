@@ -49,6 +49,16 @@ namespace PocketPet
             foreach (var v in HillViews()) foreach (var w in new[] { "3721", "3722", "3724", "3726", "3728", "3730", "3731", "3735", "3738", "3740", "3764", "3765", "3766", "3769" }) if (v.Item1.StartsWith(w)) l.Add(v); return l.ToArray();
         }
 
+        /// The mansions of Beverly Hills, Bel Air and Hancock Park, each kind from the street, their gardens, the palm streets, the tar pond. Tour "westmansions", 3900 on.
+        static (string, float, bool, Vector3, Vector3, float)[] MansionViews()
+        {
+            var l = new List<(string, float, bool, Vector3, Vector3, float)>(); int n = 3900; string[] kind = { "columns", "chateau", "villa", "tudor", "modern", "regency" }; float Y = West.TownY;
+            for (int q = 0; q < 6; q++) foreach (var h in West.Homes) if (Town.MansionKindOf(h) == q && h.At.x > -1050 && h.N % 3 != 0) { var t = Quaternion.Euler(0, h.Turn, 0); l.Add(($"{n++}-{kind[q]}", 13, true, h.At + t * new Vector3(-8, 1.8f, 12.5f), h.At + t * new Vector3(0.5f, 2.8f, -4), 74)); if (q == 0 || q == 3) l.Add(($"{n++}-{kind[q]}-garden", 13, true, h.At + t * new Vector3(-13, 9, -33), h.At + t * new Vector3(0, 0, -14), 66)); break; }
+            int g = 0; foreach (var h in West.Homes) if (Town.MansionKindOf(h) >= 0 && h.At.x < -1050 && h.At.z > 1400 && g < 3) { var t = Quaternion.Euler(0, h.Turn, 0); g++; l.Add(($"{n++}-bel-air-gate-{g}", g == 3 ? 20.5f : 16, true, h.At + t * new Vector3(4, 1.8f, 12.5f), h.At + t * new Vector3(-0.5f, 2.6f, -3), 74)); }
+            void P(string name, float hour, float x, float y, float z, float tx, float ty, float tz, float fov = 72) => l.Add((n++ + "-" + name, hour, true, new Vector3(x, Y + y, z), new Vector3(tx, Y + ty, tz), fov));
+            P("beverly-dr-palms", 16.5f, -720, 1.7f, 1680, -860, 6, 1680); P("beverly-dr-evening", 20.5f, -820, 1.7f, 1682, -960, 5, 1679); P("rodeo-homes", 13, -700, 1.7f, 1573, -840, 4, 1577); P("from-above", 13, -700, 46, 1740, -880, 0, 1670); P("hancock-park", 13, -560, 1.7f, 1945, -640, 3, 1957); P("sunset-bel-air", 13, -1056, 1.7f, 1380, -1060, 3, 1480); P("tar-pond", 13, -424, 2, 2176, -434, 1, 2196, 66); P("tar-mammoths", 13, -412, 1.8f, 2203, -418, 2, 2194, 62); return l.ToArray();
+        }
+
         static bool HillRoad(West.Road r) => r == West.Mulholland || r == West.Laurel || r == West.Coldwater || r == West.Glen || r == West.Entrada || r == West.SunsetOn || r == West.Adelaide || r == West.TopangaOn || r == West.MulHwy;
 
         IEnumerator HillRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)

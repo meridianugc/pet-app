@@ -63,7 +63,7 @@ namespace PocketPet
                 Vessel.Seated = Vessel.Here != null && (You.Sitting || You.Lying);
                 if (!float.IsNaN(deck)) ParkingGarage.FootY = deck;
                 else if (!garageRide && ShopIn == null && Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) { ParkingGarage.FootY = under; down = true; }
-                else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : AirHouse.At(p) is AirHouse air ? air.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
+                else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : AirHouse.At(p) is AirHouse air ? air.GroundY(p.x, p.z, ParkingGarage.FootY) : Trailer.Feet(p, out float bed) ? bed : Hall.Feet(p);
                 p.y = ParkingGarage.FootY;
                 if (!Basement.Riding) Basement.Here = down ? Basement.At(p) : null;
                 ParkingGarage.OnFoot = g != null || Basement.Here != null || Vessel.Here != null;
@@ -140,6 +140,7 @@ namespace PocketPet
         /// True when the garage has dealt with it.
         bool ParkedInGarage()
         {
+            if (TowParked()) return true;
             Save.carGarage = 0;
             var p = MyCar.transform.position;
             var g = CarBays.At(p);
@@ -178,7 +179,7 @@ namespace PocketPet
             if (testing) { Toast("Finish the test drive first.", true); return; }
             var o = Save.fleet[i];
             var g = CarBays.ById(o.garage);
-            if (g == null) return;
+            if (g == null || g is Trailer on && TowLocked(on, o.bay)) return;
             SwapTo(i, false, g.BaySpot(o.bay), g.BayYaw(o.bay));
             EnterCar();
         }

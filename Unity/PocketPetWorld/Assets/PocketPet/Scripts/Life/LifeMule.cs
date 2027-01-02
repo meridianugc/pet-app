@@ -7,8 +7,8 @@ using Random = UnityEngine.Random;
 namespace PocketPet
 {
     /// Wearing the Mule. The stick walks it, slowly, and past its rim it lumbers; the big button is the claw, and held down it's
-    /// the torch. Everything it does warms the salt on its back, and at the top it locks up for a few seconds. It never mends:
-    /// what's shot off it stays on the floor. Its hull starts whole again at every gate, because Ines is good with a hammer.
+    /// the torch. Everything it does warms the salt on its back, and at the top it locks up for a few seconds. Bullets ring
+    /// off it; what a rocket or the big gun takes off it stays on the floor (LifeMuleFight).
     public partial class Life
     {
         bool muleOn, muleInside, muleFell, mulePinned; Vector3 muleAt, muleVel; float muleHeat, muleBase, muleHull = 100, muleYaw, muleTurn, muleStuckTill = -9, muleShake, muleFloor, muleBack = 3.2f, muleTired = 1, muleHurtAt = -9; int muleLost, muleFeet; bool muleHeld, muleTorch, muleDue; float muleDown, mulePunchAt = -9, muleClock, muleTold;
@@ -25,7 +25,7 @@ namespace PocketPet
         {
             if (mule == null) mule = MuleSuit.Build(mine.transform, at, yaw); foreach (string p in MuleSuit.PieceNames) mule.ShowPiece(p, true); MuleShape(); mule.Whole(lost); muleLost = lost; mule.Slump = 0;
             Hud.Dial?.Close(); Hud.CloseModal(); You.ResetAll(); gunOut = firing = fistsOn = false; You.gameObject.SetActive(false); muleOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; suitFinger = -99;
-            muleHull = 100; muleHeat = muleBase; muleStuckTill = -9; muleHeld = muleTorch = muleDue = mulePinned = muleFell = false; muleVel = Vector3.zero; muleTired = 1; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; pineViewLock = true; MulePut(at, yaw); MuleHud(); MuleView(!CameraRig.ThirdPerson);
+            muleHull = 100; muleHeat = muleBase; muleStuckTill = -9; muleHeld = muleTorch = muleDue = mulePinned = muleFell = false; muleVel = Vector3.zero; muleTired = 1; muleSlowTill = muleBlowAt = -9; muleMercy = 1; muleFalls = 0; HeaviesGone(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; pineViewLock = true; MulePut(at, yaw); MuleHud(); MuleView(!CameraRig.ThirdPerson);
             AudioSource Loop(string name, string clip) { var a = new GameObject(name).AddComponent<AudioSource>(); a.transform.SetParent(mule.transform, false); a.clip = AirSounds.Clip(clip); a.loop = true; a.spatialBlend = 0; a.volume = 0; a.playOnAwake = false; if (a.clip != null) a.Play(); return a; } if (muleBreath == null) { muleBreath = Loop("Breathing", "suit_breath"); muleBurn = Loop("Burning", "suit_burn"); muleBurn.pitch = 1.7f; }
         }
 
@@ -72,14 +72,14 @@ namespace PocketPet
             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (dt <= 0 || mine == null || mule == null) return; Rig.Mode = CameraRig.View.Scope; float yawWas = suitYaw; SuitLooking(dt); suitTilt = Mathf.Clamp(suitTilt, -58, 58);
             var stick = Hud.Busy || mulePinned || cuffed ? Vector2.zero : muleStick != null ? muleStick() : Hud.Stick.Value; bool rim = muleStick != null ? stick.magnitude > 0.95f : Hud.Stick.Rim || Hud.Stick.Locked; if (muleStick == null && Hud.Stick.Locked && stick.y < 0.5f && !Hud.Busy && !mulePinned) stick = new Vector2(stick.x, 1);
             // Four hundred pounds: slow to get going, and it leans into it.
-            bool stuck = MuleStuck; float top = (stuck ? 0 : muleTorch ? 1.2f : rim ? 3.2f : 2.0f) * muleTired; if (mule.Punching) top *= 0.45f; var want = Quaternion.Euler(0, suitYaw, 0) * new Vector3(stick.x, 0, stick.y) * top; if (stick.y < -0.2f) want *= 0.7f; muleVel = Vector3.MoveTowards(muleVel, want, dt * (want.magnitude > muleVel.magnitude ? 3.4f : 6.5f)); MuleStep(muleVel * dt);
+            bool stuck = MuleStuck; float top = (stuck ? 0 : muleTorch ? 1.2f : rim ? 3.2f : 2.0f) * muleTired * (Time.time < muleSlowTill ? 0.5f : 1); if (mule.Punching) top *= 0.45f; var want = Quaternion.Euler(0, suitYaw, 0) * new Vector3(stick.x, 0, stick.y) * top; if (stick.y < -0.2f) want *= 0.7f; muleVel = Vector3.MoveTowards(muleVel, want, dt * (want.magnitude > muleVel.magnitude ? 3.4f : 6.5f)); MuleStep(muleVel * dt);
             float face = Mathf.DeltaAngle(muleYaw, suitYaw), turn = Mathf.Clamp(face, -1, 1) == 0 ? 0 : Mathf.Clamp(face * 5, -150, 150) * (stuck ? 0.15f : 1); if (muleInside && Mathf.Abs(face) > 50) turn = Mathf.Sign(face) * Mathf.Max(Mathf.Abs(turn), 320); muleYaw = Mathf.Abs(turn * dt) >= Mathf.Abs(face) ? suitYaw : muleYaw + turn * dt; muleTurn = Mathf.Lerp(muleTurn, turn, 1 - Mathf.Exp(-dt * 8));
             muleFloor = Mathf.Lerp(muleFloor, mine.MineFloor(muleAt), 1 - Mathf.Exp(-dt * 12)); muleAt.y = muleFloor; flyGround = muleFloor;
 
-            MuleHands(dt); MuleCools(dt); mule.transform.SetPositionAndRotation(muleAt, Quaternion.Euler(0, muleYaw, 0)); mule.Pace = muleVel.magnitude; mule.Turn = muleTurn; mule.Look = Mathf.DeltaAngle(muleYaw, suitYaw); mule.LookUp = -suitTilt; mule.Heat = muleHeat; mule.Stuck = stuck; mule.Torch = muleTorch; mule.TorchWay = MuleAhead; mule.Tick(dt); You.transform.SetPositionAndRotation(muleAt, Quaternion.Euler(0, muleYaw, 0));
+            MuleHands(dt); MuleCools(dt); mule.transform.SetPositionAndRotation(muleAt, Quaternion.Euler(0, muleYaw, 0)); mule.Pace = muleVel.magnitude; mule.Turn = muleTurn; mule.Look = Mathf.DeltaAngle(muleYaw, suitYaw); mule.LookUp = -suitTilt; mule.Heat = muleHeat; mule.Stuck = stuck; mule.Torch = muleTorch; mule.TorchWay = MuleAhead; mule.Tick(dt); You.transform.SetPositionAndRotation(muleAt, Quaternion.Euler(0, muleYaw, 0)); GoutTick(); MuleFightTick(dt); if (!muleOn) return;
             if (mule.Steps != muleFeet) { muleFeet = mule.Steps; float k = Mathf.InverseLerp(0.4f, 3.2f, muleVel.magnitude); Sfx("impactPlate_heavy_001", 0.10f + 0.12f * k); Sfx("impactSoft_medium_001", 0.25f + 0.2f * k); muleShake = Mathf.Max(muleShake, 0.10f + 0.14f * k); Haptics.Hit(0.12f + 0.12f * k); }
             muleShake = Mathf.MoveTowards(muleShake, 0, dt * 1.5f); MuleCamera(dt); var lamp = mule.LampAt; float glare = mule.LampOn && muleTired > 0.05f ? 2.6f * Mathf.Clamp01(muleTired * 1.6f) * (muleTired < 0.9f && Mathf.PerlinNoise(Time.time * 9, 3) < 0.4f ? 0.25f : 1) : 0; WarLight.Headlight(lamp, MuleAhead, 30, glare);
-            if (muleBreath != null) { muleBreath.volume = Mathf.Lerp(muleBreath.volume, muleInside ? 0.16f + muleHeat * 0.3f : 0.03f, dt * 3); muleBreath.pitch = 1 + muleHeat * 0.3f; muleBurn.volume = Mathf.MoveTowards(muleBurn.volume, muleTorch ? 0.32f : 0, dt * 3); }
+            if (muleBreath != null) { muleBreath.volume = Mathf.Lerp(muleBreath.volume, muleInside ? 0.16f + muleHeat * 0.3f : 0.03f, dt * 3); muleBreath.pitch = 1 + muleHeat * 0.3f; muleBurn.volume = Mathf.MoveTowards(muleBurn.volume, muleTorch ? 0.7f : 0, dt * 5); muleBurn.pitch = muleTorch && Time.time - goutAt < 0.3f ? Mathf.Lerp(1.5f, 0.85f, goutLong / GoutReach) : 1.2f; }
             FoesInMine(dt); MuleHudTick(dt);
         }
 
@@ -132,7 +132,7 @@ namespace PocketPet
         void MuleHands(float dt)
         {
             if (muleDue && Time.time - mulePunchAt > MuleSuit.Lands) { muleDue = false; MulePunchLands(); }
-            muleTorch = muleHeld && Time.time - muleDown > 0.22f && !MuleStuck && !mulePinned && !mule.Punching && mule.Has("ForeL"); if (!muleTorch) return; MuleWarm(0.15f * dt); var tip = mule.TipAt; WarLight.Flash(tip + MuleAhead * 1.1f, 8, 5.5f + Mathf.Sin(Time.time * 61), 0.05f); if ((muleClock -= dt) > 0) return; muleClock = 0.1f; TorchBurns(tip, MuleAhead, 0.1f);
+            muleTorch = muleHeld && Time.time - muleDown > 0.22f && !MuleStuck && !mulePinned && !mule.Punching && mule.Has("ForeL"); if (!muleTorch) return; MuleWarm(0.125f * dt); var tip = mule.TipAt; WarLight.Flash(tip + MuleAhead * 1.1f, 8, 5.5f + Mathf.Sin(Time.time * 61), 0.05f); if ((muleClock -= dt) > 0) return; muleClock = 0.1f; TorchBurns(tip, MuleAhead, 0.1f);
         }
 
         void MulePunchLands()
@@ -143,23 +143,7 @@ namespace PocketPet
             if (!hit) return; Sfx("punch_big", 0.8f); PlayClip(CarSound.Any("thud"), 0.6f); Haptics.Hit(1); muleShake = Mathf.Max(muleShake, 0.7f);
         }
 
-        /// A long flame out of the glove: it goes through people, and into steel a bit at a time.
-        void TorchBurns(Vector3 from, Vector3 d, float secs)
-        {
-            for (float r = 0.2f; r < 2.1f; r += 0.25f)
-            {
-                var at = from + d * r; foreach (var f in foes.ToArray()) if (f.Alive && (f.Pos + Vector3.up - at).sqrMagnitude < 0.65f) { lastShotFrom = from; lastShotPower = 1; HitFoe(f, 300 * secs, at); }
-                if (MuleStrikes(at, secs * 1.5f * MuleArm, true) || mine.MineRoof(at) < at.y || at.y < mine.MineFloor(at)) { Bullets.Burst(at, -d + Vector3.up * 0.5f, d, Bullets.Kind.Metal, 1.5f); if (Random.value < 0.3f) Sfx("metal_hit", 0.14f); Haptics.Hit(0.12f); return; }
-            }
-        }
-
         // ---------- What it takes ----------
-
-        void MuleHurt(float dmg, Vector3 at)
-        {
-            if (muleFell || mulePinned) return; muleHurtAt = Time.time; float was = muleHull; muleHull -= dmg * 0.42f / MuleTop; if (Shooting && !tourDies) muleHull = Mathf.Max(muleHull, 6); MuleWarm(0.010f); mule.Knock(); Spark(at, true); Sfx(Random.value < 0.5f ? "impactPlate_light_000" : "metal_hit", 0.4f); Haptics.Hit(0.3f); muleShake = Mathf.Max(muleShake, 0.22f);
-            if (Mathf.FloorToInt(was / 34) != Mathf.FloorToInt(Mathf.Max(muleHull, 0) / 34) && muleLost < PlatesBy(mine.Id == "climb" ? climbAt : 0)) LosePlate(at - mule.ChestAt); if (muleHull > 0) return; muleHull = 0; muleFell = true; AirSounds.Under("breaker", 0.6f);
-        }
 
         /// The next plate comes off, and you hear it land.
         void LosePlate(Vector3 way) { while (muleLost < MuleSuit.Plates.Length) { string p = MuleSuit.Plates[muleLost++]; if (!mule.Drop(p, muleFloor, -Flat(way).normalized, mine.transform)) continue; Sfx("impactPlate_heavy_001", 0.7f); Haptics.Hit(0.6f); return; } }
@@ -170,7 +154,7 @@ namespace PocketPet
         /// Somebody with a scarf and a rifle, at a spot of this place.
         Foe PitFoe(float x, float z, string gun = "ak47", float hp = 80)
         {
-            var f = SpawnFoe(0, mine.MineNear(x, z, 0.35f), GunKey(gun), hp, false, foes.Count % 2 == 0 ? 106 : 103, 103, "Guard"); f.Story = true; f.Body.transform.SetParent(mine.transform, true); if (f.Held != null) f.Held.transform.SetParent(mine.transform, true); ArmyKit.Hat(f.Body, ArmyKit.Scarf, "ScarfBlack"); return f;
+            var f = SpawnFoe(0, mine.MineNear(x, z, 0.35f), GunKey(gun == "line" || gun == "rpg" || gun == "heavy" ? foes.Count % 3 == 2 ? "pkm" : "ak47" : gun), hp, false, foes.Count % 2 == 0 ? 106 : 103, 103, "Guard"); f.Story = true; f.Body.transform.SetParent(mine.transform, true); if (f.Held != null) f.Held.transform.SetParent(mine.transform, true); ArmyKit.Hat(f.Body, ArmyKit.Scarf, "ScarfBlack"); return gun == "line" || gun == "rpg" || gun == "heavy" ? HeavyFoe(f, gun, Quaternion.LookRotation(Flat(YouAt - f.Pos) + Vector3.forward * 0.001f).eulerAngles.y) : f;
         }
         bool PitFight => foes.Exists(f => f.Active);
 
@@ -181,6 +165,6 @@ namespace PocketPet
             foreach (var f in foes) if (f.Body != null) { if (!foeSkin.TryGetValue(f, out var s)) { var l = new List<Renderer>(f.Body.GetComponentsInChildren<Renderer>(true)); if (f.Held != null) l.AddRange(f.Held.GetComponentsInChildren<Renderer>(true)); foeSkin[f] = s = l.ToArray(); } LightUp(s, f.Pos); }
         }
         /// Whoever is left behind a gate gives up on it.
-        void FoesGone() { foreach (var f in foes.ToArray()) if (!f.Down) { Remove(f); foes.Remove(f); } gaveUpToast = false; lockFoe = null; }
+        void FoesGone() { foreach (var f in foes.ToArray()) if (!f.Down) { Remove(f); foes.Remove(f); } HeaviesGone(false); gaveUpToast = false; lockFoe = null; }
     }
 }

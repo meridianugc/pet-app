@@ -256,6 +256,7 @@ namespace PocketPet
         public List<OwnedMoto> motos = new List<OwnedMoto>();   // your motorcycles (LifeMoto.cs)
         public float bestWheelie;                               // meters, and how many times you split two cars in one go
         public int splits;
+        public List<TrailerSave> trailers = new List<TrailerSave>();   // your trailers (LifeTow)
         public List<OwnedCar> fleet = new List<OwnedCar>();   // the other cars you own, waiting in your vault
         public OwnedCar phantom = new OwnedCar(), phantomStash = new OwnedCar();   // the vault Phantom's own mods; your car's while you drive it
         public bool phantomSwapped;
@@ -413,7 +414,7 @@ namespace PocketPet
                         if (s.guns == null) s.guns = new List<int>();
                         if (s.motos == null) s.motos = new List<OwnedMoto>();
                         s.motos.RemoveAll(m => m == null); foreach (var m in s.motos) if (m.fit == null || m.fit.Length != 12) m.fit = new int[12];
-                        if (s.fleet == null) s.fleet = new List<OwnedCar>();
+                        if (s.fleet == null) s.fleet = new List<OwnedCar>(); if (s.trailers == null) s.trailers = new List<TrailerSave>();
                         if (s.homeUps == null) s.homeUps = new List<HomeUps>();
                         if (s.underHome == null) s.underHome = "";
                         if (s.safeStock == null || s.safeStock.Length < 9) { var q = new int[9]; if (s.safeStock != null) Array.Copy(s.safeStock, q, s.safeStock.Length); s.safeStock = q; };

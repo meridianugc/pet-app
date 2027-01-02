@@ -61,7 +61,7 @@ namespace PocketPet
             foreach (var o in All)
             {
                 // Cars switched off (garages, the vault) and cars on a deck above or below don't count.
-                if (o == this || o == null || !o.isActiveAndEnabled || o.Ghost) continue;
+                if (o == this || o == null || !o.isActiveAndEnabled || o.Ghost || o.Haul != null && (o.Haul == Tow || o.Haul.Takes(this)) || o.Riding != null) continue;
                 var d = o.transform.position - p;
                 if (Mathf.Abs(d.y) > 2.2f) continue;
                 d.y = 0;

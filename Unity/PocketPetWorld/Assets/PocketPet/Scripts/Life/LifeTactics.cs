@@ -72,7 +72,7 @@ namespace PocketPet
             foreach (var f in foes)
             {
                 if (f.RunAt > 0 && now > f.RunAt && f.Active && !f.Held_) { Flee(f); continue; }
-                if (f.Active && !f.Calm && f.Style == Manner.Street && f.Team == 0 && f.Saw && Random.value < 0.05f) Shout(f, WildLines, 5);
+                if (f.Active && !f.Calm && f.Style == Manner.Street && f.Team == 0 && f.Saw && Random.value < 0.05f) Shout(f, muleOn ? AweLines : WildLines, 5);
             }
 
             PairUp(Manner.Owls); PairUp(Manner.Jacks); PairUp(Manner.Squad); Direct();
@@ -86,7 +86,7 @@ namespace PocketPet
             f.RunAt = -1; f.Leaving = f.Fled = true; f.GaveUp = false; f.DownAt = Time.time - 1.2f; f.HasHide = f.Rush = false; f.Phase = 0;
             if (lockFoe == f) lockFoe = null;
             if (f.Held != null && Random.value < 0.6f) { DropGun(f.Held, f.Pos); f.Held = null; }
-            f.Way.Clear(); f.WayAt = 0; Shout(f, RunLines, 1);
+            f.Way.Clear(); f.WayAt = 0; Shout(f, muleOn ? MuleRunLines : RunLines, 1);
         }
 
         /// One of them shoots to keep you down, another goes round to where your cover doesn't help.

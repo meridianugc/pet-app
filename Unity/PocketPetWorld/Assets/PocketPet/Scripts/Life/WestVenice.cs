@@ -189,14 +189,14 @@ namespace PocketPet
         {
             var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, -15, x1, 0)); fronts.Pick = WestPick; bool town = x0 > 470; var pave = Sf("concrete", "#D2C9B8"); var band = Sf("slabs", "#A8794C"); var curb = Sf("concrete", "#E2DACA");
             k.Ground(pave, Rect.MinMaxRect(x0, -13.6f, x1, town || x1 < 480 ? 0.4f : 0.4f), 0.03f); k.Block(curb, V((x0 + x1) / 2, -0.3f, -13.8f), V(x1 - x0, 0.42f, 0.4f)); for (float x = x0 + 4; x < x1; x += 8) k.Ground(band, Rect.MinMaxRect(x - 0.25f, -13.6f, x + 0.25f, 0.4f), 0.036f);
-            for (float x = x0 + 6; x < x1; x += 17) { Palm(V(x, 0, -14.8f), 12 + (int)x % 5); GlobeLamp(k, V(x + 8, 0, -12.9f), 4.4f); }
+            for (float x = x0 + 6; x < x1; x += 17) { Palm(V(x, 0, -14.8f), 12 + (int)x % 5); if (!West.FishWay(x + 8)) GlobeLamp(k, V(x + 8, 0, -12.9f), 4.4f); }
             yield return null;
             string[] sells = { "HENNA & BEADS", "SUNGLASSES", "BOARDWALK ART", "TIE DYE", "INCENSE", "CHURROS", "VINTAGE TEES", "SKATE DECKS" }, cloth = { "#5B5FC7", "#E3A13C", "#C8452F", "#C2567E", "#4C8B3B", "#D9472F", "#2F7F86", "#1D2026" };
-            if (town) for (int j = 0; j < 3; j++) { float x = x0 + 16 + j * 29; if (Mathf.Abs(x - 790) < 6 || x > x1 - 3) continue; int s = (i * 3 + j) % 8; WestStand(k, fronts, V(x, 0, -11.2f), cloth[s], sells[s], i + j); }
+            if (town) for (int j = 0; j < 3; j++) { float x = x0 + 16 + j * 29; if (Mathf.Abs(x - 790) < 6 || West.FishWay(x) || x > x1 - 3) continue; int s = (i * 3 + j) % 8; WestStand(k, fronts, V(x, 0, -11.2f), cloth[s], sells[s], i + j); }
             fronts.Details.Add(d =>
             {
                 var p = PenAt(d, Vector3.zero);
-                for (float x = x0 + 10; x < x1 - 2; x += 17) { Bench(p, x, -13, 180); Bin(d, V(x + 1.8f, 0.03f, -12.8f)); }
+                for (float x = x0 + 10; x < x1 - 2; x += 17) { if (West.FishWay(x)) continue; Bench(p, x, -13, 180); Bin(d, V(x + 1.8f, 0.03f, -12.8f)); }
                 if (town) for (float x = x0 + 24; x < x1 - 4; x += 29) { BayTable(d, V(x, 0.03f, -2.6f), x * 7, "#C8452F", "#F1EFE8"); BayTable(d, V(x + 3.2f, 0.03f, -2.4f), x * 3, "#2F7F86", "#F1EFE8"); }
                 // Artists' canvases leaning on their boxes, the way they line the sea side.
                 if (town) for (int j = 0; j < 3; j++) { float x = x0 + 24 + j * 29; for (int c = 0; c < 4; c++) { var at = V(x + c * 1.25f, 0.55f, -11.6f); d.Box(Sf("timber", "#8E6A46"), at, V(1.06f, 1.06f, 0.05f), Quaternion.Euler(-14, 180, 0), Vector2.one * 0.5f); string[] art = { "#F0B03C", "#2F9FB8", "#E8604C", "#5B5FC7", "#4C8B3B" }; for (int q = 0; q < 4; q++) d.Box(Pt(art[(c + q + j + i) % 5], 0.3f), at + Quaternion.Euler(-14, 180, 0) * V(0, -0.36f + q * 0.24f, -0.035f), V(0.92f, 0.22f, 0.01f), Quaternion.Euler(-14, 180, 0), Vector2.one * 0.5f); } d.Block(Sf("weave", "#5B5FC7"), V(x + 1.8f, 0.03f, -10.6f), V(4.4f, 0.03f, 1.2f)); }
