@@ -1,45 +1,45 @@
-FAIL  walls with nothing to see: 1000 of 47308
-FAIL  walls that stick out past what you see: 242 (57790 shapes could only be checked by their size)
-  NOTHING THERE  LA block 1 at shore 120,594, 0.5 by 1.0 m
-  NOTHING THERE  LA block 4 at shore -283,556, 0.5 by 1.0 m
-  NOTHING THERE  LA block 10 at shore 21,653, 0.5 by 1.0 m
-  NOTHING THERE  LA block 13 at shore -220,662, 0.5 by 1.0 m
-  NOTHING THERE  LA block 19 at shore 120,851, 0.5 by 1.0 m
-  NOTHING THERE  LA block 22 at shore -283,788, 0.5 by 1.0 m
-  NOTHING THERE  LA block 28 at shore 21,992, 0.5 by 1.0 m
-  NOTHING THERE  LA block 31 at shore -220,986, 0.5 by 1.0 m
-  NOTHING THERE  LA block 49 at shore 120,1230, 0.5 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -376,1172, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -376,1175, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -376,1256, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -373,1258, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -365,1169, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -365,1171, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -358,1236, 1.2 by 1.2 m
-  NOTHING THERE  LA block 52 at shore -363,1260, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -360,1262, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -347,1170, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -347,1172, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -349,1224, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -346,1226, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -348,1237, 1.2 by 1.2 m
-  NOTHING THERE  LA block 52 at shore -348,1258, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -345,1259, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -334,1238, 1.2 by 1.2 m
-  NOTHING THERE  LA block 52 at shore -323,1219, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -324,1237, 1.2 by 1.2 m
-  NOTHING THERE  LA block 52 at shore -327,1259, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -324,1261, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -312,1233, 1.2 by 1.2 m
-  NOTHING THERE  LA block 52 at shore -317,1261, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -314,1262, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -296,1172, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -296,1174, 1.6 by 0.6 m
-  NOTHING THERE  LA block 52 at shore -304,1221, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -301,1223, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -300,1234, 1.2 by 1.2 m
-  NOTHING THERE  LA block 52 at shore -299,1256, 1.0 by 1.0 m
-  NOTHING THERE  LA block 52 at shore -296,1258, 1.0 by 1.0 m
+FAIL  walls with nothing to see: 492 of 47308
+FAIL  walls that stick out past what you see: 236 (57790 shapes could only be checked by their size)
+  NOTHING THERE  The Chateau at shore -973,1850, 1.2 by 1.2 m
+  NOTHING THERE  The Chateau at shore -973,1870, 1.2 by 1.2 m
+  NOTHING THERE  The Chateau at shore -950,1904, 1.2 by 1.2 m
+  NOTHING THERE  The Chateau at shore -938,1822, 1.2 by 1.2 m
+  NOTHING THERE  The Chateau at shore -939,1877, 1.2 by 1.2 m
+  NOTHING THERE  The Chateau at shore -938,1915, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -696,2244, 1.1 by 1.1 m
+  NOTHING THERE  Farmers Market at shore -777,2266, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -774,2268, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -775,2296, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -772,2333, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -767,2238, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -764,2240, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -763,2257, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -763,2296, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -762,2335, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -756,2238, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -756,2334, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -755,2342, 1.6 by 0.6 m
+  NOTHING THERE  Farmers Market at shore -755,2345, 1.6 by 0.6 m
+  NOTHING THERE  Farmers Market at shore -748,2295, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -745,2297, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -736,2237, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -733,2239, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -733,2336, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -729,2235, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -726,2237, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -728,2332, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -727,2341, 1.6 by 0.6 m
+  NOTHING THERE  Farmers Market at shore -727,2343, 1.6 by 0.6 m
+  STICKS OUT 1000014000.0 m  Farmers Market at shore -717,2264, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -715,2278, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -715,2315, 1.6 by 0.6 m
+  NOTHING THERE  Farmers Market at shore -715,2317, 1.6 by 0.6 m
+  NOTHING THERE  Farmers Market at shore -707,2235, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -704,2237, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -704,2247, 1.2 by 1.2 m
+  NOTHING THERE  Farmers Market at shore -699,2237, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -696,2239, 1.0 by 1.0 m
+  NOTHING THERE  Farmers Market at shore -698,2254, 1.6 by 0.6 m
 PASS  Rose Ave: 0 blocked spots on the road, 0 on the sidewalks, 22 m of parked cars, ground 0.00 m off the road at most 
 PASS  Brooks Ave: 0 blocked spots on the road, 0 on the sidewalks, 37 m of parked cars, ground 0.00 m off the road at most 
 PASS  Westminster Ave: 0 blocked spots on the road, 0 on the sidewalks, 39 m of parked cars, ground 0.00 m off the road at most 
@@ -267,19 +267,18 @@ PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars,
 PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
-FAIL  the mile is closed all round: 3.30 sq km to walk on, 486 ways out -1347.0,2340.0 -1345.5,2340.0 -1345.5,2341.5 -1345.5,2343.0 -1342.5,2344.5 -1342.5,2326.5 -1342.5,2308.5 -1342.5,2290.5 -1342.5,2272.5 -1342.5,2254.5 -1342.5,2236.5 -1342.5,2218.5 -1342.5,2200.5 -1342.5,2182.5 -1332.0,2175.0 -1314.0,2175.0 -1296.0,2175.0 -1278.0,2175.0 -1260.0,2175.0 -1242.0,2175.0 -1224.0,2175.0 -1206.0,2175.0 -1192.5,2170.5 -1192.5,2152.5 -1177.5,2149.5 | -1107.0,1980.0 -1105.5,1980.0 -1105.5,1981.5 -1105.5,1983.0 -1105.5,1996.5 -1105.5,2014.5 -1105.5,2032.5 -1105.5,2050.5 -1108.5,2065.5 -1126.5,2065.5 -1144.5,2065.5 -1162.5,2065.5 -1180.5,2065.5 -1198.5,2065.5 -1216.5,2065.5 -1234.5,2065.5 -1252.5,2065.5 -1270.5,2065.5 -1288.5,2065.5 -1306.5,2065.5 -1324.5,2065.5 -1342.5,2065.5 -1345.5,2080.5 -1345.5,2098.5 -1345.5,2116.5 -1345.5,2134.5 -1345.5,2152.5 -1345.5,2170.5 -1345.5,2188.5 -1345.5,2206.5 -1345.5,2224.5 -1345.5,2242.5 -1345.5,2260.5 -1345.5,2278.5 -1345.5,2296.5 -1345.5,2314.5 -1345.5,2332.5 -1344.0,2349.0 -1342.5,2332.5 -1342.5,2314.5 -1342.5,2296.5 -1342.5,2278.5 -1342.5,2260.5 -1342.5,2242.5 -1342.5,2224.5 -1342.5,2206.5 -1342.5,2188.5 -1338.0,2175.0 -1320.0,2175.0 -1302.0,2175.0 -1284.0,2175.0 -1266.0,2175.0 -1248.0,2175.0 -1230.0,2175.0 -1212.0,2175.0 -1194.0,2175.0 -1192.5,2158.5 -1183.5,2149.5
+PASS  the mile is closed all round: 3.42 sq km to walk on, 0 ways out
 PASS  drive Sunset Blvd: 482 m in 41 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Sunset Blvd back: 488 m in 43 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sunset Blvd back: 488 m in 41 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Santa Monica Blvd: 1034 m in 85 s, stuck 0, bumps 0, 10 m short of the end
-PASS  drive Santa Monica Blvd back: 1032 m in 84 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive Santa Monica Blvd back: 1031 m in 84 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 965 m in 79 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Lincoln Blvd back: 965 m in 80 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Blvd back: 965 m in 79 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Figueroa St: 1065 m in 87 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Figueroa St back: 1065 m in 87 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 165 m in 16 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd back: 165 m in 15 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Lincoln Blvd: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 610,486 height 0.0: moved on; in front:  bl-sprint -0.7 to the side, 4 m on, 0.0 m/s (shoved);  (in the world at 6986.2,-15210.1, 0.0 m/s, gas 0, brake False, turning 0.20, step 32 of 200, 7.9 m to go, nothing solid round it)
-FAIL  drive Lincoln Blvd back: 761 m in 84 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Lincoln Blvd back: 785 m in 65 s, stuck 0, bumps 0, 11 m short of the end
 PASS  0 of 10132 shapes missing 
 no errors
