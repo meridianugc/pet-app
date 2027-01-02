@@ -599,7 +599,7 @@ namespace PocketPet
                     if (f.ArrestClock > 2.4f) { Arrested(); return; }
                 }
 
-                if (shooter && !sees && mayFire && !hidden && !InCar && ally == null) BlindFire(f, gun);
+                if (shooter && !sees && mayFire && !f.Manned && !hidden && !InCar && ally == null) BlindFire(f, gun);
                 // Shooting back.
                 if (shooter && sees && mayFire && f.Held != null && Time.time >= f.NextShot && d <= gun.Range * 1.1f)
                 {

@@ -132,7 +132,7 @@ namespace PocketPet
         void MuleHands(float dt)
         {
             if (muleDue && Time.time - mulePunchAt > MuleSuit.Lands) { muleDue = false; MulePunchLands(); }
-            muleTorch = muleHeld && Time.time - muleDown > 0.22f && !MuleStuck && !mulePinned && !mule.Punching && mule.Has("ForeL"); if (!muleTorch) return; MuleWarm(0.125f * dt); var tip = mule.TipAt; WarLight.Flash(tip + MuleAhead * 1.1f, 8, 5.5f + Mathf.Sin(Time.time * 61), 0.05f); if ((muleClock -= dt) > 0) return; muleClock = 0.1f; TorchBurns(tip, MuleAhead, 0.1f);
+            muleTorch = muleHeld && Time.time - muleDown > 0.22f && !MuleStuck && !mulePinned && !mule.Punching && mule.Has("ForeL"); if (!muleTorch) return; MuleWarm(0.125f * dt); var tip = mule.TipAt; WarLight.Flash(tip + MuleAhead * 1.1f, 7, 2.6f + Mathf.Sin(Time.time * 61) * 0.5f, 0.05f); if ((muleClock -= dt) > 0) return; muleClock = 0.1f; TorchBurns(tip, MuleAhead, 0.1f);
         }
 
         void MulePunchLands()

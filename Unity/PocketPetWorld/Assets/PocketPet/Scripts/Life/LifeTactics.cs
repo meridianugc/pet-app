@@ -48,7 +48,7 @@ namespace PocketPet
         void StyleFire(Foe f, Arms.Gun gun)
         {
             if (Time.time < f.PinUntil) { f.NextShot = Time.time + (gun.Auto && f.Burst > 0 ? Mathf.Max(0.09f, gun.Rate) : Random.Range(0.28f, 0.6f)); if (gun.Auto && f.Burst <= 0) f.Burst = Random.Range(4, 9); }
-            else if (f.Style == Manner.Street && gun.Auto && f.Burst <= 0) f.Burst = Random.Range(4, 10);
+            else if (f.Style == Manner.Street && gun.Auto && f.Burst <= 0) { f.Burst = muleOn ? Random.Range(7, 16) : Random.Range(4, 10); if (muleOn) f.NextShot = Time.time + Random.Range(0.35f, 0.9f); }
         }
 
         void TacticsTick(float dt)
@@ -68,7 +68,7 @@ namespace PocketPet
 
             // Half of them gone: the rest lose their nerve, one after another.
             if (street > 0 && streetDown >= 2 && streetDown >= street)
-                foreach (var f in foes) if (f.Active && !f.Calm && !f.Held_ && f.Team == 0 && f.Style == Manner.Street && f.RunAt < 0) f.RunAt = now + Random.Range(0.4f, 3.5f);
+                foreach (var f in foes) if (f.Active && !f.Calm && !f.Held_ && f.Team == 0 && f.Style == Manner.Street && f.RunAt < 0 && !Stays(f)) f.RunAt = now + Random.Range(0.4f, 3.5f);
             foreach (var f in foes)
             {
                 if (f.RunAt > 0 && now > f.RunAt && f.Active && !f.Held_) { Flee(f); continue; }

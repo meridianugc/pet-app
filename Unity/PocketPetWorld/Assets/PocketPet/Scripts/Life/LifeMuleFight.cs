@@ -10,7 +10,7 @@ namespace PocketPet
     /// rocket, and the big gun on its stand. The guards find all that out while you walk at them, and it goes badly for their nerves.
     public partial class Life
     {
-        partial class Foe { public bool Manned; public float Awe; public Vector3 RanAt; public float RanSince; }
+        partial class Foe { public bool Manned; public int Steady; public float Awe; public Vector3 RanAt; public float RanSince; }
 
         class PitHeavy { public Foe F; public int Kind; public Transform Gun, Barrel, Warhead; public Vector3 At, Aim; public float Yaw, Base, Pitch, Until, Next; public int Phase; public bool Tipped; }
         class PitRocket { public Transform T; public Vector3 V; public float Left; public ParticleSystem Trail; }
@@ -32,7 +32,17 @@ namespace PocketPet
             // From inside you see them burst across the slit.
             if (muleInside && Random.value < 0.35f) { var c = Rig.Cam.transform; Bullets.Burst(c.position + c.forward * 0.42f + c.right * Random.Range(-0.26f, 0.26f) + c.up * Random.Range(-0.13f, 0.13f), -c.forward * 0.3f + c.up * 0.6f, c.right * (Random.value < 0.5f ? 1 : -1), Bullets.Kind.Metal, 0.7f); }
             muleShake = Mathf.Max(muleShake, 0.07f); Foe by = null; float near = 1.5f; foreach (var f in foes) if (f.Active) { float m = Flat(f.Pos - lastShotFrom).magnitude; if (m < near) { near = m; by = f; } } if (by == null) return;
-            float d = Flat(by.Pos - muleAt).magnitude; by.Awe += d < 14 ? 0.028f : 0.012f; if (d < 7 && Random.value < 0.11f) comingBack.Add((by, Time.time + 0.03f));
+            float d = Flat(by.Pos - muleAt).magnitude; if (!Stays(by)) by.Awe += d < 14 ? 0.017f : 0.007f; if (d < 7 && Random.value < 0.11f) comingBack.Add((by, Time.time + 0.03f));
+        }
+
+        /// The one with the rocket, the one on the big gun and the line at the mouth stay where they are till they've had their try.
+        static bool Stays(Foe f) => f.Manned && f.Steady > 0;
+
+        /// It's as wide as a door and it doesn't dodge: most of what they fire lands somewhere on it.
+        bool MuleTakesIt(Foe f, Arms.Gun gun, Vector3 start, Vector3 muzzle, float d)
+        {
+            if (!muleOn || mule == null || Random.value > Mathf.Clamp(0.86f - d * 0.014f, 0.4f, 0.8f)) return false; var way = Flat(muleAt - start).normalized; var side = Vector3.Cross(Vector3.up, way); var at = muleAt + Vector3.up * Random.Range(0.45f, 1.75f) + side * Random.Range(-0.34f, 0.34f) - way * 0.34f; if (FightMap.On && !FightMap.Clear(start, at)) return false;
+            lastShotFrom = start; lastShotPower = GorePower(gun); MuleHurt(gun.Damage * 0.45f, at); Shot(muzzle, at, gun, false); return true;
         }
 
         /// Something that can stop it: a rocket, or the big gun. Big ones stagger it and take a plate along.
@@ -57,14 +67,14 @@ namespace PocketPet
                 if (f.Body == null || f.Down || f.Team != 0 || f.Calm) continue; var to = Flat(f.Pos - muleAt); float d = to.magnitude;
                 if (f.Leaving) { CowerTick(f, d, now); continue; } if (!f.Active) continue;
                 // Right on top of them, and still walking.
-                if (d < 4.5f) f.Awe += dt * 0.55f; if (d < 1.05f && muleVel.magnitude > 0.8f && f.Floor == 0 && !f.Manned && Vector3.Dot(muleVel.normalized, to) > 0.25f) Shoved(f, to);
-                if (f.Awe > 0.45f && f.Saw && Random.value < dt * 0.5f) Shout(f, AweLines, 3.2f); if (f.Awe >= 1 && f.RunAt < 0) { f.Manned = false; f.RunAt = now + Random.Range(0.05f, 0.7f); }
+                if (d < 4.5f && !Stays(f)) f.Awe += dt * 0.55f; if (d < 1.05f && muleVel.magnitude > 0.8f && f.Floor == 0 && !f.Manned && Vector3.Dot(muleVel.normalized, to) > 0.25f) Shoved(f, to);
+                if (f.Awe > 0.45f && f.Saw && Random.value < dt * 0.5f) Shout(f, AweLines, 3.2f); if (f.Awe >= 1 && f.RunAt < 0 && !Stays(f)) { f.Manned = false; f.RunAt = now + Random.Range(0.05f, 0.7f); }
             }
             PitRocketsTick(dt); ShellBoxesTick(dt); if (muleDark > 0 && foes.Count > 0 && !PitFight) muleDark = Mathf.MoveTowards(muleDark, 0, dt * 0.25f);
         }
 
         /// Everybody who sees something like that happen near them.
-        void Nerves_(Vector3 at, float reach, float by) { foreach (var f in foes) if (f.Active && Flat(f.Pos - at).magnitude < reach) f.Awe += by; }
+        void Nerves_(Vector3 at, float reach, float by) { foreach (var f in foes) if (f.Active && !Stays(f) && Flat(f.Pos - at).magnitude < reach) f.Awe += by; }
 
         /// Four hundred pounds doesn't go round you.
         void Shoved(Foe f, Vector3 way)
@@ -89,7 +99,7 @@ namespace PocketPet
             goutAt = Time.time; float reach = GoutReach; var chest = muleAt + Vector3.up * 1.2f; bool steel = false;
             for (float r = 0.2f; r < 2.1f && !steel; r += 0.25f) { var at = from + d * r; if (!MuleStrikes(at, secs * 1.5f * MuleArm, true)) continue; steel = true; reach = r; Bullets.Burst(at, -d + Vector3.up * 0.5f, d, Bullets.Kind.Metal, 1.5f); if (Random.value < 0.3f) Sfx("metal_hit", 0.14f); Haptics.Hit(0.12f); }
             if (!steel) { if (FightMap.On && FightMap.Ray(chest, Flat(d).normalized, GoutReach, out var wall, false, false)) reach = Mathf.Min(reach, Mathf.Max(0.6f, wall.Distance)); for (float r = 0.5f; r < reach; r += 0.3f) { var at = from + d * r; if (mine.MineRoof(at) < at.y || at.y < mine.MineFloor(at)) { reach = r; break; } } }
-            goutLong = reach; WarLight.Flash(from + d * Mathf.Min(reach * 0.55f, 3.2f), 15, 5.5f + Mathf.Sin(Time.time * 47) * 1.2f, 0.16f);
+            goutLong = reach; WarLight.Flash(from + d * Mathf.Min(reach * 0.55f, 3.2f), 12, 2.5f + Mathf.Sin(Time.time * 47) * 0.6f, 0.16f);
             foreach (var f in foes.ToArray())
             {
                 if (!f.Alive) continue; var to = f.Pos + Vector3.up * (f.Floor == 2 ? 0.4f : 1) - from; float along = Vector3.Dot(to, d); if (along < -0.2f || along > reach + 0.5f || (to - d * along).magnitude > 0.6f + Mathf.Max(0, along) * 0.13f) continue;
@@ -124,7 +134,7 @@ namespace PocketPet
         /// A rocket, the big gun, or somebody in the line at the mouth of the mine.
         Foe HeavyFoe(Foe f, string what, float yaw)
         {
-            var h = new PitHeavy { F = f, Kind = what == "heavy" ? BigGun : what == "rpg" ? Rocketeer : InLine, At = f.Pos, Yaw = yaw, Base = yaw, Next = Time.time + Random.Range(1.2f, 2.2f) }; f.Manned = true; f.Body.transform.rotation = Quaternion.Euler(0, yaw, 0); heavies.Add(h); if (h.Kind == InLine) return f;
+            var h = new PitHeavy { F = f, Kind = what == "heavy" ? BigGun : what == "rpg" ? Rocketeer : InLine, At = f.Pos, Yaw = yaw, Base = yaw, Next = Time.time + Random.Range(1.2f, 2.2f), Phase = what == "line" ? -1 : 0 }; f.Manned = true; f.Steady = h.Kind == BigGun ? 3 : h.Kind == Rocketeer ? 2 : 1; f.Body.transform.rotation = Quaternion.Euler(0, yaw, 0); heavies.Add(h); if (h.Kind == InLine) return f;
             if (f.Held != null) Destroy(f.Held); var go = new GameObject(what); go.transform.SetParent(mine.transform, true); go.AddComponent<GunTag>().Gun = GunKey("ak47"); var muzzle = new GameObject("Muzzle").transform; muzzle.SetParent(go.transform, false); muzzle.localPosition = new Vector3(0, 0.1f, 0.62f); f.Held = go; var hold = go.AddComponent<GunHold>(); hold.Hand = f.Body.Hand; hold.Owner = f.Body.transform; hold.Raise = 1;
             if (h.Kind == Rocketeer) { h.Warhead = Launcher(go.transform); return f; }
             h.Gun = BuildBigGun(h.At = mine.MineNear(f.Pos.x - mine.O.x, f.Pos.z - mine.O.z, 0.7f), yaw, out h.Barrel); return f;
@@ -163,13 +173,13 @@ namespace PocketPet
         bool ManTick(Foe f, float dt)
         {
             var h = heavies.Find(x => x.F == f); if (h == null || !muleOn || mine == null) { f.Manned = false; return false; }
-            float now = Time.time; var p = f.Pos; var goal = muleAt + Vector3.up * 1.25f; var to = Flat(muleAt - p); float d = to.magnitude; bool sees = Clear(p, muleAt); if (sees && !f.Saw) f.Seen = now; f.Saw = sees; f.HasHide = f.Rush = false; f.Phase = 0; f.Engaged = now;
+            float now = Time.time; var p = f.Pos; var goal = muleAt + Vector3.up * 1.25f; var to = Flat(muleAt - p); float d = to.magnitude; bool sees = Clear(p, muleAt); if (h.Kind == Rocketeer && !sees && h.Phase != 1) return false; if (sees && !f.Saw) f.Seen = now; f.Saw = sees; f.HasHide = f.Rush = false; f.Phase = 0; f.Engaged = now;
             if (h.Kind == BigGun) { BigGunTick(h, f, goal, d, sees, dt); return true; }
             f.Body.transform.rotation = Quaternion.Slerp(f.Body.transform.rotation, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to : Vector3.forward), dt * 6); f.Body.Play("idle", false, true);
             if (h.Kind == InLine)
             {
                 // Five of them side by side, everything they have, and then all of them empty at once.
-                float t = Mathf.Repeat(now - lineFrom, 7.5f); bool firing = now > lineFrom && t < 4; f.OnKnee = foes.IndexOf(f) % 2 == 0; PoseFoe(f, goal, t < 4.3f, false, dt); if (firing && sees && f.Held != null && now >= h.Next) { h.Next = now + Random.Range(0.13f, 0.21f); f.LastShot = now; FoeShot(f, Arms.Guns[f.Gun], null, d); } else if (!firing && h.Phase != Mathf.FloorToInt((now - lineFrom) / 7.5f)) { h.Phase = Mathf.FloorToInt((now - lineFrom) / 7.5f); PlayClip(Arms.Sound("empty"), 0.7f); } return true;
+                float t = Mathf.Repeat(now - lineFrom, 7.5f); bool firing = now > lineFrom && t < 4; f.OnKnee = foes.IndexOf(f) % 2 == 0; PoseFoe(f, goal, t < 4.3f, false, dt); if (firing && sees && f.Held != null && now >= h.Next) { h.Next = now + Random.Range(0.13f, 0.21f); f.LastShot = now; FoeShot(f, Arms.Guns[f.Gun], null, d); } else if (now > lineFrom && !firing && h.Phase != Mathf.FloorToInt((now - lineFrom) / 7.5f)) { h.Phase = Mathf.FloorToInt((now - lineFrom) / 7.5f); f.Steady = 0; PlayClip(Arms.Sound("empty"), 0.7f); } return true;
             }
             f.OnKnee = h.Phase == 1; PoseFoe(f, h.Phase == 1 ? h.Aim : goal, sees || h.Phase == 1, false, dt); if (h.Warhead != null && h.Phase != 2 && !h.Warhead.gameObject.activeSelf) h.Warhead.gameObject.SetActive(true);
             switch (h.Phase)
@@ -177,7 +187,7 @@ namespace PocketPet
                 case 0: if (sees && d > 5 && now > h.Next) { h.Phase = 1; h.Until = now + 1.5f; h.Aim = goal; shoutAt = -99; Shout(f, new[] { "Rocket! Get down!", "Rocket! Heads!", "Clear behind me! Rocket!" }, 0); if (!toldRocket) { toldRocket = true; Aside(Ines, "Rocket! That one counts! Step sideways!", ines); } } break;
                 // You can see where he's pointing it, and for the last of it he doesn't change his mind.
                 case 1:
-                    if (now < h.Until - 0.35f) h.Aim = goal; if (now < h.Until) break; h.Phase = 2; h.Until = now + 5.5f; f.LastShot = now; var from = Muzzle(f.Held, p + Vector3.up * 1.3f); if (h.Warhead != null) h.Warhead.gameObject.SetActive(false); RocketOff(from, (h.Aim - from).normalized); var hold = f.Held != null ? f.Held.GetComponent<GunHold>() : null; if (hold != null) hold.Fired(1.2f); break;
+                    if (now < h.Until - 0.35f) h.Aim = goal; if (now < h.Until) break; h.Phase = 2; f.Steady--; h.Until = now + 5.5f; f.LastShot = now; var from = Muzzle(f.Held, p + Vector3.up * 1.3f); if (h.Warhead != null) h.Warhead.gameObject.SetActive(false); RocketOff(from, (h.Aim - from).normalized); var hold = f.Held != null ? f.Held.GetComponent<GunHold>() : null; if (hold != null) hold.Fired(1.2f); break;
                 default: if (now > h.Until) { h.Phase = 0; h.Next = now + Random.Range(0.3f, 1); } break;
             }
             return true;
@@ -214,7 +224,7 @@ namespace PocketPet
                 case 0: if (can && aimed < 7 && now > h.Next) { h.Phase = 1; h.Until = now + 0.85f; AirSounds.Under("latch", 0.9f); PlayClip(Arms.Sound("reload"), 0.7f); shoutAt = -99; Shout(f, new[] { "Big gun! Get out of the way!", "Get it in the open! I've got it!" }, 0); if (!toldGun) { toldGun = true; Aside(Ines, "The big one on the stand goes through plate! Get behind a rock till it stops!", ines); } } break;
                 case 1: if (now > h.Until) { h.Phase = 2; h.Until = now + 2.3f; h.Next = now; } break;
                 case 2:
-                    if (now > h.Until || !sees && now > h.Until - 1.2f) { h.Phase = 3; h.Until = now + 2.1f; if (sees && d < 22) Shout(f, new[] { "Barrel's hot! Hold on!", "Changing the belt!" }, 1); break; }
+                    if (now > h.Until || !sees && now > h.Until - 1.2f) { h.Phase = 3; f.Steady--; h.Until = now + 2.1f; if (sees && d < 22) Shout(f, new[] { "Barrel's hot! Hold on!", "Changing the belt!" }, 1); break; }
                     if (now < h.Next) break; h.Next = Mathf.Max(h.Next + 0.115f, now - 0.05f); f.LastShot = now; var from = h.Barrel.TransformPoint(0, 0.01f, 1.36f); var line = Stray(way, 1.1f); float reach = 60; FightMap.Hit wall = default; bool solid = FightMap.On && FightMap.Ray(from, line, 60, out wall, false, false); if (solid) reach = wall.Distance; else for (float r = 2; r < 60; r += 1) { var q = from + line * r; if (mine.MineRoof(q) < q.y || q.y < mine.MineFloor(q)) { reach = r; break; } }
                     var me = muleAt + Vector3.up * 1.2f; float along = Vector3.Dot(me - from, line); var close = from + line * along; bool you = along > 0 && along < reach && Flat(close - me).magnitude < 0.5f && Mathf.Abs(close.y - me.y) < 1.1f; if (you) reach = along - 0.3f; Shot(from, from + line * reach, Arms.Guns[GunKey("barrett")], false); WarLight.Flash(from, 11, 5, 0.05f); Bullets.Case(h.Barrel.TransformPoint(0.08f, 0, -0.1f), h.Barrel.right, false); h.Barrel.position -= way * 0.012f; h.Barrel.localPosition = Vector3.Lerp(h.Barrel.localPosition, new Vector3(0, 1.22f, 0), 0.5f);
                     if (you) MuleBlow(2.1f, from + line * reach, line, false); else Bullets.Burst(from + line * (reach - 0.05f), -line, line, Bullets.Kind.Stone, 2); break;
@@ -263,7 +273,7 @@ namespace PocketPet
         IEnumerator AtTheMouth(Vector3 gate)
         {
             shellBoxes.Clear(); mouthBlew = false; Vector3 At(float x, float z) => mine.MineNear(x, z); PutCrate(49.9f, 112.5f, 8, true, false); PutCrate(49.4f, 115.5f, -6, false, true); PutCrate(46.4f, 112.4f, 84, false, true); foreach (var (x, z) in new[] { (47.9f, 112.9f), (47.6f, 113.5f), (47.8f, 114.1f), (47.5f, 114.7f), (47.9f, 115.2f) }) PitFoe(x, z, "line", 80);
-            SendTo(ines, At(60.9f, 112.6f), 270, true); lineFrom = Time.time + 1.6f; var first = foes.Find(f => f.Active); if (first != null) { shoutAt = -99; Shout(first, new[] { "All of you, together! On me! FIRE!" }, 0); } Goal("man-standing", "Keep walking"); goalAt = At(50.5f, 113.8f); bool told = false;
+            SendTo(ines, At(60.9f, 112.6f), 270, true); Goal("man-standing", "Keep walking"); goalAt = At(50.5f, 113.8f); lineFrom = Time.time + 999; float turnBy = Time.time + 9; while (MuleAhead.x > -0.5f && Time.time < turnBy && PitFight) yield return null; lineFrom = Time.time + 1.1f; var first = foes.Find(f => f.Active); if (first != null) { shoutAt = -99; Shout(first, new[] { "All of you, together! On me! FIRE!" }, 0); } bool told = false;
             while (muleAt.x > mine.O.x + 51.5f && PitFight && !mouthBlew)
             {
                 if (!told && Time.time > lineFrom + 4.2f) { told = true; Aside(Ines, "That was everything they had. Burn it. Burn all of it.", ines); Goal("fire", "Hold the flame on the shells"); var c = shellBoxes.Find(x => x.T != null); if (c != null) goalAt = c.T.position; } if (muleFell) { muleFell = false; muleHull = 30; } yield return null;
