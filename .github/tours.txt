@@ -1,4 +1,5 @@
 westlaroads
+westtexasroads
 weststeps
-westla
-# LA checks again, step times
+westmem
+# Wall checks with small things, step times, memory
