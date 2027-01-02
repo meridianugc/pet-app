@@ -1,0 +1,52 @@
+PASS  not a home before anything stands there
+PASS  a ramp on the wheel
+PASS  no ramp through the house
+PASS  the ramp goes in beside it  (line 47)
+PASS  and costs what it says  ($87500)
+PASS  there's a garage under the lot  (8 bays)
+PASS  no room over the ramp
+PASS  the elevator goes in, and stops upstairs too  (22,45 turned 0)
+PASS  two stops paid  ($37000)
+PASS  a tap on the elevator opens its wheel
+PASS  and deletes it
+PASS  undo brings it back
+PASS  a tap on the ramp opens its wheel
+PASS  the garage is dressed again
+PASS  and back
+PASS  paid
+PASS  it's your home now
+PASS  a place you own  (maple villa cottage tower beach0 beach1 beach2 beach3 beach4 beach5 cabin0 cabin1)
+INFO  the ramp from the sidewalk: draws 3572, triangles 1847772, 2.37 GB
+PASS  nothing stands on the way down
+PASS  drove in  (0 bumps)
+PASS  parked  (Park in bay 3, garage 1500 bay 2)
+PASS  and standing beside it  (feet -4.40)
+INFO  the garage: draws 2344, triangles 1510407, 2.37 GB
+PASS  walked to the elevator  (0.0 m off)
+PASS  the buttons come up
+PASS  ride Garage 0 to Home 0  (2.8 s)
+PASS  out on story 1  (at -1.0,0.15,21.4)
+PASS  ride Home 0 to Home 1  (8.7 s)
+PASS  out on story 2  (at -1.0,3.35,21.4)
+PASS  the doors can be tapped
+PASS  and show the buttons
+PASS  ride Home 1 to Garage 0  (10.5 s)
+PASS  back at the cars
+PASS  the vault can be added
+PASS  ride Garage 0 to Vault 0  (6.0 s)
+PASS  in the vault  (built0)
+PASS  ride Vault 0 to Home 1  (3.4 s)
+PASS  out on story 2  (at -1.0,3.35,21.4)
+PASS  ride Home 1 to Warehouse 0  (11.7 s)
+PASS  in the warehouse
+PASS  ride Warehouse 0 to Tunnel 0  (0.0 s)
+PASS  in the station
+PASS  ride Tunnel 0 to Vault 0  (0.0 s)
+PASS  in the vault again
+PASS  out on story 1  (at -1.0,0.15,21.4)
+PASS  ride Home 0 to Garage 0  (10.7 s)
+PASS  walked up the ramp to the street  ((9.50, -2.00) feet 0.0)
+PASS  taking it out pays half  ($-43750)
+PASS  the garage is gone
+PASS  the car stands at the curb  (-4.0,0.0,-3.5)
+ALL PASSED
