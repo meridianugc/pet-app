@@ -227,7 +227,7 @@ namespace PocketPet
             bool Clear(Vector3 q, float pad) { foreach (var o in West.Roads) if (o != r && o != r.Prev && o != r.Next && o.Near(q.x, q.z, o.Half + o.Walk + pad) && o.Off(q.x, q.z, out _, out _) < o.Half + o.Walk + pad) return false; return true; }
             bool Garden(Vector3 q, float pad) { foreach (var h in West.Homes) { var l = Quaternion.Euler(0, -h.Turn, 0) * (q - h.At); if (Mathf.Abs(l.x) < 11.2f + pad && l.z > -27 && l.z < h.Gap + 0.3f) return true; } return West.HungNear(q.x, q.z, 1.5f + pad) != null; }
             // Wooden poles with their wires, on the left going up; never right before the stairs.
-            Vector3 Foot(float s, out Vector3 right) { var p = P(s, -H + 0.35f, out right); return West.AtLongStairs(p.x, p.z, 2.5f) ? P(s + 6, -H + 0.35f, out right) : p; }
+            Vector3 Foot(float s, out Vector3 right) { var p = P(s, -H + 0.35f, out right); if (West.AtLongStairs(p.x, p.z, 2.5f)) return P(s + 6, -H + 0.35f, out right); foreach (float d in new[] { 8f, -8, 13, -13 }) { if (!West.AtGreekGate(p.x, p.z)) break; p = P(s + d, -H + 0.35f, out right); } return p; }
             if (r != West.Incline && r != West.Ocean)
                 for (float s = Mathf.Ceil(s0 / 32) * 32 + 6; s < s1; s += 32)
                 {
@@ -240,7 +240,7 @@ namespace PocketPet
             for (float s = Mathf.Ceil(s0 / 48) * 48 + 14; s < s1; s += 48) { if (Pace.Long) yield return null; var a = P(s, H - 0.3f, out var ra); if (Clear(a, 1)) RoadLamp(k, a + Vector3.up * 0.1f, -ra, 7.6f); }
             for (float s = Mathf.Ceil(s0 / 17) * 17 + 4; s < s1; s += 17) foreach (int e in new[] { -1, 1 })
                 {
-                    if (Pace.Long) yield return null; var a = P(s, e * (H + 1.7f), out _); int seed = (int)(s * 3) + e; if (r == West.Incline || West.Built(a.x, a.z) || a.x < -2100 && West.MalibuBuilt(a.x, a.z) || !Clear(a, 2) || Garden(a, 1) || West.Ground(a.x, a.z) < a.y - 0.6f || Rail(s, e)) continue; a.y = West.Ground(a.x, a.z) - 0.05f;
+                    if (Pace.Long) yield return null; var a = P(s, e * (H + 1.7f), out _); int seed = (int)(s * 3) + e; if (r == West.Incline || West.Built(a.x, a.z) || a.x < -2100 && West.MalibuBuilt(a.x, a.z) || !Clear(a, 2) || Garden(a, 1) || West.AtGreekGate(a.x, a.z) || West.Ground(a.x, a.z) < a.y - 0.6f || Rail(s, e)) continue; a.y = West.Ground(a.x, a.z) - 0.05f;
                     if (seed % 4 == 0) Palm(a, 9 + Mathf.Abs(seed) % 4); else StreetTree(a, seed);
                 }
             yield return null;
