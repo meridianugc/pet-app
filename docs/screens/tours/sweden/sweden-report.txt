@@ -1,21 +1,21 @@
-Sverige built in 388 s, 2.17 GB used, 666 MB reserved
-    32 of 32 doors, counters and map spots can be reached
-1040-norrmalm-street: draws 1370, triangles 2884319, 2.54 GB, blocks 87, sides 24, hidden 67
-1041-shop-close: draws 1266, triangles 2145788, 2.45 GB, blocks 89, sides 26, hidden 67
-1042-corner: draws 1705, triangles 3305524, 2.67 GB, blocks 105, sides 44, hidden 71
-1043-stortorget: draws 1325, triangles 1391895, 2.46 GB, blocks 132, sides 57, hidden 104
-1044-old-lane: draws 1166, triangles 1253608, 2.38 GB, blocks 137, sides 68, hidden 108
-1045-old-lane-shop: draws 938, triangles 1369344, 2.34 GB, blocks 137, sides 69, hidden 83
-1046-slottet: draws 1198, triangles 1142752, 2.31 GB, blocks 137, sides 74, hidden 102
-1047-storkyrkan: draws 1648, triangles 1689165, 2.34 GB, blocks 140, sides 80, hidden 88
-1048-riddaro: draws 941, triangles 582142, 2.24 GB, blocks 127, sides 33, hidden 56
-1049-stadshuset: draws 868, triangles 649493, 2.22 GB, blocks 97, sides 11, hidden 11
-1050-centralen: draws 1451, triangles 1259492, 2.31 GB, blocks 146, sides 16, hidden 93
-1051-kungsparken: draws 1560, triangles 1392246, 2.35 GB, blocks 150, sides 27, hidden 56
-1052-konserthuset: draws 1170, triangles 1437485, 2.33 GB, blocks 140, sides 23, hidden 137
-1053-glastorget: draws 1086, triangles 1164417, 2.32 GB, blocks 127, sides 24, hidden 107
-1054-tall-ship: draws 1721, triangles 1007998, 2.26 GB, blocks 132, sides 28, hidden 44
-1055-bridge: draws 1709, triangles 1882866, 2.32 GB, blocks 142, sides 48, hidden 114, nobody could stand here
-1056-old-town-air: draws 2514, triangles 1851257, 2.21 GB, blocks 129, sides 7, hidden 0
-1057-night-street: draws 1472, triangles 3107193, 2.35 GB, blocks 104, sides 24, hidden 82
-1058-night-stortorget: draws 1721, triangles 1908136, 2.25 GB, blocks 132, sides 58, hidden 96
+Sverige built in 259 s, 2.25 GB used, 682 MB reserved
+    33 of 33 doors, counters and map spots can be reached
+1040-norrmalm-street: draws 1640, triangles 1380047, 2.53 GB, blocks 88, sides 24, hidden 68
+1041-shop-close: draws 1446, triangles 1023330, 2.48 GB, blocks 90, sides 26, hidden 68
+1042-corner: draws 2092, triangles 1531331, 2.61 GB, blocks 107, sides 44, hidden 74
+1043-stortorget: draws 1533, triangles 847387, 2.46 GB, blocks 134, sides 60, hidden 105
+1044-old-lane: draws 1456, triangles 941667, 2.45 GB, blocks 138, sides 73, hidden 109
+1045-old-lane-shop: draws 1237, triangles 934748, 2.39 GB, blocks 138, sides 74, hidden 84
+1046-slottet: draws 1527, triangles 858092, 2.41 GB, blocks 138, sides 79, hidden 100
+1047-storkyrkan: draws 1865, triangles 1089628, 2.42 GB, blocks 140, sides 87, hidden 87
+1048-riddaro: draws 1134, triangles 411749, 2.34 GB, blocks 127, sides 36, hidden 50
+1049-stadshuset: draws 1112, triangles 497097, 2.33 GB, blocks 96, sides 11, hidden 10
+1050-varuhuset: draws 1719, triangles 562054, 2.36 GB, blocks 146, sides 16, hidden 86
+1051-kungsparken: draws 1741, triangles 839744, 2.39 GB, blocks 150, sides 26, hidden 57
+1052-konserthuset: draws 1554, triangles 1014827, 2.43 GB, blocks 141, sides 23, hidden 140
+1053-glastorget: draws 1491, triangles 812501, 2.41 GB, blocks 132, sides 26, hidden 112
+1054-tall-ship: draws 2211, triangles 847499, 2.39 GB, blocks 134, sides 30, hidden 45
+1055-bridge: draws 1999, triangles 1019366, 2.34 GB, blocks 142, sides 49, hidden 117, nobody could stand here
+1056-old-town-air: draws 3106, triangles 1223290, 2.36 GB, blocks 129, sides 6, hidden 0
+1057-night-street: draws 1766, triangles 1339174, 2.41 GB, blocks 105, sides 24, hidden 83
+1058-night-stortorget: draws 1976, triangles 1067644, 2.37 GB, blocks 133, sides 61, hidden 95

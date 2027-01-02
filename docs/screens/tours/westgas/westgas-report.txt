@@ -38,7 +38,7 @@ PASS    The counter can be reached
 PASS    Snacks can be reached
 PASS    Cold drinks can be reached
 PASS    Coffee and snacks can be reached
-PASS  Las Flores: drove in 14.2 m
+PASS  Las Flores: drove in 14.1 m
 PASS  Las Flores: the pumps are here, 0.21 m up
 PASS  Las Flores: tank 100, paid $30
 PASS  Las Flores: walked in to 0.2,1.9, in a room True, feet 0.00

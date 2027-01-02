@@ -57,9 +57,13 @@ namespace PocketPet
                 }
 
                 // Columns that branch out to carry the roof over the curb.
-                var foot = P(x0 + 0.01f, 0.1f, EatZ1 + 8.4f); var fork = foot + up * 5.6f;
-                k.Cyl(stone, foot, 0.62f, 0.7f, 12); k.Cyl(beam, foot, 0.34f, 5.7f, 12, true, 0.5f, 0.26f);
-                foreach (var (dx, dz) in new[] { (-7.5f, -5f), (7.5f, -5f), (-6f, 1.4f), (6f, 1.4f) }) { float t = Mathf.Abs(dx) / 30; k.Tube(beam, fork, P(x0 + dx, north ? top + 0.2f : top + 0.2f + Mathf.Sin(t * Mathf.PI) * 3.6f, EatZ1 + 8.4f + dz), 0.17f, 8, false, 0.1f); }
+                // Before the main doors they stand in a pair, so the way out is open.
+                foreach (int pair in b == 5 ? new[] { -1, 1 } : new[] { 0 })
+                {
+                    float fx = x0 + 0.01f + pair * 4.6f, fz = EatZ1 + 8.4f; l.Solid(l.R(fx - 0.5f, fz - 0.5f, fx + 0.5f, fz + 0.5f)); var foot = P(fx, 0.1f, fz); var fork = foot + up * 5.6f;
+                    k.Cyl(stone, foot, 0.62f, 0.7f, 12); k.Cyl(beam, foot, 0.34f, 5.7f, 12, true, 0.5f, 0.26f);
+                    foreach (var (dx, dz) in new[] { (-7.5f, -5f), (7.5f, -5f), (-6f, 1.4f), (6f, 1.4f) }) { if (pair * dx < 0) continue; float t = Mathf.Abs(dx + pair * 4.6f) / 30; k.Tube(beam, fork, P(fx + dx, north ? top + 0.2f : top + 0.2f + Mathf.Sin(t * Mathf.PI) * 3.6f, EatZ1 + 8.4f + dz), 0.17f, 8, false, 0.1f); }
+                }
 
                 // The low glass canopy over the doors, and the doors: sliding glass in a deep steel portal.
                 bool way = b == 1 || b == 3 || b == 6 || b == 8;

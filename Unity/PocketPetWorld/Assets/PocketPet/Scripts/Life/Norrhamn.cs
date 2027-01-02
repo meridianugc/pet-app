@@ -72,7 +72,7 @@ namespace PocketPet
 
         public static IEnumerator Build(Abroad.Land land)
         {
-            L = land;
+            L = land; Kit.Laid = EuroCity.AutoYards ? new List<(Material, Rect, float)>() : null;
             rnd = new System.Random(1252);
             kits.Clear(); reserved.Clear();
             cobble = EuroTex.Cobble("#7A746E"); slabs = EuroTex.Slabs("#C9C4BA"); asphalt = Look.Asphalt();
@@ -118,6 +118,7 @@ namespace PocketPet
             yield return Wilds();
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             LifeSpots(); yield return null;
+            yield return new Stockholm().Work(L);     // dresses the squares: NorrhamnSquares.cs
             People(); yield return null;
             Town.FenceLand(L, K, 1); yield return null;
 

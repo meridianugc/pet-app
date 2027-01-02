@@ -337,7 +337,7 @@ namespace PocketPet
             // Tilted low, the camera drops to just above the ground behind you and looks up.
             float low = Mathf.InverseLerp(18, -20, pitchNow);
             var position = focusSmooth + Vector3.up * (0.4f + low * 1.2f) - rotation * Vector3.forward * distanceSmooth;
-            if (low > 0)
+            if (low > 0 && !Below)
             {
                 float floor = Bare(position.x, position.z) + 0.45f;
                 if (position.y < floor) position.y = floor;
@@ -513,7 +513,7 @@ namespace PocketPet
             position = StayInRoom(me.position, look, position);
             if (Cabin != null) position = Cabin(look, position);
             float floor = Bare(position.x, position.z) + 0.35f;
-            if (position.y < floor && Basement.Here == null && !Lab.Down && Vessel.Here == null) position.y = floor;
+            if (position.y < floor && Basement.Here == null && !Below && !Lab.Down && Vessel.Here == null) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
                 // Walking under a freeway: stay below the deck.
@@ -802,7 +802,7 @@ namespace PocketPet
             {
                 var focus = pet + Vector3.up * (h * 0.7f);
                 position = focus - rotation * Vector3.forward * Mathf.Lerp(2.4f, 3.6f, h);
-                float floor = Bare(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
+                float floor = Bare(position.x, position.z) + 0.25f; if (position.y < floor && !Below) position.y = floor;
             }
             focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
             Focus = pet;

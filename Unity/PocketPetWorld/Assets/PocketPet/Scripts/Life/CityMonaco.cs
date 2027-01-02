@@ -43,6 +43,8 @@ namespace PocketPet
         void Harbor()
         {
             for (int x = 0; x < 3; x++) K(700 + x * 60, -186).Ground(slabs, L.R(650 + x * 80, -191.6f, 730 + x * 80 - (x == 2 ? 20 : 0), -174.6f), 0.02f, 0.5f); K(760, -208).Ground(slabs, L.R(HarW, -215, HarE, -204.6f), 0.02f, 0.5f);
+            // The quay where the big ones lie: paving, lamps, benches, planters.
+            for (int i = 0; i < 4; i++) { float z = -424 + i * 50; K(634, z + 25).Ground(slabs, L.R(628, z, 639.6f, z + 50), 0.02f, 0.5f); } Lamps(630, -414, 630, -236, 7); Benches(631.4f, -404, 631.4f, -246, 6, 90); Trees(Town.EuroPlant.Date, 9, 629.4f, -398, 629.4f, -340, 629.4f, -282); Stroll(634, -416, 634, -232);
             // Jetties, and yachts stern to the quay all along them.
             var wall = EuroTex.Stone("#A79F8E"); foreach (float x in new[] { 700f, 760, 820 }) { var k = K(x, -260); L.Dry.Add(L.R(x - 3, -320, x + 3, HarN)); L.Map.Add((L.R(x - 3, -320, x + 3, HarN), Shapes.Hex("#EADFCB"), 3)); B(k, wall, x - 3, x + 3, Sea0 - 2, 0, -320, HarN); k.Ground(wood, L.R(x - 3, -320, x + 3, HarN + 1), 0.02f, 0.5f); foreach (int e in new[] { -1, 1 }) for (float z = -314; z < -222; z += 12) { k.Cyl(steel, P(x + e * 2.7f, 0, z), 0.12f, 0.9f, 8); k.Dome(warm, P(x + e * 2.7f, 0.9f, z), 0.12f, 0.16f, 8, 3); } int n = 0; foreach (int e in new[] { -1, 1 }) for (float z = -310; z < -226; z += 10.5f) { Yacht(x + e * 11.6f, Sea0 + 0.2f, z, e * 90, true); } Stroll(x, -318, x, HarN + 4); }
             Superyacht(668, -370, 0, 72, "#F6F7F9", "#2A2F3A"); Superyacht(800, -372, 0, 84, "#FBFBFC", "#1F6FA8"); Superyacht(850, -350, 180, 54, "#20242C", "#C9A227");
