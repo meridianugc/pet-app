@@ -168,13 +168,14 @@ namespace PocketPet
             string kind = HillKinds[n % 9]; var all = new List<HomeLot>(); foreach (var set in HillLots) foreach (var l in set) if (l.Model == kind) all.Add(l); return all[n / 9 % all.Count];
         }
 
-        IEnumerator WestHillHouse(West.Home h) { if (West.InMountains(h.At.x, h.At.z)) { var cabin = MountainHouseSteps(h); while (cabin.MoveNext()) yield return null; yield break; } if (TexasHome(h)) { var ranch = TexasHouseSteps(h); while (ranch.MoveNext()) yield return null; yield break; } if (Hillside(h)) { var house = HillHouseSteps(h); while (house.MoveNext()) yield return null; yield break; } var garage = WestHouse(HillLot(h.N), "hill", Vector3.zero, 0, WestEstate.ForSale(h.At)); yield return null; if (garage != null) { var inside = FrontGarageSteps(garage, HillLot(h.N).Model); while (inside.MoveNext()) yield return null; } }
+        IEnumerator WestHillHouse(West.Home h) { if (West.InMountains(h.At.x, h.At.z)) { var cabin = MountainHouseSteps(h); while (cabin.MoveNext()) yield return null; yield break; } if (TexasHome(h)) { var ranch = TexasHouseSteps(h); while (ranch.MoveNext()) yield return null; yield break; } if (Mansion(h)) { var big = MansionSteps(h); while (big.MoveNext()) yield return null; yield break; } if (Hillside(h)) { var house = HillHouseSteps(h); while (house.MoveNext()) yield return null; yield break; } var garage = WestHouse(HillLot(h.N), "hill", Vector3.zero, 0, WestEstate.ForSale(h.At)); yield return null; if (garage != null) { var inside = FrontGarageSteps(garage, HillLot(h.N).Model); while (inside.MoveNext()) yield return null; } }
 
         /// A home's front garden. Zero is the middle of its front, +z the street.
         IEnumerator WestHillHomeSteps(West.Home h)
         {
             if (West.InMountains(h.At.x, h.At.z)) { var yard = MountainYardSteps(h); while (yard.MoveNext()) yield return null; yield break; }
             if (TexasHome(h)) { var yard = TexasYardSteps(h); while (yard.MoveNext()) yield return null; yield break; }
+            if (Mansion(h)) { var yard = MansionGardenSteps(h); while (yard.MoveNext()) yield return null; yield break; }
             if (Hillside(h)) { var yard = HillGardenSteps(h); while (yard.MoveNext()) yield return null; yield break; }
             int n = h.N; float gap = h.Gap; var (gs, gw) = Forecourt(h); float Fx(int e) => e == gs ? gw : 6.4f;      // wider on the side of a garage you can drive into
             var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(-11.4f, -2, 11.4f, gap)); fronts.Pick = WestPick;
