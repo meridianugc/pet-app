@@ -1,3 +1,6 @@
-parkour
-wallscan
+weststeps
+westmem
 memory
+wallscan
+wallscanwest
+wallscanwest10
