@@ -79,7 +79,7 @@ namespace PocketPet
                 if (b.Other == truck || b.Other != null && b.Other.Riding == Haul) continue; bool post = b.Other == null && Mathf.Max(b.Hw, b.Hl) < 0.4f; var mid = b.Other != null ? new Vector2(b.Other.transform.position.x, b.Other.transform.position.z) : b.C;
                 if (!Overlap(c, u, Width * (post ? 0.3f : 0.48f), Length * 0.49f, mid, b.U, b.Hw, b.Hl, out var way, out float deep) || deep > 1.2f) continue;
                 if (b.Other != null && b.Other.Shovable) { if (go.sqrMagnitude > 0.5f && !b.Other.Loose) { b.Other.Shove(new Vector3(-way.x, 0, -way.y) * Mathf.Min(go.magnitude * 0.5f, 5), at); Crunch(b.Other.transform.position, Mathf.Min(go.magnitude, 8)); } continue; }
-                if (deep > worst) { worst = deep; n = new Vector3(way.x, 0, way.y); }
+                if (deep > worst) { Against = (b.Other != null ? b.Other.Spec.Name : "solid") + " " + mid.ToString("0.0") + " " + b.Hw.ToString("0.0") + "x" + b.Hl.ToString("0.0"); worst = deep; n = new Vector3(way.x, 0, way.y); }
             }
             if (at.z < -5000)
             {
@@ -96,6 +96,7 @@ namespace PocketPet
 
         // ---------- The ball ----------
 
+        public string Against = "";
         GameObject ballMount;
         /// A receiver, a shank and a chrome ball under the back bumper.
         public void ShowBall()

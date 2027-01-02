@@ -224,7 +224,7 @@ namespace PocketPet
             float fold = Mathf.DeltaAngle(truck.transform.eulerAngles.y, Yaw);
             if (Mathf.Abs(fold) > K.Fold)
             {
-                if (truck.Speed < 0) { A = a0; Yaw = y0; Folded = 1; return false; }      // jackknifed: it won't fold any further
+                if (truck.Speed < 0) { A = a0; Yaw = y0; Folded = 1; Held = "folded"; return false; }      // jackknifed: it won't fold any further
                 Yaw = truck.transform.eulerAngles.y + Mathf.Sign(fold) * K.Fold; A = ballWas - Quaternion.Euler(0, Yaw, 0) * Vector3.forward * K.Coupler;
             }
             Folded = Mathf.Max(0, Folded - dt);
@@ -233,13 +233,13 @@ namespace PocketPet
             {
                 // Its side rubs along: the tires scrub over a little. Square on, it stops you.
                 var was = A; A += n * Mathf.Min(deep, 0.05f); var to = ballWas - A; to.y = 0; Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; A = ballWas - Quaternion.Euler(0, Yaw, 0) * Vector3.forward * K.Coupler; A.y = was.y;
-                float left = Shell.ShellDepth(Middle, Yaw, out _); if (left > Mathf.Max(0.03f, lastDepth) + 0.002f) { A = a0; Yaw = y0; return false; }
+                float left = Shell.ShellDepth(Middle, Yaw, out _); if (left > Mathf.Max(0.03f, lastDepth) + 0.002f) { A = a0; Yaw = y0; Held = "against something " + left.ToString("0.00") + " " + Shell.Against; return false; }
                 lastDepth = left; Rubbing = 0.25f;
             }
             else lastDepth = deep;
             Rubbing = Mathf.Max(0, Rubbing - dt); Sway(truck, dt); rolled += truck.Speed * dt; return true;
         }
-        public float Folded, Rubbing;
+        public float Folded, Rubbing; public string Held = "";      // what last stopped it, for the test drives
         Vector3 Middle => A + Quaternion.Euler(0, Yaw, 0) * Vector3.forward * ((K.Rear + K.Nose) / 2);
 
         /// The speed where it starts to wag and doesn't stop, in m/s. About 75 mph hitched and loaded right; a car too far

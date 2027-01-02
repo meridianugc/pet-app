@@ -164,7 +164,7 @@ namespace PocketPet
                 towNoted = 1; towNear = null; float best = 64;
                 foreach (var t in Trailer.All) { if (t.ForSale) continue; t.Note(); if (!InCar) TowActs(t); if (InCar && t.Puller == null && MyCar.Tow == null && TrailerKind.Rated(MyCar.Spec) > 0 && (t.CouplerAt - MyCar.Ball).sqrMagnitude is float d && d < best && Vector3.Dot(t.CouplerAt - MyCar.transform.position, MyCar.transform.forward) < 0) { best = d; towNear = t; } }
             }
-            Rig.TowBack = Mathf.MoveTowards(Rig.TowBack, InCar && MyCar.Tow is Trailer on ? on.K.Box ? 8 : 5.5f : 0, Time.deltaTime * 9); Rig.TowUp = Mathf.MoveTowards(Rig.TowUp, InCar && MyCar.Tow is Trailer up ? up.K.Box ? 2.3f : 0.9f : 0, Time.deltaTime * 3);
+            Rig.TowBack = Mathf.MoveTowards(Rig.TowBack, InCar && MyCar.Tow is Trailer on ? on.K.Box ? 11.5f : 8.5f : 0, Time.deltaTime * 9); Rig.TowUp = Mathf.MoveTowards(Rig.TowUp, InCar && MyCar.Tow is Trailer up ? up.K.Box ? 2.8f : 1.8f : 0, Time.deltaTime * 3);
             if (most > 0.6f && InCar && Save.First("tow heat")) Toast("The brakes are smoking. This load is too heavy for this truck, so go easy downhill.", true);
         }
 
@@ -190,9 +190,9 @@ namespace PocketPet
             if (MyCar.Tow != null) return false; int rated = TrailerKind.Rated(MyCar.Spec);
             foreach (var t in Trailer.All)
             {
-                if (t.ForSale || t.Puller != null || (t.A - MyCar.transform.position).sqrMagnitude > 400) continue;
+                if (t.ForSale || (t.A - MyCar.transform.position).sqrMagnitude > 400) continue;
                 float gap = (t.CouplerAt - MyCar.Ball).magnitude, turned = Mathf.Abs(Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, t.Yaw));
-                if (gap < 1.3f && turned < 60)
+                if (t.Puller == null && gap < 1.3f && turned < 60)
                 {
                     if (rated == 0) { text = "No hitch on this one"; return true; }
                     if (gap > 0.75f) { text = "Almost there, " + (gap * 3.28f).ToString("0.0") + " ft"; return true; }

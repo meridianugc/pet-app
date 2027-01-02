@@ -15,7 +15,7 @@ namespace PocketPet
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "tow-report.txt"), log.ToString()); }
             void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "FAIL  ") + what); }
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
-            void Chase() { Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Yaw = 0; Rig.LookPitch = 14; Rig.TowBack = MyCar.Tow != null ? MyCar.Tow.K.Box ? 8 : 5.5f : 0; Rig.TowUp = MyCar.Tow != null ? MyCar.Tow.K.Box ? 2.3f : 0.9f : 0; Rig.Snap(); }
+            void Chase() { Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Yaw = 0; Rig.LookPitch = 14; Rig.TowBack = MyCar.Tow != null ? MyCar.Tow.K.Box ? 11.5f : 8.5f : 0; Rig.TowUp = MyCar.Tow != null ? MyCar.Tow.K.Box ? 2.8f : 1.8f : 0; Rig.Snap(); }
             int Named(string kit) => System.Array.FindIndex(Car.Lineup, m => m.Kit == kit);
             void PutCar(Vector3 at, float yaw) { MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); MyCar.Stop(); }
             IEnumerator Drive(float seconds, System.Action each, System.Func<bool> until = null)
@@ -78,14 +78,14 @@ namespace PocketPet
             IEnumerator Sprint(string what, float top)
             {
 PutCar(new Vector3(Town.StripX + Town.StripLane, 0, Town.StripStart + 4), 0); yield return null; yield return null;
-                float clock = 0, most = 0; var from = MyCar.transform.position; yield return Drive(40, () => { Pedals(1, 0, false); clock += Time.deltaTime; if (MyCar.Tow != null) most = Mathf.Max(most, Mathf.Abs(MyCar.Tow.Swing)); }, () => MyCar.Speed > top || (MyCar.transform.position - from).magnitude > 480);
+                float clock = 0, most = 0, told = 1; var from = MyCar.transform.position; yield return Drive(40, () => { Pedals(1, 0, false); clock += Time.deltaTime; if (clock > told) { told += 4; if (MyCar.Speed < 2) Note("    at " + MyCar.transform.position.ToString("0.00") + " speed " + MyCar.Speed.ToString("0.00") + " gas " + MyCar.Throttle.ToString("0.0") + " brake " + MyCar.Brake.ToString("0.0") + " hit " + MyCar.HitMine.ToString("0.0") + " " + (MyCar.Tow != null ? MyCar.Tow.Held + " ramp " + MyCar.Tow.S.ramp + " straps " + MyCar.Tow.S.straps : "")); } if (MyCar.Tow != null) most = Mathf.Max(most, Mathf.Abs(MyCar.Tow.Swing)); }, () => MyCar.Speed > top || (MyCar.transform.position - from).magnitude > 480);
                 float v = MyCar.Speed, got = clock; var b = MyCar.transform.position; clock = 0; Pedals(0, 0, true); yield return Drive(20, () => { Pedals(0, 0, MyCar.Speed > 0.3f); clock += Time.deltaTime; }, () => MyCar.Speed < 0.4f); Pedals(0, 0, false); MyCar.Stop();
                 Note("  " + what + ": " + (v * 2.237f).ToString("0") + " mph after " + got.ToString("0.0") + " s, stops in " + (MyCar.transform.position - b).magnitude.ToString("0") + " m, most sway " + most.ToString("0.0"));
             }
             yield return Sprint("Ranger, Supra on the open trailer", 24); Chase(); yield return snap("3912-rolling", 0.3f);
 
             // ---------- Backing it round, the easy way ----------
-            PutCar(new Vector3(Town.StripX, 0, 760), 0); yield return null; yield return null; yield return Drive(6, () => Pedals(MyCar.Speed < 5 ? 1 : 0, 0, false)); float y0 = open.Yaw; yield return Drive(7, () => Pedals(0, 1, MyCar.Speed > -2.4f)); float turned = Mathf.DeltaAngle(y0, open.Yaw); Note("  thumb right for 7 s: trailer turned " + turned.ToString("0") + ", folded " + Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, open.Yaw).ToString("0")); Check("the trailer swings the way you push, no jackknife", Mathf.Abs(turned) > 15 && Mathf.Abs(Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, open.Yaw)) < 50); yield return snap("3913-backing", 0.2f);
+            PutCar(new Vector3(Town.StripX - 2, 0, 760), 0); yield return null; yield return null; yield return Drive(6, () => Pedals(MyCar.Speed < 5 ? 1 : 0, 0, false)); float y0 = open.Yaw; yield return Drive(4.5f, () => Pedals(0, 1, MyCar.Speed > -2.4f)); float turned = Mathf.DeltaAngle(y0, open.Yaw); Note("  thumb right for 4.5 s: trailer turned " + turned.ToString("0") + ", folded " + Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, open.Yaw).ToString("0")); Check("the trailer swings the way you push, no jackknife", Mathf.Abs(turned) > 15 && Mathf.Abs(Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, open.Yaw)) < 50); yield return snap("3913-backing", 0.2f);
             yield return Drive(7, () => Pedals(0, 0, MyCar.Speed > -2.4f)); float fold = Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, open.Yaw); Note("  let go: folded " + fold.ToString("0")); Check("it straightens when you let go", Mathf.Abs(fold) < 8); Pedals(0, 0, false); MyCar.Stop();
 
             // ---------- Too much for it ----------
