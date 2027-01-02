@@ -104,6 +104,14 @@ namespace PocketPet
             if (comes != null && Limit(r.transform, null, comes) > 0) return "comes and goes"; if (FarAway.Owns(r.transform)) return "far copy"; foreach (var m in r.sharedMaterials) if (m == null || m.renderQueue > 2500 || m == Trees.Material) return "see-through";
             var e = r.bounds.extents; return e.x > 260 || e.z > 260 ? "too big" : "other";
         }
+        /// Tests: everything about how something is drawn from the air right now.
+        public static string FarState(MeshRenderer r, Vector3 eye)
+        {
+            string s = FarWhy(r, eye) + (r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh != null ? "" : ", NO SHAPE") + (r.forceRenderingOff ? ", OFF" : "") + (r.enabled ? "" : ", not enabled") + (r.gameObject.activeInHierarchy ? "" : ", not active") + (r.renderingLayerMask == 0 ? ", OUT OF SIGHT" : "") + ", layer " + r.gameObject.layer;
+            if (userOf.TryGetValue(r, out int u) && u < users.Length) s += $", user {u} {(users[u].R == r ? "his" : "NOT HIS")} far {users[u].Far} within {users[u].Within:0}"; if (whyStand != null && whyStand.TryGetValue(r, out var st)) s += $", shape held {st.S.Mesh != null} coming {st.S.Coming} fixed {st.S.Fixed}";
+            if (whySquare != null && whySquare.TryGetValue(r, out var q)) { int not = 0; string first = ""; foreach (var x in q.Of) if (x.R != null && x.S.Mesh == null && !x.S.Fixed) { not++; if (first == "") first = x.R.name; } s += $"; square {q.Low:0} {q.High:0} away {q.Away(eye):0} built {q.Built} shown {q.Shown} busy {q.Busy} broken {q.Broken} wanted {q.Wanted} pieces {q.Pieces.Count}, {not} of {q.Of.Count} without shape {first}"; }
+            return s;
+        }
         static Dictionary<MeshRenderer, Square> whySquare; static Dictionary<MeshRenderer, Stand> whyStand; public static void FarWhyAgain() { whySquare = null; whyStand = null; }
 
         static bool Drawn(MeshRenderer r) => r.enabled && r.gameObject.activeInHierarchy;
