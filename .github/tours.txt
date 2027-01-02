@@ -1,7 +1,5 @@
-westhillroads
-westhillhouses
-westclosed
-wallscanwest2
-westpierstairs
-suitwest
-# The joined game: hills, edges, walls, the suit
+wallscanwest1
+wallscanwest8
+weststeps
+westmem
+# Joined game: Malibu and Valley walls, steps, memory
