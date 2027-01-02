@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Wearing the Saltfire. It stands in the motor court of Cliffside Manor: tap it and you're in it. Push the stick
-    /// to walk, hold Up to lift off, push the stick past its rim (or lock it) to open the wings and go; the suit flies
+    /// to walk, hold Up to lift off, push the stick past its rim (or lock it) to lie down flat and go; the suit flies
     /// where you look. Hold Down to come back to the ground, or to dive. It lands on anything it can stand on, roofs
     /// too. Heat is the limit (SuitFlight). Hitting things throws you off and cracks the visor, and that mends.
     /// SuitFlight does the moving, SuitDeck knows the roofs under you, AirMap the walls, Suit is the thing itself,

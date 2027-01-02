@@ -35,7 +35,7 @@ namespace PocketPet
         public static float Height(float x, float z)
         {
             if (x > 746 && z < -636) { float up = RailGround(x, z); if (up > 0) return up; }
-            bool coast = CoastR.Contains(new Vector2(x, z)); if (!coast && !HillsR.Contains(new Vector2(x, z))) return 0;
+            float stair = Steps(x, z); if (stair > 0) return stair; bool coast = CoastR.Contains(new Vector2(x, z)); if (!coast && !HillsR.Contains(new Vector2(x, z))) return 0;
             return Basement.Leveled(L.Origin.x + x, L.Origin.y + z, coast ? CoastH(x, z) : HillsH(x, z));
         }
 

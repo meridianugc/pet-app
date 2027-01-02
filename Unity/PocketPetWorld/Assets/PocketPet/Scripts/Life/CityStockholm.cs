@@ -16,7 +16,7 @@ namespace PocketPet
         public override Vector2 Origin => new Vector2(0, -21000);
         public override Rect Ground => Rect.MinMaxRect(-100, 760, 300, 1500);
         protected override Rect City => Rect.MinMaxRect(-100, 760, 300, 1070);
-        protected override float SX => 100;
+        protected override bool StationClock => false; protected override float SX => 100;
         protected override float SZ => 872;
         protected override float HallHigh => 16;
         protected override int ShedKind => 1;

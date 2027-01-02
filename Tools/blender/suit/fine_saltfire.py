@@ -227,6 +227,9 @@ def arm(P,sd,sg):
     inlay(fa,K,[(.42,O(70)),(.40,O(98)),(.72,O(94)),(.72,O(70))],h=.0022); inlay(fa,C,[(.45,O(86)),(.45,O(90)),(.69,O(88)),(.69,O(85))],h=.0045,n=6); inlay(fa,K,[(.30,O(206)),(.30,O(226)),(.66,O(220)),(.66,O(204))],h=.002)
     # torch nozzle, half sunk in the outer shell
     oa=O(208); a=fa.pt(.36,oa,.018); b=fa.pt(.96,oa,.026); u=(b-a).normalized(); cyl(a,b,.013,.012,K); cyl(a+u*.02,a+u*.032,.0155,.0155,C); cyl(b-u*.004,b+u*.018,.011,.0085,S); cyl(b+u*.016,b+u*.0195,.006,.006,H)
+    # two small jets on the wrist, before and behind, that blow past the hand: they hold you up and steer
+    for e_ in (1,-1):
+        d=(fa.u+fa.f*e_*.10).normalized(); p=wr+fa.f*e_*.050-fa.u*.062; cyl(p-d*.012,p,.006,.0155,K); cyl(p,p+d*.046,.0165,.0165,W); cyl(p+d*.010,p+d*.014,.0178,.0178,C); cyl(p+d*.046,p+d*.062,.0165,.0190,C,cap=False); cyl(p+d*.047,p+d*.050,.0145,.0145,H); cyl(p+d*.030,p+d*.033,.0174,.0174,S)
     n=len(PARTS[BONE[0]]); hand(P,sd,sg,fa,wr,af); Z=Matrix.Translation(wr)@Matrix.Scale(1.17,4)@Matrix.Translation(-wr)
     for o in PARTS[BONE[0]][n:]: o.data.transform(Z)
 def hand(P,sd,sg,fa,wr,af):
@@ -310,7 +313,7 @@ def shield(P):
         poly([r(-33,.575),r(-12,.655),r(12,.655),r(33,.575),r(32,.545),r(12,.62),r(-12,.62),r(-32,.545)],.018,C,ax,.002)
         poly([r(-8,.16),r(-2.2,.56),r(2.2,.56),r(8,.16)],.0165,G,ax,0)
 def back(P,T):
-    # back: salt cell + wings
+    # back: the salt cell between two thrusters that point straight down
     ub=T.u; bk=-T.f; cc=T.A+T.u*(T.L*.70)+bk*.185
     # the Lance: one long missile in a tube down the spine, between the two halves of the cell
     lo=cc-ub*.20+bk*.052; hi=cc+ub*.25+bk*.052; on('Chest'); 
@@ -322,11 +325,10 @@ def back(P,T):
     for sg in(1,-1):
         sd='L' if sg>0 else 'R'; on('Chest'); a=cc+T.s*sg*.058-ub*.15; b=cc+T.s*sg*.058+ub*.15; cyl(a,b,.052,.052,K); cyl(a+ub*.03,b-ub*.03,.054,.054,G); 
         for i in range(6): p=a+ub*(.035+.046*i); cyl(p,p+ub*.026,.060,.060,K)
-        [cyl(a+T.s*sg*.058+bk*(.012-.024*z)+ub*.01,b+T.s*sg*.058+bk*(.012-.024*z)-ub*.01,.0045,.0045,C if z else S,n=12,bev=0) for z in(0,1)]; root=cc+T.s*sg*.12+ub*.07; W0=V(P['wing'+('L' if sg>0 else 'R')]).normalized(); nrm=V(P.get('wn',(0,1,.1))).normalized()
-        ch=nrm.cross(W0).normalized(); ch=ch if ch.z<0 else -ch
-        cyl(root-T.s*sg*.06,root+W0*.05,.050,.046,K); ball(root+W0*.05,.052,C)
-        # turbine at the root
-        ta=root+ch*.02+W0*.03+bk*.04; tb=ta+ch*.26; cyl(ta+ch*.01,tb,.058,.052,K); uu=(tb-ta).normalized(); TB=Part(ta,tb,-bk,[(0,.060,.060),(.25,.068,.068),(.7,.064,.064),(1,.056,.056)],2)
+        [cyl(a+T.s*sg*.058+bk*(.012-.024*z)+ub*.01,b+T.s*sg*.058+bk*(.012-.024*z)-ub*.01,.0045,.0045,C if z else S,n=12,bev=0) for z in(0,1)]; root=cc+T.s*sg*.095+ub*.075-bk*.012; W0=(T.s*sg+ub*.10).normalized(); ch=(-ub-T.s*sg*-.05).normalized()
+        cyl(root-T.s*sg*.06,root+W0*.03,.040,.036,K)
+        # the thruster, held close to the back
+        ta=root+W0*.03+bk*.014; tb=ta+ch*.26; cyl(ta+ch*.01,tb,.058,.052,K); uu=(tb-ta).normalized(); TB=Part(ta,tb,-bk,[(0,.060,.060),(.25,.068,.068),(.7,.064,.064),(1,.056,.056)],2)
         for q in range(4): TB.plate(W if q!=1 else W2,90*q+4,90*q+86,lambda v:.06,lambda v:.62-.05*abs(2*v-1),d=0,th=.007,na=12,nt=8,bev=.0025); TB.plate(W2 if q!=1 else W,90*q+6,90*q+84,lambda v:.66-.05*abs(2*v-1),.94,d=-.002,th=.007,na=12,nt=4,bev=.0025)
         TB.plate(C,0,359.9,.945,.99,d=.0,th=.006,na=40,nt=1,bev=.0015); TB.plate(S,0,359.9,-.05,.03,d=-.004,th=.008,na=40,nt=2,bev=.0025)
         if HI[0]:
@@ -335,22 +337,3 @@ def back(P,T):
                 NZ_=tb+uu*.022+x*.058; box(frame(NZ_,(uu+x*.18),x),.024,.005,.060,W2 if q%2 else S,.0015)
             for q in range(3): cyl(ta+uu*(.06+.06*q)+TB.f*-.070,ta+uu*(.06+.06*q)+TB.f*-.0755,.006,.006,S,n=12,bev=.001)
         cyl(ta-uu*.030,ta+uu*.002,.004,.016,C); cyl(tb,tb+ch*.05,.046,.056,C,cap=False); cyl(tb+ch*.004,tb+ch*.012,.050,.050,H); cyl(ta+ch*.001,ta+ch*.004,.050,.050,U)
-        # arm and five blades
-        on('Wing'+sd,root); ep=root+W0*.62-ch*.05; cyl(root+W0*.03,ep,.034,.020,K); 
-        for i in range(6):
-            f=i/5; ro=root+(ep-root)*(.10+.88*f)+nrm*(.010*i); d=(W0*(.35+1.0*f)+ch*(1.02-.62*f)).normalized(); L=.70+.62*f; w=(d.cross(nrm)).normalized(); w=w if w.dot(ch)>0 else -w; b0=.052; on('Blade'+sd+str(i),ro)
-            pts=[ro-w*b0*.7,ro+d*L*.55-w*b0*1.15,ro+d*L-w*b0*.2,ro+d*L*.93+w*b0*.95,ro+d*L*.45+w*b0*1.35,ro+w*b0*.8]
-            poly(pts,.011,W if i%2==0 else K,nrm,.003); poly([ro+d*L*.10-w*b0*.92,ro+d*L*.55-w*b0*1.30,ro+d*L*1.0-w*b0*.30,ro+d*L*.55-w*b0*1.12],.015,C,nrm,.002)
-            m1=W2 if i%2==0 else K
-            at=lambda x,y:ro+d*L*x+w*b0*y      # x along the blade, y across it
-            for sdn in (1,-1):
-                n_=nrm*sdn; up=lambda x,y,h:at(x,y)+n_*h
-                def leaf(c,h,th,m,bv=.0015): poly([up(x,y,h) for x,y in c],th,m,nrm,bv)
-                leaf([(.03,-.55),(.50,-.92),(.50,-.16),(.03,-.16)],.0068,.0045,W if i%2==0 else W2); leaf([(.515,-.92),(.90,-.34),(.90,-.10),(.515,-.16)],.0060,.004,m1)
-                leaf([(.03,.16),(.45,.16),(.45,1.02),(.03,.62)],.0068,.0045,m1); leaf([(.465,.16),(.91,.20),(.91,.74),(.465,1.02)],.0060,.004,W if i%2==0 else W2)
-                if HI[0]:
-                    for q in range(7): x=.53+.05*q; leaf([(x,.30),(x+.022,.30),(x+.030,.86-.03*q),(x+.008,.86-.03*q)],.0084,.0022,S,.0005)
-                    for q in range(4): x=.10+.085*q; leaf([(x,.34),(x+.055,.34),(x+.055,.62+.05*q),(x,.56+.05*q)],.0094,.0014,K if i%2==0 else U,0)
-                    for x,y in((.05,-.36),(.05,.40),(.47,-.55),(.43,.66),(.88,-.2),(.88,.5)): cyl(up(x,y,.008),up(x,y,.0105),.0042,.0042,S,n=12,bev=0)
-            cyl(ro-nrm*.014,ro+nrm*.014,.026,.026,K); cyl(ro-nrm*.016,ro+nrm*.016,.016,.016,C)
-            poly([ro+d*L*.14-w*.004,ro+d*L*.66-w*.004,ro+d*L*.66+w*.004,ro+d*L*.14+w*.004],.0145,G,nrm,0)

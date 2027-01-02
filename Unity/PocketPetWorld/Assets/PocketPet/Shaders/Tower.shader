@@ -123,8 +123,9 @@ Shader "PocketPet/Tower"
                 half3 window = lerp(pane, bar, h.frame);
                 half3 col = lerp(wall, lerp(window, wall, h.reveal), h.open);
 
-                half clearAir = saturate(i.uv.z * unity_FogParams.z + unity_FogParams.w);
-                return half4(lerp(unity_FogColor.rgb, col, clearAir), 1);
+                // No haze of its own: nothing else in the built game has any (Unity leaves the fog out of the other shaders), and walls
+                // that faded into the sky past 700 m left far towers standing as bare edges.
+                return half4(col, 1);
             }
             ENDHLSL
         }

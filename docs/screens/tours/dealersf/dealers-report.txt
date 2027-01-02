@@ -1,0 +1,49 @@
+madrid: MOTOR CASTELLANA, 14 of 14 cars out: Leon FR, Golf R, 500 Abarth, Clio, 208 GT, Octavia 1.5 TSI, Duster 4x4, Yaris Hybrid, M3 Competition xDrive, John Cooper Works, Defender 110 P400, Beetle 1967, Sandero Stepway, 2CV6 Charleston PASS
+  on foot from the street to the desk and every car PASS
+  next one: Golf R PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Leon FR PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+seville: AUTOS GUADALQUIVIR, 14 of 14 cars out: Leon FR, Golf R, 500 Abarth, Clio, 208 GT, Octavia 1.5 TSI, Duster 4x4, Yaris Hybrid, M3 Competition xDrive, John Cooper Works, Defender 110 P400, Beetle 1967, Sandero Stepway, 2CV6 Charleston PASS
+  on foot from the street to the desk and every car PASS
+  next one: Golf R PASS
+  test drive PASS, you stand at (0.93, 0.00, 4.40)
+  bought Leon FR PASS at (0.00, 0.00, 4.40)
+  drove 10.1 m off the lot PASS
+ibiza: ISLA BLANCA MOTOR, 13 of 13 cars out: Defender 90 1997, 2CV6 Charleston, Wrangler Rubicon 392, Beetle 1967, 500 Abarth, Emira V6, Leon FR, G 63, John Cooper Works, 300 SL Gullwing, Urus Performante, Jimny, MX-5 Miata 1990 PASS
+  on foot from the street to the desk and every car PASS
+  next one: 2CV6 Charleston PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Defender 90 1997 PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+lisbon: AUTO LIBERDADE, 11 of 11 cars out: Clio, 208 GT, Sandero Stepway, Golf R, Duster 4x4, Beetle 1967, John Cooper Works, Octavia 1.5 TSI, M3 E46 2004, Yaris Hybrid, Hilux Invincible PASS
+  on foot from the street to the desk and every car PASS
+  next one: Yaris Hybrid PASS
+  test drive PASS, you stand at (0.98, 0.00, 4.40)
+  bought Clio PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+porto: STAND DO DOURO, 14 of 14 cars out: Clio, 208 GT, Sandero Stepway, Golf R, Duster 4x4, Beetle 1967, John Cooper Works, Octavia 1.5 TSI, M3 E46 2004, Yaris Hybrid, Hilux Invincible, Model Y Long Range, Defender 90 1997, 2CV6 Charleston PASS
+  on foot from the street to the desk and every car PASS
+  next one: Yaris Hybrid PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Clio PASS at (0.00, 0.00, 4.40)
+  drove 10.0 m off the lot PASS
+oslo: FJORD BIL, 13 of 13 cars out: Model Y Long Range, Model 3 Performance, Ioniq 5 N, Taycan Turbo S, Model S Plaid, V60 Polestar Engineered, XC90 B6, Defender 110 P400, Land Cruiser 250, RS 6 Avant, i8, Octavia 1.5 TSI, Jimny PASS
+  on foot from the street to the desk and every car PASS
+  next one: Model 3 Performance PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Model Y Long Range PASS at (0.00, 0.00, 4.40)
+  drove 10.2 m off the lot PASS
+bergen: BRYGGEN BIL, 13 of 13 cars out: Model Y Long Range, Model 3 Performance, Ioniq 5 N, Taycan Turbo S, Model S Plaid, V60 Polestar Engineered, XC90 B6, Defender 110 P400, Land Cruiser 250, RS 6 Avant, i8, Octavia 1.5 TSI, Jimny PASS
+  on foot from the street to the desk and every car PASS
+  next one: Model 3 Performance PASS
+  test drive PASS, you stand at (0.91, 0.00, 3.60)
+  bought Model Y Long Range PASS at (0.00, 0.00, 3.60)
+  drove 10.2 m off the lot PASS
+helsinki: AUTOTALO KESKUSTA, 13 of 13 cars out: Octavia 1.5 TSI, V60 Polestar Engineered, Lancer Evolution IX, Sport quattro S1, Yaris Hybrid, Golf R, Model 3 Performance, XC90 B6, RS 6 Avant, WRX STI, Land Cruiser 250, 240 GL Estate, John Cooper Works PASS
+  on foot from the street to the desk and every car PASS
+  next one: V60 Polestar Engineered PASS
+  test drive PASS, you stand at (0.91, 0.00, 4.40)
+  bought Octavia 1.5 TSI PASS at (0.00, 0.00, 4.40)
+  drove 10.4 m off the lot PASS
+done

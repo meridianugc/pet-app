@@ -37,7 +37,7 @@ namespace PocketPet
             yield return Go(1); yield return snap("2403-standing", 0.5f); SuitView(true); yield return snap("2404-helmet-standing", 0.5f); SuitView(false);
             float y0 = suitFly.Pos.y; hand.Stick = new Vector2(0, 0.6f); yield return Go(1.2f); yield return snap("2405-walking", 0); hand.Stick = Vector2.zero; Check("walks on the court", suitFly.Now == SuitFlight.Way.Stand && Mathf.Abs(suitFly.Pos.y - y0) < 0.4f, Where());
             hand.Up = true; yield return Go(1.0f); yield return snap("2406-lift-off", 0); yield return Go(1.4f); hand.Up = false; Check("lifts off", suitFly.Now == SuitFlight.Way.Hover && suitFly.Pos.y > y0 + 12, Where()); yield return Go(1.2f); yield return snap("2407-hover", 0);
-            hand.Rim = true; hand.Stick = Vector2.up; hand.Yaw = 60; yield return Go(1.0f); yield return snap("2408-wings-open", 0); yield return Go(6); Check("cruises near 200 mph", suitFly.Now == SuitFlight.Way.Cruise && suitFly.Speed > 80, Where()); yield return snap("2409-cruise", 0);
+            hand.Rim = true; hand.Stick = Vector2.up; hand.Yaw = 60; yield return Go(1.0f); yield return snap("2408-off-it-goes", 0); yield return Go(6); Check("cruises near 200 mph", suitFly.Now == SuitFlight.Way.Cruise && suitFly.Speed > 80, Where()); yield return snap("2409-cruise", 0);
 
             // The city, from outside and from the helmet.
             IEnumerator Over(string name, Vector3 at, float yaw, bool inside, float pitch = 0, float bank = 0)

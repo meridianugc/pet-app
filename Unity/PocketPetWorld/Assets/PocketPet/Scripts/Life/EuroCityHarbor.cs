@@ -75,6 +75,10 @@ namespace PocketPet
         /// A white ferry or cruise ship at rest, heading yaw.
         protected void Ship(Vector3 at, float yaw, string hull, string band, float len)
         {
+            if (AutoYards) { liners.Add((at - L.W(0, 0, 0), yaw, hull, band, len)); return; } ShipOut(at, yaw, hull, band, len);
+        }
+        protected void ShipOut(Vector3 at, float yaw, string hull, string band, float len)
+        {
             Town.EuroThing(L, at, len * 0.4f, len, (k, p) =>
             {
                 float s = len / 62; var q = Quaternion.Euler(0, yaw, 0); var h = M(hull, 0.5f); var b = M(band, 0.5f); Vector3 A(float x, float y, float z) => p + q * new Vector3(x, y, z) * s; void Bx(Material m, float x, float y, float z, float sx, float sy, float sz) => k.Box(m, A(x, y, z), new Vector3(sx, sy, sz) * s, q, Vector2.one * 0.5f, true, true);

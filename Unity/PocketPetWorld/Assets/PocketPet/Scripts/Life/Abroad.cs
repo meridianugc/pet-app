@@ -40,6 +40,7 @@ namespace PocketPet
             public readonly Dictionary<Vector2Int, GameObject> Far = new Dictionary<Vector2Int, GameObject>();   // the plain ground that stands in for a tile that's off
             public readonly List<Rect> Solids = new List<Rect>();
             public readonly List<Rect> Parking = new List<Rect>();
+            public readonly List<CarLot> Dealers = new List<CarLot>();   // its car dealerships (CityDealer.cs)
             public readonly List<Rect> Roads = new List<Rect>();
             public readonly List<Rect> Water = new List<Rect>();   // canals, river, sea: boats float here
             public readonly Dictionary<long, List<int>> hash = new Dictionary<long, List<int>>();
@@ -416,7 +417,10 @@ namespace PocketPet
                 var c = new Vector3((kv.Key.x + 0.5f) * TileSize, 0, (kv.Key.y + 0.5f) * TileSize);
                 var tile = L.Tile(c);
                 if (Here != L && tile.gameObject.activeSelf) tile.gameObject.SetActive(false);
-                kv.Value.Build(tile, prefix + " " + kv.Key, true, true);
+                var made = kv.Value.Build(tile, prefix + " " + kv.Key, true, true);
+                // Blades and wildflowers stand on the ground abroad too (Meadow): lawns are mown, all other grass grows wild.
+                foreach (var r in made.GetComponentsInChildren<MeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m != null && m != Look.Lawn(1) && m.name.StartsWith("Surf grass")) Meadow.Country.Add(m);
+                Meadow.Learn(made.transform, true);
                 if (++n % 6 == 0) yield return null;
             }
             kits.Clear();
@@ -440,7 +444,7 @@ namespace PocketPet
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Piers.Clear(); l.Canals.Clear(); l.Water.Clear();
-            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0; l.Line = null; l.Keep = null;
+            l.Roads.Clear(); l.Parking.Clear(); l.Dealers.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0; l.Line = null; l.Keep = null;
         }
 
         /// Frees every country except keep (null = keep none).

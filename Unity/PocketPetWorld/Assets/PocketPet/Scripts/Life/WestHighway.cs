@@ -9,7 +9,7 @@ namespace PocketPet
     {
         public static Road MulHwy;
         static readonly Rect highwayBox = Rect.MinMaxRect(-4760, -560, -2380, 560);
-        static float HighwayIn(float x, float z) => Mathf.Min(Mathf.Min((z - C(x) - 150) * 0.5f, z - C(x) - 330 + Mathf.Max(0, x + 4140) * 2), 548 - z, -2392 - x, x + 4750);      // never on the level ground round the Country Mart
+        static float HighwayIn(float x, float z) => PocketPet.Num.Min(Mathf.Min((z - C(x) - 150) * 0.5f, z - C(x) - 330 + Mathf.Max(0, x + 4140) * 2), 548 - z, -2392 - x, x + 4750);      // never on the level ground round the Country Mart
 
         /// Found with the lay/Hwy.cs tool: thirteen homes and three places to stop over the ocean.
         static readonly (float x0, float z0, float x1, float z1, float y, int ox, int oz, bool view)[] highwayAt =

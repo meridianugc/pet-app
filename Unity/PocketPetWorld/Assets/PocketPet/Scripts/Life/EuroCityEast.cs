@@ -19,11 +19,35 @@ namespace PocketPet
         /// A big old house you can walk into: walls, windows all round, a lobby floor, a chandelier, a roof with a balustrade and a ladder at the back.
         protected Rooftops.Deck Palace(Site s, float W, float D, float H, Material wall, Material trim, Material inner, Material floor, int floors, float door, float high, bool rail = true, bool open = true)
         {
-            Vector3 O(float u, float v) => s.W(u, 0, v) - P(0, 0, 0); var a = O(0, 1); var b = O(0, D * 0.5f); var c = O(0, D - 1); var k = K(a.x, a.z); var ki = K(b.x, b.z); var kb = K(c.x, c.z); float Y = s.W(0, 0, 0).y - P(0, 0).y; Shell(k, ki, s, W, D, H, door, high, wall, inner, floor, false, inner); float gap = door + 1.1f; Rows(k, s, -W, -gap, H, wall, trim, floors, 4.4f); Rows(k, s, gap, W, H, wall, trim, floors, 4.4f); if (H > high + 5) Opening(k, s, 0, high + 1.4f, 2.4f, Mathf.Min(3.4f, H - high - 3), true, trim, Paned, 0.3f);
+            Vector3 O(float u, float v) => s.W(u, 0, v) - P(0, 0, 0); var a = O(0, 1); var b = O(0, D * 0.5f); var c = O(0, D - 1); var k = K(a.x, a.z); var ki = K(b.x, b.z); var kb = K(c.x, c.z); float Y = s.W(0, 0, 0).y - P(0, 0).y; Shell(k, ki, s, W, D, H, door, high, wall, inner, floor, false, inner); float gap = door + 1.1f; Rows(k, s, -W, -gap, H, wall, trim, floors, 4.4f); Rows(k, s, gap, W, H, wall, trim, floors, 4.4f); Over(k, s, gap, H, high, trim, floors);
             foreach (int e in new[] { -1, 1 }) { s.Box(k, trim, e * (door + 0.35f) - 0.35f, e * (door + 0.35f) + 0.35f, 0, high, -0.3f, 0); s.Solid(e * (door + 0.35f) - 0.35f, e * (door + 0.35f) + 0.35f, -0.3f, 0); } s.Box(k, trim, -door - 1, door + 1, high, high + 0.6f, -0.5f, 0); Rows(e2(k), s.In(-W, 0, D, 90), 0, D, H, wall, trim, floors, 4.4f); Rows(e2(ki), s.In(W, 0, 0, -90), 0, D, H, wall, trim, floors, 4.4f); Rows(kb, s.In(0, 0, D, 180), -W, W, H, wall, trim, floors, 4.4f); Kit e2(Kit q) => ki;
             s.Box(ki, roof, -W, W, H - 0.05f, H + 0.05f, 0, D); if (rail) foreach (var (p, q, m) in new[] { (s.W(-W, H, 0.3f), s.W(W, H, 0.3f), k), (s.W(W - 0.3f, H, 0), s.W(W - 0.3f, H, D), ki), (s.W(-W + 0.3f, H, 0), s.W(-W + 0.3f, H, D), ki), (s.W(-W, H, D - 0.3f), s.W(W, H, D - 0.3f), kb) }) Town.EuroBalusters(m, trim, p, q, 0.95f);
             for (int i = 0; i < 2; i++) { var o = s.W(0, H - 3, D * (0.3f + i * 0.4f)); ki.Tube(gilt, o, o + Vector3.up * 2.4f, 0.03f, 5); ki.Cyl(gilt, o, 1.1f, 0.08f, 14); for (int j = 0; j < 10; j++) { float t = j * Mathf.PI / 5; ki.Dome(warm, o + new Vector3(Mathf.Cos(t), 0.1f, Mathf.Sin(t)), 0.08f, 0.18f, 6, 3); } } foreach (int e in new[] { -1, 1 }) for (float v = 5; v < D - 4; v += 7) { var o = s.W(e * (W - 0.9f), 2.6f, v); ki.Dome(warm, o, 0.13f, 0.26f, 6, 4); ki.Tube(gilt, o - Vector3.up * 0.3f, o, 0.03f, 4); }
             if (!open) return null; var r = Bounds(s, -W, W, 0, D); var deck = High(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y, Y + H, 0.9f); var l = O(W * 0.72f, D + 0.02f); Ladder(l.x, l.z, s.Yaw, H, deck, 1.8f, Y); built.Add(Rect.MinMaxRect(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y)); return deck;
+        }
+        /// The middle of such a front, over its door: tall windows in line with the rest, each behind a little iron rail, and the same ledges right across.
+        void Over(Kit k, Site s, float gap, float H, float high, Material trim, int floors)
+        {
+            float f = (H - 2.4f) / floors; int first = 0; while (first < floors && 1.5f + first * f < high + 1.3f) first++; Town.EuroLedge(k, trim, s.W(-gap, H - 1.2f, 0), s.W(gap, H - 1.2f, 0), 0.8f, 0.7f);
+            if (first >= floors) { if (H > high + 5) Opening(k, s, 0, high + 1.4f, 2.4f, Mathf.Min(3.4f, H - high - 3), true, trim, Paned, 0.3f); return; }
+            // Between the door and the first of them: a carved field with a wreath and two sheaves, where a name or a sign may hang.
+            float lo = high + 1.1f, top = 1.5f + first * f - 0.9f; if (top - lo > 1.8f)
+            {
+                float w = gap - 0.5f, mid = (lo + top) / 2, r = Mathf.Min((top - lo) * 0.3f, w * 0.34f); foreach (var (p, q, c, d) in new[] { (-w, w, lo, lo + 0.18f), (-w, w, top - 0.18f, top), (-w, -w + 0.18f, lo, top), (w - 0.18f, w, lo, top) }) s.Box(k, trim, p, q, c, d, -0.16f, 0);
+                for (int i = 0; i < 16; i++) { float t = i * Mathf.PI / 8; var at = s.W(Mathf.Cos(t) * r, mid + Mathf.Sin(t) * r, -0.06f); k.Dome(gilt, at, 0.13f * r + 0.04f, 0.16f * r + 0.04f, 6, 3); } k.Tube(trim, s.W(0, mid, 0), s.W(0, mid, -0.14f), r * 0.62f, 16); k.Dome(gilt, s.W(0, mid - r * 0.3f, -0.14f), r * 0.24f, r * 0.55f, 8, 4);
+                foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 5; i++) k.Tube(trim, s.W(e * (r * 1.15f), mid - r * 0.7f, -0.05f), s.W(e * (r * 1.15f + (w - r * 1.4f) * (0.25f + i * 0.16f)), mid + r * (0.9f - i * 0.3f), -0.1f), 0.05f, 4);
+            }
+            int many = gap > 3.6f ? 3 : 1; float wide = many == 3 ? Mathf.Min(gap * 0.42f, f * 0.5f) : Mathf.Min(gap * 0.95f, f * 0.62f), step = gap * 0.62f;
+            for (int j = first; j < floors; j++)
+            {
+                float y = 1.5f + j * f; if (y - 0.4f > high + 0.8f) s.Box(k, trim, -gap, gap, y - 0.52f, y - 0.28f, -0.32f, 0);
+                for (int i = 0; i < many; i++)
+                {
+                    float u = (i - (many - 1) / 2f) * step, r = wide / 2 + 0.3f; Opening(k, s, u, y, wide, f * 0.72f, false, trim, dark, 0.24f); if (y > 34) continue;
+                    s.Box(k, trim, u - r - 0.1f, u + r + 0.1f, y - 0.16f, y, -0.62f, 0); s.Box(k, iron, u - r, u + r, y + 0.86f, y + 0.92f, -0.58f, -0.52f); foreach (int e in new[] { -1, 1 }) s.Box(k, iron, u + e * r - 0.03f, u + e * r + 0.03f, y + 0.86f, y + 0.92f, -0.55f, -0.1f);
+                    int bars = Mathf.Max(5, Mathf.RoundToInt(r * 2 / 0.2f)); for (int b = 0; b <= bars; b++) { float x = Mathf.Lerp(u - r, u + r, b / (float)bars); k.Tube(iron, s.W(x, y, -0.55f), s.W(x, y + 0.88f, -0.55f), 0.014f, 3); }
+                }
+            }
         }
         protected void Pillar(Kit k, Site s, float u, float v, float r, float h, Material m) { Town.EuroColumn(k, m, s.W(u, 0, v), r, h, true, 12); var c = s.W(u, 0, v) - P(0, 0, 0); SolidPoly(c.x, c.z, r + 0.1f, 8, 0); }
         protected void BlockAt(Rooftops.Deck d, Site s, float u, float v, float w) { var c = s.W(u, 0, v); Rooftops.Block(d, c.x, c.z, w, w); }

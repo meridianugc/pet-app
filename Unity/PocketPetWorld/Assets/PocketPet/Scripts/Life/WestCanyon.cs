@@ -37,7 +37,7 @@ namespace PocketPet
             Even(Entrada, (-850, Entrada.P[0].y, 385), (-850.6f, 18, 404), (-861, 18.4f, 450), (-896, 25.6f, 500), (-899, 26.6f, 592), (-952, 31, 735), (-1037, 31, 764)); Even(SunsetOn, (-1121, BluffY, 340), (-1040, BluffY, 424), (-1028, 33, 576), (-1012, 32.6f, 690), (-1036, 31, 764), (-1050, TownY, 1004), (-1050, TownY, LaZ0));
             var la = Roads.Find(r => r.City && r.Name == "Sunset Blvd" && Mathf.Abs(r.P[0].x + 1050) < 1 && Mathf.Abs(r.P[0].z - LaZ0) < 1); if (la != null) { SunsetOn.Next = la; la.Prev = SunsetOn; }
             foreach (var r in new[] { Entrada, SunsetOn }) { Hill(r, 1e4f, -1e4f, 0, 40); var h = HillRoads[HillRoads.Count - 1]; h.Z0 = 404; h.Z1 = r == SunsetOn ? 1006 : 1e4f; }
-            fits.Add(new Fit(new[] { Entrada, SunsetOn }, Rect.MinMaxRect(-1290, 384, -740, 1034), (x, z) => Mathf.Min(-756 - x, 1024 - z, z - 388, z - 404 + Mathf.Max(0, x + 1110) * 1.5f)));
+            fits.Add(new Fit(new[] { Entrada, SunsetOn }, Rect.MinMaxRect(-1290, 384, -740, 1034), (x, z) => PocketPet.Num.Min(-756 - x, 1024 - z, z - 388, z - 404 + Mathf.Max(0, x + 1110) * 1.5f)));
             // Along the edge of the town's bluff, from Ocean Avenue past the ends of its streets.
             Adelaide = Lay("Adelaide Dr", 4.2f, 1.7f, 2, false, new Vector3(-800, 13.6f, 66), new Vector3(-800, 14.4f, 80), new Vector3(-800, 17, 108), new Vector3(-800, TownY, 130), new Vector3(-800, TownY, 180), new Vector3(-800, TownY, 300), new Vector3(-800, TownY, 375)); Adelaide.Onto = new[] { Ocean }; Adelaide.Verge = true;
             PlanTopanga();

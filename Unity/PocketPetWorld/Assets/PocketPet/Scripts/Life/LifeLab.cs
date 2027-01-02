@@ -187,7 +187,7 @@ namespace PocketPet
                 var a = labArms[arm]; var out_ = -a.Ahead; t.From = new Vector3(a.Base.position.x, Lab.Hall + 0.55f, a.Base.position.z) + Quaternion.Euler(0, arm % 2 == 0 ? 62 : -62, 0) * out_ * 1.5f; labTrips.Add(t);
             }
             Trip(1, at, "FootR", "ShinR"); Trip(2, at + 0.25f, "FootL", "ShinL"); Trip(0, at + 0.9f, "ThighR"); Trip(3, at + 1.15f, "ThighL"); Trip(1, at + 1.9f, "Hips");
-            Trip(2, at + 2.3f, "ForeArmL"); Trip(3, at + 2.75f, "UpperArmL"); Trip(0, at + 2.6f, "UpperArmR"); Trip(1, at + 3.5f, "ForeArmR"); Trip(2, at + 3.95f, "Chest"); Trip(0, at + 4.4f, "WingR"); Trip(3, at + 4.6f, "WingL"); Trip(1, at + 5.1f, "ShoulderR"); Trip(2, at + 5.55f, "ShoulderL"); Trip(1, at + 6.7f, "Head"); labLong = at + 6.7f + LabCarry + 0.55f;
+            Trip(2, at + 2.3f, "ForeArmL"); Trip(3, at + 2.75f, "UpperArmL"); Trip(0, at + 2.6f, "UpperArmR"); Trip(1, at + 3.5f, "ForeArmR"); Trip(2, at + 3.95f, "Chest"); Trip(0, at + 4.5f, "ShoulderR"); Trip(3, at + 4.9f, "ShoulderL"); Trip(1, at + 6.0f, "Head"); labLong = at + 6.0f + LabCarry + 0.55f;
         }
 
         /// Everything where it is at time t. forward: they're putting it on. back: the same thing the other way round.

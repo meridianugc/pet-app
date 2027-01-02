@@ -72,7 +72,7 @@ namespace PocketPet
 
         public static IEnumerator Build(Abroad.Land land)
         {
-            L = land;
+            L = land; Kit.Laid = EuroCity.AutoYards ? new List<(Material, Rect, float)>() : null;
             rnd = new System.Random(1252);
             kits.Clear(); reserved.Clear();
             cobble = EuroTex.Cobble("#7A746E"); slabs = EuroTex.Slabs("#C9C4BA"); asphalt = Look.Asphalt();
@@ -118,6 +118,7 @@ namespace PocketPet
             yield return Wilds();
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             LifeSpots(); yield return null;
+            yield return new Stockholm().Work(L);     // dresses the squares: NorrhamnSquares.cs
             People(); yield return null;
             Town.FenceLand(L, K, 1); yield return null;
 
@@ -453,25 +454,27 @@ namespace PocketPet
             var k = K((x0 + x1) / 2, (z0 + z1) / 2);
             const float Walk = 2.4f; int seed = i * 97 + j * 31 + (south ? 500 : 0);
             x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
+            var lot = south || vacant ? null : CityLots.Take(L, "sweden", i, j, Rect.MinMaxRect(x0, z0, x1, z1));      // the car dealership (the dice are thrown all the same)
             if (!vacant) { Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), y0 + 0.06f); Town.EuroWalk(L, block, Walk, y0, true, seed); }
             float dist = new Vector2((x0 + x1) / 2, (z0 + z1) / 2 - (south ? -700 : 300)).magnitude;
             int fMin = dist < 600 ? 5 : 4, fMax = dist < 600 ? 7 : 6;
             float d = R(12, 15);
-            if (!vacant) k.Ground(lawn, L.R(x0, z0, x1, z1), y0 + 0.01f, 0.1f);   // the courtyard
+            if (!vacant) foreach (var r in CityLots.Beside(L.R(x0, z0, x1, z1))) k.Ground(lawn, r, y0 + 0.01f, 0.1f);   // the courtyard
             Row(x0, x1, z0, z0 + d, true, fMin, fMax, vacant);
             Row(x0, x1, z1 - d, z1, true, fMin, fMax, vacant);
             if (z1 - z0 > 2 * d + 4)
             {
                 Row(z0 + d, z1 - d, x0, x0 + d, false, fMin, fMax, vacant);
                 Row(z0 + d, z1 - d, x1 - d, x1, false, fMin, fMax, vacant);
-                for (int t = 0; t < 3; t++) { var at = P(R(x0 + d + 4, x1 - d - 4), y0, R(z0 + d + 4, z1 - d - 4)); float high = t == 0 ? R(9, 12) : t == 1 ? R(8, 11) : 1.4f; if (!vacant) Town.EuroTree(L, at, t == 0 ? Town.EuroPlant.Linden : t == 1 ? Town.EuroPlant.Birch : Town.EuroPlant.Bush, high); }
+                for (int t = 0; t < 3; t++) { var at = P(R(x0 + d + 4, x1 - d - 4), y0, R(z0 + d + 4, z1 - d - 4)); float high = t == 0 ? R(9, 12) : t == 1 ? R(8, 11) : 1.4f; if (!vacant && !Town.OnLot(at.x, at.z, 1.5f)) Town.EuroTree(L, at, t == 0 ? Town.EuroPlant.Linden : t == 1 ? Town.EuroPlant.Birch : Town.EuroPlant.Bush, high); }
             }
             for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (rnd.NextDouble() < 0.25f) { if (vacant) RI(0, 3); else ParkedCar(K(x, z0 - Walk - 1.4f), P(x, y0, z0 - Walk - 1.3f), 90); }
             if (vacant) return;
-            for (float x = x0 + 6; x < x1; x += 30) Town.EuroLamp(L, P(x, y0 + 0.09f, z0 - Walk + 0.4f), 2);
+            for (float x = x0 + 6; x < x1; x += 30) { var at = P(x, y0 + 0.09f, z0 - Walk + 0.4f); if (!Town.OnLot(at.x, at.z, 0.2f)) Town.EuroLamp(L, at, 2); }
             for (float z = z0 + 10; z < z1; z += 30) Town.EuroLamp(L, P(x0 - Walk + 0.4f, y0 + 0.09f, z), 2);
             // Linden trees along the wide avenues.
             if (StreetW(xs[i], south) >= 14) for (float z = z0 + 6; z < z1; z += 12) Linden(k, P(x0 - Walk - 0.6f, y0, z));
+            if (lot != null) CityLots.Raise(L, k, lot, "stone town", 3, CityLots.Letters(L), 4712);
         }
 
         static void Row(float a, float b, float c, float e, bool alongX, int fMin, int fMax, bool vacant = false)
@@ -502,7 +505,7 @@ namespace PocketPet
 
         static void ParkedCar(Kit k, Vector3 at, float yaw)
         {
-            int kind = RI(0, 3) == 0 ? 0 : 1; if (Basement.Driveway(at.x, at.z)) return;
+            int kind = RI(0, 3) == 0 ? 0 : 1; if (Basement.Driveway(at.x, at.z) || Town.OnLot(at.x, at.z, 3)) return;
             Town.EuroCar(L, at, yaw, kind);
             var q = Quaternion.Euler(0, yaw, 0);
             var c = at - new Vector3(L.Origin.x, 0, L.Origin.y);

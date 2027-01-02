@@ -7,7 +7,7 @@ namespace PocketPet
     /// leaves them alone meanwhile (Scared.On), and afterwards they walk back to where they were. LifeMinds.cs decides.
     public class Acting : MonoBehaviour
     {
-        public enum Doing { Chat, Argue, Yell, March, Leap, Down, Avoid, Stare, Film, Call, HandsUp, Help, Wave, Back }
+        public enum Doing { Chat, Argue, Yell, March, Leap, Down, Avoid, Stare, Film, Call, HandsUp, Help, Wave, Rant, Dance, Sway, Smoke, Gaze, Lie, Bolt, Greet, Back }
 
         public Doing Now { get; private set; }
         public Acting With { get; private set; }
@@ -18,7 +18,7 @@ namespace PocketPet
         public Quaternion Turned => turned;
 
         const float Fall = 0.9f, Rise = 1.3f;
-        Avatar look; Transform eye; Vector3 home, spot, push; Quaternion turned; Gesture hands;
+        Avatar look; Transform eye; Vector3 home, spot, push; Quaternion turned; Gesture hands; Groove groove; GameObject joint; ParticleSystem puff; float puffAt;
         float began, until, lift, wait, gestureAt; int tries; bool reached, leaving;
 
         public static bool On(Avatar a) => Of(a) != null;
@@ -63,14 +63,17 @@ namespace PocketPet
 
         void Part() { var w = With; With = null; if (w != null && w.With == this) { w.With = null; w.until = Mathf.Min(w.until, Time.time + 0.6f); } }
 
-        void Undress() { hands.Clear(); WoundPose.Off(look); GunPose.On(look).Crouch = 0; look.OnFloor(null, 0); look.LookAt = null; look.SetRate(1); }
+        void Undress() { Props(); hands.Clear(); WoundPose.Off(look); GunPose.On(look).Crouch = 0; look.OnFloor(null, 0); look.LookAt = null; look.SetRate(1); }
 
         void Dress()
         {
-            look.LookAt = null; look.OnFloor(null, 0); GunPose.On(look).Crouch = 0;
+            Props(); look.LookAt = null; look.OnFloor(null, 0); GunPose.On(look).Crouch = 0;
             if (Now == Doing.HandsUp) WoundPose.On(look).Arms = WoundPose.Hands.Up; else WoundPose.Off(look);
-            if (Now == Doing.Film) hands.Set(Gesture.Kind.Film); else if (Now == Doing.Call) hands.Set(Gesture.Kind.Call); else if (Now == Doing.Wave) hands.Set(Gesture.Kind.Wave); else if (Now == Doing.Yell) hands.Set(Gesture.Kind.Point); else hands.Clear();
+            if (Now == Doing.Film) hands.Set(Gesture.Kind.Film); else if (Now == Doing.Call) hands.Set(Gesture.Kind.Call); else if (Now == Doing.Wave) hands.Set(Gesture.Kind.Wave); else if (Now == Doing.Yell) hands.Set(Gesture.Kind.Point); else if (Now == Doing.Rant) hands.Set(Gesture.Kind.Preach); else if (Now == Doing.Smoke) hands.Set(Gesture.Kind.Sip, null, false); else hands.Clear();
+            if (Now == Doing.Dance || Now == Doing.Sway) { if (groove == null && !TryGetComponent(out groove)) groove = gameObject.AddComponent<Groove>(); groove.Restart(); groove.Now = Groove.Mode.Dance; groove.Style = Random.Range(0, 6); groove.Energy = Now == Doing.Dance ? 1.15f : 0.35f; groove.enabled = true; }
         }
+
+        void Props() { if (groove != null) { groove.Now = Groove.Mode.Off; groove.enabled = false; } if (joint != null) Destroy(joint); joint = null; if (puff != null) { puff.Stop(true, ParticleSystemStopBehavior.StopEmitting); Destroy(puff.gameObject, 2.5f); puff = null; } }
 
         void Update()
         {
@@ -100,6 +103,16 @@ namespace PocketPet
                     if (far > 20) { Over(); return; }
                     if (now > gestureAt) { gestureAt = now + Random.Range(1f, 2.2f); push = Quaternion.Euler(0, Random.Range(-35f, 35f), 0) * (far > 0.1f ? -to / far : transform.forward); }
                     if (!Go(push, 2.1f, dt)) gestureAt = 0; break;
+                case Doing.Bolt: if (!Go(transform.forward, 4.6f, dt)) { Over(); return; } break;
+                case Doing.Greet:
+                    if (far > 14) { Over(); return; } if (far > 1.9f && !reached) { if (!Go(to / far, 1.2f, dt) && ++tries > 50) Over(); break; }
+                    Stand(to, dt); if (!reached) { reached = true; hands.Set(Gesture.Kind.Wave); until = Mathf.Min(until, now + 4); var tell = Reached; Reached = null; tell?.Invoke(look); } break;
+                case Doing.Smoke:
+                    Stand(to, dt); if (puff == null || joint == null) Life.Joint(look, this, ref joint, ref puff); if (now > puffAt) { puffAt = now + Random.Range(3f, 5.5f); puff.transform.position = BodyParts.Of(look).Head + transform.forward * 0.14f - Vector3.up * 0.05f; puff.Emit(7); } break;
+                case Doing.Lie:
+                    float down = 1.7f, up = 2.2f, end = until - began; look.Play("idle", false, true); if (t < down) look.OnFloor("drop", t / down); else if (t < end - up) look.OnFloor("knockback", 1); else look.OnFloor("getup", 1 - (until - now) / up); break;
+                case Doing.Gaze: look.LookAt = BodyParts.Of(look).Head + to.normalized * 10 + Vector3.up * 4; Stand(to, dt); break;
+                case Doing.Dance: case Doing.Sway: look.Play("idle", false, true); break;
                 case Doing.Back:
                     var back = home - p; back.y = 0; if (back.sqrMagnitude < 0.12f || tries > 25) { Done(); return; }
                     if (!Go(back.normalized, 1.35f, dt)) tries++; break;

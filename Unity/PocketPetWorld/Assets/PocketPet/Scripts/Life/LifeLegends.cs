@@ -25,11 +25,11 @@ namespace PocketPet
         Text legendName, legendPrice; RectTransform legendBars, legendDots; Image legendTag; Text legendTagText;
 
         // Where a dealer's cars leave from and come back to.
-        Vector3 LotExit(int index) => IsLegend(index) ? Town.LegendsExit : IsBrand(index) ? Town.WorldExit : Town.DealerExit;
-        float LotYaw(int index) => IsLegend(index) ? Town.LegendsExitYaw : IsBrand(index) ? Town.WorldExitYaw : Town.DealerExitYaw;
-        Rect LotOf(int index) => IsLegend(index) ? Town.LegendsArea : IsBrand(index) ? Town.WorldArea : Town.Lot;
-        static string LotName(int index) => IsLegend(index) ? "Legends" : IsBrand(index) ? "Auto World" : "Row Motors";
-        static string SellerName(int index) => IsLegend(index) ? "Marco" : IsBrand(index) ? "Dana" : "Rory";
+        Vector3 LotExit(int index) => LotHere != null ? LotHere.Exit : IsLegend(index) ? Town.LegendsExit : IsBrand(index) ? Town.WorldExit : Town.DealerExit;
+        float LotYaw(int index) => LotHere != null ? LotHere.ExitYaw : IsLegend(index) ? Town.LegendsExitYaw : IsBrand(index) ? Town.WorldExitYaw : Town.DealerExitYaw;
+        Rect LotOf(int index) => LotHere != null ? LotHere.Area : IsLegend(index) ? Town.LegendsArea : IsBrand(index) ? Town.WorldArea : Town.Lot;
+        string LotName(int index) => LotHere != null ? LotHere.Who.Name : IsLegend(index) ? "Legends" : IsBrand(index) ? "Auto World" : "Row Motors";
+        string SellerName(int index) => LotHere != null ? LotHere.Who.Seller : IsLegend(index) ? "Marco" : IsBrand(index) ? "Dana" : "Rory";
         static (string name, string hex, int first) AisleOf(int i) => Town.LegendAisles[Mathf.Clamp(i / 4, 0, 5)];
 
         void SetUpLegends()

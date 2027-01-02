@@ -49,7 +49,7 @@ namespace PocketPet
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Weather.Force = 0; Save.minute = 14 * 60;
             using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
             for (int i = 0; i < 60; i++) yield return null;
-            Time.captureDeltaTime = 1 / 30f;
+            OutOfSight.On = true; Time.captureDeltaTime = 1 / 30f;
             var places = new[] { ("Lane east", new Vector3(123, 0, -12), 270f), ("Street north", new Vector3(99, 0, 152), 180f), ("Street north up", new Vector3(99, 0, 152), 0f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Showroom street", new Vector3(-190, 0, 375), 0f), ("North west", new Vector3(-149, 0, 254), 180f), ("Pinecrest street", new Vector3(-1096, 0, 158), 90f) };
             int n = 0;
             foreach (var (name, at, yaw) in places)

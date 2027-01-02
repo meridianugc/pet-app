@@ -20,7 +20,9 @@ namespace PocketPet
     /// Left out means a rendering layer of none: the shadows are still cast, and nobody else's switches are touched.
     public static class OutOfSight
     {
-        public static bool On = true;
+        /// Its tour shows the same pictures with and without (Jan 1): 6,532 to 3,953 draws on Main Street.
+        public const bool Shipped = true;
+        public static bool On = Shipped;
         /// How many parts are left out now, of how many it knows; and how often everything was brought back at once.
         public static int Hidden => hiddenCount;
         public static int Known => parts.Count;
@@ -44,7 +46,7 @@ namespace PocketPet
         static RTHandle small; static Material mat; static int pass = -1; static bool broken, flipped; static int votes;
         class Look { public Matrix4x4 VP; public Vector3 Eye, Ahead, Right, Up; public float Zoom; public int W, H, FullW, FullH; public float[] Far; public float When; }
         static readonly Look[] looks = { new Look(), new Look(), new Look() }; static int ticket;     // taken in turns: nothing new to clean up each picture
-        static bool waiting; static float askedAt;
+        static bool waiting; static float askedAt; static int askedFrame;
         static volatile Look ready;
         static bool answered; static Vector3 usedEye; static float usedZoom;
         static Camera cam;
@@ -245,14 +247,15 @@ namespace PocketPet
         public static void Record(RenderGraph graph, TextureHandle depth, RTHandle size, UniversalCameraData view, Material with)
         {
             if (!On || Hold || broken || size == null || size.rt == null || cam == null || view.camera != cam || found != null || parts.Count == 0) return;
-            if (waiting && Time.unscaledTime - askedAt < 1 || ready != null) return;
+            // An answer that never comes: asked again. By time and by pictures, as a test machine takes a second for each.
+            if (waiting && (Time.unscaledTime - askedAt < 1 || Time.frameCount - askedFrame < 30) || ready != null) return;
             if (!SystemInfo.supportsAsyncGPUReadback) { broken = true; return; }
             if (mat != with) { mat = with; pass = with.FindPass("Farthest"); if (pass < 0) { broken = true; return; } }
             int fullW = size.rt.width, fullH = size.rt.height, w = (fullW + Tile - 1) / Tile, h = (fullH + Tile - 1) / Tile; if (w < 4 || h < 4) return;
             if (small == null || small.rt == null || small.rt.width != w || small.rt.height != h) { small?.Release(); small = RTHandles.Alloc(w, h, GraphicsFormat.R32_SFloat, filterMode: FilterMode.Point, wrapMode: TextureWrapMode.Clamp, name: "Farthest"); }
             var c = view.camera; var look = looks[++ticket % looks.Length]; if (look == workLook && work != null) return;
             look.VP = view.GetProjectionMatrix() * view.GetViewMatrix(); look.Eye = c.transform.position; look.Ahead = c.transform.forward; look.Right = c.transform.right; look.Up = c.transform.up; look.Zoom = Zoom(c); look.W = w; look.H = h; look.FullW = fullW; look.FullH = fullH; look.When = Time.time;
-            why[6]++; waiting = true; askedAt = Time.unscaledTime; int mine = ticket; var to = graph.ImportTexture(small);
+            why[6]++; waiting = true; askedAt = Time.unscaledTime; askedFrame = Time.frameCount; int mine = ticket; var to = graph.ImportTexture(small);
             using (var builder = graph.AddRasterRenderPass<Step>("Farthest", out var step))
             {
                 step.From = depth; step.Mat = mat; step.Pass = pass; builder.UseTexture(depth); builder.SetRenderAttachment(to, 0, AccessFlags.WriteAll); builder.AllowPassCulling(false);

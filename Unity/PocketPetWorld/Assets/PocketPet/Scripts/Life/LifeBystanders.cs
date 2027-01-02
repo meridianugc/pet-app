@@ -32,7 +32,7 @@ namespace PocketPet
                 if (d < close) { close = d; loud = a; }
                 if (a.TryGetComponent<Scared>(out var s)) { s.Again(at, Quiet); continue; }
                 if (d > Earshot) continue;
-                float roll = Random.value; if (Abroad.Here != null) { scareAt = at; var m = MindOf(a); m.Fear = Mathf.Min(1, m.Fear + 0.3f); roll = d < 19 ? Mathf.Lerp(roll, m.Nerve, 0.6f) : Mathf.Lerp(roll, 1 - m.Nosy, 0.5f); } var what = Scared.Doing.Run; var goal = Vector3.zero;
+                float roll = Random.value; if (Abroad.Here != null) { scareAt = at; var m = MindOf(a); m.Fear = Mathf.Min(1, m.Fear + 0.3f); if (d > 5 && Mellow(m, at)) continue; roll = d < 19 ? Mathf.Lerp(roll, m.Nerve, 0.6f) : Mathf.Lerp(roll, 1 - m.Nosy, 0.5f); } var what = Scared.Doing.Run; var goal = Vector3.zero;
                 if (d < 9) what = roll < 0.3f ? Scared.Doing.Freeze : roll < 0.45f ? Scared.Doing.Hide : Scared.Doing.Run;
                 else if (d < 19) what = roll < 0.5f ? Scared.Doing.Run : roll < 0.8f ? Scared.Doing.Hide : Scared.Doing.Film;
                 else what = roll < 0.4f ? Scared.Doing.Run : roll < 0.72f ? Scared.Doing.Film : Scared.Doing.Call;
