@@ -1,0 +1,44 @@
+PASS  Sepulveda Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Airport Blvd: 0 blocked spots on the road, 0 on the sidewalks, 10 m of parked cars, ground 0.00 m off the road at most 
+PASS  Aviation Blvd: 0 blocked spots on the road, 0 on the sidewalks, 4 m of parked cars, ground 0.00 m off the road at most 
+PASS  Hindry Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Inglewood Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Eucalyptus Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Fir Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  La Cienega Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Market St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  La Brea Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Prairie Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Crenshaw Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Slauson Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Florence Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Manchester Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Arbor Vitae St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Century Blvd: 0 blocked spots on the road, 0 on the sidewalks, 40 m of parked cars, ground 0.00 m off the road at most 
+PASS  Imperial Hwy: 0 blocked spots on the road, 0 on the sidewalks, 31 m of parked cars, ground 0.00 m off the road at most 
+PASS  Jefferson Blvd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.04 m off the road at most 
+PASS  World Way: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  drive Sepulveda Blvd: 821 m in 67 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Sepulveda Blvd back: 821 m in 71 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive La Cienega Blvd: 821 m in 68 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive La Cienega Blvd back: 821 m in 67 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Crenshaw Blvd: 821 m in 68 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Crenshaw Blvd back: 821 m in 67 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Slauson Ave: 1445 m in 117 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Slauson Ave back: 1445 m in 117 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Florence Ave: 1445 m in 117 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Florence Ave back: 1445 m in 117 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Manchester Blvd: 1445 m in 117 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Manchester Blvd back: 1445 m in 117 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Arbor Vitae St: 1165 m in 95 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Arbor Vitae St back: 1165 m in 95 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Century Blvd: 1165 m in 95 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Century Blvd back: 1165 m in 95 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Imperial Hwy: 1445 m in 117 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Imperial Hwy back: 1445 m in 120 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Jefferson Blvd: 632 m in 53 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Jefferson Blvd back: 631 m in 52 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive World Way: 491 m in 42 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive World Way back: 471 m in 40 s, stuck 0, bumps 0, 11 m short of the end
+PASS  0 of 8533 shapes missing 
+no errors
